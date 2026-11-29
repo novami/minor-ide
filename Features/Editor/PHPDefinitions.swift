@@ -3,6 +3,9 @@ import Foundation
 /// Definitions of the name at a byte offset of a file's current text.
 typealias LocalDefinitions = @MainActor (Int, Rope) async -> [NavigationTarget]
 
+/// Usages of the name at a byte offset of a file's current text, declarations included.
+typealias LocalUsages = @MainActor (Int, Rope) async -> [NavigationTarget]
+
 /// Documentation of the name at a byte offset of a file's current text.
 typealias LocalHover = @MainActor (Int, Rope) async -> Markup?
 
@@ -27,6 +30,20 @@ extension Project {
 					guard let text = ropes[declaration.path], range.upperBound <= text.byteCount else { return nil }
 					return NavigationTarget(url: file, bytes: range, in: text)
 				}
+			}.value
+		}
+	}
+
+	/// Usages of a name in a PHP file of this project, searched in the project's own files.
+	func phpUsages(for doc: FileDocument) -> LocalUsages? {
+		guard let context = phpContext(for: doc) else { return nil }
+		return { offset, rope in
+			let query = context.query()
+			let files = await withCheckedContinuation { done in
+				context.indexer.ownFiles { done.resume(returning: $0) }
+			}
+			return await Task.detached(priority: .userInitiated) {
+				query.usages(at: offset, in: rope, files: files)
 			}.value
 		}
 	}
@@ -92,6 +109,30 @@ nonisolated private struct PHPQuery: Sendable {
 	func definitions(at offset: Int, in rope: Rope) -> [PHPIndex.Declaration] {
 		PHPDefinition.find(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index) { file in
 			open[file].map { $0.bytes(in: 0..<$0.byteCount) }
+		}
+	}
+
+	func usages(at offset: Int, in rope: Rope, files: [String]) -> [NavigationTarget] {
+		var ropes = open
+		ropes[path] = rope
+		// Open files count as in the editor, the rest are read from disk.
+		func text(of file: String) -> Rope? {
+			if let known = ropes[file] { return known }
+			let url = url(of: file)
+			guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= PHPIndexer.maxFileSize,
+			      let data = try? Data(contentsOf: url) else { return nil }
+			return Rope(bytes: [UInt8](data))
+		}
+		let found = PHPUsages.find(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index,
+		                           files: files) { file in
+			guard let read = text(of: file) else { return nil }
+			return read.bytes(in: 0..<read.byteCount)
+		}
+		return found.compactMap { usage in
+			if ropes[usage.path] == nil { ropes[usage.path] = text(of: usage.path) }
+			let range = Int(usage.range.lowerBound)..<Int(usage.range.upperBound)
+			guard let text = ropes[usage.path], range.upperBound <= text.byteCount else { return nil }
+			return NavigationTarget(url: url(of: usage.path), bytes: range, in: text)
 		}
 	}
 

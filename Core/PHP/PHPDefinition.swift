@@ -25,14 +25,19 @@ nonisolated public struct PHPDefinition {
 		return finder.find(at: offset)
 	}
 
-	private mutating func find(at offset: Int) -> [PHPIndex.Declaration] {
+	mutating func find(at offset: Int) -> [PHPIndex.Declaration] {
 		let named: Set<PHPTokenKind> = [.ident, .name, .variable]
 		guard let offset = Int32(exactly: offset) else { return [] }
 		// The caret may also sit right after the name.
 		guard let token = tree.tokens.firstIndex(where: { named.contains($0.kind) && $0.start <= offset && offset < $0.end })
 			?? tree.tokens.firstIndex(where: { named.contains($0.kind) && $0.end == offset }) else { return [] }
-		locate(token)
 		readScope(before: token)
+		return resolve(token: token)
+	}
+
+	/// Declarations of the name `token`; `scope` must be the one in effect there.
+	mutating func resolve(token: Int) -> [PHPIndex.Declaration] {
+		locate(token)
 		guard let node = chain.last, chain.count > 1 else { return [] }
 		let parent = chain[chain.count - 2]
 		let text = tree.text(of: node)
@@ -66,6 +71,11 @@ nonisolated public struct PHPDefinition {
 	}
 
 	// MARK: Names
+
+	/// A name without its namespace.
+	static func short(_ name: String) -> String {
+		name.lastIndex(of: "\\").map { String(name[name.index(after: $0)...]) } ?? name
+	}
 
 	private mutating func name(_ node: Int, in parent: Int, _ text: String, token: Int) -> [PHPIndex.Declaration] {
 		let isFirst = tree.children(of: parent).first == node

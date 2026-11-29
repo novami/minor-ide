@@ -342,10 +342,6 @@ nonisolated private extension PHPDefinition {
 		return anchor
 	}
 
-	static func short(_ name: String) -> String {
-		name.lastIndex(of: "\\").map { String(name[name.index(after: $0)...]) } ?? name
-	}
-
 	/// Whether the letters of `typed` (lowercase) appear in `name` in order.
 	static func matches(_ typed: [UInt8], _ name: String) -> Bool {
 		var next = 0
