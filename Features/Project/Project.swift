@@ -35,8 +35,21 @@ final class Project {
 			let indexer = PHPIndexer(paths: paths)
 			indexer.start()
 			php = indexer
+			loadPHPStubs()
 		}
 		remember(file)
+	}
+
+	/// Built-in functions and classes of the installed PHP. Starting PHP needs a trusted project.
+	private func loadPHPStubs() {
+		guard isTrusted, php != nil else { return }
+		Task {
+			let (env, environment) = await ToolsModel.shared.processEnvironment()
+			guard let binary = env.which("php") else { return }
+			let stubs = await Task.detached(priority: .utility) { PHPStubs.file(php: binary, environment: environment) }.value
+			guard let stubs, self.isTrusted else { return }
+			self.php?.addStubs(stubs)
+		}
 	}
 
 	private func remember(_ file: URL) {
@@ -67,6 +80,7 @@ final class Project {
 		for handler in onTrustChange { handler() }
 		refreshGitHead()
 		refreshGitBases()
+		loadPHPStubs()
 		languageServers.sync()
 	}
 

@@ -42,6 +42,14 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		paths.whenReady { [queue] in queue.async(execute: body) }
 	}
 
+	/// Adds the built-in declarations, listed under the stub file's absolute path.
+	public func addStubs(_ file: URL) {
+		queue.async { [self] in
+			guard !isStopped, let data = try? Data(contentsOf: file) else { return }
+			index.update(file.path, source: [UInt8](data))
+		}
+	}
+
 	public func stop() {
 		lock.withLock { stopped = true }
 	}
