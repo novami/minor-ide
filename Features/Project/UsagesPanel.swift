@@ -162,6 +162,7 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		}
 	}
 
+#if DEBUG
 	// Snapshot mode.
 	var statusText: String { status.stringValue }
 	var rowsForSnapshot: [String] {
@@ -173,6 +174,7 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 			}
 		}
 	}
+#endif
 
 	// MARK: Opening
 

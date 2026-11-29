@@ -146,6 +146,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		NotificationCenter.default.addObserver(self, selector: #selector(documentReplaced(_:)),
 		                                       name: FileDocument.didReplace, object: nil)
 		findBar.onClose = { [weak self] in self?.hideFindBar() }
+#if DEBUG
 		if ProcessInfo.processInfo.environment["MINORIDE_LATENCY"] == "1" {
 			let monitor = LatencyMonitor(view: first.editor)
 			monitor.onFrame = { [weak monitor] _ in
@@ -156,6 +157,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			}
 			first.editor.latencyMonitor = monitor
 		}
+#endif
 		first.editor.updateSize()
 		updateTitle()
 		project?.onTrustChange.append { [weak self] in
@@ -377,6 +379,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		updatePanelButtons()
 	}
 
+#if DEBUG
 	/// Snapshot check: the status bar's bottom panel button stays visible inside the window with
 	/// the bottom panel collapsed, also in a small window. Prints one line per window size.
 	func checkBottomPanelButton() {
@@ -394,6 +397,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			print("bottom panel button", NSStringFromSize(content.size), frame.map(NSStringFromRect) ?? "hidden", ok ? "OK" : "FAIL")
 		}
 	}
+#endif
 
 	@objc func toggleRightPanel(_ sender: Any?) {
 		guard let item = panels?.inspector else { return }

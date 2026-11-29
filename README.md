@@ -8,7 +8,7 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 - Go: gopls integration (completion, navigation, hover, diagnostics, rename, formatting)
 - PHP, Latte and NEON highlighting; PHP syntax errors from the own parser; completion, jump to definition and hover from an own index, more intelligence is planned in-app (no LSP)
 - Quick Open, Find in Files with scopes and replace preview, Git change gutter, terminal
-- Databases and remote servers (own protocols), English and Czech UI
+- Saved database and server connections (the clients are not built yet), English and Czech UI
 - Update checks from GitHub Releases (Settings › Updates)
 
 ## Requirements
@@ -28,7 +28,7 @@ Tools/l10n.sh generate    # after editing Resources/Localization/en-US.json
 
 The project is an Xcode project with synchronized folders; all build settings are in `Config/*.xcconfig`
 (identity in `App.xcconfig`, version in `Version.xcconfig`). It is built on
-[minor-swift-core](https://github.com/novami/minor-swift-core) (MinorLog, MinorKeychain, MinorUpdater)
+[minor-swift-core](https://github.com/novami/minor-swift-core) (MinorKeychain, MinorUpdater)
 and the [minor-swift-starter](https://github.com/novami/minor-swift-starter) template.
 
 - `App/` — entry point, menus, windows. The workspace window is AppKit, settings and panels are SwiftUI .
@@ -41,7 +41,7 @@ and the [minor-swift-starter](https://github.com/novami/minor-swift-starter) tem
 Design decisions:
 
 - Swift only; no new Go code. The editor is own (rope, Core Text), no `NSTextView`: multiple cursors, folding and large files need that control.
-- Database clients (MySQL, PostgreSQL) are own, over Network.framework; SQLite through the system library.
+- Database clients (MySQL, PostgreSQL) will be own, over Network.framework; SQLite through the system library.
 - PHP: own lexer, parser, index and type inference in `Core/PHP` (no LSP). Built-in functions and
   classes (stubs) are generated through Reflection by the selected PHP and cached per version.
   Formatting: own indentation only, `php-cs-fixer` optional as an external tool.

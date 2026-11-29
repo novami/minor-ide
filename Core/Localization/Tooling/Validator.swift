@@ -1,3 +1,5 @@
+// Used by Tools/l10n.sh and the tests, not part of released builds.
+#if DEBUG
 import Foundation
 
 /// Checks the language files against the source language and the code (CONTRIBUTING.md).
@@ -157,3 +159,4 @@ nonisolated public struct Validator {
 		return out
 	}
 }
+#endif

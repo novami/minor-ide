@@ -1,4 +1,3 @@
-import MinorKeychain
 import AppKit
 
 extension Notification.Name {
@@ -7,10 +6,9 @@ extension Notification.Name {
 }
 
 /// Saving and deleting servers: the settings file without passwords, the password in the
-/// Keychain (off the main thread, see `Databases`).
+/// Keychain (see `SavedSecrets`).
 enum Servers {
 	static let global = ServerStore()
-	nonisolated static let keychain = Keychain(service: "cz.novami.minor.ide")
 
 	static func store(_ scope: SavedScope) -> ServerStore {
 		switch scope {
@@ -21,22 +19,23 @@ enum Servers {
 
 	/// Saves into `scope`; `old` is where the server was, it moves out of there.
 	static func save(_ server: RemoteServer, password: String?, in scope: SavedScope, from old: SavedScope?) async throws {
-		if let password {
-			try await Task.detached { try keychain.set(password, for: server.passwordID) }.value
-		}
+		try await SavedSecrets.store(password, server.passwordID, in: scope, from: old)
 		try store(scope).save(server)
-		if let old, old != scope { try store(old).remove(id: server.id) }
+		if let old, old != scope {
+			try store(old).remove(id: server.id)
+			try await SavedSecrets.remove(server.passwordID, in: old)
+		}
 		NotificationCenter.default.post(name: .serversDidChange, object: nil)
 	}
 
 	static func delete(_ server: RemoteServer, in scope: SavedScope) async throws {
 		try store(scope).remove(id: server.id)
 		NotificationCenter.default.post(name: .serversDidChange, object: nil)
-		try await Task.detached { try keychain.remove(server.passwordID) }.value
+		try await SavedSecrets.remove(server.passwordID, in: scope)
 	}
 
-	static func password(_ server: RemoteServer) async -> String? {
-		try? await Task.detached { try keychain.string(for: server.passwordID) }.value
+	static func password(_ server: RemoteServer, in scope: SavedScope) async -> String? {
+		await SavedSecrets.password(server.passwordID, in: scope)
 	}
 }
 
@@ -94,7 +93,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		} else {
 			let s = self.server
 			Task {
-				let saved = await Servers.password(s) ?? ""
+				let saved = await Servers.password(s, in: scope ?? .global) ?? ""
 				loadedPassword = saved
 				if password.stringValue.isEmpty { password.stringValue = saved }
 			}

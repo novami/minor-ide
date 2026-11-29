@@ -243,7 +243,7 @@ nonisolated private extension PHPDefinition {
 			if tree.nodes[node].kind == .namedType || word == "instanceof" || word == "new" { spaces = [.type] }
 		}
 		let typed = Array(prefix.lowercased().utf8)
-		var found = index.declarations(in: spaces, excluding: path) { Self.matches(typed, $0) }
+		var found = index.declarations(in: spaces, excluding: path) { Self.matches(typed, bytes: $0) }
 		found += (parsed[path] ?? []).filter { spaces.contains(PHPIndex.space(of: $0)) && Self.matches(typed, Self.short($0.name)) }
 			.map { PHPIndex.Declaration(path: path, symbol: $0) }
 		// Names beginning with the word first, shorter ones before longer ones.
@@ -344,8 +344,12 @@ nonisolated private extension PHPDefinition {
 
 	/// Whether the letters of `typed` (lowercase) appear in `name` in order.
 	static func matches(_ typed: [UInt8], _ name: String) -> Bool {
+		matches(typed, bytes: name.utf8)
+	}
+
+	static func matches(_ typed: [UInt8], bytes name: some Sequence<UInt8>) -> Bool {
 		var next = 0
-		for byte in name.utf8 where next < typed.count {
+		for byte in name where next < typed.count {
 			let lower = (0x41...0x5A).contains(byte) ? byte | 0x20 : byte
 			if lower == typed[next] { next += 1 }
 		}

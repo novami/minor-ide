@@ -16,7 +16,7 @@ final class LanguageServices {
 		case server(ServerState)
 	}
 
-	private weak var project: Project?
+	private(set) weak var project: Project?
 	private(set) var status: Status = .idle
 	private(set) var progress = ProgressTracker()
 	/// Log lines, oldest first, at most `logLimit`.
@@ -35,7 +35,7 @@ final class LanguageServices {
 	private var edits: [String: [(version: Int, changes: ChangeSet)]] = [:]
 	static let keptEdits = 64
 
-	private var server: LanguageServer?
+	private(set) var server: LanguageServer?
 	private struct Opened {
 		weak var doc: FileDocument?
 		let uri: String
@@ -244,203 +244,6 @@ final class LanguageServices {
 		return try await server.request(method, params)
 	}
 
-	/// Snapshot check: waits for gopls to settle, edits `editor` in memory and asks for its
-	/// symbols; prints the state, the symbols and the end of the log.
-	func checkForSnapshot(_ editor: EditorView, url: URL, pane: EditorPane, usages: UsagesPanel) {
-		let completion = pane.completion, navigation = pane.navigation
-		func wait(_ done: () -> Bool) {
-			let deadline = Date().addingTimeInterval(15)
-			while !done() && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
-		}
-		wait { status == .server(.running) && !progress.isActive }
-		print("language server:", status, progress.text ?? "")
-		wait { editor.document.hasSemanticTokens }
-		let colored = (0..<editor.rope.lineCount).flatMap { line in editor.document.semanticTokens(line: line).map { "\(line):\($0.start)\($0.kind)" } }
-		print("semantic tokens:", colored.count, colored.prefix(12).joined(separator: " "))
-		editor.replace([(editor.rope.byteCount..<editor.rope.byteCount, "\nfunc minorideCheck() {}\n")])
-		var names: [String] = []
-		let uri = Self.uri(url)
-		wait {
-			Task { names = ((try? await request("textDocument/documentSymbol", ["textDocument": ["uri": .string(uri)]]))?.arrayValue ?? []).compactMap { $0["name"]?.stringValue } }
-			RunLoop.main.run(until: Date().addingTimeInterval(0.3))
-			return names.contains("minorideCheck")
-		}
-		print("symbols:", names.suffix(5))
-		editor.undo(nil)
-		// Completion through the popup: an unimported package, accepted with Return.
-		let end = editor.rope.byteCount
-		editor.replace([(end..<end, "\nfunc minorideComplete() {\n\t_ = strings.ToUpp\n}\n")])
-		editor.setSelections(SelectionSet(caret: editor.rope.byteCount - 3))
-		editor.showCompletions(nil)
-		wait { completion?.isShowing == true }
-		_ = editor.commandInterceptor?(#selector(NSResponder.insertNewline(_:)))
-		let text = editor.rope.string
-		print("completion:", completion?.isShowing == false, text.split(separator: "\n").suffix(3).joined(separator: " | "),
-		      "import added:", text.contains("\"strings\""))
-		editor.undo(nil)
-		editor.undo(nil)
-		// Typing starts it: a word, then a trigger character.
-		let e2 = editor.rope.byteCount
-		editor.replace([(e2..<e2, "\nfunc minorideTyped() {\n\t\n}\n")])
-		editor.setSelections(SelectionSet(caret: editor.rope.byteCount - 3))
-		for c in "strin" { editor.insertText(String(c), replacementRange: NSRange(location: NSNotFound, length: 0)) }
-		wait { completion?.isShowing == true }
-		let word = completion?.isShowing == true
-		for c in "gs." { editor.insertText(String(c), replacementRange: NSRange(location: NSNotFound, length: 0)) }
-		wait { completion?.isShowing == true }
-		print("typed: word", word, "dot", completion?.isShowing == true)
-		_ = editor.commandInterceptor?(#selector(NSResponder.cancelOperation(_:)))
-		for _ in 0..<4 { editor.undo(nil) }
-		// Not in a comment, also at its end.
-		let e3 = editor.rope.byteCount
-		editor.replace([(e3..<e3, "\n// ")])
-		for c in "strin" { editor.insertText(String(c), replacementRange: NSRange(location: NSNotFound, length: 0)) }
-		RunLoop.main.run(until: Date().addingTimeInterval(1))
-		print("in comment:", completion?.isShowing == true)
-		for _ in 0..<3 { editor.undo(nil) }
-		// Jumps: the call to its declaration, the declaration (⌘+click) to its only usage, usages to the panel.
-		let e4 = editor.rope.byteCount
-		editor.replace([(e4..<e4, "\nfunc minorideTarget() {}\n\nfunc minorideNav() { minorideTarget() }\n")])
-		let declaration = e4 + "\nfunc ".utf8.count
-		let call = e4 + "\nfunc minorideTarget() {}\n\nfunc minorideNav() { ".utf8.count
-		editor.setSelections(SelectionSet(caret: call + 3))
-		navigation?.jump(.definition)
-		wait { editor.caret == declaration }
-		print("definition:", editor.caret == declaration)
-		let window = editor.window?.delegate as? DocumentWindow
-		window?.navigateBack(nil)
-		let back = editor.caret == call + 3
-		window?.navigateForward(nil)
-		print("back:", back, "forward:", editor.caret == declaration)
-		_ = editor.onNavigate?(declaration + 2)
-		wait { editor.caret == call }
-		print("declaration click → usage:", editor.caret == call)
-		navigation?.findUsages()
-		RunLoop.main.run(until: Date().addingTimeInterval(0.1))
-		wait { !usages.isSearching }
-		print("usages:", usages.statusText, usages.rowsForSnapshot)
-		// The list follows edits of the file.
-		editor.replace([(0..<0, "\n")])
-		print("usages after edit:", usages.rowsForSnapshot.dropFirst().map { $0.prefix(9) })
-		editor.undo(nil)
-		editor.undo(nil)
-		// Into the standard library: a tab of this project, and gopls has the file.
-		let e5 = editor.rope.byteCount
-		editor.replace([(e5..<e5, "\nfunc minorideStd() { fmt.Println() }\n")])
-		editor.setSelections(SelectionSet(caret: editor.rope.byteCount - "Println() }\n".utf8.count + 2))
-		navigation?.jump(.definition)
-		var std: FileDocument?
-		wait {
-			std = FileDocument.all.first { $0.url?.lastPathComponent == "print.go" }
-			return std.map { endpoint(for: $0) != nil } ?? false
-		}
-		print("standard library:", std?.url?.path ?? "not opened", "served:", std.map { endpoint(for: $0) != nil } ?? false)
-		let stdWindow = std?.text.views.first?.window?.delegate as? DocumentWindow
-		let before = editor.caret
-		editor.setSelections(SelectionSet(caret: 0))
-		stdWindow?.navigateBack(nil)
-		print("back from the standard library:", stdWindow != nil && editor.caret == before,
-		      "tab in front:", editor.window.map { $0.tabGroup?.selectedWindow === $0 } ?? false)
-		editor.undo(nil)
-		// Documentation under the resting mouse, then parameter info while typing a call.
-		let e6 = editor.rope.byteCount
-		editor.replace([(e6..<e6, "\n// minorideDoc says *hi*.\nfunc minorideDoc(a int, b string) {}\n\nfunc minorideCall() { minorideDoc }\n")])
-		let callEnd = editor.rope.byteCount - " }\n".utf8.count
-		let symbol = editor.rope.wordRange(at: callEnd - 2)
-		// Let semantic tokens and diagnostics for the edit arrive first: each redraw looks up the
-		// word under the real mouse again, which is not over the simulated word.
-		RunLoop.main.run(until: Date().addingTimeInterval(1.5))
-		editor.window?.displayIfNeeded()
-		editor.mouseWord = symbol
-		editor.onMouseWord?(symbol)
-		wait { pane.hover?.isShowing == true }
-		print("hover:", pane.hover?.debugText?.replacingOccurrences(of: "\n", with: " | ") ?? "none")
-		editor.setSelections(SelectionSet(caret: callEnd))
-		print("hover closes on caret move:", pane.hover?.isShowing == false)
-		for c in "(1, " { editor.insertText(String(c), replacementRange: NSRange(location: NSNotFound, length: 0)) }
-		wait { pane.signatureHelp?.debugText?.hasSuffix("b string") == true }
-		print("parameter info:", pane.signatureHelp?.debugText ?? "none")
-		_ = editor.commandInterceptor?(#selector(NSResponder.cancelOperation(_:)))
-		print("parameter info closes on Esc:", pane.signatureHelp?.isShowing == false)
-		for _ in 0..<5 { editor.undo(nil) }
-		print("text restored:", editor.rope.byteCount == e6)
-		// Diagnostics: an undefined call, an edit above it while gopls works, F2, the Problems panel.
-		let e7 = editor.rope.byteCount
-		editor.replace([(e7..<e7, "\nfunc minorideBad() { minorideMissing() }\n")])
-		let doc = editor.document
-		if let scroll = editor.enclosingScrollView, let strip = editor.diagnosticStrip {
-			let f = { (r: NSRect) in "x \(Int(r.minX))–\(Int(r.maxX))" }
-			print("strip:", strip.isHidden ? "hidden" : f(strip.frame), "scroller:", scroll.verticalScroller.map { f($0.frame) } ?? "none",
-			      "clip:", f(scroll.contentView.frame), "insets:", scroll.contentView.contentInsets.left, scroll.contentView.contentInsets.right,
-			      "editor width:", Int(editor.frame.width), "scroll width:", Int(scroll.frame.width))
-		}
-		wait { doc.diagnostics.contains { $0.message.contains("minorideMissing") } }
-		editor.replace([(0..<0, "\n")])
-		let bad = doc.diagnostics.first { $0.message.contains("minorideMissing") }
-		print("diagnostic:", bad.map { "\($0.severity) \($0.message) at “\(editor.rope.string(in: $0.range))”" } ?? "none")
-		RunLoop.main.run(until: Date().addingTimeInterval(1))
-		print("after edit:", doc.diagnostics.first { $0.message.contains("minorideMissing") }.map { editor.rope.string(in: $0.range) } ?? "none")
-		editor.setSelections(SelectionSet(caret: e7))
-		(editor.window?.delegate as? DocumentWindow)?.nextProblem(nil)
-		print("F2:", editor.rope.string(in: editor.caret..<min(editor.caret + 15, editor.rope.byteCount)), "popup:",
-		      pane.hover?.debugText ?? "none")
-		if let problems = project?.problems {
-			RunLoop.main.run(until: Date().addingTimeInterval(0.3))
-			print("problems:", problems.statusText, problems.rowsForSnapshot.filter { $0.contains("minoride") })
-		}
-		editor.undo(nil)
-		editor.undo(nil)
-		wait { !doc.diagnostics.contains { $0.message.contains("minorideMissing") } }
-		print("diagnostic gone after undo:", !doc.diagnostics.contains { $0.message.contains("minorideMissing") }, "text restored:", editor.rope.byteCount == e7)
-		// Quick actions on an undefined call, then renaming a function and its call.
-		let e8 = editor.rope.byteCount
-		editor.replace([(e8..<e8, "\nfunc minorideFixMe() { minorideCreated(1) }\n")])
-		let missing = e8 + "\nfunc minorideFixMe() { ".utf8.count
-		wait { doc.diagnostics.contains { $0.message.contains("minorideCreated") } }
-		editor.setSelections(SelectionSet(caret: missing + 2))
-		var found: (actions: [CodeAction], offset: Int, version: Int)?
-		var asked = false
-		Task { found = await pane.codeActions?.actionsAtCaret(); asked = true }
-		wait { asked }
-		print("quick actions:", found?.actions.map { ($0.isQuickFix ? "fix: " : "") + $0.title } ?? ["none"])
-		if let found, let fix = found.actions.first(where: \.isQuickFix) {
-			pane.codeActions?.perform(fix, version: found.version)
-			wait { editor.rope.byteCount > e8 + 60 }
-			print("after fix:", editor.rope.string(in: e8..<editor.rope.byteCount).replacingOccurrences(of: "\n", with: " | ").prefix(160))
-			editor.undo(nil)
-		}
-		editor.undo(nil)
-		let e9 = editor.rope.byteCount
-		editor.replace([(e9..<e9, "\nfunc minorideOld() {}\n\nfunc minorideUser() { minorideOld() }\n")])
-		editor.setSelections(SelectionSet(caret: e9 + "\nfunc minorideO".utf8.count))
-		RunLoop.main.run(until: Date().addingTimeInterval(0.5))
-		pane.codeActions?.rename()
-		wait { pane.codeActions?.renameSheet != nil }
-		if let sheet = pane.codeActions?.renameSheet {
-			sheet.type("minorideNew")
-			wait { sheet.isReady }
-			print("rename preview:", sheet.statusText, sheet.rowsForSnapshot)
-			sheet.confirm()
-			print("renamed:", editor.rope.string(in: e9..<editor.rope.byteCount).replacingOccurrences(of: "\n", with: " | "),
-			      "sheet closed:", pane.codeActions?.renameSheet == nil)
-			editor.undo(nil)
-		} else {
-			print("rename: no sheet")
-		}
-		editor.undo(nil)
-		print("text restored:", editor.rope.byteCount == e8)
-		// A gopls crash: the server restarts and serves the open file again.
-		if let pid = server?.processIdentifier {
-			kill(pid, SIGKILL)
-			wait { server?.processIdentifier != pid && status == .server(.running) && !progress.isActive }
-			var served = false
-			Task { served = !(((try? await request("textDocument/documentSymbol", ["textDocument": ["uri": .string(uri)]]))?.arrayValue ?? []).isEmpty) }
-			wait { served }
-			print("after crash:", status, "served:", served)
-		}
-		for line in log.suffix(8) { print("  ", line) }
-	}
-
 	/// FSEvents paths of the project: the server learns about files changed outside the editor
 	/// (`git checkout`, go.mod) when it asked for them.
 	func filesChanged(_ paths: [String]) {
@@ -557,7 +360,7 @@ final class LanguageServices {
 		}
 	}
 
-	/// Runs `go install golang.org/x/tools/gopls@latest` in the home folder (the user agreed),
+	/// Runs `go install` of gopls (`Gopls.installArguments`) in the home folder (the user agreed),
 	/// then starts gopls.
 	func installGopls() {
 		guard case .missing(true) = status else { return }
@@ -631,33 +434,19 @@ final class LanguageServices {
 		DispatchQueue.main.async { MainActor.assumeIsolated(work) }
 	}
 
-	/// Runs a tool with an argument array in the home folder; output lines go to `line`.
+	/// Runs a tool in the home folder; output lines go to `line`.
 	private static func run(_ path: String, _ arguments: [String], environment: [String: String],
 	                        line: @escaping @Sendable (String) -> Void) async -> Bool {
 		await withCheckedContinuation { continuation in
-			let process = Process()
-			process.executableURL = URL(fileURLWithPath: path)
-			process.arguments = arguments
-			process.environment = environment
-			process.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
-			process.standardInput = FileHandle.nullDevice
-			let pipe = Pipe()
-			process.standardOutput = pipe
-			process.standardError = pipe
-			pipe.fileHandleForReading.readabilityHandler = { handle in
-				let data = handle.availableData
-				guard !data.isEmpty else {
-					handle.readabilityHandler = nil
-					return
+			// Not on the cooperative pool: a download takes minutes.
+			DispatchQueue.global(qos: .userInitiated).async {
+				let report: @Sendable (Data) -> Void = { data in
+					for text in String(decoding: data, as: UTF8.self).split(separator: "\n") { line(String(text)) }
 				}
-				for text in String(decoding: data, as: UTF8.self).split(separator: "\n") { line(String(text)) }
-			}
-			process.terminationHandler = { p in continuation.resume(returning: p.terminationStatus == 0) }
-			do {
-				try process.run()
-			} catch {
-				line("\(error)")
-				continuation.resume(returning: false)
+				let result = ToolProcess.run(path, arguments, environment: environment,
+				                             directory: FileManager.default.homeDirectoryForCurrentUser,
+				                             timeout: 900, onOutput: report, onError: report)
+				continuation.resume(returning: result?.status == 0)
 			}
 		}
 	}

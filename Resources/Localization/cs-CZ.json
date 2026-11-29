@@ -56,9 +56,11 @@
 		"folderNameLabel": "Název složky:",
 		"gitNotInstalled": "Git není nainstalovaný. Nainstalujte Command Line Tools příkazem „xcode-select --install“.",
 		"gitNotStarted": "Git nešlo spustit.",
+		"passwordInAddress": "Odeberte z adresy heslo nebo token; Git si je vyžádá z Klíčenky nebo přes SSH.",
 		"repository": "Repozitář:",
 		"repositoryAddress": "Adresa repozitáře",
-		"title": "Klonovat repozitář Git"
+		"title": "Klonovat repozitář Git",
+		"unencryptedAddress": "Nešifrované adresy nejsou povolené. Použijte https nebo ssh."
 	},
 	"codeActions": {
 		"cannotRename": "Tento prvek nejde přejmenovat.",
@@ -244,7 +246,7 @@
 	"languageServers": {
 		"install": "Nainstalovat",
 		"installGopls": "Nainstalovat gopls?",
-		"installGoplsInfo": "Funkce pro kód v Go potřebují gopls. MinorIDE spustí „go install golang.org/x/tools/gopls@latest“, který ho stáhne z proxy modulů Go do vaší složky bin pro Go.",
+		"installGoplsInfo": "Funkce pro kód v Go potřebují gopls. MinorIDE spustí „{command}“, který ho stáhne z proxy modulů Go do vaší složky bin pro Go.",
 		"installing": "Instaluje se…",
 		"log": "Log jazykového serveru",
 		"lookingForGopls": "Hledá se gopls…",
@@ -565,7 +567,8 @@
 		"startingGopls": "Spouští se gopls…",
 		"statusBar": "Stavový řádek",
 		"tabWidthValue": "Šířka tabulátoru: {width}",
-		"tabsWithWidth": "tabulátory: {width}"
+		"tabsWithWidth": "tabulátory: {width}",
+		"undecodableReadOnly": "Soubor obsahuje bajty, které jeho kódování neumí zobrazit, proto je jen pro čtení."
 	},
 	"terminal": {
 		"closeTab": "Zavřít panel terminálu",
@@ -603,6 +606,8 @@
 		"currentVersion": "Aktuální verze",
 		"installNow": "Nainstalovat a restartovat",
 		"releaseNotes": "Poznámky k vydání",
+		"saveFirst": "Nejdřív uložte soubory",
+		"saveFirstInfo": "Uložte nebo zavřete upravené soubory a pak aktualizaci nainstalujte.",
 		"statusAvailable": "Je dostupná nová verze.",
 		"statusChecking": "Kontroluji…",
 		"statusDownloading": "Stahuji…",

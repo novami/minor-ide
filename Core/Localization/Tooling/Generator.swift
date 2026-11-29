@@ -1,3 +1,5 @@
+// Used by Tools/l10n.sh and the tests, not part of released builds.
+#if DEBUG
 import Foundation
 
 /// Writes `Strings.swift`: typed accessors for every message of the source language, and the source
@@ -124,3 +126,4 @@ nonisolated public enum Generator {
 		return letters.contains(first) && s.unicodeScalars.allSatisfy { letters.contains($0) || digits.contains($0) }
 	}
 }
+#endif

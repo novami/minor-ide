@@ -184,6 +184,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		if status.stringValue != old { NSAccessibility.post(element: status, notification: .valueChanged) }
 	}
 
+#if DEBUG
 	// Snapshot mode.
 	var statusText: String { status.stringValue }
 	var rowsForSnapshot: [String] {
@@ -195,6 +196,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 			}
 		}
 	}
+#endif
 
 	// MARK: Opening
 

@@ -5,27 +5,13 @@ nonisolated public enum FileWalker {
 	/// Calls `visit` with the '/'-separated path relative to `root` of every file; stops when
 	/// `visit` returns false or the task is cancelled.
 	static func walk(root: URL, ignore: GitIgnoreSet, visit: (String) -> Bool) {
-		let fm = FileManager.default
 		func rec(_ rel: String) -> Bool {
-			let dir = rel.isEmpty ? root : root.appendingPathComponent(rel)
-			guard let names = try? fm.contentsOfDirectory(atPath: dir.path) else { return true }
-			for name in names.sorted() {
+			let dir = rel.isEmpty ? root.path : root.path + "/" + rel
+			for entry in DirectoryReader.entries(dir).sorted(by: { $0.name < $1.name }) {
 				if Task.isCancelled { return false }
-				if ExclusionPolicy.neverRead(name) { continue }
-				let child = rel.isEmpty ? name : rel + "/" + name
-				let url = dir.appendingPathComponent(name)
-				guard let v = try? url.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey]) else { continue }
-				var isDir = v.isDirectory == true, isFile = v.isRegularFile == true
-				if v.isSymbolicLink == true { // links to folders are not followed (cycles)
-					guard let t = try? url.resolvingSymlinksInPath().resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey]) else { continue }
-					isDir = false
-					isFile = t.isRegularFile == true
-				}
-				if isDir {
-					if !ignore.matches(child, isDirectory: true), !rec(child) { return false }
-				} else if isFile, !ignore.matches(child, isDirectory: false) {
-					if !visit(child) { return false }
-				}
+				let child = rel.isEmpty ? entry.name : rel + "/" + entry.name
+				if ignore.matches(child, isDirectory: entry.isFolder) { continue }
+				if entry.isFolder ? !rec(child) : !visit(child) { return false }
 			}
 			return true
 		}

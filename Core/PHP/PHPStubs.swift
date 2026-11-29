@@ -12,15 +12,13 @@ nonisolated public enum PHPStubs {
 	                        timeout: TimeInterval = 20) -> URL? {
 		let fm = FileManager.default
 		guard (try? fm.createDirectory(at: cache, withIntermediateDirectories: true)) != nil else { return nil }
-		let scratch = cache.appendingPathComponent(UUID().uuidString + ".tmp")
-		defer { try? fm.removeItem(at: scratch) }
 		// A minimal environment: enough for the interpreter and version manager shims.
 		let environment = environment.filter { ["PATH", "HOME", "TMPDIR"].contains($0.key) }
-		guard let version = run(php, PHPStubScript.fingerprint, environment, output: scratch, timeout: timeout) else { return nil }
+		guard let version = run(php, PHPStubScript.fingerprint, environment, timeout: timeout) else { return nil }
 		let key = SHA256.hash(data: version + Data(PHPStubScript.declarations.utf8))
 		let file = cache.appendingPathComponent(key.prefix(16).map { String(format: "%02x", $0) }.joined() + ".php")
 		if fm.fileExists(atPath: file.path) { return file }
-		guard let stubs = run(php, PHPStubScript.declarations, environment, output: scratch, timeout: timeout),
+		guard let stubs = run(php, PHPStubScript.declarations, environment, timeout: timeout),
 		      // Cut off output (a crash, a full disk) is not cached.
 		      stubs.suffix(64).range(of: Data(PHPStubScript.endMarker.utf8)) != nil,
 		      (try? stubs.write(to: file, options: .atomic)) != nil else { return nil }
@@ -32,29 +30,11 @@ nonisolated public enum PHPStubs {
 		return base.appendingPathComponent(Bundle.main.bundleIdentifier ?? "MinorIDE").appendingPathComponent("php-stubs")
 	}
 
-	/// The standard output of `php -r script`, collected in a file so a long one cannot block.
-	private static func run(_ php: String, _ script: String, _ environment: [String: String], output: URL,
-	                        timeout: TimeInterval) -> Data? {
-		guard FileManager.default.createFile(atPath: output.path, contents: nil),
-		      let handle = try? FileHandle(forWritingTo: output) else { return nil }
-		defer { try? handle.close() }
-		let process = Process()
-		process.executableURL = URL(fileURLWithPath: php)
-		process.arguments = ["-d", "display_errors=stderr", "-d", "auto_prepend_file=", "-d", "xdebug.mode=off", "-r", script]
-		process.environment = environment
-		process.currentDirectoryURL = URL(fileURLWithPath: "/")
-		process.standardInput = FileHandle.nullDevice
-		process.standardOutput = handle
-		process.standardError = FileHandle.nullDevice
-		let done = DispatchSemaphore(value: 0)
-		process.terminationHandler = { _ in done.signal() }
-		guard (try? process.run()) != nil else { return nil }
-		if done.wait(timeout: .now() + timeout) == .timedOut {
-			kill(process.processIdentifier, SIGKILL)
-			return nil
-		}
-		guard process.terminationStatus == 0,
-		      let size = try? output.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= maxSize else { return nil }
-		return try? Data(contentsOf: output)
+	/// The standard output of `php -r script`.
+	private static func run(_ php: String, _ script: String, _ environment: [String: String], timeout: TimeInterval) -> Data? {
+		let arguments = ["-d", "display_errors=stderr", "-d", "auto_prepend_file=", "-d", "xdebug.mode=off", "-r", script]
+		let result = ToolProcess.run(php, arguments, environment: environment, directory: URL(fileURLWithPath: "/"),
+		                             timeout: timeout, limit: maxSize)
+		return result?.status == 0 ? result?.stdout : nil
 	}
 }

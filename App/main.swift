@@ -1,22 +1,7 @@
 import MinorUpdater
 import AppKit
 
-// Usage: MinorIDE [file]        opens a file (phase-0 spike window)
-//        MinorIDE --dump-menu   prints the menu bar (add -AppleLanguages "(cs)" to check Czech)
-//        MinorIDE --l10n-sample prints plural forms for several counts (same -AppleLanguages trick)
-//        MinorIDE --bench       runs the editor spike benchmark and prints results
-//        MinorIDE --bench-startup   prints launch time, welcome window time and idle memory (spike S3)
-//        MinorIDE --snapshot <png> [file]   renders the editor to a PNG (visual check)
-//        MINORIDE_FONT_SIZE=40 enlarges the font, useful with --snapshot
-//        MINORIDE_FIND=<query> with --snapshot opens Find and Replace and saves the bar too
-//        MINORIDE_FOLD=<line> with --snapshot folds the region headed by that line
-//        MINORIDE_SCROLL=<line> with --snapshot scrolls that line to the top (pinned enclosing lines)
-//        MINORIDE_SPLIT=right|down with --snapshot splits the editor and prints the pane frames
-//        MINORIDE_HISTORY=1 with --snapshot shows Local History of the file (temporary versions)
-//        MINORIDE_WELCOME=1 with --snapshot saves the welcome window and prints its frames
-//        MINORIDE_SETTINGS=<tab> with --snapshot saves that Settings tab (0 General, 1 Formatting)
-//        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
-//        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
+// Usage: MinorIDE [file]   opens a file; Debug builds have more arguments (see Snapshot.swift).
 
 AppLanguage.start()
 let app = NSApplication.shared
@@ -27,12 +12,16 @@ app.run()
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
-	private var documents: [DocumentWindow] = []
-	/// Benchmark/snapshot runs ignore files AppKit passes from the command line. Set at init:
-	/// AppKit delivers files to open before applicationDidFinishLaunching.
+	private(set) var documents: [DocumentWindow] = []
+	/// Snapshot runs ignore files AppKit passes from the command line. Set at init: AppKit
+	/// delivers files to open before applicationDidFinishLaunching.
+#if DEBUG
 	private let utilityMode = ["--snapshot", "--dump-menu", "--l10n-sample"].contains(CommandLine.arguments.dropFirst().first ?? "")
+#else
+	private let utilityMode = false
+#endif
 
-	/// Editor of the most recently opened window (benchmark and snapshot use it).
+	/// Editor of the most recently opened window (snapshot runs use it).
 	var editor: EditorView! { documents.last?.editor }
 
 	func applicationDidFinishLaunching(_ notification: Notification) {
@@ -40,46 +29,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		let args = CommandLine.arguments.dropFirst()
 		WindowFrameKeeper.enabled = !utilityMode
 		if utilityMode { setvbuf(stdout, nil, _IOLBF, 0) } // results survive even if the run is killed
-		if args.first == "--l10n-sample" { // prints plural forms of the loaded language
-			print([0, 1, 2, 3, 4, 5, 11, 21, 22, 25, 101].map { Strings.format.spaceCount(count: $0) }.joined(separator: ", "))
-			NSApp.terminate(nil)
-			return
-		}
-		if args.first == "--dump-menu" { // prints the menu bar (checks structure and localization)
-			for item in NSApp.mainMenu?.items ?? [] {
-				let sub = item.submenu?.items.map { $0.isSeparatorItem ? "—" : $0.title + ($0.keyEquivalent.isEmpty ? "" : " ⌘" + $0.keyEquivalent)
-					+ ($0.isAlternate ? " (alt)" : "") + ($0.isHidden ? " (hidden)" : "") } ?? []
-				print("\(item.submenu?.title ?? item.title): \(sub.joined(separator: " | "))")
-			}
-			NSApp.terminate(nil)
-			return
-		}
-		if args.first == "--snapshot", args.count >= 2, ProcessInfo.processInfo.environment["MINORIDE_WELCOME"] != nil {
-			showWelcome(nil)
-			WelcomeWindow.shared.snapshot(to: args[args.startIndex + 1])
-			NSApp.terminate(nil)
-			return
-		}
-		if args.first == "--snapshot", args.count >= 2, let tab = ProcessInfo.processInfo.environment["MINORIDE_SETTINGS"].flatMap(Int.init) {
-			SettingsWindow.shared.snapshot(tab: tab, to: args[args.startIndex + 1])
-			NSApp.terminate(nil)
-			return
-		}
-		if args.first == "--snapshot", args.count >= 2 {
-			EditorView.wrapsLines = ProcessInfo.processInfo.environment["MINORIDE_WRAP"] != nil
-			let size = ProcessInfo.processInfo.environment["MINORIDE_FONT_SIZE"].flatMap(Double.init)
-			// Not the user's settings, and the same on every display.
-			EditorView.editorFont = EditorView.font(family: nil, size: size.map { CGFloat($0) }, nonRetina: false)
-			if let file = args.dropFirst(2).first {
-				open(URL(fileURLWithPath: file))
-			} else {
-				openWindow(text: "snapshot", title: "snapshot")
-			}
-			snapshot(to: args[args.startIndex + 1])
-			print(documents.last?.window.title ?? "")
-			NSApp.terminate(nil)
-			return
-		}
+#if DEBUG
+		if runUtility(args) { return }
+#endif
 		Self.loadEditorSettings()
 		if !utilityMode { AppUpdates.updater.startAutomaticChecks() }
 		// The automatic font follows the displays being connected or removed.
@@ -111,7 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
 	func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
-	/// Untitled window (also used by the benchmark).
+	/// Untitled window.
 	func openWindow(text: String, title: String) {
 		add(DocumentWindow(text: text))
 	}
@@ -301,7 +253,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		let settings = SettingsFile.load(SettingsFile.userURL)
 		EditorView.wrapsLines = settings?.wrapLines ?? false
 		EditorView.showsStickyLines = settings?.stickyLines ?? true
-		let size = ProcessInfo.processInfo.environment["MINORIDE_FONT_SIZE"].flatMap(Double.init) ?? settings?.fontSize
+		var size = settings?.fontSize
+#if DEBUG
+		size = ProcessInfo.processInfo.environment["MINORIDE_FONT_SIZE"].flatMap(Double.init) ?? size
+#endif
 		EditorView.editorFont = EditorView.font(family: settings?.fontFamily, size: size.map { CGFloat($0) })
 	}
 
@@ -379,121 +334,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
 	private var current: DocumentWindow? {
 		documents.first { $0.window == NSApp.keyWindow } ?? documents.last
-	}
-
-	/// Gutter and visible text composed by hand (cacheDisplay of the scroll view ignores the
-	/// ruler's content inset), plus the caret layer that cacheDisplay skips.
-	func snapshot(to path: String) {
-		guard let view = editor.enclosingScrollView else { return }
-		// A project window is also saved whole as <png>-window.png (sidebar included);
-		// MINORIDE_OPEN=<file> opens a file of the project first.
-		if let doc = documents.last, doc.project != nil {
-			if let file = ProcessInfo.processInfo.environment["MINORIDE_OPEN"] { open(URL(fileURLWithPath: file)) }
-			let window = (documents.last ?? doc).window
-			window.displayIfNeeded()
-			if let bar = documents.last?.statusBar {
-				print("status bar", NSStringFromRect(bar.convert(bar.bounds, to: nil)), bar.summary)
-			}
-			if ProcessInfo.processInfo.environment["MINORIDE_BOTTOM_CHECK"] != nil { documents.last?.checkBottomPanelButton() }
-			if ProcessInfo.processInfo.environment["MINORIDE_LSP_CHECK"] != nil, let doc = documents.last, let project = doc.project, let url = doc.url {
-				project.languageServers.checkForSnapshot(doc.editor, url: url, pane: doc.focusedPane, usages: project.usages)
-				print("status bar after:", doc.statusBar.summary)
-			}
-			if let query = ProcessInfo.processInfo.environment["MINORIDE_FIND_IN_PROJECT"], let doc = documents.last, let project = doc.project {
-				doc.findInProject(nil)
-				project.findInFiles.focus(query: query)
-				let deadline = Date().addingTimeInterval(5)
-				while !project.findInFiles.isIdle && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
-				RunLoop.main.run(until: Date().addingTimeInterval(0.1))
-				print("find in project:", project.findInFiles.statusText)
-				for row in project.findInFiles.rowsForSnapshot.prefix(12) { print("  ", row) }
-			}
-			if let query = ProcessInfo.processInfo.environment["MINORIDE_QUICKOPEN"], let doc = documents.last {
-				doc.openQuickly(nil)
-				let panel = window.childWindows?.compactMap { $0 as? QuickOpenPanel }.first
-				panel?.typeForSnapshot(query)
-				let deadline = Date().addingTimeInterval(3)
-				while panel?.rowsForSnapshot.isEmpty != false && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
-				print("quick open", NSStringFromRect(panel?.frame ?? .zero), "in", NSStringFromRect(window.frame))
-				for row in panel?.rowsForSnapshot ?? [] { print("  ", row) }
-			}
-			if let content = window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
-				content.cacheDisplay(in: content.bounds, to: rep)
-				try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-window.png")))
-			}
-		}
-		// MINORIDE_FOLD=<line> folds the region headed by that line (1-based).
-		if let line = ProcessInfo.processInfo.environment["MINORIDE_FOLD"].flatMap(Int.init) { editor.toggleFold(atLine: line - 1) }
-		if let line = ProcessInfo.processInfo.environment["MINORIDE_SCROLL"].flatMap(Int.init) {
-			editor.scroll(NSPoint(x: 0, y: editor.y(ofLine: line - 1)))
-			print("sticky", editor.sticky.map { "\($0.lines.map { $0 + 1 }) \(NSStringFromRect($0.frame))" } ?? "-")
-		}
-		if let split = ProcessInfo.processInfo.environment["MINORIDE_SPLIT"], let doc = documents.last {
-			doc.split(vertical: split != "down")
-			for pane in [doc.editor, doc.splitEditor].compactMap({ $0 }) {
-				print("pane", pane.enclosingScrollView.map { NSStringFromRect($0.convert($0.bounds, to: nil)) } ?? "-",
-				      "editor", NSStringFromSize(pane.frame.size), "caret", pane.caret, "first responder", doc.window.firstResponder === pane)
-			}
-		}
-		// MINORIDE_HISTORY=1 fills a temporary Local History with two versions of the file and
-		// also saves its window as <png>-history.png (the file itself is not written).
-		if ProcessInfo.processInfo.environment["MINORIDE_HISTORY"] != nil, let doc = documents.last, let url = doc.url {
-			let history = LocalHistory(root: FileManager.default.temporaryDirectory.appendingPathComponent("MinorIDE-history-\(UUID().uuidString)"))
-			FileDocument.history = history
-			let text = doc.document.text.rope.string
-			try? history.record(Data(("// older\n" + text).utf8), for: url.standardizedFileURL.path, date: Date().addingTimeInterval(-90_000))
-			try? history.record(Data(text.replacingOccurrences(of: "\n", with: "\n\n", options: [], range: text.range(of: "\n")).utf8), for: url.standardizedFileURL.path)
-			doc.showLocalHistory(nil)
-			if let window = NSApp.windows.first(where: { $0.subtitle == Strings.menu.localHistory }), let content = window.contentView {
-				window.displayIfNeeded()
-				print("history", NSStringFromSize(content.bounds.size), doc.document.versions.count)
-				if let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
-					content.cacheDisplay(in: content.bounds, to: rep)
-					try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-history.png")))
-				}
-			}
-			try? FileManager.default.removeItem(at: history.root)
-		}
-		// MINORIDE_FIND=<query> opens Find and Replace first and also saves the bar as <png>-find.png.
-		if let query = ProcessInfo.processInfo.environment["MINORIDE_FIND"], let doc = documents.last {
-			doc.showFindBar(replace: true)
-			doc.find.origin = 0
-			doc.find.query.text = query
-			doc.findBarView.syncFromController()
-			let deadline = Date().addingTimeInterval(2)
-			while doc.find.matches.isEmpty && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
-			doc.findBarView.updateStatus()
-			doc.window.displayIfNeeded()
-			let bar = doc.findBarView
-			if let rep = bar.bitmapImageRepForCachingDisplay(in: bar.bounds) {
-				bar.cacheDisplay(in: bar.bounds, to: rep)
-				try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-find.png")))
-			}
-		}
-		editor.window?.makeFirstResponder(editor)
-		editor.window?.displayIfNeeded()
-		guard let canvas = view.bitmapImageRepForCachingDisplay(in: view.bounds),
-		      let ctx = NSGraphicsContext(bitmapImageRep: canvas) else { return }
-		NSGraphicsContext.current = ctx
-		ctx.cgContext.scaleBy(x: CGFloat(canvas.pixelsWide) / view.bounds.width, y: CGFloat(canvas.pixelsHigh) / view.bounds.height)
-		// The bitmap context is not flipped; the scroll view may be.
-		func canvasY(_ y: CGFloat) -> CGFloat { view.isFlipped ? view.bounds.height - y : y }
-		NSColor.textBackgroundColor.setFill()
-		view.bounds.fill()
-		for part in [editor, editor.gutter, editor.sticky.flatMap { $0.isHidden ? nil : $0 }] as [NSView?] { // the gutter floats over the text's inset
-			// The ruler is not clipped by the scroll view, so its visibleRect can exceed its bounds.
-			let visible = part?.visibleRect.intersection(part?.bounds ?? .zero) ?? .zero
-			guard let part, let rep = part.bitmapImageRepForCachingDisplay(in: visible) else { continue }
-			part.cacheDisplay(in: visible, to: rep)
-			let r = part.convert(visible, to: view)
-			rep.draw(in: NSRect(x: r.minX, y: canvasY(r.maxY), width: r.width, height: r.height))
-		}
-		let origin = editor.convert(NSPoint.zero, to: view)
-		ctx.cgContext.translateBy(x: origin.x, y: canvasY(origin.y))
-		ctx.cgContext.scaleBy(x: 1, y: canvasY(editor.convert(NSPoint(x: 0, y: 1), to: view).y) - canvasY(origin.y))
-		editor.renderCarets(in: ctx.cgContext)
-		NSGraphicsContext.current = nil
-		try? canvas.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
 	}
 
 	// MARK: Menu actions
@@ -712,10 +552,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		urls.forEach(open)
 	}
 
+	var hasUnsavedDocuments: Bool { documents.contains { $0.documents.contains(where: \.isEdited) } }
+
 	/// Asks about unsaved documents one by one, each as a sheet on its window.
 	func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
 		let edited = documents.filter { window in window.documents.contains(where: \.isEdited) }
-		guard !edited.isEmpty, !utilityMode else { return .terminateNow } // benchmark windows are scratch
+		guard !edited.isEmpty, !utilityMode else { return .terminateNow } // snapshot windows are scratch
 		confirmNext(edited[...])
 		return .terminateLater
 	}

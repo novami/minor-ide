@@ -180,6 +180,7 @@ final class WelcomeWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 		return background
 	}
 
+#if DEBUG
 	/// Saves the window (controls drawn by hosted layers may be missing) and prints frames.
 	/// `MINORIDE_WELCOME` may list paths (separated by `:`) to show instead of the recent list.
 	func snapshot(to path: String) {
@@ -199,6 +200,7 @@ final class WelcomeWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 			try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
 		}
 	}
+#endif
 
 	// MARK: Opening
 

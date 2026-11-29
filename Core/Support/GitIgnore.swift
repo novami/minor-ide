@@ -5,7 +5,7 @@ import Foundation
 /// (folders only), anchoring by a `/` at the start or in the middle, `*`, `?`, `[…]` and `**`.
 nonisolated public struct GitIgnore: Sendable {
 	struct Rule: Sendable {
-		let pattern: [UInt8]
+		let pattern: Glob
 		let negate: Bool
 		let dirOnly: Bool
 		/// Contains a slash: matched against the whole relative path, else against the name.
@@ -29,7 +29,7 @@ nonisolated public struct GitIgnore: Sendable {
 			guard !line.isEmpty else { continue }
 			let anchored = line.contains(UInt8(ascii: "/"))
 			if line.first == UInt8(ascii: "/") { line.removeFirst() }
-			rules.append(Rule(pattern: line, negate: negate, dirOnly: dirOnly, anchored: anchored))
+			rules.append(Rule(pattern: Glob(String(decoding: line, as: UTF8.self)), negate: negate, dirOnly: dirOnly, anchored: anchored))
 		}
 		self.rules = rules
 	}
@@ -38,79 +38,13 @@ nonisolated public struct GitIgnore: Sendable {
 
 	/// true = ignored, false = explicitly not ignored (`!`), nil = no pattern matches.
 	public func match(_ relativePath: String, isDirectory: Bool) -> Bool? {
-		let path = Array(relativePath.utf8)
-		let name = path.lastIndex(of: UInt8(ascii: "/")).map { Array(path[($0 + 1)...]) } ?? path
+		let path = Array(relativePath.unicodeScalars)[...]
+		let name = path.lastIndex(of: "/").map { path[($0 + 1)...] } ?? path
 		for rule in rules.reversed() {
 			if rule.dirOnly && !isDirectory { continue }
-			let subject = rule.anchored ? path : name
-			if Self.glob(rule.pattern[...], subject[...]) { return !rule.negate }
+			if rule.pattern.matches(rule.anchored ? path : name) { return !rule.negate }
 		}
 		return nil
-	}
-
-	/// Glob match of a whole string; `*` and `?` stop at `/`, `**` crosses folders.
-	static func glob(_ p: ArraySlice<UInt8>, _ s: ArraySlice<UInt8>) -> Bool {
-		let slash = UInt8(ascii: "/"), star = UInt8(ascii: "*")
-		var p = p, s = s
-		while let c = p.first {
-			if c == star {
-				if p.dropFirst().first == star {
-					// `**/` matches zero or more folders, a trailing `**` everything.
-					var rest = p.dropFirst(2)
-					if rest.isEmpty { return true }
-					if rest.first == slash { rest = rest.dropFirst() }
-					var t = s
-					while true {
-						if glob(rest, t) { return true }
-						guard let i = t.firstIndex(of: slash) else { return false }
-						t = t[(i + 1)...]
-					}
-				}
-				let rest = p.dropFirst()
-				var t = s
-				while true {
-					if glob(rest, t) { return true }
-					guard let f = t.first, f != slash else { return false }
-					t = t.dropFirst()
-				}
-			}
-			guard let f = s.first else { return false }
-			if c == UInt8(ascii: "?") {
-				guard f != slash else { return false }
-			} else if c == UInt8(ascii: "[") {
-				guard let (ok, next) = bracket(p, f), ok, f != slash else { return false }
-				p = next
-				s = s.dropFirst()
-				continue
-			} else {
-				var lit = c
-				if c == UInt8(ascii: "\\"), let e = p.dropFirst().first { lit = e; p = p.dropFirst() }
-				guard lit == f else { return false }
-			}
-			p = p.dropFirst()
-			s = s.dropFirst()
-		}
-		return s.isEmpty
-	}
-
-	/// `[abc]`, `[a-z]`, `[!x]`: whether `c` matches, and the pattern after the class.
-	private static func bracket(_ p: ArraySlice<UInt8>, _ c: UInt8) -> (Bool, ArraySlice<UInt8>)? {
-		var i = p.index(after: p.startIndex)
-		var negate = false
-		if i < p.endIndex, p[i] == UInt8(ascii: "!") || p[i] == UInt8(ascii: "^") { negate = true; i += 1 }
-		var matched = false, first = true
-		while i < p.endIndex, p[i] != UInt8(ascii: "]") || first {
-			first = false
-			if i + 2 < p.endIndex, p[i + 1] == UInt8(ascii: "-"), p[i + 2] != UInt8(ascii: "]") {
-				if p[i] <= c && c <= p[i + 2] { matched = true }
-				i += 3
-			} else {
-				if p[i] == c { matched = true }
-				i += 1
-			}
-		}
-		guard i < p.endIndex else { return nil }
-		return (matched != negate, p[(i + 1)...])
 	}
 }
 

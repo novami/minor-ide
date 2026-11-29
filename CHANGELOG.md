@@ -4,7 +4,7 @@ All notable changes are listed here. The project has no tagged release yet.
 
 ## Unreleased
 
-- Migration to the Minor common base: Xcode project with `Config/*.xcconfig`, MinorLog, MinorKeychain, MinorUpdater, SwiftTerm 1.18.0, XCTest, SwiftLint `--strict` in CI.
+- Migration to the Minor common base: Xcode project with `Config/*.xcconfig`, MinorKeychain, MinorUpdater, SwiftTerm 1.18.0, XCTest, SwiftLint `--strict` in CI.
 - Full-text PHP tokenizer (`Core/PHP`) for the upcoming parser; the highlighter knows `die`, `__halt_compiler` and magic constants.
 - PHP parser: declarations, statements, expressions and string interpolation with error recovery into a flat syntax tree.
 - PHP jump to definition (⌘B, ⌘+click) for classes, functions, constants and members of statically known classes.
@@ -13,3 +13,5 @@ All notable changes are listed here. The project has no tagged release yet.
 - PHP rename (⇧F6) with a preview: local variables, and the project's classes, functions, constants and members, including overriding and implemented ones; a class file named after the class is renamed with it. Doc comments, strings and uncertain places stay unchanged.
 - PHP completion of members of statically known classes, variables, and class, function and constant names with `use` imports.
 - PHP types from declarations, PHPDoc (`@var`, `@param`, `@return`, `@property`, `@method`) and assignments: members are completed and found through variables, properties and call chains.
+- Security: programs in the terminal cannot use the clipboard and open only web and mail links; clone refuses passwords in addresses and unencrypted protocols; project passwords have their own Keychain accounts; gopls is installed in a pinned version.
+- Fixed: replace in files could damage files their encoding cannot hold; some ignore patterns froze the app; a malformed language server message crashed it; PHP rename could write through a link out of the project; installing an update with unsaved files.

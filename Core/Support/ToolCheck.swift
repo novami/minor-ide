@@ -45,24 +45,9 @@ nonisolated public struct ToolCheck: Sendable, Equatable {
 		return 0
 	}
 
+	/// The standard output followed by the error output (`ssh -V` writes there).
 	private static func runProcess(_ path: String, _ arguments: [String], environment: [String: String], timeout: TimeInterval) -> String? {
-		let process = Process()
-		process.executableURL = URL(fileURLWithPath: path)
-		process.arguments = arguments
-		process.environment = environment
-		process.standardInput = FileHandle.nullDevice
-		let pipe = Pipe()
-		process.standardOutput = pipe
-		process.standardError = pipe // ssh -V writes to stderr
-		let done = DispatchSemaphore(value: 0)
-		process.terminationHandler = { _ in done.signal() }
-		guard (try? process.run()) != nil else { return nil }
-		if done.wait(timeout: .now() + timeout) == .timedOut {
-			process.terminate()
-			return nil
-		}
-		// The tool has exited; what it wrote is in the pipe (version output is small).
-		let data = (try? pipe.fileHandleForReading.readToEnd())
-		return data.map { String(decoding: $0, as: UTF8.self) }
+		ToolProcess.run(path, arguments, environment: environment, timeout: timeout, limit: 1 << 20)
+			.map { String(decoding: $0.stdout + $0.stderr, as: UTF8.self) }
 	}
 }

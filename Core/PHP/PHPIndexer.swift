@@ -141,15 +141,9 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 	private func walk(_ folder: String, into found: inout Set<String>) {
 		var stack = [folder]
 		while let current = stack.popLast(), found.count < Self.maxFiles, !isStopped {
-			guard let dir = opendir(paths.root.path + "/" + current) else { continue }
-			defer { closedir(dir) }
-			while let entry = readdir(dir) {
-				let name = withUnsafePointer(to: entry.pointee.d_name) {
-					$0.withMemoryRebound(to: CChar.self, capacity: Int(entry.pointee.d_namlen) + 1) { String(cString: $0) }
-				}
-				if name == "." || name == ".." || name == "node_modules" || ExclusionPolicy.neverRead(name) { continue }
-				let child = current + "/" + name
-				if entry.pointee.d_type == DT_DIR {
+			for entry in DirectoryReader.entries(paths.root.path + "/" + current) where entry.name != "node_modules" {
+				let child = current + "/" + entry.name
+				if entry.isFolder {
 					stack.append(child)
 				} else if autoload.covers(child) {
 					found.insert(child)

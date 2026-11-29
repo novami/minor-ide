@@ -55,9 +55,11 @@ nonisolated extension L10n {
 			"folderNameLabel": "Folder name:",
 			"gitNotInstalled": "Git is not installed. Install the Command Line Tools with “xcode-select --install”.",
 			"gitNotStarted": "Git could not be started.",
+			"passwordInAddress": "Remove the password or token from the address; Git asks the Keychain or SSH for it.",
 			"repository": "Repository:",
 			"repositoryAddress": "Repository address",
-			"title": "Clone Git Repository"
+			"title": "Clone Git Repository",
+			"unencryptedAddress": "Unencrypted addresses are not accepted. Use https or ssh."
 		},
 		"codeActions": {
 			"cannotRename": "This element cannot be renamed.",
@@ -231,7 +233,7 @@ nonisolated extension L10n {
 		"languageServers": {
 			"install": "Install",
 			"installGopls": "Install gopls?",
-			"installGoplsInfo": "Go code intelligence needs gopls. MinorIDE runs “go install golang.org/x/tools/gopls@latest”, which downloads it from the Go module proxy into your Go bin folder.",
+			"installGoplsInfo": "Go code intelligence needs gopls. MinorIDE runs “{command}”, which downloads it from the Go module proxy into your Go bin folder.",
 			"installing": "Installing…",
 			"log": "Language Server Log",
 			"lookingForGopls": "Looking for gopls…",
@@ -540,7 +542,8 @@ nonisolated extension L10n {
 			"startingGopls": "Starting gopls…",
 			"statusBar": "Status Bar",
 			"tabWidthValue": "Tab Width: {width}",
-			"tabsWithWidth": "Tabs ({width})"
+			"tabsWithWidth": "Tabs ({width})",
+			"undecodableReadOnly": "The file has bytes its encoding cannot show, so it is read only."
 		},
 		"terminal": {
 			"closeTab": "Close Terminal Tab",
@@ -578,6 +581,8 @@ nonisolated extension L10n {
 			"currentVersion": "Current version",
 			"installNow": "Install and Restart",
 			"releaseNotes": "Release notes",
+			"saveFirst": "Save your files first",
+			"saveFirstInfo": "Save or close the edited files, then install the update.",
 			"statusAvailable": "A new version is available.",
 			"statusChecking": "Checking…",
 			"statusDownloading": "Downloading…",
@@ -680,9 +685,11 @@ nonisolated public enum Strings {
 		public static var folderNameLabel: String { L10n.string("clone.folderNameLabel") }
 		public static var gitNotInstalled: String { L10n.string("clone.gitNotInstalled") }
 		public static var gitNotStarted: String { L10n.string("clone.gitNotStarted") }
+		public static var passwordInAddress: String { L10n.string("clone.passwordInAddress") }
 		public static var repository: String { L10n.string("clone.repository") }
 		public static var repositoryAddress: String { L10n.string("clone.repositoryAddress") }
 		public static var title: String { L10n.string("clone.title") }
+		public static var unencryptedAddress: String { L10n.string("clone.unencryptedAddress") }
 	}
 	nonisolated public enum codeActions {
 		public static var cannotRename: String { L10n.string("codeActions.cannotRename") }
@@ -838,7 +845,7 @@ nonisolated public enum Strings {
 	nonisolated public enum languageServers {
 		public static var install: String { L10n.string("languageServers.install") }
 		public static var installGopls: String { L10n.string("languageServers.installGopls") }
-		public static var installGoplsInfo: String { L10n.string("languageServers.installGoplsInfo") }
+		public static func installGoplsInfo(command: some CustomStringConvertible) -> String { L10n.string("languageServers.installGoplsInfo", ["command": .text(String(describing: command))]) }
 		public static var installing: String { L10n.string("languageServers.installing") }
 		public static var log: String { L10n.string("languageServers.log") }
 		public static var lookingForGopls: String { L10n.string("languageServers.lookingForGopls") }
@@ -1130,6 +1137,7 @@ nonisolated public enum Strings {
 		public static var statusBar: String { L10n.string("statusBar.statusBar") }
 		public static func tabWidthValue(width: some CustomStringConvertible) -> String { L10n.string("statusBar.tabWidthValue", ["width": .text(String(describing: width))]) }
 		public static func tabsWithWidth(width: some CustomStringConvertible) -> String { L10n.string("statusBar.tabsWithWidth", ["width": .text(String(describing: width))]) }
+		public static var undecodableReadOnly: String { L10n.string("statusBar.undecodableReadOnly") }
 	}
 	nonisolated public enum terminal {
 		public static var closeTab: String { L10n.string("terminal.closeTab") }
@@ -1167,6 +1175,8 @@ nonisolated public enum Strings {
 		public static var currentVersion: String { L10n.string("updates.currentVersion") }
 		public static var installNow: String { L10n.string("updates.installNow") }
 		public static var releaseNotes: String { L10n.string("updates.releaseNotes") }
+		public static var saveFirst: String { L10n.string("updates.saveFirst") }
+		public static var saveFirstInfo: String { L10n.string("updates.saveFirstInfo") }
 		public static var statusAvailable: String { L10n.string("updates.statusAvailable") }
 		public static var statusChecking: String { L10n.string("updates.statusChecking") }
 		public static var statusDownloading: String { L10n.string("updates.statusDownloading") }

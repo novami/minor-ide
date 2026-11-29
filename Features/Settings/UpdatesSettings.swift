@@ -3,6 +3,7 @@ import SwiftUI
 
 struct UpdatesSettingsView: View {
 	@Bindable var updater: Updater
+	@State private var asksToSave = false
 
 	private var status: String {
 		switch updater.state {
@@ -35,7 +36,7 @@ struct UpdatesSettingsView: View {
 					Button(Strings.updates.checkNow) { Task { await updater.checkForUpdates() } }
 						.disabled(!updater.isAvailable || updater.state == .checking)
 					if case .available = updater.state {
-						Button(Strings.updates.installNow) { Task { await updater.installUpdate() } }
+						Button(Strings.updates.installNow) { install() }
 					}
 				}
 			}
@@ -46,5 +47,17 @@ struct UpdatesSettingsView: View {
 			}
 		}
 		.formStyle(.grouped)
+		.alert(Strings.updates.saveFirst, isPresented: $asksToSave) {} message: {
+			Text(Strings.updates.saveFirstInfo)
+		}
+	}
+
+	/// Installing replaces the app before it quits, so quitting must not stop for unsaved files.
+	private func install() {
+		if (NSApp.delegate as? AppDelegate)?.hasUnsavedDocuments == true {
+			asksToSave = true
+		} else {
+			Task { await updater.installUpdate() }
+		}
 	}
 }

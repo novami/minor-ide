@@ -164,6 +164,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		field.currentEditor()?.selectAll(nil)
 	}
 
+#if DEBUG
 	// Snapshot mode.
 	var isIdle: Bool { !running && !flushScheduled }
 	var statusText: String { status.stringValue }
@@ -176,6 +177,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 			}
 		}
 	}
+#endif
 
 	// MARK: Searching
 
@@ -493,6 +495,8 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 					try rope.replacements(of: query, with: template, preserveCase: false)
 						.filter { lines.contains(rope.line(containing: $0.0.lowerBound)) }
 				}
+			} catch let error as CocoaError where error.code == .fileWriteInapplicableStringEncoding {
+				failed.append(f.result.path + " – " + error.localizedDescription)
 			} catch {
 				failed.append(f.result.path)
 			}

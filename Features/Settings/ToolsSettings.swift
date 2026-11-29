@@ -17,7 +17,7 @@ struct ToolSpec: Sendable {
 			ToolSpec(name: "go", arguments: ["version"], minimum: "1.22", purpose: Strings.tools.goLanguageFeatures,
 			         hint: Strings.tools.installGo),
 			ToolSpec(name: "gopls", arguments: ["version"], minimum: "0.16", purpose: Strings.tools.goCodeIntelligence,
-			         hint: "go install golang.org/x/tools/gopls@latest"),
+			         hint: "go " + Gopls.installArguments.joined(separator: " ")),
 			ToolSpec(name: "dlv", arguments: ["version"], minimum: "1.22", purpose: Strings.tools.goDebugging,
 			         hint: "go install github.com/go-delve/delve/cmd/dlv@latest"),
 			ToolSpec(name: "php", arguments: ["--version"], minimum: "7.2", purpose: Strings.tools.phpstanFormatters,

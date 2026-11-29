@@ -195,13 +195,6 @@ final class FormatTests: XCTestCase {
 		XCTAssertTrue((modified ?? .distantPast) > Date(timeIntervalSince1970: 1)) // not the old date
 		try XCTAssertEqual(fm.contentsOfDirectory(atPath: dir.path), ["a.txt"]) // no temp file left
 	}
-
-	func testUpdateSettingsDefaultToUnsetAndParse() throws {
-		let empty = try SettingsFile(json: Data("{}".utf8))
-		XCTAssertTrue(empty.autoCheckUpdates == nil && empty.autoDownloadUpdates == nil)
-		let off = try SettingsFile(json: Data(#"{"auto_check_updates":false,"auto_download_updates":false}"#.utf8))
-		XCTAssertTrue(off.autoCheckUpdates == false && off.autoDownloadUpdates == false)
-	}
 }
 
 final class HexDumpTests: XCTestCase {

@@ -17,35 +17,9 @@ nonisolated public struct LoginEnvironment: Sendable, Equatable {
 	                        environment: [String: String] = ProcessInfo.processInfo.environment,
 	                        timeout: TimeInterval = 5) -> LoginEnvironment {
 		let marker = "MINORIDE-ENV-" + UUID().uuidString
-		let process = Process()
-		process.executableURL = URL(fileURLWithPath: shell)
-		process.arguments = ["-l", "-i", "-c", "printf '%s' \(marker); /usr/bin/env -0; printf '%s' \(marker)"]
-		process.environment = environment
-		process.standardInput = FileHandle.nullDevice
-		process.standardError = FileHandle.nullDevice
-		let pipe = Pipe()
-		process.standardOutput = pipe
-		let done = DispatchSemaphore(value: 0)
-		process.terminationHandler = { _ in done.signal() }
-		let output = OutputBuffer()
-		let read = DispatchSemaphore(value: 0)
-		let reading = Thread {
-			output.data = pipe.fileHandleForReading.readDataToEndOfFile()
-			read.signal()
-		}
-		do {
-			try process.run()
-		} catch {
-			return fallback(environment)
-		}
-		reading.start()
-		if done.wait(timeout: .now() + timeout) == .timedOut {
-			process.terminate()
-			return fallback(environment)
-		}
-		// A background job started by .zshrc may keep the pipe open: don't wait for it long.
-		guard read.wait(timeout: .now() + 1) == .success else { return fallback(environment) }
-		guard process.terminationStatus == 0, let values = parse(output.data, marker: marker) else { return fallback(environment) }
+		let result = ToolProcess.run(shell, ["-l", "-i", "-c", "printf '%s' \(marker); /usr/bin/env -0; printf '%s' \(marker)"],
+		                             environment: environment, timeout: timeout, limit: 8 << 20)
+		guard let result, result.status == 0, let values = parse(result.stdout, marker: marker) else { return fallback(environment) }
 		return LoginEnvironment(values: values, fromShell: true)
 	}
 
@@ -79,15 +53,5 @@ nonisolated public struct LoginEnvironment: Sendable, Equatable {
 			if FileManager.default.isExecutableFile(atPath: candidate) { return candidate }
 		}
 		return nil
-	}
-}
-
-/// Output of the shell, written by the reader thread once.
-nonisolated private final class OutputBuffer: @unchecked Sendable {
-	private let lock = NSLock()
-	private var _data = Data()
-	var data: Data {
-		get { lock.withLock { _data } }
-		set { lock.withLock { _data = newValue } }
 	}
 }
