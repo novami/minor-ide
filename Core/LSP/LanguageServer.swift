@@ -86,7 +86,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 	static let keptVersions = 32
 
 	private struct Watcher {
-		var glob: LSPGlob
+		var glob: Glob
 		var base: String?
 		var kind: Int
 
@@ -497,13 +497,13 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 		let kind = json["kind"]?.doubleValue.map { Int($0) } ?? 7
 		switch json["globPattern"] {
 		case .string(let pattern):
-			return Watcher(glob: LSPGlob(pattern), base: nil, kind: kind)
+			return Watcher(glob: Glob(pattern, braces: true), base: nil, kind: kind)
 		case .some(let rel):
 			// RelativePattern: baseUri is a URI or a WorkspaceFolder.
 			guard let pattern = rel["pattern"]?.stringValue,
 			      let base = rel["baseUri"]?.stringValue ?? rel["baseUri"]?["uri"]?.stringValue,
 			      let url = URL(string: base), url.isFileURL else { return nil }
-			return Watcher(glob: LSPGlob(pattern), base: url.standardizedFileURL.path, kind: kind)
+			return Watcher(glob: Glob(pattern, braces: true), base: url.standardizedFileURL.path, kind: kind)
 		case nil:
 			return nil
 		}

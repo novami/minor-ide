@@ -5,7 +5,7 @@ nonisolated public struct EditorConfigFile: Sendable {
 	public struct Section: Sendable {
 		public let glob: String
 		public let properties: [String: String]
-		let regex: NSRegularExpression?
+		let pattern: Glob
 	}
 
 	public var root = false
@@ -15,7 +15,7 @@ nonisolated public struct EditorConfigFile: Sendable {
 		var glob: String?
 		var props: [String: String] = [:]
 		func flush() {
-			if let g = glob { sections.append(Section(glob: g, properties: props, regex: EditorConfigFile.regex(for: g))) }
+			if let g = glob { sections.append(Section(glob: g, properties: props, pattern: EditorConfigFile.pattern(for: g))) }
 		}
 		for raw in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
 			let line = raw.trimmingCharacters(in: .whitespaces)
@@ -41,74 +41,16 @@ nonisolated public struct EditorConfigFile: Sendable {
 	/// Properties for a path relative to this file's directory (forward slashes).
 	public func properties(forRelativePath path: String) -> [String: String] {
 		var result: [String: String] = [:]
-		let range = NSRange(path.startIndex..., in: path)
-		for s in sections where s.regex?.firstMatch(in: path, range: range) != nil {
+		for s in sections where s.pattern.matches(path) {
 			result.merge(s.properties) { $1 }
 		}
 		return result
 	}
 
-	/// Converts an EditorConfig glob to an anchored regex. Globs without "/" match at any depth.
-	static func regex(for glob: String) -> NSRegularExpression? {
-		var g = glob
-		let anchored = g.contains("/")
-		if g.hasPrefix("/") { g.removeFirst() }
-		var out = anchored ? "^" : "^(?:.*/)?"
-		let chars = Array(g)
-		var i = 0
-		var braceDepth = 0
-		while i < chars.count {
-			let c = chars[i]
-			switch c {
-			case "\\":
-				i += 1
-				if i < chars.count { out += NSRegularExpression.escapedPattern(for: String(chars[i])) }
-			case "*":
-				if i + 1 < chars.count, chars[i + 1] == "*" {
-					out += ".*"
-					i += 1
-				} else {
-					out += "[^/]*"
-				}
-			case "?": out += "[^/]"
-			case "[":
-				if let close = chars[(i + 1)...].firstIndex(of: "]") {
-					var body = String(chars[(i + 1)..<close])
-					if body.hasPrefix("!") { body = "^" + body.dropFirst() }
-					out += "[" + body.replacingOccurrences(of: "/", with: "") + "]"
-					i = close
-				} else {
-					out += "\\["
-				}
-			case "{":
-				if let close = chars[(i + 1)...].firstIndex(of: "}"),
-				   let range = numericRange(String(chars[(i + 1)..<close])) {
-					out += "(?:" + range.map(String.init).joined(separator: "|") + ")"
-					i = close
-				} else if chars[(i + 1)...].contains("}") {
-					out += "(?:"
-					braceDepth += 1
-				} else {
-					out += "\\{"
-				}
-			case "}" where braceDepth > 0:
-				out += ")"
-				braceDepth -= 1
-			case "," where braceDepth > 0:
-				out += "|"
-			default:
-				out += NSRegularExpression.escapedPattern(for: String(c))
-			}
-			i += 1
-		}
-		return try? NSRegularExpression(pattern: out + "$")
-	}
-
-	/// `{1..3}` → 1, 2, 3 (small ranges only).
-	private static func numericRange(_ s: String) -> ClosedRange<Int>? {
-		let parts = s.components(separatedBy: "..")
-		guard parts.count == 2, let a = Int(parts[0]), let b = Int(parts[1]), a <= b, b - a <= 1000 else { return nil }
-		return a...b
+	/// Globs without "/" match at any depth.
+	static func pattern(for glob: String) -> Glob {
+		let anchored = glob.contains("/")
+		return Glob(glob.hasPrefix("/") ? glob.dropFirst() : glob[...], braces: true, anyDepth: !anchored)
 	}
 }
 

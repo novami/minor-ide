@@ -1,0 +1,23 @@
+import XCTest
+@testable import MinorIDE
+
+final class GlobMatchingTests: XCTestCase {
+	func testPatterns() {
+		XCTAssertTrue(Glob("a/**/b").matches("a/b"))
+		XCTAssertTrue(Glob("a/**/b").matches("a/x/y/b"))
+		XCTAssertFalse(Glob("a/**/b").matches("a/xb"))
+		XCTAssertTrue(Glob("a/**").matches("a/x/y"))
+		XCTAssertTrue(Glob("*.{js,t{s,sx}}", braces: true).matches("a.tsx"))
+		XCTAssertTrue(Glob("v{1..3}", braces: true).matches("v2"))
+		XCTAssertTrue(Glob("a{b", braces: true).matches("a{b"))
+		XCTAssertTrue(Glob("\\*.?").matches("*.č"))
+		XCTAssertTrue(Glob("x", anyDepth: true).matches("a/b/x"))
+	}
+
+	func testHostilePatternsFinish() {
+		let name = String(repeating: "a", count: 200)
+		XCTAssertFalse(Glob(String(repeating: "*a", count: 40) + "*b").matches(name))
+		XCTAssertFalse(Glob(String(repeating: "**a", count: 40) + "b").matches(name))
+		XCTAssertFalse(Glob(String(repeating: "{a,b}", count: 40), braces: true).matches(name))
+	}
+}

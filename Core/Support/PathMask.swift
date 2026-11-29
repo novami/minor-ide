@@ -6,7 +6,7 @@ import Foundation
 /// A path passes when no exclude matches and, if there are includes, one of them matches.
 nonisolated public struct PathMask: Sendable, Equatable {
 	struct Pattern: Sendable, Equatable {
-		let glob: [UInt8]
+		let glob: Glob
 		let anchored: Bool
 	}
 
@@ -22,7 +22,7 @@ nonisolated public struct PathMask: Sendable, Equatable {
 			if s.hasPrefix("/") { s = s.dropFirst() }
 			if s.hasSuffix("/") { s += "**" }
 			guard !s.isEmpty else { continue }
-			let p = Pattern(glob: Array(s.utf8), anchored: s.contains("/"))
+			let p = Pattern(glob: Glob(s), anchored: s.contains("/"))
 			if exclude { exc.append(p) } else { inc.append(p) }
 		}
 		includes = inc
@@ -32,9 +32,9 @@ nonisolated public struct PathMask: Sendable, Equatable {
 	public var isEmpty: Bool { includes.isEmpty && excludes.isEmpty }
 
 	public func matches(_ relativePath: String) -> Bool {
-		let path = Array(relativePath.utf8)
-		let name = path.lastIndex(of: UInt8(ascii: "/")).map { Array(path[($0 + 1)...]) } ?? path
-		func hit(_ p: Pattern) -> Bool { GitIgnore.glob(p.glob[...], (p.anchored ? path : name)[...]) }
+		let path = Array(relativePath.unicodeScalars)[...]
+		let name = path.lastIndex(of: "/").map { path[($0 + 1)...] } ?? path
+		func hit(_ p: Pattern) -> Bool { p.glob.matches(p.anchored ? path : name) }
 		if excludes.contains(where: hit) { return false }
 		return includes.isEmpty || includes.contains(where: hit)
 	}

@@ -36,13 +36,13 @@ final class PositionTests: XCTestCase {
 
 final class GlobTests: XCTestCase {
 	func testPatterns() {
-		XCTAssertTrue(LSPGlob("**/*.go").matches("/p/a/b.go"))
-		XCTAssertTrue(LSPGlob("**/*.go").matches("b.go"))
-		XCTAssertFalse(LSPGlob("**/*.go").matches("/p/b.gox"))
-		XCTAssertTrue(LSPGlob("**/{go.mod,go.sum,go.work}").matches("/p/go.sum"))
-		XCTAssertTrue(LSPGlob("*.[ch]").matches("x.h"))
-		XCTAssertFalse(LSPGlob("*.[!ch]").matches("x.h"))
-		XCTAssertFalse(LSPGlob("*.go").matches("a/b.go"))
-		XCTAssertTrue(LSPGlob("a?c").matches("abc"))
+		XCTAssertTrue(Glob("**/*.go", braces: true).matches("/p/a/b.go"))
+		XCTAssertTrue(Glob("**/*.go", braces: true).matches("b.go"))
+		XCTAssertFalse(Glob("**/*.go", braces: true).matches("/p/b.gox"))
+		XCTAssertTrue(Glob("**/{go.mod,go.sum,go.work}", braces: true).matches("/p/go.sum"))
+		XCTAssertTrue(Glob("*.[ch]", braces: true).matches("x.h"))
+		XCTAssertFalse(Glob("*.[!ch]", braces: true).matches("x.h"))
+		XCTAssertFalse(Glob("*.go", braces: true).matches("a/b.go"))
+		XCTAssertTrue(Glob("a?c", braces: true).matches("abc"))
 	}
 }
