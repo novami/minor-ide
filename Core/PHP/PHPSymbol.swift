@@ -18,4 +18,6 @@ nonisolated public struct PHPSymbol: Equatable, Sendable {
 	public var implements: [String] = []
 	public var traits: [String] = []
 	public var members: [PHPSymbol] = []
+	/// Of the value of a property or enum case, or what a function or method returns.
+	public var type = PHPType()
 }

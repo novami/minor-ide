@@ -10,3 +10,4 @@ All notable changes are listed here. The project has no tagged release yet.
 - PHP jump to definition (⌘B, ⌘+click) for classes, functions, constants and members of statically known classes.
 - PHP documentation on hover and F1: signature and doc comment of the same names.
 - PHP completion of members of statically known classes, variables, and class, function and constant names with `use` imports.
+- PHP types from declarations, PHPDoc (`@var`, `@param`, `@return`, `@property`, `@method`) and assignments: members are completed and found through variables, properties and call chains.

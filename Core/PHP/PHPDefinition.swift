@@ -1,5 +1,5 @@
-/// Finds what the name at a place of a PHP file refers to. Members are found only where the
-/// class is written in the code (`Foo::`, `self`, `static`, `parent`, `$this`, `new Foo`).
+/// Finds what the name at a place of a PHP file refers to. Members are found where the
+/// class is written in the code or follows from types (see `PHPInference.swift`).
 nonisolated public struct PHPDefinition {
 	/// Longest chain of parents, interfaces and traits searched for a member.
 	static let maxTypes = 200
@@ -14,6 +14,8 @@ nonisolated public struct PHPDefinition {
 	/// Nodes around the name, from the root down to the name itself.
 	var chain: [Int] = []
 	var parsed: [String: [PHPSymbol]] = [:]
+	/// Expressions that may still be typed; bounds code whose types branch again and again.
+	var budget = 500
 
 	/// Declarations of the name at the byte `offset` of `source`; empty when unknown.
 	public static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
@@ -127,7 +129,7 @@ nonisolated public struct PHPDefinition {
 		}
 	}
 
-	private mutating func functions(_ text: String) -> [PHPIndex.Declaration] {
+	mutating func functions(_ text: String) -> [PHPIndex.Declaration] {
 		first(scope.candidates(text, in: .function), in: .function)
 	}
 
@@ -210,20 +212,18 @@ nonisolated public struct PHPDefinition {
 	}
 
 	/// What the access `node` is applied to; nil when `node` is no access.
-	mutating func receiver(of node: Int) -> Receiver? {
-		guard var object = tree.children(of: node).first else { return nil }
+	mutating func receiver(of node: Int, before use: Int? = nil, depth: Int = 0) -> Receiver? {
+		let access = tree.nodes[node].kind
+		let isInstance = access == .methodCall || access == .propertyFetch
+		guard isInstance || [.staticCall, .classConstFetch, .staticPropertyFetch].contains(access),
+		      var object = tree.children(of: node).first else { return nil }
+		while tree.nodes[object].kind == .parenthesized, let inner = tree.children(of: object).first { object = inner }
 		var result = Receiver()
-		switch tree.nodes[node].kind {
-		case .methodCall, .propertyFetch:
-			while tree.nodes[object].kind == .parenthesized, let inner = tree.children(of: object).first { object = inner }
-			if tree.text(of: object) == "$this" {
-				result.isRelative = true
-				if let own = enclosingType() { result.types = [(path, own)] }
-			} else if tree.nodes[object].kind == .newExpression, let target = tree.child(object, .name) {
-				result.types = lookup(classNames(tree.text(of: target)))
-			}
-		case .staticCall, .classConstFetch, .staticPropertyFetch:
-			guard tree.nodes[object].kind == .name else { break }
+		if isInstance, tree.text(of: object) == "$this" {
+			// Also in anonymous classes, which have no name to look up.
+			result.isRelative = true
+			if let own = enclosingType() { result.types = [(path, own)] }
+		} else if !isInstance, tree.nodes[object].kind == .name {
 			let written = tree.text(of: object)
 			result.isRelative = ["self", "static", "parent"].contains(written.lowercased())
 			result.isParent = written.lowercased() == "parent"
@@ -232,8 +232,9 @@ nonisolated public struct PHPDefinition {
 			} else {
 				result.types = lookup(classNames(written))
 			}
-		default:
-			return nil
+		} else {
+			let use = use ?? Int(tree.nodes[node].firstToken)
+			result.types = lookup(type(of: object, before: use, depth: depth).classes)
 		}
 		return result
 	}
@@ -243,8 +244,8 @@ nonisolated public struct PHPDefinition {
 	}
 
 	/// Breadth first: the type itself, then its traits, parents and interfaces.
-	private mutating func search(_ name: String, _ kinds: Set<PHPSymbol.Kind>,
-	                             in start: [(path: String, symbol: PHPSymbol)]) -> [PHPIndex.Declaration] {
+	mutating func search(_ name: String, _ kinds: Set<PHPSymbol.Kind>,
+	                     in start: [(path: String, symbol: PHPSymbol)]) -> [PHPIndex.Declaration] {
 		var level = start
 		var seen = Set(start.map { $0.symbol.name.lowercased() })
 		while !level.isEmpty, seen.count <= Self.maxTypes {
