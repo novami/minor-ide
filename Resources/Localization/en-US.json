@@ -383,7 +383,10 @@
 		"unexpected": "Unexpected “{token}”.",
 		"unexpectedEnd": "Unexpected end of file.",
 		"unterminatedComment": "The comment is not closed.",
-		"unterminatedString": "The string is not closed."
+		"unterminatedString": "The string is not closed.",
+		"unknownClass": "Unknown class “{name}”.",
+		"unknownFunction": "Unknown function “{name}”.",
+		"unusedImport": "Unused import “{name}”."
 	},
 	"problems": {
 		"errorCount": {

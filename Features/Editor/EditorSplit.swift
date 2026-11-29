@@ -177,6 +177,7 @@ extension DocumentWindow {
 	func configure(_ pane: EditorPane) {
 		let editor = pane.editor
 		project?.loadGitBase(pane.document)
+		project?.inspectPHP(pane.document)
 		project?.languageServers.scheduleSync()
 		editor.setAccessibilityLabel(Strings.split.editor)
 		editor.contextMenuProvider = { DocumentWindow.contextMenu(for: $0) }

@@ -18,14 +18,27 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 	private let queue = DispatchQueue(label: "MinorIDE.PHPIndexer", qos: .utility)
 	private let lock = NSLock()
 	private var stopped = false
+	private var observer: (@Sendable () -> Void)?
+	private var synced = false
+	private var hasStubs = false
 	// Used on `queue` only.
 	private var autoload = PHPAutoload()
 	private var stamps: [String: Stamp] = [:]
 	private var syncPending = false
+	private var changedIndex = false
 
 	public init(paths: PathIndex) {
 		self.paths = paths
 	}
+
+	/// Called on the indexer's queue after what the index knows changed.
+	public func observe(_ body: @escaping @Sendable () -> Void) {
+		lock.withLock { observer = body }
+	}
+
+	/// The project, its packages and PHP's built-ins are all read, so a name the index does
+	/// not know is declared nowhere.
+	public var knowsAllNames: Bool { lock.withLock { synced && hasStubs } }
 
 	public func start() {
 		whenIdle { [self] in sync() }
@@ -52,6 +65,9 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		queue.async { [self] in
 			guard !isStopped, let data = try? Data(contentsOf: file) else { return }
 			index.update(file.path, source: [UInt8](data))
+			lock.withLock { hasStubs = true }
+			changedIndex = true
+			notify()
 		}
 	}
 
@@ -73,6 +89,18 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 			if isStopped { return }
 			autoreleasepool { load(path) }
 		}
+		let first = lock.withLock {
+			defer { synced = true }
+			return !synced
+		}
+		if first { changedIndex = true }
+		notify()
+	}
+
+	private func notify() {
+		guard changedIndex else { return }
+		changedIndex = false
+		lock.withLock { observer }?()
 	}
 
 	/// A PHP file of the project itself; installed packages are chosen by the autoload.
@@ -102,6 +130,7 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 				forget(path)
 			}
 		}
+		notify()
 		guard needsSync, !syncPending else { return }
 		syncPending = true
 		// Behind the changes already queued, so a burst reads the project once.
@@ -122,11 +151,13 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		guard let data = FileManager.default.contents(atPath: file) else { return forget(path) }
 		stamps[path] = stamp
 		index.update(path, source: [UInt8](data))
+		changedIndex = true
 	}
 
 	private func forget(_ path: String) {
 		guard stamps.removeValue(forKey: path) != nil else { return }
 		index.remove(path)
+		changedIndex = true
 	}
 
 	/// A removed file, or a removed folder with everything below it.

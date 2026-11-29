@@ -387,7 +387,10 @@ nonisolated extension L10n {
 			"unexpected": "Unexpected “{token}”.",
 			"unexpectedEnd": "Unexpected end of file.",
 			"unterminatedComment": "The comment is not closed.",
-			"unterminatedString": "The string is not closed."
+			"unterminatedString": "The string is not closed.",
+			"unknownClass": "Unknown class “{name}”.",
+			"unknownFunction": "Unknown function “{name}”.",
+			"unusedImport": "Unused import “{name}”."
 		},
 		"problems": {
 			"errorCount": {
@@ -995,8 +998,11 @@ nonisolated public enum Strings {
 		public static var tooDeep: String { L10n.string("phpSyntax.tooDeep") }
 		public static func unexpected(token: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unexpected", ["token": .text(String(describing: token))]) }
 		public static var unexpectedEnd: String { L10n.string("phpSyntax.unexpectedEnd") }
+		public static func unknownClass(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownClass", ["name": .text(String(describing: name))]) }
+		public static func unknownFunction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownFunction", ["name": .text(String(describing: name))]) }
 		public static var unterminatedComment: String { L10n.string("phpSyntax.unterminatedComment") }
 		public static var unterminatedString: String { L10n.string("phpSyntax.unterminatedString") }
+		public static func unusedImport(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedImport", ["name": .text(String(describing: name))]) }
 	}
 	nonisolated public enum problems {
 		public static func errorCount(count: Int) -> String { L10n.string("problems.errorCount", count: count) }

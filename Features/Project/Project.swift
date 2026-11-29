@@ -33,6 +33,9 @@ final class Project {
 	func noteOpened(_ file: URL) {
 		if php == nil, PHPAutoload.isPHP(file.lastPathComponent), contains(file) {
 			let indexer = PHPIndexer(paths: paths)
+			indexer.observe { [weak self] in
+				Task { @MainActor in self?.inspectPHP() }
+			}
 			indexer.start()
 			php = indexer
 			loadPHPStubs()

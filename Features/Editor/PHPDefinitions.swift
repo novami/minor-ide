@@ -110,6 +110,22 @@ extension Project {
 		}
 	}
 
+	/// Checks the open PHP files of the project against its index again.
+	func inspectPHP() {
+		for doc in FileDocument.all { inspectPHP(doc) }
+	}
+
+	/// Has the index report unknown names and unused imports of a file of the project itself.
+	func inspectPHP(_ doc: FileDocument) {
+		guard let indexer = php, let url = doc.url, PHPAutoload.isPHP(url.lastPathComponent), contains(url),
+		      let path = paths.relative(url.standardizedFileURL.path),
+		      !path.split(separator: "/").contains("vendor") else { return }
+		doc.text.phpInspection = { tree in
+			PHPInspection.problems(in: tree, path: path, index: indexer.index, unknownNames: indexer.knowsAllNames)
+		}
+		doc.text.scheduleSyntaxCheck()
+	}
+
 	private func phpContext(for doc: FileDocument) -> PHPContext? {
 		guard let indexer = php, let url = doc.url, PHPAutoload.isPHP(url.lastPathComponent) else { return nil }
 		return PHPContext(indexer: indexer, paths: paths, url: url)

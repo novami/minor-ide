@@ -1,13 +1,14 @@
 import AppKit
 
-/// Syntax errors of a PHP document from the built-in parser, checked off the main thread
-/// shortly after the text changes. Nothing runs, so it works in Restricted Mode too.
+/// Problems of a PHP document found by the built-in parser, checked off the main thread
+/// shortly after the text changes: syntax errors, or what `phpInspection` reports for code
+/// without them. Nothing runs, so it works in Restricted Mode too.
 extension TextDocument {
 	/// Posted (object: the document) when the errors change or an editor of a checked
 	/// document goes away.
 	public static let syntaxCheckDidChange = Notification.Name("TextDocumentSyntaxCheckDidChange")
 
-	/// The document's errors come from the built-in parser.
+	/// The document's problems come from the built-in parser.
 	public var checksSyntax: Bool { Self.isChecked(language) }
 
 	private static func isChecked(_ language: SyntaxLanguage?) -> Bool { language?.name == SyntaxLanguage.php.name }
@@ -30,13 +31,19 @@ extension TextDocument {
 		syntaxCheck = Task { [weak self] in
 			if delay > .zero { try? await Task.sleep(for: delay) }
 			guard !Task.isCancelled, let rope = self?.rope, let version = self?.version else { return }
-			let found = await Task.detached(priority: .utility) {
-				PHPSyntaxCheck.problems(in: rope.bytes(in: 0..<rope.byteCount))
+			let inspect = self?.phpInspection
+			let (errors, inspections) = await Task.detached(priority: .utility) {
+				let tree = PHPParser.parse(rope.bytes(in: 0..<rope.byteCount))
+				let errors = PHPSyntaxCheck.problems(in: tree)
+				// A tree with errors may miss uses of a name.
+				let inspections = errors.isEmpty ? inspect?(tree) ?? [] : []
+				return (errors, Array(inspections.prefix(PHPSyntaxCheck.limit)))
 			}.value
 			// Edited meanwhile: checked again later.
 			guard !Task.isCancelled, let self, self.version == version, checksSyntax else { return }
+			let found = errors.map(\.diagnostic) + inspections.map(\.diagnostic)
 			guard hasDiagnostics || !found.isEmpty else { return }
-			setDiagnostics(found.map(\.diagnostic))
+			setDiagnostics(found)
 			postSyntaxCheckChange()
 		}
 	}
@@ -48,7 +55,7 @@ extension TextDocument {
 
 /// One syntax error, before it gets its message.
 nonisolated struct PHPSyntaxCheck: Sendable {
-	/// A file full of errors shows only the first ones.
+	/// A file full of problems shows only the first ones.
 	static let limit = 100
 
 	let code: PHPDiagnostic.Code
@@ -56,8 +63,9 @@ nonisolated struct PHPSyntaxCheck: Sendable {
 	/// The unexpected token, shortened; empty at the end of the file.
 	let token: String
 
-	static func problems(in source: [UInt8]) -> [PHPSyntaxCheck] {
-		var found = PHPParser.parse(source).diagnostics
+	static func problems(in tree: PHPSyntaxTree) -> [PHPSyntaxCheck] {
+		let source = tree.source
+		var found = tree.diagnostics
 		// "Unexpected" right after a missing token is the same mistake.
 		for i in found.indices.dropFirst().reversed() where found[i].code == .unexpected {
 			guard case .expected = found[i - 1].code,
@@ -103,5 +111,18 @@ nonisolated struct PHPSyntaxCheck: Sendable {
 		case "end of string": Strings.phpSyntax.unterminatedString
 		default: Strings.phpSyntax.expected(token: what)
 		}
+	}
+}
+
+private extension PHPInspection {
+	@MainActor var diagnostic: EditorDiagnostic {
+		let message = switch kind {
+		case .unusedImport: Strings.phpSyntax.unusedImport(name: name)
+		case .unknownClass: Strings.phpSyntax.unknownClass(name: name)
+		case .unknownFunction: Strings.phpSyntax.unknownFunction(name: name)
+		}
+		let unused = kind == .unusedImport
+		return EditorDiagnostic(range: range, severity: unused ? .information : .warning, message: message,
+		                        source: "PHP", unnecessary: unused)
 	}
 }
