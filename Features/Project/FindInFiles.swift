@@ -493,6 +493,8 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 					try rope.replacements(of: query, with: template, preserveCase: false)
 						.filter { lines.contains(rope.line(containing: $0.0.lowerBound)) }
 				}
+			} catch let error as CocoaError where error.code == .fileWriteInapplicableStringEncoding {
+				failed.append(f.result.path + " – " + error.localizedDescription)
 			} catch {
 				failed.append(f.result.path)
 			}

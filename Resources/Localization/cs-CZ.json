@@ -565,7 +565,8 @@
 		"startingGopls": "Spouští se gopls…",
 		"statusBar": "Stavový řádek",
 		"tabWidthValue": "Šířka tabulátoru: {width}",
-		"tabsWithWidth": "tabulátory: {width}"
+		"tabsWithWidth": "tabulátory: {width}",
+		"undecodableReadOnly": "Soubor obsahuje bajty, které jeho kódování neumí zobrazit, proto je jen pro čtení."
 	},
 	"terminal": {
 		"closeTab": "Zavřít panel terminálu",
@@ -603,6 +604,8 @@
 		"currentVersion": "Aktuální verze",
 		"installNow": "Nainstalovat a restartovat",
 		"releaseNotes": "Poznámky k vydání",
+		"saveFirst": "Nejdřív uložte soubory",
+		"saveFirstInfo": "Uložte nebo zavřete upravené soubory a pak aktualizaci nainstalujte.",
 		"statusAvailable": "Je dostupná nová verze.",
 		"statusChecking": "Kontroluji…",
 		"statusDownloading": "Stahuji…",

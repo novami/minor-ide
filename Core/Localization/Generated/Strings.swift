@@ -540,7 +540,8 @@ nonisolated extension L10n {
 			"startingGopls": "Starting gopls…",
 			"statusBar": "Status Bar",
 			"tabWidthValue": "Tab Width: {width}",
-			"tabsWithWidth": "Tabs ({width})"
+			"tabsWithWidth": "Tabs ({width})",
+			"undecodableReadOnly": "The file has bytes its encoding cannot show, so it is read only."
 		},
 		"terminal": {
 			"closeTab": "Close Terminal Tab",
@@ -578,6 +579,8 @@ nonisolated extension L10n {
 			"currentVersion": "Current version",
 			"installNow": "Install and Restart",
 			"releaseNotes": "Release notes",
+			"saveFirst": "Save your files first",
+			"saveFirstInfo": "Save or close the edited files, then install the update.",
 			"statusAvailable": "A new version is available.",
 			"statusChecking": "Checking…",
 			"statusDownloading": "Downloading…",
@@ -1130,6 +1133,7 @@ nonisolated public enum Strings {
 		public static var statusBar: String { L10n.string("statusBar.statusBar") }
 		public static func tabWidthValue(width: some CustomStringConvertible) -> String { L10n.string("statusBar.tabWidthValue", ["width": .text(String(describing: width))]) }
 		public static func tabsWithWidth(width: some CustomStringConvertible) -> String { L10n.string("statusBar.tabsWithWidth", ["width": .text(String(describing: width))]) }
+		public static var undecodableReadOnly: String { L10n.string("statusBar.undecodableReadOnly") }
 	}
 	nonisolated public enum terminal {
 		public static var closeTab: String { L10n.string("terminal.closeTab") }
@@ -1167,6 +1171,8 @@ nonisolated public enum Strings {
 		public static var currentVersion: String { L10n.string("updates.currentVersion") }
 		public static var installNow: String { L10n.string("updates.installNow") }
 		public static var releaseNotes: String { L10n.string("updates.releaseNotes") }
+		public static var saveFirst: String { L10n.string("updates.saveFirst") }
+		public static var saveFirstInfo: String { L10n.string("updates.saveFirstInfo") }
 		public static var statusAvailable: String { L10n.string("updates.statusAvailable") }
 		public static var statusChecking: String { L10n.string("updates.statusChecking") }
 		public static var statusDownloading: String { L10n.string("updates.statusDownloading") }

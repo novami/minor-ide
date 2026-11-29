@@ -16,6 +16,8 @@ nonisolated public struct LoadedText: Sendable {
 	public var detected: DetectedFormat
 	/// Lines as loaded, for trimming trailing whitespace only on lines the user changed.
 	public var originalLines: Set<Substring>
+	/// Some bytes could not be decoded: writing the text back would damage the file.
+	public var isLossy = false
 }
 
 nonisolated public enum TextFile {
@@ -48,29 +50,32 @@ nonisolated public enum TextFile {
 	/// `keepLines: false` skips `originalLines` (read-only files are never saved).
 	public static func load(_ data: Data, fallback: Charset = .windows1250, keepLines: Bool = true) -> LoadedText {
 		var charset = Charset.utf8
-		var text: String
+		var decoded: String?
+		var body = data
 		if data.starts(with: [0xEF, 0xBB, 0xBF]) {
 			charset = .utf8bom
-			text = String(decoding: data.dropFirst(3), as: UTF8.self)
+			body = data.dropFirst(3)
+			decoded = String(data: body, encoding: .utf8)
 		} else if data.starts(with: [0xFE, 0xFF]) {
 			charset = .utf16be
-			text = String(data: data.dropFirst(2), encoding: .utf16BigEndian) ?? ""
+			decoded = String(data: data.dropFirst(2), encoding: .utf16BigEndian)
 		} else if data.starts(with: [0xFF, 0xFE]) {
 			charset = .utf16le
-			text = String(data: data.dropFirst(2), encoding: .utf16LittleEndian) ?? ""
+			decoded = String(data: data.dropFirst(2), encoding: .utf16LittleEndian)
 		} else if let utf8 = String(data: data, encoding: .utf8) {
-			text = utf8
+			decoded = utf8
 		} else {
 			charset = fallback
-			text = String(data: data, encoding: fallback.encoding) ?? String(decoding: data, as: UTF8.self)
+			decoded = String(data: data, encoding: fallback.encoding)
 		}
+		var text = decoded ?? String(decoding: body, as: UTF8.self)
 		let normalized = normalizeLineEndings(text)
 		var detected = detect(normalized.text)
 		detected.lineEnding = normalized.dominant
 		detected.mixedLineEndings = normalized.mixed
 		text = normalized.text
 		let lines = keepLines ? Set(text.split(separator: "\n", omittingEmptySubsequences: false)) : []
-		return LoadedText(text: text, charset: charset, detected: detected, originalLines: lines)
+		return LoadedText(text: text, charset: charset, detected: detected, originalLines: lines, isLossy: decoded == nil)
 	}
 
 	/// The first character of `text` that `charset` cannot store (saving would write "?"),
@@ -114,8 +119,12 @@ nonisolated public enum TextFile {
 		}
 		let temp = target.deletingLastPathComponent()
 			.appendingPathComponent(".\(target.lastPathComponent).\(UUID().uuidString.prefix(8)).tmp")
-		try data.write(to: temp)
+		// Private until it has the old file's permissions.
+		guard fm.createFile(atPath: temp.path, contents: nil, attributes: [.posixPermissions: 0o600]) else {
+			throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: temp.path])
+		}
 		do {
+			try data.write(to: temp)
 			// Permissions, owner, ACL and extended attributes of the old file. A different owner
 			// cannot be set without privileges; then everything else is copied and the user owns the file.
 			if copyfile(target.path, temp.path, nil, copyfile_flags_t(COPYFILE_METADATA)) != 0 {

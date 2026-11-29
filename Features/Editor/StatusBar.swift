@@ -72,7 +72,6 @@ final class StatusBar: NSView {
 		languageServer.action = #selector(languageServerClicked(_:))
 		languageServer.isHidden = true
 
-		readOnly.toolTip = Strings.statusBar.largeFileReadOnly
 		let right = NSStackView(views: [languageServer, restricted, readOnly, language, lineEnding, indentation, encoding])
 		right.spacing = 10
 		let row = NSStackView(views: [bottomPanel, branchView, position, right])
@@ -146,6 +145,7 @@ final class StatusBar: NSView {
 		restricted.isHidden = owner.project.map { $0.isTrusted } ?? true
 		updateGitHead()
 		readOnly.isHidden = !doc.text.isReadOnly
+		readOnly.toolTip = doc.isLossy ? Strings.statusBar.undecodableReadOnly : Strings.statusBar.largeFileReadOnly
 		lineEnding.isEnabled = !doc.text.isReadOnly
 		encoding.isEnabled = !doc.text.isReadOnly
 

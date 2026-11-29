@@ -536,7 +536,8 @@
 		"startingGopls": "Starting gopls…",
 		"statusBar": "Status Bar",
 		"tabWidthValue": "Tab Width: {width}",
-		"tabsWithWidth": "Tabs ({width})"
+		"tabsWithWidth": "Tabs ({width})",
+		"undecodableReadOnly": "The file has bytes its encoding cannot show, so it is read only."
 	},
 	"terminal": {
 		"closeTab": "Close Terminal Tab",
@@ -574,6 +575,8 @@
 		"currentVersion": "Current version",
 		"installNow": "Install and Restart",
 		"releaseNotes": "Release notes",
+		"saveFirst": "Save your files first",
+		"saveFirstInfo": "Save or close the edited files, then install the update.",
 		"statusAvailable": "A new version is available.",
 		"statusChecking": "Checking…",
 		"statusDownloading": "Downloading…",

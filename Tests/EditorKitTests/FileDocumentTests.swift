@@ -45,6 +45,21 @@ final class FileDocumentTests: XCTestCase {
 		XCTAssertTrue(editor.rope.string.hasPrefix("x := 1"))
 	}
 
+	func testReplaceInFilesNeverWritesDamagedText() throws {
+		let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		defer { try? FileManager.default.removeItem(at: folder) }
+		let legacy = folder.appendingPathComponent("legacy.txt"), broken = folder.appendingPathComponent("broken.txt")
+		let cp1250 = Data([0x61, 0xE8, 0x0A]), undecodable = Data([0x61, 0x81, 0xE8, 0x0A])
+		try cp1250.write(to: legacy)
+		try undecodable.write(to: broken)
+		XCTAssertThrowsError(try FileDocument.replace(in: legacy) { _ in [(0..<1, "😀")] })
+		XCTAssertThrowsError(try FileDocument.replace(in: broken) { _ in [(0..<1, "b")] })
+		XCTAssertEqual(try Data(contentsOf: legacy), cp1250)
+		XCTAssertEqual(try Data(contentsOf: broken), undecodable)
+		XCTAssertTrue(try FileDocument.load(broken).text.isReadOnly)
+	}
+
 	func testEditorConfigChangeAppliesUnlessChosenInMenu() throws {
 		let url = try tempFile("{\n\n}\n") // no indented line: nothing to detect
 		let config = url.deletingLastPathComponent().appendingPathComponent(".editorconfig")

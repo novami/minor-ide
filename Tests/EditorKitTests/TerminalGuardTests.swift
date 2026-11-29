@@ -8,9 +8,9 @@ final class TerminalGuardTests: XCTestCase {
 		let view = TerminalView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
 		let delegate = try XCTUnwrap(view.terminalDelegate)
 		XCTAssertFalse(delegate === view)
-		let count = NSPasteboard.general.changeCount
-		view.feed(text: "\u{1B}]52;c;aGVsbG8=\u{07}")
-		XCTAssertEqual(NSPasteboard.general.changeCount, count)
+		// "minoride-osc52"; other tests use the pasteboard at the same time.
+		view.feed(text: "\u{1B}]52;c;bWlub3JpZGUtb3NjNTI=\u{07}")
+		XCTAssertNotEqual(NSPasteboard.general.string(forType: .string), "minoride-osc52")
 		XCTAssertNil(delegate.clipboardRead(source: view))
 	}
 

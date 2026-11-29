@@ -712,6 +712,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		urls.forEach(open)
 	}
 
+	var hasUnsavedDocuments: Bool { documents.contains { $0.documents.contains(where: \.isEdited) } }
+
 	/// Asks about unsaved documents one by one, each as a sheet on its window.
 	func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
 		let edited = documents.filter { window in window.documents.contains(where: \.isEdited) }

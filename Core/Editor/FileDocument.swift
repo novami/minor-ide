@@ -36,6 +36,8 @@ public final class FileDocument {
 	/// Set by Format menu changes: settings files no longer change this document's format.
 	public var formatChosenByUser = false
 	public private(set) var mixedLineEndings = false
+	/// The file did not decode cleanly, so it opened read only.
+	public private(set) var isLossy = false
 	public private(set) var isEdited = false {
 		didSet { if oldValue && !isEdited { removeBackup() } } // saved, reloaded or discarded
 	}
@@ -83,7 +85,8 @@ public final class FileDocument {
 		// Large and minified files open without colouring (plan: simplified mode).
 		doc.text.isSimplified = TextFile.needsSimplifiedMode(data)
 		doc.text.language = doc.text.isSimplified ? nil : Languages.language(forPath: url.path)
-		doc.text.isReadOnly = data.count > TextFile.readOnlyBytes
+		doc.text.isReadOnly = data.count > TextFile.readOnlyBytes || loaded.isLossy
+		doc.isLossy = loaded.isLossy
 		doc.url = url
 		doc.resolved = resolved
 		doc.detected = loaded.detected
@@ -111,6 +114,10 @@ public final class FileDocument {
 		guard !list.isEmpty else { return 0 }
 		var rope = doc.text.rope
 		ChangeSet(list).apply(to: &rope)
+		// Nobody is asked here, so nothing may turn into "?".
+		guard TextFile.firstUnencodable(rope.string, charset: doc.format.charset) == nil else {
+			throw CocoaError(.fileWriteInapplicableStringEncoding, userInfo: [NSURLErrorKey: url])
+		}
 		doc.text.setText(rope)
 		try doc.write(to: url)
 		return list.count
@@ -250,7 +257,8 @@ public final class FileDocument {
 		let loaded = TextFile.load(data, fallback: format.charset, keepLines: data.count <= TextFile.readOnlyBytes)
 		text.isReadOnly = false // the file itself changed: let the reload through
 		replaceText(loaded.text)
-		text.isReadOnly = data.count > TextFile.readOnlyBytes
+		text.isReadOnly = data.count > TextFile.readOnlyBytes || loaded.isLossy
+		isLossy = loaded.isLossy
 		originalLines = loaded.originalLines
 		mixedLineEndings = loaded.detected.mixedLineEndings
 		diskStamp = FileStamp(url)
