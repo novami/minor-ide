@@ -12,6 +12,8 @@ public final class TextDocument {
 	var diagnosticMarks: [DiagnosticMark] = []
 	var diagnosticCache: (version: Int, items: [EditorDiagnostic])?
 	var diagnosticsShown = false
+	/// What the project reports about PHP code without syntax errors.
+	var phpInspection: (@Sendable (PHPSyntaxTree) -> [PHPInspection])?
 	var syntaxCheck: Task<Void, Never>?
 	/// Semantic tokens by line, empty when there are none (SemanticTokens.swift).
 	var semanticLines: [[Token]] = []

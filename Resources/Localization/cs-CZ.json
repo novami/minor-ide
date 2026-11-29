@@ -402,7 +402,10 @@
 		"unexpected": "Neočekávané „{token}“.",
 		"unexpectedEnd": "Neočekávaný konec souboru.",
 		"unterminatedComment": "Komentář není ukončený.",
-		"unterminatedString": "Řetězec není ukončený."
+		"unterminatedString": "Řetězec není ukončený.",
+		"unknownClass": "Neznámá třída „{name}“.",
+		"unknownFunction": "Neznámá funkce „{name}“.",
+		"unusedImport": "Nepoužitý import „{name}“."
 	},
 	"problems": {
 		"errorCount": {
