@@ -437,14 +437,17 @@ final class LanguageServices {
 	/// Runs a tool in the home folder; output lines go to `line`.
 	private static func run(_ path: String, _ arguments: [String], environment: [String: String],
 	                        line: @escaping @Sendable (String) -> Void) async -> Bool {
-		await Task.detached(priority: .userInitiated) {
-			let report: @Sendable (Data) -> Void = { data in
-				for text in String(decoding: data, as: UTF8.self).split(separator: "\n") { line(String(text)) }
+		await withCheckedContinuation { continuation in
+			// Not on the cooperative pool: a download takes minutes.
+			DispatchQueue.global(qos: .userInitiated).async {
+				let report: @Sendable (Data) -> Void = { data in
+					for text in String(decoding: data, as: UTF8.self).split(separator: "\n") { line(String(text)) }
+				}
+				let result = ToolProcess.run(path, arguments, environment: environment,
+				                             directory: FileManager.default.homeDirectoryForCurrentUser,
+				                             timeout: 900, onOutput: report, onError: report)
+				continuation.resume(returning: result?.status == 0)
 			}
-			let result = ToolProcess.run(path, arguments, environment: environment,
-			                             directory: FileManager.default.homeDirectoryForCurrentUser,
-			                             timeout: 900, onOutput: report, onError: report)
-			return result?.status == 0
-		}.value
+		}
 	}
 }
