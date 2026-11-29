@@ -4,7 +4,7 @@ import Foundation
 /// One name may be declared in several places (conditional declarations, copies in `vendor/`).
 nonisolated public final class PHPIndex: @unchecked Sendable {
 	/// Names that cannot collide with each other.
-	public enum Space: Sendable {
+	public enum Space: Hashable, Sendable {
 		case type, function, constant
 	}
 
@@ -77,6 +77,11 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 				(files[path] ?? []).filter { Key($0) == key }.map { Declaration(path: path, symbol: $0) }
 			}
 		}
+	}
+
+	/// Whether `symbol` declares the fully qualified `name`.
+	static func declares(_ symbol: PHPSymbol, _ name: String, in space: Space) -> Bool {
+		Key(symbol) == Key(space, name)
 	}
 
 	/// Requires the lock.
