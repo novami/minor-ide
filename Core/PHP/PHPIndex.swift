@@ -30,11 +30,7 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 		}
 
 		init(_ symbol: PHPSymbol) {
-			switch symbol.kind {
-			case .function: self.init(.function, symbol.name)
-			case .constant: self.init(.constant, symbol.name)
-			default: self.init(.type, symbol.name)
-			}
+			self.init(PHPIndex.space(of: symbol), symbol.name)
 		}
 	}
 
@@ -81,14 +77,14 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 
 	/// Types, functions and constants of `spaces` whose name without the namespace passes `matches`.
 	func declarations(in spaces: Set<Space>, excluding excluded: String,
-	                  matches: (String) -> Bool) -> [Declaration] {
+	                  matches: (Substring.UTF8View) -> Bool) -> [Declaration] {
 		lock.withLock {
 			var result: [Declaration] = []
 			for (path, symbols) in files where path != excluded {
 				for symbol in symbols where spaces.contains(Self.space(of: symbol)) {
-					let short = symbol.name.utf8.lastIndex(of: UInt8(ascii: "\\")).map {
-						String(symbol.name[symbol.name.utf8.index(after: $0)...])
-					} ?? symbol.name
+					// Without allocating: this runs over every symbol on each completion.
+					let name = symbol.name[...].utf8
+					let short = name.lastIndex(of: UInt8(ascii: "\\")).map { name[name.index(after: $0)...] } ?? name
 					if matches(short) { result.append(Declaration(path: path, symbol: symbol)) }
 				}
 			}
@@ -97,7 +93,11 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 	}
 
 	static func space(of symbol: PHPSymbol) -> Space {
-		Key(symbol).space
+		switch symbol.kind {
+		case .function: .function
+		case .constant: .constant
+		default: .type
+		}
 	}
 
 	/// Whether `symbol` declares the fully qualified `name`.
