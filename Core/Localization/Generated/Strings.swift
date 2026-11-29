@@ -566,6 +566,13 @@ nonisolated extension L10n {
 			"startTerminal": "Start Terminal",
 			"tabs": "Terminal Tabs"
 		},
+		"toolchains": {
+			"defaultFromPath": "Default from PATH",
+			"info": "Used for PHP’s built-in declarations, PHPStan and gopls in this project. The choice is saved in .minoride/local.json; the terminal is not affected.",
+			"menu": "Toolchains…",
+			"missing": "Not installed: {path}",
+			"title": "Toolchains of this project"
+		},
 		"tools": {
 			"gitIntegration": "Git integration",
 			"goCodeIntelligence": "Go code intelligence",
@@ -1170,6 +1177,13 @@ nonisolated public enum Strings {
 		public static var startShellHint: String { L10n.string("terminal.startShellHint") }
 		public static var startTerminal: String { L10n.string("terminal.startTerminal") }
 		public static var tabs: String { L10n.string("terminal.tabs") }
+	}
+	nonisolated public enum toolchains {
+		public static var defaultFromPath: String { L10n.string("toolchains.defaultFromPath") }
+		public static var info: String { L10n.string("toolchains.info") }
+		public static var menu: String { L10n.string("toolchains.menu") }
+		public static func missing(path: some CustomStringConvertible) -> String { L10n.string("toolchains.missing", ["path": .text(String(describing: path))]) }
+		public static var title: String { L10n.string("toolchains.title") }
 	}
 	nonisolated public enum tools {
 		public static var gitIntegration: String { L10n.string("tools.gitIntegration") }

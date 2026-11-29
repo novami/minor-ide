@@ -262,11 +262,15 @@ final class LanguageServices {
 		default: break
 		}
 		setStatus(.locating)
+		let revision = project?.toolchainRevision
 		Task {
-			let (env, environment) = await ToolsModel.shared.processEnvironment()
+			guard let tools = await project?.toolEnvironment() else { return }
+			let (env, environment) = tools
 			let found = await Task.detached(priority: .userInitiated) {
 				(Gopls.locate(which: env.which, environment: environment, home: NSHomeDirectory()), env.which("go") != nil)
 			}.value
+			// Another toolchain was chosen meanwhile; `reload` looks again.
+			guard revision == project?.toolchainRevision else { return }
 			guard let project, project.isTrusted, !closed, server == nil else {
 				if status == .locating { setStatus(.idle) }
 				return
@@ -360,13 +364,21 @@ final class LanguageServices {
 		}
 	}
 
+	/// Starts over with the project's current toolchain. A running installation goes on.
+	func reload() {
+		guard status != .installing else { return }
+		shutDown(log: "toolchain changed")
+		sync()
+	}
+
 	/// Runs `go install` of gopls (`Gopls.installArguments`) in the home folder (the user agreed),
 	/// then starts gopls.
 	func installGopls() {
 		guard case .missing(true) = status else { return }
 		setStatus(.installing)
 		Task {
-			let (env, environment) = await ToolsModel.shared.processEnvironment()
+			guard let tools = await project?.toolEnvironment() else { return }
+			let (env, environment) = tools
 			guard let go = env.which("go") else {
 				setStatus(.missing(goInstalled: false))
 				return

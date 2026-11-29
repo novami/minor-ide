@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// One editor window (a tab of a project window): one or two panes (split), each showing
 /// a file. Title, saving and the Format menu follow the focused pane.
@@ -506,6 +507,19 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		analysis.analyseProject()
 	}
 
+	/// File › Toolchains…: a sheet with the project's PHP and Go.
+	@objc func showToolchains(_ sender: Any?) {
+		guard let project, project.isTrusted, window.attachedSheet == nil else { return }
+		let sheet = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
+		let view = ToolchainsView(project: project) { [weak self, weak sheet] in
+			if let sheet { self?.window.endSheet(sheet) }
+		}
+		let controller = NSHostingController(rootView: view)
+		controller.sizingOptions = .preferredContentSize
+		sheet.contentViewController = controller
+		window.beginSheet(sheet)
+	}
+
 	/// Before a jump away from the focused place (Back returns there).
 	func recordJump() { project?.jumps.record(from: self) }
 
@@ -587,6 +601,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			return document.url != nil && FileDocument.history != nil
 		case #selector(openQuickly(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)):
 			return project != nil
+		case #selector(showToolchains(_:)): return project?.isTrusted == true
 		case #selector(toggleProjectTrust(_:)):
 			guard let project else { return false }
 			item.title = project.isTrusted ? Strings.window.restrictProject : Strings.menu.trustProject

@@ -154,7 +154,7 @@ final class PHPStanAnalysis {
 		if whole { pending = [] }
 		let files = whole ? [] : pending.sorted()
 		status = .running
-		let (login, environment) = await ToolsModel.shared.processEnvironment()
+		let (login, environment) = await project.toolEnvironment()
 		guard !token.isCancelled else { return }
 		let root = project.url
 		guard let binary = PHPStan.binary(root: root, which: login.which) else {

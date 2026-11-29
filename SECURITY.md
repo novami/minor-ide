@@ -29,7 +29,7 @@ connections.
 | Compromised dependency or CI | moved tag, malicious new version | `Package.resolved` pins commits (SwiftTerm to an exact version), workflows and GitHub Actions are pinned by commit, release secrets are passed one by one |
 | Local network attack | another process connects to the app | the app opens no listening ports |
 | Data loss | crash while saving, replace in files | atomic save preserving permissions, owner, extended attributes and symlink targets; files that do not decode open read only; replacing never writes characters the encoding cannot store; Local History; crash backups; deleted files go to the Trash |
-| Path traversal | `../` in Composer manifests, links out of a project | autoload paths must stay inside the project; rename does not follow links out of it |
+| Path traversal | `../` in Composer manifests, links out of a project | autoload paths must stay inside the project; a project’s toolchain choice is taken only when it names an installed PHP or Go; rename does not follow links out of it |
 
 ## Environment of started programs
 
