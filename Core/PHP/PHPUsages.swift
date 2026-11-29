@@ -8,7 +8,8 @@ nonisolated public struct PHPUsages {
 		public let range: Range<Int32>
 	}
 
-	fileprivate struct Target: Hashable {
+	/// A declaration, by where its name starts.
+	struct Target: Hashable {
 		let path: String
 		let start: Int32
 	}
@@ -22,7 +23,7 @@ nonisolated public struct PHPUsages {
 		var finder = PHPDefinition(index: index, path: path, unsaved: read, tree: PHPParser.parse(source))
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		let declarations = finder.find(at: offset)
-		if declarations.isEmpty { return finder.localUsages(at: offset) }
+		if declarations.isEmpty { return finder.localScope(at: offset).map { finder.localUsages(of: $0) } ?? [] }
 
 		let targets = Set(declarations.map { Target(path: $0.path, start: $0.symbol.nameRange.lowerBound) })
 		// Constants and properties differ in case, the other names do not.
@@ -32,7 +33,7 @@ nonisolated public struct PHPUsages {
 			return exact.contains(declaration.symbol.kind) ? name : name.lowercased()
 		}
 		let wanted = Set(names)
-		let needles = wanted.map { Array($0.lowercased().utf8) }
+		let needles = declarations.map { Array(PHPDefinition.short($0.symbol.name).utf8) }
 
 		var parsed = finder.parsed
 		var result: [Usage] = []
@@ -42,23 +43,39 @@ nonisolated public struct PHPUsages {
 			var other = PHPDefinition(index: index, path: file, unsaved: read, tree: tree)
 			other.parsed = parsed
 			other.parsed[file] = PHPSymbolCollector.symbols(in: tree)
-			result += other.usages(of: targets, named: wanted)
+			let matches = other.matches(of: targets, named: wanted)
+			result += (matches.sure + matches.mixed).sorted { $0.range.lowerBound < $1.range.lowerBound }
 			parsed = other.parsed
 		}
 		return result
 	}
 
-	/// Whether `text` holds the lowercase `needle`, ignoring ASCII case.
-	private static func contains(_ text: [UInt8], _ needle: [UInt8]) -> Bool {
+	/// Whether `text` holds `needle`, ignoring ASCII case (as PHP does).
+	static func contains(_ text: [UInt8], _ needle: [UInt8]) -> Bool {
 		guard let first = needle.first, text.count >= needle.count else { return false }
 		func lower(_ byte: UInt8) -> UInt8 { (0x41...0x5A).contains(byte) ? byte + 32 : byte }
 		return (0...(text.count - needle.count)).contains { start in
-			lower(text[start]) == first && needle.indices.allSatisfy { lower(text[start + $0]) == needle[$0] }
+			lower(text[start]) == lower(first) && needle.indices.allSatisfy { lower(text[start + $0]) == lower(needle[$0]) }
 		}
 	}
 }
 
-nonisolated private extension PHPDefinition {
+nonisolated extension PHPDefinition {
+	/// The names of a file that mean one of the wanted declarations.
+	struct Matches {
+		var sure: [PHPUsages.Usage] = []
+		/// It may be one of them or something else.
+		var mixed: [PHPUsages.Usage] = []
+		/// Accesses of the wanted kind whose target is unknown.
+		var unknown = 0
+	}
+
+	/// A local variable and the node whose body it lives in.
+	struct LocalScope {
+		let variable: String
+		let owner: Int
+	}
+
 	/// The name a token ends with, and where it is.
 	func lastName(of token: PHPToken) -> (name: String, range: Range<Int32>) {
 		var start = Int(token.start)
@@ -69,8 +86,9 @@ nonisolated private extension PHPDefinition {
 	}
 
 	/// Tokens of this file that resolve to one of `targets`. `wanted` holds the short names
-	/// to try, lowercase for names that ignore case.
-	mutating func usages(of targets: Set<PHPUsages.Target>, named wanted: Set<String>) -> [PHPUsages.Usage] {
+	/// to try, lowercase for names that ignore case; `access` the nodes to count as unknown.
+	mutating func matches(of targets: Set<PHPUsages.Target>, named wanted: Set<String>,
+	                      access: Set<PHPNodeKind> = []) -> Matches {
 		var names = wanted
 		var scopes: [Int] = []
 		var stack = [0]
@@ -86,7 +104,7 @@ nonisolated private extension PHPDefinition {
 			}
 			stack.append(contentsOf: tree.children(of: node).reversed())
 		}
-		var result: [PHPUsages.Usage] = []
+		var result = Matches()
 		var applied = 0
 		var current = PHPNameScope()
 		for (i, token) in tree.tokens.enumerated() where PHPUsages.named.contains(token.kind) {
@@ -99,31 +117,49 @@ nonisolated private extension PHPDefinition {
 			scope = current
 			budget = 500
 			let found = resolve(token: i)
-			if found.contains(where: { targets.contains(.init(path: $0.path, start: $0.symbol.nameRange.lowerBound)) }) {
-				result.append(.init(path: path, range: last.range))
+			if found.isEmpty {
+				if isAccess(of: access) { result.unknown += 1 }
+				continue
+			}
+			let wantedOnes = found.count { targets.contains(.init(path: $0.path, start: $0.symbol.nameRange.lowerBound)) }
+			if wantedOnes == found.count {
+				result.sure.append(.init(path: path, range: last.range))
+			} else if wantedOnes > 0 {
+				result.mixed.append(.init(path: path, range: last.range))
 			}
 		}
 		return result
 	}
 
-	/// Every place of the local variable at `offset` within the functions that share it.
-	mutating func localUsages(at offset: Int) -> [PHPUsages.Usage] {
+	/// Whether the located name is the member written in one of these accesses.
+	private func isAccess(of kinds: Set<PHPNodeKind>) -> Bool {
+		guard let node = chain.last, chain.count > 1 else { return false }
+		let parent = chain[chain.count - 2]
+		let kind = tree.nodes[parent].kind
+		guard kinds.contains(kind), tree.children(of: parent).first != node else { return false }
+		// `$object->$name` names a variable, not the member.
+		return kind == .staticPropertyFetch || tree.nodes[node].kind == .name
+	}
+
+	/// The local variable at `offset`.
+	mutating func localScope(at offset: Int) -> LocalScope? {
 		guard let offset = Int32(exactly: offset),
 		      let token = tree.tokens.firstIndex(where: { $0.kind == .variable && $0.start <= offset && offset <= $0.end })
-		else { return [] }
+		else { return nil }
 		locate(token)
 		let variable = tree.text(of: tree.tokens[token])
 		guard variable != "$this", let node = chain.last, tree.nodes[node].kind == .variable,
-		      !isMemberName(node, in: chain.dropLast().last) else { return [] }
-		let functions: Set<PHPNodeKind> = [.function, .method, .closure, .arrowFunction]
+		      !isMemberName(node, in: chain.dropLast().last) else { return nil }
 		// Outwards while the function around takes the variable from outside.
-		var owner = 0
-		for candidate in chain.reversed() where functions.contains(tree.nodes[candidate].kind) {
-			if !inherits(candidate, variable) {
-				owner = candidate
-				break
-			}
-		}
+		let owner = chain.reversed().first { Self.functions.contains(tree.nodes[$0].kind) && !inherits($0, variable) }
+		return LocalScope(variable: variable, owner: owner ?? 0)
+	}
+
+	private static var functions: Set<PHPNodeKind> { [.function, .method, .closure, .arrowFunction] }
+
+	/// Every place of a local variable within the functions that share it.
+	func localUsages(of local: LocalScope) -> [PHPUsages.Usage] {
+		let variable = local.variable, owner = local.owner, functions = Self.functions
 		var result: [PHPUsages.Usage] = []
 		var stack = [(node: owner, parent: Int?.none)]
 		while let (current, parent) = stack.popLast() {

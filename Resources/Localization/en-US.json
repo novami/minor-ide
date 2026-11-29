@@ -62,18 +62,28 @@
 			"other": "{count} changes"
 		},
 		"changes": "Changes",
+		"declaredOutsideProject": "It is declared outside the project, so it cannot be renamed.",
 		"fileChanged": "The file changed in the meantime. Try again.",
 		"fileChangedNamed": "“{name}” changed in the meantime. Try again.",
+		"fileExists": "“{name}” already exists.",
 		"fileOperationsUnsupported": "The change creates, renames or deletes files, which MinorIDE does not do yet.",
+		"fileRenamed": "“{name}” will be renamed to “{newName}”.",
 		"formatterReturnedOverlappingChanges": "The formatter returned overlapping changes.",
+		"invalidName": "This is not a valid name.",
 		"lookingForChanges": "Looking for changes…",
+		"nameTaken": "The name is already in use.",
 		"newName": "New name",
 		"noActionsAvailable": "No Actions Available",
 		"nothingToChange": "Nothing to change.",
 		"remoteFileUnsupported": "The change edits a file that is not on this Mac.",
 		"rename": "Rename",
 		"renameSymbol": "Rename “{name}”",
-		"typeNewName": "Type the new name."
+		"reservedName": "PHP gives this name a special meaning.",
+		"typeNewName": "Type the new name.",
+		"uncertainPlaces": {
+			"one": "{count} place with the same name may or may not refer to it and stays unchanged.",
+			"other": "{count} places with the same name may or may not refer to it and stay unchanged."
+		}
 	},
 	"common": {
 		"add": "Add",

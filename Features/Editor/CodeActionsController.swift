@@ -14,6 +14,21 @@ enum WorkspaceEditor {
 				return Strings.codeActions.fileChangedNamed(name: url.lastPathComponent)
 			}
 		}
+		// Without versions the text itself tells whether the places are still right.
+		for f in edit.files {
+			guard let url = f.url, let expected = f.expected?.lowercased() else { continue }
+			let rope = (try? FileDocument.load(url))?.text.rope
+			let matches = rope.flatMap { rope in
+				rope.replacements(f.edits, encoding: encoding)?.allSatisfy { rope.string(in: $0.0).lowercased() == expected }
+			}
+			if matches != true { return Strings.codeActions.fileChangedNamed(name: url.lastPathComponent) }
+		}
+		for move in edit.moves where FileManager.default.fileExists(atPath: move.to.path) {
+			// A change of case finds the file itself.
+			if move.from.path.lowercased() != move.to.path.lowercased() {
+				return Strings.codeActions.fileExists(name: move.to.lastPathComponent)
+			}
+		}
 		var failed: [String] = []
 		for f in edit.files {
 			guard let url = f.url else { continue }
@@ -24,6 +39,16 @@ enum WorkspaceEditor {
 				}
 			} catch {
 				failed.append(url.lastPathComponent)
+			}
+		}
+		// Only when every file has its new text.
+		if failed.isEmpty {
+			for move in edit.moves {
+				guard rename(move.from.path, move.to.path) == 0 else {
+					failed.append(move.from.lastPathComponent)
+					continue
+				}
+				(NSApp.delegate as? AppDelegate)?.filesMoved(from: move.from, to: move.to)
 			}
 		}
 		return failed.isEmpty ? nil : Strings.refactor.someFilesFailed + "\n" + failed.prefix(10).joined(separator: "\n")
@@ -44,6 +69,8 @@ final class CodeActionController {
 	private let endpoint: () -> (server: LanguageServer, uri: String)?
 	private var generation = 0
 	private(set) var renameSheet: RenameSheet?
+	/// Rename answered without a language server (PHP).
+	var local: (() -> LocalRename?)?
 
 	init(editor: EditorView, endpoint: @escaping () -> (server: LanguageServer, uri: String)?) {
 		self.editor = editor
@@ -51,7 +78,7 @@ final class CodeActionController {
 	}
 
 	var canShowActions: Bool { endpoint()?.server.supportsCodeActions ?? false }
-	var canRename: Bool { endpoint()?.server.supportsRename ?? false }
+	var canRename: Bool { local?() != nil || endpoint()?.server.supportsRename == true }
 
 	// MARK: Quick actions
 
@@ -194,6 +221,7 @@ final class CodeActionController {
 	// MARK: Rename
 
 	func rename() {
+		if let local = local?() { return rename(with: local) }
 		guard let editor, let end = endpoint(), end.server.supportsRename, renameSheet == nil else { return NSSound.beep() }
 		let rope = editor.rope, caret = editor.caret, version = editor.document.version
 		generation += 1
@@ -213,27 +241,50 @@ final class CodeActionController {
 			guard let symbol else {
 				return WorkspaceEditor.report(Strings.codeActions.cannotRename, in: window)
 			}
-			let root = (window.delegate as? DocumentWindow)?.project?.url
-			let sheet = RenameSheet(name: symbol.name, root: root) { name in
+			showRename(symbol.name, version: version, encoding: end.server.positionEncoding, in: window) { name in
 				try await end.server.rename(uri: end.uri, offset: caret, in: rope, to: name)
 			}
-			sheet.encoding = end.server.positionEncoding
-			sheet.onApply = { [weak self] edit in
-				guard let editor = self?.editor else { return false }
-				guard editor.document.version == version else {
-					WorkspaceEditor.report(Strings.codeActions.fileChanged, in: editor.window)
-					return false
-				}
-				if let problem = WorkspaceEditor.apply(edit, encoding: sheet.encoding) {
-					WorkspaceEditor.report(problem, in: editor.window)
-					return false
-				}
-				return true
-			}
-			sheet.onClose = { [weak self] in self?.renameSheet = nil }
-			renameSheet = sheet
-			sheet.begin(on: window)
 		}
+	}
+
+	private func rename(with local: @escaping LocalRename) {
+		guard let editor, renameSheet == nil else { return NSSound.beep() }
+		let rope = editor.rope, caret = editor.caret, version = editor.document.version
+		generation += 1
+		let gen = generation
+		Task { [weak self] in
+			do {
+				let prepared = try await local(caret, rope)
+				guard let self, gen == generation, let editor = self.editor, let window = editor.window,
+				      editor.document.version == version else { return }
+				showRename(prepared.name, version: version, encoding: .utf16, in: window, compute: prepared.edit)
+			} catch {
+				guard let self, gen == generation else { return }
+				WorkspaceEditor.report(Self.message(error), in: self.editor?.window)
+			}
+		}
+	}
+
+	private func showRename(_ name: String, version: Int, encoding: PositionEncoding, in window: NSWindow,
+	                        compute: @escaping @MainActor (String) async throws -> WorkspaceEdit?) {
+		let root = (window.delegate as? DocumentWindow)?.project?.url
+		let sheet = RenameSheet(name: name, root: root, compute: compute)
+		sheet.encoding = encoding
+		sheet.onApply = { [weak self] edit in
+			guard let editor = self?.editor else { return false }
+			guard editor.document.version == version else {
+				WorkspaceEditor.report(Strings.codeActions.fileChanged, in: editor.window)
+				return false
+			}
+			if let problem = WorkspaceEditor.apply(edit, encoding: encoding) {
+				WorkspaceEditor.report(problem, in: editor.window)
+				return false
+			}
+			return true
+		}
+		sheet.onClose = { [weak self] in self?.renameSheet = nil }
+		renameSheet = sheet
+		sheet.begin(on: window)
 	}
 }
 
@@ -251,6 +302,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	private let table = NSTableView()
 	private let status = NSTextField(labelWithString: "")
 	private let renameButton = NSButton()
+	private let remarks = NSTextField(wrappingLabelWithString: "")
 	private let original: String
 	private let root: URL?
 	private let compute: @MainActor (String) async throws -> WorkspaceEdit?
@@ -312,12 +364,16 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		let buttons = NSStackView(views: [status, NSView(), cancelButton, renameButton])
 		status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-		let stack = NSStackView(views: [title, grid, scroll, note, buttons])
+		remarks.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		remarks.setContentCompressionResistancePriority(.required, for: .vertical)
+		remarks.isHidden = true
+
+		let stack = NSStackView(views: [title, grid, scroll, remarks, note, buttons])
 		stack.orientation = .vertical
 		stack.alignment = .leading
 		stack.spacing = 10
 		stack.edgeInsets = NSEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)
-		for v in [title, grid, scroll, note, buttons] as [NSView] {
+		for v in [title, grid, scroll, remarks, note, buttons] as [NSView] {
 			v.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -40).isActive = true
 		}
 		scroll.setContentHuggingPriority(.defaultLow, for: .vertical)
@@ -349,6 +405,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		task?.cancel()
 		edit = nil
 		renameButton.isEnabled = false
+		remarks.isHidden = true
 		let name = field.stringValue.trimmingCharacters(in: .whitespaces)
 		guard !name.isEmpty, name != original else {
 			show([], status: Strings.codeActions.typeNewName)
@@ -367,6 +424,8 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 				self.edit = edit
 				show(rows, status: Strings.codeActions.changeCount(count: edit.editCount) + " " + Strings.common.inFiles(count: edit.files.count))
 				renameButton.isEnabled = !edit.hasFileOperations
+				remarks.stringValue = edit.remarks.joined(separator: "\n")
+				remarks.isHidden = edit.remarks.isEmpty
 				if edit.hasFileOperations { status.stringValue = Strings.codeActions.fileOperationsUnsupported }
 			} catch is CancellationError {
 			} catch {

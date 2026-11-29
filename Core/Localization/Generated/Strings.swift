@@ -66,18 +66,28 @@ nonisolated extension L10n {
 				"other": "{count} changes"
 			},
 			"changes": "Changes",
+			"declaredOutsideProject": "It is declared outside the project, so it cannot be renamed.",
 			"fileChanged": "The file changed in the meantime. Try again.",
 			"fileChangedNamed": "“{name}” changed in the meantime. Try again.",
+			"fileExists": "“{name}” already exists.",
 			"fileOperationsUnsupported": "The change creates, renames or deletes files, which MinorIDE does not do yet.",
+			"fileRenamed": "“{name}” will be renamed to “{newName}”.",
 			"formatterReturnedOverlappingChanges": "The formatter returned overlapping changes.",
+			"invalidName": "This is not a valid name.",
 			"lookingForChanges": "Looking for changes…",
+			"nameTaken": "The name is already in use.",
 			"newName": "New name",
 			"noActionsAvailable": "No Actions Available",
 			"nothingToChange": "Nothing to change.",
 			"remoteFileUnsupported": "The change edits a file that is not on this Mac.",
 			"rename": "Rename",
 			"renameSymbol": "Rename “{name}”",
-			"typeNewName": "Type the new name."
+			"reservedName": "PHP gives this name a special meaning.",
+			"typeNewName": "Type the new name.",
+			"uncertainPlaces": {
+				"one": "{count} place with the same name may or may not refer to it and stays unchanged.",
+				"other": "{count} places with the same name may or may not refer to it and stay unchanged."
+			}
 		},
 		"common": {
 			"add": "Add",
@@ -660,18 +670,25 @@ nonisolated public enum Strings {
 		public static var cannotRename: String { L10n.string("codeActions.cannotRename") }
 		public static func changeCount(count: Int) -> String { L10n.string("codeActions.changeCount", count: count) }
 		public static var changes: String { L10n.string("codeActions.changes") }
+		public static var declaredOutsideProject: String { L10n.string("codeActions.declaredOutsideProject") }
 		public static var fileChanged: String { L10n.string("codeActions.fileChanged") }
 		public static func fileChangedNamed(name: some CustomStringConvertible) -> String { L10n.string("codeActions.fileChangedNamed", ["name": .text(String(describing: name))]) }
+		public static func fileExists(name: some CustomStringConvertible) -> String { L10n.string("codeActions.fileExists", ["name": .text(String(describing: name))]) }
 		public static var fileOperationsUnsupported: String { L10n.string("codeActions.fileOperationsUnsupported") }
+		public static func fileRenamed(name: some CustomStringConvertible, newName: some CustomStringConvertible) -> String { L10n.string("codeActions.fileRenamed", ["name": .text(String(describing: name)), "newName": .text(String(describing: newName))]) }
 		public static var formatterReturnedOverlappingChanges: String { L10n.string("codeActions.formatterReturnedOverlappingChanges") }
+		public static var invalidName: String { L10n.string("codeActions.invalidName") }
 		public static var lookingForChanges: String { L10n.string("codeActions.lookingForChanges") }
+		public static var nameTaken: String { L10n.string("codeActions.nameTaken") }
 		public static var newName: String { L10n.string("codeActions.newName") }
 		public static var noActionsAvailable: String { L10n.string("codeActions.noActionsAvailable") }
 		public static var nothingToChange: String { L10n.string("codeActions.nothingToChange") }
 		public static var remoteFileUnsupported: String { L10n.string("codeActions.remoteFileUnsupported") }
 		public static var rename: String { L10n.string("codeActions.rename") }
 		public static func renameSymbol(name: some CustomStringConvertible) -> String { L10n.string("codeActions.renameSymbol", ["name": .text(String(describing: name))]) }
+		public static var reservedName: String { L10n.string("codeActions.reservedName") }
 		public static var typeNewName: String { L10n.string("codeActions.typeNewName") }
+		public static func uncertainPlaces(count: Int) -> String { L10n.string("codeActions.uncertainPlaces", count: count) }
 	}
 	nonisolated public enum common {
 		public static var add: String { L10n.string("common.add") }

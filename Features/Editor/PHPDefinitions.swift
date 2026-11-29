@@ -6,6 +6,15 @@ typealias LocalDefinitions = @MainActor (Int, Rope) async -> [NavigationTarget]
 /// Usages of the name at a byte offset of a file's current text, declarations included.
 typealias LocalUsages = @MainActor (Int, Rope) async -> [NavigationTarget]
 
+/// A name about to be renamed, and the changes for each new name.
+struct PreparedRename {
+	let name: String
+	let edit: @MainActor (String) async throws -> WorkspaceEdit?
+}
+
+/// Prepares renaming the name at a byte offset of a file's current text.
+typealias LocalRename = @MainActor (Int, Rope) async throws -> PreparedRename
+
 /// Documentation of the name at a byte offset of a file's current text.
 typealias LocalHover = @MainActor (Int, Rope) async -> Markup?
 
@@ -45,6 +54,33 @@ extension Project {
 			return await Task.detached(priority: .userInitiated) {
 				query.usages(at: offset, in: rope, files: files)
 			}.value
+		}
+	}
+
+	/// Rename of a name in a PHP file of this project; only the project's own files change.
+	func phpRename(for doc: FileDocument) -> LocalRename? {
+		guard let context = phpContext(for: doc) else { return nil }
+		return { offset, rope in
+			let query = context.query()
+			let files = await withCheckedContinuation { done in
+				context.indexer.ownFiles { done.resume(returning: $0) }
+			}
+			do {
+				let rename = try await Task.detached(priority: .userInitiated) {
+					try query.rename(at: offset, in: rope, files: files)
+				}.value
+				return PreparedRename(name: rename.rename.name) { name in
+					try await Task.detached(priority: .userInitiated) {
+						do {
+							return try query.edit(rename, to: name)
+						} catch let refusal as PHPRename.Refusal {
+							throw RPCError(code: 0, message: refusal.message)
+						}
+					}.value
+				}
+			} catch let refusal as PHPRename.Refusal {
+				throw RPCError(code: 0, message: refusal.message)
+			}
 		}
 	}
 
@@ -136,6 +172,45 @@ nonisolated private struct PHPQuery: Sendable {
 		}
 	}
 
+	func rename(at offset: Int, in rope: Rope, files: [String]) throws -> (rename: PHPRename, texts: [String: Rope]) {
+		var ropes = open
+		ropes[path] = rope
+		// Positions must fit the text as the editor loads it (encoding, line endings).
+		func text(of file: String) -> Rope? {
+			if let known = ropes[file] { return known }
+			let url = url(of: file)
+			guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= PHPIndexer.maxFileSize,
+			      let data = try? Data(contentsOf: url) else { return nil }
+			let loaded = Rope(bytes: [UInt8](TextFile.load(data).text.utf8))
+			ropes[file] = loaded
+			return loaded
+		}
+		let rename = try PHPRename.prepare(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index,
+		                                   files: files) { file in
+			text(of: file).map { $0.bytes(in: 0..<$0.byteCount) }
+		}
+		return (rename, ropes.filter { rename.places[$0.key] != nil })
+	}
+
+	func edit(_ prepared: (rename: PHPRename, texts: [String: Rope]), to name: String) throws -> WorkspaceEdit {
+		let plan = try prepared.rename.plan(to: name)
+		let files = plan.edits.sorted { $0.key < $1.key }.compactMap { file, ranges -> WorkspaceEdit.FileEdit? in
+			guard let text = prepared.texts[file] else { return nil }
+			let edits = ranges.map {
+				TextEdit(range: text.lspRange(Int($0.lowerBound)..<Int($0.upperBound), encoding: .utf16), newText: plan.name)
+			}
+			return .init(uri: url(of: file).absoluteString, version: nil, edits: edits, expected: prepared.rename.name)
+		}
+		var remarks = plan.moves.sorted { $0.key < $1.key }.map {
+			Strings.codeActions.fileRenamed(name: url(of: $0.key).lastPathComponent, newName: url(of: $0.value).lastPathComponent)
+		}
+		if prepared.rename.uncertain > 0 {
+			remarks.append(Strings.codeActions.uncertainPlaces(count: prepared.rename.uncertain))
+		}
+		let moves = plan.moves.map { WorkspaceEdit.Move(from: url(of: $0.key), to: url(of: $0.value)) }
+		return WorkspaceEdit(files: files, moves: moves, remarks: remarks)
+	}
+
 	func proposals(at offset: Int, in rope: Rope) -> PHPProposals {
 		PHPCompletion.proposals(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index) { file in
 			open[file].map { $0.bytes(in: 0..<$0.byteCount) }
@@ -151,5 +226,17 @@ nonisolated private struct PHPQuery: Sendable {
 	static func indexPath(_ url: URL, in paths: PathIndex) -> String {
 		let absolute = url.standardizedFileURL.path
 		return paths.relative(absolute) ?? absolute
+	}
+}
+
+private extension PHPRename.Refusal {
+	nonisolated var message: String {
+		switch self {
+		case .unknown: Strings.codeActions.cannotRename
+		case .outsideProject: Strings.codeActions.declaredOutsideProject
+		case .reserved: Strings.codeActions.reservedName
+		case .invalidName: Strings.codeActions.invalidName
+		case .taken: Strings.codeActions.nameTaken
+		}
 	}
 }
