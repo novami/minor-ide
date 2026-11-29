@@ -12,39 +12,43 @@ There is no public release yet. Until one exists, only the `main` branch is supp
 
 ## Security model
 
-MinorIDE stores database credentials and runs project tools, which execute foreign code.
+MinorIDE opens code from other people, runs developer tools on it and keeps passwords of saved
+connections.
 
 ## Threats and protections
 
 | Threat | Example | Protection |
 |---|---|---|
-| Stolen stored secrets | malware reads files in `~/Library` | secrets only in the Keychain (file-based login keychain, no iCloud), files hold only item IDs; item ACL bound to the app's signature |
-| Secret visible to other processes | `ps`, environment dumps | secrets go to child processes only through stdin or askpass, never through arguments or environment variables |
-| Secret in logs or clipboard | debug log, copied password | `os.Logger` with `privacy: .private`, connection parameters never logged; a copied secret is marked concealed and cleared after 60 s |
-| Man in the middle | forged SSH host, fake TLS certificate | `known_hosts` with fingerprint confirmation, a changed key is rejected; TLS always verifies certificates |
-| Malicious project | `phpstan.neon` bootstrap, Composer scripts, compose file mounting `~`, `.minoride/settings.json` commands | **Restricted Mode**: until the user trusts the project, no tool, script or command from the project runs; built-in parsers still work because they never execute code; trust is stored per path outside the project |
-| Code in repository or toolchain configuration | `core.fsmonitor` in `.git/config`, `toolchain` line in `go.mod` | Restricted Mode runs no `git`, gopls, `go`, Composer, Docker, run configuration or debugger; outside Restricted Mode, `go` runs with the project's toolchain only after trust (`GOTOOLCHAIN=local` before) |
-| Docker escape to the host | `privileged: true`, bind mount of `/` or `~` | warning before `up` when a compose file uses privileged mode, host networking or mounts outside the project; no Docker command in Restricted Mode |
-| Destructive Docker or dependency action | `down -v`, `prune`, `composer update` | impact preview and confirmation; volumes never removed automatically; `composer install` never updates |
+| Stolen stored secrets | malware reads files in `~/Library` | passwords only in the Keychain (login keychain, no iCloud), settings files hold only item IDs; a project's items have Keychain accounts of their own |
+| Malicious project | `.git/config` hooks, Composer scripts, a shell prompt that runs Git | **Restricted Mode**: until the user trusts the project, no Git, gopls or PHP is started for it and no shell starts by itself; built-in parsers still work because they never execute code; trust is stored per path outside the project |
+| Hostile project files | a `.gitignore` or `.editorconfig` pattern that takes forever to match | globs match without backtracking; the PHP parser has a nesting and time limit; messages of a language server have a size limit |
+| Terminal output | a remote host reads the clipboard or disguises a link | OSC 52 can neither read nor write the clipboard; links open only for `http`, `https` and `mailto` |
+| Credentials in a clone address | a token in the process table and `.git/config` | addresses with a password or token are refused; `http://` and `git://` are refused; hooks and the `ext` transport are off |
+| Man in the middle | forged SSH host | Git runs SSH with `StrictHostKeyChecking=yes` (unless `GIT_SSH_COMMAND` is already set) |
 | Forged update | compromised GitHub account | MinorUpdater: HTTPS only, SHA-256 of the archive, same Developer ID Team ID, no downgrade |
-| Compromised dependency | malicious new version | dependencies pinned (exact SwiftTerm version), GitHub Actions pinned by SHA, updates reviewed by hand |
-| Local network attack | another process connects to a helper | no listening ports except Delve on `127.0.0.1` during a debug session and the askpass Unix socket (`0700`, one-time token); SSH tunnels use `ssh -W` without a local port |
-| Data loss | crash while saving, replace in files | atomic save preserving permissions, owner, extended attributes and symlink targets; Local History; crash backups; deleted files go to the Trash |
-| Path traversal | `../` in names from archives, tools or servers | paths are normalized and must stay inside the target directory |
+| Compromised dependency or CI | moved tag, malicious new version | `Package.resolved` pins commits (SwiftTerm to an exact version), workflows and GitHub Actions are pinned by commit, release secrets are passed one by one |
+| Local network attack | another process connects to the app | the app opens no listening ports |
+| Data loss | crash while saving, replace in files | atomic save preserving permissions, owner, extended attributes and symlink targets; files that do not decode open read only; replacing never writes characters the encoding cannot store; Local History; crash backups; deleted files go to the Trash |
+| Path traversal | `../` in Composer manifests, links out of a project | autoload paths must stay inside the project; rename does not follow links out of it |
+
+## Environment of started programs
+
+Git, gopls and `go` get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`, `GOFLAGS`
+and `SSH_AUTH_SOCK` taken from the login shell. The terminal starts a login shell with the
+app's environment. Variables set for the app are therefore visible to all of them. The PHP that
+generates stubs gets only `PATH`, `HOME` and `TMPDIR`.
+
+## Planned
+
+Not built yet; each needs its protection and test when it is: database and server connections
+(TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass),
+Docker, the debugger, PHPStan and run configurations (all off in Restricted Mode).
 
 ## Code rules
 
-- No secret in the repository, logs, crash data, settings files or SQL history (passwords are removed from connection strings).
-- Processes start through `Process` with an argument array, never through a shell with a composed string. The only shell use is reading the login environment, without user data.
-- Child processes get a minimal, explicit environment.
+- No secret in the repository, logs, crash data, settings files or SQL history.
+- Processes start with an argument array (`ToolProcess`), never through a shell with a composed
+  string. Shells run only to read the login environment and to relaunch after an update, without user data.
 - Hardened runtime without exceptions (`disable-library-validation`, `allow-jit` and similar are forbidden).
-- Network access only for update checks (can be turned off) and connections the user creates.
-- Parsers of untrusted input (PHP, Latte, NEON, JSON, tool output, database protocols) never trap and have size and time limits.
-
-## Security tests
-
-- A password never appears in the process table during a connection.
-- A changed SSH host key is rejected.
-- Restricted Mode runs neither PHPStan nor `git`: a repository with `core.fsmonitor` in `.git/config` executes nothing.
-- A project with its own trust file or `.minoride/local.json` does not open as trusted.
-- In Restricted Mode, `go` runs only with `GOTOOLCHAIN=local`.
+- Network access only for update checks (can be turned off) and what the user asks for.
+- Parsers of untrusted input never trap and have size or time limits.
