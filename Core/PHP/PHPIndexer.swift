@@ -42,6 +42,11 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		paths.whenReady { [queue] in queue.async(execute: body) }
 	}
 
+	/// Gives the PHP files of the project itself, without packages.
+	public func ownFiles(_ body: @escaping @Sendable ([String]) -> Void) {
+		whenIdle { [self] in body(paths.trackedFiles().filter(isOwn)) }
+	}
+
 	/// Adds the built-in declarations, listed under the stub file's absolute path.
 	public func addStubs(_ file: URL) {
 		queue.async { [self] in

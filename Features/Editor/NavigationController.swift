@@ -67,6 +67,8 @@ final class NavigationController {
 	var showUsages: ((String, @escaping @MainActor () async -> [NavigationTarget]?) -> Void)?
 	/// Definitions of a file no server handles (PHP), nil for other files.
 	var local: (() -> LocalDefinitions?)?
+	/// Usages in such a file.
+	var localUsages: (() -> LocalUsages?)?
 	private var hoverTask: Task<Void, Never>?
 	/// Definitions found for the hovered word: a click on it jumps without asking again.
 	private var known: (range: Range<Int>, version: Int, locations: [Location])?
@@ -82,6 +84,7 @@ final class NavigationController {
 
 	func supports(_ kind: NavigationKind) -> Bool {
 		if kind == .definition, local?() != nil { return true }
+		if kind == .references, localUsages?() != nil { return true }
 		return endpoint()?.server.supports(kind) ?? false
 	}
 
@@ -119,14 +122,24 @@ final class NavigationController {
 	}
 
 	/// Jumps to the definition of the name at `offset` found without a server.
-	private func jump(at offset: Int, in editor: EditorView, _ local: @escaping LocalDefinitions) {
+	/// With `orUsages`, on the declaration itself its usages show instead.
+	private func jump(at offset: Int, in editor: EditorView, _ local: @escaping LocalDefinitions, orUsages: Bool = false) {
 		let rope = editor.rope, version = editor.document.version
 		generation += 1
 		let gen = generation
 		Task { [weak self] in
 			let found = await local(offset, rope)
 			guard let self, gen == generation, editor.document.version == version else { return }
-			show(found, at: offset)
+			@MainActor func isHere(_ target: NavigationTarget) -> Bool {
+				FileDocument.document(for: target.url)?.text === editor.document
+					&& target.range.lowerBound <= offset && offset <= target.range.upperBound
+			}
+			guard orUsages, !found.isEmpty, found.allSatisfy(isHere), let search = localUsages?() else {
+				return show(found, at: offset)
+			}
+			let usages = await search(offset, rope).filter { !isHere($0) }
+			guard gen == generation, editor.document.version == version else { return }
+			show(usages, at: offset, usagesOf: name(at: offset, in: rope))
 		}
 	}
 
@@ -135,7 +148,7 @@ final class NavigationController {
 		guard let editor else { return false }
 		if let local = local?() {
 			editor.setSelections(SelectionSet(caret: offset))
-			jump(at: offset, in: editor, local)
+			jump(at: offset, in: editor, local, orUsages: true)
 			return true
 		}
 		guard let end = endpoint(), end.server.supports(.definition) else { return false }
@@ -182,6 +195,11 @@ final class NavigationController {
 
 	/// Navigate › Find Usages (⌥F7): the usages of the symbol at the caret in the Usages panel.
 	func findUsages() {
+		if let editor, let search = localUsages?() {
+			let rope = editor.rope, caret = editor.caret
+			showUsages?(name(at: caret, in: rope)) { await search(caret, rope) }
+			return
+		}
 		guard let editor, let end = endpoint(), end.server.supports(.references) else { return NSSound.beep() }
 		let rope = editor.rope, caret = editor.caret, encoding = end.server.positionEncoding
 		showUsages?(name(at: caret, in: rope)) {

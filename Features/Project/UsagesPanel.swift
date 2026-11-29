@@ -206,8 +206,10 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		guard let doc = line.file.doc, let editor = doc.text.views.first(where: { $0.window?.isKeyWindow == true }) ?? doc.text.views.first else { return }
 		var range = line.target.range
 		// Opened earlier and edited before this list knew it: the nearest occurrence of the name.
-		if !wasTracked, !name.isEmpty, doc.text.rope.string(in: range) != name {
-			let near = doc.text.rope.ranges(of: Array(name.utf8), wholeWord: true)
+		let found = line.target.line
+		let marked = found.ranges.first.map { Array(Array(found.text.utf8)[$0.clamped(to: 0..<found.text.utf8.count)]) } ?? []
+		if !wasTracked, !marked.isEmpty, doc.text.rope.string(in: range) != String(decoding: marked, as: UTF8.self) {
+			let near = doc.text.rope.ranges(of: marked, wholeWord: true)
 			if let best = near.min(by: { abs($0.lowerBound - range.lowerBound) < abs($1.lowerBound - range.lowerBound) }) { range = best }
 		}
 		editor.reveal(range)

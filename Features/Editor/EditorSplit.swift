@@ -221,6 +221,10 @@ extension DocumentWindow {
 				guard let self, let doc else { return nil }
 				return project?.phpDefinitions(for: doc)
 			}
+			navigation.localUsages = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpUsages(for: doc)
+			}
 			navigation.showUsages = { [weak self] name, search in self?.showUsages(name, search) }
 			pane.navigation = navigation
 			pane.codeActions = CodeActionController(editor: editor) { [weak services, weak doc = pane.document] in
