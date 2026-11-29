@@ -8,10 +8,11 @@ public final class TextDocument {
 	public internal(set) var history = EditHistory()
 	/// Positions that follow edits, undo and redo included.
 	public var anchors = AnchorSet()
-	/// Problems from the language server, held in `anchors` (Diagnostics.swift).
+	/// Problems from the language server or the syntax check, held in `anchors` (EditorDiagnostics.swift).
 	var diagnosticMarks: [DiagnosticMark] = []
 	var diagnosticCache: (version: Int, items: [EditorDiagnostic])?
 	var diagnosticsShown = false
+	var syntaxCheck: Task<Void, Never>?
 	/// Semantic tokens by line, empty when there are none (SemanticTokens.swift).
 	var semanticLines: [[Token]] = []
 	/// Called once after every text change, whichever view made it (dirty tracking).
@@ -43,7 +44,10 @@ public final class TextDocument {
 
 	/// Language of the document: colouring, comments, brackets; nil for plain text.
 	public var language: SyntaxLanguage? {
-		didSet { highlighter = language.map { SyntaxHighlighter(lexer: $0.lexer, lineCount: rope.lineCount) } }
+		didSet {
+			highlighter = language.map { SyntaxHighlighter(lexer: $0.lexer, lineCount: rope.lineCount) }
+			languageDidChange(from: oldValue)
+		}
 	}
 	public var highlighter: SyntaxHighlighter? {
 		didSet {
@@ -71,6 +75,7 @@ public final class TextDocument {
 		semanticLines = []
 		version += 1
 		onTextEdit?(whole, rope, version)
+		scheduleSyntaxCheck(after: .milliseconds(500))
 	}
 
 	/// Columns of the widest line (horizontal scrolling). Edits widen it at once; narrowing
@@ -111,6 +116,7 @@ public final class TextDocument {
 	/// Stops `view` from following edits (a closed split pane).
 	public func detach(_ view: EditorView) {
 		viewRefs.removeAll { $0.view == nil || $0.view === view }
+		if checksSyntax && hasDiagnostics { postSyntaxCheckChange() }
 	}
 
 	/// Lines touched by an edit, measured before it; every view repaints from it.
@@ -156,6 +162,7 @@ public final class TextDocument {
 		version += 1
 		onTextEdit?(changes, rope, version)
 		onChange?()
+		scheduleSyntaxCheck(after: .milliseconds(500))
 		if gitBase != nil { scheduleGitDiff(delay: .milliseconds(200)) }
 		if !diagnosticMarks.isEmpty, rope.lineCount != edit.oldLines { for view in editors { view.diagnosticStrip?.needsDisplay = true } }
 		if let highlighter, highlighter.validUpTo < rope.lineCount - 1 { scheduleBackgroundHighlight(delay: .milliseconds(300)) }

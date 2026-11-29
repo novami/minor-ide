@@ -57,6 +57,8 @@ nonisolated public struct PHPDiagnostic: Equatable, Sendable {
 		/// A specific token or construct is missing.
 		case expected(String)
 		case unexpected
+		case unterminatedString
+		case unterminatedComment
 		case tooDeep
 		case timeLimit
 	}

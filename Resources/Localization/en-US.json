@@ -352,7 +352,7 @@
 		"noTerminal": "No Terminal",
 		"noUsages": "No Usages",
 		"problems": "Problems",
-		"problemsEmpty": "Errors and warnings from the language server will appear here.",
+		"problemsEmpty": "Errors and warnings of open files will appear here.",
 		"rightPanel": "Right Panel",
 		"search": "Search",
 		"searchEmpty": "Results of Find in Project will appear here.",
@@ -364,6 +364,24 @@
 		"terminalEmpty": "A terminal in the project folder will appear here.",
 		"usages": "Usages",
 		"usagesEmpty": "Usages of a symbol found with Navigate › Find Usages will appear here."
+	},
+	"phpSyntax": {
+		"expected": "Expected “{token}”.",
+		"expectedClassName": "Expected a class name.",
+		"expectedDeclaration": "Expected a declaration.",
+		"expectedExpression": "Expected an expression.",
+		"expectedMember": "Expected a class member.",
+		"expectedName": "Expected a name.",
+		"expectedOffset": "Expected an array offset.",
+		"expectedStatement": "Expected a statement.",
+		"expectedType": "Expected a type.",
+		"expectedVariable": "Expected a variable.",
+		"timeLimit": "The file takes too long to check; later errors are not shown.",
+		"tooDeep": "The code is nested too deeply to check.",
+		"unexpected": "Unexpected “{token}”.",
+		"unexpectedEnd": "Unexpected end of file.",
+		"unterminatedComment": "The comment is not closed.",
+		"unterminatedString": "The string is not closed."
 	},
 	"problems": {
 		"errorCount": {
