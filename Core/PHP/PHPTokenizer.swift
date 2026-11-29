@@ -1,11 +1,15 @@
 /// PHP 7.2 to 8.5 tokenizer over raw UTF-8 bytes. It never fails and never traps: every byte
 /// belongs to exactly one token, unknown bytes become `.illegal`.
 ///
+/// A string without interpolation is one `.string` or `.heredoc` token. An interpolating one is
+/// split into `.stringStart`, `.stringPart` and code tokens, and `.stringEnd`.
+///
 /// Hot loops run over an `UnsafeBufferPointer`; every read goes through `byte(at:)`, which
 /// returns 0 past the end, so no access can leave the buffer.
 nonisolated public enum PHPTokenKind: UInt8, Sendable {
 	case eof, inlineHTML, openTag, closeTag, whitespace, comment, docComment
 	case variable, ident, name, number, string, heredoc, op, attrOpen, illegal
+	case stringStart, stringPart, stringEnd
 }
 
 /// 12 bytes. Text is sliced from the source by offsets on demand.
@@ -33,6 +37,28 @@ nonisolated public struct PHPTokenizer {
 	let count: Int
 	var pos = 0
 	var inPHP = false
+	/// Open interpolations, innermost last. A stack, so nesting never recurses.
+	var frames: [Frame] = []
+
+	/// What ends a string: a quote, or the label of a heredoc.
+	struct Delimiter {
+		var quote: UInt8 = 0
+		var labelStart = 0
+		var labelLength = 0
+		var interpolates = true
+	}
+
+	enum Frame {
+		case text(Delimiter)
+		/// Code inside `{$…}` or `${…}` with the number of braces it opened itself.
+		case code(braces: Int)
+		/// The `{` of `${`.
+		case openBrace
+		/// The simple syntax `$a[0]` and `$a->b`.
+		case afterVariable, offset, member
+	}
+
+	enum TextStop { case delimiter(end: Int), interpolation, end }
 
 	public init(_ src: UnsafeBufferPointer<UInt8>) {
 		self.src = src
@@ -46,7 +72,7 @@ nonisolated public struct PHPTokenizer {
 	public mutating func next() -> PHPToken {
 		let start = pos
 		if pos >= count { return PHPToken(kind: .eof, op: 0, start: Int32(count), end: Int32(count)) }
-		let (kind, op) = inPHP ? php() : inlineHTML()
+		let (kind, op) = !inPHP ? inlineHTML() : frames.isEmpty ? php() : interpolation()
 		if pos <= start { pos = start + 1 } // safety net: always make progress
 		if pos > count { pos = count } // `\\` or a quote at the very end may step past it
 		return PHPToken(kind: kind, op: op, start: Int32(truncatingIfNeeded: start), end: Int32(truncatingIfNeeded: pos))
@@ -114,10 +140,9 @@ nonisolated public struct PHPTokenizer {
 			name()
 			return (.name, 0)
 		case UInt8(ascii: "'"), UInt8(ascii: "\""), UInt8(ascii: "`"):
-			quoted(c)
-			return (.string, 0)
+			return (string(Delimiter(quote: c, interpolates: c != UInt8(ascii: "'")), body: pos + 1, whole: .string), 0)
 		case UInt8(ascii: "<") where peek(1) == UInt8(ascii: "<") && peek(2) == UInt8(ascii: "<"):
-			if heredoc() { return (.heredoc, 0) }
+			if let (delimiter, body) = heredocHeader() { return (string(delimiter, body: body, whole: .heredoc), 0) }
 		default:
 			if phpIsIdentStart(c) {
 				ident()
@@ -179,8 +204,8 @@ nonisolated public struct PHPTokenizer {
 			}
 		}
 		digits()
-		// "1." without digits after the dot lexes as 1 and the "." operator (rare).
-		if peek(0) == UInt8(ascii: "."), phpIsDigit(peek(1)) {
+		// "1." is a float too; the digits after the dot are optional.
+		if peek(0) == UInt8(ascii: ".") {
 			pos += 1
 			digits()
 		}
@@ -197,47 +222,162 @@ nonisolated public struct PHPTokenizer {
 		while pos < count, phpIsDigit(src[pos]) || (src[pos] == UInt8(ascii: "_") && phpIsDigit(peek(1))) { pos += 1 }
 	}
 
-	mutating func quoted(_ q: UInt8) {
-		pos += 1
-		while pos < count {
-			let c = src[pos]
-			if c == UInt8(ascii: "\\") { pos += 2; continue }
-			pos += 1
-			if c == q { return }
+	// MARK: Strings
+
+	/// Takes the whole string, or only its opening when something inside interpolates.
+	mutating func string(_ delimiter: Delimiter, body: Int, whole: PHPTokenKind) -> PHPTokenKind {
+		let (p, stop) = scanText(delimiter, from: body)
+		switch stop {
+		case .delimiter(let end): pos = end
+		case .end: pos = count
+		case .interpolation:
+			pos = body
+			frames.append(.text(delimiter))
+			return .stringStart
 		}
-		pos = count
+		return whole
 	}
 
-	/// `<<<LABEL … LABEL` with the PHP 7.3 flexible syntax, also nowdoc. Returns false without
-	/// moving when this is not a heredoc start.
-	mutating func heredoc() -> Bool {
+	/// Literal text from `start` up to the delimiter, an interpolation or the end of the source.
+	func scanText(_ delimiter: Delimiter, from start: Int) -> (Int, TextStop) {
+		var p = start
+		while p < count {
+			if let end = delimiterEnd(delimiter, at: p) { return (p, .delimiter(end: end)) }
+			let c = src[p]
+			if c == UInt8(ascii: "\\"), delimiter.interpolates || delimiter.quote != 0 {
+				// A line break stays, the closing label of a heredoc may follow it.
+				let next = byte(at: p + 1)
+				p += next == UInt8(ascii: "\n") || next == UInt8(ascii: "\r") ? 1 : 2
+				continue
+			}
+			if delimiter.interpolates {
+				let next = byte(at: p + 1)
+				if c == UInt8(ascii: "$"), phpIsIdentStart(next) || next == UInt8(ascii: "{") { return (p, .interpolation) }
+				if c == UInt8(ascii: "{"), next == UInt8(ascii: "$") { return (p, .interpolation) }
+			}
+			p += 1
+		}
+		return (count, .end)
+	}
+
+	/// End of the closing quote or heredoc label that starts at `p`, if one does.
+	func delimiterEnd(_ delimiter: Delimiter, at p: Int) -> Int? {
+		if delimiter.quote != 0 { return src[p] == delimiter.quote ? p + 1 : nil }
+		guard byte(at: p - 1) == UInt8(ascii: "\n") else { return nil }
+		var q = p
+		while q < count, src[q] == UInt8(ascii: " ") || src[q] == UInt8(ascii: "\t") { q += 1 }
+		guard matches(at: q, delimiter.labelStart, delimiter.labelLength), !phpIsIdentChar(byte(at: q + delimiter.labelLength)) else { return nil }
+		return q + delimiter.labelLength
+	}
+
+	/// The `<<<LABEL` line of the PHP 7.3 flexible syntax, also nowdoc, and where its body starts.
+	func heredocHeader() -> (Delimiter, body: Int)? {
 		var p = pos + 3
 		while p < count, src[p] == UInt8(ascii: " ") || src[p] == UInt8(ascii: "\t") { p += 1 }
 		var quote: UInt8 = 0
 		if byte(at: p) == UInt8(ascii: "'") || byte(at: p) == UInt8(ascii: "\"") { quote = src[p]; p += 1 }
 		let labelStart = p
 		while p < count, phpIsIdentChar(src[p]) { p += 1 }
-		guard p > labelStart, phpIsIdentStart(src[labelStart]) else { return false }
+		guard p > labelStart, phpIsIdentStart(src[labelStart]) else { return nil }
 		let labelLength = p - labelStart
 		if quote != 0 {
-			guard byte(at: p) == quote else { return false }
+			guard byte(at: p) == quote else { return nil }
 			p += 1
 		}
 		if byte(at: p) == UInt8(ascii: "\r") { p += 1 }
-		guard byte(at: p) == UInt8(ascii: "\n") else { return false }
-		p += 1
-		while p < count {
-			var q = p
-			while q < count, src[q] == UInt8(ascii: " ") || src[q] == UInt8(ascii: "\t") { q += 1 }
-			if matches(at: q, labelStart, labelLength), !phpIsIdentChar(byte(at: q + labelLength)) {
-				pos = q + labelLength
-				return true
+		guard byte(at: p) == UInt8(ascii: "\n") else { return nil }
+		let delimiter = Delimiter(labelStart: labelStart, labelLength: labelLength, interpolates: quote != UInt8(ascii: "'"))
+		return (delimiter, p + 1)
+	}
+
+	// MARK: Interpolation
+
+	/// Next token while an interpolating string is open.
+	mutating func interpolation() -> (PHPTokenKind, UInt8) {
+		guard let frame = frames.last else { return php() }
+		let c = src[pos]
+		switch frame {
+		case .text(let delimiter):
+			return text(delimiter)
+		case .code(let braces):
+			let index = frames.count - 1
+			let token = php()
+			if token.0 == .closeTag {
+				frames.removeAll()
+			} else if token == (.op, UInt8(ascii: "{")) {
+				frames[index] = .code(braces: braces + 1)
+			} else if token == (.op, UInt8(ascii: "}")) {
+				if braces == 0 { frames.removeLast() } else { frames[index] = .code(braces: braces - 1) }
 			}
-			while p < count, src[p] != UInt8(ascii: "\n") { p += 1 }
-			p += 1
+			return token
+		case .openBrace:
+			frames[frames.count - 1] = .code(braces: 0)
+			pos += 1
+			return (.op, c)
+		case .afterVariable:
+			frames.removeLast()
+			if c == UInt8(ascii: "[") {
+				frames.append(.offset)
+				pos += 1
+				return (.op, c)
+			}
+			let (length, code) = operatorAt(pos)
+			if code == PHPOp.arrow || code == PHPOp.nullsafe, phpIsIdentStart(peek(length)) {
+				frames.append(.member)
+				pos += length
+				return (.op, code)
+			}
+		case .member:
+			frames.removeLast()
+			ident()
+			return (.ident, 0)
+		case .offset:
+			if c == UInt8(ascii: "]") || c == UInt8(ascii: "-") && phpIsDigit(peek(1)) {
+				if c == UInt8(ascii: "]") { frames.removeLast() }
+				pos += 1
+				return (.op, c)
+			}
+			if phpIsDigit(c) {
+				number()
+				return (.number, 0)
+			}
+			if phpIsIdentStart(c) {
+				ident()
+				return (.ident, 0)
+			}
+			if c == UInt8(ascii: "$"), phpIsIdentStart(peek(1)) {
+				pos += 1
+				ident()
+				return (.variable, 0)
+			}
+			frames.removeLast() // broken offset, the rest is text again
 		}
-		pos = count
-		return true
+		return interpolation()
+	}
+
+	mutating func text(_ delimiter: Delimiter) -> (PHPTokenKind, UInt8) {
+		let (p, stop) = scanText(delimiter, from: pos)
+		if p > pos {
+			pos = p
+			return (.stringPart, 0)
+		}
+		let c = src[pos]
+		if case .delimiter(let end) = stop {
+			frames.removeLast()
+			pos = end
+			return (.stringEnd, 0)
+		}
+		pos += 1
+		if c == UInt8(ascii: "{") {
+			frames.append(.code(braces: 0))
+		} else if peek(0) == UInt8(ascii: "{") {
+			frames.append(.openBrace)
+		} else {
+			ident()
+			frames.append(.afterVariable)
+			return (.variable, 0)
+		}
+		return (.op, c)
 	}
 
 	func matches(at p: Int, _ other: Int, _ length: Int) -> Bool {
