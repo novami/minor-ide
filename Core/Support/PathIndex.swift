@@ -184,35 +184,18 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 		ExclusionPolicy.skipsIgnoredFolder(String(rel.split(separator: "/").last ?? ""))
 	}
 
-	/// Reads the folder `rel` recursively with `readdir` (types without a `stat` per file).
-	/// Symbolic links to folders are not followed (cycles).
+	/// Reads the folder `rel` recursively.
 	private func walk(_ rel: String, ignored: Bool, _ add: (Entry) -> Void) {
 		var count = 0
 		var stack: [(String, Bool)] = [(rel, ignored)]
 		let base = root.path
 		while let (folder, folderIgnored) = stack.popLast() {
-			let abs = folder.isEmpty ? base : base + "/" + folder
-			guard let dir = opendir(abs) else { continue }
-			defer { closedir(dir) }
-			while let ent = readdir(dir) {
-				let name = withUnsafePointer(to: ent.pointee.d_name) {
-					$0.withMemoryRebound(to: CChar.self, capacity: Int(ent.pointee.d_namlen) + 1) { String(cString: $0) }
-				}
-				if name == "." || name == ".." || ExclusionPolicy.neverRead(name) { continue }
-				let child = folder.isEmpty ? name : folder + "/" + name
-				var type = ent.pointee.d_type
-				if type == DT_LNK || type == DT_UNKNOWN {
-					var st = stat()
-					guard stat(base + "/" + child, &st) == 0 else { continue }
-					type = (st.st_mode & S_IFMT) == S_IFDIR ? (ent.pointee.d_type == DT_LNK ? UInt8(DT_LNK) : UInt8(DT_DIR)) : UInt8(DT_REG)
-					if type == DT_LNK { continue } // link to a folder
-				}
-				if type == DT_DIR {
-					let ign = folderIgnored || ignore.matches(child, isDirectory: true)
-					if ign && skipsIgnored(child) { continue }
-					stack.append((child, ign))
-				} else if type == DT_REG {
-					let ign = folderIgnored || ignore.matches(child, isDirectory: false)
+			for entry in DirectoryReader.entries(folder.isEmpty ? base : base + "/" + folder) {
+				let child = folder.isEmpty ? entry.name : folder + "/" + entry.name
+				let ign = folderIgnored || ignore.matches(child, isDirectory: entry.isFolder)
+				if entry.isFolder {
+					if !(ign && skipsIgnored(child)) { stack.append((child, ign)) }
+				} else {
 					add(Entry(fuzzy: FuzzyPath(child), ignored: ign))
 					count += 1
 					if count >= Self.limit { return }

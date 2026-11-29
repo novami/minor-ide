@@ -434,34 +434,17 @@ final class LanguageServices {
 		DispatchQueue.main.async { MainActor.assumeIsolated(work) }
 	}
 
-	/// Runs a tool with an argument array in the home folder; output lines go to `line`.
+	/// Runs a tool in the home folder; output lines go to `line`.
 	private static func run(_ path: String, _ arguments: [String], environment: [String: String],
 	                        line: @escaping @Sendable (String) -> Void) async -> Bool {
-		await withCheckedContinuation { continuation in
-			let process = Process()
-			process.executableURL = URL(fileURLWithPath: path)
-			process.arguments = arguments
-			process.environment = environment
-			process.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
-			process.standardInput = FileHandle.nullDevice
-			let pipe = Pipe()
-			process.standardOutput = pipe
-			process.standardError = pipe
-			pipe.fileHandleForReading.readabilityHandler = { handle in
-				let data = handle.availableData
-				guard !data.isEmpty else {
-					handle.readabilityHandler = nil
-					return
-				}
+		await Task.detached(priority: .userInitiated) {
+			let report: @Sendable (Data) -> Void = { data in
 				for text in String(decoding: data, as: UTF8.self).split(separator: "\n") { line(String(text)) }
 			}
-			process.terminationHandler = { p in continuation.resume(returning: p.terminationStatus == 0) }
-			do {
-				try process.run()
-			} catch {
-				line("\(error)")
-				continuation.resume(returning: false)
-			}
-		}
+			let result = ToolProcess.run(path, arguments, environment: environment,
+			                             directory: FileManager.default.homeDirectoryForCurrentUser,
+			                             timeout: 900, onOutput: report, onError: report)
+			return result?.status == 0
+		}.value
 	}
 }
