@@ -26,7 +26,33 @@ final class Project {
 	/// Project files used most recently first (relative paths), ranked higher in Open Quickly.
 	private(set) var recentFiles: [String] = []
 
+	/// Declarations of the project's PHP code, built once a PHP file is opened. It only reads
+	/// files, so it works in Restricted Mode too.
+	private(set) var php: PHPIndexer?
+
 	func noteOpened(_ file: URL) {
+		if php == nil, PHPAutoload.isPHP(file.lastPathComponent), contains(file) {
+			let indexer = PHPIndexer(paths: paths)
+			indexer.start()
+			php = indexer
+			loadPHPStubs()
+		}
+		remember(file)
+	}
+
+	/// Built-in functions and classes of the installed PHP. Starting PHP needs a trusted project.
+	private func loadPHPStubs() {
+		guard isTrusted, php != nil else { return }
+		Task {
+			let (env, environment) = await ToolsModel.shared.processEnvironment()
+			guard let binary = env.which("php") else { return }
+			let stubs = await Task.detached(priority: .utility) { PHPStubs.file(php: binary, environment: environment) }.value
+			guard let stubs, self.isTrusted else { return }
+			self.php?.addStubs(stubs)
+		}
+	}
+
+	private func remember(_ file: URL) {
 		guard let rel = paths.relative(file.standardizedFileURL.path), !rel.isEmpty else { return }
 		recentFiles.removeAll { $0 == rel }
 		recentFiles.insert(rel, at: 0)
@@ -39,7 +65,7 @@ final class Project {
 		isTrusted = trust.isTrusted(url)
 		paths = PathIndex(root: url)
 		paths.build()
-		for file in NSDocumentController.shared.recentDocumentURLs.reversed() where contains(file) { noteOpened(file) }
+		for file in NSDocumentController.shared.recentDocumentURLs.reversed() where contains(file) { remember(file) }
 		watch()
 		refreshGitHead()
 	}
@@ -54,6 +80,7 @@ final class Project {
 		for handler in onTrustChange { handler() }
 		refreshGitHead()
 		refreshGitBases()
+		loadPHPStubs()
 		languageServers.sync()
 	}
 
@@ -79,6 +106,7 @@ final class Project {
 		onFiles?(paths)
 		languageServers.filesChanged(paths)
 		self.paths.update(changed: paths)
+		php?.changed(paths)
 		if paths.contains(where: { $0.hasSuffix("/HEAD") }) { refreshGitHead() }
 		// A commit, checkout or reset moved HEAD or a branch: the change gutters compare anew.
 		if paths.contains(where: { $0.contains("/.git/") && ($0.hasSuffix("/HEAD") || $0.contains("/.git/refs/") || $0.hasSuffix("/packed-refs")) }) {
@@ -154,6 +182,8 @@ final class Project {
 
 	func close() {
 		languageServers.close()
+		php?.stop()
+		php = nil
 		if hasTerminal { terminal.stop() }
 		watcher?.stop()
 		watcher = nil

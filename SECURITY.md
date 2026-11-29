@@ -27,7 +27,7 @@ MinorIDE stores database credentials and runs project tools, which execute forei
 | Docker escape to the host | `privileged: true`, bind mount of `/` or `~` | warning before `up` when a compose file uses privileged mode, host networking or mounts outside the project; no Docker command in Restricted Mode |
 | Destructive Docker or dependency action | `down -v`, `prune`, `composer update` | impact preview and confirmation; volumes never removed automatically; `composer install` never updates |
 | Forged update | compromised GitHub account | MinorUpdater: HTTPS only, SHA-256 of the archive, same Developer ID Team ID, no downgrade |
-| Compromised dependency | malicious new version | dependencies pinned (exact SwiftTerm version, PHP stubs tag), GitHub Actions pinned by SHA, updates reviewed by hand |
+| Compromised dependency | malicious new version | dependencies pinned (exact SwiftTerm version), GitHub Actions pinned by SHA, updates reviewed by hand |
 | Local network attack | another process connects to a helper | no listening ports except Delve on `127.0.0.1` during a debug session and the askpass Unix socket (`0700`, one-time token); SSH tunnels use `ssh -W` without a local port |
 | Data loss | crash while saving, replace in files | atomic save preserving permissions, owner, extended attributes and symlink targets; Local History; crash backups; deleted files go to the Trash |
 | Path traversal | `../` in names from archives, tools or servers | paths are normalized and must stay inside the target directory |
