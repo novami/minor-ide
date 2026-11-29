@@ -6,20 +6,30 @@ import AppKit
 /// grows and asked again only when the server marked it incomplete. A result whose text changed in
 /// another way is dropped with its session. Return or Tab inserts the item at every caret (snippet
 /// with Tab stops, imports and other additional edits in the same undo step), a commit character of
-/// the item inserts it and then itself, Esc closes the list.
+/// the item inserts it and then itself, Esc closes the list. Files without a server may have a
+/// local source of proposals, which behaves the same.
 @MainActor
 final class CompletionController {
 	private weak var editor: EditorView?
 	private let endpoint: () -> (server: LanguageServer, uri: String)?
+	/// Proposals from the app's own index, for files without a server that completes.
+	var local: (() -> LocalCompletion?)?
+
+	private enum Source {
+		case server(LanguageServer, uri: String, CompletionSupport)
+		case local(LocalCompletion)
+
+		var encoding: PositionEncoding {
+			if case .server(_, _, let support) = self { support.encoding } else { .utf16 }
+		}
+	}
 
 	private enum Trigger { case invoked, typed, character(UInt8) }
 
 	private struct Session {
 		let id: Int
 		var trigger: Trigger
-		let server: LanguageServer
-		let uri: String
-		let support: CompletionSupport
+		let source: Source
 		/// Start of the word being completed; everything typed since goes in after it.
 		let anchor: Int
 		/// Follows edits: an edit in front of the word moves it, which ends the session.
@@ -65,11 +75,11 @@ final class CompletionController {
 	func typed(_ text: String) {
 		guard session == nil, let editor, text.utf8.count == 1, let c = text.utf8.first,
 		      editor.selections.all.allSatisfy(\.isEmpty), !editor.typedInStringOrComment(editor.caret),
-		      let end = endpoint(), let support = end.server.completionSupport else { return }
-		if support.triggerCharacters.contains(c) {
-			start(.character(c), end, support)
+		      let source = source() else { return }
+		if isTrigger(c, for: source) {
+			start(.character(c), source)
 		} else if Self.isWord(c), let first = wordStart(), !(0x30...0x39).contains(editor.rope.byte(at: first)) {
-			start(.typed, end, support)
+			start(.typed, source)
 		}
 	}
 
@@ -88,9 +98,8 @@ final class CompletionController {
 	/// ⌃Space, ⌥Esc (Edit › Show Completions).
 	func invoke() {
 		close()
-		guard let end = endpoint(), let support = end.server.completionSupport,
-		      let editor, editor.selections.all.allSatisfy(\.isEmpty) else { return NSSound.beep() }
-		start(.invoked, end, support)
+		guard let source = source(), let editor, editor.selections.all.allSatisfy(\.isEmpty) else { return NSSound.beep() }
+		start(.invoked, source)
 	}
 
 	/// Keys while the list shows: arrows, Page Up/Down, Return/Tab, Esc. Also ⌥Esc anytime.
@@ -143,14 +152,32 @@ final class CompletionController {
 		return start < editor.caret ? start : nil
 	}
 
-	private func start(_ trigger: Trigger, _ end: (server: LanguageServer, uri: String), _ support: CompletionSupport) {
+	/// The file's server when it completes, else the local source.
+	private func source() -> Source? {
+		if let end = endpoint(), let support = end.server.completionSupport {
+			return .server(end.server, uri: end.uri, support)
+		}
+		return local?().map { .local($0) }
+	}
+
+	private func isTrigger(_ c: UInt8, for source: Source) -> Bool {
+		if case .server(_, _, let support) = source { return support.triggerCharacters.contains(c) }
+		guard let editor, editor.caret > 0 else { return false }
+		if c == UInt8(ascii: "$") { return true }
+		// Only the last character of `->` and `::`.
+		guard editor.caret > 1 else { return false }
+		let before = editor.rope.byte(at: editor.caret - 2)
+		return c == UInt8(ascii: ">") && before == UInt8(ascii: "-") || c == UInt8(ascii: ":") && before == c
+	}
+
+	private func start(_ trigger: Trigger, _ source: Source) {
 		guard let editor else { return }
 		let caret = editor.caret
 		var anchor = caret
 		if case .character = trigger {} else { anchor = wordStart() ?? caret }
 		nextID += 1
 		let anchorID = editor.anchors.add(at: anchor, bias: .before)
-		session = Session(id: nextID, trigger: trigger, server: end.server, uri: end.uri, support: support,
+		session = Session(id: nextID, trigger: trigger, source: source,
 		                  anchor: anchor, anchorID: anchorID, line: editor.rope.line(containing: caret))
 		ask()
 	}
@@ -163,7 +190,7 @@ final class CompletionController {
 		return rope.bytes(in: s.anchor..<caret).allSatisfy(Self.isWord)
 	}
 
-	/// Asks the server for the list at the caret; one request at a time.
+	/// Asks for the list at the caret; one request at a time.
 	private func ask() {
 		guard var s = session, let editor else { return }
 		if s.inFlight != nil {
@@ -172,32 +199,41 @@ final class CompletionController {
 			return
 		}
 		let rope = editor.rope, caret = editor.caret
-		var context: JSONValue = ["triggerKind": 1]
-		if s.list.isIncomplete {
-			context = ["triggerKind": 3] // asking again for an incomplete list
-		} else if case .character(let c) = s.trigger {
-			context = ["triggerKind": 2, "triggerCharacter": .string(String(UnicodeScalar(c)))]
-		}
-		let params: JSONValue = [
-			"textDocument": ["uri": .string(s.uri)],
-			"position": rope.position(ofByte: caret, encoding: s.support.encoding).json,
-			"context": context,
-		]
-		let id = s.id, server = s.server
+		let id = s.id, fetch = fetcher(s, rope: rope, caret: caret)
 		s.inFlight = Task { [weak self] in
-			let result = try? await server.request("textDocument/completion", params)
+			let list = await fetch()
 			guard !Task.isCancelled else { return }
-			self?.received(result, id: id, rope: rope, caret: caret)
+			self?.received(list, id: id, rope: rope, caret: caret)
 		}
 		session = s
 	}
 
-	private func received(_ result: JSONValue?, id: Int, rope: Rope, caret: Int) {
+	private func fetcher(_ s: Session, rope: Rope, caret: Int) -> @MainActor () async -> CompletionList? {
+		switch s.source {
+		case .local(let local):
+			return { await local(caret, rope) }
+		case .server(let server, let uri, let support):
+			var context: JSONValue = ["triggerKind": 1]
+			if s.list.isIncomplete {
+				context = ["triggerKind": 3] // asking again for an incomplete list
+			} else if case .character(let c) = s.trigger {
+				context = ["triggerKind": 2, "triggerCharacter": .string(String(UnicodeScalar(c)))]
+			}
+			let params: JSONValue = [
+				"textDocument": ["uri": .string(uri)],
+				"position": rope.position(ofByte: caret, encoding: support.encoding).json,
+				"context": context,
+			]
+			return { (try? await server.request("textDocument/completion", params)).map { CompletionList($0) } }
+		}
+	}
+
+	private func received(_ list: CompletionList?, id: Int, rope: Rope, caret: Int) {
 		guard var s = session, s.id == id else { return }
 		s.inFlight = nil
-		if let result {
+		if let list {
 			let old = s.shown.isEmpty ? nil : s.list.items[s.shown[s.selected]].label
-			s.list = CompletionList(result)
+			s.list = list
 			s.generation += 1
 			s.resolving = [:]
 			s.resultRope = rope
@@ -220,7 +256,7 @@ final class CompletionController {
 		guard var s = session, let editor else { return }
 		let previous = label ?? (s.shown.isEmpty ? nil : s.list.items[s.shown[s.selected]].label)
 		let prefix = editor.rope.string(in: s.anchor..<editor.caret)
-		s.shown = s.list.filtered(by: prefix)
+		s.shown = s.list.silentWords.contains(prefix.lowercased()) ? [] : s.list.filtered(by: prefix)
 		if let previous, let i = s.shown.firstIndex(where: { s.list.items[$0].label == previous }) {
 			s.selected = i
 		} else {
@@ -292,11 +328,12 @@ final class CompletionController {
 
 	/// Starts (once) `completionItem/resolve` for an item; the task delivers the merged item's JSON.
 	private func resolve(_ index: Int) -> Task<JSONValue?, Never>? {
-		guard var s = session, s.support.resolves, index < s.list.items.count, !s.list.items[index].resolved else {
+		guard var s = session, case .server(let server, _, let support) = s.source, support.resolves,
+		      index < s.list.items.count, !s.list.items[index].resolved else {
 			return session?.resolving[index]
 		}
 		if let running = s.resolving[index] { return running }
-		let id = s.id, generation = s.generation, server = s.server, raw = s.list.items[index].raw
+		let id = s.id, generation = s.generation, raw = s.list.items[index].raw
 		let task = Task<JSONValue?, Never> { [weak self] in
 			let json = try? await server.request("completionItem/resolve", raw)
 			if let json, let self, var s = session, s.id == id, s.generation == generation {
@@ -318,7 +355,7 @@ final class CompletionController {
 		let index = s.shown[row], item = s.list.items[index]
 		let rope = editor.rope, now = editor.caret
 		let convert = { (r: LSPRange) -> Range<Int> in
-			let old = s.resultRope.range(of: r, encoding: s.support.encoding)
+			let old = s.resultRope.range(of: r, encoding: s.source.encoding)
 			let lower = min(completionOffset(old.lowerBound, oldCaret: s.resultCaret, caret: now, isEnd: false), rope.byteCount)
 			let upper = min(completionOffset(old.upperBound, oldCaret: s.resultCaret, caret: now, isEnd: true), rope.byteCount)
 			return lower..<max(lower, upper)
@@ -337,8 +374,9 @@ final class CompletionController {
 		if zip(ranges, ranges.dropFirst()).contains(where: { $0.upperBound > $1.lowerBound }) { ranges = [range] }
 		let extra = item.additionalTextEdits.map { (convert($0.range), $0.newText) }
 		// An item still being resolved may bring its imports late: they join the same undo step.
-		let pending = item.resolved || !s.support.resolves || !item.additionalTextEdits.isEmpty ? nil : resolve(index)
-		let resultRope = s.resultRope, encoding = s.support.encoding, front = ranges[0].lowerBound
+		// Without a server that resolves there is nothing to wait for.
+		let pending = item.resolved || !item.additionalTextEdits.isEmpty ? nil : resolve(index)
+		let resultRope = s.resultRope, encoding = s.source.encoding, front = ranges[0].lowerBound
 		close()
 		let snippet = plain ? Snippet(text: item.snippet.text) : item.snippet
 		editor.insertSnippet(snippet, replacing: ranges, additionalEdits: extra)

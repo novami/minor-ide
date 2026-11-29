@@ -79,6 +79,27 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 		}
 	}
 
+	/// Types, functions and constants of `spaces` whose name without the namespace passes `matches`.
+	func declarations(in spaces: Set<Space>, excluding excluded: String,
+	                  matches: (String) -> Bool) -> [Declaration] {
+		lock.withLock {
+			var result: [Declaration] = []
+			for (path, symbols) in files where path != excluded {
+				for symbol in symbols where spaces.contains(Self.space(of: symbol)) {
+					let short = symbol.name.utf8.lastIndex(of: UInt8(ascii: "\\")).map {
+						String(symbol.name[symbol.name.utf8.index(after: $0)...])
+					} ?? symbol.name
+					if matches(short) { result.append(Declaration(path: path, symbol: symbol)) }
+				}
+			}
+			return result
+		}
+	}
+
+	static func space(of symbol: PHPSymbol) -> Space {
+		Key(symbol).space
+	}
+
 	/// Whether `symbol` declares the fully qualified `name`.
 	static func declares(_ symbol: PHPSymbol, _ name: String, in space: Space) -> Bool {
 		Key(symbol) == Key(space, name)

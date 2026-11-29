@@ -88,6 +88,8 @@ nonisolated public struct CompletionItem: Sendable {
 nonisolated public struct CompletionList: Sendable {
 	public var isIncomplete: Bool
 	public var items: [CompletionItem]
+	/// Typed words (lowercase) at which the list hides.
+	public var silentWords: Set<String> = []
 
 	/// Accepts a `CompletionList` or a bare array of items (and null).
 	public init(_ json: JSONValue) {

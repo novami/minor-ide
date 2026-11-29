@@ -185,6 +185,10 @@ extension DocumentWindow {
 				guard let services, let doc else { return nil }
 				return services.endpoint(for: doc)
 			}
+			completion.local = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpCompletion(for: doc)
+			}
 			pane.completion = completion
 			let signatureHelp = SignatureHelpController(editor: editor) { [weak services, weak doc = pane.document] in
 				guard let services, let doc else { return nil }
@@ -194,6 +198,10 @@ extension DocumentWindow {
 			let hover = HoverController(editor: editor) { [weak services, weak doc = pane.document] in
 				guard let services, let doc else { return nil }
 				return services.endpoint(for: doc)
+			}
+			hover.local = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpHover(for: doc)
 			}
 			pane.hover = hover
 			editor.onDiagnosticActivated = { [weak hover] in hover?.showProblems(at: $0) }
