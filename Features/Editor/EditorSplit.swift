@@ -227,10 +227,15 @@ extension DocumentWindow {
 			}
 			navigation.showUsages = { [weak self] name, search in self?.showUsages(name, search) }
 			pane.navigation = navigation
-			pane.codeActions = CodeActionController(editor: editor) { [weak services, weak doc = pane.document] in
+			let codeActions = CodeActionController(editor: editor) { [weak services, weak doc = pane.document] in
 				guard let services, let doc else { return nil }
 				return services.endpoint(for: doc)
 			}
+			codeActions.local = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpRename(for: doc)
+			}
+			pane.codeActions = codeActions
 		}
 		let completion = pane.completion, signatureHelp = pane.signatureHelp, hover = pane.hover
 		editor.onFocus = { [weak self] focused in

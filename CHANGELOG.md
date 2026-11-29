@@ -10,5 +10,6 @@ All notable changes are listed here. The project has no tagged release yet.
 - PHP jump to definition (⌘B, ⌘+click) for classes, functions, constants and members of statically known classes.
 - PHP documentation on hover and F1: signature and doc comment of the same names.
 - PHP find usages (⌥F7, ⌘+click on a declaration) of local variables, and in the project's files of classes, functions, constants and members of statically known classes.
+- PHP rename (⇧F6) with a preview: local variables, and the project's classes, functions, constants and members, including overriding and implemented ones; a class file named after the class is renamed with it. Doc comments, strings and uncertain places stay unchanged.
 - PHP completion of members of statically known classes, variables, and class, function and constant names with `use` imports.
 - PHP types from declarations, PHPDoc (`@var`, `@param`, `@return`, `@property`, `@method`) and assignments: members are completed and found through variables, properties and call chains.

@@ -69,18 +69,30 @@
 			"other": "{count} změn"
 		},
 		"changes": "Změny",
+		"declaredOutsideProject": "Je deklarováno mimo projekt, takže ho nelze přejmenovat.",
 		"fileChanged": "Soubor se mezitím změnil. Zkuste to znovu.",
 		"fileChangedNamed": "Soubor „{name}“ se mezitím změnil. Zkuste to znovu.",
+		"fileExists": "„{name}“ už existuje.",
 		"fileOperationsUnsupported": "Změna vytváří, přejmenovává nebo maže soubory, což MinorIDE zatím neumí.",
+		"fileRenamed": "„{name}“ se přejmenuje na „{newName}“.",
 		"formatterReturnedOverlappingChanges": "Formátovač vrátil překrývající se změny.",
+		"invalidName": "Tohle není platný název.",
 		"lookingForChanges": "Hledají se změny…",
+		"nameTaken": "Název se už používá.",
 		"newName": "Nový název",
 		"noActionsAvailable": "Žádné akce nejsou k dispozici",
 		"nothingToChange": "Není co změnit.",
 		"remoteFileUnsupported": "Změna upravuje soubor, který není na tomto Macu.",
 		"rename": "Přejmenovat",
 		"renameSymbol": "Přejmenovat „{name}“",
-		"typeNewName": "Napište nový název."
+		"reservedName": "Tento název má v PHP zvláštní význam.",
+		"typeNewName": "Napište nový název.",
+		"uncertainPlaces": {
+			"one": "{count} místo se stejným názvem na něj možná odkazuje a zůstane beze změny.",
+			"few": "{count} místa se stejným názvem na něj možná odkazují a zůstanou beze změny.",
+			"many": "{count} místa se stejným názvem na něj možná odkazuje a zůstane beze změny.",
+			"other": "{count} míst se stejným názvem na něj možná odkazuje a zůstane beze změny."
+		}
 	},
 	"common": {
 		"add": "Přidat",

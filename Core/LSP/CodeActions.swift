@@ -7,6 +7,8 @@ nonisolated public struct WorkspaceEdit: Sendable {
 		/// The document version the edits were computed for (nil: any).
 		public var version: Int?
 		public var edits: [TextEdit]
+		/// What every edit replaces, ignoring case (nil: not checked).
+		public var expected: String?
 
 		public var url: URL? {
 			guard let url = URL(string: uri), url.isFileURL else { return nil }
@@ -17,6 +19,27 @@ nonisolated public struct WorkspaceEdit: Sendable {
 	public var files: [FileEdit]
 	/// It creates, renames or deletes files, which the client does not do.
 	public var hasFileOperations: Bool
+	/// Files to rename once the edits are made.
+	public var moves: [Move] = []
+	/// What the user should know before applying it.
+	public var remarks: [String] = []
+
+	public struct Move: Sendable {
+		public var from: URL
+		public var to: URL
+
+		public init(from: URL, to: URL) {
+			self.from = from
+			self.to = to
+		}
+	}
+
+	public init(files: [FileEdit], moves: [Move] = [], remarks: [String] = []) {
+		self.files = files
+		hasFileOperations = false
+		self.moves = moves
+		self.remarks = remarks
+	}
 
 	public init?(_ json: JSONValue?) {
 		guard let json, case .object = json else { return nil }
