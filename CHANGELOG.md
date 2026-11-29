@@ -9,3 +9,4 @@ All notable changes are listed here. The project has no tagged release yet.
 - PHP parser: declarations, statements, expressions and string interpolation with error recovery into a flat syntax tree.
 - PHP jump to definition (⌘B, ⌘+click) for classes, functions, constants and members of statically known classes.
 - PHP documentation on hover and F1: signature and doc comment of the same names.
+- PHP completion of members of statically known classes, variables, and class, function and constant names with `use` imports.

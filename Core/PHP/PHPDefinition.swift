@@ -2,18 +2,18 @@
 /// class is written in the code (`Foo::`, `self`, `static`, `parent`, `$this`, `new Foo`).
 nonisolated public struct PHPDefinition {
 	/// Longest chain of parents, interfaces and traits searched for a member.
-	private static let maxTypes = 200
+	static let maxTypes = 200
 
-	private let index: PHPIndex
+	let index: PHPIndex
 	/// The file asked about, as listed in the index.
-	private let path: String
+	let path: String
 	/// Text that differs from what is indexed, nil for files unchanged on disk.
-	private let unsaved: (String) -> [UInt8]?
-	private let tree: PHPSyntaxTree
-	private var scope = PHPNameScope()
+	let unsaved: (String) -> [UInt8]?
+	let tree: PHPSyntaxTree
+	var scope = PHPNameScope()
 	/// Nodes around the name, from the root down to the name itself.
-	private var chain: [Int] = []
-	private var parsed: [String: [PHPSymbol]] = [:]
+	var chain: [Int] = []
+	var parsed: [String: [PHPSymbol]] = [:]
 
 	/// Declarations of the name at the byte `offset` of `source`; empty when unknown.
 	public static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
@@ -43,7 +43,7 @@ nonisolated public struct PHPDefinition {
 	}
 
 	/// Fills `chain` with the nodes covering `token`.
-	private mutating func locate(_ token: Int) {
+	mutating func locate(_ token: Int) {
 		var current = 0
 		chain = [0]
 		while let next = tree.children(of: current).first(where: {
@@ -54,7 +54,7 @@ nonisolated public struct PHPDefinition {
 		}
 	}
 
-	private mutating func readScope(before token: Int) {
+	mutating func readScope(before token: Int) {
 		var stack = [0]
 		while let node = stack.popLast() {
 			guard tree.nodes[node].firstToken <= Int32(token) else { continue }
@@ -119,7 +119,7 @@ nonisolated public struct PHPDefinition {
 	}
 
 	/// The classes `text` means here, `self`, `static` and `parent` included.
-	private mutating func classNames(_ text: String) -> [String] {
+	mutating func classNames(_ text: String) -> [String] {
 		switch text.lowercased() {
 		case "self", "static": enclosingType().map { $0.name.isEmpty ? [] : [$0.name] } ?? []
 		case "parent": enclosingType()?.extends ?? []
@@ -162,7 +162,7 @@ nonisolated public struct PHPDefinition {
 		return declarations(full, in: space ?? PHPNameScope.importSpace(owner, of: tree, skipping: 1) ?? .type)
 	}
 
-	private func previousWord(_ token: Int) -> String {
+	func previousWord(_ token: Int) -> String {
 		var i = token - 1
 		while i >= 0, tree.tokens[i].isTrivia { i -= 1 }
 		return i >= 0 ? tree.text(of: tree.tokens[i]).lowercased() : ""
@@ -171,7 +171,7 @@ nonisolated public struct PHPDefinition {
 	// MARK: Members
 
 	/// The type whose body surrounds the name.
-	private func enclosingType() -> PHPSymbol? {
+	func enclosingType() -> PHPSymbol? {
 		for node in chain.reversed() {
 			switch tree.nodes[node].kind {
 			case .anonymousClass:
@@ -198,28 +198,47 @@ nonisolated public struct PHPDefinition {
 	/// A member of the class written before `->` or `::` in the access `node`.
 	private mutating func member(_ name: String, _ kinds: Set<PHPSymbol.Kind>,
 	                             of node: Int) -> [PHPIndex.Declaration] {
-		guard var object = tree.children(of: node).first else { return [] }
-		var types: [(path: String, symbol: PHPSymbol)] = []
-		let access = tree.nodes[node].kind
-		if access == .methodCall || access == .propertyFetch {
-			while tree.nodes[object].kind == .parenthesized, let inner = tree.children(of: object).first { object = inner }
-			if tree.text(of: object) == "$this" {
-				if let own = enclosingType() { types = [(path, own)] }
-			} else if tree.nodes[object].kind == .newExpression, let target = tree.child(object, .name) {
-				types = lookup(classNames(tree.text(of: target)))
-			}
-		} else if tree.nodes[object].kind == .name {
-			let written = tree.text(of: object)
-			if ["self", "static"].contains(written.lowercased()), let own = enclosingType() {
-				types = [(path, own)]
-			} else {
-				types = lookup(classNames(written))
-			}
-		}
-		return search(name, kinds, in: types)
+		search(name, kinds, in: receiver(of: node)?.types ?? [])
 	}
 
-	private mutating func lookup(_ names: [String]) -> [(path: String, symbol: PHPSymbol)] {
+	/// The classes written before `->` or `::`.
+	struct Receiver {
+		var types: [(path: String, symbol: PHPSymbol)] = []
+		/// `$this`, `self`, `static` or `parent`.
+		var isRelative = false
+		var isParent = false
+	}
+
+	/// What the access `node` is applied to; nil when `node` is no access.
+	mutating func receiver(of node: Int) -> Receiver? {
+		guard var object = tree.children(of: node).first else { return nil }
+		var result = Receiver()
+		switch tree.nodes[node].kind {
+		case .methodCall, .propertyFetch:
+			while tree.nodes[object].kind == .parenthesized, let inner = tree.children(of: object).first { object = inner }
+			if tree.text(of: object) == "$this" {
+				result.isRelative = true
+				if let own = enclosingType() { result.types = [(path, own)] }
+			} else if tree.nodes[object].kind == .newExpression, let target = tree.child(object, .name) {
+				result.types = lookup(classNames(tree.text(of: target)))
+			}
+		case .staticCall, .classConstFetch, .staticPropertyFetch:
+			guard tree.nodes[object].kind == .name else { break }
+			let written = tree.text(of: object)
+			result.isRelative = ["self", "static", "parent"].contains(written.lowercased())
+			result.isParent = written.lowercased() == "parent"
+			if ["self", "static"].contains(written.lowercased()), let own = enclosingType() {
+				result.types = [(path, own)]
+			} else {
+				result.types = lookup(classNames(written))
+			}
+		default:
+			return nil
+		}
+		return result
+	}
+
+	mutating func lookup(_ names: [String]) -> [(path: String, symbol: PHPSymbol)] {
 		names.flatMap { declarations($0, in: .type) }.map { ($0.path, $0.symbol) }
 	}
 

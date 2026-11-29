@@ -6,6 +6,9 @@ typealias LocalDefinitions = @MainActor (Int, Rope) async -> [NavigationTarget]
 /// Documentation of the name at a byte offset of a file's current text.
 typealias LocalHover = @MainActor (Int, Rope) async -> Markup?
 
+/// The proposals for the word at a byte offset of a file's current text.
+typealias LocalCompletion = @MainActor (Int, Rope) async -> CompletionList
+
 extension Project {
 	/// Jump to definition in a PHP file of this project, answered by the project's index.
 	func phpDefinitions(for doc: FileDocument) -> LocalDefinitions? {
@@ -39,6 +42,17 @@ extension Project {
 					if let open = query.open[path] { return open.bytes(in: 0..<open.byteCount) }
 					return (try? Data(contentsOf: query.url(of: path))).map { [UInt8]($0) }
 				}
+			}.value
+		}
+	}
+
+	/// Completion in a PHP file of this project.
+	func phpCompletion(for doc: FileDocument) -> LocalCompletion? {
+		guard let context = phpContext(for: doc) else { return nil }
+		return { offset, rope in
+			let query = context.query()
+			return await Task.detached(priority: .userInitiated) {
+				query.proposals(at: offset, in: rope).list(in: rope)
 			}.value
 		}
 	}
@@ -77,6 +91,12 @@ nonisolated private struct PHPQuery: Sendable {
 
 	func definitions(at offset: Int, in rope: Rope) -> [PHPIndex.Declaration] {
 		PHPDefinition.find(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index) { file in
+			open[file].map { $0.bytes(in: 0..<$0.byteCount) }
+		}
+	}
+
+	func proposals(at offset: Int, in rope: Rope) -> PHPProposals {
+		PHPCompletion.proposals(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index) { file in
 			open[file].map { $0.bytes(in: 0..<$0.byteCount) }
 		}
 	}
