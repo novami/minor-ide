@@ -55,6 +55,24 @@ final class PHPParserTests: XCTestCase {
 		XCTAssertEqual(Self.dump(html), "file(inlineHTML foreachStatement('$a' '$b' inlineHTML echo('$b') inlineHTML) inlineHTML)")
 	}
 
+	func testInterpolation() {
+		assertExpressions([
+			(#""a $b c" . 'd $e' . "\$f {g}""#, #"binary(interpolatedString('$b') ''d $e'' '"\$f {g}"')"#),
+			(#""$a[0]$a[-1]$a[k]$a[$i][1] $o->p->q $o?->p->""#,
+			 "interpolatedString(arrayAccess('$a' '0') arrayAccess('$a' '-1') arrayAccess('$a' 'k') arrayAccess('$a' '$i') propertyFetch('$o' 'p') propertyFetch('$o' 'p'))"),
+			(#""{$a["b {$c}"]->d()} ${e} ${f['g']} ${$h . 'i'}""#,
+			 "interpolatedString(methodCall(arrayAccess('$a' interpolatedString('$c')) 'd' argumentList) dynamicVariable('e') " +
+			 "arrayAccess(dynamicVariable('f') ''g'') dynamicVariable(binary('$h' ''i'')))"),
+			("`ls $dir`", "interpolatedString('$dir')"),
+			("<<<A\n  x \\\n  {$y}\n  A . <<<'B'\n$z\nB\n", "binary(interpolatedString('$y') '<<<'B'\n$z\nB')"),
+		])
+		for source in [#""$a[b c]"; f();"#, #""$a["; f();"#, #""{$a b}"; f();"#] {
+			let tree = Self.parse("<?php " + source)
+			XCTAssertFalse(tree.diagnostics.isEmpty, source)
+			XCTAssertEqual(tree.children(of: 0).map { tree.nodes[$0].kind }, [.expressionStatement, .expressionStatement], source)
+		}
+	}
+
 	func testPrecedence() {
 		assertExpressions([
 			("$a . $b . 1 + 2 * 3", "binary('$a' '$b' binary('1' binary('2' '3')))"),
@@ -112,7 +130,7 @@ final class PHPParserTests: XCTestCase {
 
 	func testDeepNestingStaysOnASmallStack() {
 		let sources = ["if (1) ", "{", "function f($a { x(", "new class(", "(", "? ", "#[A] ", "[", "!", "$", "$a = ", "fn() => ", "match(", "clone(",
-		               "function () { ", "#[A(", "fn($a = ", "#[A(function () { ", "x(function () { if (1) ", "new class { public $x { get => ", "[match(1) { 1 => function () { ", "new class { function f($a = ", "(int) ", "$a ? ", "x(a: "]
+		               "function () { ", "#[A(", "fn($a = ", "#[A(function () { ", "x(function () { if (1) ", "new class { public $x { get => ", "[match(1) { 1 => function () { ", "new class { function f($a = ", "(int) ", "$a ? ", "x(a: ", "\"{$a[", "\"${", "\"{$a}"]
 			.map { "<?php " + String(repeating: $0, count: 20_000) }
 		let done = expectation(description: "parsed")
 		let thread = Thread {
@@ -135,7 +153,7 @@ final class PHPParserTests: XCTestCase {
 			.appendingPathComponent("../HighlightTests/Golden/sample.php").standardized.path, encoding: .utf8)
 		let fragments = ["{", "}", "(", ")", "[", "]", ";", ":", "?", "|", "&", ",", "=", "#[", "?>", "<?php ", "class ", "function ",
 		                 "if ", "else ", "use ", "public ", "fn ", "=> ", "$a", "A", " ",
-		                 "new ", "match", "yield ", "->", "::", "$", "...", "function", "clone ", ". ", "** "]
+		                 "\"", "{$", "${", "<<<X\n", "\nX", "new ", "match", "yield ", "->", "::", "$", "...", "function", "clone ", ". ", "** "]
 		var rng = SystemRandomNumberGenerator()
 		for _ in 0..<1500 {
 			var text = Array(sample.utf8)

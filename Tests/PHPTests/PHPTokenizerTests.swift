@@ -31,10 +31,12 @@ final class PHPTokenizerTests: XCTestCase {
 			("<?php #[Attr] // c ?>x", "openTag(<?php ) attrOpen(#[) ident(Attr) op(]) comment(// c ) closeTag(?>) inlineHTML(x)"),
 			("<?php /** doc */ /*c*/ # h", "openTag(<?php ) docComment(/** doc */) comment(/*c*/) comment(# h)"),
 			("<?php 0x1F 1_000 1.5e-3 .5 0b11 0o17", "openTag(<?php ) number(0x1F) number(1_000) number(1.5e-3) number(.5) number(0b11) number(0o17)"),
-			("<?php $a = <<<EOT\n  x {$y}\n  EOT;\n", "openTag(<?php ) variable($a) op(=) heredoc(<<<EOT\n  x {$y}\n  EOT) op(;)"),
+			("<?php $a = <<<EOT\n  x {y}\n  EOT;\n", "openTag(<?php ) variable($a) op(=) heredoc(<<<EOT\n  x {y}\n  EOT) op(;)"),
 			("<?php $a = <<<'N'\nraw $x\nN;", "openTag(<?php ) variable($a) op(=) heredoc(<<<'N'\nraw $x\nN) op(;)"),
 			("<?php $příliš = 'ž';", "openTag(<?php ) variable($příliš) op(=) string('ž') op(;)"),
-			("<?php \"unterminated", "openTag(<?php ) string(\"unterminated)")
+			("<?php \"unterminated", "openTag(<?php ) string(\"unterminated)"),
+			("<?php \"a{$b}c\"", "openTag(<?php ) stringStart(\") stringPart(a) op({) variable($b) op(}) stringPart(c) stringEnd(\")"),
+			("<?php <<<E\n$a\n E;", "openTag(<?php ) stringStart(<<<E\n) variable($a) stringPart(\n) stringEnd( E) op(;)")
 		]
 		for (src, want) in cases { XCTAssertEqual(Self.lex(src), want, src) }
 	}
@@ -57,7 +59,7 @@ final class PHPTokenizerTests: XCTestCase {
 	func testRandomMutationsCoverEveryByte() throws {
 		let sample = try String(contentsOfFile: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
 			.appendingPathComponent("../HighlightTests/Golden/sample.php").standardized.path, encoding: .utf8)
-		let seeds = [sample, "<?php class A { function b() { return <<<X\nx\nX; } }", "<html><?= $a ?> <?php #[ /* ", "<?php <<<'", "<?ph"]
+		let seeds = [sample, "<?php class A { function b() { return <<<X\nx\nX; } }", "<html><?= $a ?> <?php #[ /* ", "<?php <<<'", "<?ph", "<?php \"$a[-1] {$b[\"$c->d\"]} ${e}\"; <<<X\n{$x}\nX;"]
 		let alphabet = Array("<?php$\\'\"`#[]/*{}()\n\r\t ;:-><=!?.0x1e_aZ\u{00}\u{FF}".utf8)
 		var rng = SystemRandomNumberGenerator()
 		for _ in 0..<1500 {

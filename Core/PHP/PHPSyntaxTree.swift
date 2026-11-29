@@ -4,7 +4,7 @@
 /// the tree iteratively.
 nonisolated public enum PHPNodeKind: UInt8, Sendable {
 	case file, error, name, variable, inlineHTML
-	case literal, dynamicVariable, parenthesized, arrayLiteral, listExpression, arrayElement
+	case literal, interpolatedString, dynamicVariable, parenthesized, arrayLiteral, listExpression, arrayElement
 	case assignment, binary, unary, postfix, cast, ternary
 	case call, methodCall, staticCall, propertyFetch, staticPropertyFetch, classConstFetch, arrayAccess, argument
 	case newExpression, anonymousClass, cloneExpression, yieldExpression, throwExpression

@@ -38,7 +38,7 @@ nonisolated extension PHPParser {
 
 	var startsExpression: Bool {
 		switch kind() {
-		case .variable, .name, .number, .string, .heredoc, .attrOpen: true
+		case .variable, .name, .number, .string, .heredoc, .stringStart, .attrOpen: true
 		case .op: ["(", "[", "!", "-", "+", "~", "@", "&", "$", "++", "--"].contains(word())
 		case .ident:
 			if let keyword = keyword() {
@@ -131,6 +131,7 @@ nonisolated extension PHPParser {
 		case .variable: variable()
 		case .name: name()
 		case .number, .string, .heredoc: node(.literal) { $0.advance() }
+		case .stringStart: interpolatedString()
 		case .attrOpen: return closure()
 		case .op:
 			switch word() {
@@ -265,6 +266,88 @@ nonisolated extension PHPParser {
 			close("}")
 		} else {
 			name()
+		}
+	}
+
+	// MARK: Strings
+
+	/// Children are the interpolated expressions; the text between them stays in the tokens.
+	private mutating func interpolatedString() {
+		node(.interpolatedString) { p in
+			p.advance()
+			while true {
+				if p.kind() == .stringPart {
+					p.advance()
+				} else if p.kind() == .variable {
+					p.simpleInterpolation()
+				} else if p.eat("{") {
+					p.expression()
+					p.close("}")
+				} else if p.isOp("$"), p.isOp("{", 1) {
+					p.dollarBraceInterpolation()
+				} else {
+					break
+				}
+			}
+			if p.kind() == .stringEnd { p.advance() } else { p.report(.expected("end of string")) }
+		}
+	}
+
+	/// `$a`, `$a[key]` or `$a->b` directly in the text.
+	private mutating func simpleInterpolation() {
+		variable()
+		if isOp("[") {
+			wrapLast(.arrayAccess) { p in
+				p.advance()
+				if p.kind() == .variable {
+					p.variable()
+				} else if p.kind() == .number || p.kind() == .ident {
+					// A bare word is a string key here, not a constant.
+					p.node(.literal) { $0.advance() }
+				} else if p.isOp("-"), p.kind(1) == .number {
+					p.node(.literal) { p in
+						p.advance()
+						p.advance()
+					}
+				} else {
+					p.report(.expected("offset"))
+				}
+				p.expect("]")
+			}
+		} else if isOp(PHPOp.arrow) || isOp(PHPOp.nullsafe) {
+			wrapLast(.propertyFetch) { p in
+				p.advance()
+				p.name()
+			}
+		}
+	}
+
+	/// `${name}` and `${name[0]}` name the variable directly, anything else is an expression.
+	private mutating func dollarBraceInterpolation() {
+		let isName = kind(2) == .ident && (isOp("}", 3) || isOp("[", 3))
+		if isName, isOp("[", 3) {
+			node(.arrayAccess) { p in
+				p.node(.dynamicVariable) { p in
+					p.advance()
+					p.advance()
+					p.node(.literal) { $0.advance() }
+				}
+				p.advance()
+				p.expression()
+				p.close("]")
+				p.close("}")
+			}
+		} else {
+			node(.dynamicVariable) { p in
+				p.advance()
+				p.advance()
+				if isName {
+					p.node(.literal) { $0.advance() }
+				} else {
+					p.expression()
+				}
+				p.close("}")
+			}
 		}
 	}
 

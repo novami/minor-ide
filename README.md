@@ -53,8 +53,8 @@ Design decisions:
 
 ## Roadmap
 
-Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer.
-Next: PHP parser with error recovery, index with Composer autoload and stubs, completion/definition/hover,
+Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser.
+Next: PHP index with Composer autoload and stubs, completion/definition/hover,
 types and PHPDoc, usages/rename/diagnostics, run and tests, Git, Docker, databases, debugger, Nette/Latte/NEON.
 After the first release: Xdebug, Redis, Node.js tooling, more languages.
 
