@@ -591,6 +591,13 @@
 		"startTerminal": "Spustit terminál",
 		"tabs": "Panely terminálu"
 	},
+	"toolchains": {
+		"defaultFromPath": "Výchozí z PATH",
+		"info": "Platí pro vestavěné deklarace PHP, PHPStan a gopls v tomto projektu. Volba se ukládá do .minoride/local.json; terminálu se netýká.",
+		"menu": "Sady nástrojů…",
+		"missing": "Není nainstalováno: {path}",
+		"title": "Sady nástrojů projektu"
+	},
 	"tools": {
 		"gitIntegration": "Integrace Gitu",
 		"goCodeIntelligence": "Inteligence kódu Go",

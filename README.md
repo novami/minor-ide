@@ -51,7 +51,7 @@ Design decisions:
   classes (stubs) are generated through Reflection by the selected PHP and cached per version.
   Formatting: own indentation only, `php-cs-fixer` optional as an external tool.
 - Go: own LSP client and `gopls`.
-- PHP and Go toolchains: existing installations are detected (Homebrew, `/usr/local`, asdf, mise); the PHP
+- PHP and Go toolchains: existing installations are detected (Homebrew, `/usr/local`, asdf, mise, `~/sdk`, PATH) and a trusted project can choose among them; the PHP
   download source is still open. Project settings live in `.minoride/` inside the project, trust decisions outside it.
 - Project search stays the Swift implementation without an index .
 - Distribution: Developer ID, notarization and MinorUpdater only. No sandbox, hardened runtime.

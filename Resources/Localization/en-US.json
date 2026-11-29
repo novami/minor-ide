@@ -562,6 +562,13 @@
 		"startTerminal": "Start Terminal",
 		"tabs": "Terminal Tabs"
 	},
+	"toolchains": {
+		"defaultFromPath": "Default from PATH",
+		"info": "Used for PHP’s built-in declarations, PHPStan and gopls in this project. The choice is saved in .minoride/local.json; the terminal is not affected.",
+		"menu": "Toolchains…",
+		"missing": "Not installed: {path}",
+		"title": "Toolchains of this project"
+	},
 	"tools": {
 		"gitIntegration": "Git integration",
 		"goCodeIntelligence": "Go code intelligence",

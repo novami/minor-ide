@@ -17,4 +17,5 @@ All notable changes are listed here. The project has no tagged release yet.
 - PHPStan: in a trusted project with a PHPStan configuration, saved files are analysed with the project’s or the installed PHPStan; **Navigate › Analyze Project with PHPStan** analyses the whole project. Findings show in the editor and in Problems.
 - Security: programs in the terminal cannot use the clipboard and open only web and mail links; clone refuses passwords in addresses and unencrypted protocols; project passwords have their own Keychain accounts; gopls is installed in a pinned version.
 - Fixed: replace in files could damage files their encoding cannot hold; some ignore patterns froze the app; a malformed language server message crashed it; PHP rename could write through a link out of the project; installing an update with unsaved files.
+- Toolchains: **File › Toolchains…** chooses the installed PHP and Go of a trusted project.
 - SwiftTerm 1.99.4.

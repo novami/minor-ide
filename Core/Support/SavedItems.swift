@@ -25,12 +25,12 @@ nonisolated public struct SavedItemStore<Item: SavedItem>: Sendable {
 
 	/// The project's personal settings `.minoride/local.json` (not read in Restricted Mode).
 	public static func projectURL(_ project: URL) -> URL {
-		project.appendingPathComponent(".minoride/local.json")
+		SettingsStoreFile.local(project).url
 	}
 
 	/// Items sorted by name; an unreadable file has none.
 	public func load() -> [Item] {
-		guard let items = (try? readFile())?[key],
+		guard let items = (try? file.read())?[key],
 		      let data = try? JSONSerialization.data(withJSONObject: items),
 		      let decoded = try? JSONDecoder().decode([Item].self, from: data) else { return [] }
 		return decoded
@@ -53,27 +53,43 @@ nonisolated public struct SavedItemStore<Item: SavedItem>: Sendable {
 		try write(all.filter { $0.id != id })
 	}
 
+	private var file: SettingsStoreFile { SettingsStoreFile(url: storeURL) }
+
+	private func write(_ all: [Item]) throws {
+		let sorted = all.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+		try file.write(JSONSerialization.jsonObject(with: JSONEncoder().encode(sorted)), for: key)
+	}
+}
+
+/// A JSON object in a file the app writes key by key; the other keys are kept.
+nonisolated struct SettingsStoreFile {
+	let url: URL
+
+	/// The project's personal settings `.minoride/local.json`.
+	static func local(_ project: URL) -> SettingsStoreFile {
+		SettingsStoreFile(url: project.appendingPathComponent(".minoride/local.json"))
+	}
+
 	/// A missing file is empty; an unreadable one throws, so saving never overwrites it.
-	private func readFile() throws -> [String: Any] {
-		guard FileManager.default.fileExists(atPath: storeURL.path) else { return [:] }
-		guard let object = try JSONSerialization.jsonObject(with: Data(contentsOf: storeURL)) as? [String: Any] else {
-			throw CocoaError(.fileReadCorruptFile, userInfo: [NSFilePathErrorKey: storeURL.path])
+	func read() throws -> [String: Any] {
+		guard FileManager.default.fileExists(atPath: url.path) else { return [:] }
+		guard let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any] else {
+			throw CocoaError(.fileReadCorruptFile, userInfo: [NSFilePathErrorKey: url.path])
 		}
 		return object
 	}
 
-	private func write(_ all: [Item]) throws {
-		let folder = storeURL.deletingLastPathComponent()
+	func write(_ value: Any, for key: String) throws {
+		let folder = url.deletingLastPathComponent()
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-		if storeURL.lastPathComponent == "local.json" && folder.lastPathComponent == ".minoride" {
+		if url.lastPathComponent == "local.json" && folder.lastPathComponent == ".minoride" {
 			try ignoreLocalSettings(in: folder)
 		}
-		let sorted = all.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-		var file = try readFile()
-		file[key] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(sorted))
-		let data = try JSONSerialization.data(withJSONObject: file,
+		var object = try read()
+		object[key] = value
+		let data = try JSONSerialization.data(withJSONObject: object,
 		                                      options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
-		try data.write(to: storeURL, options: .atomic)
+		try data.write(to: url, options: .atomic)
 	}
 
 	/// Personal settings stay out of the repository: `.minoride/.gitignore` lists `local.json`.

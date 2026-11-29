@@ -22,6 +22,7 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 	private var synced = false
 	private var hasStubs = false
 	// Used on `queue` only.
+	private var stubsPath: String?
 	private var autoload = PHPAutoload()
 	private var stamps: [String: Stamp] = [:]
 	private var syncPending = false
@@ -60,10 +61,13 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		whenIdle { [self] in body(paths.trackedFiles().filter(isOwn)) }
 	}
 
-	/// Adds the built-in declarations, listed under the stub file's absolute path.
+	/// Adds the built-in declarations, listed under the stub file's absolute path, in place of
+	/// those added before.
 	public func addStubs(_ file: URL) {
 		queue.async { [self] in
 			guard !isStopped, let data = try? Data(contentsOf: file) else { return }
+			if let stubsPath, stubsPath != file.path { index.remove(stubsPath) }
+			stubsPath = file.path
 			index.update(file.path, source: [UInt8](data))
 			lock.withLock { hasStubs = true }
 			changedIndex = true

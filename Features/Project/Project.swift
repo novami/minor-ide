@@ -47,13 +47,43 @@ final class Project {
 	/// Built-in functions and classes of the installed PHP. Starting PHP needs a trusted project.
 	private func loadPHPStubs() {
 		guard isTrusted, php != nil else { return }
+		let revision = toolchainRevision
 		Task {
-			let (env, environment) = await ToolsModel.shared.processEnvironment()
+			let (env, environment) = await toolEnvironment()
 			guard let binary = env.which("php") else { return }
 			let stubs = await Task.detached(priority: .utility) { PHPStubs.file(php: binary, environment: environment) }.value
-			guard let stubs, self.isTrusted else { return }
+			guard let stubs, self.isTrusted, revision == self.toolchainRevision else { return }
 			self.php?.addStubs(stubs)
 		}
+	}
+
+	// MARK: Toolchains
+
+	/// Counts the changes of the toolchain choice: work started before one is outdated.
+	private(set) var toolchainRevision = 0
+
+	/// The login shell environment and the one for the project's tools, with the toolchains
+	/// chosen for a trusted project.
+	func toolEnvironment() async -> (LoginEnvironment, [String: String]) {
+		let (login, environment) = await ToolsModel.shared.processEnvironment()
+		guard isTrusted else { return (login, environment) }
+		let selection = Toolchains.selection(project: url)
+		let chosen = Toolchains().apply(selection, to: login)
+		guard chosen != login else { return (login, environment) }
+		var merged = environment.merging(chosen.values) { $1 }
+		// A GOROOT of another installation would redirect the chosen go.
+		if selection[.go] != nil { merged["GOROOT"] = nil }
+		return (chosen, merged)
+	}
+
+	/// Saves the choice and starts the tools again with it.
+	func setToolchains(_ selection: [Toolchain: String]) throws {
+		guard isTrusted, selection != Toolchains.selection(project: url) else { return }
+		try Toolchains.save(selection, project: url)
+		toolchainRevision += 1
+		loadPHPStubs()
+		phpstan.reset()
+		languageServers.reload()
 	}
 
 	private func remember(_ file: URL) {
