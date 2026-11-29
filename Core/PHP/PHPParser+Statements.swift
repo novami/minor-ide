@@ -22,7 +22,8 @@ nonisolated extension PHPParser {
 		case .closeTag: advance()
 		case .inlineHTML: node(.inlineHTML) { $0.advance() }
 		case .openTag: simpleStatement(.echo) { $0.expressionList() }
-		case .attrOpen: declaration()
+		case .attrOpen:
+			if startsAttributedClosure { expressionStatement() } else { declaration() }
 		case .op where isOp("{"): block()
 		case .op where isOp(";"): node(.emptyStatement) { $0.advance() }
 		case .ident: wordStatement()
@@ -72,6 +73,17 @@ nonisolated extension PHPParser {
 		}
 	}
 
+	/// True when the attributes here belong to a closure rather than a declaration.
+	private var startsAttributedClosure: Bool {
+		var n = 0
+		while kind(n) == .attrOpen {
+			guard let end = closingBracket(n) else { return false }
+			n = end + 1
+		}
+		if keyword(n) == .static { n += 1 }
+		return keyword(n) == .fn || keyword(n) == .function && (isOp("(", n + 1) || isOp("&", n + 1) && isOp("(", n + 2))
+	}
+
 	/// Keyword (or `<?=`), `body` and the terminator.
 	private mutating func simpleStatement(_ kind: PHPNodeKind, _ body: (inout PHPParser) -> Void) {
 		node(kind) { p in
@@ -82,7 +94,7 @@ nonisolated extension PHPParser {
 	}
 
 	mutating func expressionStatement() {
-		if atExpressionEnd(ternaries: 0, stops: []) { return unexpectedToken() }
+		if !startsExpression { return unexpectedToken() }
 		node(.expressionStatement) { p in
 			p.expression()
 			p.terminator()
@@ -90,7 +102,7 @@ nonisolated extension PHPParser {
 	}
 
 	private mutating func optionalExpression() {
-		if !atExpressionEnd(ternaries: 0, stops: []) { expression() }
+		if startsExpression { expression() }
 	}
 
 	mutating func block() {
@@ -179,7 +191,7 @@ nonisolated extension PHPParser {
 				if !p.isOp(";"), !p.isOp(")") { p.expressionList() }
 				if part < 2 { p.expect(";") }
 			}
-			p.expect(")")
+			p.close(")")
 			p.body(until: .endfor)
 		}
 	}
@@ -188,14 +200,14 @@ nonisolated extension PHPParser {
 		node(.foreachStatement) { p in
 			p.advance()
 			p.expect("(")
-			p.expression(.as)
+			p.expression()
 			p.expect(.as)
-			p.expression(.arrow)
+			p.expression()
 			if p.isOperator("=>") {
 				p.advance()
 				p.expression()
 			}
-			p.expect(")")
+			p.close(")")
 			p.body(until: .endforeach)
 		}
 	}
@@ -252,7 +264,9 @@ nonisolated extension PHPParser {
 	private mutating func declareStatement() {
 		node(.declare) { p in
 			p.advance()
-			p.argumentList()
+			p.expect("(")
+			p.constElements()
+			p.close(")")
 			if p.isOp(";") || p.kind() == .closeTag {
 				p.advance()
 			} else {

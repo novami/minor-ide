@@ -1,9 +1,14 @@
 /// Syntax tree stored as a flat array of nodes. Every node covers a token range and links to its
 /// first child and next sibling; whitespace and comments stay reachable through the tokens.
+/// Operators are the tokens between the children. Access chains nest without a limit, so walk
+/// the tree iteratively.
 nonisolated public enum PHPNodeKind: UInt8, Sendable {
 	case file, error, name, variable, inlineHTML
-	/// Unparsed expression, argument or default value.
-	case expression
+	case literal, dynamicVariable, parenthesized, arrayLiteral, listExpression, arrayElement
+	case assignment, binary, unary, postfix, cast, ternary
+	case call, methodCall, staticCall, propertyFetch, staticPropertyFetch, classConstFetch, arrayAccess, argument
+	case newExpression, anonymousClass, cloneExpression, yieldExpression, throwExpression
+	case closure, closureUse, arrowFunction, matchExpression, matchArm
 	case attributeGroup, attribute, argumentList
 	case namespace, useDeclaration, useClause, constDeclaration, constElement
 	case function, parameterList, parameter, returnType

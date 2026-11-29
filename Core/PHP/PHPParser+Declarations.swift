@@ -175,12 +175,7 @@ nonisolated extension PHPParser {
 				p.advance()
 				p.constElements()
 				p.terminator()
-			default:
-				// An attributed closure or arrow function.
-				if p.atExpressionEnd(ternaries: 0, stops: []) { return p.report(.expected("declaration")) }
-				p.setKind(.expressionStatement)
-				p.expression()
-				p.terminator()
+			default: p.report(.expected("declaration"))
 			}
 		}
 	}
@@ -201,15 +196,15 @@ nonisolated extension PHPParser {
 		}
 	}
 
-	private mutating func parameterList() {
+	mutating func parameterList() {
 		node(.parameterList) { p in
-			p.expect("(")
+			guard p.eat("(") else { return p.report(.expected("(")) }
 			while !p.atEnd, !p.isOp(")") {
 				let before = p.pos
 				p.parameter()
 				if !p.eat(",") || p.pos == before { break }
 			}
-			p.expect(")")
+			p.close(")")
 		}
 	}
 
@@ -224,7 +219,7 @@ nonisolated extension PHPParser {
 				p.addModifiers(.variadic)
 			}
 			p.variable()
-			if p.eat("=") { p.expression(.hooks) }
+			if p.eat("=") { p.expression() }
 			if p.isOp("{") { p.propertyHooks() }
 		}
 	}
@@ -236,13 +231,32 @@ nonisolated extension PHPParser {
 		advance()
 		name()
 		if kind == .enumDeclaration, eat(":") { type() }
+		heritage()
+		classBody()
+	}
+
+	/// `class(…) extends A implements B { … }` after `new`.
+	mutating func anonymousClass() {
+		// A class inside an expression costs several times the stack of other nesting.
+		depth += 3
+		defer { depth -= 3 }
+		node(.anonymousClass) { p in
+			p.attributes()
+			p.modifiers()
+			p.expect(.class)
+			if p.isOp("(") { p.argumentList() }
+			p.heritage()
+			p.classBody()
+		}
+	}
+
+	private mutating func heritage() {
 		if keyword() == .extends {
 			node(.extendsClause) { $0.advance(); $0.nameList() }
 		}
 		if keyword() == .implements {
 			node(.implementsClause) { $0.advance(); $0.nameList() }
 		}
-		classBody()
 	}
 
 	private mutating func classBody() {
@@ -301,7 +315,7 @@ nonisolated extension PHPParser {
 		repeat {
 			node(.propertyElement) { p in
 				p.variable()
-				if p.eat("=") { p.expression(.hooks) }
+				if p.eat("=") { p.expression() }
 			}
 		} while eat(",")
 		if isOp("{") {

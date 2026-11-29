@@ -226,131 +226,8 @@ nonisolated public struct PHPParser {
 		repeat { name() } while eat(",")
 	}
 
-	// MARK: Expressions
-
-	/// Extra places where the surrounding construct ends an expression.
-	struct ExpressionStops: OptionSet {
-		let rawValue: UInt8
-		static let arrow = Self(rawValue: 1)
-		static let `as` = Self(rawValue: 2)
-		static let hooks = Self(rawValue: 4)
-	}
-
-	/// Skips one expression as a balanced token run ending before `;`, `,`, a closing bracket,
-	/// a closing tag, `:` outside a ternary, or one of `stops`.
-	mutating func expression(_ stops: ExpressionStops = []) {
-		if atExpressionEnd(ternaries: 0, stops: stops) {
-			report(.expected("expression"))
-			return
-		}
-		node(.expression) { p in
-			var brackets: [UInt8] = []
-			var ternaries = 0
-			// `fn() => x` owns its arrow even where `=>` would end the expression.
-			var arrowFunctions = 0
-			// A closure signature at the top level, whose return type `:` must not end the expression.
-			var inSignature = false
-			while !p.atEnd {
-				if brackets.isEmpty {
-					if arrowFunctions > 0, p.isOperator("=>") {
-						arrowFunctions -= 1
-						p.advance()
-						continue
-					}
-					if p.atExpressionEnd(ternaries: ternaries, stops: stops) { return }
-					let word = p.isMemberName ? nil : p.keyword()
-					if word == .fn { arrowFunctions += 1 }
-					if word == .fn || word == .function { inSignature = true }
-					if p.isOp("?") { ternaries += 1 }
-					if p.isOp(":") { ternaries -= 1 }
-				} else if p.isOp(";") || p.kind() == .closeTag, !brackets.contains(UInt8(ascii: "{")) {
-					// Without an open brace (a closure body) `;` cannot be inside brackets.
-					p.report(.expected(brackets.last == UInt8(ascii: "(") ? ")" : "]"))
-					return
-				}
-				if p.keyword() == .implements, !p.isMemberName {
-					p.implementsInExpression()
-					continue
-				}
-				let t = p.token()
-				if t.kind == .attrOpen {
-					brackets.append(UInt8(ascii: "["))
-				} else if t.kind == .op {
-					switch t.op {
-					case UInt8(ascii: "("), UInt8(ascii: "["), UInt8(ascii: "{"):
-						brackets.append(t.op)
-					case UInt8(ascii: ")"), UInt8(ascii: "]"), UInt8(ascii: "}"):
-						let opener: UInt8 = t.op == UInt8(ascii: ")") ? UInt8(ascii: "(") : t.op == UInt8(ascii: "]") ? UInt8(ascii: "[") : UInt8(ascii: "{")
-						if brackets.last != opener {
-							p.report(.unexpected)
-							return
-						}
-						brackets.removeLast()
-					default: break
-					}
-				}
-				p.advance()
-				if inSignature, brackets.isEmpty, t.kind == .op, t.op == UInt8(ascii: ")"), p.keyword() != .use {
-					inSignature = false
-					if p.eat(":") { p.type() }
-				}
-			}
-			if !brackets.isEmpty { p.report(.expected(brackets.last == UInt8(ascii: "(") ? ")" : brackets.last == UInt8(ascii: "[") ? "]" : "}")) }
-		}
-	}
-
-	func atExpressionEnd(ternaries: Int, stops: ExpressionStops) -> Bool {
-		let t = token()
-		switch t.kind {
-		case .eof, .closeTag, .inlineHTML: return true
-		case .op:
-			switch t.op {
-			case UInt8(ascii: ";"), UInt8(ascii: ","), UInt8(ascii: ")"), UInt8(ascii: "]"), UInt8(ascii: "}"): return true
-			case UInt8(ascii: ":"): return ternaries <= 0
-			case UInt8(ascii: "{"): return stops.contains(.hooks) && atHookList()
-			default: return stops.contains(.arrow) && isOperator("=>")
-			}
-		case .ident:
-			// Member names after `->` and `::` may be any word.
-			if isMemberName { return false }
-			guard let word = keyword() else { return false }
-			return word == .as ? stops.contains(.as) : word.onlyStartsStatement
-		default: return false
-		}
-	}
-
-	/// `implements A, B` of an anonymous class, whose commas do not end the expression.
-	mutating func implementsInExpression() {
-		repeat { advance() } while kind() == .ident || kind() == .name || isOp(",") && (kind(1) == .ident || kind(1) == .name)
-	}
-
-	/// True when the previous token is `->`, `?->` or `::`.
-	var isMemberName: Bool { isOp(PHPOp.arrow, -1) || isOp(PHPOp.nullsafe, -1) || isOp(PHPOp.doubleColon, -1) }
-
-	/// `( expression )` of a control structure.
-	mutating func condition() {
-		expect("(")
-		expression()
-		expect(")")
-	}
-
-	mutating func expressionList() {
-		repeat { expression() } while eat(",")
-	}
-
-	/// Consumes a balanced `(` … `)` with one `.expression` per argument.
-	mutating func argumentList() {
-		node(.argumentList) { p in
-			p.expect("(")
-			while !p.atEnd, !p.isOp(")") {
-				// The name of a named argument stays outside its expression.
-				let before = p.pos
-				if p.kind() == .ident, p.isOp(":", 1) { p.advance(); p.advance() }
-				p.expression()
-				if !p.eat(",") || p.pos == before { break }
-			}
-			p.expect(")")
-		}
+	mutating func expectOperator(_ text: StaticString) {
+		if isOperator(text) { advance() } else { report(.expected("\(text)")) }
 	}
 }
 
@@ -361,6 +238,8 @@ nonisolated public enum PHPKeyword: String, CaseIterable, Sendable {
 	case finally, fn, `for`, foreach, function, global, goto, `if`, implements, insteadof, interface, namespace
 	case `private`, protected, `public`, readonly, `return`, set, `static`, `switch`, trait, `try`, unset, use
 	case `var`, `while`
+	case and, array, clone, include, instanceof, list, match, new, or, print, require, `throw`, xor, yield
+	case includeOnce = "include_once", requireOnce = "require_once"
 	case haltCompiler = "__halt_compiler"
 
 	static let lookup = Dictionary(uniqueKeysWithValues: allCases.map { ($0.rawValue, $0) })

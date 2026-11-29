@@ -179,8 +179,8 @@ nonisolated public struct PHPTokenizer {
 			}
 		}
 		digits()
-		// "1." without digits after the dot lexes as 1 and the "." operator (rare).
-		if peek(0) == UInt8(ascii: "."), phpIsDigit(peek(1)) {
+		// "1." is a float too; the digits after the dot are optional.
+		if peek(0) == UInt8(ascii: ".") {
 			pos += 1
 			digits()
 		}
