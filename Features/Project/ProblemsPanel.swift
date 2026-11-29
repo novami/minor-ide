@@ -49,6 +49,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		super.init()
 		build()
 		project.languageServers.onProblems.append { [weak self] in self?.scheduleReload() }
+		project.phpstan.onChange.append { [weak self] in self?.scheduleReload() }
 		observers.append(NotificationCenter.default.addObserver(forName: FileDocument.textDidChange, object: nil, queue: .main) { [weak self] note in
 			guard let doc = note.object as? FileDocument else { return }
 			MainActor.assumeIsolated {
@@ -143,6 +144,16 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 				                              range: nil, lspRange: d.range))
 			}
 		}
+		for (path, found) in project.phpstan.results {
+			let url = project.url.appendingPathComponent(path).standardizedFileURL
+			guard !tracked.contains(url) else { continue }
+			let f = file(url)
+			for problem in found.problems {
+				let start = Position(line: problem.line - 1, character: 0)
+				f.problems.append(ProblemItem(f, severity: .error, message: problem.message, source: PHPStan.source, line: problem.line,
+				                              column: 1, range: nil, lspRange: LSPRange(start: start, end: start)))
+			}
+		}
 		for f in byURL.values { f.problems.sort { ($0.line, $0.column, $0.severity) < ($1.line, $1.column, $1.severity) } }
 		// Keep the selected problem selected.
 		let selected = (outline.item(atRow: outline.selectedRow) as? ProblemItem).map { ($0.file.url, $0.line, $0.message) }
@@ -169,7 +180,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		if all.isEmpty {
 			var running = false
 			if case .server(.running) = project.languageServers.status { running = true }
-			if running || FileDocument.all.contains(where: isChecked) {
+			if running || project.phpstan.hasReport || FileDocument.all.contains(where: isChecked) {
 				status.stringValue = Strings.problems.noProblems
 			} else {
 				status.stringValue = Strings.panel.problemsEmpty
@@ -180,6 +191,16 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 			if warnings > 0 { parts.append(Strings.problems.warningCount(count: warnings)) }
 			if notes > 0 { parts.append(Strings.problems.noteCount(count: notes)) }
 			status.stringValue = parts.joined(separator: ", ") + " " + Strings.common.inFiles(count: files.count)
+		}
+		status.toolTip = nil
+		switch project.phpstan.status {
+		case .idle: break
+		case .running: status.stringValue = Strings.phpstan.analyzing + " " + (all.isEmpty ? "" : status.stringValue)
+		case .notFound: status.stringValue = Strings.phpstan.notFound
+		case .noResult: status.stringValue = Strings.phpstan.noResult
+		case .failed(let said):
+			status.stringValue = Strings.phpstan.failed(message: said.split(whereSeparator: \.isNewline).joined(separator: " "))
+			status.toolTip = said
 		}
 		if status.stringValue != old { NSAccessibility.post(element: status, notification: .valueChanged) }
 	}

@@ -88,6 +88,23 @@ extension TextDocument {
 		}
 	}
 
+	/// Replaces the problems of one reporter and keeps the others.
+	public func setDiagnostics(_ items: [EditorDiagnostic], from source: String) {
+		let others = diagnostics.filter { $0.source != source }
+		guard !items.isEmpty || others.count != diagnostics.count else { return }
+		setDiagnostics(withoutRepeats(others + items))
+	}
+
+	/// A problem two reporters found on one line (the same code) is listed once: the
+	/// external tool's wins over the built-in check.
+	func withoutRepeats(_ items: [EditorDiagnostic]) -> [EditorDiagnostic] {
+		func place(_ d: EditorDiagnostic) -> String? {
+			d.code.map { "\(rope.line(containing: min(d.range.lowerBound, rope.byteCount))) \($0)" }
+		}
+		let external = Set(items.filter { $0.source != PHPSyntaxCheck.source }.compactMap(place))
+		return items.filter { d in d.source != PHPSyntaxCheck.source || place(d).map { !external.contains($0) } ?? true }
+	}
+
 	public var hasDiagnostics: Bool { !diagnosticMarks.isEmpty }
 
 	/// A language server checks this document: editors reserve a column for the problem marks

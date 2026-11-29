@@ -117,6 +117,7 @@ extension Project {
 
 	/// Has the index report unknown names and unused imports of a file of the project itself.
 	func inspectPHP(_ doc: FileDocument) {
+		phpstan.show(in: doc)
 		guard let indexer = php, let url = doc.url, PHPAutoload.isPHP(url.lastPathComponent), contains(url),
 		      let path = paths.relative(url.standardizedFileURL.path),
 		      !path.split(separator: "/").contains("vendor") else { return }

@@ -39,6 +39,7 @@ final class Project {
 			indexer.start()
 			php = indexer
 			loadPHPStubs()
+			_ = phpstan // analyses the files saved from now on
 		}
 		remember(file)
 	}
@@ -84,6 +85,7 @@ final class Project {
 		refreshGitHead()
 		refreshGitBases()
 		loadPHPStubs()
+		if !trusted { phpstan.reset() }
 		languageServers.sync()
 	}
 
@@ -110,6 +112,7 @@ final class Project {
 		languageServers.filesChanged(paths)
 		self.paths.update(changed: paths)
 		php?.changed(paths)
+		phpstan.filesChanged(paths)
 		if paths.contains(where: { $0.hasSuffix("/HEAD") }) { refreshGitHead() }
 		// A commit, checkout or reset moved HEAD or a branch: the change gutters compare anew.
 		if paths.contains(where: { $0.contains("/.git/") && ($0.hasSuffix("/HEAD") || $0.contains("/.git/refs/") || $0.hasSuffix("/packed-refs")) }) {
@@ -178,6 +181,9 @@ final class Project {
 	/// Back and Forward of the project's windows.
 	let jumps = JumpHistory()
 
+	/// Static analysis of the project's PHP code, in a trusted project only.
+	private(set) lazy var phpstan = PHPStanAnalysis(project: self)
+
 	/// gopls and later other language servers of the project.
 	private(set) lazy var languageServers = LanguageServices(project: self)
 	/// Their section of the bottom panel, shared by the project's tabs.
@@ -185,6 +191,7 @@ final class Project {
 
 	func close() {
 		languageServers.close()
+		phpstan.reset()
 		php?.stop()
 		php = nil
 		if hasTerminal { terminal.stop() }

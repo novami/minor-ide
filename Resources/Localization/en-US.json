@@ -388,6 +388,14 @@
 		"unknownFunction": "Unknown function “{name}”.",
 		"unusedImport": "Unused import “{name}”."
 	},
+	"phpstan": {
+		"analyzeProject": "Analyze Project with PHPStan",
+		"analyzing": "PHPStan is analyzing…",
+		"failed": "PHPStan failed: {message}",
+		"noResult": "PHPStan did not finish.",
+		"notFound": "PHPStan not found. Add it with Composer or install it so that it is on your PATH.",
+		"stopAnalysis": "Stop PHPStan Analysis"
+	},
 	"problems": {
 		"errorCount": {
 			"one": "{count} error",

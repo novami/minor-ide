@@ -20,7 +20,7 @@ connections.
 | Threat | Example | Protection |
 |---|---|---|
 | Stolen stored secrets | malware reads files in `~/Library` | passwords only in the Keychain (login keychain, no iCloud), settings files hold only item IDs; a project's items have Keychain accounts of their own |
-| Malicious project | `.git/config` hooks, Composer scripts, a shell prompt that runs Git | **Restricted Mode**: until the user trusts the project, no Git, gopls or PHP is started for it and no shell starts by itself; built-in parsers still work because they never execute code; trust is stored per path outside the project |
+| Malicious project | `.git/config` hooks, Composer scripts, PHPStan bootstrap files and extensions, a shell prompt that runs Git | **Restricted Mode**: until the user trusts the project, no Git, gopls, PHP or PHPStan is started for it and no shell starts by itself; built-in parsers still work because they never execute code; trust is stored per path outside the project |
 | Hostile project files | a `.gitignore` or `.editorconfig` pattern that takes forever to match | globs match without backtracking; the PHP parser has a nesting and time limit; messages of a language server have a size limit |
 | Terminal output | a remote host reads the clipboard or disguises a link | OSC 52 can neither read nor write the clipboard; links open only for `http`, `https` and `mailto` |
 | Credentials in a clone address | a token in the process table and `.git/config` | addresses with a password or token are refused; `http://` and `git://` are refused; hooks and the `ext` transport are off |
@@ -33,7 +33,7 @@ connections.
 
 ## Environment of started programs
 
-Git, gopls and `go` get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`, `GOFLAGS`
+Git, gopls, `go` and PHPStan get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`, `GOFLAGS`
 and `SSH_AUTH_SOCK` taken from the login shell. The terminal starts a login shell with the
 app's environment. Variables set for the app are therefore visible to all of them. The PHP that
 generates stubs gets only `PATH`, `HOME` and `TMPDIR`.
@@ -42,7 +42,7 @@ generates stubs gets only `PATH`, `HOME` and `TMPDIR`.
 
 Not built yet; each needs its protection and test when it is: database and server connections
 (TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass),
-Docker, the debugger, PHPStan and run configurations (all off in Restricted Mode).
+Docker, the debugger and run configurations (all off in Restricted Mode).
 
 ## Code rules
 

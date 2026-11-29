@@ -407,6 +407,14 @@
 		"unknownFunction": "Neznámá funkce „{name}“.",
 		"unusedImport": "Nepoužitý import „{name}“."
 	},
+	"phpstan": {
+		"analyzeProject": "Analyzovat projekt pomocí PHPStan",
+		"analyzing": "PHPStan analyzuje…",
+		"failed": "PHPStan selhal: {message}",
+		"noResult": "PHPStan nedoběhl.",
+		"notFound": "PHPStan nebyl nalezen. Přidejte jej přes Composer nebo jej nainstalujte tak, aby byl v PATH.",
+		"stopAnalysis": "Zastavit analýzu PHPStan"
+	},
 	"problems": {
 		"errorCount": {
 			"one": "{count} chyba",

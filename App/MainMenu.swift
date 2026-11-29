@@ -139,6 +139,7 @@ enum MainMenu {
 			m.item(Strings.menu.nextProblem, #selector(DocumentWindow.nextProblem(_:)), f2, [])
 			m.item(Strings.menu.previousProblem, #selector(DocumentWindow.previousProblem(_:)), f2, .shift)
 			m.item(Strings.menu.showProblems, #selector(DocumentWindow.showProblems(_:)))
+			m.item(Strings.phpstan.analyzeProject, #selector(DocumentWindow.analyzeProject(_:)))
 		}
 
 		main.add(submenu: Strings.menu.refactor) { m in

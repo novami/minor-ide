@@ -392,6 +392,14 @@ nonisolated extension L10n {
 			"unknownFunction": "Unknown function “{name}”.",
 			"unusedImport": "Unused import “{name}”."
 		},
+		"phpstan": {
+			"analyzeProject": "Analyze Project with PHPStan",
+			"analyzing": "PHPStan is analyzing…",
+			"failed": "PHPStan failed: {message}",
+			"noResult": "PHPStan did not finish.",
+			"notFound": "PHPStan not found. Add it with Composer or install it so that it is on your PATH.",
+			"stopAnalysis": "Stop PHPStan Analysis"
+		},
 		"problems": {
 			"errorCount": {
 				"one": "{count} error",
@@ -1003,6 +1011,14 @@ nonisolated public enum Strings {
 		public static var unterminatedComment: String { L10n.string("phpSyntax.unterminatedComment") }
 		public static var unterminatedString: String { L10n.string("phpSyntax.unterminatedString") }
 		public static func unusedImport(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedImport", ["name": .text(String(describing: name))]) }
+	}
+	nonisolated public enum phpstan {
+		public static var analyzeProject: String { L10n.string("phpstan.analyzeProject") }
+		public static var analyzing: String { L10n.string("phpstan.analyzing") }
+		public static func failed(message: some CustomStringConvertible) -> String { L10n.string("phpstan.failed", ["message": .text(String(describing: message))]) }
+		public static var noResult: String { L10n.string("phpstan.noResult") }
+		public static var notFound: String { L10n.string("phpstan.notFound") }
+		public static var stopAnalysis: String { L10n.string("phpstan.stopAnalysis") }
 	}
 	nonisolated public enum problems {
 		public static func errorCount(count: Int) -> String { L10n.string("problems.errorCount", count: count) }
