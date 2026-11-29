@@ -83,6 +83,19 @@ nonisolated public struct PHPSyntaxTree: Sendable {
 		return result
 	}
 
+	public func children(of index: Int, _ kind: PHPNodeKind) -> [Int] {
+		children(of: index).filter { nodes[$0].kind == kind }
+	}
+
+	/// The first child of a kind.
+	public func child(_ index: Int, _ kind: PHPNodeKind) -> Int? {
+		children(of: index).first { nodes[$0].kind == kind }
+	}
+
+	public func text(of token: PHPToken) -> String {
+		String(decoding: source[Int(token.start)..<Int(token.end)], as: UTF8.self)
+	}
+
 	/// Source text from the first to the last token of the node.
 	public func text(of index: Int) -> String {
 		guard nodes.indices.contains(index) else { return "" }
@@ -91,4 +104,9 @@ nonisolated public struct PHPSyntaxTree: Sendable {
 		guard first <= last, tokens.indices.contains(first), tokens.indices.contains(last) else { return "" }
 		return String(decoding: source[Int(tokens[first].start)..<Int(tokens[last].end)], as: UTF8.self)
 	}
+}
+
+nonisolated extension PHPToken {
+	/// Whitespace and comments.
+	var isTrivia: Bool { kind == .whitespace || kind == .comment || kind == .docComment }
 }

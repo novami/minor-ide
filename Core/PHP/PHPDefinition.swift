@@ -1,0 +1,269 @@
+/// Finds what the name at a place of a PHP file refers to. Members are found only where the
+/// class is written in the code (`Foo::`, `self`, `static`, `parent`, `$this`, `new Foo`).
+nonisolated public struct PHPDefinition {
+	/// Longest chain of parents, interfaces and traits searched for a member.
+	private static let maxTypes = 200
+
+	private let index: PHPIndex
+	/// The file asked about, as listed in the index.
+	private let path: String
+	/// Text that differs from what is indexed, nil for files unchanged on disk.
+	private let unsaved: (String) -> [UInt8]?
+	private let tree: PHPSyntaxTree
+	private var scope = PHPNameScope()
+	/// Nodes around the name, from the root down to the name itself.
+	private var chain: [Int] = []
+	private var parsed: [String: [PHPSymbol]] = [:]
+
+	/// Declarations of the name at the byte `offset` of `source`; empty when unknown.
+	public static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
+	                        unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPIndex.Declaration] {
+		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(source))
+		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
+		return finder.find(at: offset)
+	}
+
+	private mutating func find(at offset: Int) -> [PHPIndex.Declaration] {
+		let named: Set<PHPTokenKind> = [.ident, .name, .variable]
+		guard let offset = Int32(exactly: offset) else { return [] }
+		// The caret may also sit right after the name.
+		guard let token = tree.tokens.firstIndex(where: { named.contains($0.kind) && $0.start <= offset && offset < $0.end })
+			?? tree.tokens.firstIndex(where: { named.contains($0.kind) && $0.end == offset }) else { return [] }
+		locate(token)
+		readScope(before: token)
+		guard let node = chain.last, chain.count > 1 else { return [] }
+		let parent = chain[chain.count - 2]
+		let text = tree.text(of: node)
+		switch tree.nodes[node].kind {
+		case .variable: return variable(node, in: parent, text)
+		case .namedType: return classes(text)
+		case .name: return name(node, in: parent, text, token: token)
+		default: return []
+		}
+	}
+
+	/// Fills `chain` with the nodes covering `token`.
+	private mutating func locate(_ token: Int) {
+		var current = 0
+		chain = [0]
+		while let next = tree.children(of: current).first(where: {
+			tree.nodes[$0].firstToken <= Int32(token) && Int32(token) < tree.nodes[$0].endToken
+		}) {
+			chain.append(next)
+			current = next
+		}
+	}
+
+	private mutating func readScope(before token: Int) {
+		var stack = [0]
+		while let node = stack.popLast() {
+			guard tree.nodes[node].firstToken <= Int32(token) else { continue }
+			scope.apply(node, of: tree)
+			stack.append(contentsOf: tree.children(of: node).reversed())
+		}
+	}
+
+	// MARK: Names
+
+	private mutating func name(_ node: Int, in parent: Int, _ text: String, token: Int) -> [PHPIndex.Declaration] {
+		let isFirst = tree.children(of: parent).first == node
+		switch tree.nodes[parent].kind {
+		case .newExpression, .extendsClause, .implementsClause, .traitUse, .attribute:
+			return classes(text)
+		case .staticCall:
+			return isFirst ? classes(text) : member(text, [.method], of: parent)
+		case .classConstFetch:
+			if isFirst { return classes(text) }
+			// `Foo::class` is the class itself.
+			if text.lowercased() == "class" { return tree.children(of: parent).first.map { classes(tree.text(of: $0)) } ?? [] }
+			return member(text, [.classConstant, .enumCase], of: parent)
+		case .staticPropertyFetch:
+			return isFirst ? classes(text) : []
+		case .methodCall:
+			return isFirst ? constant(text) : member(text, [.method], of: parent)
+		case .propertyFetch:
+			return isFirst ? constant(text) : member(text, [.property], of: parent)
+		case .call:
+			return isFirst ? functions(text) : constant(text)
+		case .classDeclaration, .interfaceDeclaration, .traitDeclaration, .enumDeclaration, .function, .method,
+		     .constElement, .enumCase:
+			// The first name is the declared one; a constant's value may be another constant.
+			return tree.child(parent, .name) == node ? declaration(at: node) : constant(text)
+		case .useClause:
+			return imported(node, in: parent)
+		case .argument:
+			// `name: value` labels a parameter.
+			return isFirst && tree.children(of: parent).count > 1 ? [] : constant(text)
+		case .namespace, .goto, .label, .traitAdaptation, .propertyHook, .declare:
+			return []
+		default:
+			return previousWord(token) == "instanceof" ? classes(text) : constant(text)
+		}
+	}
+
+	private mutating func variable(_ node: Int, in parent: Int, _ text: String) -> [PHPIndex.Declaration] {
+		let name = String(text.dropFirst())
+		switch tree.nodes[parent].kind {
+		case .staticPropertyFetch where tree.children(of: parent).first != node:
+			return member(name, [.property], of: parent)
+		case .propertyElement, .parameter:
+			// Declared properties, including promoted ones.
+			return declaration(at: node)
+		default:
+			return []
+		}
+	}
+
+	private mutating func classes(_ text: String) -> [PHPIndex.Declaration] {
+		classNames(text).flatMap { declarations($0, in: .type) }
+	}
+
+	/// The classes `text` means here, `self`, `static` and `parent` included.
+	private mutating func classNames(_ text: String) -> [String] {
+		switch text.lowercased() {
+		case "self", "static": enclosingType().map { $0.name.isEmpty ? [] : [$0.name] } ?? []
+		case "parent": enclosingType()?.extends ?? []
+		default: [scope.resolveClass(text)]
+		}
+	}
+
+	private mutating func functions(_ text: String) -> [PHPIndex.Declaration] {
+		first(scope.candidates(text, in: .function), in: .function)
+	}
+
+	private mutating func constant(_ text: String) -> [PHPIndex.Declaration] {
+		if ["true", "false", "null"].contains(text.lowercased()) { return [] }
+		return first(scope.candidates(text, in: .constant), in: .constant)
+	}
+
+	private mutating func first(_ names: [String], in space: PHPIndex.Space) -> [PHPIndex.Declaration] {
+		for name in names {
+			let found = declarations(name, in: space)
+			if !found.isEmpty { return found }
+		}
+		return []
+	}
+
+	/// A name inside `use`: the imported class, function or constant, or the alias of it.
+	private mutating func imported(_ node: Int, in clause: Int) -> [PHPIndex.Declaration] {
+		guard let target = tree.child(clause, .name), chain.count > 2 else { return [] }
+		var owner = chain[chain.count - 3]
+		var prefix = ""
+		var space: PHPIndex.Space?
+		if tree.nodes[owner].kind == .useClause {
+			prefix = tree.child(owner, .name).map { PHPNameScope.plain(tree.text(of: $0)) + "\\" } ?? ""
+			space = PHPNameScope.importSpace(clause, of: tree, skipping: 0)
+			guard chain.count > 3 else { return [] }
+			owner = chain[chain.count - 4]
+		}
+		// The prefix of a group is only a namespace.
+		if !tree.children(of: clause, .useClause).isEmpty { return [] }
+		let full = prefix + PHPNameScope.plain(tree.text(of: target))
+		return declarations(full, in: space ?? PHPNameScope.importSpace(owner, of: tree, skipping: 1) ?? .type)
+	}
+
+	private func previousWord(_ token: Int) -> String {
+		var i = token - 1
+		while i >= 0, tree.tokens[i].isTrivia { i -= 1 }
+		return i >= 0 ? tree.text(of: tree.tokens[i]).lowercased() : ""
+	}
+
+	// MARK: Members
+
+	/// The type whose body surrounds the name.
+	private func enclosingType() -> PHPSymbol? {
+		for node in chain.reversed() {
+			switch tree.nodes[node].kind {
+			case .anonymousClass:
+				// Its arguments belong to the surrounding class.
+				if let body = tree.child(node, .classBody), !chain.contains(body) { continue }
+				return PHPSymbolCollector.anonymousClass(at: node, of: tree, scope: scope)
+			case .classDeclaration, .interfaceDeclaration, .traitDeclaration, .enumDeclaration:
+				guard let name = tree.child(node, .name) else { return nil }
+				let start = tree.tokens[Int(tree.nodes[name].firstToken)].start
+				return parsed[path]?.first { $0.nameRange.lowerBound == start }
+			default: break
+			}
+		}
+		return nil
+	}
+
+	/// The declaration whose name is `node`.
+	private func declaration(at node: Int) -> [PHPIndex.Declaration] {
+		let start = tree.tokens[Int(tree.nodes[node].firstToken)].start
+		let all = (parsed[path] ?? []).flatMap { [$0] + $0.members }
+		return all.filter { $0.nameRange.lowerBound == start }.map { PHPIndex.Declaration(path: path, symbol: $0) }
+	}
+
+	/// A member of the class written before `->` or `::` in the access `node`.
+	private mutating func member(_ name: String, _ kinds: Set<PHPSymbol.Kind>,
+	                             of node: Int) -> [PHPIndex.Declaration] {
+		guard var object = tree.children(of: node).first else { return [] }
+		var types: [(path: String, symbol: PHPSymbol)] = []
+		let access = tree.nodes[node].kind
+		if access == .methodCall || access == .propertyFetch {
+			while tree.nodes[object].kind == .parenthesized, let inner = tree.children(of: object).first { object = inner }
+			if tree.text(of: object) == "$this" {
+				if let own = enclosingType() { types = [(path, own)] }
+			} else if tree.nodes[object].kind == .newExpression, let target = tree.child(object, .name) {
+				types = lookup(classNames(tree.text(of: target)))
+			}
+		} else if tree.nodes[object].kind == .name {
+			let written = tree.text(of: object)
+			if ["self", "static"].contains(written.lowercased()), let own = enclosingType() {
+				types = [(path, own)]
+			} else {
+				types = lookup(classNames(written))
+			}
+		}
+		return search(name, kinds, in: types)
+	}
+
+	private mutating func lookup(_ names: [String]) -> [(path: String, symbol: PHPSymbol)] {
+		names.flatMap { declarations($0, in: .type) }.map { ($0.path, $0.symbol) }
+	}
+
+	/// Breadth first: the type itself, then its traits, parents and interfaces.
+	private mutating func search(_ name: String, _ kinds: Set<PHPSymbol.Kind>,
+	                             in start: [(path: String, symbol: PHPSymbol)]) -> [PHPIndex.Declaration] {
+		var level = start
+		var seen = Set(start.map { $0.symbol.name.lowercased() })
+		while !level.isEmpty, seen.count <= Self.maxTypes {
+			let found = level.flatMap { type in
+				type.symbol.members.filter { member in
+					// Only method names ignore case.
+					kinds.contains(member.kind) && (member.kind == .method
+						? member.name.lowercased() == name.lowercased() : member.name == name)
+				}.map { PHPIndex.Declaration(path: type.path, symbol: $0) }
+			}
+			if !found.isEmpty { return found }
+			let next = level.flatMap { $0.symbol.traits + $0.symbol.extends + $0.symbol.implements }
+			level = lookup(next.filter { seen.insert($0.lowercased()).inserted })
+		}
+		return []
+	}
+
+	// MARK: Index
+
+	/// The index, with unsaved files read from their current text.
+	private mutating func declarations(_ name: String, in space: PHPIndex.Space) -> [PHPIndex.Declaration] {
+		let indexed = index.declarations(of: name, in: space)
+		var paths = indexed.map(\.path)
+		// The asked file may declare names the index does not know yet.
+		paths.append(path)
+		var result: [PHPIndex.Declaration] = []
+		var done: Set<String> = []
+		for file in paths.sorted() where done.insert(file).inserted {
+			if parsed[file] == nil, let source = unsaved(file) {
+				parsed[file] = PHPSymbolCollector.symbols(in: PHPParser.parse(source))
+			}
+			if let current = parsed[file] {
+				result += current.filter { PHPIndex.declares($0, name, in: space) }
+					.map { PHPIndex.Declaration(path: file, symbol: $0) }
+			} else {
+				result += indexed.filter { $0.path == file }
+			}
+		}
+		return result
+	}
+}

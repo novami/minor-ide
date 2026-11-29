@@ -1,10 +1,7 @@
 /// Extracts the declarations of a file, including those nested in conditions and function bodies.
 nonisolated public struct PHPSymbolCollector {
 	private let tree: PHPSyntaxTree
-	/// Current namespace without a leading `\`, empty for the global one.
-	private var namespace = ""
-	/// Class imports of the current namespace, keyed by the lowercase alias.
-	private var imports: [String: String] = [:]
+	private var scope = PHPNameScope()
 	private var symbols: [PHPSymbol] = []
 
 	public static func symbols(in tree: PHPSyntaxTree) -> [PHPSymbol] {
@@ -23,22 +20,19 @@ nonisolated public struct PHPSymbolCollector {
 		while let index = stack.popLast() {
 			guard tree.nodes.indices.contains(index) else { continue }
 			switch tree.nodes[index].kind {
-			case .namespace:
-				namespace = child(index, .name).map { plain(tree.text(of: $0)) } ?? ""
-				imports = [:]
-			case .useDeclaration: addImports(index)
+			case .namespace, .useDeclaration: scope.apply(index, of: tree)
 			case .classDeclaration: addType(index, .classType)
 			case .interfaceDeclaration: addType(index, .interfaceType)
 			case .traitDeclaration: addType(index, .traitType)
 			case .enumDeclaration: addType(index, .enumType)
 			case .function:
 				if let name = child(index, .name) {
-					symbols.append(symbol(.function, qualified(tree.text(of: name)), name: name, node: index))
+					symbols.append(symbol(.function, scope.qualified(tree.text(of: name)), name: name, node: index))
 				}
 			case .constDeclaration:
-				for element in children(index, .constElement) {
+				for element in tree.children(of: index, .constElement) {
 					guard let name = child(element, .name) else { continue }
-					symbols.append(symbol(.constant, qualified(tree.text(of: name)), name: name, node: element))
+					symbols.append(symbol(.constant, scope.qualified(tree.text(of: name)), name: name, node: element))
 				}
 			default: break
 			}
@@ -46,71 +40,26 @@ nonisolated public struct PHPSymbolCollector {
 		}
 	}
 
-	// MARK: Names
-
-	private func plain(_ name: String) -> String {
-		name.hasPrefix("\\") ? String(name.dropFirst()) : name
-	}
-
-	private func qualified(_ name: String) -> String {
-		namespace.isEmpty ? name : namespace + "\\" + name
-	}
-
-	/// The fully qualified name of a class referenced here.
-	private func resolve(_ name: String) -> String {
-		if name.hasPrefix("\\") { return plain(name) }
-		let parts = name.split(separator: "\\", maxSplits: 1).map(String.init)
-		guard let first = parts.first else { return name }
-		let rest = parts.count > 1 ? "\\" + parts[1] : ""
-		if !rest.isEmpty, first.lowercased() == "namespace" { return qualified(parts[1]) }
-		if let target = imports[first.lowercased()] { return target + rest }
-		return qualified(name)
-	}
-
-	/// `use A\B as C;` and `use A\{B, C}`; function and constant imports do not name classes.
-	private mutating func addImports(_ index: Int) {
-		if importsOtherThanClasses(index, skipping: 1) { return }
-		for clause in children(index, .useClause) {
-			let grouped = children(clause, .useClause)
-			if grouped.isEmpty {
-				addImport(clause, prefix: "")
-			} else if let prefix = child(clause, .name) {
-				for inner in grouped where !importsOtherThanClasses(inner, skipping: 0) {
-					addImport(inner, prefix: plain(tree.text(of: prefix)) + "\\")
-				}
-			}
-		}
-	}
-
-	private mutating func addImport(_ clause: Int, prefix: String) {
-		let names = children(clause, .name).map { tree.text(of: $0) }
-		guard let first = names.first else { return }
-		let target = prefix + plain(first)
-		guard let alias = names.count > 1 ? names[1] : target.split(separator: "\\").last.map(String.init) else { return }
-		imports[alias.lowercased()] = target
-	}
-
-	/// True when the significant token `skipping` positions into the node is `function` or `const`.
-	private func importsOtherThanClasses(_ index: Int, skipping: Int) -> Bool {
-		let node = tree.nodes[index]
-		var skip = skipping
-		for token in tree.tokens[Int(node.firstToken)..<Int(node.endToken)] {
-			if token.kind == .whitespace || token.kind == .comment || token.kind == .docComment { continue }
-			if skip > 0 {
-				skip -= 1
-				continue
-			}
-			let word = String(decoding: tree.source[Int(token.start)..<Int(token.end)], as: UTF8.self).lowercased()
-			return word == "function" || word == "const"
-		}
-		return false
-	}
-
 	// MARK: Types and members
 
 	private mutating func addType(_ index: Int, _ kind: PHPSymbol.Kind) {
 		guard let name = child(index, .name) else { return }
-		var type = symbol(kind, qualified(tree.text(of: name)), name: name, node: index)
+		var type = symbol(kind, scope.qualified(tree.text(of: name)), name: name, node: index)
+		fill(&type, from: index)
+		symbols.append(type)
+	}
+
+	/// An anonymous class as a nameless type, for looking up its members.
+	static func anonymousClass(at index: Int, of tree: PHPSyntaxTree, scope: PHPNameScope) -> PHPSymbol {
+		var collector = PHPSymbolCollector(tree: tree)
+		collector.scope = scope
+		var type = PHPSymbol(kind: .classType, name: "", nameRange: 0..<0, range: 0..<0)
+		collector.fill(&type, from: index)
+		return type
+	}
+
+	/// Supertypes, traits and members of a class-like node.
+	private func fill(_ type: inout PHPSymbol, from index: Int) {
 		type.extends = names(in: child(index, .extendsClause))
 		type.implements = names(in: child(index, .implementsClause))
 		for member in child(index, .classBody).map(tree.children(of:)) ?? [] {
@@ -118,12 +67,12 @@ nonisolated public struct PHPSymbolCollector {
 			case .traitUse: type.traits += names(in: member)
 			case .method: addMethod(member, to: &type)
 			case .property:
-				for element in children(member, .propertyElement) {
+				for element in tree.children(of: member, .propertyElement) {
 					guard let variable = child(element, .variable) else { continue }
 					type.members.append(property(variable, node: member))
 				}
 			case .classConst:
-				for element in children(member, .constElement) {
+				for element in tree.children(of: member, .constElement) {
 					guard let constant = child(element, .name) else { continue }
 					type.members.append(symbol(.classConstant, tree.text(of: constant), name: constant, node: member))
 				}
@@ -134,7 +83,6 @@ nonisolated public struct PHPSymbolCollector {
 			default: break
 			}
 		}
-		symbols.append(type)
 	}
 
 	/// A method, plus the properties promoted from constructor parameters.
@@ -144,7 +92,7 @@ nonisolated public struct PHPSymbolCollector {
 		type.members.append(method)
 		guard method.name.lowercased() == "__construct", let list = child(index, .parameterList) else { return }
 		let promoting: PHPModifiers = [.public, .protected, .private, .readonly, .final, .publicSet, .protectedSet, .privateSet]
-		for parameter in children(list, .parameter) {
+		for parameter in tree.children(of: list, .parameter) {
 			let hooked = child(parameter, .propertyHook) != nil
 			guard hooked || !tree.nodes[parameter].modifiers.isDisjoint(with: promoting),
 			      let variable = child(parameter, .variable) else { continue }
@@ -162,7 +110,7 @@ nonisolated public struct PHPSymbolCollector {
 
 	private func names(in index: Int?) -> [String] {
 		guard let index else { return [] }
-		return children(index, .name).map { resolve(tree.text(of: $0)) }
+		return tree.children(of: index, .name).map { scope.resolveClass(tree.text(of: $0)) }
 	}
 
 	// MARK: Nodes
@@ -179,11 +127,7 @@ nonisolated public struct PHPSymbolCollector {
 		return tree.tokens[first].start..<tree.tokens[last].end
 	}
 
-	private func children(_ index: Int, _ kind: PHPNodeKind) -> [Int] {
-		tree.children(of: index).filter { tree.nodes[$0].kind == kind }
-	}
-
 	private func child(_ index: Int, _ kind: PHPNodeKind) -> Int? {
-		tree.children(of: index).first { tree.nodes[$0].kind == kind }
+		tree.child(index, kind)
 	}
 }
