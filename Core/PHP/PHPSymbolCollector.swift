@@ -27,7 +27,9 @@ nonisolated public struct PHPSymbolCollector {
 			case .enumDeclaration: addType(index, .enumType)
 			case .function:
 				if let name = child(index, .name) {
-					symbols.append(symbol(.function, scope.qualified(tree.text(of: name)), name: name, node: index))
+					var function = symbol(.function, scope.qualified(tree.text(of: name)), name: name, node: index)
+					function.type = returnType(of: index, owner: nil)
+					symbols.append(function)
 				}
 			case .constDeclaration:
 				for element in tree.children(of: index, .constElement) {
@@ -62,6 +64,7 @@ nonisolated public struct PHPSymbolCollector {
 	private func fill(_ type: inout PHPSymbol, from index: Int) {
 		type.extends = names(in: child(index, .extendsClause))
 		type.implements = names(in: child(index, .implementsClause))
+		defer { addDocumented(from: index, to: &type) }
 		for member in child(index, .classBody).map(tree.children(of:)) ?? [] {
 			switch tree.nodes[member].kind {
 			case .traitUse: type.traits += names(in: member)
@@ -69,7 +72,10 @@ nonisolated public struct PHPSymbolCollector {
 			case .property:
 				for element in tree.children(of: member, .propertyElement) {
 					guard let variable = child(element, .variable) else { continue }
-					type.members.append(property(variable, node: member))
+					var declared = property(variable, node: member)
+					let documented = tree.documentation(of: member)?.variable(declared.name, unnamed: true)
+					declared.type = resolved(tree.writtenType(of: member), documented, owner: type)
+					type.members.append(declared)
 				}
 			case .classConst:
 				for element in tree.children(of: member, .constElement) {
@@ -78,7 +84,9 @@ nonisolated public struct PHPSymbolCollector {
 				}
 			case .enumCase:
 				if let constant = child(member, .name) {
-					type.members.append(symbol(.enumCase, tree.text(of: constant), name: constant, node: member))
+					var value = symbol(.enumCase, tree.text(of: constant), name: constant, node: member)
+					value.type = PHPType(classes: type.name.isEmpty ? [] : [type.name])
+					type.members.append(value)
 				}
 			default: break
 			}
@@ -88,7 +96,8 @@ nonisolated public struct PHPSymbolCollector {
 	/// A method, plus the properties promoted from constructor parameters.
 	private func addMethod(_ index: Int, to type: inout PHPSymbol) {
 		guard let name = child(index, .name) else { return }
-		let method = symbol(.method, tree.text(of: name), name: name, node: index)
+		var method = symbol(.method, tree.text(of: name), name: name, node: index)
+		method.type = returnType(of: index, owner: type)
 		type.members.append(method)
 		guard method.name.lowercased() == "__construct", let list = child(index, .parameterList) else { return }
 		let promoting: PHPModifiers = [.public, .protected, .private, .readonly, .final, .publicSet, .protectedSet, .privateSet]
@@ -98,8 +107,40 @@ nonisolated public struct PHPSymbolCollector {
 			      let variable = child(parameter, .variable) else { continue }
 			var promoted = property(variable, node: parameter)
 			promoted.modifiers.remove(.byReference)
+			let documented = tree.documentation(of: parameter)?.variable(promoted.name, unnamed: true)
+				?? tree.documentation(of: index)?.parameters[promoted.name]
+			promoted.type = resolved(tree.writtenType(of: parameter), documented, owner: type)
 			type.members.append(promoted)
 		}
+	}
+
+	/// `@property` and `@method` of the class's doc comment.
+	private func addDocumented(from index: Int, to type: inout PHPSymbol) {
+		guard let comment = tree.docComment(before: Int(tree.nodes[index].firstToken)) else { return }
+		let token = tree.tokens[comment]
+		let documentation = PHPDocComment(tree.text(of: token))
+		let members = documentation.properties.map { (PHPSymbol.Kind.property, $0) }
+			+ documentation.methods.map { (PHPSymbol.Kind.method, $0) }
+		for (kind, member) in members {
+			// A declaration in the code says more than its tag.
+			if type.members.contains(where: { $0.kind == kind && $0.name == member.name }) { continue }
+			let start = token.start + Int32(member.offset)
+			var declared = PHPSymbol(kind: kind, name: member.name, modifiers: member.isStatic ? [.public, .static] : .public,
+			                         nameRange: start..<start + Int32(member.name.utf8.count), range: token.start..<token.end)
+			declared.type = resolved(PHPType(), member.type, owner: type)
+			type.members.append(declared)
+		}
+	}
+
+	private func returnType(of index: Int, owner: PHPSymbol?) -> PHPType {
+		let written = child(index, .returnType).map { tree.writtenType(of: $0) } ?? PHPType()
+		return resolved(written, tree.documentation(of: index)?.returns, owner: owner)
+	}
+
+	private func resolved(_ written: PHPType, _ documented: PHPType?, owner: PHPSymbol?) -> PHPType {
+		let native = written.resolved(in: scope, owner: owner)
+		guard let documented else { return native }
+		return native.refined(by: documented.resolved(in: scope, owner: owner))
 	}
 
 	private func property(_ variable: Int, node: Int) -> PHPSymbol {

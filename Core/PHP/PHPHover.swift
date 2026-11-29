@@ -15,8 +15,10 @@ nonisolated public enum PHPHover {
 			}
 			guard let tree = trees[declaration.path],
 			      let first = tree.tokens.firstIndex(where: { $0.start == declaration.symbol.range.lowerBound }) else { continue }
-			let signature = signature(of: declaration.symbol, from: first, in: tree)
-			let comment = docComment(before: first, in: tree)
+			// A member that only a class's doc comment declares is shown as its tag.
+			let isDocumented = tree.tokens[first].kind == .docComment
+			let signature = isDocumented ? tag(of: declaration.symbol, in: tree) : signature(of: declaration.symbol, from: first, in: tree)
+			let comment = isDocumented ? nil : docComment(before: first, in: tree)
 			guard !signature.isEmpty, seen.insert(signature + "\n" + (comment ?? "")).inserted else { continue }
 			// The namespace tells apart names that read the same.
 			let parts = declaration.symbol.name.split(separator: "\\")
@@ -25,6 +27,17 @@ nonisolated public enum PHPHover {
 			if let comment { blocks.append(.plain(comment)) }
 		}
 		return blocks.isEmpty ? nil : Markup(blocks: blocks)
+	}
+
+	/// The line of the doc comment naming the member.
+	private static func tag(of symbol: PHPSymbol, in tree: PHPSyntaxTree) -> String {
+		let name = Int(symbol.nameRange.lowerBound)
+		guard name < tree.source.count else { return "" }
+		let start = tree.source[..<name].lastIndex(of: 0x0A).map { $0 + 1 } ?? 0
+		let end = tree.source[name...].firstIndex(of: 0x0A) ?? tree.source.count
+		var line = String(decoding: tree.source[start..<end], as: UTF8.self).drop { " \t*/".contains($0) }
+		if line.hasSuffix("*/") { line = line.dropLast(2) }
+		return line.trimmingCharacters(in: .whitespaces)
 	}
 
 	/// The source from the declaration's start up to its body, without attributes.
