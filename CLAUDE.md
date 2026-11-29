@@ -21,8 +21,8 @@ Nativní IDE pro PHP a Go na macOS (Apple Silicon), celé ve Swiftu. Popis, arch
 ## Workflow
 Po dokončeném bloku aktualizuj „Pracovní pozici“ níže, commitni a řekni uživateli, že může vyčistit kontext. Na „pokračuj“ čti pozici a jeď podle „Next step“.
 
-## Pracovní pozice (aktualizováno 2026-11-24)
-- Hotovo: migrace na Minor základ (merged), PHP tokenizer (větev `php-lexer`, PR 3 otevřený).
-- Next: ruleset na `main` (checks `lint / swiftlint`, `test / xctest`); pak PHP parser s obnovou po chybách, index + Composer autoload + stuby, completion/definition/hover, typy a PHPDoc, usages/rename/diagnostika, toolchainy, úklid LSP klienta, run/testy/Composer, terminál, Git.
+## Pracovní pozice (aktualizováno 2026-11-29)
+- Hotovo: migrace na Minor základ (merged), PHP tokenizer (větev `php-lexer`, `novami/minor-ide#2` otevřený), ruleset na `main`.
+- Next: merge `novami/minor-ide#2`; pak (po schválení návrhu stromu) PHP parser s obnovou po chybách, index + Composer autoload + stuby, completion/definition/hover, typy a PHPDoc, usages/rename/diagnostika, toolchainy, úklid LSP klienta, run/testy/Composer, terminál, Git.
 - Otevřené: neověřen podepsaný release, notarizace, updater a ruční test z Finderu; Help book bez vyhledávacích indexů; chybí XCTest benchmark editoru; chybí secrets pro release; nerozhodnuto: zdroj PHP binárky, formátování PHP.
 - Prostředí: Xcode 26 s Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`).
