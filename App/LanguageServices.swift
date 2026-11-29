@@ -557,7 +557,7 @@ final class LanguageServices {
 		}
 	}
 
-	/// Runs `go install golang.org/x/tools/gopls@latest` in the home folder (the user agreed),
+	/// Runs `go install` of gopls (`Gopls.installArguments`) in the home folder (the user agreed),
 	/// then starts gopls.
 	func installGopls() {
 		guard case .missing(true) = status else { return }

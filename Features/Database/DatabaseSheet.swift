@@ -1,4 +1,3 @@
-import MinorKeychain
 import AppKit
 
 extension Notification.Name {
@@ -7,10 +6,9 @@ extension Notification.Name {
 }
 
 /// Saving and deleting connections: the settings file without passwords, the password in the
-/// Keychain. Keychain calls can block (a system prompt), so they run off the main thread.
+/// Keychain (see `SavedSecrets`).
 enum Databases {
 	static let global = ConnectionStore()
-	nonisolated static let keychain = Keychain(service: "cz.novami.minor.ide")
 
 	static func store(_ scope: SavedScope) -> ConnectionStore {
 		switch scope {
@@ -22,22 +20,23 @@ enum Databases {
 	/// Saves into `scope`; `old` is where the connection was, it moves out of there.
 	static func save(_ connection: DatabaseConnection, password: String?, in scope: SavedScope,
 	                 from old: SavedScope?) async throws {
-		if let password {
-			try await Task.detached { try keychain.set(password, for: connection.passwordID) }.value
-		}
+		try await SavedSecrets.store(password, connection.passwordID, in: scope, from: old)
 		try store(scope).save(connection)
-		if let old, old != scope { try store(old).remove(id: connection.id) }
+		if let old, old != scope {
+			try store(old).remove(id: connection.id)
+			try await SavedSecrets.remove(connection.passwordID, in: old)
+		}
 		NotificationCenter.default.post(name: .databasesDidChange, object: nil)
 	}
 
 	static func delete(_ connection: DatabaseConnection, in scope: SavedScope) async throws {
 		try store(scope).remove(id: connection.id)
 		NotificationCenter.default.post(name: .databasesDidChange, object: nil)
-		try await Task.detached { try keychain.remove(connection.passwordID) }.value
+		try await SavedSecrets.remove(connection.passwordID, in: scope)
 	}
 
-	static func password(_ connection: DatabaseConnection) async -> String? {
-		try? await Task.detached { try keychain.string(for: connection.passwordID) }.value
+	static func password(_ connection: DatabaseConnection, in scope: SavedScope) async -> String? {
+		await SavedSecrets.password(connection.passwordID, in: scope)
 	}
 }
 
@@ -98,7 +97,7 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate {
 		} else {
 			let c = self.connection
 			Task {
-				let saved = await Databases.password(c) ?? ""
+				let saved = await Databases.password(c, in: scope ?? .global) ?? ""
 				loadedPassword = saved
 				if password.stringValue.isEmpty { password.stringValue = saved }
 			}

@@ -161,6 +161,12 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 		FuzzyQuery(query).positions(FuzzyPath(path))
 	}
 
+	/// Whether the file at `relative` really lies in the project, not behind a link out of it.
+	public func resolvesInside(_ relative: String) -> Bool {
+		let target = root.appendingPathComponent(relative).resolvingSymlinksInPath().path
+		return target.hasPrefix(root.resolvingSymlinksInPath().path + "/")
+	}
+
 	public func relative(_ absolute: String) -> String? {
 		let base = root.path
 		if absolute == base { return "" }

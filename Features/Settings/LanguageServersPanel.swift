@@ -130,7 +130,7 @@ final class LanguageServersPanel {
 	static func confirmInstall(_ services: LanguageServices, in window: NSWindow) {
 		let alert = NSAlert()
 		alert.messageText = Strings.languageServers.installGopls
-		alert.informativeText = Strings.languageServers.installGoplsInfo
+		alert.informativeText = Strings.languageServers.installGoplsInfo(command: "go " + Gopls.installArguments.joined(separator: " "))
 		alert.addButton(withTitle: Strings.languageServers.install)
 		alert.addButton(withTitle: Strings.common.cancel)
 		alert.beginSheetModal(for: window) { response in

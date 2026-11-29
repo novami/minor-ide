@@ -40,7 +40,7 @@ nonisolated public struct LoginEnvironment: Sendable, Equatable {
 		}
 		reading.start()
 		if done.wait(timeout: .now() + timeout) == .timedOut {
-			process.terminate()
+			kill(process.processIdentifier, SIGKILL) // an interactive shell ignores SIGTERM
 			return fallback(environment)
 		}
 		// A background job started by .zshrc may keep the pipe open: don't wait for it long.

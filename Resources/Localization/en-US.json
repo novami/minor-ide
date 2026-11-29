@@ -51,9 +51,11 @@
 		"folderNameLabel": "Folder name:",
 		"gitNotInstalled": "Git is not installed. Install the Command Line Tools with “xcode-select --install”.",
 		"gitNotStarted": "Git could not be started.",
+		"passwordInAddress": "Remove the password or token from the address; Git asks the Keychain or SSH for it.",
 		"repository": "Repository:",
 		"repositoryAddress": "Repository address",
-		"title": "Clone Git Repository"
+		"title": "Clone Git Repository",
+		"unencryptedAddress": "Unencrypted addresses are not accepted. Use https or ssh."
 	},
 	"codeActions": {
 		"cannotRename": "This element cannot be renamed.",
@@ -227,7 +229,7 @@
 	"languageServers": {
 		"install": "Install",
 		"installGopls": "Install gopls?",
-		"installGoplsInfo": "Go code intelligence needs gopls. MinorIDE runs “go install golang.org/x/tools/gopls@latest”, which downloads it from the Go module proxy into your Go bin folder.",
+		"installGoplsInfo": "Go code intelligence needs gopls. MinorIDE runs “{command}”, which downloads it from the Go module proxy into your Go bin folder.",
 		"installing": "Installing…",
 		"log": "Language Server Log",
 		"lookingForGopls": "Looking for gopls…",

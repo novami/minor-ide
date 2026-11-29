@@ -97,6 +97,13 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 	private func addressChanged() {
 		if !nameEdited || name.stringValue.isEmpty { name.stringValue = GitAddress.folderName(for: address.stringValue) }
 		validate()
+		guard cancel == nil else { return }
+		status.textColor = .systemRed
+		status.stringValue = switch GitAddress.problem(address.stringValue) {
+		case .unencrypted: Strings.clone.unencryptedAddress
+		case .secret: Strings.clone.passwordInAddress
+		case .unsupported, nil: ""
+		}
 	}
 
 	func controlTextDidEndEditing(_ obj: Notification) {

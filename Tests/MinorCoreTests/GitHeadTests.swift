@@ -41,6 +41,8 @@ final class GitAddressTests: XCTestCase {
 	func testAcceptsRemoteAddressesOnly() {
 		for ok in ["https://github.com/a/b.git", "ssh://git@host:22/a/b", "git@github.com:a/b.git", "host:repo"] { XCTAssertTrue(GitAddress.isValid(ok)) }
 		for bad in ["", "-uhttps://x", "ext::sh -c touch", "file:///tmp/x", "/tmp/repo", "https://", "a b:c"] { XCTAssertFalse(GitAddress.isValid(bad)) }
+		for plain in ["http://host/a.git", "GIT://host/a"] { XCTAssertEqual(GitAddress.problem(plain), .unencrypted) }
+		for secret in ["https://token@host/a", "https://u:p@host/a", "ssh://u:p@host/a"] { XCTAssertEqual(GitAddress.problem(secret), .secret) }
 		XCTAssertEqual(GitAddress.folderName(for: "https://github.com/a/minor-ide.git/"), "minor-ide")
 		XCTAssertEqual(GitAddress.folderName(for: "git@github.com:a/b.git"), "b")
 	}

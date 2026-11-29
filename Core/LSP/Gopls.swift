@@ -5,8 +5,9 @@ import Foundation
 /// project folder.
 nonisolated public enum Gopls {
 	public static let name = "gopls"
-	/// Installs the newest release; run in the home folder so no project's go.mod applies.
-	public static let installArguments = ["install", "golang.org/x/tools/gopls@latest"]
+	/// Installs a release chosen with the app, not whatever is newest; run in the home folder
+	/// so no project's go.mod applies.
+	public static let installArguments = ["install", "golang.org/x/tools/gopls@v0.24.0"]
 
 	/// Answer to `workspace/configuration` (section "gopls").
 	public static let settings: JSONValue = ["gopls": initializationOptions]

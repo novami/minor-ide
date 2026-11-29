@@ -111,17 +111,33 @@ nonisolated public final class CancelToken: @unchecked Sendable {
 
 /// Addresses accepted by Clone Git Repository.
 nonisolated public enum GitAddress {
-	/// https, ssh, git and scp-like `user@host:path` addresses; never an option ("-…") or a
-	/// transport that runs commands (`ext::`).
-	public static func isValid(_ text: String) -> Bool {
+	public enum Problem: Equatable, Sendable {
+		case unsupported
+		/// `http://` and `git://` can be read and changed on the way.
+		case unencrypted
+		/// It would show in the process table and stay in `.git/config`.
+		case secret
+	}
+
+	public static func isValid(_ text: String) -> Bool { problem(text) == nil }
+
+	/// https, ssh and scp-like `user@host:path` addresses are accepted; never an option ("-…")
+	/// or a transport that runs commands (`ext::`).
+	public static func problem(_ text: String) -> Problem? {
 		let s = text.trimmingCharacters(in: .whitespaces)
-		guard !s.isEmpty, !s.hasPrefix("-"), !s.contains(" "), !s.contains("::") else { return false }
-		if ["https://", "http://", "ssh://", "git://"].contains(where: { s.lowercased().hasPrefix($0) }) {
-			return URL(string: s)?.host?.isEmpty == false
+		guard !s.isEmpty, !s.hasPrefix("-"), !s.contains(" "), !s.contains("::") else { return .unsupported }
+		let lower = s.lowercased()
+		if ["http://", "git://"].contains(where: { lower.hasPrefix($0) }) { return .unencrypted }
+		if lower.hasPrefix("https://") || lower.hasPrefix("ssh://") {
+			guard let url = URL(string: s), url.host?.isEmpty == false else { return .unsupported }
+			// Over HTTPS a token is often written as the user name.
+			let secret = url.password != nil || lower.hasPrefix("https://") && url.user != nil
+			return secret ? .secret : nil
 		}
 		// scp-like: [user@]host:path (other schemes, file:// included, are not offered)
-		guard !s.contains("://"), let colon = s.firstIndex(of: ":"), colon != s.startIndex, !s[..<colon].contains("/") else { return false }
-		return s.index(after: colon) < s.endIndex
+		guard !s.contains("://"), let colon = s.firstIndex(of: ":"), colon != s.startIndex, !s[..<colon].contains("/"),
+		      s.index(after: colon) < s.endIndex else { return .unsupported }
+		return nil
 	}
 
 	/// "https://host/owner/repo.git" → "repo".

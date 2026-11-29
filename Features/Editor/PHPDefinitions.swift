@@ -64,7 +64,7 @@ extension Project {
 			let query = context.query()
 			let files = await withCheckedContinuation { done in
 				context.indexer.ownFiles { done.resume(returning: $0) }
-			}
+			}.filter(context.paths.resolvesInside) // a link out of the project is never written
 			do {
 				let rename = try await Task.detached(priority: .userInitiated) {
 					try query.rename(at: offset, in: rope, files: files)
