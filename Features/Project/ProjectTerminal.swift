@@ -220,6 +220,10 @@ extension ProjectTerminal: LocalProcessTerminalViewDelegate {
 	}
 	nonisolated func hostCurrentDirectoryUpdate(source: SwiftTerm.TerminalView, directory: String?) {}
 
+	nonisolated func processFailedToStart(source: SwiftTerm.TerminalView, error: LocalProcessError) {
+		processTerminated(source: source, exitCode: nil)
+	}
+
 	nonisolated func processTerminated(source: SwiftTerm.TerminalView, exitCode: Int32?) {
 		MainActor.assumeIsolated {
 			guard let i = sessions.firstIndex(where: { $0.view === source }) else { return }
@@ -317,36 +321,64 @@ private final class TerminalDelegateGuard: TerminalViewDelegate {
 
 	init(_ view: LocalProcessTerminalView) { self.view = view }
 
-	nonisolated func clipboardCopy(source: SwiftTerm.TerminalView, content: Data) {}
-	nonisolated func clipboardRead(source: SwiftTerm.TerminalView) -> Data? { nil }
+	// Clipboard: neither OSC 52 nor the kitty protocol (OSC 5522) gets anything.
 
-	nonisolated func requestOpenLink(source: SwiftTerm.TerminalView, link: String, params: [String: String]) {
-		MainActor.assumeIsolated {
-			if let url = URL(string: link), TerminalView.opens(url) { NSWorkspace.shared.open(url) }
-		}
+	func clipboardCopy(source: SwiftTerm.TerminalView, content: Data) {}
+	func clipboardRead(source: SwiftTerm.TerminalView) -> Data? { nil }
+	func kittyClipboardCapabilities(source: SwiftTerm.TerminalView) -> KittyClipboardCapabilities { [] }
+	func kittyClipboardAvailableMimeTypes(source: SwiftTerm.TerminalView, location: KittyClipboardLocation) -> [String]? { nil }
+
+	func kittyClipboardRead(source: SwiftTerm.TerminalView, location: KittyClipboardLocation,
+	                        mimeType: String) -> KittyClipboardReadResult? { nil }
+
+	func kittyClipboardWrite(source: SwiftTerm.TerminalView, location: KittyClipboardLocation,
+	                         content: KittyClipboardWriteContent) -> KittyClipboardWriteResult { .unsupported }
+
+	func kittyClipboardRequestPermission(source: SwiftTerm.TerminalView,
+	                                     request: KittyClipboardPermissionRequest) -> KittyClipboardPermissionResult { .deny }
+
+	// Links: the app's rule replaces SwiftTerm's, which would offer other schemes too.
+
+	func requestOpenLink(source: SwiftTerm.TerminalView, request: TerminalLinkRequest) {
+		open(request.link)
 	}
 
-	nonisolated func sizeChanged(source: SwiftTerm.TerminalView, newCols: Int, newRows: Int) {
-		MainActor.assumeIsolated { view?.sizeChanged(source: source, newCols: newCols, newRows: newRows) }
+	@available(*, deprecated)
+	func requestOpenLink(source: SwiftTerm.TerminalView, link: String, params: [String: String]) {
+		open(link)
 	}
 
-	nonisolated func setTerminalTitle(source: SwiftTerm.TerminalView, title: String) {
-		MainActor.assumeIsolated { view?.setTerminalTitle(source: source, title: title) }
+	private func open(_ link: String) {
+		if let url = URL(string: link), TerminalView.opens(url) { NSWorkspace.shared.open(url) }
 	}
 
-	nonisolated func hostCurrentDirectoryUpdate(source: SwiftTerm.TerminalView, directory: String?) {
-		MainActor.assumeIsolated { view?.hostCurrentDirectoryUpdate(source: source, directory: directory) }
+	// The rest goes on to the view.
+
+	func sizeChanged(source: SwiftTerm.TerminalView, newCols: Int, newRows: Int) {
+		view?.sizeChanged(source: source, newCols: newCols, newRows: newRows)
 	}
 
-	nonisolated func send(source: SwiftTerm.TerminalView, data: ArraySlice<UInt8>) {
-		MainActor.assumeIsolated { view?.send(source: source, data: data) }
+	func setTerminalTitle(source: SwiftTerm.TerminalView, title: String) {
+		view?.setTerminalTitle(source: source, title: title)
 	}
 
-	nonisolated func scrolled(source: SwiftTerm.TerminalView, position: Double) {
-		MainActor.assumeIsolated { view?.scrolled(source: source, position: position) }
+	func hostCurrentDirectoryUpdate(source: SwiftTerm.TerminalView, directory: String?) {
+		view?.hostCurrentDirectoryUpdate(source: source, directory: directory)
 	}
 
-	nonisolated func rangeChanged(source: SwiftTerm.TerminalView, startY: Int, endY: Int) {
-		MainActor.assumeIsolated { view?.rangeChanged(source: source, startY: startY, endY: endY) }
+	func send(source: SwiftTerm.TerminalView, data: ArraySlice<UInt8>) {
+		view?.send(source: source, data: data)
+	}
+
+	func scrolled(source: SwiftTerm.TerminalView, position: Double) {
+		view?.scrolled(source: source, position: position)
+	}
+
+	func rangeChanged(source: SwiftTerm.TerminalView, startY: Int, endY: Int) {
+		view?.rangeChanged(source: source, startY: startY, endY: endY)
+	}
+
+	func bell(source: SwiftTerm.TerminalView, style: BellStyle) {
+		view?.bell(source: source, style: style)
 	}
 }

@@ -14,9 +14,9 @@ permissions:
 
 jobs:
   lint:
-    uses: novami/minor-swift-core/.github/workflows/lint.yml@32e0827de747787ab6719332c81d67664371339b # 0.1.3
+    uses: novami/minor-swift-core/.github/workflows/lint.yml@df94a4a3d860bb94b2e95793fc6d277cc527202e # 0.1.5
 
   test:
-    uses: novami/minor-swift-core/.github/workflows/app-test.yml@32e0827de747787ab6719332c81d67664371339b # 0.1.3
+    uses: novami/minor-swift-core/.github/workflows/app-test.yml@df94a4a3d860bb94b2e95793fc6d277cc527202e # 0.1.5
     with:
       scheme: MinorIDE

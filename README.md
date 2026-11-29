@@ -24,6 +24,10 @@ swiftlint lint --strict
 Tools/l10n.sh generate    # after editing Resources/Localization/en-US.json
 ```
 
+SwiftTerm has a build plugin. Xcode asks once to trust it; on the command line before that, add
+`-skipPackagePluginValidation`. CI trusts only the commit named in `.github/trusted-package-plugins.json`,
+so review the plugin and update that file with every new SwiftTerm version.
+
 ## Architecture
 
 The project is an Xcode project with synchronized folders; all build settings are in `Config/*.xcconfig`
@@ -60,7 +64,7 @@ After the first release: Xdebug, Redis, Node.js tooling, more languages.
 ## Dependencies
 
 - minor-swift-core (`upToNextMinorVersion` from 0.1.1), MIT.
-- [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) 1.18.0 (pinned exactly), MIT. The licence text is in
+- [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) 1.99.4 (pinned exactly; its build plugin runs `git` and a code generator at build time), MIT. The licence text is in
   `Resources/Licenses/SwiftTerm.txt` and in the About window.
 
 Everything else uses Apple system frameworks. PHP and Go tools (PHPStan, Composer, gopls, …) are only run as external programs. A new dependency needs a discussion first.
