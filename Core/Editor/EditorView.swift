@@ -86,7 +86,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	var caretLines = 0..<0
 	/// Set once an assistive app (VoiceOver) asked for text; changes are posted only then.
 	var accessibilityClientSeen = false
-	/// Measures key-to-frame latency when set (benchmark, MINORIDE_LATENCY=1).
+	/// Measures key-to-frame latency when set (MINORIDE_LATENCY=1 in Debug builds).
 	public var latencyMonitor: LatencyMonitor?
 	/// Carets moved or the text changed (the status bar shows the position); keep it cheap.
 	public var onCaretsChange: (() -> Void)?

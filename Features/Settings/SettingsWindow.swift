@@ -41,6 +41,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 		return window
 	}
 
+#if DEBUG
 	/// Saves one tab of the window (snapshot runs) and prints its size.
 	func snapshot(tab: Int, to path: String) {
 		show()
@@ -55,6 +56,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 			try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
 		}
 	}
+#endif
 
 	/// The file may have been edited by hand meanwhile.
 	func windowDidBecomeKey(_ notification: Notification) { store.load() }
@@ -237,7 +239,7 @@ struct FormatSettingsView: View {
 	let store: SettingsStore
 	private var section: String { store.section }
 
-	/// Language ids of settings.json (MinorCore.Language) with their names.
+	/// Language ids of settings.json with their names.
 	private static let languages: [(String, String)] = [
 		("php", "PHP"), ("go", "Go"), ("latte", "Latte"), ("neon", "NEON"), ("sql", "SQL"),
 		("javascript", "JavaScript"), ("typescript", "TypeScript"), ("vue", "Vue"), ("json", "JSON"),

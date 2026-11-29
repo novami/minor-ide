@@ -164,6 +164,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		field.currentEditor()?.selectAll(nil)
 	}
 
+#if DEBUG
 	// Snapshot mode.
 	var isIdle: Bool { !running && !flushScheduled }
 	var statusText: String { status.stringValue }
@@ -176,6 +177,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 			}
 		}
 	}
+#endif
 
 	// MARK: Searching
 

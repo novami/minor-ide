@@ -1,1 +1,0 @@
-nonisolated public enum MinorCore {}

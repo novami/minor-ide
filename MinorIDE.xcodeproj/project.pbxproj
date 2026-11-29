@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		AA0000000000000000000101 /* MinorLog in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000201 /* MinorLog */; };
 		AA0000000000000000000102 /* MinorKeychain in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000202 /* MinorKeychain */; };
 		AA0000000000000000000103 /* MinorUpdater in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000203 /* MinorUpdater */; };
 		AA0000000000000000000104 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000204 /* SwiftTerm */; };
@@ -57,7 +56,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AA0000000000000000000101 /* MinorLog in Frameworks */,
 				AA0000000000000000000102 /* MinorKeychain in Frameworks */,
 				AA0000000000000000000103 /* MinorUpdater in Frameworks */,
 				AA0000000000000000000104 /* SwiftTerm in Frameworks */,
@@ -145,7 +143,6 @@
 			);
 			name = MinorIDE;
 			packageProductDependencies = (
-				AA0000000000000000000201 /* MinorLog */,
 				AA0000000000000000000202 /* MinorKeychain */,
 				AA0000000000000000000203 /* MinorUpdater */,
 				AA0000000000000000000204 /* SwiftTerm */,
@@ -359,11 +356,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		AA0000000000000000000201 /* MinorLog */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = AA0000000000000000000E01 /* XCRemoteSwiftPackageReference "MinorSwiftCore" */;
-			productName = MinorLog;
-		};
 		AA0000000000000000000202 /* MinorKeychain */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = AA0000000000000000000E01 /* XCRemoteSwiftPackageReference "MinorSwiftCore" */;

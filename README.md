@@ -28,7 +28,7 @@ Tools/l10n.sh generate    # after editing Resources/Localization/en-US.json
 
 The project is an Xcode project with synchronized folders; all build settings are in `Config/*.xcconfig`
 (identity in `App.xcconfig`, version in `Version.xcconfig`). It is built on
-[minor-swift-core](https://github.com/novami/minor-swift-core) (MinorLog, MinorKeychain, MinorUpdater)
+[minor-swift-core](https://github.com/novami/minor-swift-core) (MinorKeychain, MinorUpdater)
 and the [minor-swift-starter](https://github.com/novami/minor-swift-starter) template.
 
 - `App/` — entry point, menus, windows. The workspace window is AppKit, settings and panels are SwiftUI .

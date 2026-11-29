@@ -391,6 +391,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 
 	func controlTextDidChange(_ obj: Notification) { refresh() }
 
+#if DEBUG
 	/// For the language server check: types `name`, then the state of the preview.
 	func type(_ name: String) {
 		field.stringValue = name
@@ -400,6 +401,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	var statusText: String { status.stringValue }
 	var rowsForSnapshot: [String] { rows.map { NavigationController.path($0.url, root: root) + ":" + String($0.line.line + 1) + " " + $0.line.text } }
 	func confirm() { apply(nil) }
+#endif
 
 	private func refresh() {
 		task?.cancel()

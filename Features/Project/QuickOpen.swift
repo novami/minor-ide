@@ -156,6 +156,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		setFrame(f, display: true)
 	}
 
+#if DEBUG
 	/// Snapshot mode: types a query and lists the shown rows.
 	func typeForSnapshot(_ text: String) {
 		field.stringValue = text
@@ -163,6 +164,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 	}
 
 	var rowsForSnapshot: [String] { results.map(\.path) }
+#endif
 
 	// MARK: Keys
 
