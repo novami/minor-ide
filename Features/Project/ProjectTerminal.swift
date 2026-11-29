@@ -236,8 +236,24 @@ extension ProjectTerminal: LocalProcessTerminalViewDelegate {
 	}
 }
 
-/// Terminal view in the system's text colors, following light and dark mode.
+/// Terminal view in the system's text colors, following light and dark mode. Output of the
+/// programs in it cannot use the clipboard (OSC 52) and opens only web and mail links.
 final class TerminalView: LocalProcessTerminalView {
+
+	private var delegateGuard: TerminalDelegateGuard?
+
+	override init(frame: CGRect) {
+		super.init(frame: frame)
+		delegateGuard = TerminalDelegateGuard(self)
+		terminalDelegate = delegateGuard
+	}
+
+	required init?(coder: NSCoder) { fatalError("not supported") }
+
+	/// Links come from terminal output, which may show other text than the address.
+	static func opens(_ url: URL) -> Bool {
+		["http", "https", "mailto"].contains(url.scheme?.lowercased())
+	}
 
 	func applyColors() {
 		effectiveAppearance.performAsCurrentDrawingAppearance {
@@ -290,5 +306,47 @@ enum SecureKeyboardEntry {
 		for name in [NSApplication.didUpdateNotification, NSApplication.didResignActiveNotification] {
 			center.addObserver(forName: name, object: nil, queue: .main) { _ in MainActor.assumeIsolated { update() } }
 		}
+	}
+}
+
+/// Stands between SwiftTerm and its own delegate: `LocalProcessTerminalView` reads and
+/// writes the pasteboard for any program that asks and opens links of every scheme, and
+/// those methods cannot be overridden.
+private final class TerminalDelegateGuard: TerminalViewDelegate {
+	private weak var view: LocalProcessTerminalView?
+
+	init(_ view: LocalProcessTerminalView) { self.view = view }
+
+	nonisolated func clipboardCopy(source: SwiftTerm.TerminalView, content: Data) {}
+	nonisolated func clipboardRead(source: SwiftTerm.TerminalView) -> Data? { nil }
+
+	nonisolated func requestOpenLink(source: SwiftTerm.TerminalView, link: String, params: [String: String]) {
+		MainActor.assumeIsolated {
+			if let url = URL(string: link), TerminalView.opens(url) { NSWorkspace.shared.open(url) }
+		}
+	}
+
+	nonisolated func sizeChanged(source: SwiftTerm.TerminalView, newCols: Int, newRows: Int) {
+		MainActor.assumeIsolated { view?.sizeChanged(source: source, newCols: newCols, newRows: newRows) }
+	}
+
+	nonisolated func setTerminalTitle(source: SwiftTerm.TerminalView, title: String) {
+		MainActor.assumeIsolated { view?.setTerminalTitle(source: source, title: title) }
+	}
+
+	nonisolated func hostCurrentDirectoryUpdate(source: SwiftTerm.TerminalView, directory: String?) {
+		MainActor.assumeIsolated { view?.hostCurrentDirectoryUpdate(source: source, directory: directory) }
+	}
+
+	nonisolated func send(source: SwiftTerm.TerminalView, data: ArraySlice<UInt8>) {
+		MainActor.assumeIsolated { view?.send(source: source, data: data) }
+	}
+
+	nonisolated func scrolled(source: SwiftTerm.TerminalView, position: Double) {
+		MainActor.assumeIsolated { view?.scrolled(source: source, position: position) }
+	}
+
+	nonisolated func rangeChanged(source: SwiftTerm.TerminalView, startY: Int, endY: Int) {
+		MainActor.assumeIsolated { view?.rangeChanged(source: source, startY: startY, endY: endY) }
 	}
 }
