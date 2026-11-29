@@ -356,7 +356,7 @@ nonisolated extension L10n {
 			"noTerminal": "No Terminal",
 			"noUsages": "No Usages",
 			"problems": "Problems",
-			"problemsEmpty": "Errors and warnings from the language server will appear here.",
+			"problemsEmpty": "Errors and warnings of open files will appear here.",
 			"rightPanel": "Right Panel",
 			"search": "Search",
 			"searchEmpty": "Results of Find in Project will appear here.",
@@ -368,6 +368,24 @@ nonisolated extension L10n {
 			"terminalEmpty": "A terminal in the project folder will appear here.",
 			"usages": "Usages",
 			"usagesEmpty": "Usages of a symbol found with Navigate › Find Usages will appear here."
+		},
+		"phpSyntax": {
+			"expected": "Expected “{token}”.",
+			"expectedClassName": "Expected a class name.",
+			"expectedDeclaration": "Expected a declaration.",
+			"expectedExpression": "Expected an expression.",
+			"expectedMember": "Expected a class member.",
+			"expectedName": "Expected a name.",
+			"expectedOffset": "Expected an array offset.",
+			"expectedStatement": "Expected a statement.",
+			"expectedType": "Expected a type.",
+			"expectedVariable": "Expected a variable.",
+			"timeLimit": "The file takes too long to check; later errors are not shown.",
+			"tooDeep": "The code is nested too deeply to check.",
+			"unexpected": "Unexpected “{token}”.",
+			"unexpectedEnd": "Unexpected end of file.",
+			"unterminatedComment": "The comment is not closed.",
+			"unterminatedString": "The string is not closed."
 		},
 		"problems": {
 			"errorCount": {
@@ -954,6 +972,24 @@ nonisolated public enum Strings {
 		public static var terminalEmpty: String { L10n.string("panel.terminalEmpty") }
 		public static var usages: String { L10n.string("panel.usages") }
 		public static var usagesEmpty: String { L10n.string("panel.usagesEmpty") }
+	}
+	nonisolated public enum phpSyntax {
+		public static func expected(token: some CustomStringConvertible) -> String { L10n.string("phpSyntax.expected", ["token": .text(String(describing: token))]) }
+		public static var expectedClassName: String { L10n.string("phpSyntax.expectedClassName") }
+		public static var expectedDeclaration: String { L10n.string("phpSyntax.expectedDeclaration") }
+		public static var expectedExpression: String { L10n.string("phpSyntax.expectedExpression") }
+		public static var expectedMember: String { L10n.string("phpSyntax.expectedMember") }
+		public static var expectedName: String { L10n.string("phpSyntax.expectedName") }
+		public static var expectedOffset: String { L10n.string("phpSyntax.expectedOffset") }
+		public static var expectedStatement: String { L10n.string("phpSyntax.expectedStatement") }
+		public static var expectedType: String { L10n.string("phpSyntax.expectedType") }
+		public static var expectedVariable: String { L10n.string("phpSyntax.expectedVariable") }
+		public static var timeLimit: String { L10n.string("phpSyntax.timeLimit") }
+		public static var tooDeep: String { L10n.string("phpSyntax.tooDeep") }
+		public static func unexpected(token: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unexpected", ["token": .text(String(describing: token))]) }
+		public static var unexpectedEnd: String { L10n.string("phpSyntax.unexpectedEnd") }
+		public static var unterminatedComment: String { L10n.string("phpSyntax.unterminatedComment") }
+		public static var unterminatedString: String { L10n.string("phpSyntax.unterminatedString") }
 	}
 	nonisolated public enum problems {
 		public static func errorCount(count: Int) -> String { L10n.string("problems.errorCount", count: count) }

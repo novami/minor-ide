@@ -33,6 +33,7 @@ nonisolated public struct PHPParser {
 		deadline = ContinuousClock.now + timeLimit
 		var tokens: [PHPToken] = []
 		var significant: [Int32] = []
+		var unterminated: (isComment: Bool, start: Int)?
 		tokens.reserveCapacity(source.count / 4)
 		significant.reserveCapacity(source.count / 6)
 		source.withUnsafeBufferPointer { buffer in
@@ -47,9 +48,15 @@ nonisolated public struct PHPParser {
 				}
 				tokens.append(token)
 			}
+			unterminated = lexer.unterminated
 		}
 		self.tokens = tokens
 		self.significant = significant
+		if let unterminated {
+			diagnostics.append(PHPDiagnostic(code: unterminated.isComment ? .unterminatedComment : .unterminatedString,
+			                                 start: Int32(unterminated.start),
+			                                 end: Int32(min(unterminated.start + (unterminated.isComment ? 2 : 1), source.count))))
+		}
 		nodes.reserveCapacity(significant.count / 2)
 	}
 

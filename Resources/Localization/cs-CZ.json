@@ -371,7 +371,7 @@
 		"noTerminal": "Žádný terminál",
 		"noUsages": "Žádná použití",
 		"problems": "Problémy",
-		"problemsEmpty": "Zde se zobrazí chyby a varování od jazykového serveru.",
+		"problemsEmpty": "Zde se zobrazí chyby a varování otevřených souborů.",
 		"rightPanel": "Pravý panel",
 		"search": "Hledat",
 		"searchEmpty": "Zde se zobrazí výsledky hledání v projektu.",
@@ -383,6 +383,24 @@
 		"terminalEmpty": "Tady se zobrazí terminál ve složce projektu.",
 		"usages": "Použití",
 		"usagesEmpty": "Zde se zobrazí použití symbolu nalezená přes Navigace › Najít použití."
+	},
+	"phpSyntax": {
+		"expected": "Očekává se „{token}“.",
+		"expectedClassName": "Očekává se název třídy.",
+		"expectedDeclaration": "Očekává se deklarace.",
+		"expectedExpression": "Očekává se výraz.",
+		"expectedMember": "Očekává se člen třídy.",
+		"expectedName": "Očekává se název.",
+		"expectedOffset": "Očekává se index pole.",
+		"expectedStatement": "Očekává se příkaz.",
+		"expectedType": "Očekává se typ.",
+		"expectedVariable": "Očekává se proměnná.",
+		"timeLimit": "Kontrola souboru trvá příliš dlouho; další chyby se nezobrazí.",
+		"tooDeep": "Kód je zanořený příliš hluboko, nelze jej zkontrolovat.",
+		"unexpected": "Neočekávané „{token}“.",
+		"unexpectedEnd": "Neočekávaný konec souboru.",
+		"unterminatedComment": "Komentář není ukončený.",
+		"unterminatedString": "Řetězec není ukončený."
 	},
 	"problems": {
 		"errorCount": {

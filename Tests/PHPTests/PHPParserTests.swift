@@ -128,6 +128,14 @@ final class PHPParserTests: XCTestCase {
 		XCTAssertEqual(methods.nodes.filter { $0.kind == .method }.count, 2)
 	}
 
+	func testUnterminatedStringAndComment() {
+		for source in ["$a = 'abc", "$a = \"abc\\", "$a = <<<X\nabc"] {
+			XCTAssertEqual(Self.parse("<?php " + source).diagnostics.map(\.code), [.unterminatedString], source)
+		}
+		XCTAssertEqual(Self.parse("<?php /* abc").diagnostics.map(\.code), [.unterminatedComment])
+		XCTAssertEqual(Self.parse("<?php $a = <<<X\nabc\nX").diagnostics, [])
+	}
+
 	func testDeepNestingStaysOnASmallStack() {
 		let sources = ["if (1) ", "{", "function f($a { x(", "new class(", "(", "? ", "#[A] ", "[", "!", "$", "$a = ", "fn() => ", "match(", "clone(",
 		               "function () { ", "#[A(", "fn($a = ", "#[A(function () { ", "x(function () { if (1) ", "new class { public $x { get => ", "[match(1) { 1 => function () { ", "new class { function f($a = ", "(int) ", "$a ? ", "x(a: ", "\"{$a[", "\"${", "\"{$a}"]

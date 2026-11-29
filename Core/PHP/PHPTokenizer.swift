@@ -39,6 +39,8 @@ nonisolated public struct PHPTokenizer {
 	var inPHP = false
 	/// Open interpolations, innermost last. A stack, so nesting never recurses.
 	var frames: [Frame] = []
+	/// A string or block comment that runs to the end of the source.
+	private(set) var unterminated: (isComment: Bool, start: Int)?
 
 	/// What ends a string: a quote, or the label of a heredoc.
 	struct Delimiter {
@@ -130,7 +132,12 @@ nonisolated public struct PHPTokenizer {
 			return (.comment, 0)
 		case UInt8(ascii: "/") where peek(1) == UInt8(ascii: "*"):
 			let doc = peek(2) == UInt8(ascii: "*") && phpIsSpace(peek(3))
-			pos = find(UInt8(ascii: "*"), UInt8(ascii: "/"), from: pos + 2).map { $0 + 2 } ?? count
+			if let end = find(UInt8(ascii: "*"), UInt8(ascii: "/"), from: pos + 2) {
+				pos = end + 2
+			} else {
+				unterminated = (true, pos)
+				pos = count
+			}
 			return (doc ? .docComment : .comment, 0)
 		case UInt8(ascii: "$") where phpIsIdentStart(peek(1)):
 			pos += 1
@@ -229,7 +236,9 @@ nonisolated public struct PHPTokenizer {
 		let (p, stop) = scanText(delimiter, from: body)
 		switch stop {
 		case .delimiter(let end): pos = end
-		case .end: pos = count
+		case .end:
+			unterminated = (false, pos)
+			pos = count
 		case .interpolation:
 			pos = body
 			frames.append(.text(delimiter))

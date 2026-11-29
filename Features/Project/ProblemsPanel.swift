@@ -1,8 +1,8 @@
 import AppKit
 
-/// Problems (plan 3.7): a section of the bottom panel with the language server's errors,
-/// warnings and notes by file. Problems of open files follow their edits; selecting one shows
-/// it in the editor, Return or a double click also moves the focus there.
+/// Problems (plan 3.7): a section of the bottom panel with the errors, warnings and notes of
+/// the language server and the PHP syntax check by file. Problems of open files follow their
+/// edits; selecting one shows it in the editor, Return or a double click also moves the focus there.
 @MainActor
 final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
 	let view = NSView()
@@ -41,7 +41,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	}
 
 	private var files: [FileItem] = []
-	private var observer: NSObjectProtocol?
+	private var observers: [any NSObjectProtocol] = []
 	private var reloadPending = false
 
 	init(project: Project) {
@@ -49,12 +49,15 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		super.init()
 		build()
 		project.languageServers.onProblems.append { [weak self] in self?.scheduleReload() }
-		observer = NotificationCenter.default.addObserver(forName: FileDocument.textDidChange, object: nil, queue: .main) { [weak self] note in
+		observers.append(NotificationCenter.default.addObserver(forName: FileDocument.textDidChange, object: nil, queue: .main) { [weak self] note in
 			guard let doc = note.object as? FileDocument else { return }
 			MainActor.assumeIsolated {
 				if doc.text.hasDiagnostics { self?.scheduleReload() }
 			}
-		}
+		})
+		observers.append(NotificationCenter.default.addObserver(forName: TextDocument.syntaxCheckDidChange, object: nil, queue: .main) { [weak self] _ in
+			MainActor.assumeIsolated { self?.scheduleReload() }
+		})
 		reload()
 	}
 
@@ -120,7 +123,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 			return f
 		}
 		var tracked: Set<URL> = []
-		for doc in FileDocument.all where services.isTracking(doc) {
+		for doc in FileDocument.all where services.isTracking(doc) || isChecked(doc) {
 			guard let url = doc.url?.standardizedFileURL else { continue }
 			tracked.insert(url)
 			let rope = doc.text.rope
@@ -152,13 +155,21 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		updateStatus()
 	}
 
+	/// A project file shown in an editor and checked by the built-in parser.
+	private func isChecked(_ doc: FileDocument) -> Bool {
+		guard let url = doc.url, doc.text.checksSyntax, !doc.text.views.isEmpty else { return false }
+		return project.contains(url)
+	}
+
 	private func updateStatus() {
 		let all = files.flatMap(\.problems)
 		let errors = all.count { $0.severity == .error }, warnings = all.count { $0.severity == .warning }
 		let notes = all.count - errors - warnings
 		let old = status.stringValue
 		if all.isEmpty {
-			if case .server(.running) = project.languageServers.status {
+			var running = false
+			if case .server(.running) = project.languageServers.status { running = true }
+			if running || FileDocument.all.contains(where: isChecked) {
 				status.stringValue = Strings.problems.noProblems
 			} else {
 				status.stringValue = Strings.panel.problemsEmpty
