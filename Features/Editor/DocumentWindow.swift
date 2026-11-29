@@ -498,6 +498,14 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		if item.isCollapsed { togglePanel(item) }
 	}
 
+	/// Navigate › Analyze Project with PHPStan, or stop the running analysis.
+	@objc func analyzeProject(_ sender: Any?) {
+		guard let analysis = project?.phpstan else { return }
+		if analysis.isRunning { return analysis.stop() }
+		showProblems(sender)
+		analysis.analyseProject()
+	}
+
 	/// Before a jump away from the focused place (Back returns there).
 	func recordJump() { project?.jumps.record(from: self) }
 
@@ -569,6 +577,10 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(navigateBack(_:)): return project?.jumps.canGoBack ?? false
 		case #selector(nextProblem(_:)), #selector(previousProblem(_:)): return focusedPane.editor.document.hasDiagnostics
 		case #selector(showProblems(_:)): return project != nil
+		case #selector(analyzeProject(_:)):
+			let running = project?.phpstan.isRunning == true
+			item.title = running ? Strings.phpstan.stopAnalysis : Strings.phpstan.analyzeProject
+			return running || project?.phpstan.canAnalyse == true
 		case #selector(navigateForward(_:)): return project?.jumps.canGoForward ?? false
 		case #selector(showRecentFiles(_:)): return project != nil
 		case #selector(showLocalHistory(_:)):

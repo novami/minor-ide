@@ -43,7 +43,8 @@ extension TextDocument {
 			guard !Task.isCancelled, let self, self.version == version, checksSyntax else { return }
 			let found = errors.map(\.diagnostic) + inspections.map(\.diagnostic)
 			guard hasDiagnostics || !found.isEmpty else { return }
-			setDiagnostics(found)
+			let external = diagnostics.filter { $0.source != PHPSyntaxCheck.source }
+			setDiagnostics(withoutRepeats(found + external))
 			postSyntaxCheckChange()
 		}
 	}
@@ -57,6 +58,8 @@ extension TextDocument {
 nonisolated struct PHPSyntaxCheck: Sendable {
 	/// A file full of problems shows only the first ones.
 	static let limit = 100
+	/// Who reports the problems of the built-in parser and index.
+	static let source = "PHP"
 
 	let code: PHPDiagnostic.Code
 	let range: Range<Int>
@@ -82,7 +85,7 @@ nonisolated struct PHPSyntaxCheck: Sendable {
 	@MainActor var diagnostic: EditorDiagnostic {
 		// Limits of the check are not errors of the code.
 		let severity: EditorDiagnostic.Severity = code == .timeLimit || code == .tooDeep ? .warning : .error
-		return EditorDiagnostic(range: range, severity: severity, message: message, source: "PHP")
+		return EditorDiagnostic(range: range, severity: severity, message: message, source: Self.source)
 	}
 
 	@MainActor private var message: String {
@@ -122,7 +125,13 @@ private extension PHPInspection {
 		case .unknownFunction: Strings.phpSyntax.unknownFunction(name: name)
 		}
 		let unused = kind == .unusedImport
+		// PHPStan's identifiers, so that it does not list the same name twice.
+		let code: String? = switch kind {
+		case .unusedImport: nil
+		case .unknownClass: "class.notFound"
+		case .unknownFunction: "function.notFound"
+		}
 		return EditorDiagnostic(range: range, severity: unused ? .information : .warning, message: message,
-		                        source: "PHP", unnecessary: unused)
+		                        source: PHPSyntaxCheck.source, code: code, unnecessary: unused)
 	}
 }
