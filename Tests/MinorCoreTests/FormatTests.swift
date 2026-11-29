@@ -195,7 +195,6 @@ final class FormatTests: XCTestCase {
 		XCTAssertTrue((modified ?? .distantPast) > Date(timeIntervalSince1970: 1)) // not the old date
 		try XCTAssertEqual(fm.contentsOfDirectory(atPath: dir.path), ["a.txt"]) // no temp file left
 	}
-
 }
 
 final class HexDumpTests: XCTestCase {
