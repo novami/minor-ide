@@ -195,6 +195,10 @@ extension DocumentWindow {
 				guard let services, let doc else { return nil }
 				return services.endpoint(for: doc)
 			}
+			hover.local = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpHover(for: doc)
+			}
 			pane.hover = hover
 			editor.onDiagnosticActivated = { [weak hover] in hover?.showProblems(at: $0) }
 			editor.commandInterceptor = { [weak completion, weak signatureHelp, weak hover] selector in

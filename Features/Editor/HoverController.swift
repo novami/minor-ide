@@ -8,6 +8,8 @@ import AppKit
 final class HoverController {
 	private weak var editor: EditorView?
 	private let endpoint: () -> (server: LanguageServer, uri: String)?
+	/// Documentation from the app's own index, for files without a server that has it.
+	var local: (() -> LocalHover?)?
 	private var popup: InfoPopup?
 	private var askTask: Task<Void, Never>?
 	private var hideTask: Task<Void, Never>?
@@ -27,7 +29,7 @@ final class HoverController {
 	}
 
 	var isShowing: Bool { popup?.isVisible ?? false }
-	var isAvailable: Bool { endpoint()?.server.supportsHover ?? false }
+	var isAvailable: Bool { source() != nil }
 	/// The shown text (snapshot checks).
 	var debugText: String? { isShowing ? popup?.string : nil }
 
@@ -39,11 +41,13 @@ final class HoverController {
 			// Moving towards the popup crosses other words: it closes only if the mouse ends up elsewhere.
 			scheduleHideUnlessMouseInside()
 		}
-		guard let word, word != shown?.range, let end = endpoint(), end.server.supportsHover || !problems(at: word).isEmpty else { return }
+		guard let word, word != shown?.range else { return }
+		let source = source()
+		guard source != nil || !problems(at: word).isEmpty else { return }
 		askTask = Task { [weak self] in
 			try? await Task.sleep(for: Self.delay)
 			guard !Task.isCancelled, let self, popup?.contains(screenPoint: NSEvent.mouseLocation) != true else { return }
-			await ask(end, word: word, byMouse: true)
+			await ask(source, word: word, byMouse: true)
 		}
 	}
 
@@ -59,12 +63,13 @@ final class HoverController {
 
 	/// Edit › Show Documentation (F1): the symbol at the caret.
 	func invoke() {
-		guard let editor, let end = endpoint() else { return NSSound.beep() }
+		guard let editor else { return NSSound.beep() }
 		var word = editor.rope.wordRange(at: editor.caret)
 		if word.count > 200 { word = editor.caret..<editor.caret }
-		guard end.server.supportsHover || !problems(at: word).isEmpty else { return NSSound.beep() }
+		let source = source()
+		guard source != nil || !problems(at: word).isEmpty else { return NSSound.beep() }
 		askTask?.cancel()
-		askTask = Task { [weak self] in await self?.ask(end, word: word, byMouse: false) }
+		askTask = Task { [weak self] in await self?.ask(source, word: word, byMouse: false) }
 	}
 
 	/// Typing, a click or a caret move.
@@ -93,16 +98,24 @@ final class HoverController {
 
 	// MARK: Request
 
-	private func ask(_ end: (server: LanguageServer, uri: String), word: Range<Int>, byMouse: Bool) async {
+	/// Whoever documents the file's symbols: its server, else the local index.
+	private func source() -> LocalHover? {
+		if let end = endpoint(), end.server.supportsHover {
+			return { offset, rope in (try? await end.server.hover(uri: end.uri, offset: offset, in: rope))?.contents }
+		}
+		return local?()
+	}
+
+	private func ask(_ source: LocalHover?, word: Range<Int>, byMouse: Bool) async {
 		guard let editor else { return }
 		generation += 1
 		let gen = generation, rope = editor.rope, version = editor.document.version
-		let hover = end.server.supportsHover ? try? await end.server.hover(uri: end.uri, offset: word.lowerBound, in: rope) : nil
+		let contents = await source?(word.lowerBound, rope)
 		guard gen == generation, let editor = self.editor, editor.document.version == version,
 		      !byMouse || editor.mouseWord == word else { return }
 		let problems = problems(at: word)
-		guard hover != nil || !problems.isEmpty else { return byMouse ? () : NSSound.beep() }
-		show(hover?.contents, problems: problems, word: word, byMouse: byMouse)
+		guard contents != nil || !problems.isEmpty else { return byMouse ? () : NSSound.beep() }
+		show(contents, problems: problems, word: word, byMouse: byMouse)
 	}
 
 	/// Next Problem (F2): the messages of the problems at the caret below it.

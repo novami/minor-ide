@@ -8,3 +8,4 @@ All notable changes are listed here. The project has no tagged release yet.
 - Full-text PHP tokenizer (`Core/PHP`) for the upcoming parser; the highlighter knows `die`, `__halt_compiler` and magic constants.
 - PHP parser: declarations, statements, expressions and string interpolation with error recovery into a flat syntax tree.
 - PHP jump to definition (⌘B, ⌘+click) for classes, functions, constants and members of statically known classes.
+- PHP documentation on hover and F1: signature and doc comment of the same names.
