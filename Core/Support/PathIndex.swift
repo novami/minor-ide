@@ -142,6 +142,20 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 		return Array(matches.prefix(limit))
 	}
 
+	/// Files not ignored by Git (relative paths).
+	public func trackedFiles() -> [String] {
+		lock.withLock { paths.compactMap { $0.value.ignored ? nil : $0.key } }
+	}
+
+	/// Whether a file is known and not ignored by Git.
+	public func isTracked(_ path: String) -> Bool {
+		lock.withLock { paths[path]?.ignored == false }
+	}
+
+	public func isIgnored(folder: String) -> Bool {
+		ignore.isIgnored(folder, isDirectory: true)
+	}
+
 	/// Matched byte offsets in `path` for highlighting.
 	public static func positions(of query: String, in path: String) -> [Int] {
 		FuzzyQuery(query).positions(FuzzyPath(path))
