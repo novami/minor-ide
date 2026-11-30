@@ -615,6 +615,18 @@
 			"other": "Zobrazit všech {count} použití"
 		}
 	},
+	"neonSyntax": {
+		"badIndentation": "Chybné odsazení.",
+		"duplicateKey": "Zdvojený klíč „{name}“.",
+		"invalidEscape": "Neplatná escape sekvence „{token}“.",
+		"mixedIndentation": "Tabulátory a mezery jsou zkombinovány neplatně.",
+		"tooDeep": "Soubor je zanořený příliš hluboko na kontrolu.",
+		"unacceptableKey": "Tohle nelze použít jako klíč.",
+		"unexpected": "Neočekávané „{token}“.",
+		"unexpectedEnd": "Neočekávaný konec souboru.",
+		"unexpectedLineEnd": "Neočekávaný konec řádku.",
+		"unterminatedString": "Řetězec není uzavřený."
+	},
 	"panel": {
 		"bottomPanel": "Spodní panel",
 		"database": "Databáze",

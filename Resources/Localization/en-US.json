@@ -576,6 +576,18 @@
 			"other": "Show All {count} Usages"
 		}
 	},
+	"neonSyntax": {
+		"badIndentation": "Bad indentation.",
+		"duplicateKey": "Duplicated key “{name}”.",
+		"invalidEscape": "Invalid escape sequence “{token}”.",
+		"mixedIndentation": "Tabs and spaces are combined in an invalid way.",
+		"tooDeep": "The file is nested too deeply to check.",
+		"unacceptableKey": "This cannot be used as a key.",
+		"unexpected": "Unexpected “{token}”.",
+		"unexpectedEnd": "Unexpected end of file.",
+		"unexpectedLineEnd": "Unexpected end of line.",
+		"unterminatedString": "The string is not closed."
+	},
 	"panel": {
 		"bottomPanel": "Bottom Panel",
 		"database": "Database",
