@@ -10,7 +10,7 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 - Run menu in trusted projects: the open PHP file or Go package, `go test`, PHPUnit and Nette Tester (all or the open file), Composer install, update and scripts, in terminal tabs; failed tests listed in the bottom panel with a jump to the line
 - PHPStan in trusted projects with a PHPStan configuration: saved files and, on request, the whole project
 - Git in trusted projects: changed files with a comparison against the last commit, whole files in or out of the commit, commit and amend, discard (the current version moves to the Trash), branches (switch, create), fetch, fast-forward pull and push
-- Docker in trusted projects: the services of the project’s Compose file with their state; up (with a warning for privileged mode, host sharing or paths outside the project), stop, restart, down (volumes stay), build, logs and a shell in terminal tabs
+- Docker in trusted projects: the services of the project’s Compose file with their state; up (with a warning for privileged mode, host sharing or paths outside the project), stop, restart, down (volumes stay), build, logs and a shell in terminal tabs; all containers (start, stop, restart, remove, logs, shell, processor and memory use) and images (remove), removal only after showing what goes away
 - Quick Open, Find in Files with scopes and replace preview, Git change gutter, terminal
 - Saved database and server connections (the clients are not built yet), English and Czech UI
 - Update checks from GitHub Releases (Settings › Updates)

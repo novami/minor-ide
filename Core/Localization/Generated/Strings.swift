@@ -159,12 +159,23 @@ nonisolated extension L10n {
 			"useSSHTunnel": "Connect through an SSH tunnel"
 		},
 		"docker": {
+			"containers": "Containers",
+			"containersRunning": {
+				"one": "{running} of {count} container runs",
+				"other": "{running} of {count} containers run"
+			},
 			"downDetail": {
 				"one": "{count} container of this application is removed with its network. Data in containers is lost; volumes stay.",
 				"other": "{count} containers of this application are removed with their network. Data in containers is lost; volumes stay."
 			},
 			"downQuestion": "Remove the containers of this application?",
 			"failed": "The Docker command failed.",
+			"imageCount": {
+				"one": "{count} image",
+				"other": "{count} images"
+			},
+			"images": "Images",
+			"imagesUsed": "Containers made from them (Docker keeps an image that a container needs):",
 			"loading": "Reading Docker…",
 			"logs": "Logs",
 			"noComposeFile": "The project folder has no Compose file.",
@@ -173,6 +184,19 @@ nonisolated extension L10n {
 			"notRunning": "Docker is not running. Start it and refresh.",
 			"panelEmpty": "The services of the project’s Compose file appear here.",
 			"refresh": "Refresh",
+			"remove": "Remove",
+			"removeContainers": {
+				"one": "Remove {count} container?",
+				"other": "Remove {count} containers?"
+			},
+			"removeContainersDetail": "Files written inside a removed container are lost. Volumes stay.",
+			"removeEllipsis": "Remove…",
+			"removeImages": {
+				"one": "Remove {count} image?",
+				"other": "Remove {count} images?"
+			},
+			"removeImagesDetail": "A removed image has to be pulled or built again.",
+			"removeRunning": "Running containers are stopped first.",
 			"restricted": "Docker is off in Restricted Mode.",
 			"riskCapability": "gets the capability {name}",
 			"riskDetail": "The containers could change or read more than this project:",
@@ -188,7 +212,8 @@ nonisolated extension L10n {
 			},
 			"services": "Services",
 			"showServices": "Docker Services",
-			"startAnyway": "Start Anyway"
+			"startAnyway": "Start Anyway",
+			"working": "Working…"
 		},
 		"find": {
 			"all": "All",
@@ -905,9 +930,14 @@ nonisolated public enum Strings {
 		public static var useSSHTunnel: String { L10n.string("database.useSSHTunnel") }
 	}
 	nonisolated public enum docker {
+		public static var containers: String { L10n.string("docker.containers") }
+		public static func containersRunning(count: Int, running: some CustomStringConvertible) -> String { L10n.string("docker.containersRunning", count: count, ["running": .text(String(describing: running))]) }
 		public static func downDetail(count: Int) -> String { L10n.string("docker.downDetail", count: count) }
 		public static var downQuestion: String { L10n.string("docker.downQuestion") }
 		public static var failed: String { L10n.string("docker.failed") }
+		public static func imageCount(count: Int) -> String { L10n.string("docker.imageCount", count: count) }
+		public static var images: String { L10n.string("docker.images") }
+		public static var imagesUsed: String { L10n.string("docker.imagesUsed") }
 		public static var loading: String { L10n.string("docker.loading") }
 		public static var logs: String { L10n.string("docker.logs") }
 		public static var noComposeFile: String { L10n.string("docker.noComposeFile") }
@@ -916,6 +946,13 @@ nonisolated public enum Strings {
 		public static var notRunning: String { L10n.string("docker.notRunning") }
 		public static var panelEmpty: String { L10n.string("docker.panelEmpty") }
 		public static var refresh: String { L10n.string("docker.refresh") }
+		public static var remove: String { L10n.string("docker.remove") }
+		public static func removeContainers(count: Int) -> String { L10n.string("docker.removeContainers", count: count) }
+		public static var removeContainersDetail: String { L10n.string("docker.removeContainersDetail") }
+		public static var removeEllipsis: String { L10n.string("docker.removeEllipsis") }
+		public static func removeImages(count: Int) -> String { L10n.string("docker.removeImages", count: count) }
+		public static var removeImagesDetail: String { L10n.string("docker.removeImagesDetail") }
+		public static var removeRunning: String { L10n.string("docker.removeRunning") }
 		public static var restricted: String { L10n.string("docker.restricted") }
 		public static func riskCapability(name: some CustomStringConvertible) -> String { L10n.string("docker.riskCapability", ["name": .text(String(describing: name))]) }
 		public static var riskDetail: String { L10n.string("docker.riskDetail") }
@@ -929,6 +966,7 @@ nonisolated public enum Strings {
 		public static var services: String { L10n.string("docker.services") }
 		public static var showServices: String { L10n.string("docker.showServices") }
 		public static var startAnyway: String { L10n.string("docker.startAnyway") }
+		public static var working: String { L10n.string("docker.working") }
 	}
 	nonisolated public enum find {
 		public static var all: String { L10n.string("find.all") }

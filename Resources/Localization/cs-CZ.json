@@ -166,6 +166,13 @@
 		"useSSHTunnel": "Připojit přes SSH tunel"
 	},
 	"docker": {
+		"containers": "Kontejnery",
+		"containersRunning": {
+			"one": "Běží {running} z {count} kontejneru",
+			"few": "Běží {running} z {count} kontejnerů",
+			"many": "Běží {running} z {count} kontejneru",
+			"other": "Běží {running} z {count} kontejnerů"
+		},
 		"downDetail": {
 			"few": "Odstraní se {count} kontejnery této aplikace i se sítí. Data v kontejnerech se ztratí, svazky zůstanou.",
 			"many": "Odstraní se {count} kontejneru této aplikace i se sítí. Data v kontejnerech se ztratí, svazky zůstanou.",
@@ -174,6 +181,14 @@
 		},
 		"downQuestion": "Odstranit kontejnery této aplikace?",
 		"failed": "Příkaz Dockeru selhal.",
+		"imageCount": {
+			"one": "{count} obraz",
+			"few": "{count} obrazy",
+			"many": "{count} obrazu",
+			"other": "{count} obrazů"
+		},
+		"images": "Obrazy",
+		"imagesUsed": "Kontejnery z nich vytvořené (obraz, který kontejner potřebuje, Docker ponechá):",
 		"loading": "Načítání Dockeru…",
 		"logs": "Protokoly",
 		"noComposeFile": "Složka projektu nemá soubor Compose.",
@@ -182,6 +197,23 @@
 		"notRunning": "Docker neběží. Spusťte jej a obnovte seznam.",
 		"panelEmpty": "Zde se zobrazí služby ze souboru Compose projektu.",
 		"refresh": "Obnovit",
+		"remove": "Odstranit",
+		"removeContainers": {
+			"one": "Odstranit {count} kontejner?",
+			"few": "Odstranit {count} kontejnery?",
+			"many": "Odstranit {count} kontejneru?",
+			"other": "Odstranit {count} kontejnerů?"
+		},
+		"removeContainersDetail": "Soubory zapsané uvnitř odstraněného kontejneru se ztratí. Svazky zůstanou.",
+		"removeEllipsis": "Odstranit…",
+		"removeImages": {
+			"one": "Odstranit {count} obraz?",
+			"few": "Odstranit {count} obrazy?",
+			"many": "Odstranit {count} obrazu?",
+			"other": "Odstranit {count} obrazů?"
+		},
+		"removeImagesDetail": "Odstraněný obraz je potřeba znovu stáhnout nebo sestavit.",
+		"removeRunning": "Běžící kontejnery se nejdřív zastaví.",
 		"restricted": "Docker je v omezeném režimu vypnutý.",
 		"riskCapability": "získá oprávnění {name}",
 		"riskDetail": "Kontejnery by mohly měnit nebo číst víc než tento projekt:",
@@ -199,7 +231,8 @@
 		},
 		"services": "Služby",
 		"showServices": "Služby Dockeru",
-		"startAnyway": "Přesto spustit"
+		"startAnyway": "Přesto spustit",
+		"working": "Pracuje se…"
 	},
 	"find": {
 		"all": "Vše",
