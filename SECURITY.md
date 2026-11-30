@@ -85,7 +85,9 @@ Delve listens on a Unix socket in a folder only the user can open, which also ho
 program and is removed with the session. It gets the same environment as Go; the debugged
 program inherits it and gets no input. Breakpoint conditions and watched expressions are evaluated
 by Delve in the stopped program; calls of its functions are refused. Program arguments, conditions
-and watches are stored in the app's preferences, so they are no place for passwords.
+and watches are stored in the app's preferences, so they are no place for passwords. Arguments
+named like a secret (or holding an address with a password) are recognized by name only: such a
+line is not stored and is masked in the Debug panel.
 
 ## Planned
 

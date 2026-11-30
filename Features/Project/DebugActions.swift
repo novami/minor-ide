@@ -48,9 +48,7 @@ extension DocumentWindow {
 			return nil
 		}
 		let editor = focusedPane.editor, rope = editor.document.rope
-		let line = rope.line(containing: editor.caret)
-		let source = rope.string(in: 0..<rope.lineRange(line).upperBound)
-		return DebugTarget.testName(in: source, line: line).flatMap { DebugTarget.test($0, file: url) }
+		return DebugTarget.test(in: rope.string, line: rope.line(containing: editor.caret), file: url)
 	}
 
 	private func debug(tests: Bool) {

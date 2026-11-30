@@ -122,7 +122,9 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 		let body = try await send("threads", [:])
 		return (body["threads"]?.arrayValue ?? []).compactMap { thread in
 			guard let id = thread["id"]?.intValue else { return nil }
-			return Goroutine(id: id, name: thread["name"]?.stringValue ?? "")
+			// Delve marks the goroutine it stands on, which the choice here does not follow.
+			let name = thread["name"]?.stringValue ?? ""
+			return Goroutine(id: id, name: name.hasPrefix("* ") ? String(name.dropFirst(2)) : name)
 		}
 	}
 

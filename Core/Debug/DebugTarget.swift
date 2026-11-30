@@ -31,18 +31,10 @@ nonisolated public struct DebugTarget: Equatable, Sendable {
 		DebugTarget(directory: directory, mode: mode, arguments: arguments)
 	}
 
-	/// One test of the file's package.
-	public static func test(_ name: String, file: URL) -> DebugTarget? {
-		DebugTarget(file: file, tests: true)?.with(arguments: ["-test.run", "^\(name)$", "-test.v"])
-	}
-
-	/// The test whose declaration is the last `func` at or above `line` (0-based) of
-	/// formatted source.
-	public static func testName(in source: String, line: Int) -> String? {
-		let lines = source.split(separator: "\n", omittingEmptySubsequences: false).prefix(max(0, line) + 1)
-		guard let declaration = lines.last(where: { $0.hasPrefix("func ") }), !declaration.contains("testing.M"),
-		      let match = declaration.firstMatch(of: /^func (Test(?:[\p{Lu}\p{N}_][\p{L}\p{N}_]*)?)\(/) else { return nil }
-		return String(match.1)
+	/// The test of the file's package around `line` (0-based) of its source, or the subtest.
+	public static func test(in source: String, line: Int, file: URL) -> DebugTarget? {
+		guard let pattern = GoTestLocator.pattern(in: source, line: line) else { return nil }
+		return DebugTarget(file: file, tests: true)?.with(arguments: ["-test.run", pattern, "-test.v"])
 	}
 
 	/// `dlv` of the PATH, else where `go install` puts it.

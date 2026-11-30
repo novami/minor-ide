@@ -141,7 +141,8 @@ nonisolated final class DelveSessionTests: XCTestCase {
 		environment["PATH"] = "/opt/homebrew/bin:/usr/local/go/bin:/usr/bin:/bin"
 		let (events, continuation) = AsyncStream.makeStream(of: DelveSession.Event.self)
 		let session = try DelveSession(delve: delve, environment: environment,
-		                               target: try XCTUnwrap(DebugTarget.test("TestSum", file: test))) { continuation.yield($0) }
+		                               target: try XCTUnwrap(DebugTarget.test(in: String(contentsOf: test, encoding: .utf8), line: 6,
+		                                                                       file: test))) { continuation.yield($0) }
 		defer { session.stop() }
 		let rejected = try await session.start(breakpoints: [test: [Breakpoint(line: 12, condition: "i == 3"),
 		                                                          Breakpoint(line: 14, condition: "nothing > 1")]])

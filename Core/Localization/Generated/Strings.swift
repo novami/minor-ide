@@ -237,7 +237,7 @@ nonisolated extension L10n {
 		"debug": {
 			"addWatch": "Watch an expression",
 			"arguments": "Arguments",
-			"argumentsDetail": "Separated by spaces; quotes keep spaces together. They are remembered for this folder in the app’s preferences, so enter no passwords.",
+			"argumentsDetail": "Separated by spaces; quotes keep spaces together. They are remembered for this folder; a line that seems to hold a password or token only until you quit.",
 			"argumentsTitle": "Arguments of the program in {folder}",
 			"argumentsUnclosed": "A quote or a backslash is left open.",
 			"breakpointRejected": "Breakpoint at {file}:{line} was not set: {message}",

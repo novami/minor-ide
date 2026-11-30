@@ -250,7 +250,7 @@
 	"debug": {
 		"addWatch": "Sledovat výraz",
 		"arguments": "Argumenty",
-		"argumentsDetail": "Oddělené mezerami; uvozovky drží mezery pohromadě. Pamatují se pro tuto složku v nastavení aplikace, proto nezadávejte hesla.",
+		"argumentsDetail": "Oddělené mezerami; uvozovky drží mezery pohromadě. Pamatují se pro tuto složku; řádek, který vypadá, že obsahuje heslo nebo token, jen do ukončení aplikace.",
 		"argumentsTitle": "Argumenty programu ve složce {folder}",
 		"argumentsUnclosed": "Uvozovka nebo zpětné lomítko nejsou uzavřené.",
 		"breakpointRejected": "Breakpoint na {file}:{line} se nepodařilo nastavit: {message}",

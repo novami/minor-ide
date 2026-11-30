@@ -34,22 +34,52 @@ final class BreakpointTests: XCTestCase {
 		XCTAssertNil(DebugArguments.split("a\\"))
 	}
 
-	func testTestAtLine() {
+	func testTestAroundLine() {
 		let source = """
 		package main
 
+		// TestOne has a comment.
 		func TestOne(t *testing.T) {
-			run()
+			text := `
+		}
+		func TestHidden(t *testing.T) {`
+			t.Run("a b/c.d", func(t *testing.T) {
+				// }
+				t.Run("inner", func(t *testing.T) {})
+			})
+			for _, c := range cases {
+				t.Run(c.name, func(t *testing.T) {
+					t.Run("deep", func(t *testing.T) {})
+				})
+			}
 		}
 
-		func helper() {
-		}
-
-		func Testament() {}
+		func helper() {}
+		func Testament(t *testing.T) {}
 		func TestMain(m *testing.M) {}
 		"""
-		XCTAssertEqual(DebugTarget.testName(in: source, line: 3), "TestOne")
-		for line in [0, 7, 9, 10] { XCTAssertNil(DebugTarget.testName(in: source, line: line), "\(line)") }
+		let one = "^TestOne$", outer = one + #"/^a_b$/^c\.d$"#
+		for (line, expected) in [(2, one), (3, one), (6, one), (7, outer), (8, outer), (9, outer + "/^inner$"), (13, one), (16, one)] {
+			XCTAssertEqual(GoTestLocator.pattern(in: source, line: line), expected, "\(line)")
+		}
+		for line in [0, 1, 17, 18, 19, 20] { XCTAssertNil(GoTestLocator.pattern(in: source, line: line), "\(line)") }
+	}
+
+	func testSecretArguments() throws {
+		XCTAssertEqual(DebugArguments.masked(["-v", "--password", "x", "--api-key=y", "DB_TOKEN=z", "--token", "-v",
+		                                      "postgres://me:pw@host/db", "port=1"]),
+		               ["-v", "--password", "•••", "--api-key=•••", "DB_TOKEN=•••", "--token", "-v",
+		                "postgres://me:•••@host/db", "port=1"])
+		let name = "arguments-" + UUID().uuidString
+		let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+		defer { defaults.removePersistentDomain(forName: name) }
+		let folder = URL(fileURLWithPath: "/" + name), store = DebugArguments(defaults: defaults)
+		store.set("-v", of: folder)
+		store.set("--token abc", of: folder)
+		XCTAssertEqual(store.text(of: folder), "--token abc")
+		XCTAssertNil(defaults.dictionary(forKey: "DebugArguments")?[folder.path])
+		store.set("", of: folder)
+		XCTAssertEqual(store.text(of: folder), "")
 	}
 
 	func testStorePerProject() throws {

@@ -88,7 +88,7 @@ final class Debugger {
 		changedWhileStarting = []
 		endedWhileStarting = nil
 		onClear?()
-		if !target.arguments.isEmpty { write(Strings.debug.startedWith(arguments: target.arguments.joined(separator: " ")) + "\n") }
+		if !target.arguments.isEmpty { write(Strings.debug.startedWith(arguments: DebugArguments.masked(target.arguments).joined(separator: " ")) + "\n") }
 		onChange?()
 		Task {
 			let (login, environment) = await project.toolEnvironment()
