@@ -37,10 +37,17 @@ extension TextDocument {
 			if delay > .zero { try? await Task.sleep(for: delay) }
 			guard !Task.isCancelled, let rope = self?.rope, let version = self?.version else { return }
 			if self?.language?.name == NEONSyntaxCheck.source {
-				let error = await Task.detached(priority: .utility) { NEONParser.firstError(in: rope.bytes(in: 0..<rope.byteCount)) }.value
+				let inspect = self?.neonInspection
+				let (error, inspections) = await Task.detached(priority: .utility) {
+					let source = rope.bytes(in: 0..<rope.byteCount)
+					let error = NEONParser.firstError(in: source)
+					let inspections = error == nil ? inspect?(source) ?? [] : []
+					return (error, Array(inspections.prefix(PHPSyntaxCheck.limit)))
+				}.value
 				// Edited meanwhile: checked again later.
 				guard !Task.isCancelled, let self, self.version == version else { return }
-				report(error.map { [NEONSyntaxCheck.diagnostic($0, in: rope)] } ?? [])
+				let syntax = error.map { [NEONSyntaxCheck.diagnostic($0, in: rope)] } ?? []
+				report(syntax + inspections.map { $0.diagnostic(source: NEONSyntaxCheck.source) })
 				return
 			}
 			let inspect = self?.phpInspection
@@ -53,7 +60,7 @@ extension TextDocument {
 			}.value
 			// Edited meanwhile: checked again later.
 			guard !Task.isCancelled, let self, self.version == version, checksSyntax else { return }
-			report(errors.map(\.diagnostic) + inspections.map(\.diagnostic))
+			report(errors.map(\.diagnostic) + inspections.map { $0.diagnostic(source: PHPSyntaxCheck.source) })
 		}
 	}
 
@@ -156,7 +163,7 @@ enum NEONSyntaxCheck {
 }
 
 private extension PHPInspection {
-	@MainActor var diagnostic: EditorDiagnostic {
+	@MainActor func diagnostic(source: String) -> EditorDiagnostic {
 		let message = switch kind {
 		case .unusedImport: Strings.phpSyntax.unusedImport(name: name)
 		case .unknownClass: Strings.phpSyntax.unknownClass(name: name)
@@ -170,6 +177,6 @@ private extension PHPInspection {
 		case .unknownFunction: "function.notFound"
 		}
 		return EditorDiagnostic(range: range, severity: unused ? .information : .warning, message: message,
-		                        source: PHPSyntaxCheck.source, code: code, unnecessary: unused)
+		                        source: source, code: code, unnecessary: unused)
 	}
 }

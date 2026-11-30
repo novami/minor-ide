@@ -20,6 +20,8 @@ public final class TextDocument {
 	var diagnosticsShown = false
 	/// What the project reports about PHP code without syntax errors.
 	var phpInspection: (@Sendable (PHPSyntaxTree) -> [PHPInspection])?
+	/// The same for the classes a NEON file names.
+	var neonInspection: (@Sendable ([UInt8]) -> [PHPInspection])?
 	var syntaxCheck: Task<Void, Never>?
 	/// Semantic tokens by line, empty when there are none (SemanticTokens.swift).
 	var semanticLines: [[Token]] = []

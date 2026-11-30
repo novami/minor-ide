@@ -48,12 +48,14 @@ nonisolated public struct PHPRename: Sendable {
 	/// the only ones that change; `read` gives a file's current text.
 	public static func prepare(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
 	                           files: [String], read: @escaping (String) -> [UInt8]?) throws -> PHPRename {
-		var finder = PHPDefinition(index: index, path: path, unsaved: read, tree: PHPParser.parse(source))
+		let reading = PHPReading(path, source)
+		var finder = PHPDefinition(index: index, path: path, unsaved: read, tree: PHPParser.parse(reading.source))
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
-		var found = finder.find(at: offset)
+		var found = reading.offsets(of: offset).lazy.map { finder.find(at: $0) }.first { !$0.isEmpty } ?? []
 		let own = Set(files)
+		let code = files.filter { !PHPReading.isNEON($0) }
 		if found.isEmpty {
-			guard let local = finder.localScope(at: offset) else { throw Refusal.unknown }
+			guard reading.names == nil, let local = finder.localScope(at: offset) else { throw Refusal.unknown }
 			let usages = finder.localUsages(of: local)
 			// The parameter of a constructor may be a property too.
 			let starts = Set(usages.map { $0.range.lowerBound - 1 })
@@ -61,7 +63,7 @@ nonisolated public struct PHPRename: Sendable {
 				.filter { $0.kind == .property && starts.contains($0.nameRange.lowerBound) }
 				.map { PHPIndex.Declaration(path: path, symbol: $0) }
 			if found.isEmpty {
-				return try variable(local, usages, finder: finder, files: files, index: index, read: read)
+				return try variable(local, usages, finder: finder, files: code, index: index, read: read)
 			}
 		}
 		guard let first = found.first else { throw Refusal.unknown }
@@ -74,7 +76,7 @@ nonisolated public struct PHPRename: Sendable {
 		var taken: Set<String> = []
 		let isMember = [.method, .property, .classConstant].contains(kind)
 		if isMember {
-			let family = Hierarchy(files: files, index: index, read: read)
+			let family = Hierarchy(files: code, index: index, read: read)
 			let isPrivate = found.allSatisfy { $0.symbol.modifiers.contains(.private) }
 			taken = try family.expand(&targets, kind: kind, name: name, own: own, inherited: !isPrivate)
 		}
@@ -87,11 +89,16 @@ nonisolated public struct PHPRename: Sendable {
 		for file in own.sorted() {
 			guard let text = file == path ? source : read(file), PHPUsages.contains(text, Array(name.utf8))
 			else { continue }
-			var other = PHPDefinition(index: index, path: file, unsaved: read, tree: PHPParser.parse(text))
+			let view = PHPReading(file, text)
+			var other = PHPDefinition(index: index, path: file, unsaved: read, tree: PHPParser.parse(view.source))
 			other.parsed = parsed
 			other.parsed[file] = PHPSymbolCollector.symbols(in: other.tree)
 			let matches = other.matches(of: targets, named: wanted, access: Self.accesses(kind))
 			uncertain += matches.mixed.count + matches.unknown
+			if kind == .method { uncertain += view.names?.calls(of: name) ?? 0 }
+			if kind == .type, found.contains(where: { !$0.symbol.name.contains("\\") }) {
+				uncertain += view.names?.words(matching: name) ?? 0
+			}
 			var ranges = matches.sure.map(\.range)
 			// Declarations the resolver does not see, e.g. in anonymous classes and doc tags.
 			for target in targets where target.path == file {
@@ -105,12 +112,12 @@ nonisolated public struct PHPRename: Sendable {
 			}
 			// Aliases of an import keep their name.
 			ranges = ranges.filter { range in
-				guard range.upperBound <= text.count else { return false }
-				let written = String(decoding: text[Int(range.lowerBound)..<Int(range.upperBound)], as: UTF8.self)
+				guard range.upperBound <= view.source.count else { return false }
+				let written = String(decoding: view.source[Int(range.lowerBound)..<Int(range.upperBound)], as: UTF8.self)
 				return Self.ignoringCase.contains(kind) ? written.lowercased() == lowered : written == name
 			}
 			if !ranges.isEmpty {
-				places[file] = Set(ranges).sorted { $0.lowerBound < $1.lowerBound }
+				places[file] = view.original(Array(Set(ranges)))
 				if !isMember { taken.formUnion(other.importedNames()) }
 			}
 			parsed = other.parsed

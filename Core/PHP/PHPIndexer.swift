@@ -56,11 +56,6 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		paths.whenReady { [queue] in queue.async(execute: body) }
 	}
 
-	/// Gives the PHP files of the project itself, without packages.
-	public func ownFiles(_ body: @escaping @Sendable ([String]) -> Void) {
-		whenIdle { [self] in body(paths.trackedFiles().filter(isOwn)) }
-	}
-
 	/// Adds the built-in declarations, listed under the stub file's absolute path, in place of
 	/// those added before.
 	public func addStubs(_ file: URL) {
@@ -77,6 +72,13 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 
 	public func stop() {
 		lock.withLock { stopped = true }
+	}
+
+	/// Gives the files of the project itself that may name its PHP declarations: PHP and NEON.
+	public func referencingFiles(_ body: @escaping @Sendable ([String]) -> Void) {
+		whenIdle { [self] in
+			body(paths.trackedFiles().filter { isOwn($0) || PHPReading.isNEON($0) && !isInstalled($0) })
+		}
 	}
 
 	private var isStopped: Bool { lock.withLock { stopped } }
@@ -109,7 +111,11 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 
 	/// A PHP file of the project itself; installed packages are chosen by the autoload.
 	private func isOwn(_ path: String) -> Bool {
-		PHPAutoload.isPHP(path) && !(autoload.hasPackages && path.hasPrefix(autoload.vendor + "/"))
+		PHPAutoload.isPHP(path) && !isInstalled(path)
+	}
+
+	private func isInstalled(_ path: String) -> Bool {
+		autoload.hasPackages && path.hasPrefix(autoload.vendor + "/")
 	}
 
 	private func apply(_ absolute: [String]) {

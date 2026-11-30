@@ -22,9 +22,9 @@ typealias LocalHover = @MainActor (Int, Rope) async -> Markup?
 typealias LocalCompletion = @MainActor (Int, Rope) async -> CompletionList
 
 extension Project {
-	/// Jump to definition in a PHP file of this project, answered by the project's index.
+	/// Jump to definition in a PHP or NEON file of this project, answered by the project's index.
 	func phpDefinitions(for doc: FileDocument) -> LocalDefinitions? {
-		guard let context = phpContext(for: doc) else { return nil }
+		guard let context = phpContext(for: doc, includingNEON: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
 			return await Task.detached(priority: .userInitiated) {
@@ -43,13 +43,13 @@ extension Project {
 		}
 	}
 
-	/// Usages of a name in a PHP file of this project, searched in the project's own files.
+	/// Usages of a name in a PHP or NEON file of this project, searched in the project's own files.
 	func phpUsages(for doc: FileDocument) -> LocalUsages? {
-		guard let context = phpContext(for: doc) else { return nil }
+		guard let context = phpContext(for: doc, includingNEON: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
 			let files = await withCheckedContinuation { done in
-				context.indexer.ownFiles { done.resume(returning: $0) }
+				context.indexer.referencingFiles { done.resume(returning: $0) }
 			}
 			return await Task.detached(priority: .userInitiated) {
 				query.usages(at: offset, in: rope, files: files)
@@ -57,13 +57,13 @@ extension Project {
 		}
 	}
 
-	/// Rename of a name in a PHP file of this project; only the project's own files change.
+	/// Rename of a name in a PHP or NEON file of this project; only the project's own files change.
 	func phpRename(for doc: FileDocument) -> LocalRename? {
-		guard let context = phpContext(for: doc) else { return nil }
+		guard let context = phpContext(for: doc, includingNEON: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
 			let files = await withCheckedContinuation { done in
-				context.indexer.ownFiles { done.resume(returning: $0) }
+				context.indexer.referencingFiles { done.resume(returning: $0) }
 			}.filter(context.paths.resolvesInside) // a link out of the project is never written
 			do {
 				let rename = try await Task.detached(priority: .userInitiated) {
@@ -118,17 +118,25 @@ extension Project {
 	/// Has the index report unknown names and unused imports of a file of the project itself.
 	func inspectPHP(_ doc: FileDocument) {
 		phpstan.show(in: doc)
-		guard let indexer = php, let url = doc.url, PHPAutoload.isPHP(url.lastPathComponent), contains(url),
+		guard let indexer = php, let url = doc.url, contains(url),
 		      let path = paths.relative(url.standardizedFileURL.path),
 		      !path.split(separator: "/").contains("vendor") else { return }
+		if PHPReading.isNEON(path) {
+			doc.text.neonInspection = { source in
+				indexer.knowsAllNames ? NEONInspection.problems(in: source, index: indexer.index) : []
+			}
+			doc.text.scheduleSyntaxCheck()
+		}
+		guard PHPAutoload.isPHP(url.lastPathComponent) else { return }
 		doc.text.phpInspection = { tree in
 			PHPInspection.problems(in: tree, path: path, index: indexer.index, unknownNames: indexer.knowsAllNames)
 		}
 		doc.text.scheduleSyntaxCheck()
 	}
 
-	private func phpContext(for doc: FileDocument) -> PHPContext? {
-		guard let indexer = php, let url = doc.url, PHPAutoload.isPHP(url.lastPathComponent) else { return nil }
+	private func phpContext(for doc: FileDocument, includingNEON: Bool = false) -> PHPContext? {
+		guard let indexer = php, let url = doc.url,
+		      PHPAutoload.isPHP(url.lastPathComponent) || includingNEON && PHPReading.isNEON(url.lastPathComponent) else { return nil }
 		return PHPContext(indexer: indexer, paths: paths, url: url)
 	}
 }
