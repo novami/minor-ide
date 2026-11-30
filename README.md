@@ -51,6 +51,10 @@ Design decisions:
 
 - Swift only; no new Go code. The editor is own (rope, Core Text), no `NSTextView`: multiple cursors, folding and large files need that control.
 - Database clients (MySQL, PostgreSQL) will be own, over Network.framework; SQLite through the system library.
+  TLS always verifies the certificate. A connection marked as production opens read only; writing is
+  unlocked by hand for the session. This guards against mistakes, the permissions of the database user are the boundary.
+- SSH tunnels use the system `ssh -L` to a Unix socket in a private folder, so TLS to the database
+  still works and the app itself listens on nothing.
 - PHP: own lexer, parser, index and type inference in `Core/PHP` (no LSP). Built-in functions and
   classes (stubs) are generated through Reflection by the selected PHP and cached per version.
   Formatting: own indentation only, `php-cs-fixer` optional as an external tool.
@@ -63,7 +67,7 @@ Design decisions:
 ## Roadmap
 
 Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Git changes, commit, branches and remotes, Docker with PHP in a container.
-Next: databases, debugger, Nette/Latte/NEON.
+Next: databases (SQLite, then MySQL/MariaDB, then PostgreSQL, then SSH tunnels), debugger, Nette/Latte/NEON.
 After the first release: Xdebug, Redis, Node.js tooling, more languages.
 
 ## Dependencies
