@@ -72,8 +72,9 @@ nonisolated struct NEONNames {
 	}
 }
 
-/// A file as the PHP tools read it: PHP as it is, the class names of a NEON file written as
-/// PHP statements, so that names there resolve like names in code.
+/// A file as the PHP tools read it: PHP as it is, the class names of a NEON file and the
+/// PHP of a Latte template written as PHP statements, so that names there resolve like
+/// names in code.
 nonisolated struct PHPReading {
 	/// A name copied from the NEON file into the statements.
 	private struct Segment {
@@ -82,18 +83,27 @@ nonisolated struct PHPReading {
 	}
 
 	let source: [UInt8]
-	/// Nil for PHP.
+	/// Of a NEON file.
 	let names: NEONNames?
+	/// Of a Latte template.
+	let latte: LatteCode?
 	private var segments: [Segment] = []
 
 	static func isNEON(_ path: String) -> Bool { path.lowercased().hasSuffix(".neon") }
 
-	init(_ path: String, _ text: [UInt8]) {
+	static func isLatte(_ path: String) -> Bool { path.lowercased().hasSuffix(".latte") }
+
+	var isPHP: Bool { names == nil && latte == nil }
+
+	init(_ path: String, _ text: [UInt8], index: PHPIndex) {
 		guard Self.isNEON(path) else {
-			source = text
+			let latte = Self.isLatte(path) ? LatteCode(template: text, index: index) : nil
+			source = latte?.source ?? text
 			names = nil
+			self.latte = latte
 			return
 		}
+		latte = nil
 		let names = NEONNames(source: text)
 		var php = Array("<?php\n".utf8)
 		var segments: [Segment] = []
@@ -119,6 +129,7 @@ nonisolated struct PHPReading {
 
 	/// Where the byte `offset` of the file is in `source`, the likeliest place first.
 	func offsets(of offset: Int) -> [Int] {
+		if let latte { return latte.offset(of: offset).map { [$0] } ?? [] }
 		guard names != nil else { return [offset] }
 		return segments.filter { $0.range.lowerBound <= offset && offset <= $0.range.upperBound }
 			.map { $0.php + offset - $0.range.lowerBound }
@@ -126,8 +137,9 @@ nonisolated struct PHPReading {
 
 	/// Ranges of `source` as ranges of the file, in order and once each.
 	func original(_ ranges: [Range<Int32>]) -> [Range<Int32>] {
-		guard names != nil else { return ranges.sorted { $0.lowerBound < $1.lowerBound } }
+		guard !isPHP else { return ranges.sorted { $0.lowerBound < $1.lowerBound } }
 		let mapped = ranges.compactMap { range -> Range<Int32>? in
+			if let latte { return latte.original(range) }
 			let start = Int(range.lowerBound)
 			guard let segment = segments.last(where: { $0.php <= start }) else { return nil }
 			let lower = segment.range.lowerBound + start - segment.php

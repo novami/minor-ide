@@ -96,6 +96,49 @@ nonisolated public enum PHPCompletion {
 		return finder.names(matching: prefix, token: token, called: called)
 	}
 
+	/// Classes and functions written with their namespace, for code that takes no `use`.
+	/// `typed` is what precedes the caret, the namespace included.
+	static func qualifiedNames(_ typed: String, in spaces: Set<PHPIndex.Space>, index: PHPIndex, called: Bool) -> PHPProposals {
+		let rooted = typed.drop { $0 == "\\" }
+		let split = rooted.lastIndex(of: "\\")
+		let namespace = split.map { rooted[...$0].lowercased() } ?? ""
+		let word = Array((split.map { String(rooted[rooted.index(after: $0)...]) } ?? String(rooted)).lowercased().utf8)
+		guard !word.isEmpty || !namespace.isEmpty else { return PHPProposals() }
+		let found = index.declarations(in: spaces, excluding: "") { PHPDefinition.matches(word, bytes: $0) }
+			.filter { namespace.isEmpty || $0.symbol.name.lowercased().hasPrefix(namespace) }
+		let ranked = found.map { declaration -> (rank: (Int, Int, String), symbol: PHPSymbol) in
+			let name = declaration.symbol.name
+			let short = PHPDefinition.short(name).lowercased()
+			return ((short.utf8.starts(with: word) ? 0 : 1, short.utf8.count, name), declaration.symbol)
+		}.sorted { $0.rank < $1.rank }
+		var result = PHPProposals()
+		var seen: Set<String> = []
+		for (_, symbol) in ranked where seen.insert("\(PHPIndex.space(of: symbol)) " + symbol.name.lowercased()).inserted {
+			if result.items.count == 200 {
+				result.isIncomplete = true
+				break
+			}
+			let short = PHPDefinition.short(symbol.name)
+			let kind: PHPProposal.Kind = switch symbol.kind {
+			case .interfaceType: .interface
+			case .traitType: .trait
+			case .enumType: .enumType
+			case .function: .function
+			default: .classType
+			}
+			let space = symbol.name.dropLast(short.count + 1)
+			// Only what follows the namespace already written goes in.
+			var item = PHPProposal(label: short, kind: kind, detail: space.isEmpty ? nil : String(space),
+			                       filterText: short, insertText: String(symbol.name.dropFirst(namespace.count)))
+			if symbol.kind == .function, !called {
+				item.insertText = item.insertText.replacingOccurrences(of: "\\", with: "\\\\") + "($0)"
+				item.isSnippet = true
+			}
+			result.items.append(item)
+		}
+		return result
+	}
+
 	static func isWord(_ byte: UInt8) -> Bool {
 		(0x30...0x39).contains(byte) || (0x41...0x5A).contains(byte) || (0x61...0x7A).contains(byte)
 			|| byte == 0x5F || byte >= 0x80
@@ -341,7 +384,9 @@ nonisolated private extension PHPDefinition {
 		}
 		return anchor
 	}
+}
 
+nonisolated extension PHPDefinition {
 	/// Whether the letters of `typed` (lowercase) appear in `name` in order.
 	static func matches(_ typed: [UInt8], _ name: String) -> Bool {
 		matches(typed, bytes: name.utf8)

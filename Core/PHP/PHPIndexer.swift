@@ -74,10 +74,13 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		lock.withLock { stopped = true }
 	}
 
-	/// Gives the files of the project itself that may name its PHP declarations: PHP and NEON.
+	/// Gives the files of the project itself that may name its PHP declarations: PHP, NEON
+	/// and Latte.
 	public func referencingFiles(_ body: @escaping @Sendable ([String]) -> Void) {
 		whenIdle { [self] in
-			body(paths.trackedFiles().filter { isOwn($0) || PHPReading.isNEON($0) && !isInstalled($0) })
+			body(paths.trackedFiles().filter {
+				isOwn($0) || (PHPReading.isNEON($0) || PHPReading.isLatte($0)) && !isInstalled($0)
+			})
 		}
 	}
 

@@ -54,7 +54,7 @@ final class NEONNamesTests: XCTestCase {
 		let files = ["lib.php": Array(library.utf8)]
 		let source = Array(neon.utf8)
 		func definition(at needle: String, plus: Int) throws -> [String] {
-			let reading = PHPReading("a.neon", source)
+			let reading = PHPReading("a.neon", source, index: PHPIndex())
 			let offset = try offset(of: needle, in: neon) + plus
 			return reading.offsets(of: offset).lazy.map {
 				PHPDefinition.find(at: $0, source: reading.source, path: "a.neon", index: self.index(files)) { files[$0] }

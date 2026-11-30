@@ -18,6 +18,7 @@ All notable changes are listed here. The project has no tagged release yet.
 - NEON syntax errors, also in Restricted Mode.
 - Class names in NEON files: jump to definition, find usages and rename together with PHP code; unknown classes are reported in a trusted project.
 - Latte: tags that do not pair are reported; jump to included files, blocks, and linked presenter actions and signals; **Navigate › Go to Template or Presenter** (⌃⌘P).
+- Latte: completion of variables, members, filters, classes and functions, jump to definition (local variables too) and hover typed by `{varType}`, `{templateType}`, `{var}`, `{default}`, `{parameters}` and `{define}`; Find Usages and Rename cover templates.
 - PHP problems from the index: unused imports, and classes and functions declared neither in the project, its packages nor PHP (the latter only in a trusted project).
 - PHPStan: in a trusted project with a PHPStan configuration, saved files are analysed with the project’s or the installed PHPStan; **Navigate › Analyze Project with PHPStan** analyses the whole project. Findings show in the editor and in Problems.
 - Security: programs in the terminal cannot use the clipboard and open only web and mail links; clone refuses passwords in addresses and unencrypted protocols; project passwords have their own Keychain accounts; gopls is installed in a pinned version.

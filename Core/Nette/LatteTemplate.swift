@@ -40,7 +40,7 @@ nonisolated struct LatteTemplate {
 	private var unterminated: Problem?
 
 	/// Tags of Latte and of the Nette extensions that need a closing tag.
-	private static let paired: Set<String> = [
+	static let paired: Set<String> = [
 		"block", "cache", "capture", "define", "embed", "first", "for", "foreach", "form", "formContainer", "formContext",
 		"if", "ifCurrent", "ifchanged", "ifset", "iterateWhile", "label", "last", "sep", "snippet", "snippetArea",
 		"spaceless", "switch", "syntax", "translate", "try", "while",

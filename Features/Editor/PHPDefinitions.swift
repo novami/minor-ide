@@ -24,9 +24,12 @@ typealias LocalCompletion = @MainActor (Int, Rope) async -> CompletionList
 extension Project {
 	/// Jump to definition in a PHP, NEON or Latte file of this project, answered by the project's index.
 	func phpDefinitions(for doc: FileDocument) -> LocalDefinitions? {
-		if doc.url?.pathExtension == "latte" { return latteTargets(for: doc) { $0.definitions(at: $1, source: $2, path: $3) } }
-		guard let context = phpContext(for: doc, includingNEON: true) else { return nil }
+		// Files, blocks and links of a template first, else the PHP inside it.
+		let latte = doc.url?.pathExtension == "latte"
+			? latteTargets(for: doc) { $0.definitions(at: $1, source: $2, path: $3) } : nil
+		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
 		return { offset, rope in
+			if let found = await latte?(offset, rope), !found.isEmpty { return found }
 			let query = context.query()
 			return await Task.detached(priority: .userInitiated) {
 				var ropes = query.open
@@ -68,9 +71,9 @@ extension Project {
 		}
 	}
 
-	/// Usages of a name in a PHP or NEON file of this project, searched in the project's own files.
+	/// Usages of a name in a file of this project, searched in the project's own files.
 	func phpUsages(for doc: FileDocument) -> LocalUsages? {
-		guard let context = phpContext(for: doc, includingNEON: true) else { return nil }
+		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
 			let files = await withCheckedContinuation { done in
@@ -82,9 +85,9 @@ extension Project {
 		}
 	}
 
-	/// Rename of a name in a PHP or NEON file of this project; only the project's own files change.
+	/// Rename of a name in a file of this project; only the project's own files change.
 	func phpRename(for doc: FileDocument) -> LocalRename? {
-		guard let context = phpContext(for: doc, includingNEON: true) else { return nil }
+		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
 			let files = await withCheckedContinuation { done in
@@ -109,9 +112,9 @@ extension Project {
 		}
 	}
 
-	/// Documentation of a name in a PHP file of this project.
+	/// Documentation of a name in a PHP file or Latte template of this project.
 	func phpHover(for doc: FileDocument) -> LocalHover? {
-		guard let context = phpContext(for: doc) else { return nil }
+		guard let context = phpContext(for: doc, includingLatte: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
 			return await Task.detached(priority: .userInitiated) {
@@ -124,9 +127,9 @@ extension Project {
 		}
 	}
 
-	/// Completion in a PHP file of this project.
+	/// Completion in a PHP file or Latte template of this project.
 	func phpCompletion(for doc: FileDocument) -> LocalCompletion? {
-		guard let context = phpContext(for: doc) else { return nil }
+		guard let context = phpContext(for: doc, includingLatte: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
 			return await Task.detached(priority: .userInitiated) {
@@ -159,9 +162,10 @@ extension Project {
 		doc.text.scheduleSyntaxCheck()
 	}
 
-	private func phpContext(for doc: FileDocument, includingNEON: Bool = false) -> PHPContext? {
+	private func phpContext(for doc: FileDocument, includingNEON: Bool = false, includingLatte: Bool = false) -> PHPContext? {
 		guard let indexer = php, let url = doc.url,
-		      PHPAutoload.isPHP(url.lastPathComponent) || includingNEON && PHPReading.isNEON(url.lastPathComponent) else { return nil }
+		      PHPAutoload.isPHP(url.lastPathComponent) || includingNEON && PHPReading.isNEON(url.lastPathComponent)
+		      || includingLatte && url.pathExtension == "latte" else { return nil }
 		return PHPContext(indexer: indexer, paths: paths, url: url)
 	}
 }
@@ -193,7 +197,8 @@ nonisolated private struct PHPQuery: Sendable {
 	let open: [String: Rope]
 
 	func definitions(at offset: Int, in rope: Rope) -> [PHPIndex.Declaration] {
-		PHPDefinition.find(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index) { file in
+		let find = path.hasSuffix(".latte") ? LatteCode.definitions : PHPDefinition.find
+		return find(offset, rope.bytes(in: 0..<rope.byteCount), path, index) { file in
 			open[file].map { $0.bytes(in: 0..<$0.byteCount) }
 		}
 	}
@@ -282,7 +287,8 @@ nonisolated private struct PHPQuery: Sendable {
 	}
 
 	func proposals(at offset: Int, in rope: Rope) -> PHPProposals {
-		PHPCompletion.proposals(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index) { file in
+		let propose = path.hasSuffix(".latte") ? LatteCode.proposals : PHPCompletion.proposals
+		return propose(offset, rope.bytes(in: 0..<rope.byteCount), path, index) { file in
 			open[file].map { $0.bytes(in: 0..<$0.byteCount) }
 		}
 	}
