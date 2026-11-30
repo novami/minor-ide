@@ -22,8 +22,9 @@ typealias LocalHover = @MainActor (Int, Rope) async -> Markup?
 typealias LocalCompletion = @MainActor (Int, Rope) async -> CompletionList
 
 extension Project {
-	/// Jump to definition in a PHP or NEON file of this project, answered by the project's index.
+	/// Jump to definition in a PHP, NEON or Latte file of this project, answered by the project's index.
 	func phpDefinitions(for doc: FileDocument) -> LocalDefinitions? {
+		if doc.url?.pathExtension == "latte" { return latteTargets(for: doc) { $0.definitions(at: $1, source: $2, path: $3) } }
 		guard let context = phpContext(for: doc, includingNEON: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
@@ -39,6 +40,30 @@ extension Project {
 					guard let text = ropes[declaration.path], range.upperBound <= text.byteCount else { return nil }
 					return NavigationTarget(url: file, bytes: range, in: text)
 				}
+			}.value
+		}
+	}
+
+	/// From a presenter or control to its templates, and back.
+	func latteCounterparts(for doc: FileDocument) -> LocalDefinitions? {
+		guard let name = doc.url?.lastPathComponent,
+		      name.hasSuffix(".latte") || name.hasSuffix("Presenter.php") || name.hasSuffix("Control.php") else { return nil }
+		return latteTargets(for: doc) { $0.counterparts(at: $1, source: $2, path: $3) }
+	}
+
+	private func latteTargets(
+		for doc: FileDocument,
+		_ find: @escaping @Sendable (LatteNavigation, Int, [UInt8], String) -> [LatteNavigation.Target]
+	) -> LocalDefinitions? {
+		guard let indexer = php, let url = doc.url else { return nil }
+		let context = PHPContext(indexer: indexer, paths: paths, url: url)
+		return { offset, rope in
+			let query = context.query()
+			let files = await withCheckedContinuation { done in
+				context.indexer.templatesAndCode { done.resume(returning: $0) }
+			}
+			return await Task.detached(priority: .userInitiated) {
+				query.targets(at: offset, in: rope, files: files, find)
 			}.value
 		}
 	}
@@ -170,6 +195,26 @@ nonisolated private struct PHPQuery: Sendable {
 	func definitions(at offset: Int, in rope: Rope) -> [PHPIndex.Declaration] {
 		PHPDefinition.find(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index) { file in
 			open[file].map { $0.bytes(in: 0..<$0.byteCount) }
+		}
+	}
+
+	func targets(at offset: Int, in rope: Rope, files: [String],
+	             _ find: (LatteNavigation, Int, [UInt8], String) -> [LatteNavigation.Target]) -> [NavigationTarget] {
+		var ropes = open
+		ropes[path] = rope
+		func text(of file: String) -> Rope? {
+			if let known = ropes[file] { return known }
+			let url = url(of: file)
+			guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= PHPIndexer.maxFileSize,
+			      let data = try? Data(contentsOf: url) else { return nil }
+			return Rope(bytes: [UInt8](data))
+		}
+		let navigation = LatteNavigation(files: Set(files + [path]), index: index) { file in
+			text(of: file).map { $0.bytes(in: 0..<$0.byteCount) }
+		}
+		return find(navigation, offset, rope.bytes(in: 0..<rope.byteCount), path).compactMap { target in
+			guard let text = text(of: target.path), target.range.upperBound <= text.byteCount else { return nil }
+			return NavigationTarget(url: url(of: target.path), bytes: target.range, in: text)
 		}
 	}
 

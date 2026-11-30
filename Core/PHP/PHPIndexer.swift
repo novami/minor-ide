@@ -81,6 +81,13 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		}
 	}
 
+	/// Gives the PHP files and Latte templates of the project itself.
+	public func templatesAndCode(_ body: @escaping @Sendable ([String]) -> Void) {
+		whenIdle { [self] in
+			body(paths.trackedFiles().filter { isOwn($0) || $0.hasSuffix(".latte") && !isInstalled($0) })
+		}
+	}
+
 	private var isStopped: Bool { lock.withLock { stopped } }
 
 	/// Reads the manifests again, parses new and modified files and forgets the rest.

@@ -481,6 +481,13 @@
 		"stopped": "Stopped",
 		"stoppedAfterCrashes": "Stopped after repeated crashes. Click Restart to try again."
 	},
+	"latteSyntax": {
+		"mismatched": "Unexpected “{found}”, expecting “{expected}”.",
+		"unclosed": "“{tag}” is not closed; expecting “{closing}”.",
+		"unopened": "“{tag}” closes no tag.",
+		"unterminatedComment": "The comment is not closed.",
+		"unterminatedTag": "The tag is not closed."
+	},
 	"localHistory": {
 		"empty": "No saved versions yet. A copy of the file is kept each time you save it, for 14 days.",
 		"restoreThisVersion": "Restore This Version",
@@ -509,6 +516,7 @@
 		"formatCode": "Format Code",
 		"forward": "Forward",
 		"fourSpaces": "4 Spaces",
+		"goToCounterpart": "Go to Template or Presenter",
 		"help": "Help",
 		"hideMinoride": "Hide MinorIDE",
 		"hideOthers": "Hide Others",

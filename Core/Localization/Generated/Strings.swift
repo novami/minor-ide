@@ -485,6 +485,13 @@ nonisolated extension L10n {
 			"stopped": "Stopped",
 			"stoppedAfterCrashes": "Stopped after repeated crashes. Click Restart to try again."
 		},
+		"latteSyntax": {
+			"mismatched": "Unexpected “{found}”, expecting “{expected}”.",
+			"unclosed": "“{tag}” is not closed; expecting “{closing}”.",
+			"unopened": "“{tag}” closes no tag.",
+			"unterminatedComment": "The comment is not closed.",
+			"unterminatedTag": "The tag is not closed."
+		},
 		"localHistory": {
 			"empty": "No saved versions yet. A copy of the file is kept each time you save it, for 14 days.",
 			"restoreThisVersion": "Restore This Version",
@@ -513,6 +520,7 @@ nonisolated extension L10n {
 			"formatCode": "Format Code",
 			"forward": "Forward",
 			"fourSpaces": "4 Spaces",
+			"goToCounterpart": "Go to Template or Presenter",
 			"help": "Help",
 			"hideMinoride": "Hide MinorIDE",
 			"hideOthers": "Hide Others",
@@ -1358,6 +1366,13 @@ nonisolated public enum Strings {
 		public static var stopped: String { L10n.string("languageServers.stopped") }
 		public static var stoppedAfterCrashes: String { L10n.string("languageServers.stoppedAfterCrashes") }
 	}
+	nonisolated public enum latteSyntax {
+		public static func mismatched(found: some CustomStringConvertible, expected: some CustomStringConvertible) -> String { L10n.string("latteSyntax.mismatched", ["found": .text(String(describing: found)), "expected": .text(String(describing: expected))]) }
+		public static func unclosed(tag: some CustomStringConvertible, closing: some CustomStringConvertible) -> String { L10n.string("latteSyntax.unclosed", ["tag": .text(String(describing: tag)), "closing": .text(String(describing: closing))]) }
+		public static func unopened(tag: some CustomStringConvertible) -> String { L10n.string("latteSyntax.unopened", ["tag": .text(String(describing: tag))]) }
+		public static var unterminatedComment: String { L10n.string("latteSyntax.unterminatedComment") }
+		public static var unterminatedTag: String { L10n.string("latteSyntax.unterminatedTag") }
+	}
 	nonisolated public enum localHistory {
 		public static var empty: String { L10n.string("localHistory.empty") }
 		public static var restoreThisVersion: String { L10n.string("localHistory.restoreThisVersion") }
@@ -1386,6 +1401,7 @@ nonisolated public enum Strings {
 		public static var formatCode: String { L10n.string("menu.formatCode") }
 		public static var forward: String { L10n.string("menu.forward") }
 		public static var fourSpaces: String { L10n.string("menu.fourSpaces") }
+		public static var goToCounterpart: String { L10n.string("menu.goToCounterpart") }
 		public static var help: String { L10n.string("menu.help") }
 		public static var hideMinoride: String { L10n.string("menu.hideMinoride") }
 		public static var hideOthers: String { L10n.string("menu.hideOthers") }

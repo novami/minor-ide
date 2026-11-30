@@ -1,6 +1,6 @@
 import AppKit
 
-/// Problems of a PHP or NEON document found by the built-in parser, checked off the main thread
+/// Problems of a PHP, NEON or Latte document found by the built-in parsers, checked off the main thread
 /// shortly after the text changes: syntax errors, or what `phpInspection` reports for PHP
 /// without them. Nothing runs, so it works in Restricted Mode too.
 extension TextDocument {
@@ -13,9 +13,12 @@ extension TextDocument {
 
 	private static func isChecked(_ language: SyntaxLanguage?) -> Bool { checker(language) != nil }
 
+	/// Who reports the problems of the built-in checks; also the names of their languages.
+	static let builtInSources = [PHPSyntaxCheck.source, NEONSyntaxCheck.source, LatteSyntaxCheck.source]
+
 	/// The language's name when it has a built-in check; it is the source of its problems.
 	private static func checker(_ language: SyntaxLanguage?) -> String? {
-		[PHPSyntaxCheck.source, NEONSyntaxCheck.source].first { $0 == language?.name }
+		builtInSources.first { $0 == language?.name }
 	}
 
 	func languageDidChange(from old: SyntaxLanguage?) {
@@ -50,6 +53,15 @@ extension TextDocument {
 				report(syntax + inspections.map { $0.diagnostic(source: NEONSyntaxCheck.source) })
 				return
 			}
+			if self?.language?.name == LatteSyntaxCheck.source {
+				let problem = await Task.detached(priority: .utility) {
+					LatteTemplate(source: rope.bytes(in: 0..<rope.byteCount)).problem
+				}.value
+				// Edited meanwhile: checked again later.
+				guard !Task.isCancelled, let self, self.version == version else { return }
+				report(problem.map { [LatteSyntaxCheck.diagnostic($0)] } ?? [])
+				return
+			}
 			let inspect = self?.phpInspection
 			let (errors, inspections) = await Task.detached(priority: .utility) {
 				let tree = PHPParser.parse(rope.bytes(in: 0..<rope.byteCount))
@@ -67,7 +79,7 @@ extension TextDocument {
 	/// Replaces the problems of the built-in check.
 	private func report(_ found: [EditorDiagnostic]) {
 		guard hasDiagnostics || !found.isEmpty else { return }
-		let external = diagnostics.filter { $0.source != PHPSyntaxCheck.source && $0.source != NEONSyntaxCheck.source }
+		let external = diagnostics.filter { !Self.builtInSources.contains($0.source ?? "") }
 		setDiagnostics(withoutRepeats(found + external))
 		postSyntaxCheckChange()
 	}
@@ -159,6 +171,24 @@ enum NEONSyntaxCheck {
 		case .tooDeep: Strings.neonSyntax.tooDeep
 		}
 		return EditorDiagnostic(range: error.range, severity: error.code == .tooDeep ? .warning : .error, message: message, source: source)
+	}
+}
+
+enum LatteSyntaxCheck {
+	/// Who reports the problems; also the language's name.
+	nonisolated static let source = "Latte"
+
+	static func diagnostic(_ problem: LatteTemplate.Problem) -> EditorDiagnostic {
+		/// `{/}` has no name to show.
+		func closing(_ name: String) -> String { "{/\(name)}" }
+		let message = switch problem.code {
+		case .unterminatedTag: Strings.latteSyntax.unterminatedTag
+		case .unterminatedComment: Strings.latteSyntax.unterminatedComment
+		case .unclosed(let name): Strings.latteSyntax.unclosed(tag: "{\(name)}", closing: closing(name))
+		case .unopened(let name): Strings.latteSyntax.unopened(tag: closing(name))
+		case .mismatched(let found, let expected): Strings.latteSyntax.mismatched(found: closing(found), expected: closing(expected))
+		}
+		return EditorDiagnostic(range: problem.range, severity: .error, message: message, source: source)
 	}
 }
 

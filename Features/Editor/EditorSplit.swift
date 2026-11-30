@@ -223,6 +223,10 @@ extension DocumentWindow {
 				guard let self, let doc else { return nil }
 				return project?.phpDefinitions(for: doc)
 			}
+			navigation.counterparts = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.latteCounterparts(for: doc)
+			}
 			navigation.localUsages = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
 				return project?.phpUsages(for: doc)

@@ -518,6 +518,13 @@
 		"stopped": "Zastaveno",
 		"stoppedAfterCrashes": "Zastaveno po opakovaných pádech. Zkuste to znovu tlačítkem Restartovat."
 	},
+	"latteSyntax": {
+		"mismatched": "Neočekávané „{found}“, očekává se „{expected}“.",
+		"unclosed": "„{tag}“ není uzavřený; očekává se „{closing}“.",
+		"unopened": "„{tag}“ neuzavírá žádný tag.",
+		"unterminatedComment": "Komentář není uzavřený.",
+		"unterminatedTag": "Tag není uzavřený."
+	},
 	"localHistory": {
 		"empty": "Zatím žádné uložené verze. Při každém uložení se kopie souboru uchová na 14 dní.",
 		"restoreThisVersion": "Obnovit tuto verzi",
@@ -546,6 +553,7 @@
 		"formatCode": "Formátovat kód",
 		"forward": "Vpřed",
 		"fourSpaces": "4 mezery",
+		"goToCounterpart": "Přejít na šablonu nebo presenter",
 		"help": "Nápověda",
 		"hideMinoride": "Skrýt MinorIDE",
 		"hideOthers": "Skrýt ostatní",
