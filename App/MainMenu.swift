@@ -160,6 +160,10 @@ enum MainMenu {
 			composer.submenu = composerMenu
 		}
 
+		main.add(submenu: "Git") { m in
+			m.item(Strings.git.showChanges, #selector(DocumentWindow.showGitChanges(_:)), "k", .command)
+		}
+
 		main.add(submenu: Strings.menu.window) { m in
 			m.item(Strings.menu.minimize, #selector(NSWindow.performMiniaturize(_:)), "m")
 			m.item(Strings.menu.zoom, #selector(NSWindow.performZoom(_:)))

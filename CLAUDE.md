@@ -32,6 +32,7 @@ Po dokončeném bloku aktualizuj „Pracovní pozici“ níže, commitni a řekn
 - Toolchainy (větev `toolchains`): `Toolchains` najde instalace PHP a Go, File › Toolchains… je vybírá per projekt (`.minoride/local.json`, jen důvěryhodný projekt, bere se jen nalezená instalace); platí pro stuby, PHPStan a gopls, ne pro terminál. Nezkoušeno v GUI.
 - Zdroj PHP (rozhodnuto): aplikace nic nestahuje, jen nabízí `brew install php` (Settings › Tools a Toolchains bez nalezeného PHP).
 - Úklid LSP klienta (větev `lsp-cleanup`): klient je jen pro gopls (`JSONRPCClient` v `Core/LSP`), ruční Restart se nepočítá jako pád, `window/showMessage` se neloguje dvakrát. Nezkoušeno v GUI.
-- Next: Git. Nová práce na větvi z `main`; hotovou větev pushnout, otevřít PR a po zeleném CI mergnout bez ptaní.
+- Git, změny a commit (větev `git-changes`): `GitStatus` + operace v `GitChanges.swift`, sekce Git v dolním panelu (⌘K, `GitPanel`): celé soubory do commitu, porovnání s HEAD, commit/amend s hooky, zahození jen přes Koš. Jen důvěryhodný projekt. Nezkoušeno v GUI.
+- Next: Git větve, fetch, pull (jen fast-forward) a push (větev `git-sync`). Nová práce na větvi z `main`; hotovou větev pushnout, otevřít PR a po zeleném CI mergnout bez ptaní.
 - Otevřené: neověřen podepsaný release, notarizace, updater a ruční test z Finderu; Help book bez vyhledávacích indexů; chybí XCTest benchmark editoru; chybí secrets pro release; nerozhodnuto: formátování PHP, String Catalogs místo vlastní lokalizace.
 - Prostředí: Xcode 26 s Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`).
