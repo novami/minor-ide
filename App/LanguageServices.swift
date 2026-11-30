@@ -1,6 +1,6 @@
 import AppKit
 
-/// The language servers of one project (plan 3.1, 3.3). gopls starts when the first Go file of
+/// gopls of one project. It starts when the first Go file of
 /// a trusted project is shown in an editor and runs until the project closes or is restricted.
 /// Shown files are opened in the server, edits and saves follow them, FSEvents become watched
 /// file changes. Status and progress go to the status bars, the log to the Language Servers panel.
@@ -238,12 +238,6 @@ final class LanguageServices {
 		return (server, entry.uri)
 	}
 
-	/// A request to the server about an open file (features of 3.4–3.7 build on this).
-	func request(_ method: String, _ params: JSONValue) async throws -> JSONValue {
-		guard let server else { throw LSPError.notRunning }
-		return try await server.request(method, params)
-	}
-
 	/// FSEvents paths of the project: the server learns about files changed outside the editor
 	/// (`git checkout`, go.mod) when it asked for them.
 	func filesChanged(_ paths: [String]) {
@@ -339,11 +333,6 @@ final class LanguageServices {
 					return false
 				}
 			}
-		}
-		handlers.notification = { [weak self] method, params in
-			guard method == "window/logMessage" || method == "window/showMessage",
-			      let message = params["message"]?.stringValue else { return }
-			Self.main { self?.append(message) }
 		}
 		append("starting \(path)")
 		let server = LanguageServer(command: ServerCommand(executable: URL(fileURLWithPath: path), environment: environment, directory: root),

@@ -55,7 +55,7 @@ nonisolated struct NavigationTarget: Sendable {
 	}
 }
 
-/// Jumps from one editor pane (plan 3.5): ⌘+click or a middle click on a symbol goes to its
+/// Jumps from one editor pane: ⌘+click or a middle click on a symbol goes to its
 /// definition, on the declaration itself to its usages; while ⌘ is held, a symbol with a
 /// definition is underlined. Several targets show as a menu at the symbol. Navigate menu:
 /// definition, implementation, type definition at the caret, usages into the Usages panel.

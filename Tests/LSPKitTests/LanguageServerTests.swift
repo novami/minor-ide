@@ -147,6 +147,15 @@ final class LanguageServerTests: XCTestCase {
 		XCTAssertEqual(h.servers.value.count, 4)
 	}
 
+	func testRequestedRestartIsNotACrash() async throws {
+		let h = Harness()
+		h.lsp.start()
+		try await waitUntil { h.lsp.isRunning }
+		h.lsp.restart()
+		try await waitUntil { h.servers.value.count == 2 && h.lsp.isRunning }
+		XCTAssertFalse(h.states.value.contains { if case .restarting = $0 { true } else { false } })
+	}
+
 	func testCancellingARequestNotifiesTheServer() async throws {
 		let h = Harness()
 		h.lsp.start()

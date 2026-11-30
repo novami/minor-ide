@@ -1,6 +1,6 @@
 import AppKit
 
-/// Problems (plan 3.7): a section of the bottom panel with the errors, warnings and notes of
+/// Problems: a section of the bottom panel with the errors, warnings and notes of
 /// the language server and the PHP syntax check by file. Problems of open files follow their
 /// edits; selecting one shows it in the editor, Return or a double click also moves the focus there.
 @MainActor

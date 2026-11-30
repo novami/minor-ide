@@ -29,6 +29,7 @@ Po dokončeném bloku aktualizuj „Pracovní pozici“ níže, commitni a řekn
 - PHPStan (větev `php-phpstan`): `PHPStan` + `PHPStanAnalysis`, jen důvěryhodný projekt s `phpstan.neon(.dist)`/`phpstan.dist.neon`, binárka z `vendor/bin`, jinak z PATH; po uložení daný soubor (i mimo `paths` z konfigurace), celý projekt přes Navigate; nálezy v editoru a Problems, vestavěná hlášení neznámých jmen se neopakují. Stav a selhání ukazuje jen panel Problems. Nezkoušeno v GUI ani se skutečným PHPStanem.
 - Toolchainy (větev `toolchains`): `Toolchains` najde instalace PHP a Go, File › Toolchains… je vybírá per projekt (`.minoride/local.json`, jen důvěryhodný projekt, bere se jen nalezená instalace); platí pro stuby, PHPStan a gopls, ne pro terminál. Nezkoušeno v GUI.
 - Zdroj PHP (rozhodnuto): aplikace nic nestahuje, jen nabízí `brew install php` (Settings › Tools a Toolchains bez nalezeného PHP).
-- Next: úklid LSP klienta, run/testy/Composer, terminál, Git. Nová práce na větvi z `main`; hotovou větev pushnout, otevřít PR a po zeleném CI mergnout bez ptaní.
+- Úklid LSP klienta (větev `lsp-cleanup`): klient je jen pro gopls (`JSONRPCClient` v `Core/LSP`), ruční Restart se nepočítá jako pád, `window/showMessage` se neloguje dvakrát. Nezkoušeno v GUI.
+- Next: run/testy/Composer, terminál, Git. Nová práce na větvi z `main`; hotovou větev pushnout, otevřít PR a po zeleném CI mergnout bez ptaní.
 - Otevřené: neověřen podepsaný release, notarizace, updater a ruční test z Finderu; Help book bez vyhledávacích indexů; chybí XCTest benchmark editoru; chybí secrets pro release; nerozhodnuto: formátování PHP, String Catalogs místo vlastní lokalizace.
 - Prostředí: Xcode 26 s Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`).

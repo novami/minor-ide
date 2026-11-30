@@ -1,6 +1,6 @@
 import AppKit
 
-/// Completion in one editor pane (plan 3.4). A session starts when a word character (not a digit)
+/// Completion in one editor pane. A session starts when a word character (not a digit)
 /// or a trigger character of the server is typed outside strings and comments, or with ⌃Space /
 /// ⌥Esc; it lives while the caret stays in the typed word. The list is filtered locally as the word
 /// grows and asked again only when the server marked it incomplete. A result whose text changed in

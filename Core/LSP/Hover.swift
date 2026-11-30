@@ -81,7 +81,7 @@ nonisolated private func isRule(_ line: Substring) -> Bool {
 	return chars.allSatisfy { $0 == c }
 }
 
-/// `textDocument/hover` (plan 3.7).
+/// `textDocument/hover`.
 nonisolated public struct Hover: Sendable, Equatable {
 	public var contents: Markup
 	/// The symbol the hover is about, when the server says.
@@ -94,7 +94,7 @@ nonisolated public struct Hover: Sendable, Equatable {
 	}
 }
 
-/// `textDocument/signatureHelp` (plan 3.7): the signatures of the call around the caret.
+/// `textDocument/signatureHelp`: the signatures of the call around the caret.
 nonisolated public struct SignatureHelp: Sendable, Equatable {
 	public struct Parameter: Sendable, Equatable {
 		/// UTF-16 range in the signature's label.

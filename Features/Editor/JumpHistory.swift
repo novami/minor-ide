@@ -32,7 +32,7 @@ final class JumpPlace {
 	static func same(_ a: JumpPlace, _ b: JumpPlace) -> Bool { a.url == b.url && a.line == b.line }
 }
 
-/// Back and Forward of one project's windows (plan 3.6): jumps to definitions, usages, Open
+/// Back and Forward of one project's windows: jumps to definitions, usages, Open
 /// Quickly and search results record where they started.
 @MainActor
 final class JumpHistory {

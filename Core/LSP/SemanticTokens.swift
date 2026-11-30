@@ -29,11 +29,6 @@ nonisolated public struct SemanticLegend: Sendable, Equatable {
 		self.types = types.map { $0.stringValue ?? "" }
 		modifiers = (json?["tokenModifiers"]?.arrayValue ?? []).map { $0.stringValue ?? "" }
 	}
-
-	/// Names of the modifier bits.
-	public func modifierNames(_ bits: Int) -> [String] {
-		modifiers.indices.filter { bits & (1 << $0) != 0 }.map { modifiers[$0] }
-	}
 }
 
 nonisolated extension LanguageServer {

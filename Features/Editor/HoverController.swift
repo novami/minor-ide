@@ -1,6 +1,6 @@
 import AppKit
 
-/// Documentation of the symbol under the mouse (plan 3.7): after the mouse rests on a word for
+/// Documentation of the symbol under the mouse: after the mouse rests on a word for
 /// half a second, the server's hover shows below it. It stays while the mouse is on the word or in
 /// the popup (to scroll it or click a link) and closes on typing, a click, scrolling and Esc.
 /// Edit › Show Documentation (F1) shows it for the symbol at the caret.
@@ -243,7 +243,7 @@ extension HoverController {
 	}
 }
 
-/// Parameter info (plan 3.7): typing a trigger character of the server ("(" or ",") outside
+/// Parameter info: typing a trigger character of the server ("(" or ",") outside
 /// strings and comments shows the signature of the call above the caret, the parameter being
 /// typed in bold with its documentation. It follows typing and caret moves and closes when the
 /// caret leaves the call or on Esc. Edit › Show Parameter Info (⌃⇧Space) asks at the caret.

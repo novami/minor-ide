@@ -32,7 +32,7 @@ nonisolated public enum RPCID: Codable, Hashable, Sendable {
 }
 
 /// JSON-RPC 2.0 peer over stdio of a child process (or any pair of file handles) with Content-Length framing.
-/// Shared by the DB helper, the search helper and LSP servers. Set the handlers before the first message.
+/// Set the handlers before the first message.
 nonisolated public final class JSONRPCClient: @unchecked Sendable {
 	private let process: Process?
 	private let input: FileHandle // we read
@@ -53,8 +53,6 @@ nonisolated public final class JSONRPCClient: @unchecked Sendable {
 	public var onRequest: (@Sendable (String, JSONValue) async throws -> JSONValue)?
 	/// Called once when the other side goes away (process exit or end of input).
 	public var onExit: (@Sendable () -> Void)?
-	/// Notification sent when a request's task is cancelled, e.g. "$/cancelRequest" (params `{id}`).
-	public var cancelMethod: String?
 
 	/// Starts the process. `stderr` gets its error output; without it the output goes to ours.
 	public init(executable: URL, arguments: [String], environment: [String: String]? = nil,
@@ -150,7 +148,7 @@ nonisolated public final class JSONRPCClient: @unchecked Sendable {
 			lock.unlock()
 			guard let c else { return }
 			c.resume(throwing: CancellationError())
-			if let m = cancelMethod { try? notify(m, ["id": .number(Double(id))]) }
+			try? notify("$/cancelRequest", ["id": .number(Double(id))])
 		}
 	}
 

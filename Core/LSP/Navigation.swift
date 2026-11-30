@@ -1,6 +1,6 @@
 import Foundation
 
-/// A place in a file the server points to (plan 3.5).
+/// A place in a file the server points to.
 nonisolated public struct Location: Sendable, Hashable {
 	public var uri: String
 	public var range: LSPRange

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Go language server (plan 3.3). gopls itself finds `go.work` and the modules of the
+/// The Go language server. gopls itself finds `go.work` and the modules of the
 /// workspace (one view per module when there is no `go.work`), so the client only passes the
 /// project folder.
 nonisolated public enum Gopls {
