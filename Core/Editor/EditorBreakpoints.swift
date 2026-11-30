@@ -172,8 +172,11 @@ private final class BreakpointConditionController: NSViewController {
 		field.placeholderString = Strings.debug.conditionHint
 		field.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
 		field.setAccessibilityLabel(label.stringValue)
+		// The field itself saves on Return: showing a popover can drop a button's key.
+		field.target = self
+		field.action = #selector(save(_:))
+		field.cell?.sendsActionOnEndEditing = false
 		let save = NSButton(title: Strings.common.ok, target: self, action: #selector(save(_:)))
-		save.keyEquivalent = "\r"
 		save.controlSize = .small
 		let stack = NSStackView(views: [label, field, save])
 		stack.orientation = .vertical

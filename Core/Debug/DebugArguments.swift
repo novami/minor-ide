@@ -1,7 +1,8 @@
 import Foundation
 
-/// The arguments a program is debugged with, per folder, in the app's preferences. A line
-/// that seems to hold a secret is not written there: it lasts until the app quits.
+/// The arguments a program or tests are debugged with, per folder, in the app's preferences.
+/// A private line (the user's choice, or one that seems to hold a secret) is not written
+/// there: it lasts until the app quits.
 @MainActor
 public struct DebugArguments {
 	private static let key = "DebugArguments"
@@ -11,25 +12,57 @@ public struct DebugArguments {
 	public init(defaults: UserDefaults = .standard) { self.defaults = defaults }
 
 	/// As typed.
-	public func text(of directory: URL) -> String {
-		let path = directory.standardizedFileURL.path
-		return Self.unsaved[path] ?? defaults.dictionary(forKey: Self.key)?[path] as? String ?? ""
+	public func text(of directory: URL, mode: DebugTarget.Mode = .program) -> String {
+		let key = Self.key(directory, mode)
+		return Self.unsaved[key] ?? defaults.dictionary(forKey: Self.key)?[key] as? String ?? ""
 	}
 
-	public func set(_ text: String, of directory: URL) {
-		let path = directory.standardizedFileURL.path
-		let words = Self.split(text) ?? []
-		let isSecret = Self.masked(words) != words
-		Self.unsaved[path] = isSecret ? text : nil
+	public func isPrivate(_ directory: URL, mode: DebugTarget.Mode = .program) -> Bool {
+		Self.unsaved[Self.key(directory, mode)] != nil
+	}
+
+	public func set(_ text: String, of directory: URL, mode: DebugTarget.Mode = .program, remember: Bool = true) {
+		let key = Self.key(directory, mode), words = Self.split(text) ?? []
+		let isPrivate = !text.isEmpty && (!remember || Self.masked(words) != words)
+		Self.unsaved[key] = isPrivate ? text : nil
 		var folders = defaults.dictionary(forKey: Self.key) ?? [:]
-		folders[path] = text.isEmpty || isSecret ? nil : text
+		folders[key] = text.isEmpty || isPrivate ? nil : text
 		defaults.set(folders, forKey: Self.key)
+	}
+
+	private static func key(_ directory: URL, _ mode: DebugTarget.Mode) -> String {
+		(mode == .tests ? "tests:" : "") + directory.standardizedFileURL.path
+	}
+
+	/// What the tests' dialog starts with: the remembered line, unless the caret stands in a
+	/// test that line does not select (or narrow down).
+	public nonisolated static func testLine(remembered: String, pattern: String?) -> String {
+		guard let pattern else { return remembered }
+		let selects = split(remembered)?.contains { $0.hasSuffix(pattern) || $0.contains(pattern + "/") } ?? false
+		return selects ? remembered : "-test.run \(quoted(pattern)) -test.v"
+	}
+
+	/// A word as `split` reads it back.
+	public nonisolated static func quoted(_ word: String) -> String {
+		if !word.contains("'") { return "'\(word)'" }
+		return "\"" + word.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
+	}
+
+	private nonisolated static var secretName: Regex<Substring> {
+		/(?i)passw|passphrase|pwd|secret|token|api[-_]?key|private[-_]?key|credential|auth/
+	}
+
+	/// An expression comparing something named like a secret with a literal, or holding an
+	/// address with a password.
+	public nonisolated static func isSecret(expression: String) -> Bool {
+		expression.contains(secretName) && expression.contains(/["`']/)
+			|| expression.contains(/:\/\/[^\/\s:@]*:[^\/\s@]+@/)
 	}
 
 	/// The words with whatever seems secret replaced: the value of an option or variable
 	/// named like one, and the password in an address.
 	public nonisolated static func masked(_ words: [String]) -> [String] {
-		let secret = /(?i)passw|passphrase|pwd|secret|token|api[-_]?key|private[-_]?key|credential|auth/
+		let secret = secretName
 		var result: [String] = []
 		var hidesNext = false
 		for word in words {
