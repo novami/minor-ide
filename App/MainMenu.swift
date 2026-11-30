@@ -148,6 +148,18 @@ enum MainMenu {
 			m.item(Strings.common.rename, #selector(DocumentWindow.renameSymbol(_:)), functionKeyString(NSF6FunctionKey), .shift)
 		}
 
+		main.add(submenu: Strings.run.menu) { m in
+			m.item(Strings.run.runFile, #selector(DocumentWindow.runFile(_:)), "r")
+			m.item(Strings.run.runTests, #selector(DocumentWindow.runTests(_:)), "u")
+			m.item(Strings.run.testFile, #selector(DocumentWindow.runFileTests(_:)), "u", [.command, .control])
+			m.item(Strings.run.runAgain, #selector(DocumentWindow.runAgain(_:)), "r", [.command, .control])
+			m.addItem(.separator())
+			let composer = m.item("Composer", nil)
+			let composerMenu = ComposerMenu()
+			composerMenu.delegate = composerMenu
+			composer.submenu = composerMenu
+		}
+
 		main.add(submenu: Strings.menu.window) { m in
 			m.item(Strings.menu.minimize, #selector(NSWindow.performMiniaturize(_:)), "m")
 			m.item(Strings.menu.zoom, #selector(NSWindow.performZoom(_:)))

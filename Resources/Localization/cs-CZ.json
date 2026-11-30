@@ -449,6 +449,17 @@
 		"changesInfo": "Otevřené soubory se změní v editoru a jde to tam vrátit. Ostatní soubory se hned uloží; jejich předchozí verze zůstanou v Místní historii.",
 		"someFilesFailed": "Některé soubory nešlo změnit."
 	},
+	"run": {
+		"menu": "Spustit",
+		"noTests": "Projekt nemá testy, které MinorIDE umí spustit.",
+		"notFound": "Program {tool} nebyl nalezen. Nainstalujte ho nebo ho přidejte do PATH.",
+		"notRunnable": "Tento soubor nelze spustit.",
+		"runAgain": "Spustit znovu",
+		"runFile": "Spustit soubor",
+		"runTests": "Spustit testy",
+		"saveFirst": "Nejdřív uložte soubor „{name}“.",
+		"testFile": "Otestovat tento soubor"
+	},
 	"savedList": {
 		"addDatabase": "Přidat databázi…",
 		"addServer": "Přidat server…",
