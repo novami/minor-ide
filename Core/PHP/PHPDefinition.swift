@@ -14,6 +14,8 @@ nonisolated public struct PHPDefinition {
 	/// Nodes around the name, from the root down to the name itself.
 	var chain: [Int] = []
 	var parsed: [String: [PHPSymbol]] = [:]
+	/// Variables that stand for a declared property, as in a template with a `{templateType}`.
+	var bound: [String: [PHPIndex.Declaration]] = [:]
 	/// Expressions that may still be typed; bounds code whose types branch again and again.
 	var budget = 500
 
@@ -122,7 +124,7 @@ nonisolated public struct PHPDefinition {
 			// Declared properties, including promoted ones.
 			return declaration(at: node)
 		default:
-			return []
+			return bound[name] ?? []
 		}
 	}
 

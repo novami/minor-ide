@@ -48,14 +48,16 @@ nonisolated public struct PHPRename: Sendable {
 	/// the only ones that change; `read` gives a file's current text.
 	public static func prepare(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
 	                           files: [String], read: @escaping (String) -> [UInt8]?) throws -> PHPRename {
-		let reading = PHPReading(path, source)
+		let reading = PHPReading(path, source, index: index)
 		var finder = PHPDefinition(index: index, path: path, unsaved: read, tree: PHPParser.parse(reading.source))
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
+		finder.bound = reading.latte?.bound ?? [:]
 		var found = reading.offsets(of: offset).lazy.map { finder.find(at: $0) }.first { !$0.isEmpty } ?? []
 		let own = Set(files)
-		let code = files.filter { !PHPReading.isNEON($0) }
+		let code = files.filter { !PHPReading.isNEON($0) && !PHPReading.isLatte($0) }
 		if found.isEmpty {
-			guard reading.names == nil, let local = finder.localScope(at: offset) else { throw Refusal.unknown }
+			// Variables of a template are not renamed: their scopes are not followed.
+			guard reading.isPHP, let local = finder.localScope(at: offset) else { throw Refusal.unknown }
 			let usages = finder.localUsages(of: local)
 			// The parameter of a constructor may be a property too.
 			let starts = Set(usages.map { $0.range.lowerBound - 1 })
@@ -66,6 +68,8 @@ nonisolated public struct PHPRename: Sendable {
 				return try variable(local, usages, finder: finder, files: code, index: index, read: read)
 			}
 		}
+		// A template variable that may mean more than the property.
+		if found.contains(LatteCode.rebound) { throw Refusal.unknown }
 		guard let first = found.first else { throw Refusal.unknown }
 		let kind = Self.kind(of: first.symbol.kind)
 		let name = PHPDefinition.short(first.symbol.name)
@@ -89,12 +93,14 @@ nonisolated public struct PHPRename: Sendable {
 		for file in own.sorted() {
 			guard let text = file == path ? source : read(file), PHPUsages.contains(text, Array(name.utf8))
 			else { continue }
-			let view = PHPReading(file, text)
+			let view = PHPReading(file, text, index: index)
 			var other = PHPDefinition(index: index, path: file, unsaved: read, tree: PHPParser.parse(view.source))
 			other.parsed = parsed
 			other.parsed[file] = PHPSymbolCollector.symbols(in: other.tree)
+			other.bound = view.latte?.bound ?? [:]
 			let matches = other.matches(of: targets, named: wanted, access: Self.accesses(kind))
-			uncertain += matches.mixed.count + matches.unknown
+			// Only places written in the file count.
+			uncertain += view.original(matches.mixed.map(\.range)).count + matches.unknown
 			if kind == .method { uncertain += view.names?.calls(of: name) ?? 0 }
 			if kind == .type, found.contains(where: { !$0.symbol.name.contains("\\") }) {
 				uncertain += view.names?.words(matching: name) ?? 0
@@ -119,6 +125,8 @@ nonisolated public struct PHPRename: Sendable {
 			if !ranges.isEmpty {
 				places[file] = view.original(Array(Set(ranges)))
 				if !isMember { taken.formUnion(other.importedNames()) }
+				// A property may be a variable of the template too.
+				if kind == .property, view.latte != nil { taken.formUnion(other.variables(in: 0)) }
 			}
 			parsed = other.parsed
 		}

@@ -1,5 +1,5 @@
 /// Finds where a name is used: a local variable inside its function, anything else in the
-/// given PHP and NEON files, wherever `PHPDefinition` resolves a name to the same declaration.
+/// given PHP, NEON and Latte files, wherever `PHPDefinition` resolves a name to the same declaration.
 /// Members reached through unknown types, and names in strings or comments, are not found.
 nonisolated public struct PHPUsages {
 	public struct Usage: Equatable, Sendable {
@@ -20,9 +20,10 @@ nonisolated public struct PHPUsages {
 	/// order of the paths; empty when the name is unknown. `read` gives a file's current text.
 	public static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
 	                        files: [String], read: @escaping (String) -> [UInt8]?) -> [Usage] {
-		let reading = PHPReading(path, source)
+		let reading = PHPReading(path, source, index: index)
 		var finder = PHPDefinition(index: index, path: path, unsaved: read, tree: PHPParser.parse(reading.source))
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
+		finder.bound = reading.latte?.bound ?? [:]
 		let offsets = reading.offsets(of: offset)
 		let declarations = offsets.lazy.map { finder.find(at: $0) }.first { !$0.isEmpty } ?? []
 		if declarations.isEmpty {
@@ -44,11 +45,12 @@ nonisolated public struct PHPUsages {
 		var result: [Usage] = []
 		for file in Set(files + [path]).sorted() {
 			guard let text = file == path ? source : read(file), needles.contains(where: { contains(text, $0) }) else { continue }
-			let view = file == path ? reading : PHPReading(file, text)
+			let view = file == path ? reading : PHPReading(file, text, index: index)
 			let tree = file == path ? finder.tree : PHPParser.parse(view.source)
 			var other = PHPDefinition(index: index, path: file, unsaved: read, tree: tree)
 			other.parsed = parsed
 			other.parsed[file] = PHPSymbolCollector.symbols(in: tree)
+			other.bound = view.latte?.bound ?? [:]
 			let matches = other.matches(of: targets, named: wanted)
 			result += view.original((matches.sure + matches.mixed).map(\.range)).map { Usage(path: file, range: $0) }
 			parsed = other.parsed

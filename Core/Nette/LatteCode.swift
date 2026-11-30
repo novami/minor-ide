@@ -1,7 +1,7 @@
 /// The PHP of a Latte template written as PHP statements, in the order of the template, so
 /// that types follow and names resolve like in code. Types come from `{varType}`,
-/// `{templateType}`, `{var}`, `{default}`, `{parameters}` and `{define}`; the flow and
-/// scopes of the template are not followed.
+/// `{templateType}`, `{var}`, `{default}`, `{parameters}` and `{define}`. The flow is not
+/// followed; of the scopes only that of `{define}`.
 nonisolated struct LatteCode {
 	/// A piece of the template copied into the statements.
 	private struct Segment {
@@ -15,14 +15,44 @@ nonisolated struct LatteCode {
 		let arguments: Range<Int>
 	}
 
+	/// Where the template gives a variable its value or type.
+	private struct Local {
+		let name: String
+		/// With the `$`.
+		let range: Range<Int>
+	}
+
+	private static let filters = """
+	batch breakLines bytes capitalize ceil checkUrl clamp column commas dataStream date escapeUrl explode filter first
+	firstUpper floor group implode indent join last length localDate lower merge noescape nocheck noiterator number
+	padLeft padRight query random repeat replace replaceRE reverse round slice sort spaceless split strip stripHtml
+	striptags substr trim truncate upper webalize
+	""".split(whereSeparator: \.isWhitespace).map(String.init)
+
 	private(set) var source = Array("<?php\n".utf8)
 	private var segments: [Segment] = []
+	/// Stands beside a property whose variable the template also declares anew: such places
+	/// may mean either, so a rename only reports them.
+	static let rebound = PHPIndex.Declaration(path: "", symbol: PHPSymbol(kind: .property, name: "", nameRange: 0..<0, range: 0..<0))
+
+	/// Variables that are properties of the `{templateType}` class.
+	private(set) var bound: [String: [PHPIndex.Declaration]] = [:]
 	/// Variables a type or a value was already given to.
 	private var declared: Set<String> = []
+	private var locals: [Local] = []
+	/// The arguments of all tags and attributes, and those that hold types.
+	private var arguments: [Range<Int>] = []
+	private var types: [Range<Int>] = []
+	/// Of a `{define}` the asked place is not in: what it declares stays inside.
+	private var hidden = false
+	/// Whether the whole template is read, with no place asked about.
+	private var whole = false
 	private let template: [UInt8]
 
-	init(template: [UInt8], index: PHPIndex) {
+	/// `offset` is the place asked about; nil reads the whole template alike.
+	init(template: [UInt8], index: PHPIndex, at offset: Int? = nil) {
 		self.template = template
+		whole = offset == nil
 		let parsed = LatteTemplate(source: template)
 		var pieces = parsed.tags.filter { !$0.closing }
 			.map { Piece(name: $0.name, arguments: $0.arguments) }
@@ -30,11 +60,16 @@ nonisolated struct LatteCode {
 			var name = attribute.name
 			for prefix in ["inner-", "tag-"] where name.hasPrefix(prefix) { name = String(name.dropFirst(prefix.count)) }
 			// Only these attributes hold PHP like the tag of the same name.
-			let known = ["if", "ifset", "elseif", "foreach", "while", "switch", "case", "class", "attr"]
+			let known = ["if", "ifset", "elseif", "foreach", "while", "switch", "case", "class", "attr", "href"]
 			if name == "else-if" { name = "elseif" }
 			return Piece(name: known.contains(name) ? name : "", arguments: attribute.value)
 		}
+		let closed = offset.map { place in
+			Self.definitions(of: parsed, end: template.count).filter { !($0.lowerBound <= place && place <= $0.upperBound) }
+		} ?? []
 		for piece in pieces.sorted(by: { $0.arguments.lowerBound < $1.arguments.lowerBound }) {
+			hidden = closed.contains { $0.contains(piece.arguments.lowerBound) }
+			arguments.append(piece.arguments)
 			translate(piece, index: index)
 		}
 	}
@@ -45,29 +80,105 @@ nonisolated struct LatteCode {
 			.map { $0.php + offset - $0.range.lowerBound }
 	}
 
+	/// A range of `source` as a range of the template; nil for what was added.
+	func original(_ range: Range<Int32>) -> Range<Int32>? {
+		let start = Int(range.lowerBound)
+		guard let segment = segments.last(where: { $0.php <= start }) else { return nil }
+		let lower = segment.range.lowerBound + start - segment.php
+		guard lower + range.count <= segment.range.upperBound else { return nil }
+		return Int32(lower)..<Int32(lower + range.count)
+	}
+
+	/// From `{define}` to its closing tag.
+	private static func definitions(of template: LatteTemplate, end: Int) -> [Range<Int>] {
+		var result: [Range<Int>] = []
+		var open: [LatteTemplate.Tag] = []
+		for tag in template.tags where tag.closing || !tag.void && LatteTemplate.paired.contains(tag.name) {
+			if !tag.closing {
+				open.append(tag)
+			} else if let last = open.last, tag.name.isEmpty || tag.name == last.name {
+				open.removeLast()
+				if last.name == "define" { result.append(last.range.lowerBound..<tag.range.upperBound) }
+			}
+		}
+		return result + open.filter { $0.name == "define" }.map { $0.range.lowerBound..<end }
+	}
+
 	// MARK: Questions
 
 	static func definitions(at offset: Int, template: [UInt8], path: String, index: PHPIndex,
 	                        unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPIndex.Declaration] {
-		let code = LatteCode(template: template, index: index)
+		let code = LatteCode(template: template, index: index, at: offset)
 		guard let place = code.offset(of: offset) else { return [] }
+		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(code.source))
+		finder.bound = code.bound
 		// Nothing is declared by a template itself.
-		return PHPDefinition.find(at: place, source: code.source, path: path, index: index, unsaved: unsaved)
-			.filter { $0.path != path }
+		let found = finder.find(at: place).filter { $0.path != path }
+		return found.isEmpty ? code.local(at: offset, path: path) : found
 	}
 
-	/// Members and variables only: classes are written in full in a template, and it takes no `use`.
+	/// Where the variable at `offset` got the value or type it has there.
+	private func local(at offset: Int, path: String) -> [PHPIndex.Declaration] {
+		var start = min(offset, template.count)
+		while start > 0, PHPCompletion.isWord(template[start - 1]) { start -= 1 }
+		if start < template.count, template[start] == UInt8(ascii: "$") { start += 1 }
+		guard start > 0, start <= template.count, template[start - 1] == UInt8(ascii: "$") else { return [] }
+		var end = start
+		while end < template.count, PHPCompletion.isWord(template[end]) { end += 1 }
+		let name = String(decoding: template[start..<end], as: UTF8.self)
+		let named = locals.filter { $0.name == name }
+		guard let found = named.last(where: { $0.range.lowerBound < start }) ?? named.first else { return [] }
+		let range = Int32(found.range.lowerBound)..<Int32(found.range.upperBound)
+		return [PHPIndex.Declaration(path: path, symbol: PHPSymbol(kind: .property, name: name, nameRange: range, range: range))]
+	}
+
+	/// Members, variables, filters, and classes and functions written with their namespace,
+	/// as a template takes no `use`.
 	static func proposals(at offset: Int, template: [UInt8], path: String, index: PHPIndex,
 	                      unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPProposals {
-		let code = LatteCode(template: template, index: index)
-		guard offset >= 0, offset <= template.count, let place = code.offset(of: offset) else { return PHPProposals() }
+		guard offset >= 0, offset <= template.count else { return PHPProposals() }
+		var template = template
+		var code = LatteCode(template: template, index: index, at: offset)
+		// A tag still being typed may lack its brace.
+		if !code.arguments.contains(where: { $0.lowerBound <= offset && offset <= $0.upperBound }),
+		   !template[offset...].prefix(while: { $0 != 0x0A }).contains(UInt8(ascii: "}")) {
+			template.insert(UInt8(ascii: "}"), at: offset)
+			code = LatteCode(template: template, index: index, at: offset)
+		}
 		var start = offset
 		while start > 0, PHPCompletion.isWord(template[start - 1]) { start -= 1 }
 		let before = template[..<start].suffix(2)
-		guard before.last == UInt8(ascii: "$") || before.elementsEqual("->".utf8) || before.elementsEqual("::".utf8) else {
-			return PHPProposals()
+		if before.last == UInt8(ascii: "|"), !before.elementsEqual("||".utf8),
+		   code.arguments.contains(where: { $0.lowerBound < start && start <= $0.upperBound }),
+		   !code.types.contains(where: { $0.lowerBound < start && start <= $0.upperBound }) {
+			return PHPProposals(items: filters.map {
+				PHPProposal(label: $0, kind: .function, filterText: $0, insertText: $0)
+			})
 		}
-		return PHPCompletion.proposals(at: place, source: code.source, path: path, index: index, unsaved: unsaved)
+		guard let place = code.offset(of: offset) else { return PHPProposals() }
+		if before.last == UInt8(ascii: "$") || before.elementsEqual("->".utf8) || before.elementsEqual("::".utf8) {
+			var members = PHPCompletion.proposals(at: place, source: code.source, path: path, index: index, unsaved: unsaved)
+			members.items.removeAll { $0.importText != nil }
+			return members
+		}
+		var first = start
+		while first > 0, PHPCompletion.isWord(template[first - 1]) || template[first - 1] == UInt8(ascii: "\\") { first -= 1 }
+		// Not a variable, a member or a number.
+		if first > 0, "$>:".utf8.contains(template[first - 1]) { return PHPProposals() }
+		if first < offset, (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(template[first]) { return PHPProposals() }
+		let previous = String(decoding: template[..<first].reversed().drop { $0 == 0x20 }
+			.prefix { PHPCompletion.isWord($0) }.reversed(), as: UTF8.self)
+		let isType = ["new", "instanceof"].contains(previous)
+			|| code.types.contains { $0.lowerBound <= offset && offset <= $0.upperBound }
+		var names = PHPCompletion.qualifiedNames(String(decoding: template[first..<offset], as: UTF8.self),
+		                                         in: isType ? [.type] : [.type, .function], index: index,
+		                                         called: template[offset...].first == UInt8(ascii: "("))
+		// Bare words are strings in Latte: only a name that begins like them is meant.
+		if !isType {
+			let word = String(decoding: template[start..<offset], as: UTF8.self).lowercased()
+			names.items.removeAll { !$0.filterText.lowercased().hasPrefix(word) }
+		}
+		return names
 	}
 
 	// MARK: Tags
@@ -81,29 +192,77 @@ nonisolated struct LatteCode {
 		case "_", "translate", "if", "elseif", "ifset", "elseifset", "ifchanged", "while", "iterateWhile", "switch",
 		     "do", "php", "dump", "capture", "layout", "extends":
 			expression(arguments)
-		case "case", "class", "attr", "include", "embed":
+		case "case", "class", "attr", "cache":
 			for element in split(arguments) { expression(withoutLabel(element)) }
-		case "link", "plink", "form":
-			// The first one names the destination or the form.
+		case "include", "embed":
+			// A bare first word names a block.
+			let elements = split(arguments)
+			let isBlock = elements.first.map { template[$0].allSatisfy { PHPCompletion.isWord($0) || $0 == UInt8(ascii: "-") } } == true
+			for element in elements.dropFirst(isBlock ? 1 : 0) { expression(withoutLabel(element)) }
+		case "form":
+			// The first one names the form.
 			for element in split(arguments).dropFirst() { expression(withoutLabel(element)) }
+		case "link", "plink", "href", "control":
+			// The destination is a word of its own unless it is a variable.
+			var from = arguments.lowerBound
+			if from < arguments.upperBound, template[from] != UInt8(ascii: "$") {
+				while from < arguments.upperBound, !" \t\r\n,".utf8.contains(template[from]) { from += 1 }
+				while from < arguments.upperBound, " \t\r\n,".utf8.contains(template[from]) { from += 1 }
+			}
+			for element in split(from..<arguments.upperBound) { expression(withoutLabel(element)) }
 		case "foreach":
-			statement(withoutFilters(arguments), before: "foreach (", after: ")")
+			foreachVariables(arguments)
+			let range = withoutFilters(arguments)
+			statement(range, before: "foreach (", after: ")")
 		case "for":
 			statement(arguments, before: "for (", after: ")")
 		case "var", "default", "parameters", "varType":
-			for element in split(arguments) { declaration(element, isDefault: piece.name == "default") }
+			if piece.name == "varType" || piece.name == "parameters" { types.append(arguments) }
+			for element in split(arguments) {
+				declaration(element, isDefault: piece.name == "default", rebinds: piece.name == "var")
+			}
 		case "define":
-			for element in split(arguments).dropFirst() { declaration(element, isDefault: true) }
+			for element in split(arguments).dropFirst() { declaration(element, isDefault: true, rebinds: true) }
 		case "templateType":
+			types.append(arguments)
 			templateType(arguments, index: index)
 		default:
 			break
 		}
 	}
 
-	/// `[Type] $name [= value]`.
-	private mutating func declaration(_ element: Range<Int>, isDefault: Bool) {
-		guard let dollar = element.first(where: { template[$0] == UInt8(ascii: "$") }) else { return }
+	/// The variables after `as`.
+	private mutating func foreachVariables(_ range: Range<Int>) {
+		guard !hidden, let word = range.dropLast(3).first(where: {
+			template[$0..<$0 + 4].elementsEqual(" as ".utf8)
+		}) else { return }
+		var i = word + 4
+		while i < range.upperBound {
+			guard template[i] == UInt8(ascii: "$") else {
+				i += 1
+				continue
+			}
+			var end = i + 1
+			while end < range.upperBound, PHPCompletion.isWord(template[end]) { end += 1 }
+			let name = String(decoding: template[i + 1..<end], as: UTF8.self)
+			locals.append(Local(name: name, range: i..<end))
+			rebind(name)
+			i = end
+		}
+	}
+
+	/// The variable no longer means the property from here on.
+	private mutating func rebind(_ name: String) {
+		guard let found = bound[name], !found.contains(Self.rebound) else { return }
+		bound[name] = whole ? found + [Self.rebound] : nil
+	}
+
+	/// `[Type] $name [= value]`; `rebinds` when the variable is a new one from here on.
+	private mutating func declaration(_ element: Range<Int>, isDefault: Bool, rebinds: Bool) {
+		guard let dollar = element.first(where: { template[$0] == UInt8(ascii: "$") }) else {
+			// Only the type is written yet.
+			return classNames(in: element)
+		}
 		var end = dollar + 1
 		while end < element.upperBound, PHPCompletion.isWord(template[end]) { end += 1 }
 		let name = String(decoding: template[dollar + 1..<end], as: UTF8.self)
@@ -112,11 +271,19 @@ nonisolated struct LatteCode {
 		let type = element.lowerBound..<typeEnd
 		let typed = !type.isEmpty && !template[type].contains(UInt8(ascii: "=")) && !name.isEmpty
 		if typed {
+			types.append(type)
 			classNames(in: type)
 			let written = String(decoding: template[type], as: UTF8.self)
-			if !written.contains("*/") { append("/** @var \(written) $\(name) */\n") }
+			if !hidden, !written.contains("*/") { append("/** @var \(written) $\(name) */\n") }
 		}
 		let rest = withoutFilters(dollar..<element.upperBound)
+		if hidden {
+			// Only what it reads.
+			if let equals = rest.first(where: { template[$0] == UInt8(ascii: "=") }) { statement(equals + 1..<rest.upperBound) }
+			return
+		}
+		if !(isDefault && declared.contains(name)) { locals.append(Local(name: name, range: dollar..<end)) }
+		if rebinds && !(isDefault && declared.contains(name)) { rebind(name) }
 		// A default says nothing about a variable already described.
 		if isDefault, !typed, declared.contains(name), let equals = rest.first(where: { template[$0] == UInt8(ascii: "=") }) {
 			statement(equals + 1..<rest.upperBound)
@@ -149,6 +316,7 @@ nonisolated struct LatteCode {
 						if !types.isEmpty { append("/** @var \(types.joined(separator: "|")) $\(member.name) */\n") }
 						append("$\(member.name);\n")
 						declared.insert(member.name)
+						bound[member.name] = [PHPIndex.Declaration(path: declaration.path, symbol: member)]
 					}
 					next += symbol.extends + symbol.traits
 				}
@@ -180,8 +348,24 @@ nonisolated struct LatteCode {
 
 	// MARK: Pieces
 
+	/// The value and the arguments of its filters.
 	private mutating func expression(_ range: Range<Int>) {
-		statement(withoutFilters(range))
+		let value = withoutFilters(range)
+		statement(value)
+		var start = value.upperBound
+		while start < range.upperBound {
+			var from = start + 1
+			let filter = withoutFilters(from..<range.upperBound)
+			while from < filter.upperBound, PHPCompletion.isWord(template[from]) || template[from] == 0x20 { from += 1 }
+			if from < filter.upperBound, template[from] == UInt8(ascii: ":") || template[from] == UInt8(ascii: "(") {
+				var to = filter.upperBound
+				if template[from] == UInt8(ascii: "("), template[to - 1] == UInt8(ascii: ")") { to -= 1 }
+				if from + 1 <= to {
+					for argument in split(from + 1..<to) { statement(withoutLabel(argument)) }
+				}
+			}
+			start = filter.upperBound
+		}
 	}
 
 	/// The semicolon goes on its own line, so a comment in the template cannot swallow it.

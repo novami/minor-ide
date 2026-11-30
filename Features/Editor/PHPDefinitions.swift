@@ -71,9 +71,9 @@ extension Project {
 		}
 	}
 
-	/// Usages of a name in a PHP or NEON file of this project, searched in the project's own files.
+	/// Usages of a name in a file of this project, searched in the project's own files.
 	func phpUsages(for doc: FileDocument) -> LocalUsages? {
-		guard let context = phpContext(for: doc, includingNEON: true) else { return nil }
+		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
 			let files = await withCheckedContinuation { done in
@@ -85,9 +85,9 @@ extension Project {
 		}
 	}
 
-	/// Rename of a name in a PHP or NEON file of this project; only the project's own files change.
+	/// Rename of a name in a file of this project; only the project's own files change.
 	func phpRename(for doc: FileDocument) -> LocalRename? {
-		guard let context = phpContext(for: doc, includingNEON: true) else { return nil }
+		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
 			let files = await withCheckedContinuation { done in
