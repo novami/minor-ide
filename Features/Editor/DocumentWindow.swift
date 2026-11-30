@@ -430,6 +430,17 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		if item.isCollapsed { togglePanel(item) }
 	}
 
+	/// The Tests section of the bottom panel, after a run with failures.
+	func showTestResults() {
+		guard let project, let bottomPanel, let item = panels?.bottom else { return }
+		let terminalHadFocus = (window.firstResponder as? NSView)?.isDescendant(of: project.makeTerminal().view) == true
+		attachTerminal()
+		bottomPanel.select(PanelView.testsSection)
+		if item.isCollapsed { togglePanel(item) }
+		// The focus doesn't stay in a hidden view.
+		if terminalHadFocus { project.testResults.focus() }
+	}
+
 	/// View › New Terminal Tab (⌃⇧`): another shell in the bottom panel.
 	@objc func newTerminalTab(_ sender: Any?) {
 		showTerminal()?.newTab()

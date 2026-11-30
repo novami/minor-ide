@@ -26,6 +26,8 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 	private var runs: [RunItem] = []
 	/// Those listed: the ones with failures.
 	private var rows: [RunItem] = []
+	/// The panel opens once per run, so a later failure leaves the user where they went.
+	private var hasOpened = false
 
 	init(project: Project) {
 		self.project = project
@@ -76,6 +78,7 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 	/// Forgets the earlier run.
 	func clear() {
 		runs = []
+		hasOpened = false
 		reload()
 	}
 
@@ -110,7 +113,16 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 		// A run that failed without naming a test (a fatal error, no tests) must not look passed.
 		if failures.isEmpty, status != 0 { item.failures = [FailureItem(nil)] }
 		reload()
+		guard !hasOpened, !item.failures.isEmpty, runs.contains(where: { $0 === item }) else { return }
+		hasOpened = true
+		// The tab in front of the project's frontmost window.
+		NSApp.orderedWindows.lazy.compactMap { $0.delegate as? DocumentWindow }
+			.first { $0.project === self.project && $0.window.isVisible }?
+			.showTestResults()
 	}
+
+	/// Puts the keyboard focus on the list.
+	func focus() { view.window?.makeFirstResponder(outline) }
 
 	private func reload() {
 		rows = runs.filter { !$0.failures.isEmpty }
