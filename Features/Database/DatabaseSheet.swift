@@ -61,6 +61,7 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 	private let password = NSSecureTextField()
 	private let database = NSTextField()
 	private let file = NSTextField()
+	private let caFile = NSTextField()
 	private let useSSH = NSButton(checkboxWithTitle: Strings.database.useSSHTunnel, target: nil, action: nil)
 	private let sshHost = NSTextField()
 	private let sshUser = NSTextField()
@@ -111,13 +112,14 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		}
 		kind.target = self
 		kind.action = #selector(changed(_:))
-		for field in [name, host, port, user, password, database, file, sshHost, sshUser, sshKey] {
+		for field in [name, host, port, user, password, database, file, caFile, sshHost, sshUser, sshKey] {
 			field.delegate = self
 		}
 		name.placeholderString = Strings.common.required
 		host.placeholderString = "localhost"
 		port.alignment = .right
 		sshKey.placeholderString = Strings.connection.fromSSHConfig
+		caFile.placeholderString = Strings.database.systemAuthorities
 		password.placeholderString = Strings.connection.storedInKeychain
 		useSSH.target = self
 		useSSH.action = #selector(changed(_:))
@@ -154,6 +156,13 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 			grid.addRow(with: [label(Strings.connection.user), user]),
 			grid.addRow(with: [label(Strings.connection.password), password]),
 			grid.addRow(with: [label(Strings.database.databaseLabel), database]),
+		]
+		let tlsNote = NSTextField(wrappingLabelWithString: Strings.database.tlsHint)
+		tlsNote.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		tlsNote.textColor = .secondaryLabelColor
+		networkRows += [
+			grid.addRow(with: [label(Strings.database.caFileLabel), withButton(caFile, choose(#selector(chooseCAFile(_:))))]),
+			grid.addRow(with: [NSGridCell.emptyContentView, tlsNote]),
 		]
 		let fileButtons = NSStackView(views: [
 			choose(#selector(chooseFile(_:))),
@@ -216,6 +225,7 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		user.stringValue = c.user
 		database.stringValue = c.database
 		file.stringValue = c.file
+		caFile.stringValue = c.caFile ?? ""
 		useSSH.state = c.ssh == nil ? .off : .on
 		sshHost.stringValue = c.ssh?.host ?? ""
 		sshUser.stringValue = c.ssh?.user ?? ""
@@ -235,6 +245,8 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		c.user = user.stringValue
 		c.database = database.stringValue
 		c.file = file.stringValue
+		let authority = caFile.stringValue.trimmingCharacters(in: .whitespaces)
+		c.caFile = authority.isEmpty || !c.kind.isNetwork ? nil : authority
 		c.ssh = useSSH.state == .on && c.kind.isNetwork
 			? .init(host: sshHost.stringValue.trimmingCharacters(in: .whitespaces), user: sshUser.stringValue,
 			        keyFile: sshKey.stringValue)
@@ -305,6 +317,18 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 			guard response == .OK, let url = open.url, let self else { return }
 			MainActor.assumeIsolated {
 				self.sshKey.stringValue = url.path
+				self.update()
+			}
+		}
+	}
+
+	@objc private func chooseCAFile(_ sender: Any?) {
+		let open = NSOpenPanel()
+		open.message = Strings.database.chooseCAFile
+		open.beginSheetModal(for: panel) { [weak self] response in
+			guard response == .OK, let url = open.url, let self else { return }
+			MainActor.assumeIsolated {
+				self.caFile.stringValue = url.path
 				self.update()
 			}
 		}

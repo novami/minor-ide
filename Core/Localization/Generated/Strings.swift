@@ -150,11 +150,15 @@ nonisolated extension L10n {
 			"allowWrites": "Allow Writes",
 			"allowWritesInfo": "This is a production database. Writing stays allowed until you turn it off or close the project’s windows.",
 			"allowWritesQuestion": "Allow writing to “{name}”?",
+			"badCAFile": "“{name}” holds no certificate.",
+			"caFileLabel": "CA File:",
 			"cancelled": "The query was stopped.",
+			"certificateRejected": "The certificate of the server could not be verified. {reason}",
 			"changedRows": {
 				"one": "{count} row changed",
 				"other": "{count} rows changed"
 			},
+			"chooseCAFile": "Choose the certificate of the authority that signed the server’s certificate.",
 			"chooseConnection": "Choose Connection",
 			"chooseConnectionFirst": "Choose a connection, then run the statement again.",
 			"chooseSQLiteFile": "Choose the SQLite database file.",
@@ -162,6 +166,9 @@ nonisolated extension L10n {
 			"connect": "Connect",
 			"connecting": "Connecting…",
 			"connection": "Connection",
+			"connectionFailed": "Could not connect to the server. {reason}",
+			"connectionLost": "The connection to the server was lost. {reason}",
+			"connectionTimedOut": "The server did not answer in time.",
 			"copyName": "Copy Name",
 			"copyRows": "Copy Rows",
 			"copyValue": "Copy Value",
@@ -181,10 +188,13 @@ nonisolated extension L10n {
 			"newSQLiteFile": "Create a new, empty SQLite database.",
 			"noConnections": "Add a database in the right panel first.",
 			"noTables": "The database has no tables.",
-			"notSupportedYet": "Only SQLite databases can be opened so far.",
+			"notSupportedYet": "PostgreSQL and SSH tunnels are not supported yet.",
+			"nulCharacter": "The statement contains a NUL character.",
 			"panelEmpty": "Results of SQL statements will appear here.",
+			"passwordNeedsTLS": "The server asks for the password itself, which is sent only over an encrypted connection.",
 			"productionDatabase": "Production database",
 			"productionHint": "Shown in red and opened read-only by default.",
+			"protocolError": "The server sent an unexpected reply.",
 			"refresh": "Refresh",
 			"results": "Results",
 			"rollBack": "Roll Back",
@@ -198,13 +208,19 @@ nonisolated extension L10n {
 			"runStatement": "Run SQL Statement",
 			"running": "Running…",
 			"schema": "Tables",
+			"serverTooOld": "The server is too old. MySQL 5.7 or MariaDB 10.2 or newer is needed.",
+			"serverWithoutTLS": "The server offers no encrypted connection. Only a server on this Mac without a CA file is used without one.",
 			"showData": "Show Data",
 			"sshHostLabel": "SSH Host:",
 			"sshUserLabel": "SSH User:",
 			"stop": "Stop",
 			"stopQuery": "Stop SQL Query",
+			"systemAuthorities": "System certificates",
+			"tlsHint": "Certificates are always verified, except for localhost without a CA file.",
 			"transactionOpen": "transaction open",
-			"useSSHTunnel": "Connect through an SSH tunnel"
+			"unsupportedAuthentication": "The authentication method “{plugin}” is not supported.",
+			"useSSHTunnel": "Connect through an SSH tunnel",
+			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back."
 		},
 		"docker": {
 			"containers": "Containers",
@@ -973,8 +989,12 @@ nonisolated public enum Strings {
 		public static var allowWrites: String { L10n.string("database.allowWrites") }
 		public static var allowWritesInfo: String { L10n.string("database.allowWritesInfo") }
 		public static func allowWritesQuestion(name: some CustomStringConvertible) -> String { L10n.string("database.allowWritesQuestion", ["name": .text(String(describing: name))]) }
+		public static func badCAFile(name: some CustomStringConvertible) -> String { L10n.string("database.badCAFile", ["name": .text(String(describing: name))]) }
+		public static var caFileLabel: String { L10n.string("database.caFileLabel") }
 		public static var cancelled: String { L10n.string("database.cancelled") }
+		public static func certificateRejected(reason: some CustomStringConvertible) -> String { L10n.string("database.certificateRejected", ["reason": .text(String(describing: reason))]) }
 		public static func changedRows(count: Int) -> String { L10n.string("database.changedRows", count: count) }
+		public static var chooseCAFile: String { L10n.string("database.chooseCAFile") }
 		public static var chooseConnection: String { L10n.string("database.chooseConnection") }
 		public static var chooseConnectionFirst: String { L10n.string("database.chooseConnectionFirst") }
 		public static var chooseSQLiteFile: String { L10n.string("database.chooseSQLiteFile") }
@@ -982,6 +1002,9 @@ nonisolated public enum Strings {
 		public static var connect: String { L10n.string("database.connect") }
 		public static var connecting: String { L10n.string("database.connecting") }
 		public static var connection: String { L10n.string("database.connection") }
+		public static func connectionFailed(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionFailed", ["reason": .text(String(describing: reason))]) }
+		public static func connectionLost(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionLost", ["reason": .text(String(describing: reason))]) }
+		public static var connectionTimedOut: String { L10n.string("database.connectionTimedOut") }
 		public static var copyName: String { L10n.string("database.copyName") }
 		public static var copyRows: String { L10n.string("database.copyRows") }
 		public static var copyValue: String { L10n.string("database.copyValue") }
@@ -999,9 +1022,12 @@ nonisolated public enum Strings {
 		public static var noConnections: String { L10n.string("database.noConnections") }
 		public static var noTables: String { L10n.string("database.noTables") }
 		public static var notSupportedYet: String { L10n.string("database.notSupportedYet") }
+		public static var nulCharacter: String { L10n.string("database.nulCharacter") }
 		public static var panelEmpty: String { L10n.string("database.panelEmpty") }
+		public static var passwordNeedsTLS: String { L10n.string("database.passwordNeedsTLS") }
 		public static var productionDatabase: String { L10n.string("database.productionDatabase") }
 		public static var productionHint: String { L10n.string("database.productionHint") }
+		public static var protocolError: String { L10n.string("database.protocolError") }
 		public static var refresh: String { L10n.string("database.refresh") }
 		public static var results: String { L10n.string("database.results") }
 		public static var rollBack: String { L10n.string("database.rollBack") }
@@ -1012,13 +1038,19 @@ nonisolated public enum Strings {
 		public static var runStatement: String { L10n.string("database.runStatement") }
 		public static var running: String { L10n.string("database.running") }
 		public static var schema: String { L10n.string("database.schema") }
+		public static var serverTooOld: String { L10n.string("database.serverTooOld") }
+		public static var serverWithoutTLS: String { L10n.string("database.serverWithoutTLS") }
 		public static var showData: String { L10n.string("database.showData") }
 		public static var sshHostLabel: String { L10n.string("database.sshHostLabel") }
 		public static var sshUserLabel: String { L10n.string("database.sshUserLabel") }
 		public static var stop: String { L10n.string("database.stop") }
 		public static var stopQuery: String { L10n.string("database.stopQuery") }
+		public static var systemAuthorities: String { L10n.string("database.systemAuthorities") }
+		public static var tlsHint: String { L10n.string("database.tlsHint") }
 		public static var transactionOpen: String { L10n.string("database.transactionOpen") }
+		public static func unsupportedAuthentication(plugin: some CustomStringConvertible) -> String { L10n.string("database.unsupportedAuthentication", ["plugin": .text(String(describing: plugin))]) }
 		public static var useSSHTunnel: String { L10n.string("database.useSSHTunnel") }
+		public static var writeTransactionRefused: String { L10n.string("database.writeTransactionRefused") }
 	}
 	nonisolated public enum docker {
 		public static var containers: String { L10n.string("docker.containers") }

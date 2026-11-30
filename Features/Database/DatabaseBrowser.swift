@@ -120,7 +120,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	private func open(_ row: SavedRow) -> Bool {
 		let workspace = project.databases
 		guard let target = workspace.targets.first(where: { $0.id == row.id && $0.scope == row.scope }),
-		      target.connection.kind == .sqlite else { return false }
+		      target.connection.kind != .postgresql else { return false }
 		opened = target
 		items = []
 		outline.reloadData()
@@ -156,10 +156,10 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 			do {
 				let tables = try await project.databases.session(for: target).tables()
 				guard load == loads, opened == target else { return }
-				let expanded = Set(items.filter { outline.isItemExpanded($0) }.map(\.table.name))
+				let expanded = Set(items.filter { outline.isItemExpanded($0) }.map(\.table.displayName))
 				items = tables.map(TableItem.init)
 				outline.reloadData()
-				for item in items where expanded.contains(item.table.name) { outline.expandItem(item) }
+				for item in items where expanded.contains(item.table.displayName) { outline.expandItem(item) }
 				show(tables.isEmpty ? Strings.database.noTables : "")
 			} catch is CancellationError {
 				// Closed or interrupted; Refresh reads again.
@@ -179,7 +179,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		Task {
 			defer { item.loading = false }
 			do {
-				let columns = try await project.databases.session(for: target).columns(of: item.table.name)
+				let columns = try await project.databases.session(for: target).columns(of: item.table)
 				item.columns = columns.map(ColumnItem.init)
 				outline.reloadItem(item, reloadChildren: true)
 			} catch is CancellationError {
@@ -230,7 +230,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 				let session = try await project.databases.session(for: target)
 				window.showQueryPanel()
 				project.query.select(target)
-				project.query.run(session.selectAll(from: item.table.name), on: target)
+				project.query.run(session.selectAll(from: item.table), on: target)
 			} catch is CancellationError {
 				// The connection changed meanwhile.
 			} catch {
@@ -240,7 +240,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	}
 
 	@objc private func copyName(_ sender: Any?) {
-		let name = (clicked as? TableItem)?.table.name ?? (clicked as? ColumnItem)?.column.name
+		let name = (clicked as? TableItem)?.table.displayName ?? (clicked as? ColumnItem)?.column.name
 		guard let name else { return }
 		NSPasteboard.general.clearContents()
 		NSPasteboard.general.setString(name, forType: .string)
@@ -278,7 +278,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		let symbol: String
 		let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
 		if let item = item as? TableItem {
-			text = NSMutableAttributedString(string: item.table.name, attributes: [.font: font])
+			text = NSMutableAttributedString(string: item.table.displayName, attributes: [.font: font])
 			symbol = item.table.isView ? "eye" : "tablecells"
 		} else if let column = (item as? ColumnItem)?.column {
 			text = NSMutableAttributedString(string: column.name, attributes: [.font: font])

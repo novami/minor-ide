@@ -1,5 +1,15 @@
 import Foundation
 
+/// Bounds of what a result keeps.
+nonisolated public enum DatabaseLimits {
+	/// Longer text is cut.
+	public static let text = 10_000
+	/// A result stops growing at this many bytes.
+	public static let resultBytes = 64 << 20
+	/// The most rows a table is read with.
+	public static let tableRows = 10_000
+}
+
 /// One cell of a result.
 nonisolated public enum DatabaseValue: Sendable, Equatable {
 	case null
@@ -28,6 +38,16 @@ nonisolated public struct QueryResult: Sendable, Equatable {
 nonisolated public struct SchemaTable: Sendable, Equatable {
 	public let name: String
 	public let isView: Bool
+	/// The database holding it, when tables of several are listed.
+	public let schema: String?
+
+	public init(name: String, isView: Bool = false, schema: String? = nil) {
+		self.name = name
+		self.isView = isView
+		self.schema = schema
+	}
+
+	public var displayName: String { schema.map { $0 + "." + name } ?? name }
 }
 
 nonisolated public struct SchemaColumn: Sendable, Equatable {
@@ -50,14 +70,16 @@ nonisolated public struct DatabaseError: LocalizedError, Equatable {
 nonisolated public protocol DatabaseSession: AnyObject, Sendable {
 	/// Whether statements may change data.
 	var isWritable: Bool { get }
+	/// False once closed or the connection was lost.
+	var isOpen: Bool { get }
 	func tables() async throws -> [SchemaTable]
-	func columns(of table: String) async throws -> [SchemaColumn]
+	func columns(of table: SchemaTable) async throws -> [SchemaColumn]
 	/// Runs one or more statements; the rows are those of the last one returning any, at most
 	/// `limit`. Throws `CancellationError` after `cancel()`.
 	func run(_ sql: String, limit: Int) async throws -> QueryResult
 	/// Interrupts the running `run`.
 	func cancel()
 	/// A statement reading a whole table.
-	func selectAll(from table: String) -> String
+	func selectAll(from table: SchemaTable) -> String
 	func close()
 }
