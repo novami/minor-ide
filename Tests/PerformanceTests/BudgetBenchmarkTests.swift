@@ -1,0 +1,165 @@
+import AppKit
+import XCTest
+@testable import MinorIDE
+
+/// The performance budgets of CONTRIBUTING.md, measured in a Release build on reference
+/// hardware; skipped elsewhere (Debug and CI timings say nothing about them):
+///
+///     TEST_RUNNER_MINORIDE_BENCHMARK=1 xcodebuild test -scheme MinorIDE -configuration Release \
+///       -destination 'platform=macOS,arch=arm64' ENABLE_TESTABILITY=YES \
+///       -only-testing:MinorIDETests/BudgetBenchmarkTests -parallel-testing-enabled NO
+///
+/// Idle memory is not measured here: the test host is not an idle application.
+@MainActor
+final class BudgetBenchmarkTests: XCTestCase {
+	private var folder: URL!
+	/// Stays open: closing the last window would quit the test host.
+	private static let keeper: NSWindow = {
+		let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 100, height: 100), styleMask: [.titled], backing: .buffered, defer: false)
+		window.isReleasedWhenClosed = false
+		return window
+	}()
+
+	override func setUp() async throws {
+		try XCTSkipUnless(ProcessInfo.processInfo.environment["MINORIDE_BENCHMARK"] == "1", "Benchmarks are not requested")
+		folder = FileManager.default.temporaryDirectory.appendingPathComponent("Benchmark-\(UUID().uuidString)")
+		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		Self.keeper.orderFront(nil)
+	}
+
+	override func tearDown() async throws {
+		if let folder { try? FileManager.default.removeItem(at: folder) }
+	}
+
+	/// A PHP class of about `methods` × 8 lines.
+	private func phpSource(methods: Int) -> String {
+		let body = (0..<methods).map { i in
+			"""
+				/** Returns the label of an item. */
+				public function label\(i)(Item $item, int $count = \(i)): string
+				{
+					$name = $item->getName() ?? 'unknown';
+					return sprintf("%s (%d) {$item->id}", $name, $count + \(i)); // formatted
+				}
+
+
+			"""
+		}.joined()
+		return "<?php\n\ndeclare(strict_types=1);\n\nnamespace App\\Model;\n\nfinal class Labels\n{\n\(body)}\n"
+	}
+
+	private func report(_ name: String, _ samples: [Double], percentile: Double, budget: Double,
+	                    file: StaticString = #filePath, line: UInt = #line) {
+		let sorted = samples.sorted()
+		guard !sorted.isEmpty else { return XCTFail("\(name): nothing measured", file: file, line: line) }
+		let value = sorted[min(sorted.count - 1, Int(Double(sorted.count) * percentile))] * 1000
+		let median = sorted[sorted.count / 2] * 1000
+		print(String(format: "BENCHMARK %@: median %.3f ms, p%.0f %.3f ms, budget %.0f ms (%d samples)",
+		             name, median, percentile * 100, value, budget, sorted.count))
+		XCTAssertLessThan(value, budget, name, file: file, line: line)
+	}
+
+	private func seconds(_ body: () throws -> Void) rethrows -> Double {
+		let start = ContinuousClock.now
+		try body()
+		let d = (ContinuousClock.now - start).components
+		return Double(d.seconds) + Double(d.attoseconds) * 1e-18
+	}
+
+	private func window(with editor: EditorView) -> NSWindow {
+		let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 800), styleMask: [.titled], backing: .buffered, defer: false)
+		window.isReleasedWhenClosed = false
+		let scroll = NSScrollView(frame: window.contentView!.bounds)
+		scroll.documentView = editor
+		window.contentView = scroll
+		GutterView.install(for: editor)
+		editor.updateSize()
+		window.makeKeyAndOrderFront(nil)
+		window.makeFirstResponder(editor)
+		window.displayIfNeeded()
+		CATransaction.flush()
+		return window
+	}
+
+	func testKeyPressToCommit() throws {
+		let url = folder.appendingPathComponent("Labels.php")
+		try phpSource(methods: 600).write(to: url, atomically: true, encoding: .utf8)
+		let document = try FileDocument.load(url)
+		let editor = EditorView(document: document.text)
+		let window = window(with: editor)
+		defer { window.close() }
+		editor.moveCaret(to: editor.rope.offset(ofLine: 12))
+		let monitor = LatencyMonitor(view: editor)
+		editor.latencyMonitor = monitor
+		for _ in 0..<500 {
+			let key = try XCTUnwrap(NSEvent.keyEvent(
+				with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+				windowNumber: window.windowNumber, context: nil, characters: "x", charactersIgnoringModifiers: "x",
+				isARepeat: false, keyCode: 7))
+			editor.keyDown(with: key)
+			RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+		}
+		XCTAssertEqual(monitor.commits.count, 500)
+		report("key press to commit", monitor.commits, percentile: 0.99, budget: 8)
+	}
+
+	func testRelexOfALine() throws {
+		var rope = Rope(phpSource(methods: 2000))
+		let highlighter = SyntaxHighlighter(lexer: SyntaxLanguage.php.lexer, lineCount: rope.lineCount)
+		let line = rope.lineCount / 2
+		_ = highlighter.tokens(line: line, in: rope)
+		var samples: [Double] = []
+		for _ in 0..<500 {
+			let offset = rope.offset(ofLine: line)
+			rope.replace(offset..<offset, with: " ")
+			samples.append(seconds {
+				highlighter.edit(firstLine: line, oldLastLine: line, newLastLine: line, in: rope)
+				_ = highlighter.tokens(line: line, in: rope)
+			})
+		}
+		report("relex of a line", samples, percentile: 0.99, budget: 1)
+	}
+
+	func testOpeningATenMegabyteFile() throws {
+		let source = phpSource(methods: 100)
+		let data = Data(String(repeating: source, count: 10_000_000 / source.utf8.count + 1).utf8.prefix(10_000_000))
+		let samples = try (0..<10).map { i in
+			let url = folder.appendingPathComponent("large\(i).php") // a new document each time
+			try data.write(to: url)
+			var opened: NSWindow?
+			let time = try seconds {
+				let document = try FileDocument.load(url)
+				opened = window(with: EditorView(document: document.text))
+			}
+			opened?.close()
+			return time
+		}
+		report("open a 10 MB file", samples, percentile: 0.9, budget: 300)
+	}
+
+	func testParsingACommonPHPFile() {
+		let bytes = Array(phpSource(methods: 50).utf8) // about 400 lines
+		var nodes = 0
+		let samples = (0..<200).map { _ in seconds { nodes = PHPParser.parse(bytes).nodes.count } }
+		XCTAssertGreaterThan(nodes, 500)
+		report("parse of a PHP file", samples, percentile: 0.99, budget: 2)
+	}
+
+	func testOpenByName() async throws {
+		for i in 0..<200 {
+			let directory = folder.appendingPathComponent("vendor/package\(i)/src")
+			try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+			for j in 0..<100 {
+				try Data().write(to: directory.appendingPathComponent("SomeClassName\(j).php"))
+			}
+		}
+		let index = PathIndex(root: folder)
+		index.build()
+		await withCheckedContinuation { c in index.whenReady { c.resume() } }
+		XCTAssertEqual(index.count, 20_000)
+		let samples = ["s", "scn", "package12some", "classname99", "nothingmatches"].flatMap { query in
+			(0..<20).map { _ in seconds { _ = index.search(query) } }
+		}
+		report("open by name", samples, percentile: 0.99, budget: 50)
+	}
+}

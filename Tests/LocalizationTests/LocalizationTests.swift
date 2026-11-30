@@ -83,6 +83,7 @@ final class LocalizerTests: XCTestCase {
 	}
 }
 
+#if DEBUG // the tooling is not part of Release builds, which benchmarks test
 final class ToolingTests: XCTestCase {
 	/// The real language files: Czech complete, no unused or missing keys (CI gate, was `make l10n-check`).
 	func testShippedLanguageFilesAreValid() {
@@ -144,3 +145,4 @@ final class ToolingTests: XCTestCase {
 		XCTAssertEqual(report.completeness.first?.done, 0)
 	}
 }
+#endif
