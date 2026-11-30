@@ -42,7 +42,7 @@ enum Databases {
 
 /// Sheet for adding or editing a saved database connection. Testing and connecting come in phase 6.
 @MainActor
-final class DatabaseSheet: NSObject, NSTextFieldDelegate {
+final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegate {
 	private static let kinds: [(DatabaseConnection.Kind, String)] = [
 		(.mysql, "MySQL / MariaDB"), (.postgresql, "PostgreSQL"), (.sqlite, "SQLite"),
 	]
@@ -155,7 +155,15 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate {
 			grid.addRow(with: [label(Strings.connection.password), password]),
 			grid.addRow(with: [label(Strings.database.databaseLabel), database]),
 		]
-		fileRows = [grid.addRow(with: [label(Strings.database.fileLabel), withButton(file, choose(#selector(chooseFile(_:))))])]
+		let fileButtons = NSStackView(views: [
+			choose(#selector(chooseFile(_:))),
+			NSButton(title: Strings.database.newFile, target: self, action: #selector(newFile(_:))),
+		])
+		fileButtons.spacing = 6
+		fileRows = [
+			grid.addRow(with: [label(Strings.database.fileLabel), file]),
+			grid.addRow(with: [NSGridCell.emptyContentView, fileButtons]),
+		]
 		let sshRow = grid.addRow(with: [NSGridCell.emptyContentView, useSSH])
 		sshRows = [
 			grid.addRow(with: [label(Strings.database.sshHostLabel), sshHost]),
@@ -252,12 +260,40 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate {
 		open.message = Strings.database.chooseSQLiteFile
 		open.beginSheetModal(for: panel) { [weak self] response in
 			guard response == .OK, let url = open.url, let self else { return }
+			MainActor.assumeIsolated { self.use(url) }
+		}
+	}
+
+	/// Creates an empty database file and fills it in.
+	@objc private func newFile(_ sender: Any?) {
+		let save = NSSavePanel()
+		save.message = Strings.database.newSQLiteFile
+		save.nameFieldStringValue = "database.sqlite"
+		save.delegate = self
+		save.beginSheetModal(for: panel) { [weak self] response in
+			guard response == .OK, let url = save.url, let self else { return }
 			MainActor.assumeIsolated {
-				self.file.stringValue = url.path
-				if self.name.stringValue.isEmpty { self.name.stringValue = url.deletingPathExtension().lastPathComponent }
-				self.update()
+				do {
+					try SQLiteSession.create(at: url)
+					self.use(url)
+				} catch {
+					NSAlert(error: error).beginSheetModal(for: self.panel, completionHandler: nil)
+				}
 			}
 		}
+	}
+
+	/// An existing database is never replaced by an empty one.
+	func panel(_ sender: Any, validate url: URL) throws {
+		if SQLiteSession.exists(at: url) {
+			throw DatabaseError(Strings.database.fileExists(name: url.lastPathComponent))
+		}
+	}
+
+	private func use(_ url: URL) {
+		file.stringValue = url.path
+		if name.stringValue.isEmpty { name.stringValue = url.deletingPathExtension().lastPathComponent }
+		update()
 	}
 
 	@objc private func chooseKey(_ sender: Any?) {

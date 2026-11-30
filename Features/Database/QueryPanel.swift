@@ -4,11 +4,14 @@ import AppKit
 /// connection and lists the result.
 @MainActor
 final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSMenuItemValidation {
-	static let rowLimit = 1000
+	/// The choices of how many rows of a result are read, and the preference holding one.
+	static let rowLimits = [100, 500, 1000, 5000, 10_000]
+	private static let rowLimitKey = "SQLRowLimit"
 
 	let view = NSView()
 	private let workspace: DatabaseWorkspace
 	private let connections = NSPopUpButton()
+	private let limit = NSPopUpButton()
 	private let stopButton = NSButton(title: "Stop", target: nil, action: nil)
 	private let writes = NSButton(checkboxWithTitle: Strings.database.allowWrites, target: nil, action: nil)
 	private let status = NSTextField(wrappingLabelWithString: "")
@@ -35,6 +38,12 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		connections.target = self
 		connections.action = #selector(picked(_:))
 		connections.setAccessibilityLabel(Strings.database.connection)
+		limit.controlSize = .small
+		for rows in Self.rowLimits { limit.addItem(withTitle: Strings.database.rowCount(count: rows)) }
+		limit.target = self
+		limit.action = #selector(pickedLimit(_:))
+		limit.toolTip = Strings.database.rowLimit
+		limit.setAccessibilityLabel(Strings.database.rowLimit)
 		stopButton.title = Strings.database.stop
 		stopButton.target = self
 		stopButton.action = #selector(stop(_:))
@@ -67,7 +76,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		scroll.hasHorizontalScroller = true
 		scroll.autohidesScrollers = true
 
-		let bar = NSStackView(views: [connections, stopButton, writes])
+		let bar = NSStackView(views: [connections, limit, stopButton, writes])
 		bar.spacing = 8
 		for v in [bar, status, scroll] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
@@ -93,7 +102,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	private func reloadConnections() {
 		targets = workspace.targets
 		let previous = selected
-		selected = previous.flatMap { old in targets.first { $0.isSame(old) } }
+		selected = previous.flatMap { old in targets.first { $0.isSame(old) } } ?? workspace.remembered
 		// With one connection there is nothing to choose; otherwise the choice is the user's.
 		if selected == nil && targets.count == 1 { selected = targets.first }
 		if let previous, selected != previous {
@@ -122,6 +131,13 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		writes.isHidden = selected?.connection.production != true
 		writes.state = selected.map(workspace.isWritable) == true ? .on : .off
 		writes.isEnabled = running == nil
+		let stored = UserDefaults.standard.integer(forKey: Self.rowLimitKey)
+		limit.selectItem(at: Self.rowLimits.firstIndex(of: stored) ?? Self.rowLimits.firstIndex(of: 1000) ?? 0)
+		limit.isEnabled = running == nil
+	}
+
+	@objc private func pickedLimit(_ sender: Any?) {
+		UserDefaults.standard.set(Self.rowLimits[limit.indexOfSelectedItem], forKey: Self.rowLimitKey)
 	}
 
 	@objc private func picked(_ sender: Any?) {
@@ -132,7 +148,9 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 
 	/// Chooses the connection statements run against; ignored while one runs.
 	func select(_ target: DatabaseTarget) {
-		guard running == nil, selected != target else { return }
+		guard running == nil else { return }
+		workspace.remembered = target
+		guard selected != target else { return }
 		selected = target
 		show(QueryResult())
 		report("")
@@ -185,12 +203,13 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		show(QueryResult())
 		report(Strings.database.running)
 		let started = ContinuousClock.now
+		let maxRows = Self.rowLimits[max(limit.indexOfSelectedItem, 0)]
 		running = Task {
 			do {
 				let session = try await workspace.session(for: target)
 				try Task.checkCancellation()
 				runningSession = session
-				let result = try await session.run(sql, limit: Self.rowLimit)
+				let result = try await session.run(sql, limit: maxRows)
 				finish()
 				transaction = result.inTransaction ? target : nil
 				show(result)

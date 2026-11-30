@@ -25,3 +25,4 @@ All notable changes are listed here. The project has no tagged release yet.
 - **Docker** in a trusted project: the services of the Compose file in the bottom panel, with up (warning about access to the Mac), stop, restart, down without removing volumes, build, logs and a shell in terminal tabs. All containers and images of the engine are listed with resource use; removal asks first, never takes volumes and never forces an image away.
 - PHP in a Compose service: **File › Toolchains…** can run PHP files, tests, Composer, PHPStan and the built-in declarations in a container.
 - **SQLite** databases: tables and columns in the right panel; **Database** menu with a new SQL query and Run SQL Statement (⌃⌘↩), results in the bottom panel. Production connections are read only until writing is allowed.
+- SQLite: **New…** creates an empty database, the number of rows read can be chosen, and each project remembers its chosen connection.
