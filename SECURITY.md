@@ -66,7 +66,9 @@ The database connection, with its TLS rules, goes through the socket: `localhost
 server, and without a CA file the unverified or plain connection runs inside SSH up to that server.
 Questions of `ssh` are shown to the user. Answers travel through named pipes, never through
 arguments, the environment or a file. A password or passphrase is remembered only on request, in
-the Keychain, and is filed under the exact question, so another host or key never receives it; text
+the Keychain, and is filed under the exact question, a password also under the users, hosts and
+ports of the route as `ssh -G` reads them (the ports of a jump host's own jumps are not followed),
+so another server or key never receives it; text
 a server asks on its own is never taken for a host key question. `ssh` runs under a fixed script
 that ends it when the app quits or crashes.
 
