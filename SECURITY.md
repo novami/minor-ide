@@ -35,7 +35,8 @@ connections.
 
 ## Databases
 
-SQLite files are opened through the system library, never created, with the schema untrusted. A
+SQLite files are opened through the system library with the schema untrusted. Connecting never
+creates a file; **New…** in the connection form creates an empty one and replaces nothing. A
 connection marked as production opens the file read only and denies attaching other files until the
 user allows writing, which lasts while the project is open. A project's own connections are listed
 only in a trusted project. SQL runs only on the user's command; there is no query history.

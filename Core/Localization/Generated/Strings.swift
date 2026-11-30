@@ -169,13 +169,16 @@ nonisolated extension L10n {
 			"disconnect": "Disconnect",
 			"done": "Done",
 			"editDatabase": "Edit Database",
+			"fileExists": "“{name}” or its journal already exists. Enter another name, or use Choose for an existing database.",
 			"fileLabel": "File:",
 			"firstRows": {
 				"one": "First {count} row",
 				"other": "First {count} rows"
 			},
 			"menu": "Database",
+			"newFile": "New…",
 			"newQuery": "New SQL Query",
+			"newSQLiteFile": "Create a new, empty SQLite database.",
 			"noConnections": "Add a database in the right panel first.",
 			"noTables": "The database has no tables.",
 			"notSupportedYet": "Only SQLite databases can be opened so far.",
@@ -191,6 +194,7 @@ nonisolated extension L10n {
 				"one": "{count} row",
 				"other": "{count} rows"
 			},
+			"rowLimit": "Most rows read from a result",
 			"runStatement": "Run SQL Statement",
 			"running": "Running…",
 			"schema": "Tables",
@@ -985,10 +989,13 @@ nonisolated public enum Strings {
 		public static var disconnect: String { L10n.string("database.disconnect") }
 		public static var done: String { L10n.string("database.done") }
 		public static var editDatabase: String { L10n.string("database.editDatabase") }
+		public static func fileExists(name: some CustomStringConvertible) -> String { L10n.string("database.fileExists", ["name": .text(String(describing: name))]) }
 		public static var fileLabel: String { L10n.string("database.fileLabel") }
 		public static func firstRows(count: Int) -> String { L10n.string("database.firstRows", count: count) }
 		public static var menu: String { L10n.string("database.menu") }
+		public static var newFile: String { L10n.string("database.newFile") }
 		public static var newQuery: String { L10n.string("database.newQuery") }
+		public static var newSQLiteFile: String { L10n.string("database.newSQLiteFile") }
 		public static var noConnections: String { L10n.string("database.noConnections") }
 		public static var noTables: String { L10n.string("database.noTables") }
 		public static var notSupportedYet: String { L10n.string("database.notSupportedYet") }
@@ -1001,6 +1008,7 @@ nonisolated public enum Strings {
 		public static var rollBackInfo: String { L10n.string("database.rollBackInfo") }
 		public static var rollBackQuestion: String { L10n.string("database.rollBackQuestion") }
 		public static func rowCount(count: Int) -> String { L10n.string("database.rowCount", count: count) }
+		public static var rowLimit: String { L10n.string("database.rowLimit") }
 		public static var runStatement: String { L10n.string("database.runStatement") }
 		public static var running: String { L10n.string("database.running") }
 		public static var schema: String { L10n.string("database.schema") }

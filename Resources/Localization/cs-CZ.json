@@ -178,6 +178,7 @@
 		"disconnect": "Odpojit",
 		"done": "Hotovo",
 		"editDatabase": "Upravit databázi",
+		"fileExists": "„{name}“ nebo jeho žurnál už existuje. Zadejte jiný název, nebo existující databázi vyberte tlačítkem Vybrat.",
 		"fileLabel": "Soubor:",
 		"firstRows": {
 			"one": "První {count} řádek",
@@ -186,7 +187,9 @@
 			"other": "Prvních {count} řádků"
 		},
 		"menu": "Databáze",
+		"newFile": "Nová…",
 		"newQuery": "Nový SQL dotaz",
+		"newSQLiteFile": "Vytvořit novou prázdnou databázi SQLite.",
 		"noConnections": "Nejdřív přidejte databázi v pravém panelu.",
 		"noTables": "Databáze nemá žádné tabulky.",
 		"notSupportedYet": "Zatím lze otevřít jen databáze SQLite.",
@@ -204,6 +207,7 @@
 			"many": "{count} řádku",
 			"other": "{count} řádků"
 		},
+		"rowLimit": "Nejvyšší počet řádků načtených z výsledku",
 		"runStatement": "Spustit SQL příkaz",
 		"running": "Běží…",
 		"schema": "Tabulky",

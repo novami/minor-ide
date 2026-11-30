@@ -89,6 +89,19 @@ final class SQLiteSessionTests: XCTestCase {
 		XCTAssertEqual(after.rows, [[.integer(1)]])
 	}
 
+	func testCreatesOnlyNewDatabases() async throws {
+		let url = dir.appendingPathComponent("new.sqlite")
+		try SQLiteSession.create(at: url)
+		let session = try await SQLiteSession.open(path: url.path, writable: true)
+		defer { session.close() }
+		_ = try await session.run("CREATE TABLE t (a)", limit: 1)
+		XCTAssertThrowsError(try SQLiteSession.create(at: url))
+		XCTAssertGreaterThan(try Data(contentsOf: url).count, 0)
+		let orphan = dir.appendingPathComponent("gone.sqlite")
+		try Data([1]).write(to: URL(fileURLWithPath: orphan.path + "-journal"))
+		XCTAssertThrowsError(try SQLiteSession.create(at: orphan))
+	}
+
 	func testFindsTheStatementAtTheCursor() {
 		let sql = "SELECT ';';\n-- note; here\nCREATE TRIGGER t AFTER INSERT ON a BEGIN DELETE FROM b; END; \nSELECT 2\n-- end"
 		XCTAssertEqual(SQLStatements.ranges(in: sql).count, 3)

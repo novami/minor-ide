@@ -25,15 +25,20 @@ final class DatabaseWorkspace {
 		let session: any DatabaseSession
 	}
 
+	/// Preference holding the chosen connection of each project, by folder.
+	private static let selectionKey = "DatabaseSelection"
+
 	private let project: Project
+	private let defaults: UserDefaults
 	private var open: [Open] = []
 	private var unlocked: [DatabaseTarget] = []
 	/// Called after connections were added, changed or removed.
 	var onChange: [() -> Void] = []
 	private var observer: NSObjectProtocol?
 
-	init(project: Project) {
+	init(project: Project, defaults: UserDefaults = .standard) {
 		self.project = project
+		self.defaults = defaults
 		observer = NotificationCenter.default.addObserver(forName: .databasesDidChange, object: nil, queue: .main) { [weak self] _ in
 			MainActor.assumeIsolated { self?.reload() }
 		}
@@ -45,6 +50,23 @@ final class DatabaseWorkspace {
 		SavedList.scopes(project).flatMap { scope in
 			Databases.store(scope).load().map { DatabaseTarget(scope: scope, connection: $0) }
 		}
+	}
+
+	/// The connection last chosen in this project, while it is saved and listed.
+	var remembered: DatabaseTarget? {
+		get {
+			guard let key = defaults.dictionary(forKey: Self.selectionKey)?[ProjectTrust.key(project.url)] as? String else { return nil }
+			return targets.first { Self.key($0) == key }
+		}
+		set {
+			var all = defaults.dictionary(forKey: Self.selectionKey) ?? [:]
+			all[ProjectTrust.key(project.url)] = newValue.map(Self.key)
+			defaults.set(all, forKey: Self.selectionKey)
+		}
+	}
+
+	private static func key(_ target: DatabaseTarget) -> String {
+		(target.scope == .global ? "global:" : "project:") + target.id.uuidString
 	}
 
 	/// Closes what no longer matches a saved connection.

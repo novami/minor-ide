@@ -25,6 +25,19 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 
 	deinit { sqlite3_close_v2(db) }
 
+	/// Whether a database, or the journal of one, is at `url`.
+	public static func exists(at url: URL) -> Bool {
+		["", "-journal", "-wal"].contains { FileManager.default.fileExists(atPath: url.path + $0) }
+	}
+
+	/// Creates an empty database; nothing existing is overwritten, and a left-over journal
+	/// would be applied to the new file, so it counts as existing.
+	public static func create(at url: URL) throws {
+		guard !exists(at: url) else { throw CocoaError(.fileWriteFileExists) }
+		// An empty file is an empty database.
+		try Data().write(to: url, options: .withoutOverwriting)
+	}
+
 	/// Opens an existing database file; a missing one is not created.
 	public static func open(path: String, writable: Bool) async throws -> SQLiteSession {
 		try await Task.detached(priority: .userInitiated) {
