@@ -607,7 +607,7 @@
 		"installGo": "Nainstalujte Go z go.dev nebo přes Homebrew: brew install go",
 		"installed": "Nainstalováno",
 		"optional": "Volitelné.",
-		"optionalForPHP": "Volitelné: inteligence kódu PHP v MinorIDE funguje i bez něj.",
+		"optionalForPHP": "Volitelné: inteligence kódu PHP v MinorIDE funguje i bez něj. PHP nainstalujete přes Homebrew: brew install php",
 		"partOfMacOS": "Součást macOS.",
 		"pathFallback": "PATH z vašeho shellu se nepodařilo načíst, MinorIDE proto hledá i v /opt/homebrew/bin, /usr/local/bin a ~/go/bin.",
 		"pathInfo": "Nástroje se hledají podle PATH z vašeho přihlašovacího shellu. Chybějící nástroj vypne jen to, co ho potřebuje.",

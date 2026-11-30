@@ -32,7 +32,10 @@ struct ToolchainsView: View {
 				} header: {
 					Text(Strings.toolchains.title)
 				} footer: {
-					Text(failure ?? Strings.toolchains.info)
+					VStack(alignment: .leading, spacing: 6) {
+						Text(failure ?? Strings.toolchains.info)
+						if found?[.php]?.isEmpty == true { Text(Strings.tools.optionalForPHP).textSelection(.enabled) }
+					}
 				}
 			}
 			.formStyle(.grouped)
