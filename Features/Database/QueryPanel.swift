@@ -195,7 +195,13 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	var isRunning: Bool { running != nil }
 
 	/// How statements of the editor are split for the chosen connection.
-	var dialect: SQLStatements.Dialect { selected?.connection.kind == .mysql ? .mysql : .sqlite }
+	var dialect: SQLStatements.Dialect {
+		switch selected?.connection.kind {
+		case .mysql: .mysql
+		case .postgresql: .postgresql
+		case .sqlite, nil: .sqlite
+		}
+	}
 
 	/// `on`: the connection the statement was made for; it does not run against another one.
 	func run(_ sql: String, on expected: DatabaseTarget? = nil) {

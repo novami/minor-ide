@@ -119,15 +119,16 @@ final class DatabaseWorkspace {
 	private func connect(_ target: DatabaseTarget, writable: Bool) async throws -> any DatabaseSession {
 		let connection = target.connection
 		// A tunnel is never skipped in favour of a direct connection.
-		guard connection.kind != .postgresql, connection.ssh == nil else {
+		guard connection.ssh == nil else {
 			throw DatabaseError(Strings.database.notSupportedYet)
 		}
 		if connection.kind == .sqlite {
 			return try await SQLiteSession.open(path: (connection.file as NSString).expandingTildeInPath, writable: writable)
 		}
 		let password = await Databases.password(connection, in: target.scope) ?? ""
-		let options = MySQLOptions(host: connection.host, port: connection.effectivePort ?? 3306, user: connection.user,
-		                           password: password, database: connection.database, caFile: connection.caFile)
+		let options = ServerOptions(host: connection.host, port: connection.effectivePort ?? 0, user: connection.user,
+		                            password: password, database: connection.database, caFile: connection.caFile)
+		if connection.kind == .postgresql { return try await PostgresSession.open(options, writable: writable) }
 		return try await MySQLSession.open(options, writable: writable)
 	}
 

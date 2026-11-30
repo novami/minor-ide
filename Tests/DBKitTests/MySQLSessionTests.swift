@@ -42,11 +42,11 @@ final class MySQLProtocolTests: XCTestCase {
 /// Against a running server; skipped unless `TEST_RUNNER_MINORIDE_MYSQL` is
 /// `port|user|password|database`, optionally with `TEST_RUNNER_MINORIDE_MYSQL_CA`.
 final class MySQLSessionTests: XCTestCase {
-	private func options() throws -> MySQLOptions {
+	private func options() throws -> ServerOptions {
 		let environment = ProcessInfo.processInfo.environment
 		let parts = environment["MINORIDE_MYSQL"]?.components(separatedBy: "|") ?? []
 		try XCTSkipUnless(parts.count == 4, "No MySQL server configured")
-		return MySQLOptions(host: "127.0.0.1", port: Int(parts[0]) ?? 0, user: parts[1], password: parts[2], database: parts[3])
+		return ServerOptions(host: "127.0.0.1", port: Int(parts[0]) ?? 0, user: parts[1], password: parts[2], database: parts[3])
 	}
 
 	private func expectError(_ session: MySQLSession, _ sql: String, line: UInt = #line) async {

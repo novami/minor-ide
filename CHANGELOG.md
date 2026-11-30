@@ -27,3 +27,4 @@ All notable changes are listed here. The project has no tagged release yet.
 - **SQLite** databases: tables and columns in the right panel; **Database** menu with a new SQL query and Run SQL Statement (⌃⌘↩), results in the bottom panel. Production connections are read only until writing is allowed.
 - SQLite: **New…** creates an empty database, the number of rows read can be chosen, and each project remembers its chosen connection.
 - **MySQL** and **MariaDB** databases through an own client with verified TLS (not required for `localhost` without a CA file), the same tables, queries and read-only protection of production connections.
+- **PostgreSQL** databases with the same TLS rules and `SCRAM-SHA-256` sign-in; read-only connections run every statement in a read-only transaction.
