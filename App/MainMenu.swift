@@ -158,6 +158,8 @@ enum MainMenu {
 			let composerMenu = ComposerMenu()
 			composerMenu.delegate = composerMenu
 			composer.submenu = composerMenu
+			m.addItem(.separator())
+			m.item(Strings.docker.showServices, #selector(DocumentWindow.showDocker(_:)))
 		}
 
 		main.add(submenu: "Git") { m in

@@ -158,6 +158,38 @@ nonisolated extension L10n {
 			"sshUserLabel": "SSH User:",
 			"useSSHTunnel": "Connect through an SSH tunnel"
 		},
+		"docker": {
+			"downDetail": {
+				"one": "{count} container of this application is removed with its network. Data in containers is lost; volumes stay.",
+				"other": "{count} containers of this application are removed with their network. Data in containers is lost; volumes stay."
+			},
+			"downQuestion": "Remove the containers of this application?",
+			"failed": "The Docker command failed.",
+			"loading": "Reading Docker…",
+			"logs": "Logs",
+			"noComposeFile": "The project folder has no Compose file.",
+			"notCreated": "no container",
+			"notInstalled": "Docker is not installed.",
+			"notRunning": "Docker is not running. Start it and refresh.",
+			"panelEmpty": "The services of the project’s Compose file appear here.",
+			"refresh": "Refresh",
+			"restricted": "Docker is off in Restricted Mode.",
+			"riskCapability": "gets the capability {name}",
+			"riskDetail": "The containers could change or read more than this project:",
+			"riskDevice": "uses the device {path}",
+			"riskHost": "shares the host ({setting})",
+			"riskMount": "mounts {path}",
+			"riskPrivileged": "runs in privileged mode",
+			"riskQuestion": "Start services with access to this Mac?",
+			"riskUnconfined": "turns off a protection ({option})",
+			"runningCount": {
+				"one": "{running} of {count} service runs",
+				"other": "{running} of {count} services run"
+			},
+			"services": "Services",
+			"showServices": "Docker Services",
+			"startAnyway": "Start Anyway"
+		},
 		"find": {
 			"all": "All",
 			"done": "Done",
@@ -871,6 +903,32 @@ nonisolated public enum Strings {
 		public static var sshHostLabel: String { L10n.string("database.sshHostLabel") }
 		public static var sshUserLabel: String { L10n.string("database.sshUserLabel") }
 		public static var useSSHTunnel: String { L10n.string("database.useSSHTunnel") }
+	}
+	nonisolated public enum docker {
+		public static func downDetail(count: Int) -> String { L10n.string("docker.downDetail", count: count) }
+		public static var downQuestion: String { L10n.string("docker.downQuestion") }
+		public static var failed: String { L10n.string("docker.failed") }
+		public static var loading: String { L10n.string("docker.loading") }
+		public static var logs: String { L10n.string("docker.logs") }
+		public static var noComposeFile: String { L10n.string("docker.noComposeFile") }
+		public static var notCreated: String { L10n.string("docker.notCreated") }
+		public static var notInstalled: String { L10n.string("docker.notInstalled") }
+		public static var notRunning: String { L10n.string("docker.notRunning") }
+		public static var panelEmpty: String { L10n.string("docker.panelEmpty") }
+		public static var refresh: String { L10n.string("docker.refresh") }
+		public static var restricted: String { L10n.string("docker.restricted") }
+		public static func riskCapability(name: some CustomStringConvertible) -> String { L10n.string("docker.riskCapability", ["name": .text(String(describing: name))]) }
+		public static var riskDetail: String { L10n.string("docker.riskDetail") }
+		public static func riskDevice(path: some CustomStringConvertible) -> String { L10n.string("docker.riskDevice", ["path": .text(String(describing: path))]) }
+		public static func riskHost(setting: some CustomStringConvertible) -> String { L10n.string("docker.riskHost", ["setting": .text(String(describing: setting))]) }
+		public static func riskMount(path: some CustomStringConvertible) -> String { L10n.string("docker.riskMount", ["path": .text(String(describing: path))]) }
+		public static var riskPrivileged: String { L10n.string("docker.riskPrivileged") }
+		public static var riskQuestion: String { L10n.string("docker.riskQuestion") }
+		public static func riskUnconfined(option: some CustomStringConvertible) -> String { L10n.string("docker.riskUnconfined", ["option": .text(String(describing: option))]) }
+		public static func runningCount(count: Int, running: some CustomStringConvertible) -> String { L10n.string("docker.runningCount", count: count, ["running": .text(String(describing: running))]) }
+		public static var services: String { L10n.string("docker.services") }
+		public static var showServices: String { L10n.string("docker.showServices") }
+		public static var startAnyway: String { L10n.string("docker.startAnyway") }
 	}
 	nonisolated public enum find {
 		public static var all: String { L10n.string("find.all") }

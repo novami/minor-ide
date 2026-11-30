@@ -420,6 +420,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case PanelView.languageServersSection, PanelView.usagesSection, PanelView.problemsSection,
 		     PanelView.testsSection: break
 		case PanelView.gitSection: project?.git.focus()
+		case PanelView.dockerSection: project?.docker.focus()
 		default: focusTerminal(evenIfCollapsed: true)
 		}
 	}
@@ -450,6 +451,15 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.select(PanelView.gitSection)
 		if item.isCollapsed { togglePanel(item) }
 		project.git.focus()
+	}
+
+	/// Run › Docker Services: the Docker section of the bottom panel.
+	@objc func showDocker(_ sender: Any?) {
+		guard let project, let bottomPanel, let item = panels?.bottom else { return }
+		attachTerminal()
+		bottomPanel.select(PanelView.dockerSection)
+		if item.isCollapsed { togglePanel(item) }
+		project.docker.focus()
 	}
 
 	/// The Git menu's commands, with the panel shown for their progress and messages.
@@ -508,6 +518,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.setContent(project.problems.view, at: PanelView.problemsSection)
 		bottomPanel.setContent(project.testResults.view, at: PanelView.testsSection)
 		bottomPanel.setContent(project.git.view, at: PanelView.gitSection)
+		bottomPanel.setContent(project.docker.view, at: PanelView.dockerSection)
 		bottomPanel.setContent(project.languageServersPanel.view, at: PanelView.languageServersSection)
 	}
 
@@ -641,7 +652,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(showRecentFiles(_:)): return project != nil
 		case #selector(showLocalHistory(_:)):
 			return document.url != nil && FileDocument.history != nil
-		case #selector(openQuickly(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)):
+		case #selector(openQuickly(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)), #selector(showDocker(_:)):
 			return project != nil
 		case #selector(showToolchains(_:)): return project?.isTrusted == true
 		case #selector(toggleProjectTrust(_:)):

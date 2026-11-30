@@ -154,6 +154,38 @@
 		"sshUserLabel": "SSH User:",
 		"useSSHTunnel": "Connect through an SSH tunnel"
 	},
+	"docker": {
+		"downDetail": {
+			"one": "{count} container of this application is removed with its network. Data in containers is lost; volumes stay.",
+			"other": "{count} containers of this application are removed with their network. Data in containers is lost; volumes stay."
+		},
+		"downQuestion": "Remove the containers of this application?",
+		"failed": "The Docker command failed.",
+		"loading": "Reading Docker…",
+		"logs": "Logs",
+		"noComposeFile": "The project folder has no Compose file.",
+		"notCreated": "no container",
+		"notInstalled": "Docker is not installed.",
+		"notRunning": "Docker is not running. Start it and refresh.",
+		"panelEmpty": "The services of the project’s Compose file appear here.",
+		"refresh": "Refresh",
+		"restricted": "Docker is off in Restricted Mode.",
+		"riskCapability": "gets the capability {name}",
+		"riskDetail": "The containers could change or read more than this project:",
+		"riskDevice": "uses the device {path}",
+		"riskHost": "shares the host ({setting})",
+		"riskMount": "mounts {path}",
+		"riskPrivileged": "runs in privileged mode",
+		"riskQuestion": "Start services with access to this Mac?",
+		"riskUnconfined": "turns off a protection ({option})",
+		"runningCount": {
+			"one": "{running} of {count} service runs",
+			"other": "{running} of {count} services run"
+		},
+		"services": "Services",
+		"showServices": "Docker Services",
+		"startAnyway": "Start Anyway"
+	},
 	"find": {
 		"all": "All",
 		"done": "Done",

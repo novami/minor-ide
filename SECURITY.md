@@ -24,6 +24,7 @@ connections.
 | Hostile project files | a `.gitignore` or `.editorconfig` pattern that takes forever to match | globs match without backtracking; the PHP parser has a nesting and time limit; messages of a language server have a size limit |
 | Terminal output | a remote host reads the clipboard or disguises a link | OSC 52 can neither read nor write the clipboard; links open only for `http`, `https` and `mailto` |
 | Credentials in a clone address | a token in the process table and `.git/config` | addresses with a password or token are refused; `http://` and `git://` are refused; hooks and the `ext` transport are off |
+| Docker escape to the host | a Compose file with privileged mode, host sharing or a mount of `~` | no Docker command in Restricted Mode; before Up the files are read again and such settings must be confirmed (a warning, not a sandbox: builds and images run what the project says); Down never removes volumes |
 | Man in the middle | forged SSH host | Git runs SSH with `StrictHostKeyChecking=yes` (unless `GIT_SSH_COMMAND` is already set) |
 | Forged update | compromised GitHub account | MinorUpdater: HTTPS only, SHA-256 of the archive, same Developer ID Team ID, no downgrade |
 | Compromised dependency or CI | moved tag, malicious new version | `Package.resolved` pins commits (SwiftTerm to an exact version), workflows and GitHub Actions are pinned by commit, release secrets are passed one by one |
@@ -33,8 +34,8 @@ connections.
 
 ## Environment of started programs
 
-Git, gopls, `go` and PHPStan get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`, `GOFLAGS`
-and `SSH_AUTH_SOCK` taken from the login shell. The terminal starts a login shell with the
+Git, gopls, `go`, PHPStan and Docker get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
+`GOFLAGS`, `SSH_AUTH_SOCK`, `DOCKER_HOST` and `DOCKER_CONTEXT` taken from the login shell. The terminal starts a login shell with the
 app's environment. Variables set for the app are therefore visible to all of them. The PHP that
 generates stubs gets only `PATH`, `HOME` and `TMPDIR`.
 
@@ -42,7 +43,7 @@ generates stubs gets only `PATH`, `HOME` and `TMPDIR`.
 
 Not built yet; each needs its protection and test when it is: database and server connections
 (TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass),
-Docker, the debugger and run configurations (all off in Restricted Mode). Run commands are
+the debugger and run configurations (all off in Restricted Mode). Run commands are
 fixed argument lists without a composed shell string; Composer scripts and tests run code of the
 project. A commit, branch switch, pull or push from the Git panel runs the project's Git hooks
 and the transports its Git configuration allows; passwords come only from SSH agent or a Git

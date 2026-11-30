@@ -146,9 +146,10 @@ extension PanelView {
 	}
 
 	/// Bottom panel: the project's terminal, Find in Project, usages, problems, test results, Git
-	/// changes and the language servers.
+	/// changes, Docker and the language servers.
 	static let terminalSection = 0, searchSection = 1, usagesSection = 2, problemsSection = 3, testsSection = 4,
-	           gitSection = 5, languageServersSection = 6
+	           gitSection = 5, dockerSection = 6,
+	           languageServersSection = 7
 
 	static func bottom() -> PanelView {
 		PanelView(sections: [
@@ -170,10 +171,38 @@ extension PanelView {
 			Section(title: "Git", symbol: "arrow.triangle.branch",
 			        emptyTitle: Strings.git.noRepositoryTitle,
 			        emptyText: Strings.git.panelEmpty),
+			Section(title: "Docker", symbol: "shippingbox",
+			        emptyTitle: "Docker",
+			        emptyText: Strings.docker.panelEmpty),
 			Section(title: Strings.panel.languageServers, symbol: "gearshape.2",
 			        emptyTitle: Strings.panel.noLanguageServers,
 			        emptyText: Strings.panel.languageServersEmpty),
 		], label: Strings.panel.bottomPanel, defaultsKey: "BottomPanelSection", leading: true,
 		   hide: (#selector(DocumentWindow.toggleBottomPanel(_:)), "chevron.down", Strings.panel.hideBottomPanel))
+	}
+}
+
+/// Tells a panel when it comes on screen and leaves it.
+final class PanelContentView: NSView {
+	var onShow: (() -> Void)?
+	var onHide: (() -> Void)?
+
+	override func viewDidMoveToWindow() {
+		super.viewDidMoveToWindow()
+		if window != nil { onShow?() } else { onHide?() }
+	}
+}
+
+/// A table of a panel with its own actions for Return and Space.
+final class ActionTable: NSTableView {
+	var onReturn: (() -> Void)?
+	var onSpace: (() -> Void)?
+
+	override func keyDown(with event: NSEvent) {
+		switch event.keyCode {
+		case 36, 76: onReturn?()
+		case 49: onSpace?()
+		default: super.keyDown(with: event)
+		}
 	}
 }

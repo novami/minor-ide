@@ -5,10 +5,10 @@ import AppKit
 /// Restricted Mode.
 @MainActor
 final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTextViewDelegate, NSMenuDelegate {
-	let view = GitPanelView()
+	let view = PanelContentView()
 	private let project: Project
 	private let status = NSTextField(labelWithString: "")
-	private let table = GitTable()
+	private let table = ActionTable()
 	private let messageScroll = NSTextView.scrollableTextView()
 	private lazy var message = messageScroll.documentView as? NSTextView ?? NSTextView()
 	private let amend = NSButton(checkboxWithTitle: Strings.git.amend, target: nil, action: nil)
@@ -602,30 +602,6 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 		case .renamed: ("R", Strings.git.renamed, .systemPurple)
 		case .untracked: ("?", Strings.git.untracked, .systemGreen)
 		case .conflicted: ("!", Strings.git.conflicted, .systemRed)
-		}
-	}
-}
-
-/// Tells the panel when it comes on screen.
-final class GitPanelView: NSView {
-	var onShow: (() -> Void)?
-
-	override func viewDidMoveToWindow() {
-		super.viewDidMoveToWindow()
-		if window != nil { onShow?() }
-	}
-}
-
-/// Return shows the selected change, Space puts it in or out of the commit.
-final class GitTable: NSTableView {
-	var onReturn: (() -> Void)?
-	var onSpace: (() -> Void)?
-
-	override func keyDown(with event: NSEvent) {
-		switch event.keyCode {
-		case 36, 76: onReturn?()
-		case 49: onSpace?()
-		default: super.keyDown(with: event)
 		}
 	}
 }

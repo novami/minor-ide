@@ -224,6 +224,7 @@ final class Project {
 	private(set) lazy var problems = ProblemsPanel(project: self)
 	private(set) lazy var testResults = TestsPanel(project: self)
 	private(set) lazy var git = GitPanel(project: self)
+	private(set) lazy var docker = DockerPanel(project: self)
 	/// Back and Forward of the project's windows.
 	let jumps = JumpHistory()
 
@@ -239,6 +240,7 @@ final class Project {
 		languageServers.close()
 		phpstan.reset()
 		git.stop()
+		docker.stop()
 		php?.stop()
 		php = nil
 		if hasTerminal { terminal.stop() }
