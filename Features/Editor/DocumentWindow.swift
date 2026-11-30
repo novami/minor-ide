@@ -416,7 +416,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		guard showing else { return } // still collapsed while it slides in
 		switch bottomPanel?.selected {
 		case PanelView.searchSection: project?.findInFiles.focus(query: nil)
-		case PanelView.languageServersSection, PanelView.usagesSection, PanelView.problemsSection: break
+		case PanelView.languageServersSection, PanelView.usagesSection, PanelView.problemsSection,
+		     PanelView.testsSection: break
 		default: focusTerminal(evenIfCollapsed: true)
 		}
 	}
@@ -471,6 +472,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.setContent(project.findInFiles.view, at: PanelView.searchSection)
 		bottomPanel.setContent(project.usages.view, at: PanelView.usagesSection)
 		bottomPanel.setContent(project.problems.view, at: PanelView.problemsSection)
+		bottomPanel.setContent(project.testResults.view, at: PanelView.testsSection)
 		bottomPanel.setContent(project.languageServersPanel.view, at: PanelView.languageServersSection)
 	}
 

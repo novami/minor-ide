@@ -352,6 +352,7 @@
 		"noSearch": "No Search",
 		"noServers": "No Servers",
 		"noTerminal": "No Terminal",
+		"noTestResults": "No Test Results",
 		"noUsages": "No Usages",
 		"problems": "Problems",
 		"problemsEmpty": "Errors and warnings of open files will appear here.",
@@ -364,6 +365,8 @@
 		"showRightPanel": "Show Right Panel",
 		"terminal": "Terminal",
 		"terminalEmpty": "A terminal in the project folder will appear here.",
+		"tests": "Tests",
+		"testsEmpty": "Failures of tests started from the Run menu will appear here.",
 		"usages": "Usages",
 		"usagesEmpty": "Usages of a symbol found with Navigate › Find Usages will appear here."
 	},
@@ -572,6 +575,15 @@
 		"startShellHint": "Start a new shell in the project folder.",
 		"startTerminal": "Start Terminal",
 		"tabs": "Terminal Tabs"
+	},
+	"testResults": {
+		"failedCount": {
+			"one": "{count} failed test",
+			"other": "{count} failed tests"
+		},
+		"passed": "All tests passed.",
+		"runFailed": "The run failed. See its tab in the terminal.",
+		"running": "Running tests…"
 	},
 	"toolchains": {
 		"defaultFromPath": "Default from PATH",

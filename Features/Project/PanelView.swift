@@ -145,8 +145,10 @@ extension PanelView {
 		return panel
 	}
 
-	/// Bottom panel: the project's terminal, Find in Project, usages, problems and the language servers.
-	static let terminalSection = 0, searchSection = 1, usagesSection = 2, problemsSection = 3, languageServersSection = 4
+	/// Bottom panel: the project's terminal, Find in Project, usages, problems, test results and the language
+	/// servers.
+	static let terminalSection = 0, searchSection = 1, usagesSection = 2, problemsSection = 3, testsSection = 4,
+	           languageServersSection = 5
 
 	static func bottom() -> PanelView {
 		PanelView(sections: [
@@ -162,6 +164,9 @@ extension PanelView {
 			Section(title: Strings.panel.problems, symbol: "exclamationmark.triangle",
 			        emptyTitle: Strings.panel.noProblems,
 			        emptyText: Strings.panel.problemsEmpty),
+			Section(title: Strings.panel.tests, symbol: "checklist",
+			        emptyTitle: Strings.panel.noTestResults,
+			        emptyText: Strings.panel.testsEmpty),
 			Section(title: Strings.panel.languageServers, symbol: "gearshape.2",
 			        emptyTitle: Strings.panel.noLanguageServers,
 			        emptyText: Strings.panel.languageServersEmpty),

@@ -7,7 +7,7 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 - Own editor (rope, Core Text rendering, folding, find and replace, local history)
 - Go: gopls integration (completion, navigation, hover, diagnostics, rename, formatting)
 - PHP, Latte and NEON highlighting; PHP syntax errors, unused imports and unknown classes and functions from the own parser and index; completion, jump to definition and hover from an own index, more intelligence is planned in-app (no LSP)
-- Run menu in trusted projects: the open PHP file or Go package, `go test`, PHPUnit and Nette Tester (all or the open file), Composer install, update and scripts, in terminal tabs
+- Run menu in trusted projects: the open PHP file or Go package, `go test`, PHPUnit and Nette Tester (all or the open file), Composer install, update and scripts, in terminal tabs; failed tests listed in the bottom panel with a jump to the line
 - PHPStan in trusted projects with a PHPStan configuration: saved files and, on request, the whole project
 - Quick Open, Find in Files with scopes and replace preview, Git change gutter, terminal
 - Saved database and server connections (the clients are not built yet), English and Czech UI

@@ -50,7 +50,14 @@ extension DocumentWindow {
 			switch ProjectRun.commands(request, root: project.url, which: login.which) {
 			case .success(let commands):
 				guard let terminal = showTerminal() else { return }
-				for command in commands { terminal.run(command, environment: environment) }
+				if commands.contains(where: { $0.suite != nil }) { project.testResults.clear() }
+				for command in commands {
+					if command.suite != nil {
+						project.testResults.run(command, in: terminal, environment: environment)
+					} else {
+						terminal.run(command, environment: environment)
+					}
+				}
 				terminal.focus()
 			case .failure(let failure):
 				let message = switch failure {

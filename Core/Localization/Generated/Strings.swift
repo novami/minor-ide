@@ -356,6 +356,7 @@ nonisolated extension L10n {
 			"noSearch": "No Search",
 			"noServers": "No Servers",
 			"noTerminal": "No Terminal",
+			"noTestResults": "No Test Results",
 			"noUsages": "No Usages",
 			"problems": "Problems",
 			"problemsEmpty": "Errors and warnings of open files will appear here.",
@@ -368,6 +369,8 @@ nonisolated extension L10n {
 			"showRightPanel": "Show Right Panel",
 			"terminal": "Terminal",
 			"terminalEmpty": "A terminal in the project folder will appear here.",
+			"tests": "Tests",
+			"testsEmpty": "Failures of tests started from the Run menu will appear here.",
 			"usages": "Usages",
 			"usagesEmpty": "Usages of a symbol found with Navigate › Find Usages will appear here."
 		},
@@ -576,6 +579,15 @@ nonisolated extension L10n {
 			"startShellHint": "Start a new shell in the project folder.",
 			"startTerminal": "Start Terminal",
 			"tabs": "Terminal Tabs"
+		},
+		"testResults": {
+			"failedCount": {
+				"one": "{count} failed test",
+				"other": "{count} failed tests"
+			},
+			"passed": "All tests passed.",
+			"runFailed": "The run failed. See its tab in the terminal.",
+			"running": "Running tests…"
 		},
 		"toolchains": {
 			"defaultFromPath": "Default from PATH",
@@ -994,6 +1006,7 @@ nonisolated public enum Strings {
 		public static var noSearch: String { L10n.string("panel.noSearch") }
 		public static var noServers: String { L10n.string("panel.noServers") }
 		public static var noTerminal: String { L10n.string("panel.noTerminal") }
+		public static var noTestResults: String { L10n.string("panel.noTestResults") }
 		public static var noUsages: String { L10n.string("panel.noUsages") }
 		public static var problems: String { L10n.string("panel.problems") }
 		public static var problemsEmpty: String { L10n.string("panel.problemsEmpty") }
@@ -1006,6 +1019,8 @@ nonisolated public enum Strings {
 		public static var showRightPanel: String { L10n.string("panel.showRightPanel") }
 		public static var terminal: String { L10n.string("panel.terminal") }
 		public static var terminalEmpty: String { L10n.string("panel.terminalEmpty") }
+		public static var tests: String { L10n.string("panel.tests") }
+		public static var testsEmpty: String { L10n.string("panel.testsEmpty") }
 		public static var usages: String { L10n.string("panel.usages") }
 		public static var usagesEmpty: String { L10n.string("panel.usagesEmpty") }
 	}
@@ -1199,6 +1214,12 @@ nonisolated public enum Strings {
 		public static var startShellHint: String { L10n.string("terminal.startShellHint") }
 		public static var startTerminal: String { L10n.string("terminal.startTerminal") }
 		public static var tabs: String { L10n.string("terminal.tabs") }
+	}
+	nonisolated public enum testResults {
+		public static func failedCount(count: Int) -> String { L10n.string("testResults.failedCount", count: count) }
+		public static var passed: String { L10n.string("testResults.passed") }
+		public static var runFailed: String { L10n.string("testResults.runFailed") }
+		public static var running: String { L10n.string("testResults.running") }
 	}
 	nonisolated public enum toolchains {
 		public static var defaultFromPath: String { L10n.string("toolchains.defaultFromPath") }
