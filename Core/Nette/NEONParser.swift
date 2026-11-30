@@ -14,7 +14,9 @@ nonisolated public struct NEONError: Error, Equatable {
 nonisolated public enum NEONParser {
 	public static func firstError(in source: [UInt8]) -> NEONError? {
 		do {
-			var parser = Parser(source: source, tokens: try Lexer(source: source).tokens())
+			var tokens: [Token] = []
+			try Lexer(source: source).lex(into: &tokens)
+			var parser = Parser(source: source, tokens: tokens)
 			try parser.parse()
 			return nil
 		} catch {
@@ -22,7 +24,14 @@ nonisolated public enum NEONParser {
 		}
 	}
 
-	private struct Token {
+	/// The tokens up to the first one that cannot be read.
+	static func tokens(of source: [UInt8]) -> [Token] {
+		var tokens: [Token] = []
+		try? Lexer(source: source).lex(into: &tokens)
+		return tokens
+	}
+
+	struct Token {
 		enum Kind: Equatable {
 			case string, literal, newline
 			case char(UInt8)
@@ -37,8 +46,7 @@ nonisolated public enum NEONParser {
 	private struct Lexer {
 		let source: [UInt8]
 
-		func tokens() throws(NEONError) -> [Token] {
-			var tokens: [Token] = []
+		func lex(into tokens: inout [Token]) throws(NEONError) {
 			var i = source.starts(with: [0xEF, 0xBB, 0xBF]) ? 3 : 0
 			var lineStart = true
 			var indent = i..<i
@@ -73,7 +81,6 @@ nonisolated public enum NEONParser {
 					}
 				}
 			}
-			return tokens
 		}
 
 		private func isBlank(_ b: UInt8) -> Bool { b == 0x20 || b == 0x09 || b == 0x0D }

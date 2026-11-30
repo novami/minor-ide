@@ -1,6 +1,6 @@
 /// Finds where a name is used: a local variable inside its function, anything else in the
-/// given files, wherever `PHPDefinition` resolves a name to the same declaration. Members
-/// reached through unknown types, and names in strings or comments, are not found.
+/// given PHP and NEON files, wherever `PHPDefinition` resolves a name to the same declaration.
+/// Members reached through unknown types, and names in strings or comments, are not found.
 nonisolated public struct PHPUsages {
 	public struct Usage: Equatable, Sendable {
 		public let path: String
@@ -20,10 +20,15 @@ nonisolated public struct PHPUsages {
 	/// order of the paths; empty when the name is unknown. `read` gives a file's current text.
 	public static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
 	                        files: [String], read: @escaping (String) -> [UInt8]?) -> [Usage] {
-		var finder = PHPDefinition(index: index, path: path, unsaved: read, tree: PHPParser.parse(source))
+		let reading = PHPReading(path, source)
+		var finder = PHPDefinition(index: index, path: path, unsaved: read, tree: PHPParser.parse(reading.source))
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
-		let declarations = finder.find(at: offset)
-		if declarations.isEmpty { return finder.localScope(at: offset).map { finder.localUsages(of: $0) } ?? [] }
+		let offsets = reading.offsets(of: offset)
+		let declarations = offsets.lazy.map { finder.find(at: $0) }.first { !$0.isEmpty } ?? []
+		if declarations.isEmpty {
+			guard reading.names == nil else { return [] }
+			return finder.localScope(at: offset).map { finder.localUsages(of: $0) } ?? []
+		}
 
 		let targets = Set(declarations.map { Target(path: $0.path, start: $0.symbol.nameRange.lowerBound) })
 		// Constants and properties differ in case, the other names do not.
@@ -39,12 +44,13 @@ nonisolated public struct PHPUsages {
 		var result: [Usage] = []
 		for file in Set(files + [path]).sorted() {
 			guard let text = file == path ? source : read(file), needles.contains(where: { contains(text, $0) }) else { continue }
-			let tree = file == path ? finder.tree : PHPParser.parse(text)
+			let view = file == path ? reading : PHPReading(file, text)
+			let tree = file == path ? finder.tree : PHPParser.parse(view.source)
 			var other = PHPDefinition(index: index, path: file, unsaved: read, tree: tree)
 			other.parsed = parsed
 			other.parsed[file] = PHPSymbolCollector.symbols(in: tree)
 			let matches = other.matches(of: targets, named: wanted)
-			result += (matches.sure + matches.mixed).sorted { $0.range.lowerBound < $1.range.lowerBound }
+			result += view.original((matches.sure + matches.mixed).map(\.range)).map { Usage(path: file, range: $0) }
 			parsed = other.parsed
 		}
 		return result

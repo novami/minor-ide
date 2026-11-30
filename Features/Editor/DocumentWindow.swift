@@ -580,6 +580,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	@objc func jumpToImplementation(_ sender: Any?) { focusedPane.navigation?.jump(.implementation) }
 	@objc func jumpToTypeDefinition(_ sender: Any?) { focusedPane.navigation?.jump(.typeDefinition) }
 	@objc func findUsages(_ sender: Any?) { focusedPane.navigation?.findUsages() }
+	@objc func jumpToCounterpart(_ sender: Any?) { focusedPane.navigation?.jumpToCounterpart() }
 	@objc func showDocumentation(_ sender: Any?) { focusedPane.hover?.invoke() }
 	@objc func showParameterInfo(_ sender: Any?) { focusedPane.signatureHelp?.invoke() }
 	@objc func showQuickActions(_ sender: Any?) { focusedPane.codeActions?.showActions() }
@@ -688,6 +689,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(jumpToImplementation(_:)): return focusedPane.navigation?.supports(.implementation) ?? false
 		case #selector(jumpToTypeDefinition(_:)): return focusedPane.navigation?.supports(.typeDefinition) ?? false
 		case #selector(findUsages(_:)): return focusedPane.navigation?.supports(.references) ?? false
+		case #selector(jumpToCounterpart(_:)): return focusedPane.navigation?.counterparts?() != nil
 		case #selector(showDocumentation(_:)): return focusedPane.hover?.isAvailable ?? false
 		case #selector(showParameterInfo(_:)): return focusedPane.signatureHelp?.isAvailable ?? false
 		case #selector(showQuickActions(_:)): return focusedPane.codeActions?.canShowActions ?? false

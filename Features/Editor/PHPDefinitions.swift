@@ -22,9 +22,10 @@ typealias LocalHover = @MainActor (Int, Rope) async -> Markup?
 typealias LocalCompletion = @MainActor (Int, Rope) async -> CompletionList
 
 extension Project {
-	/// Jump to definition in a PHP file of this project, answered by the project's index.
+	/// Jump to definition in a PHP, NEON or Latte file of this project, answered by the project's index.
 	func phpDefinitions(for doc: FileDocument) -> LocalDefinitions? {
-		guard let context = phpContext(for: doc) else { return nil }
+		if doc.url?.pathExtension == "latte" { return latteTargets(for: doc) { $0.definitions(at: $1, source: $2, path: $3) } }
+		guard let context = phpContext(for: doc, includingNEON: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
 			return await Task.detached(priority: .userInitiated) {
@@ -43,13 +44,37 @@ extension Project {
 		}
 	}
 
-	/// Usages of a name in a PHP file of this project, searched in the project's own files.
-	func phpUsages(for doc: FileDocument) -> LocalUsages? {
-		guard let context = phpContext(for: doc) else { return nil }
+	/// From a presenter or control to its templates, and back.
+	func latteCounterparts(for doc: FileDocument) -> LocalDefinitions? {
+		guard let name = doc.url?.lastPathComponent,
+		      name.hasSuffix(".latte") || name.hasSuffix("Presenter.php") || name.hasSuffix("Control.php") else { return nil }
+		return latteTargets(for: doc) { $0.counterparts(at: $1, source: $2, path: $3) }
+	}
+
+	private func latteTargets(
+		for doc: FileDocument,
+		_ find: @escaping @Sendable (LatteNavigation, Int, [UInt8], String) -> [LatteNavigation.Target]
+	) -> LocalDefinitions? {
+		guard let indexer = php, let url = doc.url else { return nil }
+		let context = PHPContext(indexer: indexer, paths: paths, url: url)
 		return { offset, rope in
 			let query = context.query()
 			let files = await withCheckedContinuation { done in
-				context.indexer.ownFiles { done.resume(returning: $0) }
+				context.indexer.templatesAndCode { done.resume(returning: $0) }
+			}
+			return await Task.detached(priority: .userInitiated) {
+				query.targets(at: offset, in: rope, files: files, find)
+			}.value
+		}
+	}
+
+	/// Usages of a name in a PHP or NEON file of this project, searched in the project's own files.
+	func phpUsages(for doc: FileDocument) -> LocalUsages? {
+		guard let context = phpContext(for: doc, includingNEON: true) else { return nil }
+		return { offset, rope in
+			let query = context.query()
+			let files = await withCheckedContinuation { done in
+				context.indexer.referencingFiles { done.resume(returning: $0) }
 			}
 			return await Task.detached(priority: .userInitiated) {
 				query.usages(at: offset, in: rope, files: files)
@@ -57,13 +82,13 @@ extension Project {
 		}
 	}
 
-	/// Rename of a name in a PHP file of this project; only the project's own files change.
+	/// Rename of a name in a PHP or NEON file of this project; only the project's own files change.
 	func phpRename(for doc: FileDocument) -> LocalRename? {
-		guard let context = phpContext(for: doc) else { return nil }
+		guard let context = phpContext(for: doc, includingNEON: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
 			let files = await withCheckedContinuation { done in
-				context.indexer.ownFiles { done.resume(returning: $0) }
+				context.indexer.referencingFiles { done.resume(returning: $0) }
 			}.filter(context.paths.resolvesInside) // a link out of the project is never written
 			do {
 				let rename = try await Task.detached(priority: .userInitiated) {
@@ -118,17 +143,25 @@ extension Project {
 	/// Has the index report unknown names and unused imports of a file of the project itself.
 	func inspectPHP(_ doc: FileDocument) {
 		phpstan.show(in: doc)
-		guard let indexer = php, let url = doc.url, PHPAutoload.isPHP(url.lastPathComponent), contains(url),
+		guard let indexer = php, let url = doc.url, contains(url),
 		      let path = paths.relative(url.standardizedFileURL.path),
 		      !path.split(separator: "/").contains("vendor") else { return }
+		if PHPReading.isNEON(path) {
+			doc.text.neonInspection = { source in
+				indexer.knowsAllNames ? NEONInspection.problems(in: source, index: indexer.index) : []
+			}
+			doc.text.scheduleSyntaxCheck()
+		}
+		guard PHPAutoload.isPHP(url.lastPathComponent) else { return }
 		doc.text.phpInspection = { tree in
 			PHPInspection.problems(in: tree, path: path, index: indexer.index, unknownNames: indexer.knowsAllNames)
 		}
 		doc.text.scheduleSyntaxCheck()
 	}
 
-	private func phpContext(for doc: FileDocument) -> PHPContext? {
-		guard let indexer = php, let url = doc.url, PHPAutoload.isPHP(url.lastPathComponent) else { return nil }
+	private func phpContext(for doc: FileDocument, includingNEON: Bool = false) -> PHPContext? {
+		guard let indexer = php, let url = doc.url,
+		      PHPAutoload.isPHP(url.lastPathComponent) || includingNEON && PHPReading.isNEON(url.lastPathComponent) else { return nil }
 		return PHPContext(indexer: indexer, paths: paths, url: url)
 	}
 }
@@ -162,6 +195,26 @@ nonisolated private struct PHPQuery: Sendable {
 	func definitions(at offset: Int, in rope: Rope) -> [PHPIndex.Declaration] {
 		PHPDefinition.find(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index) { file in
 			open[file].map { $0.bytes(in: 0..<$0.byteCount) }
+		}
+	}
+
+	func targets(at offset: Int, in rope: Rope, files: [String],
+	             _ find: (LatteNavigation, Int, [UInt8], String) -> [LatteNavigation.Target]) -> [NavigationTarget] {
+		var ropes = open
+		ropes[path] = rope
+		func text(of file: String) -> Rope? {
+			if let known = ropes[file] { return known }
+			let url = url(of: file)
+			guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= PHPIndexer.maxFileSize,
+			      let data = try? Data(contentsOf: url) else { return nil }
+			return Rope(bytes: [UInt8](data))
+		}
+		let navigation = LatteNavigation(files: Set(files + [path]), index: index) { file in
+			text(of: file).map { $0.bytes(in: 0..<$0.byteCount) }
+		}
+		return find(navigation, offset, rope.bytes(in: 0..<rope.byteCount), path).compactMap { target in
+			guard let text = text(of: target.path), target.range.upperBound <= text.byteCount else { return nil }
+			return NavigationTarget(url: url(of: target.path), bytes: target.range, in: text)
 		}
 	}
 

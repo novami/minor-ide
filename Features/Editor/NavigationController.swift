@@ -69,6 +69,8 @@ final class NavigationController {
 	var local: (() -> LocalDefinitions?)?
 	/// Usages in such a file.
 	var localUsages: (() -> LocalUsages?)?
+	/// Templates of the presenter in the editor, or the presenter of the template.
+	var counterparts: (() -> LocalDefinitions?)?
 	private var hoverTask: Task<Void, Never>?
 	/// Definitions found for the hovered word: a click on it jumps without asking again.
 	private var known: (range: Range<Int>, version: Int, locations: [Location])?
@@ -191,6 +193,11 @@ final class NavigationController {
 			guard let self, gen == generation, editor.document.version == version else { return }
 			await present(found, at: caret)
 		}
+	}
+
+	/// Navigate › Go to Template or Presenter (⌃⌘P).
+	func jumpToCounterpart() {
+		if let editor, let local = counterparts?() { jump(at: editor.caret, in: editor, local) } else { NSSound.beep() }
 	}
 
 	/// Navigate › Find Usages (⌥F7): the usages of the symbol at the caret in the Usages panel.

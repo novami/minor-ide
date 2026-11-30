@@ -26,12 +26,14 @@ final class Project {
 	/// Project files used most recently first (relative paths), ranked higher in Open Quickly.
 	private(set) var recentFiles: [String] = []
 
-	/// Declarations of the project's PHP code, built once a PHP file is opened. It only reads
+	/// Declarations of the project's PHP code, built once a PHP, NEON or Latte file is opened. It only reads
 	/// files, so it works in Restricted Mode too.
 	private(set) var php: PHPIndexer?
 
 	func noteOpened(_ file: URL) {
-		if php == nil, PHPAutoload.isPHP(file.lastPathComponent), contains(file) {
+		let name = file.lastPathComponent
+		let namesPHP = PHPAutoload.isPHP(name) || PHPReading.isNEON(name) || name.hasSuffix(".latte")
+		if php == nil, namesPHP, contains(file) {
 			let indexer = PHPIndexer(paths: paths)
 			indexer.observe { [weak self] in
 				Task { @MainActor in self?.inspectPHP() }
@@ -40,7 +42,7 @@ final class Project {
 			php = indexer
 			loadPHPStubs()
 			_ = phpstan // analyses the files saved from now on
-		} else if PHPAutoload.isPHP(file.lastPathComponent) {
+		} else if namesPHP {
 			loadMissingPHPStubs(after: 30)
 		}
 		remember(file)
