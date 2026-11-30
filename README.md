@@ -57,6 +57,7 @@ Design decisions:
   unlocked by hand for the session. This guards against mistakes, the permissions of the database user are the boundary.
 - SSH tunnels use the system `ssh -L` to a Unix socket in a private folder, so TLS to the database
   still works and the app itself listens on nothing.
+  A fixed shell script ends `ssh` once the app is gone, also after a crash.
   An unknown host key is confirmed in a dialog; a changed one is refused. Passwords and passphrases
   reach `ssh` through an askpass script and named pipes, and can be remembered in the Keychain.
 - PHP: own lexer, parser, index and type inference in `Core/PHP` (no LSP). Built-in functions and

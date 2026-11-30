@@ -219,6 +219,7 @@ nonisolated extension L10n {
 			"sshOtherTitle": "SSH sign-in for “{name}”",
 			"sshPassphraseTitle": "SSH key passphrase for “{name}”",
 			"sshPasswordTitle": "SSH password for “{name}”",
+			"sshPortLabel": "SSH Port:",
 			"sshUserLabel": "SSH User:",
 			"stop": "Stop",
 			"stopQuery": "Stop SQL Query",
@@ -1060,6 +1061,7 @@ nonisolated public enum Strings {
 		public static func sshOtherTitle(name: some CustomStringConvertible) -> String { L10n.string("database.sshOtherTitle", ["name": .text(String(describing: name))]) }
 		public static func sshPassphraseTitle(name: some CustomStringConvertible) -> String { L10n.string("database.sshPassphraseTitle", ["name": .text(String(describing: name))]) }
 		public static func sshPasswordTitle(name: some CustomStringConvertible) -> String { L10n.string("database.sshPasswordTitle", ["name": .text(String(describing: name))]) }
+		public static var sshPortLabel: String { L10n.string("database.sshPortLabel") }
 		public static var sshUserLabel: String { L10n.string("database.sshUserLabel") }
 		public static var stop: String { L10n.string("database.stop") }
 		public static var stopQuery: String { L10n.string("database.stopQuery") }
