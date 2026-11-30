@@ -19,6 +19,13 @@ final class SSHPromptTests: XCTestCase {
 		XCTAssertNotEqual(SSHPrompt("me@jump's password: ").secretKey, SSHPrompt("me@host's password: ").secretKey)
 	}
 
+	func testFilesPasswordsUnderThePortsOfTheRoute() {
+		let jump = SSHRoute.Hop(account: "me@jump", port: "22")
+		let route = SSHRoute(hops: [jump, .init(account: "me@db", port: "2222")])
+		XCTAssertEqual(route.key("q"), "[me@jump:22 me@db:2222] q")
+		XCTAssertNil(SSHRoute(hops: [jump, .init(account: "me@jump", port: "23")]).key("q"))
+	}
+
 	func testBuildsArguments() throws {
 		let tunnel = DatabaseConnection.SSHTunnel(host: "-oProxyCommand=x", user: "me")
 		let arguments = try SSHForward.arguments(tunnel, socket: "/tmp/s", host: "::1", port: 5432)
@@ -212,6 +219,33 @@ final class SSHForwardTests: XCTestCase {
 		let tunnel = try await open(User("open sesame"), port: port)
 		XCTAssertTrue(tunnel.isRunning)
 		tunnel.close()
+	}
+
+	/// A script in place of `ssh`: it asks for a password and reads the port from a file.
+	func testAsksAgainWhenThePortChanges() async throws {
+		let path = folder.path
+		try write("fake", """
+		#!/bin/sh
+		for a; do [ "$a" = -G ] && { printf 'user me\\nhostname db\\nport %s\\n' "$(cat '\(path)/port')"; exit; }; done
+		"$SSH_ASKPASS" "me@db's password: " >/dev/null
+		while [ $# -gt 0 ]; do [ "$1" = -L ] && : > "${2%%:*}"; shift; done
+		exec sleep 5
+		""")
+		chmod(path + "/fake", 0o700)
+		var secrets: [String: String] = [:]
+		for (port, questions) in [("22", 1), ("22", 0), ("2222", 1)] {
+			try write("port", port)
+			let user = User("secret")
+			let tunnel = try await SSHForward.open(.init(host: "db"), host: "127.0.0.1", port: 1, environment: [:],
+			                                       secrets: secrets, executable: path + "/fake") { prompt in
+				user.asked.withLock { $0.append(prompt.kind) }
+				return SSHAnswer("secret", remember: true)
+			}
+			XCTAssertEqual(user.asked.withLock { $0.count }, questions, port)
+			secrets = tunnel.secrets
+			tunnel.close()
+		}
+		XCTAssertEqual(Set(secrets.keys), ["[me@db:22] me@db's password: ", "[me@db:2222] me@db's password: "])
 	}
 
 	/// With a server signing in by password, which an `sshd` of this user cannot: `port|user|password`

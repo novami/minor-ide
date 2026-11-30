@@ -32,7 +32,8 @@ nonisolated public struct SSHPrompt: Sendable, Equatable {
 	}
 
 	/// What a remembered answer is filed under: the question itself, so a secret is only ever
-	/// given to the same account, host or key. nil is never remembered.
+	/// given to the same account, host or key. A password also needs the ports (see `SSHRoute`).
+	/// nil is never remembered.
 	var secretKey: String? {
 		switch kind {
 		case .password: return text
@@ -52,6 +53,50 @@ nonisolated public struct SSHAnswer: Sendable {
 	public init(_ text: String = "", remember: Bool = false) {
 		self.text = text
 		self.remember = remember
+	}
+}
+
+/// The accounts a sign-in passes: the jump hosts and the destination. A password question of
+/// `ssh` names no port, so the ports of the route are part of what a password is filed under.
+nonisolated struct SSHRoute: Equatable {
+	struct Hop: Equatable {
+		/// `user@host` as questions of `ssh` name it.
+		let account: String
+		let port: String
+	}
+
+	let hops: [Hop]
+
+	/// nil when a password of this question cannot be told apart from another one.
+	func key(_ question: String) -> String? {
+		// One account on two ports asks the same question twice.
+		guard Set(hops.map(\.account)).count == Set(hops.map { $0.account + ":" + $0.port }).count else { return nil }
+		return "[" + hops.map { $0.account + ":" + $0.port }.joined(separator: " ") + "] " + question
+	}
+
+	/// Asks `ssh -G` how it reads its configuration; nil when it cannot tell (call off the main thread).
+	static func resolve(_ executable: String, _ arguments: [String], environment: [String: String]) -> SSHRoute? {
+		func settings(_ arguments: [String]) -> [String: String]? {
+			guard let result = ToolProcess.run(executable, ["-G"] + arguments, environment: environment,
+			                                   timeout: 5, limit: 1 << 20), result.status == 0 else { return nil }
+			let lines = String(decoding: result.stdout, as: UTF8.self).split(whereSeparator: \.isNewline)
+			return Dictionary(lines.compactMap { line in
+				line.firstIndex(of: " ").map { (String(line[..<$0]), String(line[line.index(after: $0)...])) }
+			}) { first, _ in first }
+		}
+		func hop(_ settings: [String: String]) -> Hop? {
+			guard let user = settings["user"], let host = settings["hostname"], let port = settings["port"] else { return nil }
+			return Hop(account: user + "@" + host, port: port)
+		}
+		guard let destination = settings(arguments), let last = hop(destination) else { return nil }
+		var hops: [Hop] = []
+		let jumps = destination["proxyjump"].flatMap { $0 == "none" ? nil : $0.split(separator: ",") } ?? []
+		for jump in jumps {
+			let address = jump.hasPrefix("ssh://") ? String(jump) : "ssh://" + jump
+			guard let resolved = settings(["--", address]).flatMap(hop) else { return nil }
+			hops.append(resolved)
+		}
+		return SSHRoute(hops: hops + [last])
 	}
 }
 
@@ -151,7 +196,10 @@ nonisolated public final class SSHForward: Sendable {
 			var environment = environment
 			environment["SSH_ASKPASS"] = script
 			environment["SSH_ASKPASS_REQUIRE"] = "force"
-			try ssh.start(executable, try arguments(tunnel, socket: socket, host: host, port: port), environment)
+			let arguments = try arguments(tunnel, socket: socket, host: host, port: port)
+			try ssh.start(executable, arguments, environment)
+			// Resolved at the first password question.
+			var route: SSHRoute??
 
 			var secrets = secrets
 			var fresh: [String: String] = [:]
@@ -161,7 +209,13 @@ nonisolated public final class SSHForward: Sendable {
 				try Task.checkCancellation()
 				if let text = prompts.next() {
 					let prompt = SSHPrompt(text)
-					let key = prompt.secretKey
+					var key = prompt.secretKey
+					if prompt.kind == .password {
+						if route == nil {
+							route = await Task.detached { SSHRoute.resolve(executable, arguments, environment: environment) }.value
+						}
+						key = route.flatMap { $0 }.flatMap { route in key.flatMap(route.key) }
+					}
 					let answer: String
 					if let key, !asked.contains(key), let saved = secrets[key] {
 						asked.insert(key)
