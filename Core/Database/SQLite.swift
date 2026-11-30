@@ -1,0 +1,217 @@
+import Foundation
+import os
+import SQLite3
+
+/// A SQLite database file through the system library. A read-only session cannot be talked
+/// into writing: the file is opened read only and attaching other files is denied.
+nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendable {
+	/// Longer text is cut, and a result stops growing at the byte budget.
+	static let textLimit = 10_000
+	static let resultBytes = 64 << 20
+
+	public let isWritable: Bool
+	private let queue = DispatchQueue(label: "cz.novami.minor.ide.sqlite", qos: .userInitiated)
+	/// Used on `queue` only.
+	private var db: OpaquePointer?
+	/// `cancel` raises it; work started before then stops.
+	private let generation = OSAllocatedUnfairLock(initialState: 0)
+	/// The generation the running work started in (`queue` only).
+	private var active = 0
+
+	private init(db: OpaquePointer, writable: Bool) {
+		self.db = db
+		isWritable = writable
+	}
+
+	deinit { sqlite3_close_v2(db) }
+
+	/// Opens an existing database file; a missing one is not created.
+	public static func open(path: String, writable: Bool) async throws -> SQLiteSession {
+		try await Task.detached(priority: .userInitiated) {
+			var db: OpaquePointer?
+			let flags = writable ? SQLITE_OPEN_READWRITE : SQLITE_OPEN_READONLY
+			guard sqlite3_open_v2(path, &db, flags, nil) == SQLITE_OK, let db else {
+				let error = DatabaseError(message(db))
+				sqlite3_close_v2(db)
+				throw error
+			}
+			let session = SQLiteSession(db: db, writable: writable)
+			try session.configure(db)
+			return session
+		}.value
+	}
+
+	private func configure(_ db: OpaquePointer) throws {
+		sqlite3_busy_timeout(db, 3000)
+		// Reading the schema tells a database from any other file.
+		guard sqlite3_exec(db, "PRAGMA trusted_schema = OFF; PRAGMA schema_version", nil, nil, nil) == SQLITE_OK else {
+			throw DatabaseError(Self.message(db))
+		}
+		if !isWritable {
+			sqlite3_set_authorizer(db, { _, action, _, _, _, _ in action == SQLITE_ATTACH ? SQLITE_DENY : SQLITE_OK }, nil)
+		}
+		sqlite3_progress_handler(db, 1000, { context in
+			guard let context else { return 0 }
+			let session = Unmanaged<SQLiteSession>.fromOpaque(context).takeUnretainedValue()
+			return session.isCancelled ? 1 : 0
+		}, Unmanaged.passUnretained(self).toOpaque())
+	}
+
+	private var isCancelled: Bool { generation.withLock { $0 } != active }
+
+	public func cancel() { generation.withLock { $0 += 1 } }
+
+	public func close() {
+		cancel()
+		queue.async {
+			sqlite3_close_v2(self.db)
+			self.db = nil
+		}
+	}
+
+	/// `since`: the generation `cancel` has to leave alone for the work to start; nil for work
+	/// a `cancel` stops only while it runs.
+	private func perform<T: Sendable>(since: Int? = nil, _ work: @escaping @Sendable (OpaquePointer) throws -> T) async throws -> T {
+		try await withCheckedThrowingContinuation { continuation in
+			queue.async {
+				self.active = since ?? self.generation.withLock { $0 }
+				continuation.resume(with: Result {
+					guard !self.isCancelled else { throw CancellationError() }
+					guard let db = self.db else { throw CancellationError() }
+					return try work(db)
+				})
+			}
+		}
+	}
+
+	// MARK: Schema
+
+	public func tables() async throws -> [SchemaTable] {
+		let sql = """
+		SELECT name, type FROM sqlite_schema WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite^_%' ESCAPE '^'
+		ORDER BY type, name COLLATE NOCASE
+		"""
+		return try await perform { db in
+			try self.query(db, sql) { SchemaTable(name: Self.string($0, 0), isView: Self.string($0, 1) == "view") }
+		}
+	}
+
+	public func columns(of table: String) async throws -> [SchemaColumn] {
+		// Hidden columns of virtual tables (1) are left out, generated ones (2, 3) stay.
+		let sql = "SELECT name, type, \"notnull\", pk FROM pragma_table_xinfo(?1) WHERE hidden <> 1"
+		return try await perform { db in
+			try self.query(db, sql, bind: table) {
+				SchemaColumn(name: Self.string($0, 0), type: Self.string($0, 1),
+				             notNull: sqlite3_column_int($0, 2) != 0, primaryKey: sqlite3_column_int($0, 3) != 0)
+			}
+		}
+	}
+
+	private func query<T>(_ db: OpaquePointer, _ sql: String, bind: String? = nil, row: (OpaquePointer) -> T) throws -> [T] {
+		var statement: OpaquePointer?
+		defer { sqlite3_finalize(statement) }
+		guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK, let statement else { throw failure(db) }
+		if let bind {
+			let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+			guard sqlite3_bind_text(statement, 1, bind, -1, transient) == SQLITE_OK else { throw failure(db) }
+		}
+		var rows: [T] = []
+		while true {
+			switch sqlite3_step(statement) {
+			case SQLITE_ROW: rows.append(row(statement))
+			case SQLITE_DONE: return rows
+			default: throw failure(db)
+			}
+		}
+	}
+
+	// MARK: Running statements
+
+	public func run(_ sql: String, limit: Int) async throws -> QueryResult {
+		// The C library would silently stop at a NUL.
+		guard !sql.utf8.contains(0) else { throw DatabaseError("The statement contains a NUL character.") }
+		return try await perform(since: generation.withLock { $0 }) { db in
+			var result = QueryResult()
+			try sql.withCString { start in
+				var next: UnsafePointer<CChar>? = start
+				while let text = next, text.pointee != 0 {
+					guard !self.isCancelled else { throw CancellationError() }
+					var statement: OpaquePointer?
+					defer { sqlite3_finalize(statement) }
+					guard sqlite3_prepare_v2(db, text, -1, &statement, &next) == SQLITE_OK else { throw self.failure(db) }
+					// Nil for blank text and comments.
+					if let statement { try self.step(statement, db, limit: limit, into: &result) }
+				}
+			}
+			result.inTransaction = sqlite3_get_autocommit(db) == 0
+			return result
+		}
+	}
+
+	private func step(_ statement: OpaquePointer, _ db: OpaquePointer, limit: Int, into result: inout QueryResult) throws {
+		let readOnly = sqlite3_stmt_readonly(statement) != 0
+		let count = sqlite3_column_count(statement)
+		if count > 0 {
+			result.columns = (0..<count).map { sqlite3_column_name(statement, $0).map { String(cString: $0) } ?? "" }
+			result.rows = []
+			result.truncated = false
+		}
+		let before = sqlite3_total_changes(db)
+		var bytes = 0
+		loop: while true {
+			switch sqlite3_step(statement) {
+			case SQLITE_ROW:
+				if result.rows.count < limit && bytes < Self.resultBytes {
+					result.rows.append((0..<count).map { Self.value(statement, $0, bytes: &bytes) })
+				} else {
+					result.truncated = true
+					// A writing statement runs to its end, or its changes would be undone.
+					if readOnly { break loop }
+				}
+			case SQLITE_DONE: break loop
+			default: throw failure(db)
+			}
+		}
+		if !readOnly {
+			result.wrote = true
+			// `sqlite3_changes` keeps the count of the last change, so ask only after one.
+			if sqlite3_total_changes(db) != before { result.changes += Int(sqlite3_changes(db)) }
+		}
+	}
+
+	private static func value(_ statement: OpaquePointer, _ column: Int32, bytes: inout Int) -> DatabaseValue {
+		switch sqlite3_column_type(statement, column) {
+		case SQLITE_NULL: return .null
+		case SQLITE_INTEGER:
+			bytes += 8
+			return .integer(sqlite3_column_int64(statement, column))
+		case SQLITE_FLOAT:
+			bytes += 8
+			return .real(sqlite3_column_double(statement, column))
+		case SQLITE_BLOB: return .blob(Int(sqlite3_column_bytes(statement, column)))
+		default:
+			guard let pointer = sqlite3_column_text(statement, column) else { return .text("") }
+			let length = Int(sqlite3_column_bytes(statement, column))
+			let kept = min(length, textLimit)
+			bytes += kept
+			let text = String(decoding: UnsafeBufferPointer(start: pointer, count: kept), as: UTF8.self)
+			return .text(kept < length ? text + "…" : text)
+		}
+	}
+
+	private static func string(_ statement: OpaquePointer, _ column: Int32) -> String {
+		sqlite3_column_text(statement, column).map { String(cString: $0) } ?? ""
+	}
+
+	private static func message(_ db: OpaquePointer?) -> String {
+		sqlite3_errmsg(db).map { String(cString: $0) } ?? "SQLite error"
+	}
+
+	private func failure(_ db: OpaquePointer) -> Error {
+		sqlite3_errcode(db) == SQLITE_INTERRUPT ? CancellationError() : DatabaseError(Self.message(db))
+	}
+
+	public func selectAll(from table: String) -> String {
+		"SELECT * FROM \"" + table.replacingOccurrences(of: "\"", with: "\"\"") + "\";"
+	}
+}

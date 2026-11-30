@@ -162,6 +162,12 @@ enum MainMenu {
 			m.item(Strings.docker.showServices, #selector(DocumentWindow.showDocker(_:)))
 		}
 
+		main.add(submenu: Strings.database.menu) { m in
+			m.item(Strings.database.newQuery, #selector(DocumentWindow.newSQLQuery(_:)))
+			m.item(Strings.database.runStatement, #selector(DocumentWindow.runSQLStatement(_:)), "\r", [.command, .control])
+			m.item(Strings.database.stopQuery, #selector(DocumentWindow.stopSQLQuery(_:)))
+		}
+
 		main.add(submenu: "Git") { m in
 			m.item(Strings.git.showChanges, #selector(DocumentWindow.showGitChanges(_:)), "k", .command)
 			m.addItem(.separator())

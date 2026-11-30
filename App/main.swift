@@ -291,6 +291,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		settingsWatcher = FileWatcher(paths: [folder.path]) { paths in Self.checkDisk(changed: paths) }
 	}
 
+	/// An untitled SQL file in a new tab of the project.
+	func newQuery(in project: Project) {
+		let file = FileDocument()
+		file.text.language = .sql
+		addTab(DocumentWindow(document: file, project: project), in: project)
+	}
+
 	/// Adds a file's window as a tab of the project's window group.
 	private func addTab(_ doc: DocumentWindow, in project: Project) {
 		let host = documents.first { $0.project === project && $0.window.isKeyWindow }

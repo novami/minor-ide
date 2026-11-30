@@ -55,6 +55,9 @@ struct SavedList {
 	let deleteText: String
 	let emptyTitle: String
 	let emptyText: String
+	/// What a double click does instead of editing; false when the item cannot be opened.
+	var open: (@MainActor (SavedRow) -> Bool)?
+	var openTitle = ""
 
 	/// The project's own items first (only in a trusted project), then those for all projects.
 	@MainActor static func scopes(_ project: Project) -> [SavedScope] {
@@ -88,7 +91,7 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 		table.dataSource = self
 		table.delegate = self
 		table.target = self
-		table.doubleAction = #selector(edit(_:))
+		table.doubleAction = #selector(activate(_:))
 		table.setAccessibilityLabel(list.label)
 		let menu = NSMenu()
 		menu.delegate = self
@@ -169,6 +172,11 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 		list.add(window, project)
 	}
 
+	@objc private func activate(_ sender: Any?) {
+		guard let c = clicked else { return }
+		if list.open?(c) != true { edit(sender) }
+	}
+
 	@objc private func edit(_ sender: Any?) {
 		guard let window, let c = clicked else { return }
 		list.edit(c, window, project)
@@ -199,6 +207,9 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 	func menuNeedsUpdate(_ menu: NSMenu) {
 		menu.removeAllItems()
 		if clicked != nil {
+			if list.open != nil {
+				menu.addItem(withTitle: list.openTitle, action: #selector(activate(_:)), keyEquivalent: "").target = self
+			}
 			menu.addItem(withTitle: Strings.savedList.edit, action: #selector(edit(_:)), keyEquivalent: "").target = self
 			menu.addItem(withTitle: Strings.savedList.deleteEllipsis, action: #selector(delete(_:)), keyEquivalent: "").target = self
 			menu.addItem(.separator())
@@ -277,7 +288,8 @@ extension SavedList {
 		deleteTitle: Strings.savedList.deleteDatabase,
 		deleteText: Strings.savedList.deleteDatabaseInfo,
 		emptyTitle: Strings.panel.noDatabases,
-		emptyText: Strings.panel.databasesEmpty)
+		emptyText: Strings.panel.databasesEmpty,
+		openTitle: Strings.database.connect)
 
 	@MainActor static let servers = SavedList(
 		load: { project in

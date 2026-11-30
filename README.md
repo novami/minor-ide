@@ -13,7 +13,8 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 - Docker in trusted projects: the services of the project’s Compose file with their state; up (with a warning for privileged mode, host sharing or paths outside the project), stop, restart, down (volumes stay), build, logs and a shell in terminal tabs; all containers (start, stop, restart, remove, logs, shell, processor and memory use) and images (remove), removal only after showing what goes away
 - PHP in a container: File › Toolchains… can choose a service of the Compose file as the project’s PHP; PHP files, PHPUnit, Nette Tester, Composer, PHPStan and the built-in declarations then run through `docker compose exec`, with paths mapped from the service’s mounts (the service has to run and mount the project folder)
 - Quick Open, Find in Files with scopes and replace preview, Git change gutter, terminal
-- Saved database and server connections (the clients are not built yet), English and Czech UI
+- SQLite databases: tables and columns in the right panel, SQL from an editor tab (the selection or the statement at the cursor, ⌃⌘↩) with results in the bottom panel (first 1 000 rows, can be stopped); production connections are read only until writing is allowed
+- Saved database (MySQL and PostgreSQL clients are not built yet) and server connections, English and Czech UI
 - Update checks from GitHub Releases (Settings › Updates)
 
 ## Requirements
@@ -66,8 +67,8 @@ Design decisions:
 
 ## Roadmap
 
-Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Git changes, commit, branches and remotes, Docker with PHP in a container.
-Next: databases (SQLite, then MySQL/MariaDB, then PostgreSQL, then SSH tunnels), debugger, Nette/Latte/NEON.
+Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Git changes, commit, branches and remotes, Docker with PHP in a container, SQLite databases.
+Next: databases (MySQL/MariaDB, then PostgreSQL, then SSH tunnels), debugger, Nette/Latte/NEON.
 After the first release: Xdebug, Redis, Node.js tooling, more languages.
 
 ## Dependencies

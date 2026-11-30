@@ -21,6 +21,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	private var panels: (side: NSSplitViewItem, inspector: NSSplitViewItem, bottom: NSSplitViewItem)?
 	private var panelSplitViews: [NSSplitView] = []
 	private var bottomPanel: PanelView?
+	private var rightPanel: PanelView?
 	private var rightPanelButton: NSButton?
 	private var animatingPanels = 0
 	/// Position and size: one per project (its tabs share the frame), one for loose files.
@@ -102,7 +103,9 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			center.splitView.autosaveName = "ProjectBottomPanel"
 			// Database and server browsers on the right.
 			let inspector = NSViewController()
-			inspector.view = PanelView.inspector(project: project)
+			let rightPanel = PanelView.inspector(project: project)
+			self.rightPanel = rightPanel
+			inspector.view = rightPanel
 			let inspectorItem = NSSplitViewItem(inspectorWithViewController: inspector)
 			inspectorItem.minimumThickness = 240
 			inspectorItem.canCollapse = true
@@ -418,7 +421,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		switch bottomPanel?.selected {
 		case PanelView.searchSection: project?.findInFiles.focus(query: nil)
 		case PanelView.languageServersSection, PanelView.usagesSection, PanelView.problemsSection,
-		     PanelView.testsSection: break
+		     PanelView.testsSection, PanelView.querySection: break
 		case PanelView.gitSection: project?.git.focus()
 		case PanelView.dockerSection: project?.docker.focus()
 		default: focusTerminal(evenIfCollapsed: true)
@@ -432,6 +435,34 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.select(PanelView.languageServersSection)
 		if item.isCollapsed { togglePanel(item) }
 	}
+
+	/// The SQL section of the bottom panel.
+	func showQueryPanel() {
+		guard let bottomPanel, let item = panels?.bottom else { return }
+		attachTerminal()
+		bottomPanel.select(PanelView.querySection)
+		if item.isCollapsed { togglePanel(item) }
+	}
+
+	/// Database › New SQL Query: an untitled SQL file in a tab of the project.
+	@objc func newSQLQuery(_ sender: Any?) {
+		guard let project else { return }
+		(NSApp.delegate as? AppDelegate)?.newQuery(in: project)
+	}
+
+	/// Database › Run SQL Statement: the selection, else the statement at the cursor.
+	@objc func runSQLStatement(_ sender: Any?) {
+		guard let project, document.text.language?.name == SyntaxLanguage.sql.name else { return }
+		let editor = find.editor
+		let selection = editor.selections.primary
+		let sql = selection.isEmpty ? SQLStatements.statement(in: editor.rope.string, at: editor.caret)
+			: editor.rope.string(in: selection.range)
+		guard let sql else { return NSSound.beep() }
+		showQueryPanel()
+		project.query.run(sql)
+	}
+
+	@objc func stopSQLQuery(_ sender: Any?) { project?.query.stop(sender) }
 
 	/// The Tests section of the bottom panel, after a run with failures.
 	func showTestResults() {
@@ -519,6 +550,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.setContent(project.testResults.view, at: PanelView.testsSection)
 		bottomPanel.setContent(project.git.view, at: PanelView.gitSection)
 		bottomPanel.setContent(project.docker.view, at: PanelView.dockerSection)
+		bottomPanel.setContent(project.query.view, at: PanelView.querySection)
+		rightPanel?.setContent(project.databaseBrowser.view, at: 0)
 		bottomPanel.setContent(project.languageServersPanel.view, at: PanelView.languageServersSection)
 	}
 
@@ -655,6 +688,10 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(openQuickly(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)), #selector(showDocker(_:)):
 			return project != nil
 		case #selector(showToolchains(_:)): return project?.isTrusted == true
+		case #selector(newSQLQuery(_:)): return project != nil
+		case #selector(runSQLStatement(_:)):
+			return project != nil && document.text.language?.name == SyntaxLanguage.sql.name
+		case #selector(stopSQLQuery(_:)): return project?.query.isRunning == true
 		case #selector(toggleProjectTrust(_:)):
 			guard let project else { return false }
 			item.title = project.isTrusted ? Strings.window.restrictProject : Strings.menu.trustProject
