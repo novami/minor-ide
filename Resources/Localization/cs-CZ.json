@@ -232,6 +232,7 @@
 		"sshOtherTitle": "Přihlášení SSH pro „{name}“",
 		"sshPassphraseTitle": "Heslo ke klíči SSH pro „{name}“",
 		"sshPasswordTitle": "Heslo SSH pro „{name}“",
+		"sshPortLabel": "SSH port:",
 		"sshUserLabel": "SSH uživatel:",
 		"stop": "Zastavit",
 		"stopQuery": "Zastavit SQL dotaz",

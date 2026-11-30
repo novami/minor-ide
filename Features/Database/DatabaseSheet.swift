@@ -83,6 +83,7 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 	private let caFile = NSTextField()
 	private let useSSH = NSButton(checkboxWithTitle: Strings.database.useSSHTunnel, target: nil, action: nil)
 	private let sshHost = NSTextField()
+	private let sshPort = NSTextField()
 	private let sshUser = NSTextField()
 	private let sshKey = NSTextField()
 	private let production = NSButton(checkboxWithTitle: Strings.database.productionDatabase, target: nil, action: nil)
@@ -131,13 +132,14 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		}
 		kind.target = self
 		kind.action = #selector(changed(_:))
-		for field in [name, host, port, user, password, database, file, caFile, sshHost, sshUser, sshKey] {
+		for field in [name, host, port, user, password, database, file, caFile, sshHost, sshPort, sshUser, sshKey] {
 			field.delegate = self
 		}
 		name.placeholderString = Strings.common.required
 		host.placeholderString = "localhost"
 		port.alignment = .right
 		sshKey.placeholderString = Strings.connection.fromSSHConfig
+		sshPort.placeholderString = Strings.connection.fromSSHConfig
 		caFile.placeholderString = Strings.database.systemAuthorities
 		password.placeholderString = Strings.connection.storedInKeychain
 		useSSH.target = self
@@ -195,6 +197,7 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		let sshRow = grid.addRow(with: [NSGridCell.emptyContentView, useSSH])
 		sshRows = [
 			grid.addRow(with: [label(Strings.database.sshHostLabel), sshHost]),
+			grid.addRow(with: [label(Strings.database.sshPortLabel), sshPort]),
 			grid.addRow(with: [label(Strings.database.sshUserLabel), sshUser]),
 			grid.addRow(with: [label(Strings.connection.keyFile), withButton(sshKey, choose(#selector(chooseKey(_:))))]),
 		]
@@ -247,6 +250,7 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		caFile.stringValue = c.caFile ?? ""
 		useSSH.state = c.ssh == nil ? .off : .on
 		sshHost.stringValue = c.ssh?.host ?? ""
+		sshPort.stringValue = c.ssh?.port.map(String.init) ?? ""
 		sshUser.stringValue = c.ssh?.user ?? ""
 		sshKey.stringValue = c.ssh?.keyFile ?? ""
 		production.state = c.production ? .on : .off
@@ -259,19 +263,25 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		c.kind = Self.kinds[max(kind.indexOfSelectedItem, 0)].0
 		c.name = name.stringValue.trimmingCharacters(in: .whitespaces)
 		c.host = host.stringValue.trimmingCharacters(in: .whitespaces)
-		let portText = port.stringValue.trimmingCharacters(in: .whitespaces)
-		c.port = portText.isEmpty ? nil : (Int(portText) ?? -1)
+		c.port = Self.number(port)
 		c.user = user.stringValue
 		c.database = database.stringValue
 		c.file = file.stringValue
 		let authority = caFile.stringValue.trimmingCharacters(in: .whitespaces)
 		c.caFile = authority.isEmpty || !c.kind.isNetwork ? nil : authority
 		c.ssh = useSSH.state == .on && c.kind.isNetwork
-			? .init(host: sshHost.stringValue.trimmingCharacters(in: .whitespaces), user: sshUser.stringValue,
+			? .init(host: sshHost.stringValue.trimmingCharacters(in: .whitespaces), port: Self.number(sshPort),
+			        user: sshUser.stringValue,
 			        keyFile: sshKey.stringValue)
 			: nil
 		c.production = production.state == .on
 		return c
+	}
+
+	/// A port field: empty is the default, anything but a number is invalid.
+	private static func number(_ field: NSTextField) -> Int? {
+		let text = field.stringValue.trimmingCharacters(in: .whitespaces)
+		return text.isEmpty ? nil : (Int(text) ?? -1)
 	}
 
 	private func update() {

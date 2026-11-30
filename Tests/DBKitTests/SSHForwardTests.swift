@@ -24,6 +24,9 @@ final class SSHPromptTests: XCTestCase {
 		let arguments = try SSHForward.arguments(tunnel, socket: "/tmp/s", host: "::1", port: 5432)
 		XCTAssertEqual(Array(arguments.suffix(2)), ["--", "-oProxyCommand=x"])
 		XCTAssertTrue(arguments.contains("/tmp/s:[::1]:5432"))
+		XCTAssertFalse(arguments.contains("-p"))
+		let other = DatabaseConnection.SSHTunnel(host: "h", port: 2222)
+		XCTAssertTrue(try SSHForward.arguments(other, socket: "/tmp/s", host: "db", port: 1).joined(separator: " ").contains("-p 2222"))
 		XCTAssertThrowsError(try SSHForward.arguments(tunnel, socket: "/tmp/s", host: "/var/run/x", port: 1))
 	}
 }
@@ -39,7 +42,12 @@ final class SSHForwardTests: XCTestCase {
 	private final class User: Sendable {
 		let asked = OSAllocatedUnfairLock<[SSHPrompt.Kind]>(initialState: [])
 		let passphrase: String?
-		init(_ passphrase: String?) { self.passphrase = passphrase }
+		/// Answers every further question the same way.
+		let repeats: Bool
+		init(_ passphrase: String?, repeats: Bool = false) {
+			self.passphrase = passphrase
+			self.repeats = repeats
+		}
 
 		func answer(_ prompt: SSHPrompt) -> SSHAnswer? {
 			let earlier = asked.withLock { list in
@@ -47,7 +55,7 @@ final class SSHForwardTests: XCTestCase {
 				return list.filter { $0 == prompt.kind }.count
 			}
 			if prompt.kind == .hostKey { return SSHAnswer() }
-			return earlier == 0 ? passphrase.map { SSHAnswer($0, remember: true) } : nil
+			return earlier == 0 || repeats && earlier < 4 ? passphrase.map { SSHAnswer($0, remember: true) } : nil
 		}
 	}
 
@@ -141,7 +149,10 @@ final class SSHForwardTests: XCTestCase {
 		let greeting = try await socket.read(5)
 		XCTAssertEqual(String(decoding: greeting, as: UTF8.self), "hello")
 		socket.cancel()
+		XCTAssertTrue(isProcessRunning(tunnel.socketPath))
 		tunnel.close()
+		try await Task.sleep(for: .seconds(1.5))
+		XCTAssertFalse(isProcessRunning(tunnel.socketPath))
 
 		// The key is known and the passphrase remembered.
 		let second = User(nil)
@@ -187,6 +198,69 @@ final class SSHForwardTests: XCTestCase {
 			XCTAssertEqual(error.message, Strings.database.hostKeyChanged)
 		}
 		XCTAssertEqual(user.asked.withLock { $0 }, [])
+	}
+
+	private func isProcessRunning(_ argument: String) -> Bool {
+		ToolProcess.run("/usr/bin/pgrep", ["-f", argument], environment: [:], timeout: 10)?.status == 0
+	}
+
+	/// A busy port of a forward in the configuration does not stop the tunnel.
+	func testIgnoresATakenForwardOfTheConfiguration() async throws {
+		let port = try await greeter()
+		let config = try String(contentsOf: folder.appendingPathComponent("ssh_config"), encoding: .utf8)
+		try write("ssh_config", config + "LocalForward 127.0.0.1:\(port) 127.0.0.1:1")
+		let tunnel = try await open(User("open sesame"), port: port)
+		XCTAssertTrue(tunnel.isRunning)
+		tunnel.close()
+	}
+
+	/// With a server signing in by password, which an `sshd` of this user cannot: `port|user|password`
+	/// of one on 127.0.0.1 that allows forwarding.
+	func testSignsInWithAPassword() async throws {
+		let parts = ProcessInfo.processInfo.environment["MINORIDE_SSH"]?.components(separatedBy: "|") ?? []
+		try XCTSkipUnless(parts.count == 3, "No SSH server configured")
+		let (port, user, password) = (parts[0], parts[1], parts[2])
+		try write("ssh_config", """
+		UserKnownHostsFile \(folder.path)/known_hosts
+		GlobalKnownHostsFile /dev/null
+		IdentityAgent none
+		PubkeyAuthentication no
+		Host target
+		HostName localhost
+		Port 22
+		ProxyJump \(user)@127.0.0.1:\(port)
+		""")
+		let direct = DatabaseConnection.SSHTunnel(host: "127.0.0.1", port: Int(port), user: user)
+		let jumping = DatabaseConnection.SSHTunnel(host: "target", user: user)
+		for (tunnel, hosts) in [(direct, 1), (jumping, 2)] {
+			try? FileManager.default.removeItem(at: folder.appendingPathComponent("known_hosts"))
+			let first = User(password, repeats: true)
+			let opened = try await open(tunnel, first)
+			XCTAssertEqual(first.asked.withLock { $0.filter { $0 == .password }.count }, hosts)
+			XCTAssertEqual(opened.secrets.count, hosts)
+			let socket = try await ServerSocket.connect(
+				ServerOptions(host: "127.0.0.1", port: 22, user: "", socket: opened.socketPath), .tcp)
+			let banner = try await socket.read(4)
+			XCTAssertEqual(String(decoding: banner, as: UTF8.self), "SSH-")
+			socket.cancel()
+			opened.close()
+
+			let second = User(nil)
+			let again = try await open(tunnel, second, secrets: opened.secrets)
+			XCTAssertEqual(second.asked.withLock { $0 }, [])
+			again.close()
+
+			let third = User(password, repeats: true)
+			let replaced = try await open(tunnel, third, secrets: opened.secrets.mapValues { _ in "wrong" })
+			XCTAssertEqual(replaced.secrets, opened.secrets)
+			replaced.close()
+		}
+	}
+
+	private func open(_ tunnel: DatabaseConnection.SSHTunnel, _ user: User,
+	                  secrets: [String: String] = [:]) async throws -> SSHForward {
+		try await SSHForward.open(tunnel, host: "127.0.0.1", port: 22, environment: [:], secrets: secrets,
+		                          executable: wrapper) { user.answer($0) }
 	}
 
 	/// With the servers of `MySQLSessionTests` and `PostgresSessionTests`, when configured.

@@ -215,6 +215,7 @@
 		"sshOtherTitle": "SSH sign-in for “{name}”",
 		"sshPassphraseTitle": "SSH key passphrase for “{name}”",
 		"sshPasswordTitle": "SSH password for “{name}”",
+		"sshPortLabel": "SSH Port:",
 		"sshUserLabel": "SSH User:",
 		"stop": "Stop",
 		"stopQuery": "Stop SQL Query",

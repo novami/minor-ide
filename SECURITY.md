@@ -60,14 +60,15 @@ which cannot be turned into a writing one. Functions reaching outside the databa
 privileges of the database user are the boundary.
 
 An SSH tunnel is the system `ssh` forwarding a Unix socket in a private temporary folder, with
-agent and X11 forwarding off; `~/.ssh/config` applies, including its proxy commands and forwards.
+agent and X11 forwarding off; `~/.ssh/config` applies, including its proxy commands and forwards (a
+forward whose port is taken is skipped).
 The database connection, with its TLS rules, goes through the socket: `localhost` then means the SSH
 server, and without a CA file the unverified or plain connection runs inside SSH up to that server.
 Questions of `ssh` are shown to the user. Answers travel through named pipes, never through
 arguments, the environment or a file. A password or passphrase is remembered only on request, in
 the Keychain, and is filed under the exact question, so another host or key never receives it; text
-a server asks on its own is never taken for a host key question. Quitting ends the tunnels; after
-a crash a started `ssh` may stay until its connection ends.
+a server asks on its own is never taken for a host key question. `ssh` runs under a fixed script
+that ends it when the app quits or crashes.
 
 ## Environment of started programs
 
@@ -93,8 +94,8 @@ files inside the project are linked from it.
 - No secret in the repository, logs, crash data, settings files or SQL history.
 - Processes start with an argument array (`ToolProcess`), never through a shell with a composed
   string. Shells run only to read the login environment, to relaunch after an update (without user
-  data) and, with fixed scripts, to copy the output of `go test` into its report and to pass the
-  questions of `ssh` and their answers through pipes.
+  data) and, with fixed scripts, to copy the output of `go test` into its report, to pass the
+  questions of `ssh` and their answers through pipes and to end `ssh` with the app.
 - Hardened runtime without exceptions (`disable-library-validation`, `allow-jit` and similar are forbidden).
 - Network access only for update checks (can be turned off) and what the user asks for.
 - Parsers of untrusted input never trap and have size or time limits.

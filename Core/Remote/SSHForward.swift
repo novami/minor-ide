@@ -70,12 +70,23 @@ nonisolated public final class SSHForward: Sendable {
 	printf '%s\\n' "$answer"
 
 	"""
+	/// Runs `ssh` and ends it when the standard input closes, which also happens when the
+	/// application crashes. The command comes as arguments of the script.
+	fileprivate static let watchdog = """
+	exec 3<&0
+	"$@" 3<&- </dev/null &
+	child=$!
+	{ read -r _ <&3; kill "$child"; } 2>/dev/null &
+	watcher=$!
+	wait "$child"
+	status=$?
+	kill "$watcher" 2>/dev/null
+	exit "$status"
+	"""
 	/// The time `ssh` has to answer, not counting the time of the user.
 	private static let timeout = Duration.seconds(30)
 	/// How long a closing connection has to say goodbye.
 	private static let linger = 0.5
-	/// Every started tunnel, so quitting leaves none behind.
-	fileprivate static let running = OSAllocatedUnfairLock<[ObjectIdentifier: SSHProcess]>(initialState: [:])
 
 	public let socketPath: String
 	/// The remembered answers by question, updated by this sign-in.
@@ -94,10 +105,6 @@ nonisolated public final class SSHForward: Sendable {
 
 	public func close() { ssh.stop(after: Self.linger) }
 
-	public static func closeAll() {
-		for ssh in running.withLock({ Array($0.values) }) { ssh.stop(after: 0) }
-	}
-
 	/// Why the last forwarded connection could not reach the server, in the words of `ssh`.
 	public var channelFailure: String? {
 		ssh.errors.split(separator: "\n").last { $0.contains("open failed") }.map(String.init)
@@ -109,13 +116,15 @@ nonisolated public final class SSHForward: Sendable {
 			throw DatabaseError(Strings.database.connectionFailed(reason: host))
 		}
 		let options = [
-			"ExitOnForwardFailure=yes", "StrictHostKeyChecking=ask", "BatchMode=no", "NumberOfPasswordPrompts=3",
+			// A forward of the configuration may find its port taken; the tunnel works without it.
+			"ExitOnForwardFailure=no", "StrictHostKeyChecking=ask", "BatchMode=no", "NumberOfPasswordPrompts=3",
 			// A tunnel of its own, which ends with this process.
 			"ControlMaster=no", "ControlPath=none", "ForkAfterAuthentication=no",
 			"ForwardAgent=no", "ForwardX11=no", "PermitLocalCommand=no",
 			"ConnectTimeout=15", "ServerAliveInterval=15", "ServerAliveCountMax=3", "StreamLocalBindMask=0177",
 		]
 		var arguments = ["-N", "-T"] + options.flatMap { ["-o", $0] }
+		if let port = tunnel.port { arguments += ["-p", String(port)] }
 		arguments += ["-L", socket + ":" + (host.contains(":") ? "[\(host)]" : host) + ":\(port)"]
 		let key = tunnel.keyFile.trimmingCharacters(in: .whitespaces)
 		if !key.isEmpty { arguments += ["-i", (key as NSString).expandingTildeInPath] }
@@ -143,7 +152,6 @@ nonisolated public final class SSHForward: Sendable {
 			environment["SSH_ASKPASS"] = script
 			environment["SSH_ASKPASS_REQUIRE"] = "force"
 			try ssh.start(executable, try arguments(tunnel, socket: socket, host: host, port: port), environment)
-			running.withLock { $0[ObjectIdentifier(ssh)] = ssh }
 
 			var secrets = secrets
 			var fresh: [String: String] = [:]
@@ -171,7 +179,7 @@ nonisolated public final class SSHForward: Sendable {
 					}
 					answers.write(answer + "\n")
 					deadline = .now + timeout
-				} else if !ssh.process.isRunning {
+				} else if !ssh.process.isRunning || ssh.cannotListen(on: socket) {
 					throw ssh.failure()
 				} else if ContinuousClock.now > deadline {
 					throw DatabaseError(Strings.database.connectionTimedOut)
@@ -235,8 +243,11 @@ nonisolated public final class SSHForward: Sendable {
 
 /// The running `ssh` with its folder and what it wrote to the error output.
 nonisolated private final class SSHProcess: @unchecked Sendable {
-	/// Only started and stopped, which `Process` allows from any thread.
+	/// The shell watching `ssh`; only started and asked about, from any thread.
 	let process = Process()
+	/// Closing its writing end stops `ssh`.
+	private let input = Foundation.Pipe()
+	private let stopped = OSAllocatedUnfairLock(initialState: false)
 	private let folder: String
 	private let output = OSAllocatedUnfairLock(initialState: Data())
 	private let ended = DispatchSemaphore(value: 0)
@@ -247,10 +258,12 @@ nonisolated private final class SSHProcess: @unchecked Sendable {
 	var errors: String { String(decoding: output.withLock { $0 }, as: UTF8.self) }
 
 	func start(_ executable: String, _ arguments: [String], _ environment: [String: String]) throws {
-		process.executableURL = URL(fileURLWithPath: executable)
-		process.arguments = arguments
+		process.executableURL = URL(fileURLWithPath: "/bin/sh")
+		process.arguments = ["-c", SSHForward.watchdog, "ssh-watch", executable] + arguments
 		process.environment = environment
-		process.standardInput = FileHandle.nullDevice
+		// A shell of the terminal must not keep the tunnel alive.
+		_ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETFD, FD_CLOEXEC)
+		process.standardInput = input
 		process.standardOutput = FileHandle.nullDevice
 		let pipe = Foundation.Pipe()
 		process.standardError = pipe
@@ -268,7 +281,12 @@ nonisolated private final class SSHProcess: @unchecked Sendable {
 		}
 	}
 
-	/// Why `ssh` ended.
+	/// `ssh` goes on when a forward fails, so a failure of the socket has to be noticed.
+	func cannotListen(on socket: String) -> Bool {
+		errors.split(whereSeparator: \.isNewline).contains { $0.contains("unix_listener") && $0.contains(socket) }
+	}
+
+	/// Why `ssh` failed.
 	func failure() -> DatabaseError {
 		_ = ended.wait(timeout: .now() + 1)
 		let text = errors
@@ -276,17 +294,20 @@ nonisolated private final class SSHProcess: @unchecked Sendable {
 			return DatabaseError(Strings.database.hostKeyChanged)
 		}
 		let lines = text.split(whereSeparator: \.isNewline).suffix(3).joined(separator: "\n")
-		return DatabaseError(Strings.database.tunnelFailed(reason: lines.isEmpty ? String(process.terminationStatus) : lines))
+		if !lines.isEmpty { return DatabaseError(Strings.database.tunnelFailed(reason: lines)) }
+		let status = process.isRunning ? "" : String(process.terminationStatus)
+		return DatabaseError(Strings.database.tunnelFailed(reason: status))
 	}
 
 	/// Ends `ssh` and removes the folder; closing the pipes ends a waiting askpass.
 	func stop(after delay: TimeInterval) {
-		let process = process
-		let folder = folder
-		let id = ObjectIdentifier(self)
-		let end: @Sendable () -> Void = {
-			if process.isRunning { process.terminate() }
-			_ = SSHForward.running.withLock { $0.removeValue(forKey: id) }
+		let end: @Sendable () -> Void = { [self] in
+			let first = stopped.withLock { done in
+				defer { done = true }
+				return !done
+			}
+			guard first else { return }
+			try? input.fileHandleForWriting.close()
 			try? FileManager.default.removeItem(atPath: folder)
 		}
 		if delay > 0 { DispatchQueue.global().asyncAfter(deadline: .now() + delay, execute: end) } else { end() }

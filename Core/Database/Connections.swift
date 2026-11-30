@@ -20,12 +20,15 @@ nonisolated public struct DatabaseConnection: SavedItem, Equatable {
 	/// A tunnel over the system `ssh -L` to a Unix socket: `~/.ssh/config` and ssh-agent apply.
 	public struct SSHTunnel: Codable, Sendable, Equatable {
 		public var host: String
+		/// nil takes it from `~/.ssh/config`, 22 by default.
+		public var port: Int?
 		public var user: String
 		/// Private key file; empty uses `~/.ssh/config` and the agent.
 		public var keyFile: String
 
-		public init(host: String = "", user: String = "", keyFile: String = "") {
+		public init(host: String = "", port: Int? = nil, user: String = "", keyFile: String = "") {
 			self.host = host
+			self.port = port
 			self.user = user
 			self.keyFile = keyFile
 		}
@@ -74,7 +77,10 @@ nonisolated public struct DatabaseConnection: SavedItem, Equatable {
 	public var isComplete: Bool {
 		guard !name.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
 		if let port, !(1...65535).contains(port) { return false }
-		if let ssh, ssh.host.trimmingCharacters(in: .whitespaces).isEmpty { return false }
+		if let ssh {
+			if ssh.host.trimmingCharacters(in: .whitespaces).isEmpty { return false }
+			if let port = ssh.port, !(1...65535).contains(port) { return false }
+		}
 		return kind.isNetwork ? !host.trimmingCharacters(in: .whitespaces).isEmpty : !file.isEmpty
 	}
 
