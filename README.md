@@ -14,7 +14,7 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 - PHP in a container: File › Toolchains… can choose a service of the Compose file as the project’s PHP; PHP files, PHPUnit, Nette Tester, Composer, PHPStan and the built-in declarations then run through `docker compose exec`, with paths mapped from the service’s mounts (the service has to run and mount the project folder)
 - Quick Open, Find in Files with scopes and replace preview, Git change gutter, terminal
 - SQLite, MySQL (5.7+), MariaDB (10.2+) and PostgreSQL (10+) databases (own clients; `mysql_native_password`, `caching_sha2_password` and `SCRAM-SHA-256`; optional CA file): tables and columns in the right panel, SQL from an editor tab (the selection or the statement at the cursor, ⌃⌘↩) with results in the bottom panel (up to a chosen number of rows, 1 000 by default; can be stopped); a new empty database can be created from the connection form; the chosen connection is remembered per project; production connections are read only until writing is allowed
-- Saved database (SSH tunnels are not built yet) and server connections, English and Czech UI
+- Saved database (also through an SSH tunnel) and server connections, English and Czech UI
 - Update checks from GitHub Releases (Settings › Updates)
 
 ## Requirements
@@ -57,6 +57,8 @@ Design decisions:
   unlocked by hand for the session. This guards against mistakes, the permissions of the database user are the boundary.
 - SSH tunnels use the system `ssh -L` to a Unix socket in a private folder, so TLS to the database
   still works and the app itself listens on nothing.
+  An unknown host key is confirmed in a dialog; a changed one is refused. Passwords and passphrases
+  reach `ssh` through an askpass script and named pipes, and can be remembered in the Keychain.
 - PHP: own lexer, parser, index and type inference in `Core/PHP` (no LSP). Built-in functions and
   classes (stubs) are generated through Reflection by the selected PHP and cached per version.
   Formatting: own indentation only, `php-cs-fixer` optional as an external tool.
@@ -68,8 +70,8 @@ Design decisions:
 
 ## Roadmap
 
-Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Git changes, commit, branches and remotes, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL databases.
-Next: databases (SSH tunnels), debugger, Nette/Latte/NEON.
+Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Git changes, commit, branches and remotes, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL databases, SSH tunnels.
+Next: debugger, Nette/Latte/NEON.
 After the first release: Xdebug, Redis, Node.js tooling, more languages.
 
 ## Dependencies

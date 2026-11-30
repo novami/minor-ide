@@ -12,17 +12,22 @@ nonisolated public struct ServerOptions: Sendable {
 	public var database: String
 	/// A file with the certificate authorities to trust instead of those of the system.
 	public var caFile: String?
+	/// A Unix socket leading to the server (an SSH tunnel), used instead of connecting to the
+	/// host, which still names the server for TLS.
+	public var socket: String?
 
-	public init(host: String, port: Int, user: String, password: String = "", database: String = "", caFile: String? = nil) {
+	public init(host: String, port: Int, user: String, password: String = "", database: String = "",
+	            caFile: String? = nil, socket: String? = nil) {
 		self.host = host
 		self.port = port
 		self.user = user
 		self.password = password
 		self.database = database
 		self.caFile = caFile
+		self.socket = socket
 	}
 
-	/// A server on this Mac: TLS is used when offered, and verified only against a chosen
+	/// A server on this Mac, or on the SSH server of a tunnel: TLS is used when offered, and verified only against a chosen
 	/// authority file.
 	public var isLoopback: Bool { ["localhost", "127.0.0.1", "::1"].contains(host.lowercased()) }
 }
@@ -113,7 +118,9 @@ nonisolated final class ServerSocket: @unchecked Sendable {
 		guard let port = NWEndpoint.Port(rawValue: UInt16(clamping: options.port)) else {
 			throw DatabaseError(Strings.database.connectionFailed(reason: String(options.port)))
 		}
-		let connection = NWConnection(host: NWEndpoint.Host(options.host), port: port, using: parameters)
+		let endpoint = options.socket.map { NWEndpoint.unix(path: $0) }
+			?? .hostPort(host: NWEndpoint.Host(options.host), port: port)
+		let connection = NWConnection(to: endpoint, using: parameters)
 		let queue = DispatchQueue(label: "cz.novami.minor.ide.database", qos: .userInitiated)
 		let resumed = OSAllocatedUnfairLock(initialState: false)
 		try await withTaskCancellationHandler {

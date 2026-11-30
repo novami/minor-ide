@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 /// A saved connection as the project's panels refer to it.
 struct DatabaseTarget: Equatable {
@@ -23,6 +23,24 @@ final class DatabaseWorkspace {
 	private struct Open {
 		let target: DatabaseTarget
 		let session: any DatabaseSession
+		let tunnel: SSHForward?
+
+		var isOpen: Bool { session.isOpen && tunnel?.isRunning != false }
+
+		func close() {
+			session.close()
+			tunnel?.close()
+		}
+	}
+
+	/// A connection being made; everyone asking for it meanwhile waits for the same one.
+	@MainActor
+	private final class Pending {
+		let target: DatabaseTarget
+		var task: Task<any DatabaseSession, Error>?
+		var waiting = 0
+
+		init(target: DatabaseTarget) { self.target = target }
 	}
 
 	/// Preference holding the chosen connection of each project, by folder.
@@ -31,6 +49,7 @@ final class DatabaseWorkspace {
 	private let project: Project
 	private let defaults: UserDefaults
 	private var open: [Open] = []
+	private var pending: [Pending] = []
 	private var unlocked: [DatabaseTarget] = []
 	/// Called after connections were added, changed or removed.
 	var onChange: [() -> Void] = []
@@ -72,8 +91,9 @@ final class DatabaseWorkspace {
 	/// Closes what no longer matches a saved connection.
 	private func reload() {
 		let saved = targets
-		for entry in open where !saved.contains(entry.target) { entry.session.close() }
+		for entry in open where !saved.contains(entry.target) { entry.close() }
 		open.removeAll { !saved.contains($0.target) }
+		abandon { !saved.contains($0) }
 		unlocked.removeAll { !saved.contains($0) }
 		for handler in onChange { handler() }
 	}
@@ -91,45 +111,101 @@ final class DatabaseWorkspace {
 	}
 
 	func disconnect(_ target: DatabaseTarget) {
-		for entry in open where entry.target.isSame(target) { entry.session.close() }
+		for entry in open where entry.target.isSame(target) { entry.close() }
 		open.removeAll { $0.target.isSame(target) }
+		abandon { $0.isSame(target) }
+	}
+
+	private func abandon(where matches: (DatabaseTarget) -> Bool) {
+		for entry in pending where matches(entry.target) { entry.task?.cancel() }
+		pending.removeAll { matches($0.target) }
 	}
 
 	/// The open session of `target`, connecting first when needed.
 	func session(for target: DatabaseTarget) async throws -> any DatabaseSession {
 		if let entry = open.first(where: { $0.target == target }) {
-			if entry.session.isOpen { return entry.session }
+			if entry.isOpen { return entry.session }
 			disconnect(target)
 		}
-		let writable = isWritable(target)
-		let session = try await connect(target, writable: writable)
-		// Another call may have connected, or the connection changed, in the meantime.
-		if let entry = open.first(where: { $0.target == target }) {
-			session.close()
-			return entry.session
+		let connecting = pending.first { $0.target == target } ?? start(target)
+		connecting.waiting += 1
+		guard let task = connecting.task else { throw CancellationError() }
+		return try await withTaskCancellationHandler {
+			try await task.value
+		} onCancel: {
+			// Stops connecting once nobody waits for it.
+			Task { @MainActor in
+				connecting.waiting -= 1
+				guard connecting.waiting == 0 else { return }
+				task.cancel()
+				self.pending.removeAll { $0 === connecting }
+			}
 		}
-		guard targets.contains(target), isWritable(target) == writable else {
-			session.close()
-			throw CancellationError()
-		}
-		open.append(Open(target: target, session: session))
-		return session
 	}
 
-	private func connect(_ target: DatabaseTarget, writable: Bool) async throws -> any DatabaseSession {
-		let connection = target.connection
-		// A tunnel is never skipped in favour of a direct connection.
-		guard connection.ssh == nil else {
-			throw DatabaseError(Strings.database.notSupportedYet)
+	private func start(_ target: DatabaseTarget) -> Pending {
+		let entry = Pending(target: target)
+		pending.append(entry)
+		entry.task = Task {
+			defer { pending.removeAll { $0 === entry } }
+			let writable = isWritable(target)
+			let opened = try await connect(target, writable: writable)
+			// The connection may have changed in the meantime.
+			guard !Task.isCancelled, targets.contains(target), isWritable(target) == writable else {
+				opened.close()
+				throw CancellationError()
+			}
+			open.append(opened)
+			return opened.session
 		}
+		return entry
+	}
+
+	private func connect(_ target: DatabaseTarget, writable: Bool) async throws -> Open {
+		let connection = target.connection
 		if connection.kind == .sqlite {
-			return try await SQLiteSession.open(path: (connection.file as NSString).expandingTildeInPath, writable: writable)
+			let path = (connection.file as NSString).expandingTildeInPath
+			return Open(target: target, session: try await SQLiteSession.open(path: path, writable: writable), tunnel: nil)
 		}
 		let password = await Databases.password(connection, in: target.scope) ?? ""
-		let options = ServerOptions(host: connection.host, port: connection.effectivePort ?? 0, user: connection.user,
+		var options = ServerOptions(host: connection.host, port: connection.effectivePort ?? 0, user: connection.user,
 		                            password: password, database: connection.database, caFile: connection.caFile)
-		if connection.kind == .postgresql { return try await PostgresSession.open(options, writable: writable) }
-		return try await MySQLSession.open(options, writable: writable)
+		// A tunnel is never skipped in favour of a direct connection.
+		var tunnel: SSHForward?
+		if let ssh = connection.ssh {
+			tunnel = try await openTunnel(ssh, for: target, to: options)
+			options.socket = tunnel?.socketPath
+		}
+		do {
+			let session: any DatabaseSession = connection.kind == .postgresql
+				? try await PostgresSession.open(options, writable: writable)
+				: try await MySQLSession.open(options, writable: writable)
+			return Open(target: target, session: session, tunnel: tunnel)
+		} catch {
+			// The error output of ssh may arrive after the connection has closed.
+			if tunnel != nil { try? await Task.sleep(for: .milliseconds(100)) }
+			defer { tunnel?.close() }
+			if let reason = tunnel?.channelFailure, !(error is CancellationError) {
+				throw DatabaseError(Strings.database.tunnelFailed(reason: reason))
+			}
+			throw error
+		}
+	}
+
+	private func openTunnel(_ ssh: DatabaseConnection.SSHTunnel, for target: DatabaseTarget,
+	                        to server: ServerOptions) async throws -> SSHForward {
+		let (_, environment) = await ToolsModel.shared.processEnvironment()
+		let saved = await Databases.tunnelSecrets(target.connection, in: target.scope)
+		let name = target.connection.name
+		let tunnel = try await SSHForward.open(ssh, host: server.host, port: server.port, environment: environment,
+		                                       secrets: saved) { prompt in
+			await SSHPromptAlert.ask(prompt, connection: name)
+		}
+		if tunnel.secrets != saved {
+			// The tunnel works even when the Keychain refuses; the next one asks again.
+			try? await Databases.storeTunnelSecrets(tunnel.secrets, target.connection, in: target.scope)
+		}
+		return tunnel
 	}
 
 	func schemaChanged() {
@@ -137,8 +213,9 @@ final class DatabaseWorkspace {
 	}
 
 	func close() {
-		for entry in open { entry.session.close() }
+		for entry in open { entry.close() }
 		open = []
+		abandon { _ in true }
 		unlocked = []
 		if let observer { NotificationCenter.default.removeObserver(observer) }
 		observer = nil

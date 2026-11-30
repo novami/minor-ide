@@ -183,13 +183,13 @@ nonisolated extension L10n {
 				"one": "First {count} row",
 				"other": "First {count} rows"
 			},
+			"hostKeyChanged": "The key of the SSH server has changed, so the connection was refused. If the change is expected, remove the old key from known_hosts.",
 			"menu": "Database",
 			"newFile": "New…",
 			"newQuery": "New SQL Query",
 			"newSQLiteFile": "Create a new, empty SQLite database.",
 			"noConnections": "Add a database in the right panel first.",
 			"noTables": "The database has no tables.",
-			"notSupportedYet": "SSH tunnels are not supported yet.",
 			"nulCharacter": "The statement contains a NUL character.",
 			"panelEmpty": "Results of SQL statements will appear here.",
 			"passwordNeedsTLS": "The server asks for the password itself, which is sent only over an encrypted connection.",
@@ -198,6 +198,7 @@ nonisolated extension L10n {
 			"productionHint": "Shown in red and opened read-only by default.",
 			"protocolError": "The server sent an unexpected reply.",
 			"refresh": "Refresh",
+			"rememberSecret": "Remember in Keychain",
 			"results": "Results",
 			"rollBack": "Roll Back",
 			"rollBackInfo": "A transaction is open. Turning writes off reconnects and discards its changes.",
@@ -215,12 +216,19 @@ nonisolated extension L10n {
 			"serverWithoutTLS": "The server offers no encrypted connection. Only a server on this Mac without a CA file is used without one.",
 			"showData": "Show Data",
 			"sshHostLabel": "SSH Host:",
+			"sshOtherTitle": "SSH sign-in for “{name}”",
+			"sshPassphraseTitle": "SSH key passphrase for “{name}”",
+			"sshPasswordTitle": "SSH password for “{name}”",
 			"sshUserLabel": "SSH User:",
 			"stop": "Stop",
 			"stopQuery": "Stop SQL Query",
 			"systemAuthorities": "System certificates",
 			"tlsHint": "Certificates are always verified, except for localhost without a CA file.",
 			"transactionOpen": "transaction open",
+			"trustAndConnect": "Trust and Connect",
+			"trustHostInfo": "Check the fingerprint with the administrator of the server before trusting it.",
+			"trustHostQuestion": "Trust the SSH server of “{name}”?",
+			"tunnelFailed": "The SSH tunnel failed. {reason}",
 			"unsupportedAuthentication": "The authentication method “{plugin}” is not supported.",
 			"useSSHTunnel": "Connect through an SSH tunnel",
 			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back."
@@ -1019,13 +1027,13 @@ nonisolated public enum Strings {
 		public static func fileExists(name: some CustomStringConvertible) -> String { L10n.string("database.fileExists", ["name": .text(String(describing: name))]) }
 		public static var fileLabel: String { L10n.string("database.fileLabel") }
 		public static func firstRows(count: Int) -> String { L10n.string("database.firstRows", count: count) }
+		public static var hostKeyChanged: String { L10n.string("database.hostKeyChanged") }
 		public static var menu: String { L10n.string("database.menu") }
 		public static var newFile: String { L10n.string("database.newFile") }
 		public static var newQuery: String { L10n.string("database.newQuery") }
 		public static var newSQLiteFile: String { L10n.string("database.newSQLiteFile") }
 		public static var noConnections: String { L10n.string("database.noConnections") }
 		public static var noTables: String { L10n.string("database.noTables") }
-		public static var notSupportedYet: String { L10n.string("database.notSupportedYet") }
 		public static var nulCharacter: String { L10n.string("database.nulCharacter") }
 		public static var panelEmpty: String { L10n.string("database.panelEmpty") }
 		public static var passwordNeedsTLS: String { L10n.string("database.passwordNeedsTLS") }
@@ -1034,6 +1042,7 @@ nonisolated public enum Strings {
 		public static var productionHint: String { L10n.string("database.productionHint") }
 		public static var protocolError: String { L10n.string("database.protocolError") }
 		public static var refresh: String { L10n.string("database.refresh") }
+		public static var rememberSecret: String { L10n.string("database.rememberSecret") }
 		public static var results: String { L10n.string("database.results") }
 		public static var rollBack: String { L10n.string("database.rollBack") }
 		public static var rollBackInfo: String { L10n.string("database.rollBackInfo") }
@@ -1048,12 +1057,19 @@ nonisolated public enum Strings {
 		public static var serverWithoutTLS: String { L10n.string("database.serverWithoutTLS") }
 		public static var showData: String { L10n.string("database.showData") }
 		public static var sshHostLabel: String { L10n.string("database.sshHostLabel") }
+		public static func sshOtherTitle(name: some CustomStringConvertible) -> String { L10n.string("database.sshOtherTitle", ["name": .text(String(describing: name))]) }
+		public static func sshPassphraseTitle(name: some CustomStringConvertible) -> String { L10n.string("database.sshPassphraseTitle", ["name": .text(String(describing: name))]) }
+		public static func sshPasswordTitle(name: some CustomStringConvertible) -> String { L10n.string("database.sshPasswordTitle", ["name": .text(String(describing: name))]) }
 		public static var sshUserLabel: String { L10n.string("database.sshUserLabel") }
 		public static var stop: String { L10n.string("database.stop") }
 		public static var stopQuery: String { L10n.string("database.stopQuery") }
 		public static var systemAuthorities: String { L10n.string("database.systemAuthorities") }
 		public static var tlsHint: String { L10n.string("database.tlsHint") }
 		public static var transactionOpen: String { L10n.string("database.transactionOpen") }
+		public static var trustAndConnect: String { L10n.string("database.trustAndConnect") }
+		public static var trustHostInfo: String { L10n.string("database.trustHostInfo") }
+		public static func trustHostQuestion(name: some CustomStringConvertible) -> String { L10n.string("database.trustHostQuestion", ["name": .text(String(describing: name))]) }
+		public static func tunnelFailed(reason: some CustomStringConvertible) -> String { L10n.string("database.tunnelFailed", ["reason": .text(String(describing: reason))]) }
 		public static func unsupportedAuthentication(plugin: some CustomStringConvertible) -> String { L10n.string("database.unsupportedAuthentication", ["plugin": .text(String(describing: plugin))]) }
 		public static var useSSHTunnel: String { L10n.string("database.useSSHTunnel") }
 		public static var writeTransactionRefused: String { L10n.string("database.writeTransactionRefused") }
