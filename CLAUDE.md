@@ -28,7 +28,7 @@ Po dokončeném bloku aktualizuj „Pracovní pozici“ níže, commitni a řekn
 - SwiftTerm 1.99.4 (řada 2.0); s novou verzí zkontrolovat jeho build plugin, upravit `.github/trusted-package-plugins.json` a `TerminalDelegateGuard` (nové metody delegáta). Terminál nezkoušen v GUI.
 - PHPStan (větev `php-phpstan`): `PHPStan` + `PHPStanAnalysis`, jen důvěryhodný projekt s `phpstan.neon(.dist)`/`phpstan.dist.neon`, binárka z `vendor/bin`, jinak z PATH; po uložení daný soubor (i mimo `paths` z konfigurace), celý projekt přes Navigate; nálezy v editoru a Problems, vestavěná hlášení neznámých jmen se neopakují. Stav a selhání ukazuje jen panel Problems. Nezkoušeno v GUI ani se skutečným PHPStanem.
 - Toolchainy (větev `toolchains`): `Toolchains` najde instalace PHP a Go, File › Toolchains… je vybírá per projekt (`.minoride/local.json`, jen důvěryhodný projekt, bere se jen nalezená instalace); platí pro stuby, PHPStan a gopls, ne pro terminál. Nezkoušeno v GUI.
-- Zdroj PHP: uživatel chce návrh variant stahování, implementace až po schválení.
+- Zdroj PHP (rozhodnuto): aplikace nic nestahuje, jen nabízí `brew install php` (Settings › Tools a Toolchains bez nalezeného PHP).
 - Next: úklid LSP klienta, run/testy/Composer, terminál, Git. Nová práce na větvi z `main`; hotovou větev pushnout, otevřít PR a po zeleném CI mergnout bez ptaní.
-- Otevřené: neověřen podepsaný release, notarizace, updater a ruční test z Finderu; Help book bez vyhledávacích indexů; chybí XCTest benchmark editoru; chybí secrets pro release; nerozhodnuto: zdroj PHP binárky (stahování), formátování PHP, String Catalogs místo vlastní lokalizace.
+- Otevřené: neověřen podepsaný release, notarizace, updater a ruční test z Finderu; Help book bez vyhledávacích indexů; chybí XCTest benchmark editoru; chybí secrets pro release; nerozhodnuto: formátování PHP, String Catalogs místo vlastní lokalizace.
 - Prostředí: Xcode 26 s Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`).

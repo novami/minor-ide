@@ -578,7 +578,7 @@
 		"installGo": "Install Go from go.dev or with Homebrew: brew install go",
 		"installed": "Installed",
 		"optional": "Optional.",
-		"optionalForPHP": "Optional: PHP code intelligence in MinorIDE works without it.",
+		"optionalForPHP": "Optional: PHP code intelligence in MinorIDE works without it. Install PHP with Homebrew: brew install php",
 		"partOfMacOS": "Part of macOS.",
 		"pathFallback": "Your shell’s PATH could not be read, so MinorIDE looks in /opt/homebrew/bin, /usr/local/bin and ~/go/bin too.",
 		"pathInfo": "Tools are found with the PATH of your login shell. A missing tool only turns off what needs it.",
