@@ -431,11 +431,16 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 
 	/// View › New Terminal Tab (⌃⇧`): another shell in the bottom panel.
 	@objc func newTerminalTab(_ sender: Any?) {
-		guard let project, let bottomPanel, let item = panels?.bottom else { return }
+		showTerminal()?.newTab()
+	}
+
+	/// Opens the Terminal section of the bottom panel.
+	func showTerminal() -> ProjectTerminal? {
+		guard let project, let bottomPanel, let item = panels?.bottom else { return nil }
 		attachTerminal()
 		bottomPanel.select(PanelView.terminalSection)
 		if item.isCollapsed { togglePanel(item) }
-		project.terminal.newTab()
+		return project.terminal
 	}
 
 	/// Find in Folder… of the sidebar: the Search section limited to `folder` ("" = project).
@@ -608,7 +613,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(toggleRightPanel(_:)):
 			guard let right = panels?.inspector else { return false }
 			item.title = right.isCollapsed ? Strings.panel.showRightPanel : Strings.panel.hideRightPanel
-		default: break
+		default: return validateRunItem(item.action) ?? true
 		}
 		return true
 	}

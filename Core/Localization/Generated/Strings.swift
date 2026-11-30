@@ -428,6 +428,17 @@ nonisolated extension L10n {
 			"changesInfo": "Open files change in their editors and can be undone there. Other files are saved right away; their previous versions stay in Local History.",
 			"someFilesFailed": "Some files could not be changed."
 		},
+		"run": {
+			"menu": "Run",
+			"noTests": "The project has no tests that MinorIDE can run.",
+			"notFound": "{tool} not found. Install it or add it to your PATH.",
+			"notRunnable": "This file cannot be run.",
+			"runAgain": "Run Again",
+			"runFile": "Run File",
+			"runTests": "Run Tests",
+			"saveFirst": "Save “{name}” first.",
+			"testFile": "Test This File"
+		},
 		"savedList": {
 			"addDatabase": "Add Database…",
 			"addServer": "Add Server…",
@@ -1045,6 +1056,17 @@ nonisolated public enum Strings {
 	nonisolated public enum refactor {
 		public static var changesInfo: String { L10n.string("refactor.changesInfo") }
 		public static var someFilesFailed: String { L10n.string("refactor.someFilesFailed") }
+	}
+	nonisolated public enum run {
+		public static var menu: String { L10n.string("run.menu") }
+		public static var noTests: String { L10n.string("run.noTests") }
+		public static func notFound(tool: some CustomStringConvertible) -> String { L10n.string("run.notFound", ["tool": .text(String(describing: tool))]) }
+		public static var notRunnable: String { L10n.string("run.notRunnable") }
+		public static var runAgain: String { L10n.string("run.runAgain") }
+		public static var runFile: String { L10n.string("run.runFile") }
+		public static var runTests: String { L10n.string("run.runTests") }
+		public static func saveFirst(name: some CustomStringConvertible) -> String { L10n.string("run.saveFirst", ["name": .text(String(describing: name))]) }
+		public static var testFile: String { L10n.string("run.testFile") }
 	}
 	nonisolated public enum savedList {
 		public static var addDatabase: String { L10n.string("savedList.addDatabase") }

@@ -15,7 +15,16 @@ final class ProjectTerminal: NSObject {
 	private let project: Project
 	private let strip = NSSegmentedControl()
 	private let content = NSView()
-	private var sessions: [(view: TerminalView, title: String?)] = []
+	private struct Session {
+		let view: TerminalView
+		var title: String?
+		/// Set for a tab running a command of the Run menu instead of a shell.
+		var command: ProjectRun.Command?
+		/// The exit status of a finished command; its tab stays with the output.
+		var status: Int32?
+	}
+
+	private var sessions: [Session] = []
 	private var current = 0
 	private var placeholder: NSView?
 	private var stripHeight: NSLayoutConstraint!
@@ -28,7 +37,9 @@ final class ProjectTerminal: NSObject {
 		buildStrip()
 		if project.isTrusted { start() } else { showPlaceholder(exited: false) }
 		project.onTrustChange.append { [weak self] in
-			guard let self, self.project.isTrusted, self.sessions.isEmpty, self.placeholder != nil else { return }
+			guard let self else { return }
+			guard self.project.isTrusted else { return self.closeCommands() }
+			guard self.sessions.isEmpty, self.placeholder != nil else { return }
 			self.start()
 		}
 		NotificationCenter.default.addObserver(self, selector: #selector(fontChanged(_:)), name: .editorFontDidChange, object: nil)
@@ -80,6 +91,35 @@ final class ProjectTerminal: NSObject {
 
 	/// Starts another shell as a new tab (also the first one).
 	func start() {
+		let term = makeView()
+		opened += 1
+		sessions.append(Session(view: term))
+		select(sessions.count - 1)
+		let shell = Self.loginShell
+		term.startProcess(executable: shell, args: [], environment: Self.environment(),
+		                  execName: "-" + (shell as NSString).lastPathComponent, // login shell
+		                  currentDirectory: project.url.path)
+	}
+
+	/// Runs a command in its own tab, in place of an earlier one with the same title.
+	func run(_ command: ProjectRun.Command, environment: [String: String]) {
+		let term = makeView()
+		let session = Session(view: term, command: command)
+		if let i = sessions.firstIndex(where: { $0.command?.title == command.title }) {
+			end(sessions[i])
+			sessions[i] = session
+			select(i)
+		} else {
+			sessions.append(session)
+			select(sessions.count - 1)
+		}
+		// The program gets the size of the shown terminal.
+		view.layoutSubtreeIfNeeded()
+		term.startProcess(executable: command.executable, args: command.arguments,
+		                  environment: Self.environment(environment), currentDirectory: command.directory.path)
+	}
+
+	private func makeView() -> TerminalView {
 		placeholder?.removeFromSuperview()
 		placeholder = nil
 		let term = TerminalView(frame: content.bounds)
@@ -87,13 +127,37 @@ final class ProjectTerminal: NSObject {
 		term.optionAsMetaKey = false // ⌥ types characters (@, [, ] … on Czech and other layouts)
 		term.font = EditorView.editorFont
 		term.applyColors()
-		opened += 1
-		sessions.append((term, nil))
-		select(sessions.count - 1)
-		let shell = Self.loginShell
-		term.startProcess(executable: shell, args: [], environment: Self.environment,
-		                  execName: "-" + (shell as NSString).lastPathComponent, // login shell
-		                  currentDirectory: project.url.path)
+		return term
+	}
+
+	/// Ends the process of a tab that goes away, with the processes a command started.
+	private func end(_ session: Session) {
+		session.view.processDelegate = nil
+		guard session.status == nil else { return }
+		let pid = session.view.process.shellPid
+		if session.command != nil, pid > 0 { kill(-pid, SIGTERM) }
+		session.view.terminate()
+	}
+
+	private func remove(at index: Int) {
+		let hadFocus = view.window?.firstResponder === sessions[index].view
+		let selected = index < current ? current - 1 : current
+		sessions.remove(at: index)
+		if sessions.isEmpty {
+			showPlaceholder(exited: project.isTrusted)
+			if hadFocus { view.window?.makeFirstResponder(nil) }
+			return
+		}
+		select(min(selected, sessions.count - 1))
+		if hadFocus { focus() }
+	}
+
+	/// Restricted Mode: nothing of the project keeps running from the Run menu.
+	private func closeCommands() {
+		for i in sessions.indices.reversed() where sessions[i].command != nil {
+			end(sessions[i])
+			remove(at: i)
+		}
 	}
 
 	private func select(_ index: Int) {
@@ -105,12 +169,21 @@ final class ProjectTerminal: NSObject {
 	private func updateStrip() {
 		strip.segmentCount = sessions.count
 		for (i, s) in sessions.enumerated() {
-			strip.setLabel(s.title ?? Strings.terminal.shellNumber(number: i + 1), forSegment: i)
+			strip.setLabel(label(of: s, number: i + 1), forSegment: i)
 			strip.setWidth(0, forSegment: i)
 		}
 		if sessions.indices.contains(current) { strip.selectedSegment = current }
-		// The strip shows only with more than one shell.
-		stripHeight.constant = sessions.count > 1 ? 28 : 0
+		// A single shell needs no strip; a command shows its name and state there.
+		stripHeight.constant = sessions.count > 1 || sessions.contains { $0.command != nil } ? 28 : 0
+	}
+
+	private func label(of session: Session, number: Int) -> String {
+		guard let command = session.command else { return session.title ?? Strings.terminal.shellNumber(number: number) }
+		return switch session.status {
+		case nil: command.title
+		case 0: "✓ " + command.title
+		default: "✗ " + command.title
+		}
 	}
 
 	@objc private func tabPicked(_ sender: NSSegmentedControl) {
@@ -129,8 +202,13 @@ final class ProjectTerminal: NSObject {
 
 	@objc private func closeClicked(_ sender: Any?) {
 		guard sessions.indices.contains(current) else { return }
-		sessions[current].view.terminate()
-		// processTerminated removes the tab.
+		if sessions[current].command != nil {
+			end(sessions[current])
+			remove(at: current)
+		} else {
+			sessions[current].view.terminate()
+			// processTerminated removes the tab.
+		}
 	}
 
 	@objc private func fontChanged(_ note: Notification) {
@@ -139,10 +217,7 @@ final class ProjectTerminal: NSObject {
 
 	/// Ends the shell (the project closed).
 	func stop() {
-		for s in sessions {
-			s.view.processDelegate = nil
-			s.view.terminate()
-		}
+		sessions.forEach(end)
 		sessions = []
 	}
 
@@ -199,8 +274,8 @@ final class ProjectTerminal: NSObject {
 
 	/// The app's environment for the shell, with the terminal type and a UTF-8 locale
 	/// (an app opened from the Finder has no LANG, so Czech text would break).
-	static var environment: [String] {
-		var env = ProcessInfo.processInfo.environment
+	static func environment(_ base: [String: String] = ProcessInfo.processInfo.environment) -> [String] {
+		var env = base
 		env["TERM"] = "xterm-256color"
 		env["COLORTERM"] = "truecolor"
 		if env["LANG"] == nil, env["LC_ALL"] == nil, env["LC_CTYPE"] == nil { env["LANG"] = "en_US.UTF-8" }
@@ -227,15 +302,10 @@ extension ProjectTerminal: LocalProcessTerminalViewDelegate {
 	nonisolated func processTerminated(source: SwiftTerm.TerminalView, exitCode: Int32?) {
 		MainActor.assumeIsolated {
 			guard let i = sessions.firstIndex(where: { $0.view === source }) else { return }
-			let hadFocus = view.window?.firstResponder === sessions[i].view
-			sessions.remove(at: i)
-			if sessions.isEmpty {
-				showPlaceholder(exited: true)
-				if hadFocus { view.window?.makeFirstResponder(nil) }
-				return
-			}
-			select(min(i, sessions.count - 1))
-			if hadFocus { focus() }
+			guard sessions[i].command != nil else { return remove(at: i) }
+			// nil: ended by a signal, or not started.
+			sessions[i].status = exitCode ?? -1
+			updateStrip()
 		}
 	}
 }

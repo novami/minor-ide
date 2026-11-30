@@ -173,6 +173,9 @@ final class Project {
 		return terminal
 	}
 
+	/// What Run › Run Again repeats.
+	var lastRun: ProjectRun.Request?
+
 	// MARK: Change gutter
 
 	/// Loads the committed version (HEAD) of an open project file for its change gutter.

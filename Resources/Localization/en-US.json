@@ -424,6 +424,17 @@
 		"changesInfo": "Open files change in their editors and can be undone there. Other files are saved right away; their previous versions stay in Local History.",
 		"someFilesFailed": "Some files could not be changed."
 	},
+	"run": {
+		"menu": "Run",
+		"noTests": "The project has no tests that MinorIDE can run.",
+		"notFound": "{tool} not found. Install it or add it to your PATH.",
+		"notRunnable": "This file cannot be run.",
+		"runAgain": "Run Again",
+		"runFile": "Run File",
+		"runTests": "Run Tests",
+		"saveFirst": "Save “{name}” first.",
+		"testFile": "Test This File"
+	},
 	"savedList": {
 		"addDatabase": "Add Database…",
 		"addServer": "Add Server…",
