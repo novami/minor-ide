@@ -1,7 +1,7 @@
 import AppKit
 
-/// Problems of a PHP document found by the built-in parser, checked off the main thread
-/// shortly after the text changes: syntax errors, or what `phpInspection` reports for code
+/// Problems of a PHP or NEON document found by the built-in parser, checked off the main thread
+/// shortly after the text changes: syntax errors, or what `phpInspection` reports for PHP
 /// without them. Nothing runs, so it works in Restricted Mode too.
 extension TextDocument {
 	/// Posted (object: the document) when the errors change or an editor of a checked
@@ -11,10 +11,15 @@ extension TextDocument {
 	/// The document's problems come from the built-in parser.
 	public var checksSyntax: Bool { Self.isChecked(language) }
 
-	private static func isChecked(_ language: SyntaxLanguage?) -> Bool { language?.name == SyntaxLanguage.php.name }
+	private static func isChecked(_ language: SyntaxLanguage?) -> Bool { checker(language) != nil }
+
+	/// The language's name when it has a built-in check; it is the source of its problems.
+	private static func checker(_ language: SyntaxLanguage?) -> String? {
+		[PHPSyntaxCheck.source, NEONSyntaxCheck.source].first { $0 == language?.name }
+	}
 
 	func languageDidChange(from old: SyntaxLanguage?) {
-		guard checksSyntax != Self.isChecked(old) else { return }
+		guard Self.checker(language) != Self.checker(old) else { return }
 		showsDiagnostics = checksSyntax
 		if checksSyntax {
 			scheduleSyntaxCheck()
@@ -31,6 +36,13 @@ extension TextDocument {
 		syntaxCheck = Task { [weak self] in
 			if delay > .zero { try? await Task.sleep(for: delay) }
 			guard !Task.isCancelled, let rope = self?.rope, let version = self?.version else { return }
+			if self?.language?.name == NEONSyntaxCheck.source {
+				let error = await Task.detached(priority: .utility) { NEONParser.firstError(in: rope.bytes(in: 0..<rope.byteCount)) }.value
+				// Edited meanwhile: checked again later.
+				guard !Task.isCancelled, let self, self.version == version else { return }
+				report(error.map { [NEONSyntaxCheck.diagnostic($0, in: rope)] } ?? [])
+				return
+			}
 			let inspect = self?.phpInspection
 			let (errors, inspections) = await Task.detached(priority: .utility) {
 				let tree = PHPParser.parse(rope.bytes(in: 0..<rope.byteCount))
@@ -41,12 +53,16 @@ extension TextDocument {
 			}.value
 			// Edited meanwhile: checked again later.
 			guard !Task.isCancelled, let self, self.version == version, checksSyntax else { return }
-			let found = errors.map(\.diagnostic) + inspections.map(\.diagnostic)
-			guard hasDiagnostics || !found.isEmpty else { return }
-			let external = diagnostics.filter { $0.source != PHPSyntaxCheck.source }
-			setDiagnostics(withoutRepeats(found + external))
-			postSyntaxCheckChange()
+			report(errors.map(\.diagnostic) + inspections.map(\.diagnostic))
 		}
+	}
+
+	/// Replaces the problems of the built-in check.
+	private func report(_ found: [EditorDiagnostic]) {
+		guard hasDiagnostics || !found.isEmpty else { return }
+		let external = diagnostics.filter { $0.source != PHPSyntaxCheck.source && $0.source != NEONSyntaxCheck.source }
+		setDiagnostics(withoutRepeats(found + external))
+		postSyntaxCheckChange()
 	}
 
 	func postSyntaxCheckChange() {
@@ -114,6 +130,28 @@ nonisolated struct PHPSyntaxCheck: Sendable {
 		case "end of string": Strings.phpSyntax.unterminatedString
 		default: Strings.phpSyntax.expected(token: what)
 		}
+	}
+}
+
+enum NEONSyntaxCheck {
+	/// Who reports the problems; also the language's name.
+	nonisolated static let source = "NEON"
+
+	static func diagnostic(_ error: NEONError, in rope: Rope) -> EditorDiagnostic {
+		let token = String(String(decoding: rope.bytes(in: error.range), as: UTF8.self).prefix(40))
+		let message = switch error.code {
+		case .unexpected where token.isEmpty: Strings.neonSyntax.unexpectedEnd
+		case .unexpected where token.hasPrefix("\n"): Strings.neonSyntax.unexpectedLineEnd
+		case .unexpected: Strings.neonSyntax.unexpected(token: token)
+		case .unterminatedString: Strings.neonSyntax.unterminatedString
+		case .invalidEscape: Strings.neonSyntax.invalidEscape(token: token)
+		case .badIndentation: Strings.neonSyntax.badIndentation
+		case .mixedIndentation: Strings.neonSyntax.mixedIndentation
+		case .unacceptableKey: Strings.neonSyntax.unacceptableKey
+		case .duplicateKey(let name): Strings.neonSyntax.duplicateKey(name: name)
+		case .tooDeep: Strings.neonSyntax.tooDeep
+		}
+		return EditorDiagnostic(range: error.range, severity: error.code == .tooDeep ? .warning : .error, message: message, source: source)
 	}
 }
 

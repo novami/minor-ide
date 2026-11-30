@@ -580,6 +580,18 @@ nonisolated extension L10n {
 				"other": "Show All {count} Usages"
 			}
 		},
+		"neonSyntax": {
+			"badIndentation": "Bad indentation.",
+			"duplicateKey": "Duplicated key “{name}”.",
+			"invalidEscape": "Invalid escape sequence “{token}”.",
+			"mixedIndentation": "Tabs and spaces are combined in an invalid way.",
+			"tooDeep": "The file is nested too deeply to check.",
+			"unacceptableKey": "This cannot be used as a key.",
+			"unexpected": "Unexpected “{token}”.",
+			"unexpectedEnd": "Unexpected end of file.",
+			"unexpectedLineEnd": "Unexpected end of line.",
+			"unterminatedString": "The string is not closed."
+		},
 		"panel": {
 			"bottomPanel": "Bottom Panel",
 			"database": "Database",
@@ -1437,6 +1449,18 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum navigation {
 		public static func showAllUsages(count: Int) -> String { L10n.string("navigation.showAllUsages", count: count) }
+	}
+	nonisolated public enum neonSyntax {
+		public static var badIndentation: String { L10n.string("neonSyntax.badIndentation") }
+		public static func duplicateKey(name: some CustomStringConvertible) -> String { L10n.string("neonSyntax.duplicateKey", ["name": .text(String(describing: name))]) }
+		public static func invalidEscape(token: some CustomStringConvertible) -> String { L10n.string("neonSyntax.invalidEscape", ["token": .text(String(describing: token))]) }
+		public static var mixedIndentation: String { L10n.string("neonSyntax.mixedIndentation") }
+		public static var tooDeep: String { L10n.string("neonSyntax.tooDeep") }
+		public static var unacceptableKey: String { L10n.string("neonSyntax.unacceptableKey") }
+		public static func unexpected(token: some CustomStringConvertible) -> String { L10n.string("neonSyntax.unexpected", ["token": .text(String(describing: token))]) }
+		public static var unexpectedEnd: String { L10n.string("neonSyntax.unexpectedEnd") }
+		public static var unexpectedLineEnd: String { L10n.string("neonSyntax.unexpectedLineEnd") }
+		public static var unterminatedString: String { L10n.string("neonSyntax.unterminatedString") }
 	}
 	nonisolated public enum panel {
 		public static var bottomPanel: String { L10n.string("panel.bottomPanel") }
