@@ -155,12 +155,23 @@
 		"useSSHTunnel": "Connect through an SSH tunnel"
 	},
 	"docker": {
+		"containers": "Containers",
+		"containersRunning": {
+			"one": "{running} of {count} container runs",
+			"other": "{running} of {count} containers run"
+		},
 		"downDetail": {
 			"one": "{count} container of this application is removed with its network. Data in containers is lost; volumes stay.",
 			"other": "{count} containers of this application are removed with their network. Data in containers is lost; volumes stay."
 		},
 		"downQuestion": "Remove the containers of this application?",
 		"failed": "The Docker command failed.",
+		"imageCount": {
+			"one": "{count} image",
+			"other": "{count} images"
+		},
+		"images": "Images",
+		"imagesUsed": "Containers made from them (Docker keeps an image that a container needs):",
 		"loading": "Reading Docker…",
 		"logs": "Logs",
 		"noComposeFile": "The project folder has no Compose file.",
@@ -169,6 +180,19 @@
 		"notRunning": "Docker is not running. Start it and refresh.",
 		"panelEmpty": "The services of the project’s Compose file appear here.",
 		"refresh": "Refresh",
+		"remove": "Remove",
+		"removeContainers": {
+			"one": "Remove {count} container?",
+			"other": "Remove {count} containers?"
+		},
+		"removeContainersDetail": "Files written inside a removed container are lost. Volumes stay.",
+		"removeEllipsis": "Remove…",
+		"removeImages": {
+			"one": "Remove {count} image?",
+			"other": "Remove {count} images?"
+		},
+		"removeImagesDetail": "A removed image has to be pulled or built again.",
+		"removeRunning": "Running containers are stopped first.",
 		"restricted": "Docker is off in Restricted Mode.",
 		"riskCapability": "gets the capability {name}",
 		"riskDetail": "The containers could change or read more than this project:",
@@ -184,7 +208,8 @@
 		},
 		"services": "Services",
 		"showServices": "Docker Services",
-		"startAnyway": "Start Anyway"
+		"startAnyway": "Start Anyway",
+		"working": "Working…"
 	},
 	"find": {
 		"all": "All",

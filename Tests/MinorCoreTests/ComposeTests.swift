@@ -40,4 +40,20 @@ final class ComposeTests: XCTestCase {
 			XCTAssertEqual(services[1].ports, ["8080→80"])
 		}
 	}
+
+	func testContainersImagesAndUsage() {
+		let containers = DockerTool.containers(Data(#"""
+		{"ID":"b","Names":"old","State":"exited","Status":"Exited (0)","Image":"x"}
+		{"ID":"a","Names":"web","State":"running","Status":"Up","Image":"nginx","Ports":"80/tcp"}
+		"""#.utf8))
+		XCTAssertEqual(containers.map(\.name), ["web", "old"])
+		XCTAssertFalse(containers[1].isActive)
+		let images = DockerTool.images(Data(#"""
+		{"ID":"1","Repository":"nginx","Tag":"alpine","Size":"93MB"}
+		{"ID":"2","Repository":"<none>","Tag":"<none>"}
+		"""#.utf8))
+		XCTAssertEqual(images.map(\.reference), ["2", "nginx:alpine"])
+		let usage = DockerTool.usage(Data(#"{"ID":"a","CPUPerc":"1.5%","MemUsage":"3MiB / 4GiB"}"#.utf8))
+		XCTAssertEqual(usage["a"], DockerUsage(processor: "1.5%", memory: "3MiB"))
+	}
 }

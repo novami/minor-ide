@@ -1,24 +1,33 @@
 import AppKit
 
 /// Docker: a section of the bottom panel with the services of the project's Compose
-/// application. Commands run in tabs of the terminal; the list follows Docker's events while
-/// it is on screen. Nothing runs in Restricted Mode.
+/// application, and the containers and images of the engine. Compose commands, logs and
+/// shells run in tabs of the terminal; the lists follow Docker's events while on screen.
+/// Nothing runs in Restricted Mode.
 @MainActor
 final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate {
 	/// How soon the watch of Docker's events may start again.
 	private static let watchPause: TimeInterval = 5
+	/// Between two measurements of what the containers use.
+	private static let usagePause: Duration = .seconds(5)
+
+	private enum Mode: Int { case services, containers, images }
 
 	let view = PanelContentView()
 	private let project: Project
 	private let status = NSTextField(labelWithString: "")
 	private let table = ActionTable()
+	private let modePicker = NSSegmentedControl(labels: [Strings.docker.services, Strings.docker.containers, Strings.docker.images],
+	                                            trackingMode: .selectOne, target: nil, action: nil)
 	private let upButton = NSButton(title: "Up", target: nil, action: nil)
+	private let startButton = NSButton(title: "Start", target: nil, action: nil)
 	private let stopButton = NSButton(title: "Stop", target: nil, action: nil)
 	private let restartButton = NSButton(title: "Restart", target: nil, action: nil)
 	private let downButton = NSButton(title: "Down", target: nil, action: nil)
 	private let buildButton = NSButton(title: "Build", target: nil, action: nil)
 	private let logsButton = NSButton(title: Strings.docker.logs, target: nil, action: nil)
 	private let shellButton = NSButton(title: "Shell", target: nil, action: nil)
+	private let removeButton = NSButton(title: Strings.docker.removeEllipsis, target: nil, action: nil)
 	private let refreshButton = NSButton(title: Strings.docker.refresh, target: nil, action: nil)
 
 	private enum State: Equatable {
@@ -28,7 +37,15 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 	}
 
 	private var state = State.loading
+	private var mode = Mode.services
 	private var services: [Compose.Service] = []
+	private var containers: [DockerContainer] = []
+	private var images: [DockerImage] = []
+	/// By container ID.
+	private var usage: [String: DockerUsage] = [:]
+	private var measuring: Task<Void, Never>?
+	/// A command of a container or an image is running.
+	private var busy = false
 	private var docker: DockerTool?
 	private var refreshing = false
 	private var refreshAgain = false
@@ -67,7 +84,11 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 		table.target = self
 		table.doubleAction = #selector(logs(_:))
 		table.onReturn = { [weak self] in self?.logs(nil) }
-		table.setAccessibilityLabel(Strings.docker.services)
+		modePicker.selectedSegment = mode.rawValue
+		modePicker.controlSize = .small
+		modePicker.target = self
+		modePicker.action = #selector(modePicked(_:))
+		modePicker.setAccessibilityLabel("Docker")
 		let menu = NSMenu()
 		menu.delegate = self
 		table.menu = menu
@@ -77,15 +98,17 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 		list.autohidesScrollers = true
 		list.drawsBackground = false
 
-		let buttons = [upButton, stopButton, restartButton, downButton, buildButton, logsButton, shellButton, refreshButton]
-		let actions = [#selector(up(_:)), #selector(stopServices(_:)), #selector(restart(_:)), #selector(down(_:)),
-		               #selector(buildServices(_:)), #selector(logs(_:)), #selector(shell(_:)), #selector(refreshClicked(_:))]
+		let buttons = [upButton, startButton, stopButton, restartButton, downButton, buildButton, logsButton, shellButton,
+		               removeButton, refreshButton]
+		let actions = [#selector(up(_:)), #selector(startContainers(_:)), #selector(stopClicked(_:)),
+		               #selector(restartClicked(_:)), #selector(down(_:)), #selector(buildServices(_:)), #selector(logs(_:)),
+		               #selector(shell(_:)), #selector(remove(_:)), #selector(refreshClicked(_:))]
 		for (button, action) in zip(buttons, actions) {
 			button.target = self
 			button.action = action
 			button.controlSize = .small
 		}
-		let header = NSStackView(views: buttons)
+		let header = NSStackView(views: [modePicker] + buttons)
 		header.spacing = 6
 
 		for v in [header, status, list] as [NSView] {
@@ -109,8 +132,10 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 	/// Puts the keyboard focus on the list.
 	func focus() { view.window?.makeFirstResponder(table) }
 
-	/// Ends the watch (the panel is hidden or the project closes).
+	/// Ends the watch and the measuring (the panel is hidden or the project closes).
 	func stop() {
+		measuring?.cancel()
+		measuring = nil
 		watch?.cancel()
 		watch = nil
 		watchStarted = .distantPast
@@ -118,10 +143,48 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 
 	// MARK: Status
 
-	/// Reads the services again, only while the panel is on screen.
+	/// What one reading of Docker found.
+	private nonisolated struct Reading: Sendable {
+		var state = State.ready
+		var services: [Compose.Service] = []
+		var containers: [DockerContainer] = []
+		var images: [DockerImage] = []
+	}
+
+	private nonisolated static func read(_ tool: DockerTool?, _ mode: Mode, root: URL) -> Reading {
+		guard let tool else { return Reading(state: .notInstalled) }
+		if case .failure(let failure) = tool.engineVersion() { return Reading(state: .stopped(failure.message)) }
+		var reading = Reading()
+		var failure: DockerFailure?
+		switch mode {
+		case .services:
+			guard Compose.isConfigured(root) else { return Reading(state: .noComposeFile) }
+			switch tool.composeServices(root) {
+			case .success(let services): reading.services = services
+			case .failure(let found): failure = found
+			}
+		case .containers:
+			switch tool.containers() {
+			case .success(let containers): reading.containers = containers
+			case .failure(let found): failure = found
+			}
+		case .images:
+			switch tool.images() {
+			case .success(let images): reading.images = images
+			case .failure(let found): failure = found
+			}
+		}
+		if let failure { reading.state = .failed(failure.message) }
+		return reading
+	}
+
+	/// Reads the shown list again, only while the panel is on screen.
 	func refresh() {
 		guard project.isTrusted else {
 			services = []
+			containers = []
+			images = []
+			usage = [:]
 			state = .restricted
 			return show()
 		}
@@ -131,25 +194,21 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 		Task {
 			let (login, environment) = await project.toolEnvironment()
 			let tool = login.which("docker").map { DockerTool(path: $0, environment: environment) }
-			let root = project.url
-			let result = await Task.detached(priority: .userInitiated) { () -> (State, [Compose.Service]) in
-				guard let tool else { return (.notInstalled, []) }
-				if case .failure(let failure) = tool.engineVersion() { return (.stopped(failure.message), []) }
-				guard Compose.isConfigured(root) else { return (.noComposeFile, []) }
-				switch tool.composeServices(root) {
-				case .success(let services): return (.ready, services)
-				case .failure(let failure): return (.failed(failure.message), [])
-				}
-			}.value
+			let root = project.url, mode = mode
+			let reading = await Task.detached(priority: .userInitiated) { Self.read(tool, mode, root: root) }.value
 			refreshing = false
-			if project.isTrusted {
+			if project.isTrusted, mode == self.mode {
 				docker = tool
-				let selected = Set(selectedServices.map(\.name))
-				(state, services) = result
+				let selected = selectedIDs
+				state = reading.state
+				services = reading.services
+				containers = reading.containers
+				images = reading.images
 				show()
-				table.selectRowIndexes(IndexSet(services.indices.filter { selected.contains(services[$0].name) }),
+				table.selectRowIndexes(IndexSet(rowIDs.indices.filter { selected.contains(rowIDs[$0]) }),
 				                       byExtendingSelection: false)
 				startWatch()
+				startMeasuring()
 			}
 			if refreshAgain {
 				refreshAgain = false
@@ -196,7 +255,37 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 		}
 	}
 
+	/// Asks what the containers use, as long as they are on screen.
+	private func startMeasuring() {
+		guard mode == .containers, view.window != nil, measuring == nil, containers.contains(where: \.isRunning),
+		      let docker else { return }
+		measuring = Task { [weak self] in
+			while !Task.isCancelled {
+				let result = await Task.detached(priority: .utility) { docker.usage() }.value
+				guard !Task.isCancelled, let self, case .success(let usage) = result else { break }
+				self.usage = usage
+				let selected = table.selectedRowIndexes
+				table.reloadData()
+				table.selectRowIndexes(selected, byExtendingSelection: false)
+				try? await Task.sleep(for: Self.usagePause)
+			}
+			if !Task.isCancelled { self?.measuring = nil }
+		}
+	}
+
+	@objc private func modePicked(_ sender: Any?) {
+		guard let picked = Mode(rawValue: modePicker.selectedSegment), picked != mode else { return }
+		mode = picked
+		measuring?.cancel()
+		measuring = nil
+		state = project.isTrusted ? .loading : .restricted
+		(services, containers, images) = ([], [], [])
+		show()
+		refresh()
+	}
+
 	private func show() {
+		table.setAccessibilityLabel(modePicker.label(forSegment: mode.rawValue))
 		table.reloadData()
 		update()
 	}
@@ -216,21 +305,53 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 			status.stringValue = message.split(separator: "\n").last.map(String.init) ?? Strings.docker.failed
 			status.toolTip = message
 		case .ready:
-			let running = services.count { $0.isRunning }
-			status.stringValue = Strings.docker.runningCount(count: services.count, running: running)
+			status.stringValue = switch mode {
+			case .services:
+				Strings.docker.runningCount(count: services.count, running: services.count { $0.isRunning })
+			case .containers:
+				Strings.docker.containersRunning(count: containers.count, running: containers.count { $0.isRunning })
+			case .images: Strings.docker.imageCount(count: images.count)
+			}
 		}
+		if busy { status.stringValue = Strings.docker.working }
 		if status.stringValue != old { NSAccessibility.post(element: status, notification: .valueChanged) }
+		updateButtons()
+	}
+
+	private func updateButtons() {
+		let shown: [NSButton] = switch mode {
+		case .services: [upButton, stopButton, restartButton, downButton, buildButton, logsButton, shellButton]
+		case .containers: [startButton, stopButton, restartButton, logsButton, shellButton, removeButton]
+		case .images: [removeButton]
+		}
+		for button in [upButton, startButton, stopButton, restartButton, downButton, buildButton, logsButton, shellButton,
+		               removeButton] {
+			button.isHidden = !shown.contains(button)
+		}
 		let ready = state == .ready
-		let targets = selectedServices.isEmpty ? services : selectedServices
-		let anyRunning = ready && targets.contains { $0.isRunning }
-		upButton.isEnabled = ready && !checking
-		buildButton.isEnabled = ready
-		stopButton.isEnabled = anyRunning
-		restartButton.isEnabled = ready && targets.contains { $0.state != nil }
-		downButton.isEnabled = ready && services.contains { $0.state != nil }
-		logsButton.isEnabled = ready && targets.contains { $0.state != nil }
-		shellButton.isEnabled = shellService != nil
 		refreshButton.isEnabled = state != .restricted
+		shellButton.isEnabled = shellTarget != nil
+		switch mode {
+		case .services:
+			let targets = selectedServices.isEmpty ? services : selectedServices
+			let anyRunning = ready && targets.contains { $0.isRunning }
+			upButton.isEnabled = ready && !checking
+			buildButton.isEnabled = ready
+			stopButton.isEnabled = anyRunning
+			restartButton.isEnabled = ready && targets.contains { $0.state != nil }
+			downButton.isEnabled = ready && services.contains { $0.state != nil }
+			logsButton.isEnabled = ready && targets.contains { $0.state != nil }
+		case .containers:
+			// Containers of other projects too, so only chosen ones.
+			let chosen = ready && !busy ? selectedContainers : []
+			startButton.isEnabled = chosen.contains { !$0.isActive }
+			stopButton.isEnabled = chosen.contains { $0.isActive }
+			restartButton.isEnabled = !chosen.isEmpty
+			removeButton.isEnabled = !chosen.isEmpty
+			logsButton.isEnabled = ready && selectedContainers.count == 1
+		case .images:
+			removeButton.isEnabled = ready && !busy && !selectedImages.isEmpty
+		}
 	}
 
 	// MARK: Commands
@@ -239,22 +360,68 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 		table.selectedRowIndexes.filter { services.indices.contains($0) }.map { services[$0] }
 	}
 
-	/// The one running service a shell opens in.
-	private var shellService: Compose.Service? {
+	private var selectedContainers: [DockerContainer] {
+		table.selectedRowIndexes.filter { containers.indices.contains($0) }.map { containers[$0] }
+	}
+
+	private var selectedImages: [DockerImage] {
+		table.selectedRowIndexes.filter { images.indices.contains($0) }.map { images[$0] }
+	}
+
+	/// What stays selected when the list is read again.
+	private var rowIDs: [String] {
+		switch mode {
+		case .services: services.map(\.name)
+		case .containers: containers.map(\.id)
+		case .images: images.map { $0.id + " " + $0.reference }
+		}
+	}
+
+	private var selectedIDs: Set<String> {
+		let ids = rowIDs
+		return Set(table.selectedRowIndexes.filter { ids.indices.contains($0) }.map { ids[$0] })
+	}
+
+	/// The one running service or container a shell opens in.
+	private var shellTarget: String? {
 		guard state == .ready else { return nil }
-		let candidates = selectedServices.isEmpty ? services : selectedServices
-		return candidates.count == 1 && candidates[0].isRunning ? candidates[0] : nil
+		switch mode {
+		case .services:
+			let candidates = selectedServices.isEmpty ? services : selectedServices
+			return candidates.count == 1 && candidates[0].isRunning ? candidates[0].name : nil
+		case .containers:
+			let chosen = selectedContainers
+			return chosen.count == 1 && chosen[0].isRunning ? chosen[0].id : nil
+		case .images: return nil
+		}
 	}
 
 	/// Runs `docker compose …` in a terminal tab named after the command.
 	private func compose(_ arguments: [String], services names: [String]) {
+		let title = (["compose", arguments[0]] + names).joined(separator: " ")
+		runInTerminal(["compose"] + arguments + names, title: title)
+	}
+
+	private func runInTerminal(_ arguments: [String], title: String) {
 		guard project.isTrusted, let docker,
 		      let terminal = (view.window?.delegate as? DocumentWindow)?.showTerminal() else { return }
-		let title = (["compose", arguments[0]] + names).joined(separator: " ")
-		let command = ProjectRun.Command(title: title, executable: docker.path,
-		                                 arguments: ["compose"] + arguments + names, directory: project.url)
+		let command = ProjectRun.Command(title: title, executable: docker.path, arguments: arguments, directory: project.url)
 		terminal.run(command, environment: docker.environment) { [weak self] _ in self?.changed() }
 		terminal.focus()
+	}
+
+	/// Runs a command of containers or images behind the panel and shows its failure.
+	private func perform(_ command: @escaping @Sendable (DockerTool) -> Result<Void, DockerFailure>) {
+		guard project.isTrusted, !busy, let docker else { return }
+		busy = true
+		update()
+		Task {
+			let result = await Task.detached(priority: .userInitiated) { command(docker) }.value
+			busy = false
+			update()
+			if case .failure(let failure) = result { alert(Strings.docker.failed, detail: failure.message) }
+			refresh()
+		}
 	}
 
 	/// Compose reads the files from disk.
@@ -325,9 +492,75 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 		}
 	}
 
-	@objc private func stopServices(_ sender: Any?) { compose(["stop"], services: selectedServices.map(\.name)) }
+	@objc private func startContainers(_ sender: Any?) { change("start", selectedContainers.filter { !$0.isActive }) }
 
-	@objc private func restart(_ sender: Any?) { compose(["restart"], services: selectedServices.map(\.name)) }
+	@objc private func stopClicked(_ sender: Any?) {
+		if mode == .services {
+			compose(["stop"], services: selectedServices.map(\.name))
+		} else {
+			change("stop", selectedContainers.filter { $0.isActive })
+		}
+	}
+
+	@objc private func restartClicked(_ sender: Any?) {
+		if mode == .services {
+			compose(["restart"], services: selectedServices.map(\.name))
+		} else {
+			change("restart", selectedContainers)
+		}
+	}
+
+	private func change(_ action: String, _ targets: [DockerContainer]) {
+		let ids = targets.map(\.id)
+		guard !ids.isEmpty else { return }
+		perform { $0.change(action, containers: ids) }
+	}
+
+	/// Says what goes away before it does.
+	@objc private func remove(_ sender: Any?) {
+		if mode == .containers {
+			let chosen = selectedContainers
+			guard !chosen.isEmpty else { return }
+			let running = chosen.contains { $0.isActive }
+			var detail = [Strings.docker.removeContainersDetail]
+			if running { detail.append(Strings.docker.removeRunning) }
+			detail.append(Self.list(chosen.map { $0.name + " — " + $0.status }))
+			confirmRemoval(Strings.docker.removeContainers(count: chosen.count), detail: detail.joined(separator: "\n\n")) {
+				let ids = chosen.map(\.id)
+				self.perform { $0.remove(containers: ids, running: running) }
+			}
+		} else if mode == .images, let docker {
+			let chosen = selectedImages
+			guard !chosen.isEmpty else { return }
+			let references = chosen.map(\.reference)
+			Task {
+				let used = await Task.detached(priority: .userInitiated) {
+					Set(references.flatMap { docker.containers(using: $0) }).sorted()
+				}.value
+				var detail = [Strings.docker.removeImagesDetail, Self.list(references)]
+				if !used.isEmpty { detail.append(Strings.docker.imagesUsed + "\n" + Self.list(used)) }
+				confirmRemoval(Strings.docker.removeImages(count: chosen.count), detail: detail.joined(separator: "\n\n")) {
+					self.perform { $0.remove(images: references) }
+				}
+			}
+		}
+	}
+
+	private static func list(_ items: [String]) -> String {
+		(items.prefix(10) + (items.count > 10 ? ["…"] : [])).joined(separator: "\n")
+	}
+
+	private func confirmRemoval(_ title: String, detail: String, remove: @escaping () -> Void) {
+		guard let window = view.window, project.isTrusted else { return }
+		let alert = NSAlert()
+		alert.messageText = title
+		alert.informativeText = detail
+		alert.addButton(withTitle: Strings.docker.remove).hasDestructiveAction = true
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.beginSheetModal(for: window) { response in
+			if response == .alertFirstButtonReturn { remove() }
+		}
+	}
 
 	@objc private func buildServices(_ sender: Any?) {
 		guard saveProject() else { return }
@@ -349,15 +582,27 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 
 	@objc private func logs(_ sender: Any?) {
 		guard state == .ready else { return }
-		let targets = selectedServices.isEmpty ? services : selectedServices
-		guard targets.contains(where: { $0.state != nil }) else { return }
-		compose(["logs", "--follow", "--tail", "500"], services: selectedServices.map(\.name))
+		switch mode {
+		case .services:
+			let targets = selectedServices.isEmpty ? services : selectedServices
+			guard targets.contains(where: { $0.state != nil }) else { return }
+			compose(["logs", "--follow", "--tail", "500"], services: selectedServices.map(\.name))
+		case .containers:
+			let chosen = selectedContainers
+			guard chosen.count == 1 else { return }
+			runInTerminal(["logs", "--follow", "--tail", "500", chosen[0].id], title: "logs " + chosen[0].name)
+		case .images: break
+		}
 	}
 
 	@objc private func shell(_ sender: Any?) {
-		guard let service = shellService else { return }
+		guard let target = shellTarget else { return }
 		// `sh` is in nearly every image.
-		compose(["exec"], services: [service.name, "sh"])
+		if mode == .services {
+			compose(["exec"], services: [target, "sh"])
+		} else if let container = selectedContainers.first {
+			runInTerminal(["exec", "--interactive", "--tty", target, "sh"], title: "exec " + container.name)
+		}
 	}
 
 	@objc private func refreshClicked(_ sender: Any?) {
@@ -367,17 +612,18 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 
 	// MARK: Table
 
-	func numberOfRows(in tableView: NSTableView) -> Int { services.count }
+	func numberOfRows(in tableView: NSTableView) -> Int { rowIDs.count }
 
 	func tableViewSelectionDidChange(_ notification: Notification) { update() }
 
 	func menuNeedsUpdate(_ menu: NSMenu) {
 		menu.removeAllItems()
 		let row = table.clickedRow
-		guard services.indices.contains(row) else { return }
+		guard rowIDs.indices.contains(row) else { return }
 		if !table.selectedRowIndexes.contains(row) { table.selectRowIndexes([row], byExtendingSelection: false) }
 		menu.autoenablesItems = false
-		for button in [upButton, stopButton, restartButton, buildButton, logsButton, shellButton] {
+		for button in [upButton, startButton, stopButton, restartButton, buildButton, logsButton, shellButton, removeButton]
+		where !button.isHidden {
 			let item = menu.addItem(withTitle: button.title, action: button.action, keyEquivalent: "")
 			item.target = self
 			item.isEnabled = button.isEnabled
@@ -385,22 +631,43 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 	}
 
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-		let id = NSUserInterfaceItemIdentifier("ServiceRow")
+		let id = NSUserInterfaceItemIdentifier("DockerRow")
 		let cell = tableView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? FindInFiles.cell(id, icon: true)
-		let service = services[row]
-		let (symbol, color) = service.isRunning ? ("circle.fill", NSColor.systemGreen)
-			: service.state == nil ? ("circle.dashed", .secondaryLabelColor) : ("stop.circle", .secondaryLabelColor)
+		let name: String, details: [String]
+		let symbol: String, color: NSColor
+		switch mode {
+		case .services:
+			let service = services[row]
+			name = service.name
+			details = [service.state == nil ? Strings.docker.notCreated : service.status, service.ports.joined(separator: ", ")]
+			(symbol, color) = Self.look(running: service.isRunning, exists: service.state != nil)
+		case .containers:
+			let container = containers[row]
+			name = container.name
+			let used = container.isRunning ? usage[container.id] : nil
+			details = [container.status, used.map { "CPU " + $0.processor + ", " + $0.memory } ?? "", container.image,
+			           container.ports]
+			(symbol, color) = Self.look(running: container.isRunning, exists: true)
+		case .images:
+			let image = images[row]
+			name = image.repository == "<none>" ? image.id : image.reference
+			details = [image.size, image.age]
+			(symbol, color) = ("square.stack.3d.up", .secondaryLabelColor)
+		}
 		cell.imageView?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
 			.withSymbolConfiguration(.init(paletteColors: [color]))
 		let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-		let text = NSMutableAttributedString(string: service.name, attributes: [.font: small])
-		let detail = [service.state == nil ? Strings.docker.notCreated : service.status, service.ports.joined(separator: ", ")]
-			.filter { !$0.isEmpty }.joined(separator: "  ")
-		text.append(NSAttributedString(string: "  " + detail,
+		let text = NSMutableAttributedString(string: name, attributes: [.font: small])
+		text.append(NSAttributedString(string: "  " + details.filter { !$0.isEmpty }.joined(separator: "  "),
 		                               attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
 		cell.textField?.attributedStringValue = text
 		cell.toolTip = text.string
 		cell.setAccessibilityLabel(text.string)
 		return cell
+	}
+
+	private static func look(running: Bool, exists: Bool) -> (String, NSColor) {
+		if running { return ("circle.fill", .systemGreen) }
+		return (exists ? "stop.circle" : "circle.dashed", .secondaryLabelColor)
 	}
 }
