@@ -64,6 +64,8 @@ Design decisions:
   classes (stubs) are generated through Reflection by the selected PHP and cached per version.
   Formatting: own indentation only, `php-cs-fixer` optional as an external tool.
 - Go: own LSP client and `gopls`.
+- Go debugging: own DAP client and Delve (`dlv dap`) over a Unix socket in a private folder, so no
+  network port opens. Interactive PHP debugging (Xdebug) comes later.
 - PHP and Go toolchains: existing installations are detected (Homebrew, `/usr/local`, asdf, mise, `~/sdk`, PATH) and a trusted project can choose among them; MinorIDE
   downloads no PHP, a missing one is installed with Homebrew. Project settings live in `.minoride/` inside the project, trust decisions outside it.
 - Project search stays the Swift implementation without an index .
@@ -71,8 +73,8 @@ Design decisions:
 
 ## Roadmap
 
-Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Git changes, commit, branches and remotes, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL databases, SSH tunnels.
-Next: debugger, Nette/Latte/NEON.
+Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Go debugger (breakpoints, stepping, variables), Git changes, commit, branches and remotes, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL databases, SSH tunnels.
+Next: debugger conditions, expressions and goroutines; Nette/Latte/NEON.
 After the first release: Xdebug, Redis, Node.js tooling, more languages.
 
 ## Dependencies

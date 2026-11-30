@@ -422,6 +422,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case PanelView.searchSection: project?.findInFiles.focus(query: nil)
 		case PanelView.languageServersSection, PanelView.usagesSection, PanelView.problemsSection,
 		     PanelView.testsSection, PanelView.querySection: break
+		case PanelView.debugSection: project?.debugPanel.focus()
 		case PanelView.gitSection: project?.git.focus()
 		case PanelView.dockerSection: project?.docker.focus()
 		default: focusTerminal(evenIfCollapsed: true)
@@ -473,6 +474,23 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		if item.isCollapsed { togglePanel(item) }
 		// The focus doesn't stay in a hidden view.
 		if terminalHadFocus { project.testResults.focus() }
+	}
+
+	/// Run › Show Debugger: the Debug section of the bottom panel.
+	@objc func showDebugger(_ sender: Any?) {
+		showDebugger()
+		project?.debugPanel.focus()
+	}
+
+	/// The Debug section, with the focus left where it is.
+	func showDebugger() {
+		guard let project, let bottomPanel, let item = panels?.bottom else { return }
+		let terminalHadFocus = (window.firstResponder as? NSView)?.isDescendant(of: project.makeTerminal().view) == true
+		attachTerminal()
+		bottomPanel.select(PanelView.debugSection)
+		if item.isCollapsed { togglePanel(item) }
+		// The focus doesn't stay in a hidden view.
+		if terminalHadFocus { project.debugPanel.focus() }
 	}
 
 	/// Git › Show Changes: the Git section of the bottom panel, with the commit message focused.
@@ -548,6 +566,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.setContent(project.usages.view, at: PanelView.usagesSection)
 		bottomPanel.setContent(project.problems.view, at: PanelView.problemsSection)
 		bottomPanel.setContent(project.testResults.view, at: PanelView.testsSection)
+		bottomPanel.setContent(project.debugPanel.view, at: PanelView.debugSection)
 		bottomPanel.setContent(project.git.view, at: PanelView.gitSection)
 		bottomPanel.setContent(project.docker.view, at: PanelView.dockerSection)
 		bottomPanel.setContent(project.query.view, at: PanelView.querySection)
@@ -700,7 +719,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			item.title = right.isCollapsed ? Strings.panel.showRightPanel : Strings.panel.hideRightPanel
 		case #selector(gitFetch(_:)), #selector(gitPull(_:)), #selector(gitPush(_:)), #selector(gitNewBranch(_:)):
 			return project?.gitHead != nil // set only in a trusted repository
-		default: return validateRunItem(item.action) ?? true
+		default: return validateRunItem(item.action) ?? validateDebugItem(item.action) ?? true
 		}
 		return true
 	}

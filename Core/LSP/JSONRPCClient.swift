@@ -41,11 +41,8 @@ nonisolated public final class JSONRPCClient: @unchecked Sendable {
 	private let writeLock = NSLock() // separate, so a blocked write never stalls reading
 	private var nextID = 1
 	private var pending: [Int: CheckedContinuation<JSONValue, Error>] = [:]
-	private var buffer = Data()
+	private var frames = MessageFrames()
 	private var exited = false
-	private var broken = false
-	static let maxMessage = 256 << 20
-	private static let maxHeader = 64 << 10
 
 	/// Called for notifications (method, params). Runs on a background queue.
 	public var onNotification: (@Sendable (String, JSONValue) -> Void)?
@@ -180,20 +177,15 @@ nonisolated public final class JSONRPCClient: @unchecked Sendable {
 
 	private func send(_ message: some Encodable) throws {
 		let body = try JSONEncoder().encode(message)
-		var frame = Data("Content-Length: \(body.count)\r\n\r\n".utf8)
-		frame.append(body)
 		writeLock.lock()
 		defer { writeLock.unlock() }
-		try output.write(contentsOf: frame)
+		try output.write(contentsOf: MessageFrames.frame(body))
 	}
 
 	private func receive(_ data: Data) {
 		lock.lock()
-		buffer.append(data)
-		var messages: [Data] = []
-		while !broken, let body = nextFrame() { messages.append(body) }
-		let giveUp = broken
-		if giveUp { buffer = Data() }
+		let messages = frames.append(data)
+		let giveUp = frames.broken
 		lock.unlock()
 		for body in messages { dispatch(body) }
 		if giveUp {
@@ -201,38 +193,6 @@ nonisolated public final class JSONRPCClient: @unchecked Sendable {
 			terminate()
 			failAll()
 		}
-	}
-
-	/// Extracts one complete frame from the buffer, skipping malformed headers. A header or
-	/// message over the limit marks the stream as broken. Caller holds the lock.
-	private func nextFrame() -> Data? {
-		while let headerEnd = buffer.range(of: Data("\r\n\r\n".utf8)) {
-			let header = String(decoding: buffer[buffer.startIndex..<headerEnd.lowerBound], as: UTF8.self)
-			guard let length = Self.contentLength(header) else {
-				buffer.removeSubrange(buffer.startIndex..<headerEnd.upperBound)
-				continue
-			}
-			guard length <= Self.maxMessage else {
-				broken = true
-				return nil
-			}
-			guard buffer.distance(from: headerEnd.upperBound, to: buffer.endIndex) >= length else { return nil }
-			let bodyEnd = buffer.index(headerEnd.upperBound, offsetBy: length)
-			let body = Data(buffer[headerEnd.upperBound..<bodyEnd])
-			buffer.removeSubrange(buffer.startIndex..<bodyEnd)
-			return body
-		}
-		if buffer.count > Self.maxHeader { broken = true }
-		return nil
-	}
-
-	private static func contentLength(_ header: String) -> Int? {
-		for line in header.split(separator: "\r\n") {
-			let parts = line.split(separator: ":", maxSplits: 1)
-			guard parts.count == 2, parts[0].lowercased() == "content-length" else { continue }
-			return Int(parts[1].trimmingCharacters(in: .whitespaces)).flatMap { $0 >= 0 ? $0 : nil }
-		}
-		return nil
 	}
 
 	private func dispatch(_ body: Data) {

@@ -75,7 +75,9 @@ final class ToolsModel {
 			var environment = ProcessInfo.processInfo.environment
 			environment.merge(env.values) { $1 }
 			let found = await Task.detached(priority: .userInitiated) { [environment] in
-				specs.map { ToolCheck.run($0.0, arguments: $0.1, minimum: $0.2, environment: environment, which: env.which) }
+				// `dlv` is also found where `go install` puts it, as for debugging.
+				let which = { (tool: String) in tool == "dlv" ? DebugTarget.delve(env) : env.which(tool) }
+				return specs.map { ToolCheck.run($0.0, arguments: $0.1, minimum: $0.2, environment: environment, which: which) }
 			}.value
 			checks = Dictionary(uniqueKeysWithValues: found.map { ($0.tool, $0) })
 			checking = false

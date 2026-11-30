@@ -1,7 +1,7 @@
 import AppKit
 
 /// Line numbers in the scroll view's vertical ruler: a view of its own that scrolls with
-/// the text vertically and stays put horizontally. Breakpoints and Git marks come later.
+/// the text vertically and stays put horizontally, with the marks of lines.
 @MainActor
 public final class GutterView: NSRulerView {
 	private weak var editor: EditorView?
@@ -61,7 +61,8 @@ public final class GutterView: NSRulerView {
 	}
 
 	/// A click in the marker column right of the numbers folds or unfolds that line; a click
-	/// on a Git change bar at the leading edge shows the change.
+	/// on a Git change bar at the leading edge shows the change, one on a number sets or
+	/// removes a breakpoint.
 	public override func mouseDown(with event: NSEvent) {
 		guard let editor else { return }
 		let point = convert(event.locationInWindow, from: nil)
@@ -73,7 +74,14 @@ public final class GutterView: NSRulerView {
 			let line = editor.line(atY: convert(point, to: editor).y)
 			if let d = editor.worstDiagnostics(lines: line...line)[line] { return editor.activate(d) }
 		}
-		guard point.x >= bounds.width - 14 else { return super.mouseDown(with: event) }
+		guard point.x >= bounds.width - 14 else {
+			let y = convert(point, to: editor).y
+			// Not below the last line.
+			guard editor.document.allowsBreakpoints, y < CGFloat(editor.rowCount) * editor.lineHeight else {
+				return super.mouseDown(with: event)
+			}
+			return editor.document.toggleBreakpoint(line: editor.line(atY: y))
+		}
 		editor.toggleFold(atLine: editor.line(atY: convert(point, to: editor).y))
 	}
 
@@ -91,6 +99,7 @@ public final class GutterView: NSRulerView {
 		let inEditor = convert(dirtyRect, to: editor)
 		ctx.saveGState()
 		ctx.translateBy(x: 0, y: dirtyRect.minY - inEditor.minY)
+		editor.drawBreakpoints(ctx, in: inEditor, width: bounds.width)
 		editor.drawLineNumbers(ctx, in: inEditor, rightEdge: bounds.width - 15)
 		editor.drawGitChanges(ctx, in: inEditor)
 		editor.drawDiagnosticMarks(ctx, in: inEditor)
