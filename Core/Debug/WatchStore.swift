@@ -1,6 +1,7 @@
 import Foundation
 
-/// The watched expressions of a project, kept in the app's preferences.
+/// The watched expressions of a project, kept in the app's preferences; one that seems to
+/// hold a secret is left out.
 nonisolated public struct WatchStore {
 	private static let key = "Watches"
 	private let project: String
@@ -15,7 +16,8 @@ nonisolated public struct WatchStore {
 
 	public func set(_ expressions: [String]) {
 		var projects = defaults.dictionary(forKey: Self.key) ?? [:]
-		projects[project] = expressions.isEmpty ? nil : expressions
+		let kept = expressions.filter { !DebugArguments.isSecret(expression: $0) }
+		projects[project] = kept.isEmpty ? nil : kept
 		defaults.set(projects, forKey: Self.key)
 	}
 }

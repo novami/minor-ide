@@ -5,7 +5,7 @@ All notable changes are listed here. The project has no tagged release yet.
 ## Unreleased
 
 - Go debugger (Delve): breakpoints in the gutter, debugging a program or a package's tests, stepping, frames, variables and output in the Debug panel.
-- Go debugger: conditional breakpoints, watched expressions, goroutines, debugging the test or subtest at the cursor and program arguments; lines holding secrets are not stored.
+- Go debugger: conditional breakpoints, watched expressions, goroutines, debugging the test or subtest at the cursor and program arguments; arguments for tests too; secrets, and arguments marked not to be remembered, are not stored.
 - Migration to the Minor common base: Xcode project with `Config/*.xcconfig`, MinorKeychain, MinorUpdater, SwiftTerm 1.18.0, XCTest, SwiftLint `--strict` in CI.
 - Full-text PHP tokenizer (`Core/PHP`) for the upcoming parser; the highlighter knows `die`, `__halt_compiler` and magic constants.
 - PHP parser: declarations, statements, expressions and string interpolation with error recovery into a flat syntax tree.

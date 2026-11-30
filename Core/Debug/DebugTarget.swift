@@ -12,6 +12,8 @@ nonisolated public struct DebugTarget: Equatable, Sendable {
 	public let directory: URL
 	/// What the built program is started with.
 	public private(set) var arguments: [String] = []
+	/// The user wants the arguments neither stored nor shown.
+	public private(set) var hidesArguments = false
 
 	/// For a Go file: its package, as a program (not from a test file) or its tests.
 	public init?(file: URL, tests: Bool) {
@@ -27,8 +29,10 @@ nonisolated public struct DebugTarget: Equatable, Sendable {
 		self.arguments = arguments
 	}
 
-	public func with(arguments: [String]) -> DebugTarget {
-		DebugTarget(directory: directory, mode: mode, arguments: arguments)
+	public func with(arguments: [String], hidden: Bool = false) -> DebugTarget {
+		var target = DebugTarget(directory: directory, mode: mode, arguments: arguments)
+		target.hidesArguments = hidden
+		return target
 	}
 
 	/// The test of the file's package around `line` (0-based) of its source, or the subtest.

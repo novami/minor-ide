@@ -237,7 +237,8 @@ nonisolated extension L10n {
 		"debug": {
 			"addWatch": "Watch an expression",
 			"arguments": "Arguments",
-			"argumentsDetail": "Separated by spaces; quotes keep spaces together. They are remembered for this folder; a line that seems to hold a password or token only until you quit.",
+			"argumentsDetail": "Separated by spaces; quotes keep spaces together. A line that seems to hold a password or token is never saved: it lasts until you quit.",
+			"argumentsHidden": "not shown",
 			"argumentsTitle": "Arguments of the program in {folder}",
 			"argumentsUnclosed": "A quote or a backslash is left open.",
 			"breakpointRejected": "Breakpoint at {file}:{line} was not set: {message}",
@@ -260,6 +261,7 @@ nonisolated extension L10n {
 			"panicked": "Panic: {message}",
 			"pause": "Pause",
 			"paused": "Paused.",
+			"rememberArguments": "Remember and show in the Debug panel",
 			"removeWatch": "Remove Watch",
 			"resume": "Continue",
 			"running": "Running…",
@@ -272,6 +274,8 @@ nonisolated extension L10n {
 			"stepOver": "Step Over",
 			"stop": "Stop Debugging",
 			"stopped": "Debugging stopped.",
+			"testArgumentsDetail": "Flags of the test binary. To debug one case of a table, add its name to the pattern: ^TestName$/^case_name$ (spaces become underscores).",
+			"testArgumentsTitle": "Arguments of the tests in {folder}",
 			"testAtCursor": "Debug Test at Cursor",
 			"testFile": "Debug Tests of This Package",
 			"toggleBreakpoint": "Toggle Breakpoint",
@@ -1125,6 +1129,7 @@ nonisolated public enum Strings {
 		public static var addWatch: String { L10n.string("debug.addWatch") }
 		public static var arguments: String { L10n.string("debug.arguments") }
 		public static var argumentsDetail: String { L10n.string("debug.argumentsDetail") }
+		public static var argumentsHidden: String { L10n.string("debug.argumentsHidden") }
 		public static func argumentsTitle(folder: some CustomStringConvertible) -> String { L10n.string("debug.argumentsTitle", ["folder": .text(String(describing: folder))]) }
 		public static var argumentsUnclosed: String { L10n.string("debug.argumentsUnclosed") }
 		public static func breakpointRejected(file: some CustomStringConvertible, line: some CustomStringConvertible, message: some CustomStringConvertible) -> String { L10n.string("debug.breakpointRejected", ["file": .text(String(describing: file)), "line": .text(String(describing: line)), "message": .text(String(describing: message))]) }
@@ -1147,6 +1152,7 @@ nonisolated public enum Strings {
 		public static func panicked(message: some CustomStringConvertible) -> String { L10n.string("debug.panicked", ["message": .text(String(describing: message))]) }
 		public static var pause: String { L10n.string("debug.pause") }
 		public static var paused: String { L10n.string("debug.paused") }
+		public static var rememberArguments: String { L10n.string("debug.rememberArguments") }
 		public static var removeWatch: String { L10n.string("debug.removeWatch") }
 		public static var resume: String { L10n.string("debug.resume") }
 		public static var running: String { L10n.string("debug.running") }
@@ -1159,6 +1165,8 @@ nonisolated public enum Strings {
 		public static var stepOver: String { L10n.string("debug.stepOver") }
 		public static var stop: String { L10n.string("debug.stop") }
 		public static var stopped: String { L10n.string("debug.stopped") }
+		public static var testArgumentsDetail: String { L10n.string("debug.testArgumentsDetail") }
+		public static func testArgumentsTitle(folder: some CustomStringConvertible) -> String { L10n.string("debug.testArgumentsTitle", ["folder": .text(String(describing: folder))]) }
 		public static var testAtCursor: String { L10n.string("debug.testAtCursor") }
 		public static var testFile: String { L10n.string("debug.testFile") }
 		public static var toggleBreakpoint: String { L10n.string("debug.toggleBreakpoint") }

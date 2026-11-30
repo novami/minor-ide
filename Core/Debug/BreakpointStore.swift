@@ -1,9 +1,13 @@
 import Foundation
 
 /// The breakpoints of a project (files by path, 0-based lines), kept in the app's
-/// preferences: nothing is written into the project.
-nonisolated public struct BreakpointStore {
+/// preferences: nothing is written into the project. A condition that seems to hold a secret
+/// stays in memory until the app quits.
+@MainActor
+public struct BreakpointStore {
 	private static let linesKey = "Breakpoints", conditionsKey = "BreakpointConditions"
+	/// Those conditions, by project, file and line.
+	private static var unsaved: [String: [String: [Int: String]]] = [:]
 	private let project: String
 	private let defaults: UserDefaults
 
@@ -16,7 +20,9 @@ nonisolated public struct BreakpointStore {
 		let lines = (defaults.dictionary(forKey: Self.linesKey)?[project] as? [String: [Int]]) ?? [:]
 		let conditions = (defaults.dictionary(forKey: Self.conditionsKey)?[project] as? [String: [String: String]]) ?? [:]
 		return Dictionary(uniqueKeysWithValues: lines.map { path, lines in
-			(path, lines.map { Breakpoint(line: $0, condition: conditions[path]?[String($0)] ?? "") })
+			(path, lines.map { line in
+				Breakpoint(line: line, condition: Self.unsaved[project]?[path]?[line] ?? conditions[path]?[String(line)] ?? "")
+			})
 		})
 	}
 
@@ -24,10 +30,14 @@ nonisolated public struct BreakpointStore {
 
 	public func set(_ breakpoints: [Breakpoint], of file: URL) {
 		var files = all
-		files[file.standardizedFileURL.path] = breakpoints.isEmpty ? nil : breakpoints
+		let path = file.standardizedFileURL.path
+		files[path] = breakpoints.isEmpty ? nil : breakpoints
+		let secret = breakpoints.filter { DebugArguments.isSecret(expression: $0.condition) }
+		Self.unsaved[project, default: [:]][path] = Dictionary(uniqueKeysWithValues: secret.map { ($0.line, $0.condition) })
 		store(files.mapValues { $0.map(\.line) }, forKey: Self.linesKey)
 		store(files.compactMapValues { list in
-			let conditions = list.filter { !$0.condition.isEmpty }.map { (String($0.line), $0.condition) }
+			let conditions = list.filter { !$0.condition.isEmpty && !DebugArguments.isSecret(expression: $0.condition) }
+				.map { (String($0.line), $0.condition) }
 			return conditions.isEmpty ? nil : Dictionary(uniqueKeysWithValues: conditions)
 		}, forKey: Self.conditionsKey)
 	}
