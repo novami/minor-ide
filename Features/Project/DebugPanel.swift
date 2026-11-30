@@ -3,7 +3,7 @@ import AppKit
 /// Debug: a section of the bottom panel with the controls of the session, the frames of the
 /// stopped program, their variables and what the program writes.
 @MainActor
-final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSOutlineViewDataSource, NSOutlineViewDelegate {
+final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSOutlineViewDataSource, NSOutlineViewDelegate, NSMenuItemValidation {
 	let view = NSView()
 	private let debugger: Debugger
 	private let status = NSTextField(labelWithString: "")
@@ -12,16 +12,25 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	private let console: NSTextView
 	private let consoleScroll: NSScrollView
 	private var resume = NSButton(), steps: [NSButton] = [], stopButton = NSButton()
+	private let goroutines = NSPopUpButton()
+	private let watchField = NSTextField()
+	private var shownGoroutines: [DelveSession.Goroutine] = []
+	/// The watches, then the variables.
 	private var items: [Item] = []
-	private var shown: [DelveSession.Variable] = []
+	private var shown: (watches: [DelveSession.Variable], variables: [DelveSession.Variable]) = ([], [])
 	/// The console keeps the end of a long output.
 	private static let consoleLimit = 200_000
 
 	private final class Item {
 		let variable: DelveSession.Variable
+		/// The position among the watches; nil for a variable and for children.
+		let watch: Int?
 		var children: [Item]?
 		var isLoading = false
-		init(_ variable: DelveSession.Variable) { self.variable = variable }
+		init(_ variable: DelveSession.Variable, watch: Int? = nil) {
+			self.variable = variable
+			self.watch = watch
+		}
 	}
 
 	init(debugger: Debugger) {
@@ -54,7 +63,15 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		status.lineBreakMode = .byTruncatingTail
 		status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-		let bar = NSStackView(views: [resume] + steps + [stopButton, status])
+		goroutines.controlSize = .small
+		goroutines.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		goroutines.bezelStyle = .accessoryBarAction
+		goroutines.target = self
+		goroutines.action = #selector(goroutinePicked(_:))
+		goroutines.setAccessibilityLabel(Strings.debug.goroutine)
+		goroutines.toolTip = Strings.debug.goroutine
+		goroutines.widthAnchor.constraint(lessThanOrEqualToConstant: 320).isActive = true
+		let bar = NSStackView(views: [resume] + steps + [stopButton, goroutines, status])
 		bar.spacing = 4
 		bar.setCustomSpacing(10, after: stopButton)
 
@@ -80,6 +97,18 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			table.rowSizeStyle = .small
 			table.rowHeight = 20
 		}
+		variables.onDelete = { [weak self] in self?.removeWatch(nil) }
+		let menu = NSMenu()
+		menu.addItem(withTitle: Strings.debug.removeWatch, action: #selector(removeWatch(_:)), keyEquivalent: "").target = self
+		variables.menu = menu
+		watchField.placeholderString = Strings.debug.addWatch
+		watchField.setAccessibilityLabel(Strings.debug.addWatch)
+		watchField.controlSize = .small
+		watchField.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+		watchField.target = self
+		watchField.action = #selector(watchEntered(_:))
+		// Only Return adds, not leaving the field.
+		watchField.cell?.sendsActionOnEndEditing = false
 		console.isEditable = false
 		console.isRichText = false
 		console.drawsBackground = false
@@ -89,15 +118,29 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		let split = NSSplitView()
 		split.isVertical = true
 		split.dividerStyle = .thin
-		for table in [frames, variables] as [NSTableView] {
+		func scrolled(_ table: NSTableView) -> NSScrollView {
 			let scroll = NSScrollView()
 			scroll.documentView = table
 			scroll.hasVerticalScroller = true
 			scroll.autohidesScrollers = true
 			scroll.drawsBackground = false
-			split.addArrangedSubview(scroll)
+			return scroll
 		}
-		split.addArrangedSubview(consoleScroll)
+		let values = NSView(), list = scrolled(variables)
+		for v in [list, watchField] as [NSView] {
+			v.translatesAutoresizingMaskIntoConstraints = false
+			values.addSubview(v)
+		}
+		NSLayoutConstraint.activate([
+			list.topAnchor.constraint(equalTo: values.topAnchor),
+			list.leadingAnchor.constraint(equalTo: values.leadingAnchor),
+			list.trailingAnchor.constraint(equalTo: values.trailingAnchor),
+			watchField.topAnchor.constraint(equalTo: list.bottomAnchor, constant: 4),
+			watchField.leadingAnchor.constraint(equalTo: values.leadingAnchor, constant: 6),
+			watchField.trailingAnchor.constraint(equalTo: values.trailingAnchor, constant: -6),
+			watchField.bottomAnchor.constraint(equalTo: values.bottomAnchor, constant: -4),
+		])
+		for v in [scrolled(frames), values, consoleScroll] { split.addArrangedSubview(v) }
 		split.autosaveName = "DebugPanelSplit"
 		for v in split.arrangedSubviews { v.widthAnchor.constraint(greaterThanOrEqualToConstant: 120).isActive = true }
 		// How the width is first shared; a dragged divider is stronger.
@@ -142,9 +185,21 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		if debugger.frames.indices.contains(debugger.selectedFrame) {
 			frames.selectRowIndexes([debugger.selectedFrame], byExtendingSelection: false)
 		}
-		if shown != debugger.variables {
-			shown = debugger.variables
-			items = shown.map(Item.init)
+		if shownGoroutines != debugger.goroutines {
+			shownGoroutines = debugger.goroutines
+			goroutines.removeAllItems()
+			for goroutine in shownGoroutines {
+				// Not by title: two may share one.
+				let item = NSMenuItem(title: String(goroutine.name.prefix(200)), action: nil, keyEquivalent: "")
+				item.tag = goroutine.id
+				goroutines.menu?.addItem(item)
+			}
+		}
+		goroutines.isHidden = shownGoroutines.isEmpty
+		if case .paused(let thread) = debugger.state { goroutines.selectItem(withTag: thread) }
+		if shown != (debugger.watchValues, debugger.variables) {
+			shown = (debugger.watchValues, debugger.variables)
+			items = shown.watches.enumerated().map { Item($1, watch: $0) } + shown.variables.map { Item($0) }
 			variables.reloadData()
 		}
 	}
@@ -170,6 +225,27 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	@objc private func stepInto(_ sender: Any?) { debugger.step(.into) }
 	@objc private func stepOut(_ sender: Any?) { debugger.step(.out) }
 	@objc private func stop(_ sender: Any?) { debugger.stop() }
+
+	@objc private func goroutinePicked(_ sender: Any?) {
+		if let item = goroutines.selectedItem { debugger.select(goroutine: item.tag) }
+	}
+
+	@objc private func watchEntered(_ sender: Any?) {
+		debugger.addWatch(watchField.stringValue)
+		watchField.stringValue = ""
+	}
+
+	/// The row of the context menu, else the selected one.
+	private var targetWatch: Int? {
+		let row = variables.clickedRow >= 0 ? variables.clickedRow : variables.selectedRow
+		return (variables.item(atRow: row) as? Item)?.watch
+	}
+
+	@objc private func removeWatch(_ sender: Any?) {
+		if let targetWatch { debugger.removeWatch(at: targetWatch) }
+	}
+
+	func validateMenuItem(_ menuItem: NSMenuItem) -> Bool { targetWatch != nil }
 
 	@objc private func frameClicked(_ sender: Any?) {
 		if frames.clickedRow >= 0 { debugger.select(frame: frames.clickedRow) }
@@ -213,15 +289,20 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		item.isLoading = true
 		Task {
 			let children = await debugger.children(of: item.variable)
-			item.children = children.map(Item.init)
+			item.children = children.map { Item($0) }
 			item.isLoading = false
 			variables.reloadItem(item, reloadChildren: true)
 		}
 	}
 
 	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
-		guard let variable = (item as? Item)?.variable else { return nil }
-		return cell(tableColumn?.identifier.rawValue == "name" ? variable.name : variable.value, in: outlineView)
+		guard let item = item as? Item else { return nil }
+		let isName = tableColumn?.identifier.rawValue == "name"
+		let view = cell(isName ? item.variable.name : item.variable.value, in: outlineView)
+		// Watches are set apart from the variables.
+		(view as? NSTextField)?.font = .systemFont(ofSize: NSFont.smallSystemFontSize,
+		                                            weight: isName && item.watch != nil ? .bold : .regular)
+		return view
 	}
 
 	private func cell(_ text: String, in table: NSTableView) -> NSView {

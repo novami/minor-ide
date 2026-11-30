@@ -235,13 +235,24 @@ nonisolated extension L10n {
 			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back."
 		},
 		"debug": {
+			"addWatch": "Watch an expression",
+			"arguments": "Arguments",
+			"argumentsDetail": "Separated by spaces; quotes keep spaces together. They are remembered for this folder in the app’s preferences, so enter no passwords.",
+			"argumentsTitle": "Arguments of the program in {folder}",
+			"argumentsUnclosed": "A quote or a backslash is left open.",
 			"breakpointRejected": "Breakpoint at {file}:{line} was not set: {message}",
+			"condition": "Breakpoint Condition…",
+			"conditionFailed": "Breakpoint condition failed: {message}",
+			"conditionHint": "Go expression, e.g. i > 10; empty for none",
+			"conditionTitle": "Stop at line {line} when",
 			"ended": "The program ended.",
 			"exited": "The program exited with status {status}.",
 			"failed": "Debugging did not start.",
 			"file": "Debug File",
 			"frames": "Frames",
+			"goroutine": "Goroutine",
 			"name": "Name",
+			"noCalls": "Calling functions of the program is not supported.",
 			"notFound": "dlv not found. Install it with: go install github.com/go-delve/delve/cmd/dlv@latest",
 			"output": "Program Output",
 			"panel": "Debug",
@@ -249,19 +260,24 @@ nonisolated extension L10n {
 			"panicked": "Panic: {message}",
 			"pause": "Pause",
 			"paused": "Paused.",
+			"removeWatch": "Remove Watch",
 			"resume": "Continue",
 			"running": "Running…",
 			"show": "Show Debugger",
+			"start": "Debug",
+			"startedWith": "Arguments: {arguments}",
 			"starting": "Building…",
 			"stepInto": "Step Into",
 			"stepOut": "Step Out",
 			"stepOver": "Step Over",
 			"stop": "Stop Debugging",
 			"stopped": "Debugging stopped.",
+			"testAtCursor": "Debug Test at Cursor",
 			"testFile": "Debug Tests of This Package",
 			"toggleBreakpoint": "Toggle Breakpoint",
 			"value": "Value",
-			"variables": "Variables"
+			"variables": "Variables",
+			"withArguments": "Debug with Arguments…"
 		},
 		"docker": {
 			"containers": "Containers",
@@ -1106,13 +1122,24 @@ nonisolated public enum Strings {
 		public static var writeTransactionRefused: String { L10n.string("database.writeTransactionRefused") }
 	}
 	nonisolated public enum debug {
+		public static var addWatch: String { L10n.string("debug.addWatch") }
+		public static var arguments: String { L10n.string("debug.arguments") }
+		public static var argumentsDetail: String { L10n.string("debug.argumentsDetail") }
+		public static func argumentsTitle(folder: some CustomStringConvertible) -> String { L10n.string("debug.argumentsTitle", ["folder": .text(String(describing: folder))]) }
+		public static var argumentsUnclosed: String { L10n.string("debug.argumentsUnclosed") }
 		public static func breakpointRejected(file: some CustomStringConvertible, line: some CustomStringConvertible, message: some CustomStringConvertible) -> String { L10n.string("debug.breakpointRejected", ["file": .text(String(describing: file)), "line": .text(String(describing: line)), "message": .text(String(describing: message))]) }
+		public static var condition: String { L10n.string("debug.condition") }
+		public static func conditionFailed(message: some CustomStringConvertible) -> String { L10n.string("debug.conditionFailed", ["message": .text(String(describing: message))]) }
+		public static var conditionHint: String { L10n.string("debug.conditionHint") }
+		public static func conditionTitle(line: some CustomStringConvertible) -> String { L10n.string("debug.conditionTitle", ["line": .text(String(describing: line))]) }
 		public static var ended: String { L10n.string("debug.ended") }
 		public static func exited(status: some CustomStringConvertible) -> String { L10n.string("debug.exited", ["status": .text(String(describing: status))]) }
 		public static var failed: String { L10n.string("debug.failed") }
 		public static var file: String { L10n.string("debug.file") }
 		public static var frames: String { L10n.string("debug.frames") }
+		public static var goroutine: String { L10n.string("debug.goroutine") }
 		public static var name: String { L10n.string("debug.name") }
+		public static var noCalls: String { L10n.string("debug.noCalls") }
 		public static var notFound: String { L10n.string("debug.notFound") }
 		public static var output: String { L10n.string("debug.output") }
 		public static var panel: String { L10n.string("debug.panel") }
@@ -1120,19 +1147,24 @@ nonisolated public enum Strings {
 		public static func panicked(message: some CustomStringConvertible) -> String { L10n.string("debug.panicked", ["message": .text(String(describing: message))]) }
 		public static var pause: String { L10n.string("debug.pause") }
 		public static var paused: String { L10n.string("debug.paused") }
+		public static var removeWatch: String { L10n.string("debug.removeWatch") }
 		public static var resume: String { L10n.string("debug.resume") }
 		public static var running: String { L10n.string("debug.running") }
 		public static var show: String { L10n.string("debug.show") }
+		public static var start: String { L10n.string("debug.start") }
+		public static func startedWith(arguments: some CustomStringConvertible) -> String { L10n.string("debug.startedWith", ["arguments": .text(String(describing: arguments))]) }
 		public static var starting: String { L10n.string("debug.starting") }
 		public static var stepInto: String { L10n.string("debug.stepInto") }
 		public static var stepOut: String { L10n.string("debug.stepOut") }
 		public static var stepOver: String { L10n.string("debug.stepOver") }
 		public static var stop: String { L10n.string("debug.stop") }
 		public static var stopped: String { L10n.string("debug.stopped") }
+		public static var testAtCursor: String { L10n.string("debug.testAtCursor") }
 		public static var testFile: String { L10n.string("debug.testFile") }
 		public static var toggleBreakpoint: String { L10n.string("debug.toggleBreakpoint") }
 		public static var value: String { L10n.string("debug.value") }
 		public static var variables: String { L10n.string("debug.variables") }
+		public static var withArguments: String { L10n.string("debug.withArguments") }
 	}
 	nonisolated public enum docker {
 		public static var containers: String { L10n.string("docker.containers") }

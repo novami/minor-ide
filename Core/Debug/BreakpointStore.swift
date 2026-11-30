@@ -3,7 +3,7 @@ import Foundation
 /// The breakpoints of a project (files by path, 0-based lines), kept in the app's
 /// preferences: nothing is written into the project.
 nonisolated public struct BreakpointStore {
-	private static let key = "Breakpoints"
+	private static let linesKey = "Breakpoints", conditionsKey = "BreakpointConditions"
 	private let project: String
 	private let defaults: UserDefaults
 
@@ -12,17 +12,29 @@ nonisolated public struct BreakpointStore {
 		self.defaults = defaults
 	}
 
-	public var all: [String: [Int]] {
-		(defaults.dictionary(forKey: Self.key)?[project] as? [String: [Int]]) ?? [:]
+	public var all: [String: [Breakpoint]] {
+		let lines = (defaults.dictionary(forKey: Self.linesKey)?[project] as? [String: [Int]]) ?? [:]
+		let conditions = (defaults.dictionary(forKey: Self.conditionsKey)?[project] as? [String: [String: String]]) ?? [:]
+		return Dictionary(uniqueKeysWithValues: lines.map { path, lines in
+			(path, lines.map { Breakpoint(line: $0, condition: conditions[path]?[String($0)] ?? "") })
+		})
 	}
 
-	public func lines(of file: URL) -> [Int] { all[file.standardizedFileURL.path] ?? [] }
+	public func breakpoints(of file: URL) -> [Breakpoint] { all[file.standardizedFileURL.path] ?? [] }
 
-	public func set(_ lines: [Int], of file: URL) {
+	public func set(_ breakpoints: [Breakpoint], of file: URL) {
 		var files = all
-		files[file.standardizedFileURL.path] = lines.isEmpty ? nil : lines
-		var projects = defaults.dictionary(forKey: Self.key) ?? [:]
+		files[file.standardizedFileURL.path] = breakpoints.isEmpty ? nil : breakpoints
+		store(files.mapValues { $0.map(\.line) }, forKey: Self.linesKey)
+		store(files.compactMapValues { list in
+			let conditions = list.filter { !$0.condition.isEmpty }.map { (String($0.line), $0.condition) }
+			return conditions.isEmpty ? nil : Dictionary(uniqueKeysWithValues: conditions)
+		}, forKey: Self.conditionsKey)
+	}
+
+	private func store<Value>(_ files: [String: Value], forKey key: String) {
+		var projects = defaults.dictionary(forKey: key) ?? [:]
 		projects[project] = files.isEmpty ? nil : files
-		defaults.set(projects, forKey: Self.key)
+		defaults.set(projects, forKey: key)
 	}
 }

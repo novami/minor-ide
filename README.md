@@ -73,8 +73,8 @@ Design decisions:
 
 ## Roadmap
 
-Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Go debugger (breakpoints, stepping, variables), Git changes, commit, branches and remotes, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL databases, SSH tunnels.
-Next: debugger conditions, expressions and goroutines; Nette/Latte/NEON.
+Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Go debugger (breakpoints with conditions, stepping, variables, expressions, goroutines), Git changes, commit, branches and remotes, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL databases, SSH tunnels.
+Next: Nette/Latte/NEON.
 After the first release: Xdebug, Redis, Node.js tooling, more languages.
 
 ## Dependencies

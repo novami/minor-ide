@@ -11,8 +11,8 @@ public final class TextDocument {
 	/// Whether a debugger takes breakpoints in this file (EditorBreakpoints.swift).
 	public var allowsBreakpoints = false
 	/// Called after the user adds or removes a breakpoint.
-	public var onBreakpointToggle: (() -> Void)?
-	var breakpointAnchors: [AnchorID] = []
+	public var onBreakpointChange: (() -> Void)?
+	var breakpointMarks: [(anchor: AnchorID, condition: String)] = []
 	var executionAnchor: AnchorID?
 	/// Problems from the language server or the syntax check, held in `anchors` (EditorDiagnostics.swift).
 	var diagnosticMarks: [DiagnosticMark] = []
@@ -173,7 +173,7 @@ public final class TextDocument {
 		scheduleSyntaxCheck(after: .milliseconds(500))
 		if gitBase != nil { scheduleGitDiff(delay: .milliseconds(200)) }
 		// Marks move with their lines.
-		if rope.lineCount != edit.oldLines, !breakpointAnchors.isEmpty || executionAnchor != nil {
+		if rope.lineCount != edit.oldLines, !breakpointMarks.isEmpty || executionAnchor != nil {
 			for view in editors { view.gutter?.needsDisplay = true }
 		}
 		if !diagnosticMarks.isEmpty, rope.lineCount != edit.oldLines { for view in editors { view.diagnosticStrip?.needsDisplay = true } }

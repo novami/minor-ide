@@ -85,6 +85,28 @@ public final class GutterView: NSRulerView {
 		editor.toggleFold(atLine: editor.line(atY: convert(point, to: editor).y))
 	}
 
+	/// The breakpoint commands of the line under the pointer.
+	public override func menu(for event: NSEvent) -> NSMenu? {
+		guard let editor, editor.document.allowsBreakpoints else { return super.menu(for: event) }
+		let y = convert(convert(event.locationInWindow, from: nil), to: editor).y
+		guard y < CGFloat(editor.rowCount) * editor.lineHeight else { return nil }
+		let line = editor.line(atY: y)
+		let menu = NSMenu()
+		for (title, action) in [(Strings.debug.toggleBreakpoint, #selector(toggleBreakpointOfItem(_:))),
+		                        (Strings.debug.condition, #selector(editConditionOfItem(_:)))] {
+			let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+			item.target = self
+			item.representedObject = line
+		}
+		return menu
+	}
+
+	@objc private func toggleBreakpointOfItem(_ sender: NSMenuItem) {
+		if let line = sender.representedObject as? Int { editor?.document.toggleBreakpoint(line: line) }
+	}
+
+	@objc private func editConditionOfItem(_ sender: NSMenuItem) { editor?.editBreakpointCondition(sender) }
+
 	public override func draw(_ dirtyRect: NSRect) {
 		guard let ctx = NSGraphicsContext.current?.cgContext, let editor else { return }
 		EditorView.smoothFonts(ctx)

@@ -14,6 +14,12 @@ final class Debugger {
 	private(set) var frames: [DelveSession.Frame] = []
 	private(set) var selectedFrame = 0
 	private(set) var variables: [DelveSession.Variable] = []
+	/// Of the stopped program, and the one whose stack is shown.
+	private(set) var goroutines: [DelveSession.Goroutine] = []
+	/// Expressions evaluated at every stop, and their values in the selected frame.
+	private(set) var watches: [String]
+	private(set) var watchValues: [DelveSession.Variable]
+	private let watchStore: WatchStore
 	/// What the status line says about the last stop or end.
 	private(set) var status = ""
 	/// The panel: the state, frames or variables changed; the program or Delve wrote.
@@ -37,12 +43,15 @@ final class Debugger {
 	init(project: Project) {
 		self.project = project
 		store = BreakpointStore(project: project.url)
+		watchStore = WatchStore(project: project.url)
+		watches = watchStore.all
+		watchValues = watchStore.all.map { DelveSession.Variable(name: $0, value: "", reference: 0) }
 		observer = NotificationCenter.default.addObserver(forName: FileDocument.didSave, object: nil, queue: .main) { [weak self] note in
 			guard let document = note.object as? FileDocument else { return }
 			MainActor.assumeIsolated {
 				// Edits move breakpoints; the saved file is what they now belong to.
 				if document.text.allowsBreakpoints, let url = document.url, self?.project.contains(url) == true {
-					self?.store.set(document.text.breakpointLines, of: url)
+					self?.store.set(document.text.breakpoints, of: url)
 				}
 			}
 		}
@@ -52,18 +61,19 @@ final class Debugger {
 	func attach(_ document: FileDocument) {
 		guard !document.text.allowsBreakpoints, let url = document.url, url.pathExtension.lowercased() == "go" else { return }
 		document.text.allowsBreakpoints = true
-		document.text.setBreakpoints(lines: store.lines(of: url))
-		document.text.onBreakpointToggle = { [weak self, weak document] in
+		document.text.setBreakpoints(store.breakpoints(of: url))
+		document.text.onBreakpointChange = { [weak self, weak document] in
 			guard let self, let document, let url = document.url else { return }
-			store.set(document.text.breakpointLines, of: url)
+			store.set(document.text.breakpoints, of: url)
 			send(url)
 		}
 	}
 
-	private func lines(of url: URL) -> [Int] {
+	/// As Delve counts the lines.
+	private func breakpoints(of url: URL) -> [Breakpoint] {
 		let open = FileDocument.document(for: url)?.text
-		let lines = open?.allowsBreakpoints == true ? open?.breakpointLines ?? [] : store.lines(of: url)
-		return lines.map { $0 + 1 }
+		let breakpoints = open?.allowsBreakpoints == true ? open?.breakpoints ?? [] : store.breakpoints(of: url)
+		return breakpoints.map { Breakpoint(line: $0.line + 1, condition: $0.condition) }
 	}
 
 	// MARK: Session
@@ -78,6 +88,7 @@ final class Debugger {
 		changedWhileStarting = []
 		endedWhileStarting = nil
 		onClear?()
+		if !target.arguments.isEmpty { write(Strings.debug.startedWith(arguments: target.arguments.joined(separator: " ")) + "\n") }
 		onChange?()
 		Task {
 			let (login, environment) = await project.toolEnvironment()
@@ -95,10 +106,10 @@ final class Debugger {
 				}
 				self.session = session
 				self.relay = relay
-				var breakpoints: [URL: [Int]] = [:]
+				var breakpoints: [URL: [Breakpoint]] = [:]
 				for path in store.all.keys where FileManager.default.fileExists(atPath: path) {
 					let url = URL(fileURLWithPath: path)
-					breakpoints[url] = lines(of: url)
+					breakpoints[url] = self.breakpoints(of: url)
 				}
 				let rejected = try await session.start(breakpoints: breakpoints)
 				guard self.session === session else { return }
@@ -160,10 +171,18 @@ final class Debugger {
 		case .stopped(let thread, let reason, let message):
 			generation += 1
 			state = .paused(thread: thread)
-			status = reason == "exception" ? Strings.debug.panicked(message: message ?? "") : Strings.debug.paused
+			if reason != "exception" {
+				status = Strings.debug.paused
+			} else if let message, DelveSession.isConditionError(message) {
+				status = Strings.debug.conditionFailed(message: message)
+				write(status + "\n")
+			} else {
+				status = Strings.debug.panicked(message: message ?? "")
+			}
 			clearStop()
 			onChange?()
 			loadStack(thread: thread)
+			loadGoroutines()
 		case .ended(let code):
 			// After a failed start the start itself reports why.
 			if state == .starting {
@@ -203,11 +222,11 @@ final class Debugger {
 			changedWhileStarting.insert(url)
 			return
 		}
-		let lines = lines(of: url), previous = sending
+		let list = breakpoints(of: url), previous = sending
 		sending = Task {
 			await previous?.value
 			guard self.session === session else { return }
-			if let rejected = try? await session.setBreakpoints(url, lines: lines) { report(rejected, in: url) }
+			if let rejected = try? await session.setBreakpoints(url, list) { report(rejected, in: url) }
 		}
 	}
 
@@ -221,10 +240,41 @@ final class Debugger {
 
 	private func clearStop() {
 		frames = []
-		variables = []
+		goroutines = []
+		clearValues()
 		selectedFrame = 0
 		marked?.showExecution(line: nil)
 		marked = nil
+	}
+
+	private func clearValues() {
+		variables = []
+		watchValues = watches.map { DelveSession.Variable(name: $0, value: "", reference: 0) }
+	}
+
+	/// Shows the stack of another goroutine; stepping then follows it.
+	func select(goroutine id: Int) {
+		guard case .paused(let thread) = state, id != thread else { return }
+		generation += 1
+		state = .paused(thread: id)
+		frames = []
+		selectedFrame = 0
+		clearValues()
+		marked?.showExecution(line: nil)
+		marked = nil
+		onChange?()
+		loadStack(thread: id)
+	}
+
+	private func loadGoroutines() {
+		guard let session else { return }
+		Task {
+			let found = (try? await session.goroutines()) ?? []
+			// Of this stop, whichever of its goroutines is shown by now.
+			guard self.session === session, case .paused = state else { return }
+			goroutines = found
+			onChange?()
+		}
 	}
 
 	private func loadStack(thread: Int) {
@@ -252,13 +302,56 @@ final class Debugger {
 		guard frames.indices.contains(index), let session else { return }
 		selectedFrame = index
 		let frame = frames[index], run = generation
-		variables = []
+		clearValues()
 		show(frame)
 		onChange?()
 		Task {
 			let found = (try? await session.variables(frame: frame.id)) ?? []
 			guard run == generation, selectedFrame == index else { return }
 			variables = found
+			onChange?()
+			evaluateWatches()
+		}
+	}
+
+	// MARK: Watches
+
+	func addWatch(_ expression: String) {
+		let expression = expression.trimmingCharacters(in: .whitespacesAndNewlines)
+		guard !expression.isEmpty, !watches.contains(expression) else { return }
+		watches.append(expression)
+		watchValues.append(DelveSession.Variable(name: expression, value: "", reference: 0))
+		watchStore.set(watches)
+		onChange?()
+		evaluateWatches()
+	}
+
+	func removeWatch(at index: Int) {
+		guard watches.indices.contains(index) else { return }
+		watches.remove(at: index)
+		watchValues.remove(at: index)
+		watchStore.set(watches)
+		onChange?()
+		evaluateWatches()
+	}
+
+	private func evaluateWatches() {
+		guard case .paused = state, let session, frames.indices.contains(selectedFrame), !watches.isEmpty else { return }
+		let frame = frames[selectedFrame].id, run = generation, index = selectedFrame, expressions = watches
+		Task {
+			var values: [DelveSession.Variable] = []
+			for expression in expressions {
+				do {
+					values.append(try await session.evaluate(expression, frame: frame))
+				} catch {
+					let message = DelveSession.isCall(expression) ? Strings.debug.noCalls
+						: (error as? DAPError)?.message ?? error.localizedDescription
+					values.append(DelveSession.Variable(name: expression, value: message, reference: 0))
+				}
+			}
+			// The list may have changed meanwhile; that change evaluates it again.
+			guard run == generation, selectedFrame == index, watches == expressions else { return }
+			watchValues = values
 			onChange?()
 		}
 	}

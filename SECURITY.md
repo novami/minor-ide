@@ -83,7 +83,9 @@ generates stubs gets only `PATH`, `HOME` and `TMPDIR`; with PHP in a container i
 The debugger starts `dlv` only in a trusted project; it builds and runs code of the project.
 Delve listens on a Unix socket in a folder only the user can open, which also holds the built
 program and is removed with the session. It gets the same environment as Go; the debugged
-program inherits it and gets no input.
+program inherits it and gets no input. Breakpoint conditions and watched expressions are evaluated
+by Delve in the stopped program; calls of its functions are refused. Program arguments, conditions
+and watches are stored in the app's preferences, so they are no place for passwords.
 
 ## Planned
 
