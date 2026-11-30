@@ -51,6 +51,14 @@ transactions before every statement and rolls back a transaction opened for writ
 still allows some administration (`SET GLOBAL`, `FLUSH`) and a stored procedure can lift the mode,
 so only the privileges of the database user are a boundary.
 
+PostgreSQL follows the same TLS rules. The password is only proven through `SCRAM-SHA-256`, and the
+server has to prove that it knows it too; cleartext and MD5 sign-in are refused. There is no channel
+binding. Every statement is sent alone through the extended protocol, and `COPY` with the client is
+refused. A read-only production connection runs each statement in a read-only transaction of its own,
+which cannot be turned into a writing one. Functions reaching outside the database (`dblink`,
+`COPY … TO PROGRAM` of a superuser) and server administration are not covered, so here too the
+privileges of the database user are the boundary.
+
 ## Environment of started programs
 
 Git, gopls, `go`, PHPStan and Docker get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
@@ -61,7 +69,7 @@ generates stubs gets only `PATH`, `HOME` and `TMPDIR`; with PHP in a container i
 
 ## Planned
 
-Not built yet; each needs its protection and test when it is: PostgreSQL, SSH tunnels and server connections
+Not built yet; each needs its protection and test when it is: SSH tunnels and server connections
 (TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass),
 the debugger and run configurations (all off in Restricted Mode). Run commands are
 fixed argument lists without a composed shell string; Composer scripts and tests run code of the

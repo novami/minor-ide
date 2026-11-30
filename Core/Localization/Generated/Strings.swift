@@ -170,6 +170,7 @@ nonisolated extension L10n {
 			"connectionLost": "The connection to the server was lost. {reason}",
 			"connectionTimedOut": "The server did not answer in time.",
 			"copyName": "Copy Name",
+			"copyNotSupported": "COPY from or to the application is not supported.",
 			"copyRows": "Copy Rows",
 			"copyValue": "Copy Value",
 			"databaseLabel": "Database:",
@@ -188,10 +189,11 @@ nonisolated extension L10n {
 			"newSQLiteFile": "Create a new, empty SQLite database.",
 			"noConnections": "Add a database in the right panel first.",
 			"noTables": "The database has no tables.",
-			"notSupportedYet": "PostgreSQL and SSH tunnels are not supported yet.",
+			"notSupportedYet": "SSH tunnels are not supported yet.",
 			"nulCharacter": "The statement contains a NUL character.",
 			"panelEmpty": "Results of SQL statements will appear here.",
 			"passwordNeedsTLS": "The server asks for the password itself, which is sent only over an encrypted connection.",
+			"passwordRequired": "The server asks for a password; enter it in the connection.",
 			"productionDatabase": "Production database",
 			"productionHint": "Shown in red and opened read-only by default.",
 			"protocolError": "The server sent an unexpected reply.",
@@ -208,6 +210,7 @@ nonisolated extension L10n {
 			"runStatement": "Run SQL Statement",
 			"running": "Running…",
 			"schema": "Tables",
+			"serverNotProven": "The server could not prove that it knows the password.",
 			"serverTooOld": "The server is too old. MySQL 5.7 or MariaDB 10.2 or newer is needed.",
 			"serverWithoutTLS": "The server offers no encrypted connection. Only a server on this Mac without a CA file is used without one.",
 			"showData": "Show Data",
@@ -1006,6 +1009,7 @@ nonisolated public enum Strings {
 		public static func connectionLost(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionLost", ["reason": .text(String(describing: reason))]) }
 		public static var connectionTimedOut: String { L10n.string("database.connectionTimedOut") }
 		public static var copyName: String { L10n.string("database.copyName") }
+		public static var copyNotSupported: String { L10n.string("database.copyNotSupported") }
 		public static var copyRows: String { L10n.string("database.copyRows") }
 		public static var copyValue: String { L10n.string("database.copyValue") }
 		public static var databaseLabel: String { L10n.string("database.databaseLabel") }
@@ -1025,6 +1029,7 @@ nonisolated public enum Strings {
 		public static var nulCharacter: String { L10n.string("database.nulCharacter") }
 		public static var panelEmpty: String { L10n.string("database.panelEmpty") }
 		public static var passwordNeedsTLS: String { L10n.string("database.passwordNeedsTLS") }
+		public static var passwordRequired: String { L10n.string("database.passwordRequired") }
 		public static var productionDatabase: String { L10n.string("database.productionDatabase") }
 		public static var productionHint: String { L10n.string("database.productionHint") }
 		public static var protocolError: String { L10n.string("database.protocolError") }
@@ -1038,6 +1043,7 @@ nonisolated public enum Strings {
 		public static var runStatement: String { L10n.string("database.runStatement") }
 		public static var running: String { L10n.string("database.running") }
 		public static var schema: String { L10n.string("database.schema") }
+		public static var serverNotProven: String { L10n.string("database.serverNotProven") }
 		public static var serverTooOld: String { L10n.string("database.serverTooOld") }
 		public static var serverWithoutTLS: String { L10n.string("database.serverWithoutTLS") }
 		public static var showData: String { L10n.string("database.showData") }

@@ -116,11 +116,10 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	// MARK: Connection
 
-	/// Connects and lists the tables; false for a kind that cannot be opened yet.
+	/// Connects and lists the tables; false when the connection is no longer saved.
 	private func open(_ row: SavedRow) -> Bool {
 		let workspace = project.databases
-		guard let target = workspace.targets.first(where: { $0.id == row.id && $0.scope == row.scope }),
-		      target.connection.kind != .postgresql else { return false }
+		guard let target = workspace.targets.first(where: { $0.id == row.id && $0.scope == row.scope }) else { return false }
 		opened = target
 		items = []
 		outline.reloadData()

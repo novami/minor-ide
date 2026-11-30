@@ -3,12 +3,13 @@ import SQLite3
 
 /// The statements of an SQL text, to run the one at the cursor. Ranges are UTF-8 offsets.
 nonisolated public enum SQLStatements {
-	public enum Dialect: Sendable { case sqlite, mysql }
+	public enum Dialect: Sendable { case sqlite, mysql, postgresql }
 
 	/// Split at semicolons that end a statement: not those in strings, comments or the body
 	/// of a trigger (the SQLite tokenizer decides). Parts without SQL are left out.
 	public static func ranges(in sql: String, dialect: Dialect = .sqlite) -> [Range<Int>] {
 		if dialect == .mysql { return mysqlStatements(Array(sql.utf8)).map(\.range) }
+		if dialect == .postgresql { return postgresStatements(Array(sql.utf8)) }
 		let bytes = Array(sql.utf8)
 		var ranges: [Range<Int>] = []
 		var start = 0
@@ -46,6 +47,14 @@ nonisolated public enum SQLStatements {
 		let bytes = Array(sql.utf8)
 		return mysqlStatements(bytes).map {
 			String(decoding: bytes[$0.body], as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+		}
+	}
+
+	/// The statements of an SQL text as a PostgreSQL server takes them: one at a time.
+	public static func postgresTexts(in sql: String) -> [String] {
+		let bytes = Array(sql.utf8)
+		return postgresStatements(bytes).map {
+			String(decoding: bytes[$0], as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
 		}
 	}
 
@@ -132,6 +141,94 @@ nonisolated public enum SQLStatements {
 		}
 		end(bytes.count, bytes.count)
 		return parts
+	}
+
+	/// Semicolons end a statement outside strings, quoted names, comments, parentheses and the
+	/// `BEGIN ATOMIC … END` body of a routine.
+	private static func postgresStatements(_ bytes: [UInt8]) -> [Range<Int>] {
+		var ranges: [Range<Int>] = []
+		var start = 0
+		var hasSQL = false
+		var words: [String] = []
+		var parentheses = 0
+		var blocks = 0
+		var i = 0
+		func at(_ index: Int) -> UInt8 { index < bytes.count ? bytes[index] : 0 }
+		func isWord(_ byte: UInt8) -> Bool {
+			byte >= 0x80 || byte == UInt8(ascii: "_") || UnicodeScalar(byte).properties.isAlphabetic
+				|| (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte)
+		}
+		/// Past the closing quote; a doubled quote reads as two strings.
+		func quoted(_ from: Int, _ quote: UInt8, escapes: Bool) -> Int {
+			var j = from + 1
+			while j < bytes.count && bytes[j] != quote { j += escapes && bytes[j] == UInt8(ascii: "\\") ? 2 : 1 }
+			return min(j + 1, bytes.count)
+		}
+		while i < bytes.count {
+			let byte = bytes[i]
+			if byte == UInt8(ascii: "-") && at(i + 1) == UInt8(ascii: "-") {
+				i = bytes[i...].firstIndex(of: 10) ?? bytes.count
+			} else if byte == UInt8(ascii: "/") && at(i + 1) == UInt8(ascii: "*") {
+				// Block comments nest.
+				var depth = 0
+				repeat {
+					if at(i) == UInt8(ascii: "/") && at(i + 1) == UInt8(ascii: "*") {
+						depth += 1
+						i += 2
+					} else if at(i) == UInt8(ascii: "*") && at(i + 1) == UInt8(ascii: "/") {
+						depth -= 1
+						i += 2
+					} else {
+						i += 1
+					}
+				} while depth > 0 && i < bytes.count
+			} else if byte <= 32 {
+				i += 1
+			} else if byte == UInt8(ascii: ";") && parentheses == 0 && blocks == 0 {
+				i += 1
+				if hasSQL { ranges.append(start..<i) }
+				start = i
+				hasSQL = false
+				words = []
+			} else {
+				hasSQL = true
+				if byte == UInt8(ascii: "'") || byte == UInt8(ascii: "\"") {
+					i = quoted(i, byte, escapes: false)
+				} else if byte | 0x20 == UInt8(ascii: "e") && at(i + 1) == UInt8(ascii: "'") {
+					i = quoted(i + 1, UInt8(ascii: "'"), escapes: true)
+				} else if byte == UInt8(ascii: "$") {
+					var j = i + 1
+					while j < bytes.count && isWord(bytes[j]) { j += 1 }
+					let isTag = at(j) == UInt8(ascii: "$") && !(UInt8(ascii: "0")...UInt8(ascii: "9")).contains(at(i + 1))
+					guard isTag else {
+						i += 1
+						continue
+					}
+					let tag = bytes[i...j]
+					i = j + 1
+					while i < bytes.count && !bytes[i...].starts(with: tag) { i += 1 }
+					i = min(i + tag.count, bytes.count)
+				} else if isWord(byte) {
+					var j = i + 1
+					while j < bytes.count && (isWord(bytes[j]) || bytes[j] == UInt8(ascii: "$")) { j += 1 }
+					let word = String(decoding: bytes[i..<j], as: UTF8.self).lowercased()
+					i = j
+					if words.count < 4 { words.append(word) }
+					guard words.first == "create", words.contains(where: { $0 == "function" || $0 == "procedure" }) else { continue }
+					if word == "begin" || (word == "case" && blocks > 0) {
+						blocks += 1
+					} else if word == "end" && blocks > 0 {
+						blocks -= 1
+					}
+				} else {
+					if byte == UInt8(ascii: "(") { parentheses += 1 }
+					if byte == UInt8(ascii: ")") && parentheses > 0 { parentheses -= 1 }
+					i += 1
+				}
+			}
+		}
+		if hasSQL { ranges.append(start..<bytes.count) }
+		return ranges
 	}
 
 	/// Only whitespace, semicolons and comments.

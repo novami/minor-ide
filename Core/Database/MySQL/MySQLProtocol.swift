@@ -30,8 +30,6 @@ nonisolated enum MySQLProtocol {
 	/// utf8mb4_general_ci.
 	private static let charset: UInt8 = 45
 
-	/// A broken or unexpected packet.
-	struct Malformed: Error {}
 
 	/// Reads the fields of a packet in order.
 	struct Reader {
@@ -43,7 +41,7 @@ nonisolated enum MySQLProtocol {
 		var remaining: Int { bytes.count - offset }
 
 		mutating func take(_ count: Int) throws -> ArraySlice<UInt8> {
-			guard count >= 0, count <= remaining else { throw Malformed() }
+			guard count >= 0, count <= remaining else { throw ProtocolViolation() }
 			defer { offset += count }
 			return bytes[offset..<offset + count]
 		}
@@ -59,19 +57,19 @@ nonisolated enum MySQLProtocol {
 			case 0xFC: try integer(2)
 			case 0xFD: try integer(3)
 			case 0xFE: try integer(8)
-			case 0xFF: throw Malformed()
+			case 0xFF: throw ProtocolViolation()
 			case let value: value
 			}
 		}
 
 		mutating func lengthEncodedBytes() throws -> ArraySlice<UInt8>? {
 			guard let length = try lengthEncoded() else { return nil }
-			guard length <= UInt64(remaining) else { throw Malformed() }
+			guard length <= UInt64(remaining) else { throw ProtocolViolation() }
 			return try take(Int(length))
 		}
 
 		mutating func nullTerminated() throws -> ArraySlice<UInt8> {
-			guard let end = bytes[offset...].firstIndex(of: 0) else { throw Malformed() }
+			guard let end = bytes[offset...].firstIndex(of: 0) else { throw ProtocolViolation() }
 			defer { offset = end + 1 }
 			return bytes[offset..<end]
 		}
@@ -93,7 +91,7 @@ nonisolated enum MySQLProtocol {
 			var reader = Reader(payload)
 			let version = try reader.integer(1)
 			if version == 0xFF { throw errorPacket(payload) }
-			guard version == 10 else { throw Malformed() }
+			guard version == 10 else { throw ProtocolViolation() }
 			serverVersion = String(decoding: try reader.nullTerminated(), as: UTF8.self)
 			connectionID = UInt32(try reader.integer(4))
 			scramble = Array(try reader.take(8))
@@ -172,12 +170,14 @@ nonisolated enum MySQLProtocol {
 	}
 
 	/// The error the server reports in an `ERR` packet.
-	struct ServerError: Error {
-		/// The query was stopped by `KILL QUERY`.
-		static let interrupted = 1317
-
+	struct ServerError: ServerReplyError {
 		let code: Int
 		let message: String
+
+		/// The query was stopped by `KILL QUERY`.
+		var isInterruption: Bool { code == 1317 }
+		/// A lost connection shows with the next packet.
+		var isFatal: Bool { false }
 	}
 
 	static func errorPacket(_ payload: [UInt8]) -> Error {

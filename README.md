@@ -13,8 +13,8 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 - Docker in trusted projects: the services of the project’s Compose file with their state; up (with a warning for privileged mode, host sharing or paths outside the project), stop, restart, down (volumes stay), build, logs and a shell in terminal tabs; all containers (start, stop, restart, remove, logs, shell, processor and memory use) and images (remove), removal only after showing what goes away
 - PHP in a container: File › Toolchains… can choose a service of the Compose file as the project’s PHP; PHP files, PHPUnit, Nette Tester, Composer, PHPStan and the built-in declarations then run through `docker compose exec`, with paths mapped from the service’s mounts (the service has to run and mount the project folder)
 - Quick Open, Find in Files with scopes and replace preview, Git change gutter, terminal
-- SQLite, MySQL (5.7+) and MariaDB (10.2+) databases (own client; `mysql_native_password` and `caching_sha2_password`; optional CA file): tables and columns in the right panel, SQL from an editor tab (the selection or the statement at the cursor, ⌃⌘↩) with results in the bottom panel (up to a chosen number of rows, 1 000 by default; can be stopped); a new empty database can be created from the connection form; the chosen connection is remembered per project; production connections are read only until writing is allowed
-- Saved database (PostgreSQL and SSH tunnels are not built yet) and server connections, English and Czech UI
+- SQLite, MySQL (5.7+), MariaDB (10.2+) and PostgreSQL (10+) databases (own clients; `mysql_native_password`, `caching_sha2_password` and `SCRAM-SHA-256`; optional CA file): tables and columns in the right panel, SQL from an editor tab (the selection or the statement at the cursor, ⌃⌘↩) with results in the bottom panel (up to a chosen number of rows, 1 000 by default; can be stopped); a new empty database can be created from the connection form; the chosen connection is remembered per project; production connections are read only until writing is allowed
+- Saved database (SSH tunnels are not built yet) and server connections, English and Czech UI
 - Update checks from GitHub Releases (Settings › Updates)
 
 ## Requirements
@@ -51,7 +51,7 @@ and the [minor-swift-starter](https://github.com/novami/minor-swift-starter) tem
 Design decisions:
 
 - Swift only; no new Go code. The editor is own (rope, Core Text), no `NSTextView`: multiple cursors, folding and large files need that control.
-- Database clients (MySQL, PostgreSQL) will be own, over Network.framework; SQLite through the system library.
+- Database clients (MySQL, PostgreSQL) are own, over Network.framework; SQLite through the system library.
   TLS always verifies the certificate; the exception is a server given as `localhost`, `127.0.0.1` or `::1`
   without a CA file, which is used with unverified TLS or, offering none, without it. A connection marked as production opens read only; writing is
   unlocked by hand for the session. This guards against mistakes, the permissions of the database user are the boundary.
@@ -68,8 +68,8 @@ Design decisions:
 
 ## Roadmap
 
-Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Git changes, commit, branches and remotes, Docker with PHP in a container, SQLite, MySQL and MariaDB databases.
-Next: databases (PostgreSQL, then SSH tunnels), debugger, Nette/Latte/NEON.
+Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Git changes, commit, branches and remotes, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL databases.
+Next: databases (SSH tunnels), debugger, Nette/Latte/NEON.
 After the first release: Xdebug, Redis, Node.js tooling, more languages.
 
 ## Dependencies
