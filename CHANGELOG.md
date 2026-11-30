@@ -20,4 +20,4 @@ All notable changes are listed here. The project has no tagged release yet.
 - Toolchains: **File › Toolchains…** chooses the installed PHP and Go of a trusted project.
 - Fixed: restarting gopls by hand counted as a crash, and its messages appeared twice in the log.
 - SwiftTerm 1.99.4.
-- **Run** menu in a trusted project: Run File (⌘R), Run Tests (⌘U), Test This File (⌃⌘U), Run Again (⌃⌘R) and Composer, with `go`, PHPUnit and Nette Tester in terminal tabs. Edited files of the project are saved first.
+- **Run** menu in a trusted project: Run File (⌘R), Run Tests (⌘U), Test This File (⌃⌘U), Run Again (⌃⌘R) and Composer, with `go`, PHPUnit and Nette Tester in terminal tabs. Edited files of the project are saved first. Failed tests are listed in the bottom panel, with a jump to the failing line.

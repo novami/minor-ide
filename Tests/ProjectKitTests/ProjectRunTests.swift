@@ -50,6 +50,17 @@ final class ProjectRunTests: XCTestCase {
 		XCTAssertFalse(ProjectRun.canTest(file: root.appendingPathComponent("User.php"), root: root))
 	}
 
+	func testReportingKeepsTheTestCommand() throws {
+		try write("go.mod")
+		try write("tests/a.phpt")
+		try write("vendor/bin/tester", executable: true)
+		let report = root.appendingPathComponent("report")
+		let commands = try commands(.tests).map { $0.reporting(to: report) }
+		XCTAssertEqual(commands[0].executable, "/bin/bash")
+		XCTAssertEqual(commands[0].arguments.suffix(4), [report.path, "/bin/go", "test", "./..."])
+		XCTAssertEqual(commands[1].arguments, ["-o", "console", "-o", "junit:" + report.path, "-C", "tests"])
+	}
+
 	func testRunFileAndMissingTool() {
 		let file = root.appendingPathComponent("-x.php")
 		let result = ProjectRun.commands(.file(file), root: root, which: { _ in nil })

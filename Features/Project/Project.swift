@@ -211,6 +211,7 @@ final class Project {
 	private(set) lazy var findInFiles = FindInFiles(project: self)
 	private(set) lazy var usages = UsagesPanel(project: self)
 	private(set) lazy var problems = ProblemsPanel(project: self)
+	private(set) lazy var testResults = TestsPanel(project: self)
 	/// Back and Forward of the project's windows.
 	let jumps = JumpHistory()
 

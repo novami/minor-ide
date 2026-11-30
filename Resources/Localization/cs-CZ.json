@@ -371,6 +371,7 @@
 		"noSearch": "Žádné hledání",
 		"noServers": "Žádné servery",
 		"noTerminal": "Žádný terminál",
+		"noTestResults": "Žádné výsledky testů",
 		"noUsages": "Žádná použití",
 		"problems": "Problémy",
 		"problemsEmpty": "Zde se zobrazí chyby a varování otevřených souborů.",
@@ -383,6 +384,8 @@
 		"showRightPanel": "Zobrazit pravý panel",
 		"terminal": "Terminál",
 		"terminalEmpty": "Tady se zobrazí terminál ve složce projektu.",
+		"tests": "Testy",
+		"testsEmpty": "Tady se zobrazí neúspěšné testy spuštěné z nabídky Spustit.",
 		"usages": "Použití",
 		"usagesEmpty": "Zde se zobrazí použití symbolu nalezená přes Navigace › Najít použití."
 	},
@@ -601,6 +604,17 @@
 		"startShellHint": "Spusťte nový shell ve složce projektu.",
 		"startTerminal": "Spustit terminál",
 		"tabs": "Panely terminálu"
+	},
+	"testResults": {
+		"failedCount": {
+			"one": "{count} neúspěšný test",
+			"few": "{count} neúspěšné testy",
+			"many": "{count} neúspěšného testu",
+			"other": "{count} neúspěšných testů"
+		},
+		"passed": "Všechny testy prošly.",
+		"runFailed": "Běh selhal. Podrobnosti jsou na jeho kartě v terminálu.",
+		"running": "Testy běží…"
 	},
 	"toolchains": {
 		"defaultFromPath": "Výchozí z PATH",

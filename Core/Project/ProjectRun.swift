@@ -9,6 +9,34 @@ nonisolated public enum ProjectRun {
 		public let executable: String
 		public let arguments: [String]
 		public let directory: URL
+		/// Set for a test run, whose failures can be listed.
+		public var suite: Suite?
+
+		/// The same run, which also writes what `TestReport` reads into `report`.
+		public func reporting(to report: URL) -> Command {
+			var executable = executable
+			var arguments = arguments
+			switch suite {
+			case .go:
+				// `go test` has no report beside its text output, so `tee` keeps a copy of it.
+				// The script is fixed (the report is its `$0`, the command its arguments), `-p`
+				// ignores `BASH_ENV`, and the processes stay in the group the terminal ends.
+				let script = #"set -o pipefail; "$@" 2>&1 | /usr/bin/tee "$0""#
+				arguments = ["-p", "-c", script, report.path, executable] + arguments
+				executable = "/bin/bash"
+			case .phpunit:
+				arguments = ["--log-junit", report.path] + arguments
+			case .tester:
+				arguments = ["-o", "console", "-o", "junit:" + report.path] + arguments
+			case nil:
+				break
+			}
+			return Command(title: title, executable: executable, arguments: arguments, directory: directory, suite: suite)
+		}
+	}
+
+	public enum Suite: Sendable {
+		case go, phpunit, tester
 	}
 
 	public enum Request: Equatable, Sendable {
@@ -25,10 +53,6 @@ nonisolated public enum ProjectRun {
 		case notFound(String)
 		case noTests
 		case notRunnable
-	}
-
-	private enum Suite {
-		case go, phpunit, tester
 	}
 
 	private static let phpunitConfigurations = ["phpunit.xml", "phpunit.xml.dist", "phpunit.dist.xml"]
@@ -87,12 +111,14 @@ nonisolated public enum ProjectRun {
 			return try found.map { suite throws(Failure) in
 				switch suite {
 				case .go:
-					Command(title: "go test", executable: try tool("go"), arguments: ["test", "./..."], directory: root)
+					Command(title: "go test", executable: try tool("go"), arguments: ["test", "./..."], directory: root,
+					        suite: .go)
 				case .phpunit:
 					Command(title: "PHPUnit", executable: vendor("phpunit"),
-					        arguments: hasPHPUnitConfiguration(root) ? [] : ["tests"], directory: root)
+					        arguments: hasPHPUnitConfiguration(root) ? [] : ["tests"], directory: root, suite: .phpunit)
 				case .tester:
-					Command(title: "Nette Tester", executable: vendor("tester"), arguments: ["-C", "tests"], directory: root)
+					Command(title: "Nette Tester", executable: vendor("tester"), arguments: ["-C", "tests"], directory: root,
+					        suite: .tester)
 				}
 			}
 		case .testFile(let file):
@@ -101,12 +127,13 @@ nonisolated public enum ProjectRun {
 			case .go:
 				let folder = file.deletingLastPathComponent()
 				return [Command(title: "go test " + folder.lastPathComponent, executable: try tool("go"),
-				                arguments: ["test", "."], directory: folder)]
+				                arguments: ["test", "."], directory: folder, suite: .go)]
 			case .phpunit:
-				return [Command(title: "PHPUnit " + name, executable: vendor("phpunit"), arguments: [file.path], directory: root)]
+				return [Command(title: "PHPUnit " + name, executable: vendor("phpunit"), arguments: [file.path], directory: root,
+				                suite: .phpunit)]
 			case .tester:
 				return [Command(title: "Nette Tester " + name, executable: vendor("tester"),
-				                arguments: ["-C", file.path], directory: root)]
+				                arguments: ["-C", file.path], directory: root, suite: .tester)]
 			case nil: throw .noTests
 			}
 		case .composer(let action):

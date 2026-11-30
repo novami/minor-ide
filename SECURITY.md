@@ -43,13 +43,16 @@ generates stubs gets only `PATH`, `HOME` and `TMPDIR`.
 Not built yet; each needs its protection and test when it is: database and server connections
 (TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass),
 Docker, the debugger and run configurations (all off in Restricted Mode). Run commands are
-fixed argument lists without a shell; Composer scripts and tests run code of the project.
+fixed argument lists without a composed shell string; Composer scripts and tests run code of the
+project. A test run writes its report to the user's temporary folder, deleted once read; only
+files inside the project are linked from it.
 
 ## Code rules
 
 - No secret in the repository, logs, crash data, settings files or SQL history.
 - Processes start with an argument array (`ToolProcess`), never through a shell with a composed
-  string. Shells run only to read the login environment and to relaunch after an update, without user data.
+  string. Shells run only to read the login environment, to relaunch after an update (without user
+  data) and, with a fixed script, to copy the output of `go test` into its report.
 - Hardened runtime without exceptions (`disable-library-validation`, `allow-jit` and similar are forbidden).
 - Network access only for update checks (can be turned off) and what the user asks for.
 - Parsers of untrusted input never trap and have size or time limits.

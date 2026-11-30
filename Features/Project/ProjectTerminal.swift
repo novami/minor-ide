@@ -22,6 +22,8 @@ final class ProjectTerminal: NSObject {
 		var command: ProjectRun.Command?
 		/// The exit status of a finished command; its tab stays with the output.
 		var status: Int32?
+		/// Told once how a command ended: its exit status, or nil when its tab went away first.
+		var onEnd: (@MainActor (Int32?) -> Void)?
 	}
 
 	private var sessions: [Session] = []
@@ -102,9 +104,9 @@ final class ProjectTerminal: NSObject {
 	}
 
 	/// Runs a command in its own tab, in place of an earlier one with the same title.
-	func run(_ command: ProjectRun.Command, environment: [String: String]) {
+	func run(_ command: ProjectRun.Command, environment: [String: String], onEnd: (@MainActor (Int32?) -> Void)? = nil) {
 		let term = makeView()
-		let session = Session(view: term, command: command)
+		let session = Session(view: term, command: command, onEnd: onEnd)
 		if let i = sessions.firstIndex(where: { $0.command?.title == command.title }) {
 			end(sessions[i])
 			sessions[i] = session
@@ -137,6 +139,7 @@ final class ProjectTerminal: NSObject {
 		let pid = session.view.process.shellPid
 		if session.command != nil, pid > 0 { kill(-pid, SIGTERM) }
 		session.view.terminate()
+		session.onEnd?(nil)
 	}
 
 	private func remove(at index: Int) {
@@ -306,6 +309,7 @@ extension ProjectTerminal: LocalProcessTerminalViewDelegate {
 			// nil: ended by a signal, or not started.
 			sessions[i].status = exitCode ?? -1
 			updateStrip()
+			sessions[i].onEnd?(exitCode ?? -1)
 		}
 	}
 }
