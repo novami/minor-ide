@@ -44,7 +44,9 @@ Not built yet; each needs its protection and test when it is: database and serve
 (TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass),
 Docker, the debugger and run configurations (all off in Restricted Mode). Run commands are
 fixed argument lists without a composed shell string; Composer scripts and tests run code of the
-project. A commit from the Git panel runs the project's Git hooks. A test run writes its report to the user's temporary folder, deleted once read; only
+project. A commit, branch switch, pull or push from the Git panel runs the project's Git hooks
+and the transports its Git configuration allows; passwords come only from SSH agent or a Git
+credential helper. A test run writes its report to the user's temporary folder, deleted once read; only
 files inside the project are linked from it.
 
 ## Code rules

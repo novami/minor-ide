@@ -174,6 +174,16 @@ final class Project {
 		return terminal
 	}
 
+	/// Saves the project's edited files for a tool that reads them from disk; the name of
+	/// one that cannot be saved without asking, nil when all are saved.
+	func saveEditedFiles() -> String? {
+		for doc in FileDocument.all {
+			guard doc.isEdited, let url = doc.url, contains(url), !doc.autoSave() else { continue }
+			return url.lastPathComponent
+		}
+		return nil
+	}
+
 	/// What Run › Run Again repeats.
 	var lastRun: ProjectRun.Request?
 

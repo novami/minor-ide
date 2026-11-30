@@ -1,7 +1,8 @@
 import AppKit
 
 /// Git: a section of the bottom panel with the changed files, each checked when it is in the
-/// next commit, and the commit message. Nothing runs in Restricted Mode.
+/// next commit, the commit message, the branches, and fetch, pull and push. Nothing runs in
+/// Restricted Mode.
 @MainActor
 final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTextViewDelegate, NSMenuDelegate {
 	let view = GitPanelView()
@@ -13,6 +14,12 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 	private let amend = NSButton(checkboxWithTitle: Strings.git.amend, target: nil, action: nil)
 	private let commitButton = NSButton(title: Strings.git.commit, target: nil, action: nil)
 	private let stageAllButton = NSButton(title: Strings.git.stageAll, target: nil, action: nil)
+	private let branchButton = NSPopUpButton(frame: .zero, pullsDown: true)
+	private let fetchButton = NSButton(title: Strings.git.fetch, target: nil, action: nil)
+	private let pullButton = NSButton(title: Strings.git.pull, target: nil, action: nil)
+	private let pushButton = NSButton(title: Strings.git.push, target: nil, action: nil)
+	private let cancelButton = NSButton(title: Strings.common.cancel, target: nil, action: nil)
+	private var branches = GitBranches()
 
 	private var root: URL?
 	private var state = GitStatus()
@@ -21,10 +28,12 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 	private var statusFailure: String?
 	/// A command that changes the repository is running.
 	private var busy = false
-	private var committing: CancelToken?
+	/// The command that can be cancelled and what the status says meanwhile.
+	private var running: (title: String, token: CancelToken)?
 	private var refreshing = false
 	private var refreshAgain = false
 	private var refreshPending = false
+	private var pending: (() -> Void)?
 	/// The message written before Amend replaced it.
 	private var ownMessage = ""
 	private var compareWindows: [CompareWindow] = []
@@ -77,23 +86,35 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 		message.setAccessibilityLabel(Strings.git.message)
 
 		for (button, action) in [(amend, #selector(toggleAmend(_:))), (commitButton, #selector(commit(_:))),
-		                         (stageAllButton, #selector(stageAll(_:)))] {
+		                         (stageAllButton, #selector(stageAll(_:))), (fetchButton, #selector(fetch(_:))),
+		                         (pullButton, #selector(pull(_:))), (pushButton, #selector(push(_:))),
+		                         (cancelButton, #selector(cancelCommand(_:)))] {
 			button.target = self
 			button.action = action
 			button.controlSize = .small
 		}
 		commitButton.keyEquivalent = "\r"
 		commitButton.keyEquivalentModifierMask = .command
+		branchButton.controlSize = .small
+		branchButton.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		branchButton.setAccessibilityLabel(Strings.git.branch)
+		branchButton.setContentCompressionResistancePriority(.defaultLow + 1, for: .horizontal)
+		let header = NSStackView(views: [branchButton, fetchButton, pullButton, pushButton, cancelButton])
+		header.spacing = 6
 
-		for v in [status, stageAllButton, list, text, amend, commitButton] as [NSView] {
+		for v in [header, status, stageAllButton, list, text, amend, commitButton] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(v)
 		}
 		NSLayoutConstraint.activate([
+			header.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
+			header.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
+			header.trailingAnchor.constraint(lessThanOrEqualTo: list.trailingAnchor, constant: -8),
+			branchButton.widthAnchor.constraint(lessThanOrEqualToConstant: 240),
 			status.centerYAnchor.constraint(equalTo: stageAllButton.centerYAnchor),
 			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
 			status.trailingAnchor.constraint(lessThanOrEqualTo: stageAllButton.leadingAnchor, constant: -8),
-			stageAllButton.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
+			stageAllButton.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 6),
 			stageAllButton.trailingAnchor.constraint(equalTo: list.trailingAnchor, constant: -8),
 			list.topAnchor.constraint(equalTo: stageAllButton.bottomAnchor, constant: 6),
 			list.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -114,8 +135,8 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 	/// Puts the keyboard focus on the commit message.
 	func focus() { view.window?.makeFirstResponder(message) }
 
-	/// Stops a running commit when the project closes.
-	func stop() { committing?.cancel() }
+	/// Stops a running command when the project closes.
+	func stop() { running?.token.cancel() }
 
 	// MARK: Status
 
@@ -134,7 +155,9 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 		guard project.isTrusted else {
 			root = nil
 			state = GitStatus()
+			branches = GitBranches()
 			isRepository = false
+			updateBranchMenu()
 			return update()
 		}
 		guard !refreshing else { return refreshAgain = true }
@@ -142,9 +165,9 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 		let folder = project.url
 		Task {
 			let git = await ToolsModel.shared.gitTool()
-			let result = await Task.detached(priority: .userInitiated) { () -> (URL, Result<GitStatus, GitFailure>)? in
+			let result = await Task.detached(priority: .userInitiated) { () -> (URL, Result<GitStatus, GitFailure>, GitBranches)? in
 				guard let git, let root = git.repositoryRoot(of: folder) else { return nil }
-				return (root, git.status(in: root))
+				return (root, git.status(in: root), git.branches(in: root))
 			}.value
 			refreshing = false
 			if project.isTrusted {
@@ -152,6 +175,7 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 				isRepository = result != nil
 				let selected = Set(selectedChanges.map(\.path))
 				state = GitStatus()
+				branches = result?.2 ?? GitBranches()
 				statusFailure = nil
 				switch result?.1 {
 				case .success(let status): state = status
@@ -161,11 +185,15 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 				table.reloadData()
 				table.selectRowIndexes(IndexSet(state.changes.indices.filter { selected.contains(state.changes[$0].path) }),
 				                       byExtendingSelection: false)
+				updateBranchMenu()
 				update()
 			}
 			if refreshAgain {
 				refreshAgain = false
 				refresh()
+			} else if let command = pending {
+				pending = nil
+				command()
 			}
 		}
 	}
@@ -174,8 +202,8 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 		if !project.isTrusted || !isRepository { table.reloadData() }
 		let old = status.stringValue
 		let staged = state.changes.count { $0.staging != .none }
-		if committing != nil {
-			status.stringValue = Strings.git.committing
+		if let running {
+			status.stringValue = running.title
 		} else if !project.isTrusted {
 			status.stringValue = Strings.git.restricted
 		} else if !isRepository {
@@ -183,22 +211,29 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 		} else if statusFailure != nil {
 			status.stringValue = Strings.git.failed
 		} else {
-			let branch = state.branch ?? Strings.git.detached
-			let summary = state.changes.isEmpty ? Strings.git.clean : Strings.git.stagedCount(staged: staged, count: state.changes.count)
-			status.stringValue = branch + " — " + summary
+			status.stringValue = state.changes.isEmpty ? Strings.git.clean
+				: Strings.git.stagedCount(staged: staged, count: state.changes.count)
 		}
 		status.toolTip = statusFailure
 		if status.stringValue != old { NSAccessibility.post(element: status, notification: .valueChanged) }
 		let ready = isRepository && statusFailure == nil && !busy
-		message.isEditable = isRepository && committing == nil
+		message.isEditable = isRepository && running == nil
 		amend.isEnabled = ready
 		stageAllButton.isEnabled = ready && state.changes.contains { $0.kind != .conflicted && $0.staging != .full }
-		commitButton.title = committing == nil ? Strings.git.commit : Strings.common.cancel
+		cancelButton.isHidden = running == nil
+		branchButton.isEnabled = ready
+		fetchButton.isEnabled = ready && !branches.remotes.isEmpty
+		pullButton.isEnabled = ready && state.upstream != nil
+		pushButton.isEnabled = ready && state.branch != nil && (state.upstream != nil || publishRemote != nil)
+		pullButton.title = state.behind > 0 ? Strings.git.pull + " ↓" + String(state.behind) : Strings.git.pull
+		pushButton.title = state.ahead > 0 ? Strings.git.push + " ↑" + String(state.ahead) : Strings.git.push
+		pushButton.toolTip = state.upstream ?? publishRemote.map { Strings.git.publishTo(remote: $0) }
+		pullButton.toolTip = state.upstream
 		let hasMessage = !message.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 		let hasConflict = state.changes.contains { $0.kind == .conflicted }
 		// Amend may change only the message; a finished merge may have nothing staged.
 		let hasContent = staged > 0 || amend.state == .on || isMerging
-		commitButton.isEnabled = committing != nil || ready && hasMessage && hasContent && !hasConflict
+		commitButton.isEnabled = ready && hasMessage && hasContent && !hasConflict
 	}
 
 	private var isMerging: Bool {
@@ -222,18 +257,31 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 			if let git, project.isTrusted {
 				result = await Task.detached(priority: .userInitiated) { command(git, root) }.value
 			}
-			let cancelled = committing?.isCancelled == true
+			let cancelled = running?.token.isCancelled == true
 			busy = false
-			committing = nil
+			running = nil
 			switch result {
 			case .success: success?()
 			case .failure(let failure): if !cancelled { report(failure) }
 			case nil: break
 			}
 			update()
+			project.refreshGitHead()
 			refresh()
 		}
 	}
+
+	/// A command that may take long, with Cancel and `title` as the status.
+	private func perform<T: Sendable>(_ title: String,
+	                                  _ command: @escaping @Sendable (GitTool, URL, CancelToken) -> Result<T, GitFailure>,
+	                                  success: (() -> Void)? = nil) {
+		guard project.isTrusted, !busy, root != nil else { return }
+		let token = CancelToken()
+		running = (title, token)
+		perform({ command($0, $1, token) }, success: success)
+	}
+
+	@objc private func cancelCommand(_ sender: Any?) { running?.token.cancel() }
 
 	/// Git reads the files from disk. False (with a message) when one cannot be saved
 	/// without asking.
@@ -299,17 +347,105 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 	}
 
 	@objc private func commit(_ sender: Any?) {
-		if let committing { return committing.cancel() }
 		let text = message.string.trimmingCharacters(in: .whitespacesAndNewlines)
 		let isAmend = amend.state == .on
-		let token = CancelToken()
-		guard project.isTrusted, !busy, root != nil, !text.isEmpty else { return }
-		committing = token
-		perform({ $0.commit(message: text, amend: isAmend, in: $1, cancel: token) }, success: { [weak self] in
-			self?.message.string = ""
-			self?.ownMessage = ""
-			self?.amend.state = .off
-		})
+		guard !text.isEmpty else { return }
+		perform(Strings.git.committing, { $0.commit(message: text, amend: isAmend, in: $1, cancel: $2) },
+		        success: { [weak self] in
+		        	self?.message.string = ""
+		        	self?.ownMessage = ""
+		        	self?.amend.state = .off
+		        })
+	}
+
+	// MARK: Branches and remotes
+
+	/// Runs a menu command once the status is read (the panel may only just have appeared).
+	func whenRead(_ command: @escaping () -> Void) {
+		pending = command
+		if !refreshing { refresh() }
+	}
+
+	/// Where a branch without an upstream goes: `origin`, or the only remote.
+	private var publishRemote: String? {
+		if branches.remotes.contains("origin") { return "origin" }
+		return branches.remotes.count == 1 ? branches.remotes.first : nil
+	}
+
+	@objc func fetch(_ sender: Any?) {
+		perform(Strings.git.fetching) { $0.fetch(in: $1, cancel: $2) }
+	}
+
+	@objc func pull(_ sender: Any?) {
+		guard saveProject() else { return }
+		perform(Strings.git.pulling) { $0.pull(in: $1, cancel: $2) }
+	}
+
+	@objc func push(_ sender: Any?) {
+		var publish: (remote: String, branch: String)?
+		// Without a remote or a branch Git says what is missing.
+		if state.upstream == nil, let remote = publishRemote, let branch = state.branch { publish = (remote, branch) }
+		let target = publish
+		perform(Strings.git.pushing) { $0.push(publish: target, in: $1, cancel: $2) }
+	}
+
+	/// Git changes files on disk: edited ones are saved first, so it sees them and keeps them.
+	private func saveProject() -> Bool {
+		guard let name = project.saveEditedFiles() else { return true }
+		show(Strings.run.saveFirst(name: name), detail: "")
+		return false
+	}
+
+	/// The pull-down's first item is its title; then the branches, the current one checked.
+	private func updateBranchMenu() {
+		let menu = NSMenu()
+		menu.autoenablesItems = false
+		menu.addItem(withTitle: state.branch ?? (isRepository ? Strings.git.detached : Strings.git.branch), action: nil,
+		             keyEquivalent: "")
+		func add(_ title: String, _ action: Selector, _ value: String? = nil) -> NSMenuItem {
+			let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+			item.target = self
+			item.representedObject = value
+			return item
+		}
+		_ = add(Strings.git.newBranchEllipsis, #selector(newBranch(_:)))
+		if !branches.local.isEmpty { menu.addItem(.separator()) }
+		for name in branches.local {
+			add(name, #selector(pickLocal(_:)), name).state = name == state.branch ? .on : .off
+		}
+		if !branches.remote.isEmpty { menu.addItem(.separator()) }
+		for name in branches.remote { _ = add(name, #selector(pickRemote(_:)), name) }
+		branchButton.menu = menu
+	}
+
+	@objc private func pickLocal(_ sender: NSMenuItem) {
+		guard let name = sender.representedObject as? String, name != state.branch, saveProject() else { return }
+		perform { $0.switchBranch(name, in: $1) }
+	}
+
+	@objc private func pickRemote(_ sender: NSMenuItem) {
+		guard let name = sender.representedObject as? String, saveProject() else { return }
+		perform { $0.trackBranch(name, in: $1) }
+	}
+
+	@objc func newBranch(_ sender: Any?) {
+		guard let window = view.window, project.isTrusted, isRepository, !busy else { return }
+		let alert = NSAlert()
+		alert.messageText = Strings.git.newBranch
+		alert.informativeText = Strings.git.newBranchDetail
+		let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+		field.setAccessibilityLabel(Strings.git.branchName)
+		field.placeholderString = Strings.git.branchName
+		alert.accessoryView = field
+		alert.addButton(withTitle: Strings.git.createBranch)
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.window.initialFirstResponder = field
+		alert.beginSheetModal(for: window) { [weak self] response in
+			let name = field.stringValue.trimmingCharacters(in: .whitespaces)
+			// Git itself refuses a name it cannot use.
+			guard response == .alertFirstButtonReturn, !name.isEmpty, let self, saveProject() else { return }
+			perform { $0.createBranch(name, in: $1) }
+		}
 	}
 
 	@objc private func discard(_ sender: Any?) {

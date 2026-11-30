@@ -33,6 +33,7 @@ Po dokončeném bloku aktualizuj „Pracovní pozici“ níže, commitni a řekn
 - Zdroj PHP (rozhodnuto): aplikace nic nestahuje, jen nabízí `brew install php` (Settings › Tools a Toolchains bez nalezeného PHP).
 - Úklid LSP klienta (větev `lsp-cleanup`): klient je jen pro gopls (`JSONRPCClient` v `Core/LSP`), ruční Restart se nepočítá jako pád, `window/showMessage` se neloguje dvakrát. Nezkoušeno v GUI.
 - Git, změny a commit (větev `git-changes`): `GitStatus` + operace v `GitChanges.swift`, sekce Git v dolním panelu (⌘K, `GitPanel`): celé soubory do commitu, porovnání s HEAD, commit/amend s hooky, zahození jen přes Koš. Jen důvěryhodný projekt. Nezkoušeno v GUI.
-- Next: Git větve, fetch, pull (jen fast-forward) a push (větev `git-sync`). Nová práce na větvi z `main`; hotovou větev pushnout, otevřít PR a po zeleném CI mergnout bez ptaní.
+- Git, větve a vzdálené repozitáře (větev `git-sync`): přepnutí a založení větve, fetch, pull (jen fast-forward), push (nikdy force, nová větev se zveřejní); tlačítka v sekci Git a menu Git. Hesla jen z SSH agenta nebo credential helperu. Chybí mazání větví, merge/rebase, historie, blame a zahrnutí po částech souboru. Nezkoušeno v GUI.
+- Next: Docker (README roadmap), nejdřív návrh rozsahu. Nová práce na větvi z `main`; hotovou větev pushnout, otevřít PR a po zeleném CI mergnout bez ptaní.
 - Otevřené: neověřen podepsaný release, notarizace, updater a ruční test z Finderu; Help book bez vyhledávacích indexů; chybí XCTest benchmark editoru; chybí secrets pro release; nerozhodnuto: formátování PHP, String Catalogs místo vlastní lokalizace.
 - Prostředí: Xcode 26 s Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`).

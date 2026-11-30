@@ -212,12 +212,15 @@ nonisolated extension L10n {
 		"git": {
 			"added": "Added",
 			"amend": "Amend last commit",
+			"branch": "Branch",
+			"branchName": "Branch name",
 			"changes": "Changes",
 			"clean": "no changes",
 			"commit": "Commit",
 			"committed": "Last commit",
 			"committing": "Committing…",
 			"conflicted": "Conflict",
+			"createBranch": "Create Branch",
 			"deleted": "Deleted",
 			"detached": "Detached HEAD",
 			"discard": "Discard Changes",
@@ -229,14 +232,24 @@ nonisolated extension L10n {
 				"other": "Discard the changes of {count} files?"
 			},
 			"failed": "The Git command failed.",
+			"fetch": "Fetch",
+			"fetching": "Fetching…",
 			"inCommit": "Include {name} in the commit",
 			"message": "Commit message",
 			"modified": "Modified",
+			"newBranch": "New Branch",
+			"newBranchDetail": "The branch starts at the current commit and takes the uncommitted changes with it.",
+			"newBranchEllipsis": "New Branch…",
 			"noDiff": "A binary or very large file has no comparison.",
 			"noRepository": "Not a Git repository.",
 			"noRepositoryTitle": "No Repository",
 			"openFile": "Open File",
 			"panelEmpty": "Changes of the project’s Git repository appear here.",
+			"publishTo": "Publishes the branch to {remote}",
+			"pull": "Pull",
+			"pulling": "Pulling…",
+			"push": "Push",
+			"pushing": "Pushing…",
 			"renamed": "Renamed",
 			"restricted": "Git does not run in Restricted Mode.",
 			"showChanges": "Show Changes",
@@ -904,12 +917,15 @@ nonisolated public enum Strings {
 	nonisolated public enum git {
 		public static var added: String { L10n.string("git.added") }
 		public static var amend: String { L10n.string("git.amend") }
+		public static var branch: String { L10n.string("git.branch") }
+		public static var branchName: String { L10n.string("git.branchName") }
 		public static var changes: String { L10n.string("git.changes") }
 		public static var clean: String { L10n.string("git.clean") }
 		public static var commit: String { L10n.string("git.commit") }
 		public static var committed: String { L10n.string("git.committed") }
 		public static var committing: String { L10n.string("git.committing") }
 		public static var conflicted: String { L10n.string("git.conflicted") }
+		public static var createBranch: String { L10n.string("git.createBranch") }
 		public static var deleted: String { L10n.string("git.deleted") }
 		public static var detached: String { L10n.string("git.detached") }
 		public static var discard: String { L10n.string("git.discard") }
@@ -918,14 +934,24 @@ nonisolated public enum Strings {
 		public static func discardQuestion(name: some CustomStringConvertible) -> String { L10n.string("git.discardQuestion", ["name": .text(String(describing: name))]) }
 		public static func discardSeveralQuestion(count: Int) -> String { L10n.string("git.discardSeveralQuestion", count: count) }
 		public static var failed: String { L10n.string("git.failed") }
+		public static var fetch: String { L10n.string("git.fetch") }
+		public static var fetching: String { L10n.string("git.fetching") }
 		public static func inCommit(name: some CustomStringConvertible) -> String { L10n.string("git.inCommit", ["name": .text(String(describing: name))]) }
 		public static var message: String { L10n.string("git.message") }
 		public static var modified: String { L10n.string("git.modified") }
+		public static var newBranch: String { L10n.string("git.newBranch") }
+		public static var newBranchDetail: String { L10n.string("git.newBranchDetail") }
+		public static var newBranchEllipsis: String { L10n.string("git.newBranchEllipsis") }
 		public static var noDiff: String { L10n.string("git.noDiff") }
 		public static var noRepository: String { L10n.string("git.noRepository") }
 		public static var noRepositoryTitle: String { L10n.string("git.noRepositoryTitle") }
 		public static var openFile: String { L10n.string("git.openFile") }
 		public static var panelEmpty: String { L10n.string("git.panelEmpty") }
+		public static func publishTo(remote: some CustomStringConvertible) -> String { L10n.string("git.publishTo", ["remote": .text(String(describing: remote))]) }
+		public static var pull: String { L10n.string("git.pull") }
+		public static var pulling: String { L10n.string("git.pulling") }
+		public static var push: String { L10n.string("git.push") }
+		public static var pushing: String { L10n.string("git.pushing") }
 		public static var renamed: String { L10n.string("git.renamed") }
 		public static var restricted: String { L10n.string("git.restricted") }
 		public static var showChanges: String { L10n.string("git.showChanges") }
