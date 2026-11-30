@@ -74,17 +74,22 @@ that ends it when the app quits or crashes.
 
 ## Environment of started programs
 
-Git, gopls, `go`, PHPStan, Docker and the `ssh` of a tunnel get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
+Git, gopls, `go`, `dlv`, PHPStan, Docker and the `ssh` of a tunnel get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
 `GOFLAGS`, `SSH_AUTH_SOCK`, `DOCKER_HOST` and `DOCKER_CONTEXT` taken from the login shell. The terminal starts a login shell with the
 app's environment. Variables set for the app are therefore visible to all of them. The PHP that
 generates stubs gets only `PATH`, `HOME` and `TMPDIR`; with PHP in a container it is started through
 `docker compose exec`, which gets the environment of Docker.
 
+The debugger starts `dlv` only in a trusted project; it builds and runs code of the project.
+Delve listens on a Unix socket in a folder only the user can open, which also holds the built
+program and is removed with the session. It gets the same environment as Go; the debugged
+program inherits it and gets no input.
+
 ## Planned
 
 Not built yet; each needs its protection and test when it is: server connections
-(TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass),
-the debugger and run configurations (all off in Restricted Mode). Run commands are
+(TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass)
+and run configurations (off in Restricted Mode). Run commands are
 fixed argument lists without a composed shell string; Composer scripts and tests run code of the
 project. A commit, branch switch, pull or push from the Git panel runs the project's Git hooks
 and the transports its Git configuration allows; passwords come only from SSH agent or a Git

@@ -279,6 +279,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		if first <= last {
 			drawnLines += shown.count
 			drawFindMatches(ctx, lines: first...last)
+			drawExecutionLine(ctx, lines: first...last)
 			drawSelectionBackground(ctx, visible, lines: first...last)
 			if let snippetSession { drawSnippetStops(ctx, snippetSession, lines: first...last) }
 			highlighter?.prepare(upTo: last, in: rope)
@@ -1076,6 +1077,7 @@ extension EditorView: NSMenuItemValidation {
 		case #selector(paste(_:)): NSPasteboard.general.string(forType: .string) != nil
 		case #selector(unfold(_:)), #selector(unfoldAll(_:)): !folds.isEmpty
 		case #selector(toggleComment(_:)): language != nil
+		case #selector(toggleBreakpoint(_:)): document.allowsBreakpoints
 		case #selector(showCompletions(_:)): commandInterceptor != nil
 		case #selector(stopSpeaking(_:)): speech.isSpeaking
 		case #selector(moveLinesUp(_:)): selectedLineBlocks().first.map { $0.lowerBound > 0 } ?? false

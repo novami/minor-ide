@@ -163,7 +163,10 @@ final class Project {
 		refreshGitHead()
 		refreshGitBases()
 		loadPHPStubs()
-		if !trusted { phpstan.reset() }
+		if !trusted {
+			phpstan.reset()
+			debugger.stop()
+		}
 		languageServers.sync()
 	}
 
@@ -271,6 +274,8 @@ final class Project {
 	private(set) lazy var usages = UsagesPanel(project: self)
 	private(set) lazy var problems = ProblemsPanel(project: self)
 	private(set) lazy var testResults = TestsPanel(project: self)
+	private(set) lazy var debugger = Debugger(project: self)
+	private(set) lazy var debugPanel = DebugPanel(debugger: debugger)
 	private(set) lazy var git = GitPanel(project: self)
 	private(set) lazy var docker = DockerPanel(project: self)
 	/// Database connections, their browser in the right panel and the SQL results.
@@ -291,6 +296,7 @@ final class Project {
 	func close() {
 		languageServers.close()
 		phpstan.reset()
+		debugger.stop()
 		git.stop()
 		docker.stop()
 		query.stop(nil)

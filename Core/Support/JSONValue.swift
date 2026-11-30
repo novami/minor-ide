@@ -38,6 +38,7 @@ nonisolated public enum JSONValue: Codable, Sendable, Equatable {
 
 	public var stringValue: String? { if case .string(let s) = self { s } else { nil } }
 	public var doubleValue: Double? { if case .number(let n) = self { n } else { nil } }
+	public var intValue: Int? { doubleValue.flatMap { Int(exactly: $0) } }
 	public var arrayValue: [JSONValue]? { if case .array(let a) = self { a } else { nil } }
 }
 
