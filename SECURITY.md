@@ -26,10 +26,10 @@ connections.
 | Credentials in a clone address | a token in the process table and `.git/config` | addresses with a password or token are refused; `http://` and `git://` are refused; hooks and the `ext` transport are off |
 | Docker escape to the host | a Compose file with privileged mode, host sharing or a mount of `~` | no Docker command in Restricted Mode; before Up the files are read again and such settings must be confirmed (a warning, not a sandbox: builds and images run what the project says); Down and removal of containers never remove volumes, images are never removed by force, and both removals say first what goes away |
 | PHP in a container | a project names another service or program in `.minoride/local.json` | read only in trusted projects, only a service the Compose file declares; no fallback to another PHP; paths in reports are mapped back and only files inside the project are linked |
-| Man in the middle | forged SSH host | Git runs SSH with `StrictHostKeyChecking=yes` (unless `GIT_SSH_COMMAND` is already set) |
+| Man in the middle | forged SSH host | Git runs SSH with `StrictHostKeyChecking=yes` (unless `GIT_SSH_COMMAND` is already set); a database tunnel asks before trusting an unknown host key and refuses a changed one |
 | Forged update | compromised GitHub account | MinorUpdater: HTTPS only, SHA-256 of the archive, same Developer ID Team ID, no downgrade |
 | Compromised dependency or CI | moved tag, malicious new version | `Package.resolved` pins commits (SwiftTerm to an exact version), workflows and GitHub Actions are pinned by commit, release secrets are passed one by one |
-| Local network attack | another process connects to the app | the app opens no listening ports |
+| Local network attack | another process connects to the app | the app opens no listening ports; the socket of an SSH tunnel is in a folder only the user can enter |
 | Data loss | crash while saving, replace in files | atomic save preserving permissions, owner, extended attributes and symlink targets; files that do not decode open read only; replacing never writes characters the encoding cannot store; Local History; crash backups; deleted files go to the Trash |
 | Path traversal | `../` in Composer manifests, links out of a project | autoload paths must stay inside the project; a project’s toolchain choice is taken only when it names an installed PHP or Go; rename does not follow links out of it |
 
@@ -59,9 +59,19 @@ which cannot be turned into a writing one. Functions reaching outside the databa
 `COPY … TO PROGRAM` of a superuser) and server administration are not covered, so here too the
 privileges of the database user are the boundary.
 
+An SSH tunnel is the system `ssh` forwarding a Unix socket in a private temporary folder, with
+agent and X11 forwarding off; `~/.ssh/config` applies, including its proxy commands and forwards.
+The database connection, with its TLS rules, goes through the socket: `localhost` then means the SSH
+server, and without a CA file the unverified or plain connection runs inside SSH up to that server.
+Questions of `ssh` are shown to the user. Answers travel through named pipes, never through
+arguments, the environment or a file. A password or passphrase is remembered only on request, in
+the Keychain, and is filed under the exact question, so another host or key never receives it; text
+a server asks on its own is never taken for a host key question. Quitting ends the tunnels; after
+a crash a started `ssh` may stay until its connection ends.
+
 ## Environment of started programs
 
-Git, gopls, `go`, PHPStan and Docker get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
+Git, gopls, `go`, PHPStan, Docker and the `ssh` of a tunnel get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
 `GOFLAGS`, `SSH_AUTH_SOCK`, `DOCKER_HOST` and `DOCKER_CONTEXT` taken from the login shell. The terminal starts a login shell with the
 app's environment. Variables set for the app are therefore visible to all of them. The PHP that
 generates stubs gets only `PATH`, `HOME` and `TMPDIR`; with PHP in a container it is started through
@@ -69,7 +79,7 @@ generates stubs gets only `PATH`, `HOME` and `TMPDIR`; with PHP in a container i
 
 ## Planned
 
-Not built yet; each needs its protection and test when it is: SSH tunnels and server connections
+Not built yet; each needs its protection and test when it is: server connections
 (TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass),
 the debugger and run configurations (all off in Restricted Mode). Run commands are
 fixed argument lists without a composed shell string; Composer scripts and tests run code of the
@@ -83,7 +93,8 @@ files inside the project are linked from it.
 - No secret in the repository, logs, crash data, settings files or SQL history.
 - Processes start with an argument array (`ToolProcess`), never through a shell with a composed
   string. Shells run only to read the login environment, to relaunch after an update (without user
-  data) and, with a fixed script, to copy the output of `go test` into its report.
+  data) and, with fixed scripts, to copy the output of `go test` into its report and to pass the
+  questions of `ssh` and their answers through pipes.
 - Hardened runtime without exceptions (`disable-library-validation`, `allow-jit` and similar are forbidden).
 - Network access only for update checks (can be turned off) and what the user asks for.
 - Parsers of untrusted input never trap and have size or time limits.

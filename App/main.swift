@@ -382,6 +382,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	func applicationWillTerminate(_ notification: Notification) {
 		guard !utilityMode else { return }
 		FileDocument.flushBackups() // saved or discarded documents have removed theirs
+		SSHForward.closeAll()
 		let windows = documents.compactMap { doc -> Session.Window? in
 			guard doc.project != nil || doc.url != nil else { return nil } // untitled windows are not kept
 			return Session.Window(project: doc.project?.url.path, file: doc.url?.path)

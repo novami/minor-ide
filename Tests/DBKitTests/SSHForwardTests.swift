@@ -1,0 +1,213 @@
+import Foundation
+import Network
+import os
+import XCTest
+@testable import MinorIDE
+
+final class SSHPromptTests: XCTestCase {
+	func testTellsQuestionsApart() {
+		XCTAssertEqual(SSHPrompt("The authenticity of host 'a (1.2.3.4)' can't be established.").kind, .hostKey)
+		XCTAssertEqual(SSHPrompt("Enter passphrase for key '/k': ").kind, .passphrase)
+		XCTAssertEqual(SSHPrompt("me@host's password: ").kind, .password)
+		XCTAssertEqual(SSHPrompt("(me@host) Password: ").kind, .password)
+		// Questions of a server cannot pose as those of ssh.
+		XCTAssertEqual(SSHPrompt("(me@host) The authenticity of host 'a' (yes/no)? ").kind, .other)
+		XCTAssertEqual(SSHPrompt("(me@host) Enter passphrase for key '/k': ").kind, .other)
+		XCTAssertNil(SSHPrompt("(me@host) Verification code: ").secretKey)
+		XCTAssertEqual(SSHPrompt("Bad passphrase, try again for key '/k': ").secretKey,
+		               SSHPrompt("Enter passphrase for key '/k': ").secretKey)
+		XCTAssertNotEqual(SSHPrompt("me@jump's password: ").secretKey, SSHPrompt("me@host's password: ").secretKey)
+	}
+
+	func testBuildsArguments() throws {
+		let tunnel = DatabaseConnection.SSHTunnel(host: "-oProxyCommand=x", user: "me")
+		let arguments = try SSHForward.arguments(tunnel, socket: "/tmp/s", host: "::1", port: 5432)
+		XCTAssertEqual(Array(arguments.suffix(2)), ["--", "-oProxyCommand=x"])
+		XCTAssertTrue(arguments.contains("/tmp/s:[::1]:5432"))
+		XCTAssertThrowsError(try SSHForward.arguments(tunnel, socket: "/tmp/s", host: "/var/run/x", port: 1))
+	}
+}
+
+/// Against an `sshd` of this user on a loopback port, with keys and `known_hosts` of its own.
+final class SSHForwardTests: XCTestCase {
+	private var folder = URL(fileURLWithPath: "/")
+	private var server = Process()
+	private var wrapper = ""
+	private var listener: NWListener?
+
+	/// What the test answers, and what it was asked.
+	private final class User: Sendable {
+		let asked = OSAllocatedUnfairLock<[SSHPrompt.Kind]>(initialState: [])
+		let passphrase: String?
+		init(_ passphrase: String?) { self.passphrase = passphrase }
+
+		func answer(_ prompt: SSHPrompt) -> SSHAnswer? {
+			let earlier = asked.withLock { list in
+				defer { list.append(prompt.kind) }
+				return list.filter { $0 == prompt.kind }.count
+			}
+			if prompt.kind == .hostKey { return SSHAnswer() }
+			return earlier == 0 ? passphrase.map { SSHAnswer($0, remember: true) } : nil
+		}
+	}
+
+	override func setUpWithError() throws {
+		folder = FileManager.default.temporaryDirectory.appendingPathComponent("sshd-" + UUID().uuidString)
+		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
+		                                        attributes: [.posixPermissions: 0o700])
+		try keygen("host", passphrase: "")
+		try keygen("client", passphrase: "open sesame")
+		let port = Int.random(in: 20_000..<60_000)
+		let path = folder.path
+		try write("sshd_config", """
+		Port \(port)
+		ListenAddress 127.0.0.1
+		HostKey \(path)/host
+		AuthorizedKeysFile \(path)/client.pub
+		PasswordAuthentication no
+		KbdInteractiveAuthentication no
+		UsePAM no
+		StrictModes no
+		PidFile none
+		""")
+		try write("ssh_config", """
+		Port \(port)
+		UserKnownHostsFile \(path)/known_hosts
+		GlobalKnownHostsFile /dev/null
+		IdentityAgent none
+		IdentitiesOnly yes
+		""")
+		try write("ssh", "#!/bin/sh\nexec /usr/bin/ssh -F '\(path)/ssh_config' \"$@\"\n")
+		wrapper = path + "/ssh"
+		chmod(wrapper, 0o700)
+		server.executableURL = URL(fileURLWithPath: "/usr/sbin/sshd")
+		server.arguments = ["-D", "-e", "-f", path + "/sshd_config"]
+		server.standardError = FileHandle.nullDevice
+		try server.run()
+		Thread.sleep(forTimeInterval: 0.5)
+		try XCTSkipUnless(server.isRunning, "sshd does not start")
+	}
+
+	override func tearDown() {
+		listener?.cancel()
+		if server.isRunning { server.terminate() }
+		try? FileManager.default.removeItem(at: folder)
+	}
+
+	private func write(_ name: String, _ text: String) throws {
+		try Data((text + "\n").utf8).write(to: folder.appendingPathComponent(name))
+	}
+
+	private func keygen(_ name: String, passphrase: String) throws {
+		let result = ToolProcess.run("/usr/bin/ssh-keygen", ["-q", "-t", "ed25519", "-N", passphrase,
+		                                                     "-f", folder.appendingPathComponent(name).path],
+		                             environment: [:], timeout: 10)
+		XCTAssertEqual(result?.status, 0)
+	}
+
+	/// A server greeting everyone with "hello".
+	private func greeter() async throws -> Int {
+		let listener = try NWListener(using: .tcp, on: .any)
+		self.listener = listener
+		listener.newConnectionHandler = { connection in
+			connection.start(queue: .global())
+			connection.send(content: Data("hello".utf8), completion: .idempotent)
+		}
+		await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+			listener.stateUpdateHandler = { state in
+				guard case .ready = state else { return }
+				listener.stateUpdateHandler = nil
+				continuation.resume()
+			}
+			listener.start(queue: .global())
+		}
+		return Int(listener.port?.rawValue ?? 0)
+	}
+
+	private func open(_ user: User, port: Int, secrets: [String: String] = [:]) async throws -> SSHForward {
+		let tunnel = DatabaseConnection.SSHTunnel(host: "127.0.0.1", keyFile: folder.appendingPathComponent("client").path)
+		return try await SSHForward.open(tunnel, host: "127.0.0.1", port: port, environment: [:], secrets: secrets,
+		                                 executable: wrapper) { user.answer($0) }
+	}
+
+	func testForwardsAfterTrustAndPassphrase() async throws {
+		let port = try await greeter()
+		let first = User("open sesame")
+		let tunnel = try await open(first, port: port)
+		XCTAssertEqual(first.asked.withLock { $0 }, [.hostKey, .passphrase])
+		XCTAssertEqual(Array(tunnel.secrets.values), ["open sesame"])
+		let options = ServerOptions(host: "127.0.0.1", port: port, user: "", socket: tunnel.socketPath)
+		let socket = try await ServerSocket.connect(options, .tcp)
+		let greeting = try await socket.read(5)
+		XCTAssertEqual(String(decoding: greeting, as: UTF8.self), "hello")
+		socket.cancel()
+		tunnel.close()
+
+		// The key is known and the passphrase remembered.
+		let second = User(nil)
+		let again = try await open(second, port: port, secrets: tunnel.secrets)
+		XCTAssertEqual(second.asked.withLock { $0 }, [])
+		again.close()
+
+		// A wrong remembered passphrase is asked for again and replaced.
+		let third = User("open sesame")
+		let wrong = tunnel.secrets.mapValues { _ in "wrong" }
+		let replaced = try await open(third, port: port, secrets: wrong)
+		XCTAssertEqual(third.asked.withLock { $0 }, [.passphrase])
+		XCTAssertEqual(replaced.secrets, tunnel.secrets)
+		replaced.close()
+
+		// A port nothing listens on is explained by ssh.
+		let nowhere = try await open(User(nil), port: 1, secrets: tunnel.secrets)
+		let refused = try await ServerSocket.connect(
+			ServerOptions(host: "127.0.0.1", port: 1, user: "", socket: nowhere.socketPath), .tcp)
+		_ = try? await refused.read(1)
+		try await Task.sleep(for: .milliseconds(200))
+		XCTAssertNotNil(nowhere.channelFailure)
+		refused.cancel()
+		nowhere.close()
+	}
+
+	func testGivingUpCancelsAndAChangedKeyIsRefused() async throws {
+		do {
+			_ = try await open(User(nil), port: 1)
+			XCTFail("opened")
+		} catch is CancellationError {
+		}
+		try keygen("other", passphrase: "")
+		let key = try String(contentsOf: folder.appendingPathComponent("other.pub"), encoding: .utf8)
+		let port = try String(contentsOf: folder.appendingPathComponent("ssh_config"), encoding: .utf8)
+			.split(whereSeparator: \.isNewline)[0].dropFirst("Port ".count)
+		try write("known_hosts", "[127.0.0.1]:\(port) \(key)")
+		let user = User("open sesame")
+		do {
+			_ = try await open(user, port: 1)
+			XCTFail("opened")
+		} catch let error as DatabaseError {
+			XCTAssertEqual(error.message, Strings.database.hostKeyChanged)
+		}
+		XCTAssertEqual(user.asked.withLock { $0 }, [])
+	}
+
+	/// With the servers of `MySQLSessionTests` and `PostgresSessionTests`, when configured.
+	func testDatabasesThroughTheTunnel() async throws {
+		let environment = ProcessInfo.processInfo.environment
+		var tried = false
+		for name in ["MINORIDE_MYSQL", "MINORIDE_POSTGRES"] {
+			let parts = environment[name]?.components(separatedBy: "|") ?? []
+			guard parts.count == 4, let port = Int(parts[0]) else { continue }
+			tried = true
+			let tunnel = try await open(User("open sesame"), port: port)
+			let options = ServerOptions(host: "127.0.0.1", port: port, user: parts[1], password: parts[2], database: parts[3],
+			                            socket: tunnel.socketPath)
+			let session: any DatabaseSession = name == "MINORIDE_MYSQL"
+				? try await MySQLSession.open(options, writable: false)
+				: try await PostgresSession.open(options, writable: false)
+			let result = try await session.run("SELECT 1", limit: 1)
+			XCTAssertEqual(result.rows, [[.integer(1)]])
+			session.close()
+			tunnel.close()
+		}
+		try XCTSkipUnless(tried, "No database server configured")
+	}
+}

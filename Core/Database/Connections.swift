@@ -65,6 +65,9 @@ nonisolated public struct DatabaseConnection: SavedItem, Equatable {
 	/// Keychain account of the password.
 	public var passwordID: String { "database." + id.uuidString }
 
+	/// Keychain account of what the SSH tunnel asked for.
+	public var tunnelSecretsID: String { passwordID + ".ssh" }
+
 	public var effectivePort: Int? { port ?? kind.defaultPort }
 
 	/// Everything required for the kind is filled in.

@@ -1,0 +1,294 @@
+import Foundation
+import os
+
+/// A question of `ssh` that only the user can answer.
+nonisolated public struct SSHPrompt: Sendable, Equatable {
+	public enum Kind: Sendable, Equatable {
+		/// The server is not in `known_hosts`; `text` holds the fingerprint of its key.
+		case hostKey
+		case password
+		case passphrase
+		/// A one-time code, for instance; never remembered.
+		case other
+	}
+
+	public let kind: Kind
+	/// The words of `ssh`.
+	public let text: String
+
+	public init(_ text: String) {
+		self.text = text
+		// What a server asks itself starts with "(user@host) ", so it cannot pose as ssh.
+		if text.hasPrefix("The authenticity of host ") {
+			kind = .hostKey
+		} else if text.hasPrefix("Enter passphrase for ") || text.hasPrefix("Bad passphrase, try again for ") {
+			kind = .passphrase
+		} else if text.hasSuffix("'s password: ") && !text.hasPrefix("(")
+			|| text.hasPrefix("(") && text.lowercased().hasSuffix(") password: ") {
+			kind = .password
+		} else {
+			kind = .other
+		}
+	}
+
+	/// What a remembered answer is filed under: the question itself, so a secret is only ever
+	/// given to the same account, host or key. nil is never remembered.
+	var secretKey: String? {
+		switch kind {
+		case .password: return text
+		case .passphrase:
+			guard let start = text.range(of: " for ") else { return text }
+			return "passphrase" + text[start.lowerBound...]
+		case .hostKey, .other: return nil
+		}
+	}
+}
+
+nonisolated public struct SSHAnswer: Sendable {
+	/// Ignored for a host key, where answering means trusting it.
+	public var text: String
+	public var remember: Bool
+
+	public init(_ text: String = "", remember: Bool = false) {
+		self.text = text
+		self.remember = remember
+	}
+}
+
+/// A tunnel to a database server through the system `ssh`: a Unix socket in a private folder,
+/// forwarded to the server. `~/.ssh/config`, `known_hosts` and the agent apply. Questions of
+/// `ssh` come through an askpass script and two named pipes, so no answer is ever in an
+/// argument, the environment or a file.
+nonisolated public final class SSHForward: Sendable {
+	/// Questions and answers pass through the pipes; `read` and `printf` are shell builtins.
+	private static let askpass = """
+	#!/bin/sh
+	[ "${SSH_ASKPASS_PROMPT-}" = none ] && exit 0
+	d=${0%/*}
+	printf '%s\\0' "$1" > "$d/prompt" || exit 1
+	IFS= read -r answer < "$d/answer" || exit 1
+	printf '%s\\n' "$answer"
+
+	"""
+	/// The time `ssh` has to answer, not counting the time of the user.
+	private static let timeout = Duration.seconds(30)
+	/// How long a closing connection has to say goodbye.
+	private static let linger = 0.5
+	/// Every started tunnel, so quitting leaves none behind.
+	fileprivate static let running = OSAllocatedUnfairLock<[ObjectIdentifier: SSHProcess]>(initialState: [:])
+
+	public let socketPath: String
+	/// The remembered answers by question, updated by this sign-in.
+	public let secrets: [String: String]
+	private let ssh: SSHProcess
+
+	private init(socketPath: String, secrets: [String: String], ssh: SSHProcess) {
+		self.socketPath = socketPath
+		self.secrets = secrets
+		self.ssh = ssh
+	}
+
+	deinit { ssh.stop(after: Self.linger) }
+
+	public var isRunning: Bool { ssh.process.isRunning }
+
+	public func close() { ssh.stop(after: Self.linger) }
+
+	public static func closeAll() {
+		for ssh in running.withLock({ Array($0.values) }) { ssh.stop(after: 0) }
+	}
+
+	/// Why the last forwarded connection could not reach the server, in the words of `ssh`.
+	public var channelFailure: String? {
+		ssh.errors.split(separator: "\n").last { $0.contains("open failed") }.map(String.init)
+	}
+
+	static func arguments(_ tunnel: DatabaseConnection.SSHTunnel, socket: String, host: String, port: Int) throws -> [String] {
+		let host = host.trimmingCharacters(in: .whitespaces)
+		guard !host.isEmpty, !host.contains(where: { $0.isWhitespace || "/[]".contains($0) }), (1...65535).contains(port) else {
+			throw DatabaseError(Strings.database.connectionFailed(reason: host))
+		}
+		let options = [
+			"ExitOnForwardFailure=yes", "StrictHostKeyChecking=ask", "BatchMode=no", "NumberOfPasswordPrompts=3",
+			// A tunnel of its own, which ends with this process.
+			"ControlMaster=no", "ControlPath=none", "ForkAfterAuthentication=no",
+			"ForwardAgent=no", "ForwardX11=no", "PermitLocalCommand=no",
+			"ConnectTimeout=15", "ServerAliveInterval=15", "ServerAliveCountMax=3", "StreamLocalBindMask=0177",
+		]
+		var arguments = ["-N", "-T"] + options.flatMap { ["-o", $0] }
+		arguments += ["-L", socket + ":" + (host.contains(":") ? "[\(host)]" : host) + ":\(port)"]
+		let key = tunnel.keyFile.trimmingCharacters(in: .whitespaces)
+		if !key.isEmpty { arguments += ["-i", (key as NSString).expandingTildeInPath] }
+		let user = tunnel.user.trimmingCharacters(in: .whitespaces)
+		if !user.isEmpty { arguments += ["-l", user] }
+		return arguments + ["--", tunnel.host.trimmingCharacters(in: .whitespaces)]
+	}
+
+	/// Starts `ssh` and waits until the socket accepts connections. `ask` returning nil gives up
+	/// with a `CancellationError`.
+	public static func open(_ tunnel: DatabaseConnection.SSHTunnel, host: String, port: Int,
+	                        environment: [String: String], secrets: [String: String] = [:],
+	                        executable: String = "/usr/bin/ssh",
+	                        ask: @Sendable (SSHPrompt) async -> SSHAnswer?) async throws -> SSHForward {
+		let folder = try privateFolder()
+		let socket = folder + "/s"
+		let ssh = SSHProcess(folder: folder)
+		do {
+			let script = folder + "/askpass"
+			try Data(askpass.utf8).write(to: URL(fileURLWithPath: script))
+			guard chmod(script, 0o700) == 0 else { throw posixError() }
+			let prompts = try Pipe(folder + "/prompt")
+			let answers = try Pipe(folder + "/answer")
+			var environment = environment
+			environment["SSH_ASKPASS"] = script
+			environment["SSH_ASKPASS_REQUIRE"] = "force"
+			try ssh.start(executable, try arguments(tunnel, socket: socket, host: host, port: port), environment)
+			running.withLock { $0[ObjectIdentifier(ssh)] = ssh }
+
+			var secrets = secrets
+			var fresh: [String: String] = [:]
+			var asked: Set<String> = []
+			var deadline = ContinuousClock.now + timeout
+			while !FileManager.default.fileExists(atPath: socket) {
+				try Task.checkCancellation()
+				if let text = prompts.next() {
+					let prompt = SSHPrompt(text)
+					let key = prompt.secretKey
+					let answer: String
+					if let key, !asked.contains(key), let saved = secrets[key] {
+						asked.insert(key)
+						answer = saved
+					} else {
+						// Asked again: the remembered answer was wrong.
+						if let key {
+							secrets[key] = nil
+							fresh[key] = nil
+							asked.insert(key)
+						}
+						guard let given = await ask(prompt) else { throw CancellationError() }
+						answer = prompt.kind == .hostKey ? "yes" : given.text
+						if let key, given.remember { fresh[key] = answer }
+					}
+					answers.write(answer + "\n")
+					deadline = .now + timeout
+				} else if !ssh.process.isRunning {
+					throw ssh.failure()
+				} else if ContinuousClock.now > deadline {
+					throw DatabaseError(Strings.database.connectionTimedOut)
+				}
+				try await Task.sleep(for: .milliseconds(50))
+			}
+			// The socket appears just before it listens.
+			try await Task.sleep(for: .milliseconds(50))
+			return SSHForward(socketPath: socket, secrets: secrets.merging(fresh) { $1 }, ssh: ssh)
+		} catch {
+			ssh.stop(after: 0)
+			throw error
+		}
+	}
+
+	/// A folder only this user can enter; its path is short enough for a socket.
+	private static func privateFolder() throws -> String {
+		var template = Array((NSTemporaryDirectory() as NSString).appendingPathComponent("minoride-ssh.XXXXXX").utf8CString)
+		let path = template.withUnsafeMutableBufferPointer { buffer in
+			buffer.baseAddress.flatMap { mkdtemp($0) }.map { String(cString: $0) }
+		}
+		guard let path else { throw posixError() }
+		return path
+	}
+
+	private static func posixError() -> DatabaseError {
+		DatabaseError(Strings.database.tunnelFailed(reason: String(cString: strerror(errno))))
+	}
+
+	/// A named pipe held open at both ends, so neither side blocks in opening it.
+	private final class Pipe {
+		private let descriptor: Int32
+		private var buffer: [UInt8] = []
+
+		init(_ path: String) throws {
+			guard mkfifo(path, 0o600) == 0 else { throw SSHForward.posixError() }
+			descriptor = Darwin.open(path, O_RDWR | O_NONBLOCK)
+			guard descriptor >= 0 else { throw SSHForward.posixError() }
+		}
+
+		deinit { Darwin.close(descriptor) }
+
+		/// The next message ending with a zero byte, if it has arrived.
+		func next() -> String? {
+			var chunk = [UInt8](repeating: 0, count: 4096)
+			while buffer.count < 1 << 16 {
+				let count = Darwin.read(descriptor, &chunk, chunk.count)
+				guard count > 0 else { break }
+				buffer += chunk[0..<count]
+			}
+			guard let end = buffer.firstIndex(of: 0) else { return nil }
+			defer { buffer.removeSubrange(...end) }
+			return String(decoding: buffer[..<end], as: UTF8.self)
+		}
+
+		func write(_ text: String) {
+			_ = Array(text.utf8).withUnsafeBytes { Darwin.write(descriptor, $0.baseAddress, $0.count) }
+		}
+	}
+}
+
+/// The running `ssh` with its folder and what it wrote to the error output.
+nonisolated private final class SSHProcess: @unchecked Sendable {
+	/// Only started and stopped, which `Process` allows from any thread.
+	let process = Process()
+	private let folder: String
+	private let output = OSAllocatedUnfairLock(initialState: Data())
+	private let ended = DispatchSemaphore(value: 0)
+
+	init(folder: String) { self.folder = folder }
+
+	/// The last part of the error output.
+	var errors: String { String(decoding: output.withLock { $0 }, as: UTF8.self) }
+
+	func start(_ executable: String, _ arguments: [String], _ environment: [String: String]) throws {
+		process.executableURL = URL(fileURLWithPath: executable)
+		process.arguments = arguments
+		process.environment = environment
+		process.standardInput = FileHandle.nullDevice
+		process.standardOutput = FileHandle.nullDevice
+		let pipe = Foundation.Pipe()
+		process.standardError = pipe
+		try process.run()
+		let output = output
+		let ended = ended
+		// A thread of its own: a helper left running may keep the pipe open.
+		Thread.detachNewThread {
+			while true {
+				let data = pipe.fileHandleForReading.availableData
+				if data.isEmpty { break }
+				output.withLock { $0 = Data(($0 + data).suffix(8192)) }
+			}
+			ended.signal()
+		}
+	}
+
+	/// Why `ssh` ended.
+	func failure() -> DatabaseError {
+		_ = ended.wait(timeout: .now() + 1)
+		let text = errors
+		if text.contains("REMOTE HOST IDENTIFICATION HAS CHANGED") {
+			return DatabaseError(Strings.database.hostKeyChanged)
+		}
+		let lines = text.split(whereSeparator: \.isNewline).suffix(3).joined(separator: "\n")
+		return DatabaseError(Strings.database.tunnelFailed(reason: lines.isEmpty ? String(process.terminationStatus) : lines))
+	}
+
+	/// Ends `ssh` and removes the folder; closing the pipes ends a waiting askpass.
+	func stop(after delay: TimeInterval) {
+		let process = process
+		let folder = folder
+		let id = ObjectIdentifier(self)
+		let end: @Sendable () -> Void = {
+			if process.isRunning { process.terminate() }
+			_ = SSHForward.running.withLock { $0.removeValue(forKey: id) }
+			try? FileManager.default.removeItem(atPath: folder)
+		}
+		if delay > 0 { DispatchQueue.global().asyncAfter(deadline: .now() + delay, execute: end) } else { end() }
+	}
+}

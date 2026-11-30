@@ -21,10 +21,12 @@ enum Databases {
 	static func save(_ connection: DatabaseConnection, password: String?, in scope: SavedScope,
 	                 from old: SavedScope?) async throws {
 		try await SavedSecrets.store(password, connection.passwordID, in: scope, from: old)
+		try await SavedSecrets.store(nil, connection.tunnelSecretsID, in: scope, from: old)
 		try store(scope).save(connection)
 		if let old, old != scope {
 			try store(old).remove(id: connection.id)
 			try await SavedSecrets.remove(connection.passwordID, in: old)
+			try await SavedSecrets.remove(connection.tunnelSecretsID, in: old)
 		}
 		NotificationCenter.default.post(name: .databasesDidChange, object: nil)
 	}
@@ -33,6 +35,23 @@ enum Databases {
 		try store(scope).remove(id: connection.id)
 		NotificationCenter.default.post(name: .databasesDidChange, object: nil)
 		try await SavedSecrets.remove(connection.passwordID, in: scope)
+		try await SavedSecrets.remove(connection.tunnelSecretsID, in: scope)
+	}
+
+	/// Remembered passwords and passphrases of the SSH tunnel, by question of `ssh`.
+	static func tunnelSecrets(_ connection: DatabaseConnection, in scope: SavedScope) async -> [String: String] {
+		guard let text = await SavedSecrets.password(connection.tunnelSecretsID, in: scope) else { return [:] }
+		return (try? JSONDecoder().decode([String: String].self, from: Data(text.utf8))) ?? [:]
+	}
+
+	static func storeTunnelSecrets(_ secrets: [String: String], _ connection: DatabaseConnection,
+	                               in scope: SavedScope) async throws {
+		if secrets.isEmpty {
+			try await SavedSecrets.remove(connection.tunnelSecretsID, in: scope)
+		} else {
+			let text = String(decoding: try JSONEncoder().encode(secrets), as: UTF8.self)
+			try await SavedSecrets.store(text, connection.tunnelSecretsID, in: scope, from: nil)
+		}
 	}
 
 	static func password(_ connection: DatabaseConnection, in scope: SavedScope) async -> String? {
