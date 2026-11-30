@@ -1,0 +1,43 @@
+import XCTest
+@testable import MinorIDE
+
+final class ComposeTests: XCTestCase {
+	private let root = URL(fileURLWithPath: "/tmp/shop")
+
+	func testServicesAndWhatReachesOutOfThem() throws {
+		let config = """
+		{"services": {
+		  "web": {"secrets": [{"source": "key"}], "volumes": [{"type": "bind", "source": "/tmp/shop/www", "target": "/var/www"},
+		                      {"type": "volume", "source": "data", "target": "/data"}]},
+		  "admin": {"privileged": true, "network_mode": "host", "cap_add": ["SYS_ADMIN"],
+		            "devices": [{"source": "/dev/fuse"}], "security_opt": ["seccomp:unconfined"],
+		            "volumes": [{"type": "bind", "source": "/var/run/docker.sock", "target": "/var/run/docker.sock"},
+		                        {"type": "volume", "source": "home", "target": "/h"}]}
+		}, "volumes": {"data": {}, "home": {"driver_opts": {"type": "none", "o": "bind", "device": "/Users/x"}}},
+		 "secrets": {"key": {"file": "/Users/x/.ssh/id"}}}
+		"""
+		let services = try XCTUnwrap(Compose.services(config: Data(config.utf8), root: root))
+		XCTAssertEqual(services.map(\.name), ["admin", "web"])
+		XCTAssertEqual(services[0].risks, [
+			.privileged, .host("network_mode"), .capability("SYS_ADMIN"), .device("/dev/fuse"),
+			.unconfined("seccomp:unconfined"), .mount("/var/run/docker.sock"), .mount("/Users/x"),
+		])
+		XCTAssertEqual(services[1].risks, [.mount("/Users/x/.ssh/id")])
+		XCTAssertEqual(services[1].mounts, [.init(source: "/tmp/shop/www", target: "/var/www")])
+		XCTAssertNil(Compose.services(config: Data("no".utf8), root: root))
+	}
+
+	func testStateOfContainersAsLinesOrArray() {
+		let line = #"{"Service":"web","State":"running","Status":"Up 2 minutes","Publishers":"#
+			+ #"[{"PublishedPort":8080,"TargetPort":80},{"PublishedPort":8080,"TargetPort":80},{"PublishedPort":0,"TargetPort":9}]}"#
+		let stopped = #"{"Service":"web","State":"exited","Status":"Exited (0)"}"#
+		for text in [stopped + "\n" + line + "\n", "[" + stopped + "," + line + "]"] {
+			var services = [Compose.Service(name: "db"), Compose.Service(name: "web")]
+			Compose.apply(containers: Data(text.utf8), to: &services)
+			XCTAssertNil(services[0].state)
+			XCTAssertTrue(services[1].isRunning)
+			XCTAssertEqual(services[1].status, "Up 2 minutes")
+			XCTAssertEqual(services[1].ports, ["8080→80"])
+		}
+	}
+}

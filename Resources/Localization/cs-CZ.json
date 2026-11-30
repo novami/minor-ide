@@ -165,6 +165,42 @@
 		"sshUserLabel": "SSH uživatel:",
 		"useSSHTunnel": "Připojit přes SSH tunel"
 	},
+	"docker": {
+		"downDetail": {
+			"few": "Odstraní se {count} kontejnery této aplikace i se sítí. Data v kontejnerech se ztratí, svazky zůstanou.",
+			"many": "Odstraní se {count} kontejneru této aplikace i se sítí. Data v kontejnerech se ztratí, svazky zůstanou.",
+			"one": "Odstraní se {count} kontejner této aplikace i se sítí. Data v kontejneru se ztratí, svazky zůstanou.",
+			"other": "Odstraní se {count} kontejnerů této aplikace i se sítí. Data v kontejnerech se ztratí, svazky zůstanou."
+		},
+		"downQuestion": "Odstranit kontejnery této aplikace?",
+		"failed": "Příkaz Dockeru selhal.",
+		"loading": "Načítání Dockeru…",
+		"logs": "Protokoly",
+		"noComposeFile": "Složka projektu nemá soubor Compose.",
+		"notCreated": "bez kontejneru",
+		"notInstalled": "Docker není nainstalovaný.",
+		"notRunning": "Docker neběží. Spusťte jej a obnovte seznam.",
+		"panelEmpty": "Zde se zobrazí služby ze souboru Compose projektu.",
+		"refresh": "Obnovit",
+		"restricted": "Docker je v omezeném režimu vypnutý.",
+		"riskCapability": "získá oprávnění {name}",
+		"riskDetail": "Kontejnery by mohly měnit nebo číst víc než tento projekt:",
+		"riskDevice": "používá zařízení {path}",
+		"riskHost": "sdílí hostitele ({setting})",
+		"riskMount": "připojuje {path}",
+		"riskPrivileged": "běží v privilegovaném režimu",
+		"riskQuestion": "Spustit služby s přístupem k tomuto Macu?",
+		"riskUnconfined": "vypíná ochranu ({option})",
+		"runningCount": {
+			"few": "Běží {running} z {count} služeb",
+			"many": "Běží {running} z {count} služby",
+			"one": "Běží {running} z {count} služby",
+			"other": "Běží {running} z {count} služeb"
+		},
+		"services": "Služby",
+		"showServices": "Služby Dockeru",
+		"startAnyway": "Přesto spustit"
+	},
 	"find": {
 		"all": "Vše",
 		"done": "Hotovo",

@@ -7,7 +7,8 @@ import Foundation
 /// own PATH gets the usual tool folders appended.
 nonisolated public struct LoginEnvironment: Sendable, Equatable {
 	/// Variables taken over from the shell.
-	public static let keys = ["PATH", "GOPATH", "GOPRIVATE", "GOFLAGS", "SSH_AUTH_SOCK"]
+	public static let keys = ["PATH", "GOPATH", "GOPRIVATE", "GOFLAGS", "SSH_AUTH_SOCK",
+	                          "DOCKER_HOST", "DOCKER_CONTEXT"]
 
 	public var values: [String: String]
 	/// False when the shell failed or timed out and the fallback was used.
