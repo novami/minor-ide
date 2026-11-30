@@ -5,10 +5,6 @@ import SQLite3
 /// A SQLite database file through the system library. A read-only session cannot be talked
 /// into writing: the file is opened read only and attaching other files is denied.
 nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendable {
-	/// Longer text is cut, and a result stops growing at the byte budget.
-	static let textLimit = 10_000
-	static let resultBytes = 64 << 20
-
 	public let isWritable: Bool
 	private let queue = DispatchQueue(label: "cz.novami.minor.ide.sqlite", qos: .userInitiated)
 	/// Used on `queue` only.
@@ -24,6 +20,9 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 	}
 
 	deinit { sqlite3_close_v2(db) }
+
+	/// A file has no connection to lose.
+	public var isOpen: Bool { true }
 
 	/// Whether a database, or the journal of one, is at `url`.
 	public static func exists(at url: URL) -> Bool {
@@ -109,11 +108,11 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 		}
 	}
 
-	public func columns(of table: String) async throws -> [SchemaColumn] {
+	public func columns(of table: SchemaTable) async throws -> [SchemaColumn] {
 		// Hidden columns of virtual tables (1) are left out, generated ones (2, 3) stay.
 		let sql = "SELECT name, type, \"notnull\", pk FROM pragma_table_xinfo(?1) WHERE hidden <> 1"
 		return try await perform { db in
-			try self.query(db, sql, bind: table) {
+			try self.query(db, sql, bind: table.name) {
 				SchemaColumn(name: Self.string($0, 0), type: Self.string($0, 1),
 				             notNull: sqlite3_column_int($0, 2) != 0, primaryKey: sqlite3_column_int($0, 3) != 0)
 			}
@@ -174,7 +173,7 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 		loop: while true {
 			switch sqlite3_step(statement) {
 			case SQLITE_ROW:
-				if result.rows.count < limit && bytes < Self.resultBytes {
+				if result.rows.count < limit && bytes < DatabaseLimits.resultBytes {
 					result.rows.append((0..<count).map { Self.value(statement, $0, bytes: &bytes) })
 				} else {
 					result.truncated = true
@@ -205,7 +204,7 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 		default:
 			guard let pointer = sqlite3_column_text(statement, column) else { return .text("") }
 			let length = Int(sqlite3_column_bytes(statement, column))
-			let kept = min(length, textLimit)
+			let kept = min(length, DatabaseLimits.text)
 			bytes += kept
 			let text = String(decoding: UnsafeBufferPointer(start: pointer, count: kept), as: UTF8.self)
 			return .text(kept < length ? text + "…" : text)
@@ -224,7 +223,7 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 		sqlite3_errcode(db) == SQLITE_INTERRUPT ? CancellationError() : DatabaseError(Self.message(db))
 	}
 
-	public func selectAll(from table: String) -> String {
-		"SELECT * FROM \"" + table.replacingOccurrences(of: "\"", with: "\"\"") + "\";"
+	public func selectAll(from table: SchemaTable) -> String {
+		"SELECT * FROM \"" + table.name.replacingOccurrences(of: "\"", with: "\"\"") + "\";"
 	}
 }

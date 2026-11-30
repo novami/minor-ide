@@ -455,7 +455,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		guard let project, document.text.language?.name == SyntaxLanguage.sql.name else { return }
 		let editor = find.editor
 		let selection = editor.selections.primary
-		let sql = selection.isEmpty ? SQLStatements.statement(in: editor.rope.string, at: editor.caret)
+		let sql = selection.isEmpty ? SQLStatements.statement(in: editor.rope.string, at: editor.caret, dialect: project.query.dialect)
 			: editor.rope.string(in: selection.range)
 		guard let sql else { return NSSound.beep() }
 		showQueryPanel()

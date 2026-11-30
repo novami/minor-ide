@@ -97,11 +97,12 @@ final class DatabaseWorkspace {
 
 	/// The open session of `target`, connecting first when needed.
 	func session(for target: DatabaseTarget) async throws -> any DatabaseSession {
-		if let entry = open.first(where: { $0.target == target }) { return entry.session }
-		guard target.connection.kind == .sqlite else { throw DatabaseError(Strings.database.notSupportedYet) }
+		if let entry = open.first(where: { $0.target == target }) {
+			if entry.session.isOpen { return entry.session }
+			disconnect(target)
+		}
 		let writable = isWritable(target)
-		let path = (target.connection.file as NSString).expandingTildeInPath
-		let session = try await SQLiteSession.open(path: path, writable: writable)
+		let session = try await connect(target, writable: writable)
 		// Another call may have connected, or the connection changed, in the meantime.
 		if let entry = open.first(where: { $0.target == target }) {
 			session.close()
@@ -113,6 +114,21 @@ final class DatabaseWorkspace {
 		}
 		open.append(Open(target: target, session: session))
 		return session
+	}
+
+	private func connect(_ target: DatabaseTarget, writable: Bool) async throws -> any DatabaseSession {
+		let connection = target.connection
+		// A tunnel is never skipped in favour of a direct connection.
+		guard connection.kind != .postgresql, connection.ssh == nil else {
+			throw DatabaseError(Strings.database.notSupportedYet)
+		}
+		if connection.kind == .sqlite {
+			return try await SQLiteSession.open(path: (connection.file as NSString).expandingTildeInPath, writable: writable)
+		}
+		let password = await Databases.password(connection, in: target.scope) ?? ""
+		let options = MySQLOptions(host: connection.host, port: connection.effectivePort ?? 3306, user: connection.user,
+		                           password: password, database: connection.database, caFile: connection.caFile)
+		return try await MySQLSession.open(options, writable: writable)
 	}
 
 	func schemaChanged() {

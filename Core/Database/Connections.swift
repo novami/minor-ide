@@ -43,10 +43,12 @@ nonisolated public struct DatabaseConnection: SavedItem, Equatable {
 	public var file: String
 	public var ssh: SSHTunnel?
 	public var production: Bool
+	/// Certificate authorities a network server is verified against, instead of the system's.
+	public var caFile: String?
 
 	public init(id: UUID = UUID(), name: String = "", kind: Kind = .mysql, host: String = "localhost",
 	            port: Int? = nil, user: String = "", database: String = "", file: String = "",
-	            ssh: SSHTunnel? = nil, production: Bool = false) {
+	            ssh: SSHTunnel? = nil, production: Bool = false, caFile: String? = nil) {
 		self.id = id
 		self.name = name
 		self.kind = kind
@@ -57,6 +59,7 @@ nonisolated public struct DatabaseConnection: SavedItem, Equatable {
 		self.file = file
 		self.ssh = ssh
 		self.production = production
+		self.caFile = caFile
 	}
 
 	/// Keychain account of the password.

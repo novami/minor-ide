@@ -28,12 +28,12 @@ final class SQLiteSessionTests: XCTestCase {
 
 		let tables = try await session.tables()
 		XCTAssertEqual(tables, [SchemaTable(name: "a\"b", isView: false)])
-		let columns = try await session.columns(of: "a\"b")
+		let columns = try await session.columns(of: tables[0])
 		XCTAssertEqual(columns.map(\.name), ["id", "name", "data"])
 		XCTAssertTrue(columns[0].primaryKey)
 		XCTAssertTrue(columns[1].notNull)
 
-		let read = try await session.run(session.selectAll(from: "a\"b"), limit: 2)
+		let read = try await session.run(session.selectAll(from: tables[0]), limit: 2)
 		XCTAssertEqual(read.rows, [[.integer(1), .text("x"), .blob(2)], [.integer(2), .text("y"), .null]])
 		XCTAssertTrue(read.truncated)
 		XCTAssertFalse(read.wrote)

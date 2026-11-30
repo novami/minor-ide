@@ -41,6 +41,16 @@ connection marked as production opens the file read only and denies attaching ot
 user allows writing, which lasts while the project is open. A project's own connections are listed
 only in a trusted project. SQL runs only on the user's command; there is no query history.
 
+MySQL and MariaDB are reached with the app's own client. The server's certificate and name are
+verified (against the system's authorities or a chosen CA file) and a server without TLS is refused.
+**Exception:** for `localhost`, `127.0.0.1` and `::1` without a CA file nothing is verified and a
+server without TLS is used in plain text; another program on this Mac posing as the server can then
+learn the password. `LOAD DATA LOCAL` and several statements in one query are never offered to the
+server, and `mysql_clear_password` is refused. A read-only production connection asks for read-only
+transactions before every statement and rolls back a transaction opened for writing. The server
+still allows some administration (`SET GLOBAL`, `FLUSH`) and a stored procedure can lift the mode,
+so only the privileges of the database user are a boundary.
+
 ## Environment of started programs
 
 Git, gopls, `go`, PHPStan and Docker get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
@@ -51,7 +61,7 @@ generates stubs gets only `PATH`, `HOME` and `TMPDIR`; with PHP in a container i
 
 ## Planned
 
-Not built yet; each needs its protection and test when it is: network database and server connections
+Not built yet; each needs its protection and test when it is: PostgreSQL, SSH tunnels and server connections
 (TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass),
 the debugger and run configurations (all off in Restricted Mode). Run commands are
 fixed argument lists without a composed shell string; Composer scripts and tests run code of the
