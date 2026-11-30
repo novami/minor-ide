@@ -73,12 +73,9 @@ extension DocumentWindow {
 	/// The tools read the files from disk. False (with a message) when one cannot be saved
 	/// without asking.
 	private func saveBeforeRun(_ project: Project) -> Bool {
-		for doc in FileDocument.all {
-			guard doc.isEdited, let url = doc.url, project.contains(url), !doc.autoSave() else { continue }
-			showRunProblem(Strings.run.saveFirst(name: url.lastPathComponent))
-			return false
-		}
-		return true
+		guard let name = project.saveEditedFiles() else { return true }
+		showRunProblem(Strings.run.saveFirst(name: name))
+		return false
 	}
 
 	private func showRunProblem(_ message: String) {

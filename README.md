@@ -9,7 +9,7 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 - PHP, Latte and NEON highlighting; PHP syntax errors, unused imports and unknown classes and functions from the own parser and index; completion, jump to definition and hover from an own index, more intelligence is planned in-app (no LSP)
 - Run menu in trusted projects: the open PHP file or Go package, `go test`, PHPUnit and Nette Tester (all or the open file), Composer install, update and scripts, in terminal tabs; failed tests listed in the bottom panel with a jump to the line
 - PHPStan in trusted projects with a PHPStan configuration: saved files and, on request, the whole project
-- Git in trusted projects: changed files with a comparison against the last commit, whole files in or out of the commit, commit and amend, discard (the current version moves to the Trash)
+- Git in trusted projects: changed files with a comparison against the last commit, whole files in or out of the commit, commit and amend, discard (the current version moves to the Trash), branches (switch, create), fetch, fast-forward pull and push
 - Quick Open, Find in Files with scopes and replace preview, Git change gutter, terminal
 - Saved database and server connections (the clients are not built yet), English and Czech UI
 - Update checks from GitHub Releases (Settings › Updates)
@@ -60,8 +60,8 @@ Design decisions:
 
 ## Roadmap
 
-Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Git changes and commit.
-Next: Git branches, fetch, pull and push, then Docker, databases, debugger, Nette/Latte/NEON.
+Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Git changes, commit, branches and remotes.
+Next: Docker, databases, debugger, Nette/Latte/NEON.
 After the first release: Xdebug, Redis, Node.js tooling, more languages.
 
 ## Dependencies

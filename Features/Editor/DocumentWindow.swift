@@ -452,6 +452,18 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		project.git.focus()
 	}
 
+	/// The Git menu's commands, with the panel shown for their progress and messages.
+	@objc func gitFetch(_ sender: Any?) { withGitPanel { $0.fetch(sender) } }
+	@objc func gitPull(_ sender: Any?) { withGitPanel { $0.pull(sender) } }
+	@objc func gitPush(_ sender: Any?) { withGitPanel { $0.push(sender) } }
+	@objc func gitNewBranch(_ sender: Any?) { withGitPanel { $0.newBranch(sender) } }
+
+	private func withGitPanel(_ command: @escaping (GitPanel) -> Void) {
+		guard let git = project?.git else { return }
+		showGitChanges(nil)
+		git.whenRead { [weak git] in git.map(command) }
+	}
+
 	/// View › New Terminal Tab (⌃⇧`): another shell in the bottom panel.
 	@objc func newTerminalTab(_ sender: Any?) {
 		showTerminal()?.newTab()
@@ -638,6 +650,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(toggleRightPanel(_:)):
 			guard let right = panels?.inspector else { return false }
 			item.title = right.isCollapsed ? Strings.panel.showRightPanel : Strings.panel.hideRightPanel
+		case #selector(gitFetch(_:)), #selector(gitPull(_:)), #selector(gitPush(_:)), #selector(gitNewBranch(_:)):
+			return project?.gitHead != nil // set only in a trusted repository
 		default: return validateRunItem(item.action) ?? true
 		}
 		return true

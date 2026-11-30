@@ -26,6 +26,10 @@ nonisolated public struct GitStatus: Equatable, Sendable {
 	public var changes: [GitChange] = []
 	/// Nil with a detached HEAD.
 	public var branch: String?
+	/// The branch pulled from and pushed to, with the commits only here and only there.
+	public var upstream: String?
+	public var ahead = 0
+	public var behind = 0
 
 	public init() {}
 
@@ -37,6 +41,16 @@ nonisolated public struct GitStatus: Equatable, Sendable {
 			if record.hasPrefix("# branch.head ") {
 				let name = String(record.dropFirst(14))
 				status.branch = name == "(detached)" ? nil : name
+				continue
+			}
+			if record.hasPrefix("# branch.upstream ") {
+				status.upstream = String(record.dropFirst(18))
+				continue
+			}
+			if record.hasPrefix("# branch.ab ") {
+				// "+<ahead> -<behind>"
+				let counts = record.dropFirst(12).split(separator: " ").compactMap { Int($0.dropFirst()) }
+				if counts.count == 2 { (status.ahead, status.behind) = (counts[0], counts[1]) }
 				continue
 			}
 			// The number of space separated fields before the path.
@@ -77,6 +91,29 @@ nonisolated public struct GitStatus: Equatable, Sendable {
 		}
 		status.changes.sort { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
 		return status
+	}
+}
+
+nonisolated public struct GitBranches: Equatable, Sendable {
+	public var local: [String] = []
+	/// Branches of remotes without a local one of the same name, as "remote/name".
+	public var remote: [String] = []
+	public var remotes: [String] = []
+
+	public init() {}
+
+	/// `refs` are full names from `refs/heads` and `refs/remotes`.
+	public init(refs: [String], remotes: [String]) {
+		self.remotes = remotes
+		local = refs.filter { $0.hasPrefix("refs/heads/") }.map { String($0.dropFirst(11)) }
+		let names = Set(local)
+		remote = refs.filter { $0.hasPrefix("refs/remotes/") }.map { String($0.dropFirst(13)) }.filter { branch in
+			// A remote's own name may contain a slash.
+			guard let remote = remotes.filter({ branch.hasPrefix($0 + "/") }).max(by: { $0.count < $1.count })
+			else { return false }
+			let name = String(branch.dropFirst(remote.count + 1))
+			return name != "HEAD" && !names.contains(name)
+		}
 	}
 }
 
@@ -140,6 +177,47 @@ nonisolated extension GitTool {
 	public func commit(message: String, amend: Bool, in root: URL,
 	                   cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
 		checked(["commit", "-q", "-m", message] + (amend ? ["--amend"] : []), in: root, timeout: 600, cancel: cancel)
+	}
+
+	public func branches(in root: URL) -> GitBranches {
+		func lines(_ arguments: [String]) -> [String] {
+			guard let out = try? checked(arguments, in: root).get() else { return [] }
+			return String(decoding: out, as: UTF8.self).split(separator: "\n").map(String.init)
+		}
+		return GitBranches(refs: lines(["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"]),
+		                   remotes: lines(["remote"]))
+	}
+
+	/// Git refuses when local changes would be overwritten.
+	public func switchBranch(_ name: String, in root: URL) -> Result<Data, GitFailure> {
+		checked(["switch", "-q", "--no-guess", name], in: root, timeout: 600)
+	}
+
+	/// A local branch following a branch of a remote ("remote/name").
+	public func trackBranch(_ remoteBranch: String, in root: URL) -> Result<Data, GitFailure> {
+		checked(["switch", "-q", "--track", remoteBranch], in: root, timeout: 600)
+	}
+
+	/// A new branch from the current commit; local changes come along.
+	public func createBranch(_ name: String, in root: URL) -> Result<Data, GitFailure> {
+		checked(["switch", "-q", "-c", name], in: root, timeout: 600)
+	}
+
+	public func fetch(in root: URL, cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
+		checked(["fetch", "-q", "--all", "--prune"], in: root, timeout: 600, cancel: cancel)
+	}
+
+	/// Only moves the branch forward: it never merges or rebases on its own.
+	public func pull(in root: URL, cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
+		checked(["-c", "pull.rebase=false", "pull", "-q", "--ff-only"], in: root, timeout: 600, cancel: cancel)
+	}
+
+	/// Pushes the current branch, never by force. `publish` is the remote and name of a
+	/// branch without an upstream, which it gets.
+	public func push(publish: (remote: String, branch: String)? = nil, in root: URL,
+	                 cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
+		let target = publish.map { ["-u", $0.remote, "refs/heads/" + $0.branch] } ?? []
+		return checked(["push", "-q"] + target, in: root, timeout: 600, cancel: cancel)
 	}
 
 	public func lastMessage(in root: URL) -> String? {

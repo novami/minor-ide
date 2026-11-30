@@ -78,6 +78,40 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertNil(read("added.txt"))
 	}
 
+	func testBranchesAndSync() throws {
+		try write("a.txt", "one\n")
+		_ = try git.stage(["a.txt"], in: root).get()
+		_ = try git.commit(message: "first", amend: false, in: root).get()
+		let server = root.appendingPathComponent(".git/server.git")
+		XCTAssertEqual(git.run(["init", "-q", "--bare", server.path], in: root)?.status, 0)
+		XCTAssertEqual(git.run(["remote", "add", "origin", server.path], in: root)?.status, 0)
+
+		_ = try git.createBranch("topic", in: root).get()
+		_ = try git.push(publish: ("origin", "topic"), in: root).get()
+		var status = try git.status(in: root).get()
+		XCTAssertEqual(status.upstream, "origin/topic")
+		try write("a.txt", "two\n")
+		_ = try git.stage(["a.txt"], in: root).get()
+		_ = try git.commit(message: "second", amend: false, in: root).get()
+		status = try git.status(in: root).get()
+		XCTAssertEqual([status.ahead, status.behind], [1, 0])
+		_ = try git.push(in: root).get()
+		XCTAssertEqual(git.run(["reset", "-q", "--hard", "HEAD~1"], in: root)?.status, 0)
+		_ = try git.fetch(in: root).get()
+		XCTAssertEqual(try git.status(in: root).get().behind, 1)
+		_ = try git.pull(in: root).get()
+		XCTAssertEqual(read("a.txt"), "two\n")
+
+		_ = try git.switchBranch("main", in: root).get()
+		XCTAssertEqual(git.run(["branch", "-q", "-D", "topic"], in: root)?.status, 0)
+		XCTAssertEqual(git.branches(in: root).local, ["main"])
+		XCTAssertEqual(git.branches(in: root).remote, ["origin/topic"])
+		_ = try git.trackBranch("origin/topic", in: root).get()
+		XCTAssertEqual(git.branches(in: root).local, ["main", "topic"])
+		XCTAssertEqual(git.branches(in: root).remote, [])
+		XCTAssertThrowsError(try git.createBranch("-f", in: root).get())
+	}
+
 	func testConflictAndCommitFailure() throws {
 		let status = GitStatus.parse(Data(("# branch.head (detached)\0"
 			+ "u UU N... 100644 100644 100644 100644 a b c x y.txt\0").utf8))

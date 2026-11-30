@@ -162,6 +162,12 @@ enum MainMenu {
 
 		main.add(submenu: "Git") { m in
 			m.item(Strings.git.showChanges, #selector(DocumentWindow.showGitChanges(_:)), "k", .command)
+			m.addItem(.separator())
+			m.item(Strings.git.fetch, #selector(DocumentWindow.gitFetch(_:)))
+			m.item(Strings.git.pull, #selector(DocumentWindow.gitPull(_:)))
+			m.item(Strings.git.push, #selector(DocumentWindow.gitPush(_:)))
+			m.addItem(.separator())
+			m.item(Strings.git.newBranchEllipsis, #selector(DocumentWindow.gitNewBranch(_:)))
 		}
 
 		main.add(submenu: Strings.menu.window) { m in
