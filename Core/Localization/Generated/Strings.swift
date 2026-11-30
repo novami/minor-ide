@@ -147,15 +147,59 @@ nonisolated extension L10n {
 		},
 		"database": {
 			"addDatabase": "Add Database",
+			"allowWrites": "Allow Writes",
+			"allowWritesInfo": "This is a production database. Writing stays allowed until you turn it off or close the project’s windows.",
+			"allowWritesQuestion": "Allow writing to “{name}”?",
+			"cancelled": "The query was stopped.",
+			"changedRows": {
+				"one": "{count} row changed",
+				"other": "{count} rows changed"
+			},
+			"chooseConnection": "Choose Connection",
+			"chooseConnectionFirst": "Choose a connection, then run the statement again.",
 			"chooseSQLiteFile": "Choose the SQLite database file.",
 			"chooseTunnelKey": "Choose the private key for the SSH tunnel.",
+			"connect": "Connect",
+			"connecting": "Connecting…",
+			"connection": "Connection",
+			"copyName": "Copy Name",
+			"copyRows": "Copy Rows",
+			"copyValue": "Copy Value",
 			"databaseLabel": "Database:",
+			"disconnect": "Disconnect",
+			"done": "Done",
 			"editDatabase": "Edit Database",
 			"fileLabel": "File:",
+			"firstRows": {
+				"one": "First {count} row",
+				"other": "First {count} rows"
+			},
+			"menu": "Database",
+			"newQuery": "New SQL Query",
+			"noConnections": "Add a database in the right panel first.",
+			"noTables": "The database has no tables.",
+			"notSupportedYet": "Only SQLite databases can be opened so far.",
+			"panelEmpty": "Results of SQL statements will appear here.",
 			"productionDatabase": "Production database",
 			"productionHint": "Shown in red and opened read-only by default.",
+			"refresh": "Refresh",
+			"results": "Results",
+			"rollBack": "Roll Back",
+			"rollBackInfo": "A transaction is open. Turning writes off reconnects and discards its changes.",
+			"rollBackQuestion": "Discard the open transaction?",
+			"rowCount": {
+				"one": "{count} row",
+				"other": "{count} rows"
+			},
+			"runStatement": "Run SQL Statement",
+			"running": "Running…",
+			"schema": "Tables",
+			"showData": "Show Data",
 			"sshHostLabel": "SSH Host:",
 			"sshUserLabel": "SSH User:",
+			"stop": "Stop",
+			"stopQuery": "Stop SQL Query",
+			"transactionOpen": "transaction open",
 			"useSSHTunnel": "Connect through an SSH tunnel"
 		},
 		"docker": {
@@ -922,15 +966,50 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum database {
 		public static var addDatabase: String { L10n.string("database.addDatabase") }
+		public static var allowWrites: String { L10n.string("database.allowWrites") }
+		public static var allowWritesInfo: String { L10n.string("database.allowWritesInfo") }
+		public static func allowWritesQuestion(name: some CustomStringConvertible) -> String { L10n.string("database.allowWritesQuestion", ["name": .text(String(describing: name))]) }
+		public static var cancelled: String { L10n.string("database.cancelled") }
+		public static func changedRows(count: Int) -> String { L10n.string("database.changedRows", count: count) }
+		public static var chooseConnection: String { L10n.string("database.chooseConnection") }
+		public static var chooseConnectionFirst: String { L10n.string("database.chooseConnectionFirst") }
 		public static var chooseSQLiteFile: String { L10n.string("database.chooseSQLiteFile") }
 		public static var chooseTunnelKey: String { L10n.string("database.chooseTunnelKey") }
+		public static var connect: String { L10n.string("database.connect") }
+		public static var connecting: String { L10n.string("database.connecting") }
+		public static var connection: String { L10n.string("database.connection") }
+		public static var copyName: String { L10n.string("database.copyName") }
+		public static var copyRows: String { L10n.string("database.copyRows") }
+		public static var copyValue: String { L10n.string("database.copyValue") }
 		public static var databaseLabel: String { L10n.string("database.databaseLabel") }
+		public static var disconnect: String { L10n.string("database.disconnect") }
+		public static var done: String { L10n.string("database.done") }
 		public static var editDatabase: String { L10n.string("database.editDatabase") }
 		public static var fileLabel: String { L10n.string("database.fileLabel") }
+		public static func firstRows(count: Int) -> String { L10n.string("database.firstRows", count: count) }
+		public static var menu: String { L10n.string("database.menu") }
+		public static var newQuery: String { L10n.string("database.newQuery") }
+		public static var noConnections: String { L10n.string("database.noConnections") }
+		public static var noTables: String { L10n.string("database.noTables") }
+		public static var notSupportedYet: String { L10n.string("database.notSupportedYet") }
+		public static var panelEmpty: String { L10n.string("database.panelEmpty") }
 		public static var productionDatabase: String { L10n.string("database.productionDatabase") }
 		public static var productionHint: String { L10n.string("database.productionHint") }
+		public static var refresh: String { L10n.string("database.refresh") }
+		public static var results: String { L10n.string("database.results") }
+		public static var rollBack: String { L10n.string("database.rollBack") }
+		public static var rollBackInfo: String { L10n.string("database.rollBackInfo") }
+		public static var rollBackQuestion: String { L10n.string("database.rollBackQuestion") }
+		public static func rowCount(count: Int) -> String { L10n.string("database.rowCount", count: count) }
+		public static var runStatement: String { L10n.string("database.runStatement") }
+		public static var running: String { L10n.string("database.running") }
+		public static var schema: String { L10n.string("database.schema") }
+		public static var showData: String { L10n.string("database.showData") }
 		public static var sshHostLabel: String { L10n.string("database.sshHostLabel") }
 		public static var sshUserLabel: String { L10n.string("database.sshUserLabel") }
+		public static var stop: String { L10n.string("database.stop") }
+		public static var stopQuery: String { L10n.string("database.stopQuery") }
+		public static var transactionOpen: String { L10n.string("database.transactionOpen") }
 		public static var useSSHTunnel: String { L10n.string("database.useSSHTunnel") }
 	}
 	nonisolated public enum docker {

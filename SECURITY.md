@@ -33,6 +33,13 @@ connections.
 | Data loss | crash while saving, replace in files | atomic save preserving permissions, owner, extended attributes and symlink targets; files that do not decode open read only; replacing never writes characters the encoding cannot store; Local History; crash backups; deleted files go to the Trash |
 | Path traversal | `../` in Composer manifests, links out of a project | autoload paths must stay inside the project; a project’s toolchain choice is taken only when it names an installed PHP or Go; rename does not follow links out of it |
 
+## Databases
+
+SQLite files are opened through the system library, never created, with the schema untrusted. A
+connection marked as production opens the file read only and denies attaching other files until the
+user allows writing, which lasts while the project is open. A project's own connections are listed
+only in a trusted project. SQL runs only on the user's command; there is no query history.
+
 ## Environment of started programs
 
 Git, gopls, `go`, PHPStan and Docker get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
@@ -43,7 +50,7 @@ generates stubs gets only `PATH`, `HOME` and `TMPDIR`; with PHP in a container i
 
 ## Planned
 
-Not built yet; each needs its protection and test when it is: database and server connections
+Not built yet; each needs its protection and test when it is: network database and server connections
 (TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass),
 the debugger and run configurations (all off in Restricted Mode). Run commands are
 fixed argument lists without a composed shell string; Composer scripts and tests run code of the

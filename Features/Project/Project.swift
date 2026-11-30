@@ -273,6 +273,10 @@ final class Project {
 	private(set) lazy var testResults = TestsPanel(project: self)
 	private(set) lazy var git = GitPanel(project: self)
 	private(set) lazy var docker = DockerPanel(project: self)
+	/// Database connections, their browser in the right panel and the SQL results.
+	private(set) lazy var databases = DatabaseWorkspace(project: self)
+	private(set) lazy var databaseBrowser = DatabaseBrowser(project: self)
+	private(set) lazy var query = QueryPanel(workspace: databases)
 	/// Back and Forward of the project's windows.
 	let jumps = JumpHistory()
 
@@ -289,6 +293,8 @@ final class Project {
 		phpstan.reset()
 		git.stop()
 		docker.stop()
+		query.stop(nil)
+		databases.close()
 		php?.stop()
 		php = nil
 		if hasTerminal { terminal.stop() }

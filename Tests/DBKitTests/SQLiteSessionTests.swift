@@ -1,0 +1,102 @@
+import Foundation
+import XCTest
+@testable import MinorIDE
+
+final class SQLiteSessionTests: XCTestCase {
+	private var dir: URL!
+	private var path: String { dir.appendingPathComponent("test.sqlite").path }
+
+	override func setUp() async throws {
+		dir = FileManager.default.temporaryDirectory.appendingPathComponent("sqlite-" + UUID().uuidString)
+		try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+		// An empty file is an empty database.
+		try Data().write(to: URL(fileURLWithPath: path))
+	}
+
+	override func tearDown() async throws { try? FileManager.default.removeItem(at: dir) }
+
+	func testRunsStatementsAndReadsSchema() async throws {
+		let session = try await SQLiteSession.open(path: path, writable: true)
+		defer { session.close() }
+		let written = try await session.run("""
+		CREATE TABLE "a""b" (id INTEGER PRIMARY KEY, name TEXT NOT NULL, data BLOB);
+		INSERT INTO "a""b" (name, data) VALUES ('x', x'0102'), ('y', NULL), ('z', NULL); -- done
+		""", limit: 10)
+		XCTAssertEqual(written.changes, 3)
+		XCTAssertTrue(written.wrote)
+		XCTAssertTrue(written.columns.isEmpty)
+
+		let tables = try await session.tables()
+		XCTAssertEqual(tables, [SchemaTable(name: "a\"b", isView: false)])
+		let columns = try await session.columns(of: "a\"b")
+		XCTAssertEqual(columns.map(\.name), ["id", "name", "data"])
+		XCTAssertTrue(columns[0].primaryKey)
+		XCTAssertTrue(columns[1].notNull)
+
+		let read = try await session.run(session.selectAll(from: "a\"b"), limit: 2)
+		XCTAssertEqual(read.rows, [[.integer(1), .text("x"), .blob(2)], [.integer(2), .text("y"), .null]])
+		XCTAssertTrue(read.truncated)
+		XCTAssertFalse(read.wrote)
+
+		// A writing statement cut at the limit still changes every row.
+		let returned = try await session.run("UPDATE \"a\"\"b\" SET name = 'n' RETURNING id", limit: 1)
+		XCTAssertEqual(returned.rows.count, 1)
+		XCTAssertEqual(returned.changes, 3)
+		let count = try await session.run("SELECT count(*) FROM \"a\"\"b\" WHERE name = 'n'", limit: 1)
+		XCTAssertEqual(count.rows, [[.integer(3)]])
+
+		let begun = try await session.run("BEGIN", limit: 1)
+		XCTAssertTrue(begun.inTransaction)
+	}
+
+	func testReadOnlySessionCannotWrite() async throws {
+		let session = try await SQLiteSession.open(path: path, writable: false)
+		defer { session.close() }
+		let other = dir.appendingPathComponent("other.sqlite").path
+		for sql in ["CREATE TABLE t (a)", "ATTACH '\(other)' AS o", "VACUUM INTO '\(other)'"] {
+			do {
+				_ = try await session.run(sql, limit: 1)
+				XCTFail(sql)
+			} catch is DatabaseError {}
+		}
+		XCTAssertFalse(FileManager.default.fileExists(atPath: other))
+	}
+
+	func testRefusesMissingAndForeignFiles() async throws {
+		try Data(repeating: 65, count: 4096).write(to: dir.appendingPathComponent("text"))
+		for name in ["missing", "text"] {
+			do {
+				_ = try await SQLiteSession.open(path: dir.appendingPathComponent(name).path, writable: true)
+				XCTFail(name)
+			} catch is DatabaseError {}
+		}
+		XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent("missing").path))
+	}
+
+	func testCancelStopsTheRunningStatementOnly() async throws {
+		let session = try await SQLiteSession.open(path: path, writable: false)
+		defer { session.close() }
+		let endless = Task {
+			try await session.run("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT count(*) FROM n", limit: 1)
+		}
+		try await Task.sleep(for: .milliseconds(100))
+		session.cancel()
+		do {
+			_ = try await endless.value
+			XCTFail("not cancelled")
+		} catch is CancellationError {}
+		let after = try await session.run("SELECT 1", limit: 1)
+		XCTAssertEqual(after.rows, [[.integer(1)]])
+	}
+
+	func testFindsTheStatementAtTheCursor() {
+		let sql = "SELECT ';';\n-- note; here\nCREATE TRIGGER t AFTER INSERT ON a BEGIN DELETE FROM b; END; \nSELECT 2\n-- end"
+		XCTAssertEqual(SQLStatements.ranges(in: sql).count, 3)
+		XCTAssertEqual(SQLStatements.statement(in: sql, at: 3), "SELECT ';';")
+		XCTAssertEqual(SQLStatements.statement(in: sql, at: 11), "SELECT ';';")
+		XCTAssertEqual(SQLStatements.statement(in: sql, at: 50)?.hasSuffix("END;"), true)
+		XCTAssertEqual(SQLStatements.statement(in: sql, at: sql.utf8.count), "SELECT 2\n-- end")
+		XCTAssertEqual(SQLStatements.statement(in: "SELECT 1; -- x", at: 14), "SELECT 1;")
+		XCTAssertNil(SQLStatements.statement(in: " -- nothing", at: 2))
+	}
+}

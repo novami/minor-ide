@@ -140,16 +140,15 @@ extension PanelView {
 			        emptyText: Strings.panel.serversEmpty),
 		], label: Strings.panel.rightPanel, defaultsKey: "InspectorSection",
 		   hide: (#selector(DocumentWindow.toggleRightPanel(_:)), "chevron.right", Strings.panel.hideRightPanel))
-		panel.setContent(SavedListView(.databases, project: project), at: 0)
 		panel.setContent(SavedListView(.servers, project: project), at: 1)
 		return panel
 	}
 
 	/// Bottom panel: the project's terminal, Find in Project, usages, problems, test results, Git
-	/// changes, Docker and the language servers.
+	/// changes, Docker, SQL results and the language servers.
 	static let terminalSection = 0, searchSection = 1, usagesSection = 2, problemsSection = 3, testsSection = 4,
-	           gitSection = 5, dockerSection = 6,
-	           languageServersSection = 7
+	           gitSection = 5, dockerSection = 6, querySection = 7,
+	           languageServersSection = 8
 
 	static func bottom() -> PanelView {
 		PanelView(sections: [
@@ -174,6 +173,9 @@ extension PanelView {
 			Section(title: "Docker", symbol: "shippingbox",
 			        emptyTitle: "Docker",
 			        emptyText: Strings.docker.panelEmpty),
+			Section(title: "SQL", symbol: "cylinder.split.1x2",
+			        emptyTitle: "SQL",
+			        emptyText: Strings.database.panelEmpty),
 			Section(title: Strings.panel.languageServers, symbol: "gearshape.2",
 			        emptyTitle: Strings.panel.noLanguageServers,
 			        emptyText: Strings.panel.languageServersEmpty),

@@ -17,7 +17,7 @@ nonisolated public struct DatabaseConnection: SavedItem, Equatable {
 		public var isNetwork: Bool { self != .sqlite }
 	}
 
-	/// A tunnel over the system `ssh -W` (D16): `~/.ssh/config` and ssh-agent apply.
+	/// A tunnel over the system `ssh -L` to a Unix socket: `~/.ssh/config` and ssh-agent apply.
 	public struct SSHTunnel: Codable, Sendable, Equatable {
 		public var host: String
 		public var user: String
