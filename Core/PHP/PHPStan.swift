@@ -43,13 +43,17 @@ nonisolated public enum PHPStan {
 	/// Analyses `files` (relative paths), or what the configuration lists when empty. Waits
 	/// for the tool, so call it off the main thread.
 	public static func analyse(_ files: [String], binary: String, root: URL, environment: [String: String],
-	                           timeout: TimeInterval, cancel: CancelToken? = nil) -> Result<Report, Failure> {
+	                           container: PHPContainer? = nil, timeout: TimeInterval,
+	                           cancel: CancelToken? = nil) -> Result<Report, Failure> {
 		var arguments = ["analyse", "--error-format=json", "--no-progress", "--no-interaction", "--no-ansi"]
 		if !files.isEmpty { arguments += ["--"] + files.map { root.appendingPathComponent($0).path } }
-		guard let output = ToolProcess.run(binary, arguments, environment: environment, directory: root,
+		let program = container?.docker ?? binary
+		if let container { arguments = container.arguments(binary, arguments, terminal: false) }
+		guard let output = ToolProcess.run(program, arguments, environment: environment, directory: root,
 		                                   timeout: timeout, limit: maxOutput, cancel: cancel) else { return .failure(.noResult) }
 		// 1 means problems were found.
-		if output.status == 0 || output.status == 1, let report = report(output.stdout, root: root) { return .success(report) }
+		if output.status == 0 || output.status == 1,
+		   let report = report(output.stdout, root: root, host: container?.hostText) { return .success(report) }
 		let said = String(decoding: output.stderr + output.stdout, as: UTF8.self)
 		// Every asked file is excluded by the configuration.
 		if said.contains("No files found to analyse") { return .success(Report()) }
@@ -58,7 +62,7 @@ nonisolated public enum PHPStan {
 	}
 
 	/// The report of `--error-format=json`; nil when the output is something else.
-	static func report(_ data: Data, root: URL) -> Report? {
+	static func report(_ data: Data, root: URL, host: ((String) -> String)? = nil) -> Report? {
 		guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
 		      object["totals"] != nil else { return nil }
 		var report = Report()
@@ -69,6 +73,7 @@ nonisolated public enum PHPStan {
 			// A trait is reported once for each class using it: "path (in context of class A)".
 			var path = key
 			if let context = path.range(of: " (in context of ") { path = String(path[..<context.lowerBound]) }
+			if let host { path = host(path) }
 			guard let base = bases.first(where: path.hasPrefix),
 			      let messages = (value as? [String: Any])?["messages"] as? [[String: Any]] else { continue }
 			let relative = String(path.dropFirst(base.count))

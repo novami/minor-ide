@@ -56,4 +56,32 @@ final class ComposeTests: XCTestCase {
 		let usage = DockerTool.usage(Data(#"{"ID":"a","CPUPerc":"1.5%","MemUsage":"3MiB / 4GiB"}"#.utf8))
 		XCTAssertEqual(usage["a"], DockerUsage(processor: "1.5%", memory: "3MiB"))
 	}
+
+	func testPathsOfPHPInAContainer() throws {
+		var service = Compose.Service(name: "php")
+		XCTAssertNil(PHPContainer(docker: "/bin/docker", service: service, root: root))
+		service.mounts = [.init(source: "/tmp", target: "/srv/"), .init(source: "/tmp/shop/log", target: "/var/log/app")]
+		let php = try XCTUnwrap(PHPContainer(docker: "/bin/docker", service: service, root: root))
+		XCTAssertEqual(php.directory, "/srv/shop")
+		XCTAssertEqual(php.containerPath("/tmp/shop/log/a"), "/var/log/app/a")
+		XCTAssertNil(php.containerPath("/tmp/other"))
+		XCTAssertEqual(php.arguments("/tmp/shop/vendor/bin/tester", ["-C", "/tmp/shop/tests"], terminal: false),
+		               ["compose", "exec", "-T", "--workdir", "/srv/shop", "php", "/srv/shop/vendor/bin/tester", "-C",
+		                "/srv/shop/tests"])
+		XCTAssertEqual(php.hostText(#"file="/srv/shop/a.php" in /var/log/app/x(1) /my/srv/shop/b /srv/shopping"#),
+		               #"file="/tmp/shop/a.php" in /tmp/shop/log/x(1) /my/srv/shop/b /tmp/shopping"#)
+	}
+
+	func testCommandsOfPHPInAContainer() throws {
+		var service = Compose.Service(name: "web")
+		service.mounts = [.init(source: "/tmp/shop", target: "/app")]
+		var command = ProjectRun.Command(title: "PHPUnit", executable: "/tmp/shop/vendor/bin/phpunit", arguments: [],
+		                                 directory: root, suite: .phpunit)
+		XCTAssertTrue(command.needsPHP)
+		command.container = PHPContainer(docker: "/bin/docker", service: service, root: root)
+		let started = command.reporting(to: URL(fileURLWithPath: "/tmp/report")).contained()
+		XCTAssertEqual(started.executable, "/bin/docker")
+		XCTAssertEqual(started.arguments, ["compose", "exec", "--workdir", "/app", "web", "/app/vendor/bin/phpunit",
+		                                   "--log-junit", "/tmp/report"])
+	}
 }

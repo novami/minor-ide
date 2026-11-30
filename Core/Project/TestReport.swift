@@ -24,7 +24,11 @@ nonisolated public enum TestReport {
 			let size = (try? file.seekToEnd()) ?? 0
 			try? file.seek(toOffset: size > UInt64(maxSize) ? size - UInt64(maxSize) : 0)
 		}
-		guard let data = try? file.read(upToCount: maxSize) ?? Data() else { return nil }
+		guard var data = try? file.read(upToCount: maxSize) ?? Data() else { return nil }
+		// A report written in a container names the files as they are there.
+		if let container = command.container {
+			data = Data(container.hostText(String(decoding: data, as: UTF8.self)).utf8)
+		}
 		switch suite {
 		case .go: return go(String(decoding: data, as: UTF8.self), directory: command.directory, root: root)
 		case .phpunit, .tester: return junit(data, directory: command.directory, root: root)

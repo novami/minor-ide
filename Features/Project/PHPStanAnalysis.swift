@@ -157,16 +157,30 @@ final class PHPStanAnalysis {
 		let (login, environment) = await project.toolEnvironment()
 		guard !token.isCancelled else { return }
 		let root = project.url
-		guard let binary = PHPStan.binary(root: root, which: login.which) else {
+		var container: PHPContainer?
+		if project.phpService != nil {
+			let found = await project.phpContainer(login: login, environment: environment)
+			guard !token.isCancelled else { return }
+			switch found {
+			case .success(let found): container = found
+			case .failure(let failure):
+				stop()
+				status = .failed(failure.message)
+				return
+			}
+		}
+		// In a container the project's PHPStan, else the one on its PATH.
+		let installed = container == nil ? login.which : { $0 }
+		guard let binary = PHPStan.binary(root: root, which: installed) else {
 			stop()
 			status = .notFound
 			return
 		}
-		let started = Date(), timeout = whole ? Self.projectTimeout : Self.fileTimeout
+		let started = Date(), timeout = whole ? Self.projectTimeout : Self.fileTimeout, service = container
 		let result = await withCheckedContinuation { done in
 			DispatchQueue.global(qos: .utility).async {
 				done.resume(returning: PHPStan.analyse(files, binary: binary, root: root, environment: environment,
-				                                       timeout: timeout, cancel: token))
+				                                       container: service, timeout: timeout, cancel: token))
 			}
 		}
 		// Stopped, or replaced by a newer run.

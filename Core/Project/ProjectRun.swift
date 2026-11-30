@@ -11,6 +11,19 @@ nonisolated public enum ProjectRun {
 		public let directory: URL
 		/// Set for a test run, whose failures can be listed.
 		public var suite: Suite?
+		/// Set for a PHP command that runs in a Compose service.
+		public var container: PHPContainer?
+
+		/// What the terminal starts: the command itself, or `docker` running it in its service.
+		public func contained() -> Command {
+			guard let container else { return self }
+			return Command(title: title, executable: container.docker,
+			               arguments: container.arguments(executable, arguments, terminal: true), directory: directory,
+			               suite: suite, container: container)
+		}
+
+		/// Whether it needs PHP: Composer, a PHP file or its tests.
+		public var needsPHP: Bool { suite == .phpunit || suite == .tester || ["php", "composer"].contains(executable) }
 
 		/// The same run, which also writes what `TestReport` reads into `report`.
 		public func reporting(to report: URL) -> Command {
@@ -31,7 +44,8 @@ nonisolated public enum ProjectRun {
 			case nil:
 				break
 			}
-			return Command(title: title, executable: executable, arguments: arguments, directory: directory, suite: suite)
+			return Command(title: title, executable: executable, arguments: arguments, directory: directory, suite: suite,
+			               container: container)
 		}
 	}
 

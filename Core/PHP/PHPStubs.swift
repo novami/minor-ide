@@ -8,17 +8,21 @@ nonisolated public enum PHPStubs {
 
 	/// The cached stub file for `php`, generated first when missing; nil when PHP fails.
 	/// The interpreter runs only the app's own script, outside any project. Call off the main thread.
-	public static func file(php: String, environment: [String: String], cache: URL = defaultCache,
-	                        timeout: TimeInterval = 20) -> URL? {
+	public static func file(php: String, environment: [String: String], container: PHPContainer? = nil,
+	                        cache: URL = defaultCache, timeout: TimeInterval = 20) -> URL? {
 		let fm = FileManager.default
 		guard (try? fm.createDirectory(at: cache, withIntermediateDirectories: true)) != nil else { return nil }
 		// A minimal environment: enough for the interpreter and version manager shims.
-		let environment = environment.filter { ["PATH", "HOME", "TMPDIR"].contains($0.key) }
-		guard let version = run(php, PHPStubScript.fingerprint, environment, timeout: timeout) else { return nil }
+		// Docker needs the whole environment to reach its engine.
+		let environment = container == nil ? environment.filter { ["PATH", "HOME", "TMPDIR"].contains($0.key) } : environment
+		func run(_ script: String) -> Data? {
+			Self.run(php, script, environment, container: container, timeout: timeout)
+		}
+		guard let version = run(PHPStubScript.fingerprint) else { return nil }
 		let key = SHA256.hash(data: version + Data(PHPStubScript.declarations.utf8))
 		let file = cache.appendingPathComponent(key.prefix(16).map { String(format: "%02x", $0) }.joined() + ".php")
 		if fm.fileExists(atPath: file.path) { return file }
-		guard let stubs = run(php, PHPStubScript.declarations, environment, timeout: timeout),
+		guard let stubs = run(PHPStubScript.declarations),
 		      // Cut off output (a crash, a full disk) is not cached.
 		      stubs.suffix(64).range(of: Data(PHPStubScript.endMarker.utf8)) != nil,
 		      (try? stubs.write(to: file, options: .atomic)) != nil else { return nil }
@@ -31,10 +35,12 @@ nonisolated public enum PHPStubs {
 	}
 
 	/// The standard output of `php -r script`.
-	private static func run(_ php: String, _ script: String, _ environment: [String: String], timeout: TimeInterval) -> Data? {
-		let arguments = ["-d", "display_errors=stderr", "-d", "auto_prepend_file=", "-d", "xdebug.mode=off", "-r", script]
-		let result = ToolProcess.run(php, arguments, environment: environment, directory: URL(fileURLWithPath: "/"),
-		                             timeout: timeout, limit: maxSize)
+	private static func run(_ php: String, _ script: String, _ environment: [String: String], container: PHPContainer?,
+	                        timeout: TimeInterval) -> Data? {
+		var arguments = ["-d", "display_errors=stderr", "-d", "auto_prepend_file=", "-d", "xdebug.mode=off", "-r", script]
+		if let container { arguments = container.arguments("php", arguments, terminal: false) }
+		let result = ToolProcess.run(php, arguments, environment: environment,
+		                             directory: container?.root ?? URL(fileURLWithPath: "/"), timeout: timeout, limit: maxSize)
 		return result?.status == 0 ? result?.stdout : nil
 	}
 }

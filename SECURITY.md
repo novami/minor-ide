@@ -25,6 +25,7 @@ connections.
 | Terminal output | a remote host reads the clipboard or disguises a link | OSC 52 can neither read nor write the clipboard; links open only for `http`, `https` and `mailto` |
 | Credentials in a clone address | a token in the process table and `.git/config` | addresses with a password or token are refused; `http://` and `git://` are refused; hooks and the `ext` transport are off |
 | Docker escape to the host | a Compose file with privileged mode, host sharing or a mount of `~` | no Docker command in Restricted Mode; before Up the files are read again and such settings must be confirmed (a warning, not a sandbox: builds and images run what the project says); Down and removal of containers never remove volumes, images are never removed by force, and both removals say first what goes away |
+| PHP in a container | a project names another service or program in `.minoride/local.json` | read only in trusted projects, only a service the Compose file declares; no fallback to another PHP; paths in reports are mapped back and only files inside the project are linked |
 | Man in the middle | forged SSH host | Git runs SSH with `StrictHostKeyChecking=yes` (unless `GIT_SSH_COMMAND` is already set) |
 | Forged update | compromised GitHub account | MinorUpdater: HTTPS only, SHA-256 of the archive, same Developer ID Team ID, no downgrade |
 | Compromised dependency or CI | moved tag, malicious new version | `Package.resolved` pins commits (SwiftTerm to an exact version), workflows and GitHub Actions are pinned by commit, release secrets are passed one by one |
@@ -37,7 +38,8 @@ connections.
 Git, gopls, `go`, PHPStan and Docker get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
 `GOFLAGS`, `SSH_AUTH_SOCK`, `DOCKER_HOST` and `DOCKER_CONTEXT` taken from the login shell. The terminal starts a login shell with the
 app's environment. Variables set for the app are therefore visible to all of them. The PHP that
-generates stubs gets only `PATH`, `HOME` and `TMPDIR`.
+generates stubs gets only `PATH`, `HOME` and `TMPDIR`; with PHP in a container it is started through
+`docker compose exec`, which gets the environment of Docker.
 
 ## Planned
 

@@ -183,6 +183,10 @@ nonisolated extension L10n {
 			"notInstalled": "Docker is not installed.",
 			"notRunning": "Docker is not running. Start it and refresh.",
 			"panelEmpty": "The services of the project’s Compose file appear here.",
+			"phpIn": "Docker service {name}",
+			"phpNoService": "The Compose file declares no service {name}. Choose the PHP again in File › Toolchains….",
+			"phpNotMounted": "The service {name} does not mount the project folder, so its PHP cannot work with the project.",
+			"phpRestricted": "PHP in a container is off in Restricted Mode.",
 			"refresh": "Refresh",
 			"remove": "Remove",
 			"removeContainers": {
@@ -700,7 +704,7 @@ nonisolated extension L10n {
 		},
 		"toolchains": {
 			"defaultFromPath": "Default from PATH",
-			"info": "Used for PHP’s built-in declarations, PHPStan and gopls in this project. The choice is saved in .minoride/local.json; the terminal is not affected.",
+			"info": "Applies to built-in PHP declarations, PHPStan and gopls in this project; a Docker service also runs PHP files, PHP tests and Composer. The choice is stored in .minoride/local.json and does not change the terminal.",
 			"menu": "Toolchains…",
 			"missing": "Not installed: {path}",
 			"title": "Toolchains of this project"
@@ -945,6 +949,10 @@ nonisolated public enum Strings {
 		public static var notInstalled: String { L10n.string("docker.notInstalled") }
 		public static var notRunning: String { L10n.string("docker.notRunning") }
 		public static var panelEmpty: String { L10n.string("docker.panelEmpty") }
+		public static func phpIn(name: some CustomStringConvertible) -> String { L10n.string("docker.phpIn", ["name": .text(String(describing: name))]) }
+		public static func phpNoService(name: some CustomStringConvertible) -> String { L10n.string("docker.phpNoService", ["name": .text(String(describing: name))]) }
+		public static func phpNotMounted(name: some CustomStringConvertible) -> String { L10n.string("docker.phpNotMounted", ["name": .text(String(describing: name))]) }
+		public static var phpRestricted: String { L10n.string("docker.phpRestricted") }
 		public static var refresh: String { L10n.string("docker.refresh") }
 		public static var remove: String { L10n.string("docker.remove") }
 		public static func removeContainers(count: Int) -> String { L10n.string("docker.removeContainers", count: count) }
