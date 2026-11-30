@@ -143,6 +143,7 @@ final class Project {
 		self.paths.update(changed: paths)
 		php?.changed(paths)
 		phpstan.filesChanged(paths)
+		git.filesChanged()
 		if paths.contains(where: { $0.hasSuffix("/HEAD") }) { refreshGitHead() }
 		// A commit, checkout or reset moved HEAD or a branch: the change gutters compare anew.
 		if paths.contains(where: { $0.contains("/.git/") && ($0.hasSuffix("/HEAD") || $0.contains("/.git/refs/") || $0.hasSuffix("/packed-refs")) }) {
@@ -212,6 +213,7 @@ final class Project {
 	private(set) lazy var usages = UsagesPanel(project: self)
 	private(set) lazy var problems = ProblemsPanel(project: self)
 	private(set) lazy var testResults = TestsPanel(project: self)
+	private(set) lazy var git = GitPanel(project: self)
 	/// Back and Forward of the project's windows.
 	let jumps = JumpHistory()
 
@@ -226,6 +228,7 @@ final class Project {
 	func close() {
 		languageServers.close()
 		phpstan.reset()
+		git.stop()
 		php?.stop()
 		php = nil
 		if hasTerminal { terminal.stop() }

@@ -316,6 +316,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		revealInSidebar()
 		documents.forEach { $0.checkDisk() }
 		project?.refreshGitHead()
+		project?.git.filesChanged() // a commit or checkout while away
 		if let url { project?.noteOpened(url) }
 	}
 
@@ -418,6 +419,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case PanelView.searchSection: project?.findInFiles.focus(query: nil)
 		case PanelView.languageServersSection, PanelView.usagesSection, PanelView.problemsSection,
 		     PanelView.testsSection: break
+		case PanelView.gitSection: project?.git.focus()
 		default: focusTerminal(evenIfCollapsed: true)
 		}
 	}
@@ -439,6 +441,15 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		if item.isCollapsed { togglePanel(item) }
 		// The focus doesn't stay in a hidden view.
 		if terminalHadFocus { project.testResults.focus() }
+	}
+
+	/// Git › Show Changes: the Git section of the bottom panel, with the commit message focused.
+	@objc func showGitChanges(_ sender: Any?) {
+		guard let project, let bottomPanel, let item = panels?.bottom else { return }
+		attachTerminal()
+		bottomPanel.select(PanelView.gitSection)
+		if item.isCollapsed { togglePanel(item) }
+		project.git.focus()
 	}
 
 	/// View › New Terminal Tab (⌃⇧`): another shell in the bottom panel.
@@ -484,6 +495,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.setContent(project.usages.view, at: PanelView.usagesSection)
 		bottomPanel.setContent(project.problems.view, at: PanelView.problemsSection)
 		bottomPanel.setContent(project.testResults.view, at: PanelView.testsSection)
+		bottomPanel.setContent(project.git.view, at: PanelView.gitSection)
 		bottomPanel.setContent(project.languageServersPanel.view, at: PanelView.languageServersSection)
 	}
 

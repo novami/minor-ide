@@ -1,0 +1,524 @@
+import AppKit
+
+/// Git: a section of the bottom panel with the changed files, each checked when it is in the
+/// next commit, and the commit message. Nothing runs in Restricted Mode.
+@MainActor
+final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTextViewDelegate, NSMenuDelegate {
+	let view = GitPanelView()
+	private let project: Project
+	private let status = NSTextField(labelWithString: "")
+	private let table = GitTable()
+	private let messageScroll = NSTextView.scrollableTextView()
+	private lazy var message = messageScroll.documentView as? NSTextView ?? NSTextView()
+	private let amend = NSButton(checkboxWithTitle: Strings.git.amend, target: nil, action: nil)
+	private let commitButton = NSButton(title: Strings.git.commit, target: nil, action: nil)
+	private let stageAllButton = NSButton(title: Strings.git.stageAll, target: nil, action: nil)
+
+	private var root: URL?
+	private var state = GitStatus()
+	private var isRepository = false
+	/// What Git said when the status could not be read.
+	private var statusFailure: String?
+	/// A command that changes the repository is running.
+	private var busy = false
+	private var committing: CancelToken?
+	private var refreshing = false
+	private var refreshAgain = false
+	private var refreshPending = false
+	/// The message written before Amend replaced it.
+	private var ownMessage = ""
+	private var compareWindows: [CompareWindow] = []
+
+	init(project: Project) {
+		self.project = project
+		super.init()
+		build()
+		view.onShow = { [weak self] in self?.refresh() }
+		project.onTrustChange.append { [weak self] in self?.refresh() }
+		update()
+	}
+
+	private func build() {
+		status.textColor = .secondaryLabelColor
+		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		status.lineBreakMode = .byTruncatingTail
+		status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+		table.addTableColumn(NSTableColumn(identifier: .init("change")))
+		table.headerView = nil
+		table.style = .plain
+		table.rowSizeStyle = .small
+		table.rowHeight = 20
+		table.allowsMultipleSelection = true
+		table.dataSource = self
+		table.delegate = self
+		table.target = self
+		table.doubleAction = #selector(rowOpened(_:))
+		table.onReturn = { [weak self] in self?.showDiff() }
+		table.onSpace = { [weak self] in self?.toggleSelected() }
+		table.setAccessibilityLabel(Strings.git.changes)
+		let menu = NSMenu()
+		menu.delegate = self
+		table.menu = menu
+		let list = NSScrollView()
+		list.documentView = table
+		list.hasVerticalScroller = true
+		list.autohidesScrollers = true
+		list.drawsBackground = false
+
+		let text = messageScroll
+		text.borderType = .bezelBorder
+		message.isRichText = false
+		message.allowsUndo = true
+		message.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+		message.isAutomaticQuoteSubstitutionEnabled = false
+		message.isAutomaticDashSubstitutionEnabled = false
+		message.isAutomaticTextReplacementEnabled = false
+		message.delegate = self
+		message.setAccessibilityLabel(Strings.git.message)
+
+		for (button, action) in [(amend, #selector(toggleAmend(_:))), (commitButton, #selector(commit(_:))),
+		                         (stageAllButton, #selector(stageAll(_:)))] {
+			button.target = self
+			button.action = action
+			button.controlSize = .small
+		}
+		commitButton.keyEquivalent = "\r"
+		commitButton.keyEquivalentModifierMask = .command
+
+		for v in [status, stageAllButton, list, text, amend, commitButton] as [NSView] {
+			v.translatesAutoresizingMaskIntoConstraints = false
+			view.addSubview(v)
+		}
+		NSLayoutConstraint.activate([
+			status.centerYAnchor.constraint(equalTo: stageAllButton.centerYAnchor),
+			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
+			status.trailingAnchor.constraint(lessThanOrEqualTo: stageAllButton.leadingAnchor, constant: -8),
+			stageAllButton.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
+			stageAllButton.trailingAnchor.constraint(equalTo: list.trailingAnchor, constant: -8),
+			list.topAnchor.constraint(equalTo: stageAllButton.bottomAnchor, constant: 6),
+			list.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			list.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+			list.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.55),
+			text.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
+			text.leadingAnchor.constraint(equalTo: list.trailingAnchor, constant: 8),
+			text.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+			text.bottomAnchor.constraint(equalTo: commitButton.topAnchor, constant: -6),
+			amend.leadingAnchor.constraint(equalTo: text.leadingAnchor),
+			amend.centerYAnchor.constraint(equalTo: commitButton.centerYAnchor),
+			amend.trailingAnchor.constraint(lessThanOrEqualTo: commitButton.leadingAnchor, constant: -8),
+			commitButton.trailingAnchor.constraint(equalTo: text.trailingAnchor),
+			commitButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -6),
+		])
+	}
+
+	/// Puts the keyboard focus on the commit message.
+	func focus() { view.window?.makeFirstResponder(message) }
+
+	/// Stops a running commit when the project closes.
+	func stop() { committing?.cancel() }
+
+	// MARK: Status
+
+	/// Reads the status once per burst of file events, and only while the panel is on screen
+	/// (it reads again when shown).
+	func filesChanged() {
+		guard view.window != nil, !refreshPending else { return }
+		refreshPending = true
+		DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+			self?.refreshPending = false
+			self?.refresh()
+		}
+	}
+
+	func refresh() {
+		guard project.isTrusted else {
+			root = nil
+			state = GitStatus()
+			isRepository = false
+			return update()
+		}
+		guard !refreshing else { return refreshAgain = true }
+		refreshing = true
+		let folder = project.url
+		Task {
+			let git = await ToolsModel.shared.gitTool()
+			let result = await Task.detached(priority: .userInitiated) { () -> (URL, Result<GitStatus, GitFailure>)? in
+				guard let git, let root = git.repositoryRoot(of: folder) else { return nil }
+				return (root, git.status(in: root))
+			}.value
+			refreshing = false
+			if project.isTrusted {
+				root = result?.0
+				isRepository = result != nil
+				let selected = Set(selectedChanges.map(\.path))
+				state = GitStatus()
+				statusFailure = nil
+				switch result?.1 {
+				case .success(let status): state = status
+				case .failure(let failure): statusFailure = failure.message
+				case nil: break
+				}
+				table.reloadData()
+				table.selectRowIndexes(IndexSet(state.changes.indices.filter { selected.contains(state.changes[$0].path) }),
+				                       byExtendingSelection: false)
+				update()
+			}
+			if refreshAgain {
+				refreshAgain = false
+				refresh()
+			}
+		}
+	}
+
+	private func update() {
+		if !project.isTrusted || !isRepository { table.reloadData() }
+		let old = status.stringValue
+		let staged = state.changes.count { $0.staging != .none }
+		if committing != nil {
+			status.stringValue = Strings.git.committing
+		} else if !project.isTrusted {
+			status.stringValue = Strings.git.restricted
+		} else if !isRepository {
+			status.stringValue = Strings.git.noRepository
+		} else if statusFailure != nil {
+			status.stringValue = Strings.git.failed
+		} else {
+			let branch = state.branch ?? Strings.git.detached
+			let summary = state.changes.isEmpty ? Strings.git.clean : Strings.git.stagedCount(staged: staged, count: state.changes.count)
+			status.stringValue = branch + " — " + summary
+		}
+		status.toolTip = statusFailure
+		if status.stringValue != old { NSAccessibility.post(element: status, notification: .valueChanged) }
+		let ready = isRepository && statusFailure == nil && !busy
+		message.isEditable = isRepository && committing == nil
+		amend.isEnabled = ready
+		stageAllButton.isEnabled = ready && state.changes.contains { $0.kind != .conflicted && $0.staging != .full }
+		commitButton.title = committing == nil ? Strings.git.commit : Strings.common.cancel
+		let hasMessage = !message.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+		let hasConflict = state.changes.contains { $0.kind == .conflicted }
+		// Amend may change only the message; a finished merge may have nothing staged.
+		let hasContent = staged > 0 || amend.state == .on || isMerging
+		commitButton.isEnabled = committing != nil || ready && hasMessage && hasContent && !hasConflict
+	}
+
+	private var isMerging: Bool {
+		guard let root, let git = GitHead.gitDirectory(for: root) else { return false }
+		return FileManager.default.fileExists(atPath: git.appendingPathComponent("MERGE_HEAD").path)
+	}
+
+	func textDidChange(_ notification: Notification) { update() }
+
+	// MARK: Commands
+
+	/// Runs a command that changes the repository, shows its failure and reads the status again.
+	private func perform<T: Sendable>(_ command: @escaping @Sendable (GitTool, URL) -> Result<T, GitFailure>,
+	                                  success: (() -> Void)? = nil) {
+		guard project.isTrusted, !busy, let root else { return }
+		busy = true
+		update()
+		Task {
+			let git = await ToolsModel.shared.gitTool()
+			var result: Result<T, GitFailure>?
+			if let git, project.isTrusted {
+				result = await Task.detached(priority: .userInitiated) { command(git, root) }.value
+			}
+			let cancelled = committing?.isCancelled == true
+			busy = false
+			committing = nil
+			switch result {
+			case .success: success?()
+			case .failure(let failure): if !cancelled { report(failure) }
+			case nil: break
+			}
+			update()
+			refresh()
+		}
+	}
+
+	/// Git reads the files from disk. False (with a message) when one cannot be saved
+	/// without asking.
+	private func save(_ changes: [GitChange]) -> Bool {
+		guard let root else { return false }
+		for change in changes {
+			guard let doc = FileDocument.document(for: root.appendingPathComponent(change.path)),
+			      doc.isEdited, !doc.autoSave() else { continue }
+			show(Strings.run.saveFirst(name: (change.path as NSString).lastPathComponent), detail: "")
+			return false
+		}
+		return true
+	}
+
+	private func stage(_ changes: [GitChange]) {
+		guard !changes.isEmpty, save(changes) else { return }
+		let paths = changes.map(\.path)
+		perform { $0.stage(paths, in: $1) }
+	}
+
+	private func unstage(_ changes: [GitChange]) {
+		guard !changes.isEmpty else { return }
+		perform { $0.unstage(changes, in: $1) }
+	}
+
+	/// A conflicted file is only added one at a time, so it is never marked resolved by accident.
+	@objc private func stageAll(_ sender: Any?) {
+		stage(state.changes.filter { $0.kind != .conflicted && $0.staging != .full })
+	}
+
+	@objc private func toggle(_ sender: NSButton) {
+		let row = table.row(for: sender)
+		guard state.changes.indices.contains(row) else { return }
+		let change = state.changes[row]
+		if change.staging == .full { unstage([change]) } else { stage([change]) }
+		table.reloadData(forRowIndexes: [row], columnIndexes: [0]) // until the status is read
+	}
+
+	private func toggleSelected() {
+		let changes = selectedChanges
+		if changes.allSatisfy({ $0.staging == .full }) {
+			unstage(changes)
+		} else {
+			stage(changes.filter { $0.staging != .full })
+		}
+	}
+
+	@objc private func toggleAmend(_ sender: Any?) {
+		guard amend.state == .on else {
+			message.string = ownMessage
+			return update()
+		}
+		ownMessage = message.string
+		update()
+		guard ownMessage.isEmpty, let root else { return }
+		Task {
+			guard let git = await ToolsModel.shared.gitTool(), project.isTrusted else { return }
+			let last = await Task.detached { git.lastMessage(in: root) }.value
+			guard amend.state == .on, message.string.isEmpty, let last else { return }
+			message.string = last
+			update()
+		}
+	}
+
+	@objc private func commit(_ sender: Any?) {
+		if let committing { return committing.cancel() }
+		let text = message.string.trimmingCharacters(in: .whitespacesAndNewlines)
+		let isAmend = amend.state == .on
+		let token = CancelToken()
+		guard project.isTrusted, !busy, root != nil, !text.isEmpty else { return }
+		committing = token
+		perform({ $0.commit(message: text, amend: isAmend, in: $1, cancel: token) }, success: { [weak self] in
+			self?.message.string = ""
+			self?.ownMessage = ""
+			self?.amend.state = .off
+		})
+	}
+
+	@objc private func discard(_ sender: Any?) {
+		let changes = targetChanges.filter(\.canDiscard)
+		guard let window = view.window, !changes.isEmpty else { return }
+		let alert = NSAlert()
+		alert.messageText = changes.count == 1 ? Strings.git.discardQuestion(name: changes[0].path)
+			: Strings.git.discardSeveralQuestion(count: changes.count)
+		alert.informativeText = Strings.git.discardDetail
+		alert.addButton(withTitle: Strings.git.discard).hasDestructiveAction = true
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.beginSheetModal(for: window) { [weak self] response in
+			// Saved first, so the copy in the Trash is what the editor shows.
+			guard response == .alertFirstButtonReturn, let self, save(changes) else { return }
+			perform { git, root -> Result<Void, GitFailure> in
+				for change in changes {
+					if case .failure(let failure) = git.discard(change, in: root) { return .failure(failure) }
+				}
+				return .success(())
+			}
+		}
+	}
+
+	private func report(_ failure: GitFailure) {
+		// The end of a long hook output says what went wrong.
+		let lines = failure.message.split(separator: "\n", omittingEmptySubsequences: false).suffix(20)
+		show(Strings.git.failed, detail: lines.joined(separator: "\n"))
+	}
+
+	private func show(_ title: String, detail: String) {
+		guard let window = view.window ?? NSApp.keyWindow else { return }
+		let alert = NSAlert()
+		alert.messageText = title
+		alert.informativeText = detail
+		alert.beginSheetModal(for: window)
+	}
+
+	// MARK: Rows
+
+	private var selectedChanges: [GitChange] {
+		table.selectedRowIndexes.filter { state.changes.indices.contains($0) }.map { state.changes[$0] }
+	}
+
+	/// The rows a context menu acts on: the selection when clicked inside it.
+	private var targetChanges: [GitChange] {
+		let clicked = table.clickedRow
+		guard state.changes.indices.contains(clicked), !table.selectedRowIndexes.contains(clicked) else { return selectedChanges }
+		return [state.changes[clicked]]
+	}
+
+	func menuNeedsUpdate(_ menu: NSMenu) {
+		menu.removeAllItems()
+		let changes = targetChanges
+		guard !changes.isEmpty else { return }
+		menu.autoenablesItems = false
+		func add(_ title: String, _ action: Selector, enabled: Bool = true) {
+			let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+			item.target = self
+			item.isEnabled = enabled
+		}
+		let single = changes.count == 1 ? changes[0] : nil
+		add(Strings.git.showDiff, #selector(showDiffItem(_:)), enabled: single != nil)
+		add(Strings.git.openFile, #selector(openFileItem(_:)), enabled: single.map { $0.kind != .deleted } ?? false)
+		menu.addItem(.separator())
+		add(Strings.git.stage, #selector(stageItem(_:)), enabled: !busy && changes.contains { $0.staging != .full })
+		add(Strings.git.unstage, #selector(unstageItem(_:)), enabled: !busy && changes.contains { $0.staging != .none })
+		menu.addItem(.separator())
+		add(Strings.git.discardEllipsis, #selector(discard(_:)), enabled: !busy && changes.contains(where: \.canDiscard))
+	}
+
+	@objc private func stageItem(_ sender: Any?) { stage(targetChanges.filter { $0.staging != .full }) }
+	@objc private func unstageItem(_ sender: Any?) { unstage(targetChanges.filter { $0.staging != .none }) }
+	@objc private func showDiffItem(_ sender: Any?) { targetChanges.first.map(showDiff) }
+
+	@objc private func openFileItem(_ sender: Any?) {
+		guard let root, let change = targetChanges.first, let app = NSApp.delegate as? AppDelegate else { return }
+		app.open(root.appendingPathComponent(change.path), from: project)
+	}
+
+	@objc private func rowOpened(_ sender: Any?) {
+		if state.changes.indices.contains(table.clickedRow) { showDiff(state.changes[table.clickedRow]) }
+	}
+
+	private func showDiff() { selectedChanges.first.map(showDiff) }
+
+	/// HEAD against the file in the editor or on disk.
+	private func showDiff(_ change: GitChange) {
+		guard project.isTrusted, let root, !change.path.hasSuffix("/"), !change.isSubmodule else { return }
+		let file = root.appendingPathComponent(change.path)
+		let editor = change.kind == .deleted ? nil : FileDocument.document(for: file)?.text.rope.string
+		Task {
+			guard let git = await ToolsModel.shared.gitTool(), project.isTrusted else { return }
+			let (old, new) = await Task.detached(priority: .userInitiated) {
+				(git.headContents(path: change.original ?? change.path, in: root), try? Data(contentsOf: file))
+			}.value
+			let limit = 8 << 20
+			func text(_ data: Data?) -> String? {
+				guard let data else { return "" }
+				guard data.count <= limit, !data.prefix(8000).contains(0) else { return nil }
+				return TextFile.load(data).text
+			}
+			guard let before = text(old), let after = editor ?? text(new) else {
+				return show(Strings.git.noDiff, detail: "")
+			}
+			let compare = CompareWindow(title: file.lastPathComponent, old: LineChanges.lines(before).joined(separator: "\n"),
+			                            new: LineChanges.lines(after).joined(separator: "\n"),
+			                            oldLabel: Strings.git.committed, newLabel: Strings.git.working)
+			compare.onClose = { [weak self, weak compare] in self?.compareWindows.removeAll { $0 === compare } }
+			compareWindows.append(compare)
+		}
+	}
+
+	// MARK: Table
+
+	func numberOfRows(in tableView: NSTableView) -> Int { state.changes.count }
+
+	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+		let id = NSUserInterfaceItemIdentifier("ChangeRow")
+		let cell = tableView.makeView(withIdentifier: id, owner: self) as? GitChangeCell ?? GitChangeCell(id)
+		let change = state.changes[row]
+		let (letter, kind, color) = Self.look(change.kind)
+		cell.check.target = self
+		cell.check.action = #selector(toggle(_:))
+		cell.check.state = switch change.staging {
+		case .none: .off
+		case .partial: .mixed
+		case .full: .on
+		}
+		cell.check.isEnabled = !busy
+		cell.check.setAccessibilityLabel(Strings.git.inCommit(name: change.path))
+		let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+		let text = NSMutableAttributedString(string: letter + "  ", attributes: [
+			.font: NSFont.monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .bold), .foregroundColor: color,
+		])
+		let name = change.path.hasSuffix("/") ? change.path : (change.path as NSString).lastPathComponent
+		text.append(NSAttributedString(string: name, attributes: [.font: small]))
+		var detail = change.path.hasSuffix("/") ? "" : (change.path as NSString).deletingLastPathComponent
+		if let original = change.original { detail = "← " + original }
+		if !detail.isEmpty {
+			text.append(NSAttributedString(string: "  " + detail,
+			                               attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
+		}
+		cell.textField?.attributedStringValue = text
+		cell.textField?.setAccessibilityLabel(kind + ", " + change.path)
+		cell.toolTip = kind + ": " + change.path
+		return cell
+	}
+
+	private static func look(_ kind: GitChange.Kind) -> (String, String, NSColor) {
+		switch kind {
+		case .modified: ("M", Strings.git.modified, .systemBlue)
+		case .added: ("A", Strings.git.added, .systemGreen)
+		case .deleted: ("D", Strings.git.deleted, .secondaryLabelColor)
+		case .renamed: ("R", Strings.git.renamed, .systemPurple)
+		case .untracked: ("?", Strings.git.untracked, .systemGreen)
+		case .conflicted: ("!", Strings.git.conflicted, .systemRed)
+		}
+	}
+}
+
+/// Tells the panel when it comes on screen.
+final class GitPanelView: NSView {
+	var onShow: (() -> Void)?
+
+	override func viewDidMoveToWindow() {
+		super.viewDidMoveToWindow()
+		if window != nil { onShow?() }
+	}
+}
+
+/// Return shows the selected change, Space puts it in or out of the commit.
+final class GitTable: NSTableView {
+	var onReturn: (() -> Void)?
+	var onSpace: (() -> Void)?
+
+	override func keyDown(with event: NSEvent) {
+		switch event.keyCode {
+		case 36, 76: onReturn?()
+		case 49: onSpace?()
+		default: super.keyDown(with: event)
+		}
+	}
+}
+
+/// A check box and the file.
+final class GitChangeCell: NSTableCellView {
+	let check = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+
+	init(_ id: NSUserInterfaceItemIdentifier) {
+		super.init(frame: .zero)
+		identifier = id
+		check.allowsMixedState = true
+		check.controlSize = .small
+		let text = NSTextField(labelWithString: "")
+		text.lineBreakMode = .byTruncatingTail
+		textField = text
+		for v in [check, text] as [NSView] {
+			v.translatesAutoresizingMaskIntoConstraints = false
+			addSubview(v)
+		}
+		NSLayoutConstraint.activate([
+			check.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+			check.centerYAnchor.constraint(equalTo: centerYAnchor),
+			text.leadingAnchor.constraint(equalTo: check.trailingAnchor, constant: 4),
+			text.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+			text.centerYAnchor.constraint(equalTo: centerYAnchor),
+		])
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("not supported") }
+}

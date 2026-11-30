@@ -209,6 +209,45 @@ nonisolated extension L10n {
 			},
 			"tabs": "Tabs"
 		},
+		"git": {
+			"added": "Added",
+			"amend": "Amend last commit",
+			"changes": "Changes",
+			"clean": "no changes",
+			"commit": "Commit",
+			"committed": "Last commit",
+			"committing": "Committing…",
+			"conflicted": "Conflict",
+			"deleted": "Deleted",
+			"detached": "Detached HEAD",
+			"discard": "Discard Changes",
+			"discardDetail": "The files return to their state in the last commit. Their current versions move to the Trash.",
+			"discardEllipsis": "Discard Changes…",
+			"discardQuestion": "Discard the changes of “{name}”?",
+			"discardSeveralQuestion": {
+				"one": "Discard the changes of {count} file?",
+				"other": "Discard the changes of {count} files?"
+			},
+			"failed": "The Git command failed.",
+			"inCommit": "Include {name} in the commit",
+			"message": "Commit message",
+			"modified": "Modified",
+			"noDiff": "A binary or very large file has no comparison.",
+			"noRepository": "Not a Git repository.",
+			"noRepositoryTitle": "No Repository",
+			"openFile": "Open File",
+			"panelEmpty": "Changes of the project’s Git repository appear here.",
+			"renamed": "Renamed",
+			"restricted": "Git does not run in Restricted Mode.",
+			"showChanges": "Show Changes",
+			"showDiff": "Compare with Last Commit",
+			"stage": "Include in Commit",
+			"stageAll": "Include All",
+			"stagedCount": "{staged} of {count} in the commit",
+			"unstage": "Remove from Commit",
+			"untracked": "Untracked",
+			"working": "Current"
+		},
 		"gitGutter": {
 			"addedLines": "Added lines",
 			"changedLines": "Changed lines",
@@ -861,6 +900,42 @@ nonisolated public enum Strings {
 		public static var plainText: String { L10n.string("format.plainText") }
 		public static func spaceCount(count: Int) -> String { L10n.string("format.spaceCount", count: count) }
 		public static var tabs: String { L10n.string("format.tabs") }
+	}
+	nonisolated public enum git {
+		public static var added: String { L10n.string("git.added") }
+		public static var amend: String { L10n.string("git.amend") }
+		public static var changes: String { L10n.string("git.changes") }
+		public static var clean: String { L10n.string("git.clean") }
+		public static var commit: String { L10n.string("git.commit") }
+		public static var committed: String { L10n.string("git.committed") }
+		public static var committing: String { L10n.string("git.committing") }
+		public static var conflicted: String { L10n.string("git.conflicted") }
+		public static var deleted: String { L10n.string("git.deleted") }
+		public static var detached: String { L10n.string("git.detached") }
+		public static var discard: String { L10n.string("git.discard") }
+		public static var discardDetail: String { L10n.string("git.discardDetail") }
+		public static var discardEllipsis: String { L10n.string("git.discardEllipsis") }
+		public static func discardQuestion(name: some CustomStringConvertible) -> String { L10n.string("git.discardQuestion", ["name": .text(String(describing: name))]) }
+		public static func discardSeveralQuestion(count: Int) -> String { L10n.string("git.discardSeveralQuestion", count: count) }
+		public static var failed: String { L10n.string("git.failed") }
+		public static func inCommit(name: some CustomStringConvertible) -> String { L10n.string("git.inCommit", ["name": .text(String(describing: name))]) }
+		public static var message: String { L10n.string("git.message") }
+		public static var modified: String { L10n.string("git.modified") }
+		public static var noDiff: String { L10n.string("git.noDiff") }
+		public static var noRepository: String { L10n.string("git.noRepository") }
+		public static var noRepositoryTitle: String { L10n.string("git.noRepositoryTitle") }
+		public static var openFile: String { L10n.string("git.openFile") }
+		public static var panelEmpty: String { L10n.string("git.panelEmpty") }
+		public static var renamed: String { L10n.string("git.renamed") }
+		public static var restricted: String { L10n.string("git.restricted") }
+		public static var showChanges: String { L10n.string("git.showChanges") }
+		public static var showDiff: String { L10n.string("git.showDiff") }
+		public static var stage: String { L10n.string("git.stage") }
+		public static var stageAll: String { L10n.string("git.stageAll") }
+		public static func stagedCount(staged: some CustomStringConvertible, count: some CustomStringConvertible) -> String { L10n.string("git.stagedCount", ["staged": .text(String(describing: staged)), "count": .text(String(describing: count))]) }
+		public static var unstage: String { L10n.string("git.unstage") }
+		public static var untracked: String { L10n.string("git.untracked") }
+		public static var working: String { L10n.string("git.working") }
 	}
 	nonisolated public enum gitGutter {
 		public static var addedLines: String { L10n.string("gitGutter.addedLines") }
