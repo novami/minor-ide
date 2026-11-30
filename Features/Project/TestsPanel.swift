@@ -89,7 +89,10 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 		runs.append(item)
 		reload()
 		let root = project.url
-		terminal.run(command.reporting(to: report), environment: environment) { [weak self] status in
+		// A container writes the report into its own temporary folder; it is fetched afterwards.
+		let remote = command.container.map { _ in "/tmp/" + report.lastPathComponent }
+		let started = command.reporting(to: remote.map { URL(fileURLWithPath: $0) } ?? report).contained()
+		terminal.run(started, environment: environment) { [weak self] status in
 			guard let status else {
 				// The tab was closed or taken over: nothing to say about this run.
 				try? FileManager.default.removeItem(at: report)
@@ -100,6 +103,9 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 			Task { [weak self] in
 				let failures = await Task.detached {
 					defer { try? FileManager.default.removeItem(at: report) }
+					if let container = command.container, let remote {
+						container.fetch(remote, to: report, environment: environment)
+					}
 					return TestReport.failures(of: command, report: report, root: root)
 				}.value
 				self?.finish(item, failures ?? [], status: status)

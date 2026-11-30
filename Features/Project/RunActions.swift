@@ -47,15 +47,29 @@ extension DocumentWindow {
 			let (login, environment) = await project.toolEnvironment()
 			// The project may have been closed or restricted meanwhile.
 			guard project.isTrusted, window.isVisible else { return }
-			switch ProjectRun.commands(request, root: project.url, which: login.which) {
-			case .success(let commands):
+			// A project using PHP in a container finds it and Composer there.
+			let service = project.phpService
+			let which = { (tool: String) in
+				service != nil && ["php", "composer"].contains(tool) ? tool : login.which(tool)
+			}
+			switch ProjectRun.commands(request, root: project.url, which: which) {
+			case .success(var commands):
+				if service != nil, commands.contains(where: \.needsPHP) {
+					let found = await project.phpContainer(login: login, environment: environment)
+					guard project.isTrusted, window.isVisible else { return }
+					switch found {
+					case .success(let container):
+						for i in commands.indices where commands[i].needsPHP { commands[i].container = container }
+					case .failure(let failure): return showRunProblem(failure.message)
+					}
+				}
 				guard let terminal = showTerminal() else { return }
 				if commands.contains(where: { $0.suite != nil }) { project.testResults.clear() }
 				for command in commands {
 					if command.suite != nil {
 						project.testResults.run(command, in: terminal, environment: environment)
 					} else {
-						terminal.run(command, environment: environment)
+						terminal.run(command.contained(), environment: environment)
 					}
 				}
 				terminal.focus()

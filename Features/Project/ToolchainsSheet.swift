@@ -14,6 +14,9 @@ struct ToolchainsView: View {
 	let close: () -> Void
 
 	@State private var selection: [Toolchain: String]
+	@State private var phpService: String?
+	/// The services of the project's Compose file; nil before they are read.
+	@State private var services: [String]?
 	@State private var found: [Toolchain: [Installation]]?
 	@State private var failure: String?
 
@@ -21,13 +24,14 @@ struct ToolchainsView: View {
 		self.project = project
 		self.close = close
 		_selection = State(initialValue: Toolchains.selection(project: project.url))
+		_phpService = State(initialValue: project.phpService)
 	}
 
 	var body: some View {
 		VStack(spacing: 0) {
 			Form {
 				Section {
-					picker("PHP", .php)
+					phpPicker
 					picker("Go", .go)
 				} header: {
 					Text(Strings.toolchains.title)
@@ -50,6 +54,31 @@ struct ToolchainsView: View {
 		.frame(width: 560)
 		.fixedSize(horizontal: false, vertical: true)
 		.task { await load() }
+	}
+
+	/// An installation of this Mac, or the PHP of a Compose service (its tag is no path).
+	private var phpPicker: some View {
+		let prefix = "service:"
+		let installed = found?[.php] ?? []
+		let choice = Binding(get: { phpService.map { prefix + $0 } ?? selection[.php] ?? "" }, set: { value in
+			if value.hasPrefix(prefix) {
+				phpService = String(value.dropFirst(prefix.count))
+			} else {
+				phpService = nil
+				selection[.php] = value.isEmpty ? nil : value
+			}
+		})
+		return Picker("PHP", selection: choice) {
+			Text(Strings.toolchains.defaultFromPath).tag("")
+			ForEach(installed) { Text($0.title).tag($0.path) }
+			if phpService == nil, let path = selection[.php], !installed.contains(where: { $0.path == path }) {
+				Text(found == nil ? path : Strings.toolchains.missing(path: path)).tag(path)
+			}
+			ForEach(services ?? [], id: \.self) { Text(Strings.docker.phpIn(name: $0)).tag(prefix + $0) }
+			if let name = phpService, services?.contains(name) != true {
+				Text(Strings.docker.phpIn(name: name)).tag(prefix + name)
+			}
+		}
 	}
 
 	private func picker(_ title: String, _ kind: Toolchain) -> some View {
@@ -76,11 +105,16 @@ struct ToolchainsView: View {
 			}
 			return result
 		}.value
+		guard let docker = login.which("docker"), Compose.isConfigured(project.url) else { return }
+		let tool = DockerTool(path: docker, environment: environment), root = project.url
+		services = await Task.detached(priority: .userInitiated) {
+			(try? tool.composeConfiguration(root).get())?.map(\.name)
+		}.value
 	}
 
 	private func apply() {
 		do {
-			try project.setToolchains(selection)
+			try project.setToolchains(selection, phpService: phpService)
 			close()
 		} catch {
 			failure = error.localizedDescription

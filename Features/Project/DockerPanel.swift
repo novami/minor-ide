@@ -406,7 +406,10 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 		guard project.isTrusted, let docker,
 		      let terminal = (view.window?.delegate as? DocumentWindow)?.showTerminal() else { return }
 		let command = ProjectRun.Command(title: title, executable: docker.path, arguments: arguments, directory: project.url)
-		terminal.run(command, environment: docker.environment) { [weak self] _ in self?.changed() }
+		terminal.run(command, environment: docker.environment) { [weak self] _ in
+			self?.project.loadMissingPHPStubs()
+			self?.changed()
+		}
 		terminal.focus()
 	}
 

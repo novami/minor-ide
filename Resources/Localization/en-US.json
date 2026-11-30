@@ -179,6 +179,10 @@
 		"notInstalled": "Docker is not installed.",
 		"notRunning": "Docker is not running. Start it and refresh.",
 		"panelEmpty": "The services of the project’s Compose file appear here.",
+		"phpIn": "Docker service {name}",
+		"phpNoService": "The Compose file declares no service {name}. Choose the PHP again in File › Toolchains….",
+		"phpNotMounted": "The service {name} does not mount the project folder, so its PHP cannot work with the project.",
+		"phpRestricted": "PHP in a container is off in Restricted Mode.",
 		"refresh": "Refresh",
 		"remove": "Remove",
 		"removeContainers": {
@@ -696,7 +700,7 @@
 	},
 	"toolchains": {
 		"defaultFromPath": "Default from PATH",
-		"info": "Used for PHP’s built-in declarations, PHPStan and gopls in this project. The choice is saved in .minoride/local.json; the terminal is not affected.",
+		"info": "Applies to built-in PHP declarations, PHPStan and gopls in this project; a Docker service also runs PHP files, PHP tests and Composer. The choice is stored in .minoride/local.json and does not change the terminal.",
 		"menu": "Toolchains…",
 		"missing": "Not installed: {path}",
 		"title": "Toolchains of this project"

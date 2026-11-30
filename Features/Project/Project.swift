@@ -40,20 +40,67 @@ final class Project {
 			php = indexer
 			loadPHPStubs()
 			_ = phpstan // analyses the files saved from now on
+		} else if PHPAutoload.isPHP(file.lastPathComponent) {
+			loadMissingPHPStubs(after: 30)
 		}
 		remember(file)
 	}
 
-	/// Built-in functions and classes of the installed PHP. Starting PHP needs a trusted project.
+	/// Built-in functions and classes of the project's PHP. Starting PHP needs a trusted project.
 	private func loadPHPStubs() {
 		guard isTrusted, php != nil else { return }
 		let revision = toolchainRevision
+		stubsTried = Date()
 		Task {
 			let (env, environment) = await toolEnvironment()
-			guard let binary = env.which("php") else { return }
-			let stubs = await Task.detached(priority: .utility) { PHPStubs.file(php: binary, environment: environment) }.value
+			let binary: String?, container: PHPContainer?
+			if phpService != nil {
+				// The service may not run yet: `loadMissingPHPStubs` tries again.
+				container = try? await phpContainer(login: env, environment: environment).get()
+				binary = container?.docker
+			} else {
+				container = nil
+				binary = env.which("php")
+			}
+			guard let binary else { return }
+			let stubs = await Task.detached(priority: .utility) {
+				PHPStubs.file(php: binary, environment: environment, container: container)
+			}.value
 			guard let stubs, self.isTrusted, revision == self.toolchainRevision else { return }
+			self.stubsRevision = revision
 			self.php?.addStubs(stubs)
+		}
+	}
+
+	/// The toolchain choice the stubs were loaded for, and when loading last started.
+	private var stubsRevision: Int?
+	private var stubsTried = Date.distantPast
+
+	/// Tries again for a service that did not run: after a Compose command, or when a file
+	/// is opened a while later.
+	func loadMissingPHPStubs(after pause: TimeInterval = 0) {
+		guard stubsRevision != toolchainRevision, phpService != nil, Date().timeIntervalSince(stubsTried) > pause else { return }
+		loadPHPStubs()
+	}
+
+	/// The Compose service whose PHP the project uses; nil for a PHP of this Mac.
+	var phpService: String? { isTrusted ? PHPContainer.selection(project: url) : nil }
+
+	/// The chosen service as it is declared now. A failure says why it cannot be used: the
+	/// tools never fall back to another PHP.
+	func phpContainer(login: LoginEnvironment, environment: [String: String]) async -> Result<PHPContainer, DockerFailure> {
+		guard let name = phpService else { return .failure(DockerFailure(Strings.docker.phpRestricted)) }
+		guard let docker = login.which("docker") else { return .failure(DockerFailure(Strings.docker.notInstalled)) }
+		let tool = DockerTool(path: docker, environment: environment), root = url
+		let declared = await Task.detached(priority: .userInitiated) { tool.composeConfiguration(root) }.value
+		return declared.flatMap { services in
+			guard let service = services.first(where: { $0.name == name }) else {
+				return .failure(DockerFailure(Strings.docker.phpNoService(name: name)))
+			}
+			guard let container = PHPContainer(docker: docker, service: service, root: root) else {
+				return .failure(DockerFailure(Strings.docker.phpNotMounted(name: name)))
+			}
+			return .success(container)
 		}
 	}
 
@@ -77,9 +124,10 @@ final class Project {
 	}
 
 	/// Saves the choice and starts the tools again with it.
-	func setToolchains(_ selection: [Toolchain: String]) throws {
-		guard isTrusted, selection != Toolchains.selection(project: url) else { return }
+	func setToolchains(_ selection: [Toolchain: String], phpService service: String?) throws {
+		guard isTrusted, selection != Toolchains.selection(project: url) || service != phpService else { return }
 		try Toolchains.save(selection, project: url)
+		if service != phpService { try PHPContainer.save(service, project: url) }
 		toolchainRevision += 1
 		loadPHPStubs()
 		phpstan.reset()

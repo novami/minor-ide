@@ -196,6 +196,10 @@
 		"notInstalled": "Docker není nainstalovaný.",
 		"notRunning": "Docker neběží. Spusťte jej a obnovte seznam.",
 		"panelEmpty": "Zde se zobrazí služby ze souboru Compose projektu.",
+		"phpIn": "Služba Dockeru {name}",
+		"phpNoService": "Soubor Compose nedeklaruje službu {name}. Vyberte PHP znovu v nabídce File › Toolchains….",
+		"phpNotMounted": "Služba {name} nepřipojuje složku projektu, takže její PHP s projektem pracovat nemůže.",
+		"phpRestricted": "PHP v kontejneru je v omezeném režimu vypnuté.",
 		"refresh": "Obnovit",
 		"remove": "Odstranit",
 		"removeContainers": {
@@ -741,7 +745,7 @@
 	},
 	"toolchains": {
 		"defaultFromPath": "Výchozí z PATH",
-		"info": "Platí pro vestavěné deklarace PHP, PHPStan a gopls v tomto projektu. Volba se ukládá do .minoride/local.json; terminálu se netýká.",
+		"info": "Platí pro vestavěné deklarace PHP, PHPStan a gopls v tomto projektu; služba Dockeru spouští i soubory PHP, testy PHP a Composer. Volba se ukládá do .minoride/local.json; terminálu se netýká.",
 		"menu": "Sady nástrojů…",
 		"missing": "Není nainstalováno: {path}",
 		"title": "Sady nástrojů projektu"
