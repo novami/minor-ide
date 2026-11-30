@@ -1,6 +1,6 @@
 import AppKit
 
-/// Jump to definition with the mouse (plan 3.5): ⌘+click or a middle click calls `onNavigate`
+/// Jump to definition with the mouse: ⌘+click or a middle click calls `onNavigate`
 /// at the clicked offset; while ⌘ is held, the word under the mouse goes to `onLinkHover`, and the
 /// handler underlines it (`linkRange`) once it knows the word leads somewhere.
 extension EditorView {

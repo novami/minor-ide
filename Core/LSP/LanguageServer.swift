@@ -53,12 +53,8 @@ nonisolated public struct LanguageServerHandlers: Sendable {
 	public var progress: @Sendable (ProgressEvent) -> Void = { _ in }
 	/// `textDocument/publishDiagnostics`, with byte ranges for open documents.
 	public var diagnostics: @Sendable (PublishedDiagnostics) -> Void = { _ in }
-	/// Notifications not handled here (showMessage…).
-	public var notification: @Sendable (String, JSONValue) -> Void = { _, _ in }
 	/// `workspace/applyEdit`: the WorkspaceEdit; returns whether it was applied.
 	public var applyEdit: @Sendable (JSONValue) async -> Bool = { _ in false }
-	/// `window/showMessageRequest`: type, message, action titles; returns the chosen title.
-	public var showMessageRequest: @Sendable (Int, String, [String]) async -> String? = { _, _, _ in nil }
 	/// `window/showDocument`: a file (with the line to show) or a web page; returns whether it was shown.
 	public var showDocument: @Sendable (URL, _ line: Int?) async -> Bool = { _, _ in false }
 
@@ -111,6 +107,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 	private var generation = 0
 	private var ready = false
 	private var stopping = false
+	private var restartRequested = false
 	private var docs: [String: Doc] = [:]
 	private var restarts: [Date] = []
 	private var watcherRegistrations: [String: [Watcher]] = [:]
@@ -158,7 +155,9 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 		queue.async { [self] in
 			restarts = []
 			stopping = false
-			if let rpc { rpc.terminate() } else { launch() }
+			guard let rpc else { return launch() }
+			restartRequested = true
+			rpc.terminate()
 		}
 	}
 
@@ -199,6 +198,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 		generation += 1
 		let gen = generation
 		ready = false
+		restartRequested = false
 		handlers.state(restarts.isEmpty ? .starting : .restarting(attempt: restarts.count))
 		let client: JSONRPCClient
 		do {
@@ -211,7 +211,6 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 			handlers.state(.failed("\(error)"))
 			return
 		}
-		client.cancelMethod = "$/cancelRequest"
 		client.onNotification = { [weak self] method, params in self?.handleNotification(method, params) }
 		client.onRequest = { [weak self] method, params in
 			guard let self else { throw RPCError.processExited }
@@ -286,6 +285,8 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 			handlers.state(.stopped)
 			return
 		}
+		// Asked for by the user: not a crash.
+		if restartRequested { return launch() }
 		let t = now()
 		restarts.removeAll { t.timeIntervalSince($0) >= Self.restartWindow }
 		guard restarts.count < Self.maxRestarts else {
@@ -383,12 +384,6 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 		return try await client.request(method, params)
 	}
 
-	public func notify(_ method: String, _ params: JSONValue = .null) {
-		queue.async { [self] in
-			if ready, let rpc { try? rpc.notify(method, params) }
-		}
-	}
-
 	/// Whether the server registered for file events (FSEvents are only worth forwarding then).
 	public var wantsFileEvents: Bool { queue.sync { !watcherRegistrations.isEmpty } }
 
@@ -418,7 +413,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 				if kind == .end { activeProgress.remove(token) } else { activeProgress.insert(token) }
 				handlers.progress(event)
 			}
-		case "window/logMessage":
+		case "window/logMessage", "window/showMessage":
 			handlers.log(params["message"]?.stringValue ?? "")
 		case "textDocument/publishDiagnostics":
 			guard let report = PublishedDiagnostics(params) else { return }
@@ -435,8 +430,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 				handlers.diagnostics(published)
 			}
 		default:
-			if method == "window/showMessage" { handlers.log(params["message"]?.stringValue ?? "") }
-			handlers.notification(method, params)
+			break
 		}
 	}
 
@@ -470,10 +464,9 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 		case "workspace/applyEdit":
 			return ["applied": .bool(await handlers.applyEdit(params["edit"] ?? .null))]
 		case "window/showMessageRequest":
-			let titles = (params["actions"]?.arrayValue ?? []).compactMap { $0["title"]?.stringValue }
-			let type = params["type"]?.doubleValue.map { Int($0) } ?? 4
-			let chosen = await handlers.showMessageRequest(type, params["message"]?.stringValue ?? "", titles)
-			return chosen.map { ["title": .string($0)] } ?? .null
+			// No action is offered to the user: the message goes to the log, none is chosen.
+			handlers.log(params["message"]?.stringValue ?? "")
+			return .null
 		case "window/showDocument":
 			guard let url = params["uri"]?.stringValue.flatMap(URL.init(string:)) else { return ["success": false] }
 			let line = Position(params["selection"]?["start"]).map(\.line)

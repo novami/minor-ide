@@ -13,7 +13,7 @@ nonisolated public struct TextEdit: Sendable, Equatable {
 	}
 }
 
-/// One proposal of `textDocument/completion` (plan 3.4).
+/// One proposal of `textDocument/completion`.
 nonisolated public struct CompletionItem: Sendable {
 	public var label: String
 	/// `CompletionItemKind` (1 text … 25 type parameter).

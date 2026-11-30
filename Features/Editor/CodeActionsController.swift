@@ -62,7 +62,7 @@ enum WorkspaceEditor {
 }
 
 /// Quick Actions (⌥↩): fixes for the problems at the caret and refactorings of the selection
-/// as a menu at the caret; Rename… (⇧F6) in a sheet with a preview of every change (plan 3.7).
+/// as a menu at the caret; Rename… (⇧F6) in a sheet with a preview of every change.
 @MainActor
 final class CodeActionController {
 	private weak var editor: EditorView?

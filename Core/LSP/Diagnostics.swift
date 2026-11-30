@@ -1,4 +1,4 @@
-/// One problem from `textDocument/publishDiagnostics` (plan 3.7).
+/// One problem from `textDocument/publishDiagnostics`.
 nonisolated public struct Diagnostic: Sendable, Equatable {
 	/// Another place that explains the problem ("other declaration of x").
 	public struct Related: Sendable, Equatable {

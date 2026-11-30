@@ -1,4 +1,4 @@
-/// Back and forward through the places jumps left (plan 3.6), as in a browser: a jump records
+/// Back and forward through the places jumps left, as in a browser: a jump records
 /// where it started, Back returns there and keeps the current place for Forward, a new jump
 /// clears Forward. `same` tells places that count as one (the same line of a file), so going
 /// back from a place lands somewhere else. Methods return the places that left the history,

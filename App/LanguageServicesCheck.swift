@@ -20,7 +20,7 @@ extension LanguageServices {
 		var names: [String] = []
 		let uri = Self.uri(url)
 		wait {
-			Task { names = ((try? await request("textDocument/documentSymbol", ["textDocument": ["uri": .string(uri)]]))?.arrayValue ?? []).compactMap { $0["name"]?.stringValue } }
+			Task { names = ((try? await server?.request("textDocument/documentSymbol", ["textDocument": ["uri": .string(uri)]]))?.arrayValue ?? []).compactMap { $0["name"]?.stringValue } }
 			RunLoop.main.run(until: Date().addingTimeInterval(0.3))
 			return names.contains("minorideCheck")
 		}
@@ -193,7 +193,7 @@ extension LanguageServices {
 			kill(pid, SIGKILL)
 			wait { server?.processIdentifier != pid && status == .server(.running) && !progress.isActive }
 			var served = false
-			Task { served = !(((try? await request("textDocument/documentSymbol", ["textDocument": ["uri": .string(uri)]]))?.arrayValue ?? []).isEmpty) }
+			Task { served = !(((try? await server?.request("textDocument/documentSymbol", ["textDocument": ["uri": .string(uri)]]))?.arrayValue ?? []).isEmpty) }
 			wait { served }
 			print("after crash:", status, "served:", served)
 		}

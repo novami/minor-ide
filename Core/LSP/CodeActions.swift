@@ -1,6 +1,6 @@
 import Foundation
 
-/// Changes to files from rename, a code action or `workspace/applyEdit` (plan 3.7).
+/// Changes to files from rename, a code action or `workspace/applyEdit`.
 nonisolated public struct WorkspaceEdit: Sendable {
 	public struct FileEdit: Sendable {
 		public var uri: String
