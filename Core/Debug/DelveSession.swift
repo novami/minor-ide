@@ -27,6 +27,11 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 		public let reference: Int
 	}
 
+	public struct Goroutine: Sendable, Equatable {
+		public let id: Int
+		public let name: String
+	}
+
 	/// A breakpoint Delve did not set.
 	public struct Rejected: Sendable, Equatable {
 		/// 1-based.
@@ -58,7 +63,8 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 		}
 		guard let path else { throw DAPError(message: String(cString: strerror(errno))) }
 		folder = URL(fileURLWithPath: path, isDirectory: true)
-		self.target = DebugTarget(directory: Self.realPath(target.directory), mode: target.mode)
+		self.target = DebugTarget(directory: Self.realPath(target.directory), mode: target.mode,
+		                          arguments: target.arguments)
 		events = Events(send: onEvent)
 		process = Process()
 		process.executableURL = URL(fileURLWithPath: delve)
@@ -75,7 +81,7 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 
 	/// Builds and starts the program, with the breakpoints (files by path, 1-based lines) set
 	/// before its first statement. Building has no time limit; `stop` ends it.
-	public func start(breakpoints: [URL: [Int]]) async throws -> [URL: [Rejected]] {
+	public func start(breakpoints: [URL: [Breakpoint]]) async throws -> [URL: [Rejected]] {
 		let client = try await connect()
 		try await client.request("initialize", ["adapterID": "go", "linesStartAt1": true, "columnsStartAt1": true,
 		                                        "pathFormat": "path"])
@@ -84,10 +90,11 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 			"cwd": .string(target.directory.path), "output": .string(folder.appendingPathComponent("program").path),
 			// What the program writes comes as events.
 			"outputMode": "remote",
+			"args": .array(target.arguments.map { .string($0) }),
 		])
 		var rejected: [URL: [Rejected]] = [:]
-		for (file, lines) in breakpoints where !lines.isEmpty {
-			let failed = try await setBreakpoints(file, lines: lines)
+		for (file, list) in breakpoints where !list.isEmpty {
+			let failed = try await setBreakpoints(file, list)
 			if !failed.isEmpty { rejected[file] = failed }
 		}
 		try await client.request("setExceptionBreakpoints", ["filters": ["unrecovered-panic", "runtime-fatal-throw"]])
@@ -95,15 +102,50 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 		return rejected
 	}
 
-	/// Replaces the breakpoints of a file; also while the program runs.
-	public func setBreakpoints(_ file: URL, lines: [Int]) async throws -> [Rejected] {
+	/// Replaces the breakpoints of a file (1-based lines); also while the program runs.
+	public func setBreakpoints(_ file: URL, _ breakpoints: [Breakpoint]) async throws -> [Rejected] {
 		let body = try await send("setBreakpoints", [
 			"source": ["path": .string(Self.realPath(file).path)],
-			"breakpoints": .array(lines.map { ["line": .number(Double($0))] }),
+			"breakpoints": .array(breakpoints.map {
+				var item: [String: JSONValue] = ["line": .number(Double($0.line))]
+				if !$0.condition.isEmpty { item["condition"] = .string($0.condition) }
+				return .object(item)
+			}),
 		])
-		return zip(lines, body["breakpoints"]?.arrayValue ?? []).compactMap { line, result in
-			result["verified"] == true ? nil : Rejected(line: line, message: result["message"]?.stringValue ?? "")
+		return zip(breakpoints, body["breakpoints"]?.arrayValue ?? []).compactMap { breakpoint, result in
+			result["verified"] == true ? nil : Rejected(line: breakpoint.line, message: result["message"]?.stringValue ?? "")
 		}
+	}
+
+	/// The goroutines of the stopped program.
+	public func goroutines() async throws -> [Goroutine] {
+		let body = try await send("threads", [:])
+		return (body["threads"]?.arrayValue ?? []).compactMap { thread in
+			guard let id = thread["id"]?.intValue else { return nil }
+			// Delve marks the goroutine it stands on, which the choice here does not follow.
+			let name = thread["name"]?.stringValue ?? ""
+			return Goroutine(id: id, name: name.hasPrefix("* ") ? String(name.dropFirst(2)) : name)
+		}
+	}
+
+	/// The value of an expression in a frame. Calling functions of the program, which would
+	/// let it run on, is refused.
+	public func evaluate(_ expression: String, frame: Int) async throws -> Variable {
+		guard !Self.isCall(expression) else { throw DAPError(message: "call") }
+		let body = try await send("evaluate", ["expression": .string(expression), "frameId": .number(Double(frame)),
+		                                       "context": "watch"])
+		return Variable(name: expression, value: body["result"]?.stringValue ?? "",
+		                reference: body["variablesReference"]?.intValue ?? 0)
+	}
+
+	/// Delve reports a condition it could not evaluate like a crash, but the program can go on.
+	public static func isConditionError(_ message: String) -> Bool {
+		message.hasPrefix("error evaluating expression")
+	}
+
+	/// Delve's `call` command, which resumes the program.
+	public static func isCall(_ expression: String) -> Bool {
+		expression.firstMatch(of: /^\s*call\s/) != nil
 	}
 
 	public func stack(thread: Int) async throws -> [Frame] {

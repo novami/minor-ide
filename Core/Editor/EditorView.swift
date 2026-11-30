@@ -1077,7 +1077,7 @@ extension EditorView: NSMenuItemValidation {
 		case #selector(paste(_:)): NSPasteboard.general.string(forType: .string) != nil
 		case #selector(unfold(_:)), #selector(unfoldAll(_:)): !folds.isEmpty
 		case #selector(toggleComment(_:)): language != nil
-		case #selector(toggleBreakpoint(_:)): document.allowsBreakpoints
+		case #selector(toggleBreakpoint(_:)), #selector(editBreakpointCondition(_:)): document.allowsBreakpoints
 		case #selector(showCompletions(_:)): commandInterceptor != nil
 		case #selector(stopSpeaking(_:)): speech.isSpeaking
 		case #selector(moveLinesUp(_:)): selectedLineBlocks().first.map { $0.lowerBound > 0 } ?? false

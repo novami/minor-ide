@@ -10,6 +10,8 @@ nonisolated public struct DebugTarget: Equatable, Sendable {
 
 	public let mode: Mode
 	public let directory: URL
+	/// What the built program is started with.
+	public private(set) var arguments: [String] = []
 
 	/// For a Go file: its package, as a program (not from a test file) or its tests.
 	public init?(file: URL, tests: Bool) {
@@ -19,9 +21,20 @@ nonisolated public struct DebugTarget: Equatable, Sendable {
 		directory = file.deletingLastPathComponent()
 	}
 
-	init(directory: URL, mode: Mode) {
+	init(directory: URL, mode: Mode, arguments: [String]) {
 		self.directory = directory
 		self.mode = mode
+		self.arguments = arguments
+	}
+
+	public func with(arguments: [String]) -> DebugTarget {
+		DebugTarget(directory: directory, mode: mode, arguments: arguments)
+	}
+
+	/// The test of the file's package around `line` (0-based) of its source, or the subtest.
+	public static func test(in source: String, line: Int, file: URL) -> DebugTarget? {
+		guard let pattern = GoTestLocator.pattern(in: source, line: line) else { return nil }
+		return DebugTarget(file: file, tests: true)?.with(arguments: ["-test.run", pattern, "-test.v"])
 	}
 
 	/// `dlv` of the PATH, else where `go install` puts it.

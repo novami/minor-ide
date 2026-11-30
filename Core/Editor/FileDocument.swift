@@ -274,11 +274,11 @@ public final class FileDocument {
 		let views = text.views
 		guard string != text.rope.string, let source = views.first else { return }
 		let states = views.map { ($0.selections, $0.visibleRect.origin) }
-		let breakpoints = text.breakpointLines
+		let breakpoints = text.breakpoints
 		source.replace([(0..<text.rope.byteCount, string)])
 		let rope = text.rope
 		// The one change of the whole text would move them all to its edge.
-		if !breakpoints.isEmpty { text.setBreakpoints(lines: breakpoints) }
+		if !breakpoints.isEmpty { text.setBreakpoints(breakpoints) }
 		for (view, (selections, origin)) in zip(views, states) {
 			view.setSelections(selections.map { s in
 				Selection(anchor: rope.scalarBoundary(atOrBefore: min(s.anchor, rope.byteCount)),
