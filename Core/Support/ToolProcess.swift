@@ -1,7 +1,7 @@
 import Foundation
 
-/// Runs an external tool to its end: an argument array (never a shell string), no input,
-/// both outputs collected while it runs (a full pipe would block it), a time limit and an
+/// Runs an external tool to its end: an argument array (never a shell string), the given or no
+/// input, both outputs collected while it runs (a full pipe would block it), a time limit and an
 /// output limit.
 nonisolated public enum ToolProcess {
 	public struct Output: Sendable {
@@ -16,7 +16,7 @@ nonisolated public enum ToolProcess {
 	/// Waits for the tool (call off the main thread). nil when it could not start, ran out of
 	/// time or wrote more than `limit` bytes. `onOutput` and `onError` get the output as it comes.
 	public static func run(_ path: String, _ arguments: [String], environment: [String: String],
-	                       directory: URL? = nil, timeout: TimeInterval, limit: Int = 256 << 20,
+	                       directory: URL? = nil, input: Data? = nil, timeout: TimeInterval, limit: Int = 256 << 20,
 	                       cancel: CancelToken? = nil, onOutput: (@Sendable (Data) -> Void)? = nil,
 	                       onError: (@Sendable (Data) -> Void)? = nil) -> Output? {
 		let process = Process()
@@ -24,7 +24,12 @@ nonisolated public enum ToolProcess {
 		process.arguments = arguments
 		process.environment = environment
 		if let directory { process.currentDirectoryURL = directory }
-		process.standardInput = FileHandle.nullDevice
+		if let input {
+			guard let file = unlinkedFile(input) else { return nil }
+			process.standardInput = file
+		} else {
+			process.standardInput = FileHandle.nullDevice
+		}
 		let out = Pipe(), err = Pipe()
 		process.standardOutput = out
 		process.standardError = err
@@ -58,6 +63,15 @@ nonisolated public enum ToolProcess {
 		_ = readers.wait(timeout: .now() + 2)
 		guard let (stdout, stderr) = collected.value else { return nil }
 		return Output(status: process.terminationStatus, stdout: stdout, stderr: stderr)
+	}
+
+	/// A private file holding `data`, already deleted. Unlike a pipe it needs no writer, which a
+	/// tool ending early would break.
+	private static func unlinkedFile(_ data: Data) -> FileHandle? {
+		let path = FileManager.default.temporaryDirectory.appendingPathComponent("input-" + UUID().uuidString).path
+		guard FileManager.default.createFile(atPath: path, contents: data, attributes: [.posixPermissions: 0o600]) else { return nil }
+		defer { unlink(path) }
+		return FileHandle(forReadingAtPath: path)
 	}
 
 	private final class Collector: @unchecked Sendable {

@@ -483,8 +483,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	@objc func saveDocument(_ sender: Any?) {
 		guard let window = current else { return }
 		let wasUntitled = window.url == nil
-		window.formatAndSave { [weak self, weak window] in
-			if window?.save() == true, wasUntitled { self?.watchLooseFiles() }
+		window.formatAndSave { [weak self] saved in
+			if saved, wasUntitled { self?.watchLooseFiles() }
 		}
 	}
 

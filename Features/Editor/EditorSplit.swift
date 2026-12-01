@@ -241,6 +241,10 @@ extension DocumentWindow {
 				guard let self, let doc else { return nil }
 				return project?.phpRename(for: doc)
 			}
+			codeActions.formatter = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpFormatter(for: doc)
+			}
 			pane.codeActions = codeActions
 		}
 		let completion = pane.completion, signatureHelp = pane.signatureHelp, hover = pane.hover

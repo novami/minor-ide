@@ -838,14 +838,18 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	@discardableResult
 	func save() -> Bool { save(document) }
 
-	/// Save (⌘S) of a file whose settings ask for format on save: formats it first when its
-	/// language server can (waiting at most 2 s), then calls `save`.
-	func formatAndSave(_ save: @escaping @MainActor () -> Void) {
-		let pane = focusedPane
-		guard pane.document.url != nil, pane.document.format.formatOnSave, let actions = pane.codeActions, actions.canFormat else { return save() }
+	/// Save (⌘S) of a file whose settings ask for format on save: formats it first when it can
+	/// (waiting at most 2 s for a language server, 10 s for a PHP tool), then saves that file
+	/// and calls `done` with whether it was written.
+	func formatAndSave(_ done: @escaping @MainActor (Bool) -> Void) {
+		let pane = focusedPane, doc = pane.document
+		guard doc.url != nil, doc.format.formatOnSave, let actions = pane.codeActions, actions.canFormat else { return done(save(doc)) }
+		let wasEdited = doc.isEdited
 		Task {
-			try? await actions.format(range: nil, timeout: 2)
-			save()
+			try? await actions.formatForSave()
+			// Changes given up while formatting are not written.
+			guard !wasEdited || doc.isEdited else { return }
+			done(save(doc))
 		}
 	}
 
