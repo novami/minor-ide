@@ -24,7 +24,7 @@ nonisolated public struct BackupStore: Sendable {
 	public init(root: URL = BackupStore.defaultRoot) { self.root = root }
 
 	public static var defaultRoot: URL {
-		FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/MinorIDE/Backups")
+		AppData.folder.appendingPathComponent("Backups")
 	}
 
 	private func file(_ id: String) -> URL { root.appendingPathComponent(id + ".json") }

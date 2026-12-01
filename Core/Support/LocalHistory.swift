@@ -21,7 +21,7 @@ nonisolated public struct LocalHistory: Sendable {
 	public init(root: URL = LocalHistory.defaultRoot) { self.root = root }
 
 	public static var defaultRoot: URL {
-		FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/MinorIDE/History")
+		AppData.folder.appendingPathComponent("History")
 	}
 
 	private func folder(for path: String) -> URL {

@@ -104,8 +104,7 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 	}
 
 	public static var userURL: URL {
-		FileManager.default.homeDirectoryForCurrentUser
-			.appendingPathComponent("Library/Application Support/MinorIDE/settings.json")
+		AppData.folder.appendingPathComponent("settings.json")
 	}
 }
 
