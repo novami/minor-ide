@@ -13,8 +13,7 @@ nonisolated public struct ProjectTrust: Sendable {
 	}
 
 	public static var defaultURL: URL {
-		FileManager.default.homeDirectoryForCurrentUser
-			.appendingPathComponent("Library/Application Support/MinorIDE/trusted.json")
+		AppData.folder.appendingPathComponent("trusted.json")
 	}
 
 	/// The folder's path with symbolic links resolved, the key of the store.

@@ -19,8 +19,7 @@ nonisolated public struct SavedItemStore<Item: SavedItem>: Sendable {
 
 	/// `~/Library/Application Support/MinorIDE/<file>`, for all projects.
 	public static func defaultURL(_ file: String) -> URL {
-		FileManager.default.homeDirectoryForCurrentUser
-			.appendingPathComponent("Library/Application Support/MinorIDE/" + file)
+		AppData.folder.appendingPathComponent(file)
 	}
 
 	/// The project's personal settings `.minoride/local.json` (not read in Restricted Mode).

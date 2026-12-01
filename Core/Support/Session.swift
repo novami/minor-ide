@@ -30,7 +30,7 @@ nonisolated public struct Session: Codable, Sendable, Equatable {
 	}
 
 	public static var defaultURL: URL {
-		FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/MinorIDE/session.json")
+		AppData.folder.appendingPathComponent("session.json")
 	}
 
 	public func save(to url: URL = Session.defaultURL) throws {
