@@ -47,7 +47,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		if !utilityMode {
 			let history = LocalHistory()
 			FileDocument.history = history
-			Task.detached(priority: .utility) { history.prune() }
+			// At launch and then daily, for an application that stays open.
+			Task.detached(priority: .utility) {
+				repeat {
+					history.prune()
+					PHPStubs.prune()
+					TemporaryFiles.sweep()
+				} while (try? await Task.sleep(for: .seconds(86_400))) != nil
+			}
 		}
 		let backups = BackupStore()
 		let session = Session.take() // read once even when not restored

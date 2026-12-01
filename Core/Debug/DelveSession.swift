@@ -57,11 +57,7 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 	/// Delve starts with the target's folder as its own, where Go finds the module.
 	public init(delve: String, environment: [String: String], target: DebugTarget,
 	            onEvent: @escaping @Sendable (Event) -> Void) throws {
-		var template = Array((NSTemporaryDirectory() as NSString).appendingPathComponent("dlv-XXXXXX").utf8CString)
-		let path = template.withUnsafeMutableBufferPointer { buffer in
-			buffer.baseAddress.flatMap { mkdtemp($0) }.map { String(cString: $0) }
-		}
-		guard let path else { throw DAPError(message: String(cString: strerror(errno))) }
+		guard let path = TemporaryFiles.makeFolder() else { throw DAPError(message: String(cString: strerror(errno))) }
 		folder = URL(fileURLWithPath: path, isDirectory: true)
 		self.target = DebugTarget(directory: Self.realPath(target.directory), mode: target.mode,
 		                          arguments: target.arguments)

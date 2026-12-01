@@ -87,7 +87,7 @@ nonisolated public enum PHPFormatter {
 			}
 			// The tool rewrites files, so it gets a copy of the text; a container sees only the project.
 			let base = container == nil ? FileManager.default.temporaryDirectory : root.appendingPathComponent(".minoride")
-			let folder = base.appendingPathComponent("format-" + UUID().uuidString)
+			let folder = TemporaryFiles.url(in: base)
 			let copy = folder.appendingPathComponent(file.lastPathComponent)
 			defer { try? FileManager.default.removeItem(at: folder) }
 			do {

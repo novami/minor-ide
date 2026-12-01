@@ -84,7 +84,7 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 
 	/// Starts a test command in the terminal and lists its failures when it ends.
 	func run(_ command: ProjectRun.Command, in terminal: ProjectTerminal, environment: [String: String]) {
-		let report = FileManager.default.temporaryDirectory.appendingPathComponent("tests-" + UUID().uuidString)
+		let report = TemporaryFiles.url()
 		let item = RunItem(command.title)
 		runs.append(item)
 		reload()
@@ -96,6 +96,9 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 			guard let status else {
 				// The tab was closed or taken over: nothing to say about this run.
 				try? FileManager.default.removeItem(at: report)
+				if let container = command.container, let remote {
+					Task.detached { container.remove(remote, environment: environment) }
+				}
 				self?.runs.removeAll { $0 === item }
 				self?.reload()
 				return

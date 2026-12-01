@@ -251,11 +251,7 @@ nonisolated public final class SSHForward: Sendable {
 
 	/// A folder only this user can enter; its path is short enough for a socket.
 	private static func privateFolder() throws -> String {
-		var template = Array((NSTemporaryDirectory() as NSString).appendingPathComponent("minoride-ssh.XXXXXX").utf8CString)
-		let path = template.withUnsafeMutableBufferPointer { buffer in
-			buffer.baseAddress.flatMap { mkdtemp($0) }.map { String(cString: $0) }
-		}
-		guard let path else { throw posixError() }
+		guard let path = TemporaryFiles.makeFolder() else { throw posixError() }
 		return path
 	}
 

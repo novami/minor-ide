@@ -72,6 +72,12 @@ so another server or key never receives it; text
 a server asks on its own is never taken for a host key question. `ssh` runs under a fixed script
 that ends it when the app quits or crashes.
 
+## Temporary files and caches
+
+Temporary files carry the number of the process that made them. They are removed after use; what a crash or a quit left
+behind is removed at the next launch and then daily (in `.minoride/` of a trusted project when it opens). Cached PHP
+declarations go after 30 days without use, Local History versions after 14 days.
+
 ## Environment of started programs
 
 Git, gopls, `go`, `dlv`, PHPStan, the PHP formatters, Docker and the `ssh` of a tunnel get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,

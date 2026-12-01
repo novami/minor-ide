@@ -68,7 +68,7 @@ nonisolated public enum ToolProcess {
 	/// A private file holding `data`, already deleted. Unlike a pipe it needs no writer, which a
 	/// tool ending early would break.
 	private static func unlinkedFile(_ data: Data) -> FileHandle? {
-		let path = FileManager.default.temporaryDirectory.appendingPathComponent("input-" + UUID().uuidString).path
+		let path = TemporaryFiles.url().path
 		guard FileManager.default.createFile(atPath: path, contents: data, attributes: [.posixPermissions: 0o600]) else { return nil }
 		defer { unlink(path) }
 		return FileHandle(forReadingAtPath: path)

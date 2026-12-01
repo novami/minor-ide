@@ -5,6 +5,7 @@ import XCTest
 final class FileSearcherTests: XCTestCase {
 	func project(_ files: [String: String]) throws -> URL {
 		let root = FileManager.default.temporaryDirectory.appendingPathComponent("ps-" + UUID().uuidString)
+		addTeardownBlock { try? FileManager.default.removeItem(at: root) }
 		for (path, text) in files {
 			let url = root.appendingPathComponent(path)
 			try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

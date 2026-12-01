@@ -159,6 +159,14 @@ final class Project {
 		for file in NSDocumentController.shared.recentDocumentURLs.reversed() where contains(file) { remember(file) }
 		watch()
 		refreshGitHead()
+		sweepTemporaryFiles()
+	}
+
+	/// Copies made for tools in a container, left in the project by an instance that ended.
+	private func sweepTemporaryFiles() {
+		guard isTrusted else { return }
+		let folder = url.appendingPathComponent(".minoride")
+		Task.detached(priority: .utility) { TemporaryFiles.sweep(folder) }
 	}
 
 	/// False = Restricted Mode (D18): nothing from the project may be run. Every feature that
@@ -169,6 +177,7 @@ final class Project {
 		try trust.setTrusted(trusted, url)
 		isTrusted = trusted
 		for handler in onTrustChange { handler() }
+		sweepTemporaryFiles()
 		refreshGitHead()
 		refreshGitBases()
 		loadPHPStubs()
