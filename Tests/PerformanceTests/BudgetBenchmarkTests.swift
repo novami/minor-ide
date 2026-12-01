@@ -9,7 +9,8 @@ import XCTest
 ///       -destination 'platform=macOS,arch=arm64' ENABLE_TESTABILITY=YES \
 ///       -only-testing:MinorIDETests/BudgetBenchmarkTests -parallel-testing-enabled NO
 ///
-/// Idle memory is not measured here: the test host is not an idle application.
+/// Idle memory is read from a second instance of the application with a home folder of its
+/// own, because the test host is not an idle application.
 @MainActor
 final class BudgetBenchmarkTests: XCTestCase {
 	private var folder: URL!
@@ -161,5 +162,44 @@ final class BudgetBenchmarkTests: XCTestCase {
 			(0..<20).map { _ in seconds { _ = index.search(query) } }
 		}
 		report("open by name", samples, percentile: 0.99, budget: 50)
+	}
+
+	/// A project with one PHP file restored from the last session, left alone for a while.
+	func testIdleMemory() async throws {
+		let home = folder.appendingPathComponent("home")
+		let project = folder.appendingPathComponent("project")
+		try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
+		let file = project.appendingPathComponent("Labels.php")
+		try phpSource(methods: 50).write(to: file, atomically: true, encoding: .utf8)
+		let session = home.appendingPathComponent("Library/Application Support/MinorIDE/session.json")
+		try Session(windows: [.init(project: project.path, file: file.path)], front: file.path, restore: true).save(to: session)
+
+		let app = Process()
+		app.executableURL = try XCTUnwrap(Bundle.main.executableURL)
+		// CFFIXED_USER_HOME keeps the user's session, backups and settings out of reach.
+		app.environment = ["PATH": "/usr/bin:/bin", "HOME": home.path, "CFFIXED_USER_HOME": home.path,
+		                   "TMPDIR": NSTemporaryDirectory()]
+		try app.run()
+		defer {
+			kill(app.processIdentifier, SIGKILL)
+			app.waitUntilExit()
+		}
+		try await Task.sleep(for: .seconds(15))
+		XCTAssertTrue(app.isRunning)
+		XCTAssertFalse(FileManager.default.fileExists(atPath: session.path), "the session was not restored")
+		let windows = CGWindowListCopyWindowInfo(.optionAll, kCGNullWindowID) as? [[String: Any]] ?? []
+		XCTAssertTrue(windows.contains { $0[kCGWindowOwnerPID as String] as? pid_t == app.processIdentifier }, "no window")
+
+		var usage = rusage_info_v4()
+		let status = withUnsafeMutablePointer(to: &usage) {
+			$0.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) {
+				proc_pid_rusage(app.processIdentifier, RUSAGE_INFO_V4, $0)
+			}
+		}
+		XCTAssertEqual(status, 0)
+		let megabytes = Double(usage.ri_phys_footprint) / 1_048_576 // as Activity Monitor counts it
+		print(String(format: "BENCHMARK idle memory: %.1f MB, budget 100 MB", megabytes))
+		XCTAssertGreaterThan(megabytes, 0)
+		XCTAssertLessThan(megabytes, 100, "idle memory")
 	}
 }
