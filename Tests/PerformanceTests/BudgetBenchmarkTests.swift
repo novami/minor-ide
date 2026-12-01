@@ -177,8 +177,10 @@ final class BudgetBenchmarkTests: XCTestCase {
 		let app = Process()
 		app.executableURL = try XCTUnwrap(Bundle.main.executableURL)
 		// CFFIXED_USER_HOME keeps the user's session, backups and settings out of reach.
-		app.environment = ["PATH": "/usr/bin:/bin", "HOME": home.path, "CFFIXED_USER_HOME": home.path,
-		                   "TMPDIR": NSTemporaryDirectory()]
+		// A direct launch skips LSEnvironment, which Finder applies.
+		let launchServices = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "LSEnvironment") as? [String: String])
+		app.environment = launchServices.merging(["PATH": "/usr/bin:/bin", "HOME": home.path, "CFFIXED_USER_HOME": home.path,
+		                                          "TMPDIR": NSTemporaryDirectory()]) { $1 }
 		try app.run()
 		defer {
 			kill(app.processIdentifier, SIGKILL)

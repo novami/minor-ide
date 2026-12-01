@@ -136,6 +136,13 @@ final class Project {
 		languageServers.reload()
 	}
 
+	private func made<T>(_ stored: inout T?, _ make: () -> T) -> T {
+		if let stored { return stored }
+		let value = make()
+		stored = value
+		return value
+	}
+
 	private func remember(_ file: URL) {
 		guard let rel = paths.relative(file.standardizedFileURL.path), !rel.isEmpty else { return }
 		recentFiles.removeAll { $0 == rel }
@@ -196,7 +203,7 @@ final class Project {
 		self.paths.update(changed: paths)
 		php?.changed(paths)
 		phpstan.filesChanged(paths)
-		git.filesChanged()
+		madeGit?.filesChanged()
 		if paths.contains(where: { $0.hasSuffix("/HEAD") }) { refreshGitHead() }
 		// A commit, checkout or reset moved HEAD or a branch: the change gutters compare anew.
 		if paths.contains(where: { $0.contains("/.git/") && ($0.hasSuffix("/HEAD") || $0.contains("/.git/refs/") || $0.hasSuffix("/packed-refs")) }) {
@@ -220,12 +227,8 @@ final class Project {
 
 	/// Stops the watch; the project must not be used for events afterwards.
 	/// The shell in the bottom panel, started when the first tab shows it.
-	private(set) lazy var terminal = ProjectTerminal(project: self)
-	private var hasTerminal = false
-	func makeTerminal() -> ProjectTerminal {
-		hasTerminal = true
-		return terminal
-	}
+	var terminal: ProjectTerminal { made(&madeTerminal) { ProjectTerminal(project: self) } }
+	private(set) var madeTerminal: ProjectTerminal?
 
 	/// Saves the project's edited files for a tool that reads them from disk; the name of
 	/// one that cannot be saved without asking, nil when all are saved.
@@ -278,12 +281,16 @@ final class Project {
 	private(set) lazy var testResults = TestsPanel(project: self)
 	private(set) lazy var debugger = Debugger(project: self)
 	private(set) lazy var debugPanel = DebugPanel(debugger: debugger)
-	private(set) lazy var git = GitPanel(project: self)
-	private(set) lazy var docker = DockerPanel(project: self)
+	/// Git, Docker, SQL and the terminal are built on first use; `made…` is nil until then.
+	var git: GitPanel { made(&madeGit) { GitPanel(project: self) } }
+	private(set) var madeGit: GitPanel?
+	var docker: DockerPanel { made(&madeDocker) { DockerPanel(project: self) } }
+	private(set) var madeDocker: DockerPanel?
 	/// Database connections, their browser in the right panel and the SQL results.
 	private(set) lazy var databases = DatabaseWorkspace(project: self)
 	private(set) lazy var databaseBrowser = DatabaseBrowser(project: self)
-	private(set) lazy var query = QueryPanel(workspace: databases)
+	var query: QueryPanel { made(&madeQuery) { QueryPanel(workspace: databases) } }
+	private(set) var madeQuery: QueryPanel?
 	/// Back and Forward of the project's windows.
 	let jumps = JumpHistory()
 
@@ -299,13 +306,13 @@ final class Project {
 		languageServers.close()
 		phpstan.reset()
 		debugger.stop()
-		git.stop()
-		docker.stop()
-		query.stop(nil)
+		madeGit?.stop()
+		madeDocker?.stop()
+		madeQuery?.stop(nil)
 		databases.close()
 		php?.stop()
 		php = nil
-		if hasTerminal { terminal.stop() }
+		madeTerminal?.stop()
 		watcher?.stop()
 		watcher = nil
 	}

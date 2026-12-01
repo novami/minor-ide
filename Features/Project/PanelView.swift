@@ -16,7 +16,7 @@ final class PanelView: NSView {
 	private let body = NSView()
 	private let defaultsKey: String
 	/// Views of sections that have content (the rest show their empty state).
-	private var contents: [Int: NSView] = [:]
+	private var contents: [Int: () -> NSView] = [:]
 
 	/// `leading` puts the section picker at the leading edge instead of the middle. `hide` is
 	/// sent up the responder chain by the Hide button at the trailing edge of the header.
@@ -77,7 +77,7 @@ final class PanelView: NSView {
 	func select(_ index: Int) {
 		picker.selectedSegment = index
 		body.subviews.forEach { $0.removeFromSuperview() }
-		if let content = contents[index] {
+		if let content = contents[index]?() {
 			content.translatesAutoresizingMaskIntoConstraints = false
 			body.addSubview(content)
 			NSLayoutConstraint.activate([
@@ -99,11 +99,13 @@ final class PanelView: NSView {
 		UserDefaults.standard.set(index, forKey: defaultsKey)
 	}
 
-	/// Shows `view` as the section's content. A view shared by several panels (the project's
-	/// terminal in each tab) moves into this one; call again when this panel comes to the front.
-	func setContent(_ view: NSView, at index: Int) {
-		contents[index] = view
-		if selected == index, view.superview !== body { select(index) }
+	/// Shows the view `content` returns as the section's content; it is asked for only while
+	/// the section is selected, so a section never opened costs nothing. A view shared by several
+	/// panels (the project's terminal in each tab) moves into this one; call again when this
+	/// panel comes to the front.
+	func setContent(at index: Int, _ content: @escaping () -> NSView) {
+		contents[index] = content
+		if selected == index, content().superview !== body { select(index) }
 	}
 
 	@objc private func picked(_ sender: NSSegmentedControl) { select(sender.selectedSegment) }
@@ -140,7 +142,12 @@ extension PanelView {
 			        emptyText: Strings.panel.serversEmpty),
 		], label: Strings.panel.rightPanel, defaultsKey: "InspectorSection",
 		   hide: (#selector(DocumentWindow.toggleRightPanel(_:)), "chevron.right", Strings.panel.hideRightPanel))
-		panel.setContent(SavedListView(.servers, project: project), at: 1)
+		var servers: SavedListView?
+		panel.setContent(at: 1) {
+			let view = servers ?? SavedListView(.servers, project: project)
+			servers = view
+			return view
+		}
 		return panel
 	}
 

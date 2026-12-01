@@ -3,6 +3,8 @@ import AppKit
 
 // Usage: MinorIDE [file]   opens a file; Debug builds have more arguments (see Snapshot.swift).
 
+// The allocator has read it by now (LSEnvironment of Info.plist); tools must not inherit it.
+unsetenv("MallocSpaceEfficient")
 AppLanguage.start()
 let app = NSApplication.shared
 let delegate = AppDelegate()
