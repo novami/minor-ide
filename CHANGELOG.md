@@ -35,3 +35,4 @@ All notable changes are listed here. The project has no tagged release yet.
 - **MySQL** and **MariaDB** databases through an own client with verified TLS (not required for `localhost` without a CA file), the same tables, queries and read-only protection of production connections.
 - **PostgreSQL** databases with the same TLS rules and `SCRAM-SHA-256` sign-in; read-only connections run every statement in a read-only transaction.
 - Database connections through an SSH tunnel: host key confirmation, passwords and passphrases remembered in the Keychain on request, an optional SSH port.
+- Lower memory use at rest: a space-efficient allocator mode, and the panels and the find bar are built when first shown. Tests no longer touch the application data of the user.

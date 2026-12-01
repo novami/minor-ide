@@ -13,6 +13,12 @@
 		<string>en</string>
 		<string>cs</string>
 	</array>
+	<key>LSEnvironment</key>
+	<dict>
+		<!-- Keeps idle memory low; main.swift removes it so that tools do not inherit it. -->
+		<key>MallocSpaceEfficient</key>
+		<string>1</string>
+	</dict>
 	<key>MinorUpdateRepository</key>
 	<string>$(UPDATE_REPOSITORY)</string>
 </dict>

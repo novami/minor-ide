@@ -262,7 +262,7 @@ extension DocumentWindow {
 			signatureHelp?.textOrCaretsChanged()
 			hover?.textOrCaretsChanged()
 			guard let self, editor === find.editor else { return }
-			if findBarView.isHidden { find.invalidate() } else { find.refresh(delay: .milliseconds(100)) }
+			if isFindBarShown { find.refresh(delay: .milliseconds(100)) } else { find.invalidate() }
 		}
 		editor.onCaretsChange = { [weak self, weak editor, weak completion, weak signatureHelp, weak hover] in
 			completion?.caretsChanged()

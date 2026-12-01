@@ -10,8 +10,12 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	var panes: [EditorPane]
 	let editorSplit = NSSplitView()
 	let find: FindController
-	private let findBar: FindBar
-	var findBarView: FindBar { findBar }
+	/// Built when first shown.
+	private var findBar: FindBar?
+	var findBarView: FindBar { findBar ?? makeFindBar() }
+	var isFindBarShown: Bool { findBar.map { !$0.isHidden } ?? false }
+	/// The trust banner, the find bar, the editor and the status bar.
+	private let content: NSStackView
 
 	/// The folder this window belongs to; its windows are tabs of one window group.
 	let project: Project?
@@ -59,10 +63,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		editorSplit.isVertical = true
 		editorSplit.addSubview(first.view)
 		find = FindController(editor: first.editor)
-		findBar = FindBar(controller: find)
-		findBar.isHidden = true
 		trustBanner.setContentHuggingPriority(.required, for: .vertical)
-		let content = NSStackView(views: [trustBanner, findBar, editorSplit, statusBar])
+		content = NSStackView(views: [trustBanner, editorSplit, statusBar])
 		content.orientation = .vertical
 		content.spacing = 0
 		content.alignment = .width
@@ -70,7 +72,6 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		editorSplit.setContentHuggingPriority(.defaultLow, for: .vertical)
 		// A split view has no width of its own; .width alignment alone leaves it at zero.
 		editorSplit.widthAnchor.constraint(equalTo: content.widthAnchor).isActive = true
-		findBar.setContentHuggingPriority(.required, for: .vertical)
 		statusBar.widthAnchor.constraint(equalTo: content.widthAnchor).isActive = true
 		if let project {
 			// Sidebar and editor in a split view controller (HIG sidebar, View › Show Sidebar).
@@ -149,7 +150,6 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		                                       name: FileDocument.stateDidChange, object: nil)
 		NotificationCenter.default.addObserver(self, selector: #selector(documentReplaced(_:)),
 		                                       name: FileDocument.didReplace, object: nil)
-		findBar.onClose = { [weak self] in self?.hideFindBar() }
 #if DEBUG
 		if ProcessInfo.processInfo.environment["MINORIDE_LATENCY"] == "1" {
 			let monitor = LatencyMonitor(view: first.editor)
@@ -319,7 +319,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		revealInSidebar()
 		documents.forEach { $0.checkDisk() }
 		project?.refreshGitHead()
-		project?.git.filesChanged() // a commit or checkout while away
+		project?.madeGit?.filesChanged() // a commit or checkout while away
 		if let url { project?.noteOpened(url) }
 	}
 
@@ -412,7 +412,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	@objc func toggleBottomPanel(_ sender: Any?) {
 		guard let item = panels?.bottom else { return }
 		let showing = item.isCollapsed
-		if !showing, let terminal = project?.terminal, let responder = window.firstResponder as? NSView,
+		if !showing, let terminal = project?.madeTerminal, let responder = window.firstResponder as? NSView,
 		   responder.isDescendant(of: terminal.view) {
 			window.makeFirstResponder(find.editor) // the focus doesn't stay in a hidden panel
 		}
@@ -463,12 +463,12 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		project.query.run(sql)
 	}
 
-	@objc func stopSQLQuery(_ sender: Any?) { project?.query.stop(sender) }
+	@objc func stopSQLQuery(_ sender: Any?) { project?.madeQuery?.stop(sender) }
 
 	/// The Tests section of the bottom panel, after a run with failures.
 	func showTestResults() {
 		guard let project, let bottomPanel, let item = panels?.bottom else { return }
-		let terminalHadFocus = (window.firstResponder as? NSView)?.isDescendant(of: project.makeTerminal().view) == true
+		let terminalHadFocus = (window.firstResponder as? NSView)?.isDescendant(of: project.terminal.view) == true
 		attachTerminal()
 		bottomPanel.select(PanelView.testsSection)
 		if item.isCollapsed { togglePanel(item) }
@@ -485,7 +485,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	/// The Debug section, with the focus left where it is.
 	func showDebugger() {
 		guard let project, let bottomPanel, let item = panels?.bottom else { return }
-		let terminalHadFocus = (window.firstResponder as? NSView)?.isDescendant(of: project.makeTerminal().view) == true
+		let terminalHadFocus = (window.firstResponder as? NSView)?.isDescendant(of: project.terminal.view) == true
 		attachTerminal()
 		bottomPanel.select(PanelView.debugSection)
 		if item.isCollapsed { togglePanel(item) }
@@ -561,17 +561,17 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	/// The project's terminal (shared by its tabs) moves into the tab in front.
 	private func attachTerminal() {
 		guard let project, let bottomPanel else { return }
-		bottomPanel.setContent(project.makeTerminal().view, at: PanelView.terminalSection)
-		bottomPanel.setContent(project.findInFiles.view, at: PanelView.searchSection)
-		bottomPanel.setContent(project.usages.view, at: PanelView.usagesSection)
-		bottomPanel.setContent(project.problems.view, at: PanelView.problemsSection)
-		bottomPanel.setContent(project.testResults.view, at: PanelView.testsSection)
-		bottomPanel.setContent(project.debugPanel.view, at: PanelView.debugSection)
-		bottomPanel.setContent(project.git.view, at: PanelView.gitSection)
-		bottomPanel.setContent(project.docker.view, at: PanelView.dockerSection)
-		bottomPanel.setContent(project.query.view, at: PanelView.querySection)
-		rightPanel?.setContent(project.databaseBrowser.view, at: 0)
-		bottomPanel.setContent(project.languageServersPanel.view, at: PanelView.languageServersSection)
+		bottomPanel.setContent(at: PanelView.terminalSection) { project.terminal.view }
+		bottomPanel.setContent(at: PanelView.searchSection) { project.findInFiles.view }
+		bottomPanel.setContent(at: PanelView.usagesSection) { project.usages.view }
+		bottomPanel.setContent(at: PanelView.problemsSection) { project.problems.view }
+		bottomPanel.setContent(at: PanelView.testsSection) { project.testResults.view }
+		bottomPanel.setContent(at: PanelView.debugSection) { project.debugPanel.view }
+		bottomPanel.setContent(at: PanelView.gitSection) { project.git.view }
+		bottomPanel.setContent(at: PanelView.dockerSection) { project.docker.view }
+		bottomPanel.setContent(at: PanelView.querySection) { project.query.view }
+		rightPanel?.setContent(at: 0) { project.databaseBrowser.view }
+		bottomPanel.setContent(at: PanelView.languageServersSection) { project.languageServersPanel.view }
 	}
 
 	// MARK: Navigation
@@ -712,7 +712,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(newSQLQuery(_:)): return project != nil
 		case #selector(runSQLStatement(_:)):
 			return project != nil && document.text.language?.name == SyntaxLanguage.sql.name
-		case #selector(stopSQLQuery(_:)): return project?.query.isRunning == true
+		case #selector(stopSQLQuery(_:)): return project?.madeQuery?.isRunning == true
 		case #selector(toggleProjectTrust(_:)):
 			guard let project else { return false }
 			item.title = project.isTrusted ? Strings.window.restrictProject : Strings.menu.trustProject
@@ -777,8 +777,19 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 
 	// MARK: Find (Edit › Find; the window delegate is in the responder chain of the editor and the bar)
 
+	private func makeFindBar() -> FindBar {
+		let bar = FindBar(controller: find)
+		bar.isHidden = true
+		bar.setContentHuggingPriority(.required, for: .vertical)
+		bar.onClose = { [weak self] in self?.hideFindBar() }
+		content.insertArrangedSubview(bar, at: 1) // under the trust banner
+		findBar = bar
+		return bar
+	}
+
 	func showFindBar(replace: Bool) {
 		if find.query.text.isEmpty, let text = FindPasteboard.read() { find.query.text = text }
+		let findBar = findBarView
 		let opening = findBar.isHidden
 		findBar.isHidden = false
 		findBar.showsReplace = replace
@@ -790,7 +801,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 
 	func hideFindBar() {
-		findBar.isHidden = true
+		findBar?.isHidden = true
 		find.showsHighlights = false
 		window.makeFirstResponder(find.editor)
 	}
@@ -801,7 +812,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	@objc func findPreviousMatch(_ sender: Any?) { findAgain(forward: false) }
 
 	private func findAgain(forward: Bool) {
-		if let text = FindPasteboard.read(), findBar.isHidden, text != find.query.text {
+		if let text = FindPasteboard.read(), !isFindBarShown, text != find.query.text {
 			find.query.text = text // another app changed the shared query
 		}
 		guard !find.query.text.isEmpty else { return showFindBar(replace: false) }
@@ -812,14 +823,14 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	@objc func useSelectionForFind(_ sender: Any?) {
 		find.useSelection()
 		FindPasteboard.write(find.query.text)
-		findBar.syncFromController()
+		findBar?.syncFromController()
 	}
 
 	@objc func useSelectionForReplace(_ sender: Any?) {
 		let s = find.editor.selections.primary
 		guard !s.isEmpty else { return }
 		find.replacement = find.editor.rope.string(in: s.range)
-		findBar.syncFromController()
+		findBar?.syncFromController()
 	}
 
 	// MARK: Saving
