@@ -20,7 +20,7 @@ connections.
 | Threat | Example | Protection |
 |---|---|---|
 | Stolen stored secrets | malware reads files in `~/Library` | passwords only in the Keychain (login keychain, no iCloud), settings files hold only item IDs; a project's items have Keychain accounts of their own |
-| Malicious project | `.git/config` hooks, Composer scripts, PHPStan bootstrap files and extensions, a shell prompt that runs Git | **Restricted Mode**: until the user trusts the project, no Git, gopls, PHP, PHPStan, Composer or Run command is started for it and no shell starts by itself; built-in parsers still work because they never execute code; trust is stored per path outside the project |
+| Malicious project | `.git/config` hooks, Composer scripts, PHPStan bootstrap files and extensions, formatter configurations and rules, a shell prompt that runs Git | **Restricted Mode**: until the user trusts the project, no Git, gopls, PHP, PHPStan, formatter, Composer or Run command is started for it and no shell starts by itself; built-in parsers still work because they never execute code; trust is stored per path outside the project |
 | Hostile project files | a `.gitignore` or `.editorconfig` pattern that takes forever to match | globs match without backtracking; the PHP parser has a nesting and time limit; messages of a language server have a size limit |
 | Terminal output | a remote host reads the clipboard or disguises a link | OSC 52 can neither read nor write the clipboard; links open only for `http`, `https` and `mailto` |
 | Credentials in a clone address | a token in the process table and `.git/config` | addresses with a password or token are refused; `http://` and `git://` are refused; hooks and the `ext` transport are off |
@@ -72,9 +72,15 @@ so another server or key never receives it; text
 a server asks on its own is never taken for a host key question. `ssh` runs under a fixed script
 that ends it when the app quits or crashes.
 
+## Temporary files and caches
+
+Temporary files carry the number of the process that made them. They are removed after use; what a crash or a quit left
+behind is removed at the next launch and then daily (in `.minoride/` of a trusted project when it opens). Cached PHP
+declarations go after 30 days without use, Local History versions after 14 days.
+
 ## Environment of started programs
 
-Git, gopls, `go`, `dlv`, PHPStan, Docker and the `ssh` of a tunnel get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
+Git, gopls, `go`, `dlv`, PHPStan, the PHP formatters, Docker and the `ssh` of a tunnel get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
 `GOFLAGS`, `SSH_AUTH_SOCK`, `DOCKER_HOST` and `DOCKER_CONTEXT` taken from the login shell. The terminal starts a login shell with the
 app's environment. Variables set for the app are therefore visible to all of them. The PHP that
 generates stubs gets only `PATH`, `HOME` and `TMPDIR`; with PHP in a container it is started through

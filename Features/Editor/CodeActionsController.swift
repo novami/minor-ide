@@ -71,6 +71,8 @@ final class CodeActionController {
 	private(set) var renameSheet: RenameSheet?
 	/// Rename answered without a language server (PHP).
 	var local: (() -> LocalRename?)?
+	/// Formatting done without a language server (PHP).
+	var formatter: (() -> LocalFormat?)?
 
 	init(editor: EditorView, endpoint: @escaping () -> (server: LanguageServer, uri: String)?) {
 		self.editor = editor
@@ -178,9 +180,10 @@ final class CodeActionController {
 
 	// MARK: Formatting
 
-	var canFormat: Bool { endpoint()?.server.supportsFormatting ?? false }
+	var canFormat: Bool { formatter?() != nil || endpoint()?.server.supportsFormatting ?? false }
 
-	/// Reformat Code (⌥⌘L): the lines of the selection, or the whole file without one.
+	/// Reformat Code (⌥⌘L): the lines of the selection, or the whole file without one or when
+	/// the formatter takes only whole files.
 	func format() {
 		guard let editor, canFormat else { return NSSound.beep() }
 		let selection = editor.selections.primary
@@ -194,9 +197,26 @@ final class CodeActionController {
 		}
 	}
 
+	/// Formats before a save, waiting only as long as saving can.
+	func formatForSave() async throws {
+		if let local = formatter?() { return try await format(with: local, onSave: true, timeout: 10) }
+		try await format(range: nil, timeout: 2)
+	}
+
+	private func format(with local: LocalFormat, onSave: Bool, timeout: Double) async throws {
+		guard let editor else { return }
+		let old = editor.rope.string, version = editor.document.version
+		guard let new = try await local(old, onSave, timeout), new != old else { return }
+		// Not into a file changed or closed meanwhile.
+		guard let editor = self.editor, editor.document.version == version,
+		      editor.document.views.contains(where: { $0 === editor }) else { return }
+		editor.replace(PHPFormatter.edits(from: old, to: new))
+	}
+
 	/// Formats and applies the result as one undo step, unless the text changed meanwhile.
 	/// Gives up after `timeout` seconds (saving must not wait on a stuck server).
 	func format(range: Range<Int>?, timeout: Double? = nil) async throws {
+		if let local = formatter?() { return try await format(with: local, onSave: false, timeout: timeout ?? 60) }
 		guard let editor, let end = endpoint(), end.server.supportsFormatting else { return }
 		let rope = editor.rope, version = editor.document.version, settings = editor.format
 		let server = end.server, uri = end.uri

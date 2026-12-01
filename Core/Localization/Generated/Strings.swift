@@ -74,7 +74,10 @@ nonisolated extension L10n {
 			"fileExists": "“{name}” already exists.",
 			"fileOperationsUnsupported": "The change creates, renames or deletes files, which MinorIDE does not do yet.",
 			"fileRenamed": "“{name}” will be renamed to “{newName}”.",
+			"formatterNoResult": "The formatter did not finish.",
+			"formatterNotFound": "No PHP formatter was found. Install DressCode or PHP CS Fixer in the project or on this Mac.",
 			"formatterReturnedOverlappingChanges": "The formatter returned overlapping changes.",
+			"formatterUnprocessedFile": "The formatter could not process the file. Check it for syntax errors.",
 			"invalidName": "This is not a valid name.",
 			"lookingForChanges": "Looking for changes…",
 			"nameTaken": "The name is already in use.",
@@ -1000,7 +1003,10 @@ nonisolated public enum Strings {
 		public static func fileExists(name: some CustomStringConvertible) -> String { L10n.string("codeActions.fileExists", ["name": .text(String(describing: name))]) }
 		public static var fileOperationsUnsupported: String { L10n.string("codeActions.fileOperationsUnsupported") }
 		public static func fileRenamed(name: some CustomStringConvertible, newName: some CustomStringConvertible) -> String { L10n.string("codeActions.fileRenamed", ["name": .text(String(describing: name)), "newName": .text(String(describing: newName))]) }
+		public static var formatterNoResult: String { L10n.string("codeActions.formatterNoResult") }
+		public static var formatterNotFound: String { L10n.string("codeActions.formatterNotFound") }
 		public static var formatterReturnedOverlappingChanges: String { L10n.string("codeActions.formatterReturnedOverlappingChanges") }
+		public static var formatterUnprocessedFile: String { L10n.string("codeActions.formatterUnprocessedFile") }
 		public static var invalidName: String { L10n.string("codeActions.invalidName") }
 		public static var lookingForChanges: String { L10n.string("codeActions.lookingForChanges") }
 		public static var nameTaken: String { L10n.string("codeActions.nameTaken") }

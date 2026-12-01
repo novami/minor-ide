@@ -78,6 +78,12 @@ nonisolated public struct PHPContainer: Equatable, Sendable {
 		let tool = DockerTool(path: docker, environment: environment)
 		let read = tool.run(arguments("cat", [path], terminal: false), in: root)
 		if case .success(let data) = read { try? data.write(to: file) }
+		remove(path, environment: environment)
+	}
+
+	/// Deletes a file the tools wrote in the container. Waits for Docker.
+	public func remove(_ path: String, environment: [String: String]) {
+		let tool = DockerTool(path: docker, environment: environment)
 		_ = tool.run(arguments("rm", ["-f", path], terminal: false), in: root)
 	}
 

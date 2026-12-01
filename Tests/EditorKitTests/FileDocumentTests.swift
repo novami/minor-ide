@@ -9,6 +9,7 @@ final class FileDocumentTests: XCTestCase {
 	private func tempFile(_ text: String) throws -> URL {
 		let dir = FileManager.default.temporaryDirectory.appendingPathComponent("FileDocumentTests-\(UUID().uuidString)")
 		try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+		addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
 		let url = dir.appendingPathComponent("a.go")
 		try Data(text.utf8).write(to: url)
 		return url

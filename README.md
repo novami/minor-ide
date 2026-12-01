@@ -9,6 +9,7 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 - PHP, Latte and NEON highlighting; PHP and NEON syntax errors, unpaired Latte tags, navigation between Latte templates and presenters, unused PHP imports and unknown classes and functions from the own parser and index; completion, jump to definition and hover from an own index, which also covers class names in NEON for definitions, usages and rename and typed expressions in Latte templates, whose usages and renames are covered too, more intelligence is planned in-app (no LSP)
 - Run menu in trusted projects: the open PHP file or Go package, `go test`, PHPUnit and Nette Tester (all or the open file), Composer install, update and scripts, in terminal tabs; failed tests listed in the bottom panel with a jump to the line
 - PHPStan in trusted projects with a PHPStan configuration: saved files and, on request, the whole project
+- PHP formatting in trusted projects by DressCode or PHP CS Fixer (the project’s `vendor/bin`, else the one on PATH): ⌥⌘L formats the whole file by the project’s configuration, without one by PSR-12; format on save (Settings) only with a configuration and only for the files it covers; PHP CS Fixer works on a temporary copy (with PHP in a container in `.minoride/`)
 - Git in trusted projects: changed files with a comparison against the last commit, whole files in or out of the commit, commit and amend, discard (the current version moves to the Trash), branches (switch, create), fetch, fast-forward pull and push
 - Docker in trusted projects: the services of the project’s Compose file with their state; up (with a warning for privileged mode, host sharing or paths outside the project), stop, restart, down (volumes stay), build, logs and a shell in terminal tabs; all containers (start, stop, restart, remove, logs, shell, processor and memory use) and images (remove), removal only after showing what goes away
 - PHP in a container: File › Toolchains… can choose a service of the Compose file as the project’s PHP; PHP files, PHPUnit, Nette Tester, Composer, PHPStan and the built-in declarations then run through `docker compose exec`, with paths mapped from the service’s mounts (the service has to run and mount the project folder)
@@ -62,7 +63,7 @@ Design decisions:
   reach `ssh` through an askpass script and named pipes, and can be remembered in the Keychain.
 - PHP: own lexer, parser, index and type inference in `Core/PHP` (no LSP). Built-in functions and
   classes (stubs) are generated through Reflection by the selected PHP and cached per version.
-  Formatting: own indentation only, `php-cs-fixer` optional as an external tool.
+  Formatting is done by external tools (DressCode, PHP CS Fixer), the app has no PHP formatter of its own.
 - Go: own LSP client and `gopls`.
 - Go debugging: own DAP client and Delve (`dlv dap`) over a Unix socket in a private folder, so no
   network port opens. Interactive PHP debugging (Xdebug) comes later.
@@ -73,8 +74,8 @@ Design decisions:
 
 ## Roadmap
 
-Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, run and tests, test results, Go debugger (breakpoints with conditions, stepping, variables, expressions, goroutines), Git changes, commit, branches and remotes, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL databases, SSH tunnels.
-Next: Nette/Latte/NEON.
+Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, PHP formatting, run and tests, test results, Go debugger (breakpoints with conditions, stepping, variables, expressions, goroutines), Git changes, commit, branches and remotes, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL databases, SSH tunnels.
+Also done: Nette, Latte and NEON. Next: a signed first release.
 After the first release: Xdebug, Redis, Node.js tooling, more languages.
 
 ## Dependencies
@@ -83,7 +84,7 @@ After the first release: Xdebug, Redis, Node.js tooling, more languages.
 - [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) 1.99.4 (pinned exactly; its build plugin runs `git` and a code generator at build time), MIT. The licence text is in
   `Resources/Licenses/SwiftTerm.txt` and in the About window.
 
-Everything else uses Apple system frameworks. PHP and Go tools (PHPStan, Composer, gopls, …) are only run as external programs. A new dependency needs a discussion first.
+Everything else uses Apple system frameworks. PHP and Go tools (PHPStan, DressCode, PHP CS Fixer, Composer, gopls, …) are only run as external programs. A new dependency needs a discussion first.
 
 ## Releases
 

@@ -36,3 +36,5 @@ All notable changes are listed here. The project has no tagged release yet.
 - **PostgreSQL** databases with the same TLS rules and `SCRAM-SHA-256` sign-in; read-only connections run every statement in a read-only transaction.
 - Database connections through an SSH tunnel: host key confirmation, passwords and passphrases remembered in the Keychain on request, an optional SSH port.
 - Lower memory use at rest: a space-efficient allocator mode, and the panels and the find bar are built when first shown. Tests no longer touch the application data of the user.
+- PHP formatting in a trusted project by DressCode or PHP CS Fixer: **Reformat Code** (⌥⌘L) and format on save by the project’s configuration, ⌥⌘L without one by PSR-12.
+- Temporary files left by a crash and PHP declarations unused for 30 days are removed at launch and daily.
