@@ -165,7 +165,7 @@ enum MainMenu {
 			m.item(Strings.debug.stepInto, #selector(DocumentWindow.debugStepInto(_:)), functionKeyString(NSF7FunctionKey), [])
 			m.item(Strings.debug.stepOut, #selector(DocumentWindow.debugStepOut(_:)), functionKeyString(NSF8FunctionKey), [])
 			m.item(Strings.debug.stop, #selector(DocumentWindow.debugStop(_:)), "y", [.command, .shift])
-			m.item(Strings.debug.toggleBreakpoint, #selector(EditorView.toggleBreakpoint(_:)), "\\")
+			KeyboardLayout.bind(m.item(Strings.debug.toggleBreakpoint, #selector(EditorView.toggleBreakpoint(_:)), "\\"), keyCode: UInt16(kVK_ANSI_Backslash))
 			m.item(Strings.debug.condition, #selector(EditorView.editBreakpointCondition(_:)))
 			m.item(Strings.debug.show, #selector(DocumentWindow.showDebugger(_:)))
 			m.addItem(.separator())
