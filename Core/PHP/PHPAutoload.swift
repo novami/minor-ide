@@ -104,8 +104,7 @@ nonisolated public struct PHPAutoload: Equatable, Sendable {
 	}
 
 	private static func object(_ url: URL) -> Any? {
-		guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= maxManifestSize,
-		      let data = try? Data(contentsOf: url) else { return nil }
+		guard let data = BoundedRead.data(url, limit: maxManifestSize) else { return nil }
 		return try? JSONSerialization.jsonObject(with: data)
 	}
 }

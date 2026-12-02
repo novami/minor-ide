@@ -4,6 +4,7 @@ All notable changes are listed here. The project has no tagged release yet.
 
 ## Unreleased
 
+- Security: project files (`.gitignore`, `.editorconfig`, `.git/HEAD`, `composer.json`, `go.mod`, `local.json`) are read only when they are regular files within a size limit; a link to a device or a FIFO no longer hangs or fills the memory.
 - Go debugger (Delve): breakpoints in the gutter, debugging a program or a package's tests, stepping, frames, variables and output in the Debug panel.
 - Go debugger: conditional breakpoints, watched expressions, goroutines, debugging the test or subtest at the cursor and program arguments; arguments for tests too; secrets, and arguments marked not to be remembered, are not stored.
 - Migration to the Minor common base: Xcode project with `Config/*.xcconfig`, MinorKeychain, MinorUpdater, SwiftTerm 1.18.0, XCTest, SwiftLint `--strict` in CI.

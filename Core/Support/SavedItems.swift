@@ -72,7 +72,7 @@ nonisolated struct SettingsStoreFile {
 	/// A missing file is empty; an unreadable one throws, so saving never overwrites it.
 	func read() throws -> [String: Any] {
 		guard FileManager.default.fileExists(atPath: url.path) else { return [:] }
-		guard let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any] else {
+		guard let data = BoundedRead.data(url), let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
 			throw CocoaError(.fileReadCorruptFile, userInfo: [NSFilePathErrorKey: url.path])
 		}
 		return object
