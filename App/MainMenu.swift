@@ -179,7 +179,7 @@ enum MainMenu {
 
 		main.add(submenu: Strings.database.menu) { m in
 			m.item(Strings.database.newQuery, #selector(DocumentWindow.newSQLQuery(_:)))
-			m.item(Strings.database.runStatement, #selector(DocumentWindow.runSQLStatement(_:)), "\r", [.command, .control])
+			m.item(Strings.database.runStatement, #selector(DocumentWindow.runSQLStatement(_:)), "\r", .command)
 			m.item(Strings.database.stopQuery, #selector(DocumentWindow.stopSQLQuery(_:)))
 		}
 
