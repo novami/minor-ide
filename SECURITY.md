@@ -97,16 +97,19 @@ are recognized by name only: arguments named like one (or holding an address wit
 not stored and are masked in the Debug panel, and a condition or watch comparing such a name with a
 literal is not stored.
 
+## Run, tests and Git
+
+Run commands are fixed argument lists without a composed shell string; Composer scripts and tests
+run code of the project, so they need a trusted project. A test run writes its report to the user's
+temporary folder, deleted once read; only files inside the project are linked from it. A commit,
+branch switch, pull or push from the Git panel runs the project's Git hooks and the transports its
+Git configuration allows; passwords come only from the SSH agent or a Git credential helper.
+
 ## Planned
 
-Not built yet; each needs its protection and test when it is: server connections
-(TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass)
-and run configurations (off in Restricted Mode). Run commands are
-fixed argument lists without a composed shell string; Composer scripts and tests run code of the
-project. A commit, branch switch, pull or push from the Git panel runs the project's Git hooks
-and the transports its Git configuration allows; passwords come only from SSH agent or a Git
-credential helper. A test run writes its report to the user's temporary folder, deleted once read; only
-files inside the project are linked from it.
+Not built yet; each needs its protection and test when it is: server connections (TLS that always
+verifies, `known_hosts` confirmation, secrets only through stdin or askpass) and run configurations
+(off in Restricted Mode).
 
 ## Code rules
 
