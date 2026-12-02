@@ -455,7 +455,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		for f in files {
 			total += f.result.lines.count
 			guard shown < Self.previewLimit else { continue }
-			add(f.result.path, [.font: NSFont.boldSystemFont(ofSize: NSFont.smallSystemFontSize)])
+			add(f.result.path, [.font: NSFont.boldSystemFont(ofSize: NSFont.smallSystemFontSize), .foregroundColor: NSColor.labelColor])
 			for line in f.result.lines where shown < Self.previewLimit {
 				shown += 1
 				let old = line.text.trimmingCharacters(in: .whitespaces)
