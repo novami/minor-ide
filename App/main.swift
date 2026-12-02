@@ -566,7 +566,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	/// Files dropped on the Dock icon or opened from Finder ("Open With").
 	func application(_ application: NSApplication, open urls: [URL]) {
 		guard !utilityMode else { return }
-		urls.forEach(open)
+		// Xcode passes "-NSDocumentRevisionsDebugMode YES"; AppKit may deliver those words as files.
+		let launchArguments = Set(CommandLine.arguments.dropFirst())
+		urls.filter { FileManager.default.fileExists(atPath: $0.path) || !launchArguments.contains($0.lastPathComponent) }
+			.forEach(open)
 	}
 
 	var hasUnsavedDocuments: Bool { documents.contains { $0.documents.contains(where: \.isEdited) } }
