@@ -4,6 +4,7 @@ All notable changes are listed here. The project has no tagged release yet.
 
 ## Unreleased
 
+- Security: Docker Up also warns about a Compose `provider` program, a build reading folders outside the project or using the SSH agent; service names are passed to `docker compose` after `--`.
 - Security: project files (`.gitignore`, `.editorconfig`, `.git/HEAD`, `composer.json`, `go.mod`, `local.json`) are read only when they are regular files within a size limit; a link to a device or a FIFO no longer hangs or fills the memory.
 - Go debugger (Delve): breakpoints in the gutter, debugging a program or a package's tests, stepping, frames, variables and output in the Debug panel.
 - Go debugger: conditional breakpoints, watched expressions, goroutines, debugging the test or subtest at the cursor and program arguments; arguments for tests too; secrets, and arguments marked not to be remembered, are not stored.
