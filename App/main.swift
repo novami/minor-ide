@@ -6,6 +6,12 @@ import AppKit
 // The allocator has read it by now (LSEnvironment of Info.plist); tools must not inherit it.
 unsetenv("MallocSpaceEfficient")
 AppLanguage.start()
+#if DEBUG
+// Xcode's "-NSDocumentRevisionsDebugMode YES" would otherwise be opened as a file named like the flag.
+if CommandLine.arguments.contains("-NSDocumentRevisionsDebugMode") {
+	UserDefaults.standard.register(defaults: ["NSTreatUnknownArgumentsAsOpen": "NO"])
+}
+#endif
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
@@ -566,10 +572,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	/// Files dropped on the Dock icon or opened from Finder ("Open With").
 	func application(_ application: NSApplication, open urls: [URL]) {
 		guard !utilityMode else { return }
-		// Xcode passes "-NSDocumentRevisionsDebugMode YES"; AppKit may deliver those words as files.
-		let launchArguments = Set(CommandLine.arguments.dropFirst())
-		urls.filter { FileManager.default.fileExists(atPath: $0.path) || !launchArguments.contains($0.lastPathComponent) }
-			.forEach(open)
+		urls.forEach(open)
 	}
 
 	var hasUnsavedDocuments: Bool { documents.contains { $0.documents.contains(where: \.isEdited) } }
