@@ -19,6 +19,7 @@ struct ToolchainsView: View {
 	@State private var services: [String]?
 	@State private var found: [Toolchain: [Installation]]?
 	@State private var failure: String?
+	@State private var loading = true
 
 	init(project: Project, close: @escaping () -> Void) {
 		self.project = project
@@ -44,7 +45,7 @@ struct ToolchainsView: View {
 			}
 			.formStyle(.grouped)
 			HStack {
-				if found == nil { ProgressView().controlSize(.small) }
+				if loading { ProgressView().controlSize(.small) }
 				Spacer()
 				Button(Strings.common.cancel, action: close).keyboardShortcut(.cancelAction)
 				Button(Strings.common.ok, action: apply).keyboardShortcut(.defaultAction).disabled(found == nil)
@@ -95,6 +96,7 @@ struct ToolchainsView: View {
 	}
 
 	private func load() async {
+		defer { loading = false }
 		let (login, environment) = await ToolsModel.shared.processEnvironment()
 		found = await Task.detached(priority: .userInitiated) {
 			var result: [Toolchain: [Installation]] = [:]
