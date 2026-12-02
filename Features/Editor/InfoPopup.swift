@@ -45,6 +45,10 @@ final class InfoPopup: NSObject, NSTextViewDelegate {
 		text.textContainerInset = NSSize(width: 6, height: 6)
 		text.textContainer?.lineFragmentPadding = 2
 		text.isVerticallyResizable = true
+		// The size is set by layout(); a fresh text view would otherwise follow its zero-width frame.
+		text.isHorizontallyResizable = false
+		text.textContainer?.widthTracksTextView = false
+		text.textContainer?.heightTracksTextView = false
 		text.delegate = self
 		text.setAccessibilityLabel(accessibilityLabel)
 		scroll.documentView = text
