@@ -663,7 +663,8 @@
 		"statusIdle": "Pas encore vérifié.",
 		"statusNotConfigured": "Les mises à jour ne sont pas configurées dans cette version (ni flux de mises à jour ni clé de signature).",
 		"statusUpToDate": "MinorIDE est à jour.",
-		"tab": "Mises à jour"
+		"tab": "Mises à jour",
+		"unsignedBuild": "Les mises à jour sont désactivées pour les builds non signés."
 	},
 	"usages": {
 		"emptyHint": "Les utilisations d’un symbole apparaissent ici. Utilisez Navigation › Rechercher les utilisations dans un éditeur.",

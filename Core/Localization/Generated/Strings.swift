@@ -1005,7 +1005,8 @@ nonisolated extension L10n {
 			"statusIdle": "Not checked yet.",
 			"statusNotConfigured": "Updates are not set up in this build (no update feed or signing key).",
 			"statusUpToDate": "MinorIDE is up to date.",
-			"tab": "Updates"
+			"tab": "Updates",
+			"unsignedBuild": "Updates are disabled for unsigned builds."
 		},
 		"usages": {
 			"emptyHint": "Usages of a symbol appear here. Use Navigate › Find Usages in an editor.",
@@ -1837,6 +1838,7 @@ nonisolated public enum Strings {
 		public static var statusNotConfigured: String { L10n.string("updates.statusNotConfigured") }
 		public static var statusUpToDate: String { L10n.string("updates.statusUpToDate") }
 		public static var tab: String { L10n.string("updates.tab") }
+		public static var unsignedBuild: String { L10n.string("updates.unsignedBuild") }
 	}
 	nonisolated public enum usages {
 		public static var emptyHint: String { L10n.string("usages.emptyHint") }
