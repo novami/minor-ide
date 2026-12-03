@@ -26,7 +26,7 @@ nonisolated public struct CompletionItem: Sendable {
 	public var filterText: String
 	public var insertText: String
 	public var isSnippet: Bool
-	/// Range the text replaces (the insert range of an insert/replace edit); nil means the word before the caret.
+	/// Range the text replaces (the insert range of an insert/replace edit), nil means the word before the caret.
 	public var range: LSPRange?
 	/// Edits elsewhere, like an import the item needs.
 	public var additionalTextEdits: [TextEdit]

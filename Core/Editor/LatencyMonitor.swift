@@ -2,7 +2,7 @@ import AppKit
 import QuartzCore
 
 /// Key-to-frame latency. A key event's time is kept until the run loop pass that handled it
-/// has committed its Core Animation transaction; the view's display link (macOS 14) then
+/// has committed its Core Animation transaction. The view's display link (macOS 14) then
 /// gives the frame that shows the change. Opt-in: the
 /// editor reports to it only when `EditorView.latencyMonitor` is set.
 @MainActor
@@ -31,7 +31,7 @@ public final class LatencyMonitor: NSObject {
 	/// Called before the key event is handled. `timestamp` is NSEvent.timestamp (system uptime).
 	func keyDown(at timestamp: TimeInterval) {
 		if observer == nil {
-			// Core Animation commits in a before-waiting observer of order 2 000 000; this one runs after it.
+			// Core Animation commits in a before-waiting observer of order 2 000 000. This one runs after it.
 			observer = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, true, 2_100_000) { [weak self] _, _ in
 				MainActor.assumeIsolated { self?.didCommit() }
 			}
@@ -74,7 +74,7 @@ public final class LatencyMonitor: NSObject {
 	}
 }
 
-/// The display link retains its target; this keeps the monitor itself free to go away.
+/// The display link retains its target. This keeps the monitor itself free to go away.
 @MainActor
 private final class WeakTarget: NSObject {
 	weak var monitor: LatencyMonitor?

@@ -61,8 +61,8 @@ enum MarkupText {
 		return out
 	}
 
-	/// Paragraphs split by blank lines; inside a paragraph lines join with a space except list
-	/// items; lines indented by four spaces or a tab are code.
+	/// Paragraphs split by blank lines. Inside a paragraph lines join with a space except list
+	/// items. Lines indented by four spaces or a tab are code.
 	static func prose(_ text: String, codeFont: NSFont) -> NSAttributedString {
 		let out = NSMutableAttributedString()
 		let mono = NSFont.monospacedSystemFont(ofSize: textFont.pointSize - 1, weight: .regular)
@@ -108,7 +108,7 @@ enum MarkupText {
 		return !digits.isEmpty && (line.dropFirst(digits.count).hasPrefix(". ") || line.dropFirst(digits.count).hasPrefix(") "))
 	}
 
-	/// Inline Markdown of one paragraph; an indented code paragraph is plain monospaced text.
+	/// Inline Markdown of one paragraph, an indented code paragraph is plain monospaced text.
 	private static func inline(_ text: String, mono: NSFont) -> NSAttributedString {
 		if text.hasPrefix("    ") {
 			let code = text.split(separator: "\n").map { $0.dropFirst(4) }.joined(separator: "\n")

@@ -1,7 +1,7 @@
 /// Fuzzy matching of a query against file paths: the query's characters must appear in order
-/// (case-insensitive); the best placement is chosen by dynamic programming. Matches at word
+/// (case-insensitive). The best placement is chosen by dynamic programming. Matches at word
 /// starts (after `/ _ - .` or space, camelCase humps, start of the file name), consecutive
-/// runs and matches in the file name score higher; gaps cost a little.
+/// runs and matches in the file name score higher. Gaps cost a little.
 /// Spaces split the query into terms that must all match (in any order).
 nonisolated public struct FuzzyQuery: Sendable {
 	let terms: [[UInt8]]
@@ -61,7 +61,7 @@ nonisolated public struct FuzzyQuery: Sendable {
 		return b
 	}
 
-	/// Quick check that `term` is a subsequence; returns the range worth scoring.
+	/// Quick check that `term` is a subsequence. Returns the range worth scoring.
 	static func window(_ term: [UInt8], _ p: FuzzyPath) -> Range<Int>? {
 		let lower = p.lower
 		var i = 0, first = -1

@@ -20,7 +20,7 @@ nonisolated struct LatteTemplate {
 		let value: Range<Int>
 	}
 
-	/// Why the tags do not pair; only the first problem, as the rest may follow from it.
+	/// Why the tags do not pair. Only the first problem, as the rest may follow from it.
 	struct Problem: Equatable {
 		enum Code: Equatable {
 			case unterminatedTag, unterminatedComment
@@ -113,7 +113,7 @@ nonisolated struct LatteTemplate {
 		      let end = source[(i + 2)...].firstIndex(of: source[i + 1]) else { return i }
 		let value = i + 2..<end
 		attributes.append(Attribute(name: name, value: value))
-		// The element's content is plain text; skip to its closing tag.
+		// The element's content is plain text. Skip to its closing tag.
 		if name == "syntax", let element = source[..<start].lastIndex(of: UInt8(ascii: "<")) {
 			var last = element + 1
 			while last < start, Self.isWord(source[last]) || source[last] == UInt8(ascii: "-") { last += 1 }
@@ -127,7 +127,7 @@ nonisolated struct LatteTemplate {
 		i + 1 < source.count && !isSpace(source[i + 1]) && !"'\"{}".utf8.contains(source[i + 1])
 	}
 
-	/// The tag opened at `start`; nil when it is not closed.
+	/// The tag opened at `start`, nil when it is not closed.
 	private static func tag(_ source: [UInt8], at start: Int) -> Tag? {
 		var i = start + 1
 		let closing = source[i] == UInt8(ascii: "/")

@@ -61,7 +61,7 @@ nonisolated public struct PluralRule: Sendable {
 		var ranges: [ClosedRange<Int>]
 	}
 
-	/// Alternatives joined by `or`; each holds relations joined by `and`.
+	/// Alternatives joined by `or`. Each holds relations joined by `and`.
 	private let conditions: [[Relation]]
 
 	public init(_ source: String) throws(PluralRuleError) {

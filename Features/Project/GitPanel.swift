@@ -231,7 +231,7 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 		pullButton.toolTip = state.upstream
 		let hasMessage = !message.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 		let hasConflict = state.changes.contains { $0.kind == .conflicted }
-		// Amend may change only the message; a finished merge may have nothing staged.
+		// Amend may change only the message, a finished merge may have nothing staged.
 		let hasContent = staged > 0 || amend.state == .on || isMerging
 		commitButton.isEnabled = ready && hasMessage && hasContent && !hasConflict
 	}
@@ -396,7 +396,7 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 		return false
 	}
 
-	/// The pull-down's first item is its title; then the branches, the current one checked.
+	/// The pull-down's first item is its title, then the branches, the current one checked.
 	private func updateBranchMenu() {
 		let menu = NSMenu()
 		menu.autoenablesItems = false

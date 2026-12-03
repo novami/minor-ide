@@ -21,7 +21,7 @@ final class SelectionTests: XCTestCase {
 		let cs = ChangeSet(set.all.map { ($0.range, "XY") })
 		cs.apply(to: &rope)
 		XCTAssertEqual(rope.string, "aXYb\nXY\nefXY")
-		// Ranges cover their replacement; the editor collapses them itself.
+		// Ranges cover their replacement. The editor collapses them itself.
 		XCTAssertEqual(set.mapped(through: cs).all.map(\.range), [3..<3, 5..<7, 12..<12])
 	}
 

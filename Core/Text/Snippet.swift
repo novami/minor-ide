@@ -1,7 +1,7 @@
 /// Text with tab stops, parsed from the snippet syntax of completion items: `$1`, `${1}`,
 /// `${1:placeholder}` (placeholders nest), `${1|one,two|}` (the first choice), `$0` (final caret),
 /// variables `$name` / `${name:default}` (unknown, so the default or nothing), transforms (ignored).
-/// `\` escapes `$`, `}` and `\`; a `$` that starts nothing is literal.
+/// `\` escapes `$`, `}` and `\`, a `$` that starts nothing is literal.
 nonisolated public struct Snippet: Sendable, Equatable {
 	public var text: String
 	/// Byte ranges in `text` to visit with Tab: `$1`, `$2`, … in order, then `$0` (or the end of
@@ -66,7 +66,7 @@ nonisolated public struct Snippet: Sendable, Equatable {
 			}
 		}
 
-		/// A `$` construct at `i`; false (with `i` unchanged) when it is a plain dollar sign.
+		/// A `$` construct at `i`, false (with `i` unchanged) when it is a plain dollar sign.
 		mutating func dollar(_ out: inout [UInt8], _ found: inout [(Int, Range<Int>)]) -> Bool {
 			let start = i
 			i += 1

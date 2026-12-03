@@ -39,7 +39,7 @@ final class MySQLProtocolTests: XCTestCase {
 	}
 }
 
-/// Against a running server; skipped unless `TEST_RUNNER_MINORIDE_MYSQL` is
+/// Against a running server. Skipped unless `TEST_RUNNER_MINORIDE_MYSQL` is
 /// `port|user|password|database`, optionally with `TEST_RUNNER_MINORIDE_MYSQL_CA`.
 final class MySQLSessionTests: XCTestCase {
 	private func options() throws -> ServerOptions {

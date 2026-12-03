@@ -4,38 +4,38 @@ All notable changes are listed here. The project has no tagged release yet.
 
 ## Unreleased
 
-- Security: Docker Up also warns about a Compose `provider` program, a build reading folders outside the project or using the SSH agent; service names are passed to `docker compose` after `--`.
-- Security: project files (`.gitignore`, `.editorconfig`, `.git/HEAD`, `composer.json`, `go.mod`, `local.json`) are read only when they are regular files within a size limit; a link to a device or a FIFO no longer hangs or fills the memory.
+- Security: Docker Up also warns about a Compose `provider` program, a build reading folders outside the project or using the SSH agent. Service names are passed to `docker compose` after `--`.
+- Security: project files (`.gitignore`, `.editorconfig`, `.git/HEAD`, `composer.json`, `go.mod`, `local.json`) are read only when they are regular files within a size limit, a link to a device or a FIFO no longer hangs or fills the memory.
 - Go debugger (Delve): breakpoints in the gutter, debugging a program or a package's tests, stepping, frames, variables and output in the Debug panel.
-- Go debugger: conditional breakpoints, watched expressions, goroutines, debugging the test or subtest at the cursor and program arguments; arguments for tests too; secrets, and arguments marked not to be remembered, are not stored.
+- Go debugger: conditional breakpoints, watched expressions, goroutines, debugging the test or subtest at the cursor and program arguments. Arguments for tests too. Secrets, and arguments marked not to be remembered, are not stored.
 - Migration to the Minor common base: Xcode project with `Config/*.xcconfig`, MinorKeychain, MinorUpdater, SwiftTerm, XCTest, SwiftLint `--strict` in CI.
-- Full-text PHP tokenizer (`Core/PHP`) for the upcoming parser; the highlighter knows `die`, `__halt_compiler` and magic constants.
+- Full-text PHP tokenizer (`Core/PHP`) for the upcoming parser. The highlighter knows `die`, `__halt_compiler` and magic constants.
 - PHP parser: declarations, statements, expressions and string interpolation with error recovery into a flat syntax tree.
 - PHP jump to definition (⌘B, ⌘+click) for classes, functions, constants and members of statically known classes.
 - PHP documentation on hover and F1: signature and doc comment of the same names.
 - PHP find usages (⌥F7, ⌘+click on a declaration) of local variables, and in the project's files of classes, functions, constants and members of statically known classes.
-- PHP rename (⇧F6) with a preview: local variables, and the project's classes, functions, constants and members, including overriding and implemented ones; a class file named after the class is renamed with it. Doc comments, strings and uncertain places stay unchanged.
+- PHP rename (⇧F6) with a preview: local variables, and the project's classes, functions, constants and members, including overriding and implemented ones, a class file named after the class is renamed with it. Doc comments, strings and uncertain places stay unchanged.
 - PHP completion of members of statically known classes, variables, and class, function and constant names with `use` imports.
 - PHP types from declarations, PHPDoc (`@var`, `@param`, `@return`, `@property`, `@method`) and assignments: members are completed and found through variables, properties and call chains.
 - NEON syntax errors, also in Restricted Mode.
-- Class names in NEON files: jump to definition, find usages and rename together with PHP code; unknown classes are reported in a trusted project.
-- Latte: tags that do not pair are reported; jump to included files, blocks, and linked presenter actions and signals; **Navigate › Go to Template or Presenter** (⌃⌘P).
-- Latte: completion of variables, members, filters, classes and functions, jump to definition (local variables too) and hover typed by `{varType}`, `{templateType}`, `{var}`, `{default}`, `{parameters}` and `{define}`; Find Usages and Rename cover templates.
+- Class names in NEON files: jump to definition, find usages and rename together with PHP code. Unknown classes are reported in a trusted project.
+- Latte: tags that do not pair are reported. Jump to included files, blocks, and linked presenter actions and signals; **Navigate › Go to Template or Presenter** (⌃⌘P).
+- Latte: completion of variables, members, filters, classes and functions, jump to definition (local variables too) and hover typed by `{varType}`, `{templateType}`, `{var}`, `{default}`, `{parameters}` and `{define}`. Find Usages and Rename cover templates.
 - PHP problems from the index: unused imports, and classes and functions declared neither in the project, its packages nor PHP (the latter only in a trusted project).
 - PHPStan: in a trusted project with a PHPStan configuration, saved files are analysed with the project’s or the installed PHPStan; **Navigate › Analyze Project with PHPStan** analyses the whole project. Findings show in the editor and in Problems.
-- Security: programs in the terminal cannot use the clipboard and open only web and mail links; clone refuses passwords in addresses and unencrypted protocols; project passwords have their own Keychain accounts; gopls is installed in a pinned version.
-- Fixed: replace in files could damage files their encoding cannot hold; some ignore patterns froze the app; a malformed language server message crashed it; PHP rename could write through a link out of the project; installing an update with unsaved files.
+- Security: programs in the terminal cannot use the clipboard and open only web and mail links. Clone refuses passwords in addresses and unencrypted protocols. Project passwords have their own Keychain accounts. Gopls is installed in a pinned version.
+- Fixed: replace in files could damage files their encoding cannot hold. Some ignore patterns froze the app, a malformed language server message crashed it, PHP rename could write through a link out of the project. Installing an update with unsaved files.
 - Toolchains: **File › Toolchains…** chooses the installed PHP and Go of a trusted project.
 - Fixed: restarting gopls by hand counted as a crash, and its messages appeared twice in the log.
 - SwiftTerm updated to 1.99.4.
 - **Run** menu in a trusted project: Run File (⌘R), Run Tests (⌘U), Test This File (⌃⌘U), Run Again (⌃⌘R) and Composer, with `go`, PHPUnit and Nette Tester in terminal tabs. Edited files of the project are saved first. Failed tests are listed in the bottom panel, which opens on a failure, with a jump to the failing line.
-- **Git** (⌘K) in a trusted project: changed files in the bottom panel, compared with the last commit, included in the commit by whole files, commit and amend, and discard, which moves the current version to the Trash. Branches can be switched and created, and the **Git** menu fetches, pulls (fast-forward only) and pushes (never by force; a new branch is published).
-- **Docker** in a trusted project: the services of the Compose file in the bottom panel, with up (warning about access to the Mac), stop, restart, down without removing volumes, build, logs and a shell in terminal tabs. All containers and images of the engine are listed with resource use; removal asks first, never takes volumes and never forces an image away.
+- **Git** (⌘K) in a trusted project: changed files in the bottom panel, compared with the last commit, included in the commit by whole files, commit and amend, and discard, which moves the current version to the Trash. Branches can be switched and created, and the **Git** menu fetches, pulls (fast-forward only) and pushes (never by force, a new branch is published).
+- **Docker** in a trusted project: the services of the Compose file in the bottom panel, with up (warning about access to the Mac), stop, restart, down without removing volumes, build, logs and a shell in terminal tabs. All containers and images of the engine are listed with resource use. Removal asks first, never takes volumes and never forces an image away.
 - PHP in a Compose service: **File › Toolchains…** can run PHP files, tests, Composer, PHPStan and the built-in declarations in a container.
 - **SQLite** databases: tables and columns in the right panel; **Database** menu with a new SQL query and Run SQL Statement (⌘↩), results in the bottom panel. Production connections are read only until writing is allowed.
 - SQLite: **New…** creates an empty database, the number of rows read can be chosen, and each project remembers its chosen connection.
 - **MySQL** and **MariaDB** databases through an own client with verified TLS (not required for `localhost` without a CA file), the same tables, queries and read-only protection of production connections.
-- **PostgreSQL** databases with the same TLS rules and `SCRAM-SHA-256` sign-in; read-only connections run every statement in a read-only transaction.
+- **PostgreSQL** databases with the same TLS rules and `SCRAM-SHA-256` sign-in. Read-only connections run every statement in a read-only transaction.
 - Database connections through an SSH tunnel: host key confirmation, passwords and passphrases remembered in the Keychain on request, an optional SSH port.
 - Lower memory use at rest: a space-efficient allocator mode, and the panels and the find bar are built when first shown. Tests no longer touch the application data of the user.
 - PHP formatting in a trusted project by DressCode or PHP CS Fixer: **Reformat Code** (⌥⌘L) and format on save by the project’s configuration, ⌥⌘L without one by PSR-12.

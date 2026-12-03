@@ -109,7 +109,7 @@ nonisolated extension PHPParser {
 
 	var atType: Bool { kind() == .ident || kind() == .name || isOp("?") || isOp("(") }
 
-	/// A union of intersections (DNF); never recursive.
+	/// A union of intersections (DNF). Never recursive.
 	mutating func type() {
 		let before = pos
 		intersectionType()

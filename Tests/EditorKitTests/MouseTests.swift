@@ -37,7 +37,7 @@ final class MouseTests: XCTestCase {
 		XCTAssertEqual(e.selections.primary.range, 20..<23)
 	}
 
-	/// Past the line end: that line's end; below the last row: the end of the text.
+	/// Past the line end: that line's end. Below the last row: the end of the text.
 	func testClickOutsideTextGoesToNearestPosition() {
 		e.mouseDown(at: at(40, line: 1), clicks: 1, modifiers: [])
 		XCTAssertEqual(e.selections.primary.range, 18..<18) // after "  baz"

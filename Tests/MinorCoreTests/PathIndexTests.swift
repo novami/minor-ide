@@ -52,7 +52,7 @@ final class PathIndexTests: XCTestCase {
 		var hits = 0
 		for p in paths where q.score(p) != nil { hits += 1 }
 		XCTAssertTrue(hits > 0)
-		// Debug build; the release budget (50 ms from key press) is checked in the benchmark.
+		// Debug build. The release budget (50 ms from key press) is checked in the benchmark.
 		XCTAssertTrue(Date().timeIntervalSince(start) < 1)
 	}
 

@@ -39,7 +39,7 @@ import AppKit
 		note()
 	}
 
-	/// Moves the not yet shown window where it was last; false when nothing is saved.
+	/// Moves the not yet shown window where it was last, false when nothing is saved.
 	/// A window whose display is gone goes to the main display.
 	func restore() -> Bool {
 		guard Self.enabled, let window, var placement = Self.store.placement(for: name) else { return false }

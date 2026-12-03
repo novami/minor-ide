@@ -85,7 +85,7 @@ extension Project {
 		}
 	}
 
-	/// Rename of a name in a file of this project; only the project's own files change.
+	/// Rename of a name in a file of this project. Only the project's own files change.
 	func phpRename(for doc: FileDocument) -> LocalRename? {
 		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
 		return { offset, rope in

@@ -18,7 +18,7 @@ nonisolated public final class Localizer: Sendable {
 	public static let english = Localizer(chain: [L10n.englishCatalog])
 
 	/// Loads `<language>.json` and its fallbacks from `directory`. A missing or broken file is skipped
-	/// (and logged); the built-in English is always the last step.
+	/// (and logged). The built-in English is always the last step.
 	public static func load(language: String, directory: URL) -> Localizer {
 		var chain: [Catalog] = []
 		var next: String? = language
@@ -63,7 +63,7 @@ nonisolated public final class Localizer: Sendable {
 	}
 }
 
-/// The active language. Set once at startup (`L10n.current = .load(…)`); tests may switch it.
+/// The active language. Set once at startup (`L10n.current = .load(…)`). Tests may switch it.
 nonisolated public enum L10n {
 	static let log = Logger(subsystem: "MinorIDE", category: "l10n")
 	private static let state = OSAllocatedUnfairLock<Localizer?>(initialState: nil)
@@ -95,7 +95,7 @@ nonisolated public enum L10n {
 	}
 
 	/// The language to use: `preference` ("system" or nil means the system order) matched against the
-	/// available language codes, first exactly, then by language only; en-US when nothing matches.
+	/// available language codes, first exactly, then by language only. En-US when nothing matches.
 	public static func resolve(preference: String?, available: [String], preferred: [String] = Locale.preferredLanguages) -> String {
 		func normalized(_ s: String) -> String { s.replacingOccurrences(of: "_", with: "-").lowercased() }
 		func base(_ s: String) -> String { String(normalized(s).split(separator: "-").first ?? "") }

@@ -46,7 +46,7 @@ final class ToolsModel {
 		Task { environment = await task.value }
 	}
 
-	/// Git with the login shell's PATH and environment; nil when git is not installed.
+	/// Git with the login shell's PATH and environment, nil when git is not installed.
 	func gitTool() async -> GitTool? {
 		let (env, environment) = await processEnvironment()
 		guard let path = env.which("git") else { return nil }

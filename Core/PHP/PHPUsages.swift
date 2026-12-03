@@ -17,7 +17,7 @@ nonisolated public struct PHPUsages {
 	fileprivate static let named: Set<PHPTokenKind> = [.ident, .name, .variable]
 
 	/// Usages of the name at the byte `offset` of `source`, declarations included, in the
-	/// order of the paths; empty when the name is unknown. `read` gives a file's current text.
+	/// order of the paths. Empty when the name is unknown. `read` gives a file's current text.
 	public static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
 	                        files: [String], read: @escaping (String) -> [UInt8]?) -> [Usage] {
 		let reading = PHPReading(path, source, index: index)
@@ -94,7 +94,7 @@ nonisolated extension PHPDefinition {
 	}
 
 	/// Tokens of this file that resolve to one of `targets`. `wanted` holds the short names
-	/// to try, lowercase for names that ignore case; `access` the nodes to count as unknown.
+	/// to try, lowercase for names that ignore case. `access` the nodes to count as unknown.
 	mutating func matches(of targets: Set<PHPUsages.Target>, named wanted: Set<String>,
 	                      access: Set<PHPNodeKind> = []) -> Matches {
 		var names = wanted

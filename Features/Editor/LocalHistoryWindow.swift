@@ -1,7 +1,7 @@
 import AppKit
 
 /// File › Local History…: versions kept when the file was saved, each compared with the
-/// editor's text; Restore puts the chosen version into the editor as one undoable step.
+/// editor's text. Restore puts the chosen version into the editor as one undoable step.
 @MainActor
 final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate {
 	let window: NSWindow

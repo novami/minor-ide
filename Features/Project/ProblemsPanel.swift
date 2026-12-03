@@ -2,7 +2,7 @@ import AppKit
 
 /// Problems: a section of the bottom panel with the errors, warnings and notes of
 /// the language server and the PHP syntax check by file. Problems of open files follow their
-/// edits; selecting one shows it in the editor, Return or a double click also moves the focus there.
+/// edits. Selecting one shows it in the editor, Return or a double click also moves the focus there.
 @MainActor
 final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
 	let view = NSView()
@@ -113,7 +113,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		}
 	}
 
-	/// Files with problems by path; hints are left out (they are only dotted in the editor).
+	/// Files with problems by path. Hints are left out (they are only dotted in the editor).
 	func reload() {
 		let services = project.languageServers
 		var byURL: [URL: FileItem] = [:]

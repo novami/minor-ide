@@ -38,7 +38,7 @@ nonisolated public struct Session: Codable, Sendable, Equatable {
 		try JSONEncoder().encode(self).write(to: url, options: .atomic)
 	}
 
-	/// The windows to reopen (paths that no longer exist are left out), or nil; the file is
+	/// The windows to reopen (paths that no longer exist are left out), or nil. The file is
 	/// removed either way.
 	public static func take(from url: URL = Session.defaultURL) -> Session? {
 		defer { try? FileManager.default.removeItem(at: url) }

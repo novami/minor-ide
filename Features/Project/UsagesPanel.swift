@@ -125,7 +125,7 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		])
 	}
 
-	/// Runs `search` and lists what it finds; nil from it means the server did not answer.
+	/// Runs `search` and lists what it finds, nil from it means the server did not answer.
 	func show(_ name: String, _ search: @escaping @MainActor () async -> [NavigationTarget]?) {
 		generation += 1
 		let gen = generation
@@ -218,7 +218,7 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		if focusEditor {
 			editor.window?.makeFirstResponder(editor)
 		} else {
-			// The panel moves with the tab in front; keep browsing usages there.
+			// The panel moves with the tab in front. Keep browsing usages there.
 			DispatchQueue.main.async { [weak self] in
 				guard let self, let window = view.window else { return }
 				window.makeFirstResponder(outline)

@@ -62,7 +62,7 @@ enum WorkspaceEditor {
 }
 
 /// Quick Actions (⌥↩): fixes for the problems at the caret and refactorings of the selection
-/// as a menu at the caret; Rename… (⇧F6) in a sheet with a preview of every change.
+/// as a menu at the caret. Rename… (⇧F6) in a sheet with a preview of every change.
 @MainActor
 final class CodeActionController {
 	private weak var editor: EditorView?
@@ -94,7 +94,7 @@ final class CodeActionController {
 		}
 	}
 
-	/// The actions for the selection and the problems it touches; nil when the text changed meanwhile.
+	/// The actions for the selection and the problems it touches, nil when the text changed meanwhile.
 	func actionsAtCaret() async -> (actions: [CodeAction], offset: Int, version: Int)? {
 		guard let editor, let end = endpoint(), end.server.supportsCodeActions else { return nil }
 		let rope = editor.rope, version = editor.document.version, encoding = end.server.positionEncoding
@@ -309,7 +309,7 @@ final class CodeActionController {
 }
 
 /// The Rename sheet: the new name, below it every changed line as it will read, refreshed
-/// while typing; Rename applies the change.
+/// while typing. Rename applies the change.
 @MainActor
 final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, NSTableViewDelegate {
 	private struct Row {

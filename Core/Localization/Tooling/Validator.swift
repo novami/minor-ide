@@ -23,7 +23,7 @@ nonisolated public struct Validator {
 		self.required = required
 	}
 
-	/// Reads one language file; errors go to `report` with the file name.
+	/// Reads one language file. Errors go to `report` with the file name.
 	public static func read(_ url: URL, into report: inout Report) -> (source: String, catalog: Catalog)? {
 		let file = url.lastPathComponent
 		guard let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8) else {
@@ -54,7 +54,7 @@ nonisolated public struct Validator {
 		}
 	}
 
-	/// Names that mark a message object; a namespace cannot contain them as keys.
+	/// Names that mark a message object, a namespace cannot contain them as keys.
 	static let reserved: Set<String> = Set(["text", "note", "variants"] + PluralCategory.allCases.map(\.rawValue))
 
 	public func run() -> Report {

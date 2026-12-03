@@ -18,7 +18,7 @@ nonisolated public enum LineEnding: String, Sendable, CaseIterable {
 	public var label: String { rawValue.uppercased() }
 }
 
-/// File encodings. The first five are EditorConfig values; the last two cover legacy Czech projects.
+/// File encodings. The first five are EditorConfig values. The last two cover legacy Czech projects.
 nonisolated public enum Charset: String, Sendable, CaseIterable {
 	case utf8 = "utf-8"
 	case utf8bom = "utf-8-bom"
@@ -179,9 +179,9 @@ nonisolated public enum FormatDefaults {
 		case "go": languageDefaults = ["indent_style": "tab", "tab_width": "4", "format_on_save": "true"] // gofmt
 		case "latte", "neon": languageDefaults = ["indent_style": "tab", "tab_width": "4"] // Nette conventions
 		case "javascript", "typescript", "vue", "css", "scss", "html", "yaml":
-			languageDefaults = ["indent_size": "2"] // Prettier / YAML convention; YAML forbids tabs
+			languageDefaults = ["indent_size": "2"] // Prettier / YAML convention, YAML forbids tabs
 		case "json":
-			// composer writes 4 spaces; package.json and most tools use 2
+			// composer writes 4 spaces. Package.json and most tools use 2
 			languageDefaults = ["indent_size": fileName.lowercased().hasPrefix("composer.") ? "4" : "2"]
 		case "markdown": languageDefaults = ["indent_size": "2", "trim_trailing_whitespace": "false"] // two trailing spaces = line break
 		case "makefile": languageDefaults = ["indent_style": "tab", "tab_width": "8"] // recipes must start with a tab

@@ -1,4 +1,4 @@
-/// PHP with the HTML around it. HTML mode handles tags, attributes and comments; `<?php` and
+/// PHP with the HTML around it. HTML mode handles tags, attributes and comments. `<?php` and
 /// `<?=` push PHP mode (also inside attribute values), `?>` pops back. Strings, block and doc
 /// comments, heredoc and nowdoc continue over lines.
 nonisolated public struct PHPLexer: Lexer {

@@ -53,7 +53,7 @@ extension EditorView {
 		apply(ChangeSet(edits), kind: .other) { selections.mapped(through: $0) }
 	}
 
-	/// Leading whitespace length and the line bytes; nil for a blank line.
+	/// Leading whitespace length and the line bytes, nil for a blank line.
 	private func content(of line: Int) -> (indent: Int, bytes: [UInt8])? {
 		let bytes = rope.bytes(in: rope.lineRange(line))
 		guard let first = bytes.firstIndex(where: { !EditorBytes.isWhitespace($0) }) else { return nil }
@@ -182,7 +182,7 @@ extension EditorView {
 	// MARK: Indentation
 
 	/// Enter: keeps the line's indentation and adds a level after an opening bracket (or ":" in
-	/// NEON); between a bracket pair the closing one moves to its own line.
+	/// NEON). Between a bracket pair the closing one moves to its own line.
 	func insertNewlineSmart() {
 		var plans: [(range: Range<Int>, text: String, caret: Int)] = [] // caret: bytes into text
 		for s in selections.all {

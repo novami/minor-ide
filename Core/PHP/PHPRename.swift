@@ -31,7 +31,7 @@ nonisolated public struct PHPRename: Sendable {
 	public let name: String
 	/// Places to replace, by file.
 	public let places: [String: [Range<Int32>]]
-	/// Places with the same name that may or may not mean it; they stay as they are.
+	/// Places with the same name that may or may not mean it. They stay as they are.
 	public let uncertain: Int
 
 	/// Names that would collide, lowercase where case does not matter.
@@ -45,7 +45,7 @@ nonisolated public struct PHPRename: Sendable {
 	private static let ignoringCase: Set<Kind> = [.type, .function, .method]
 
 	/// What can be renamed at the byte `offset` of `source`. `files` are the project's own,
-	/// the only ones that change; `read` gives a file's current text.
+	/// the only ones that change. `read` gives a file's current text.
 	public static func prepare(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
 	                           files: [String], read: @escaping (String) -> [UInt8]?) throws -> PHPRename {
 		let reading = PHPReading(path, source, index: index)
@@ -151,7 +151,7 @@ nonisolated public struct PHPRename: Sendable {
 		                 taken: finder.variables(in: local.owner), declared: [], declarations: [], files: Set(files), index: index)
 	}
 
-	/// The changes for `newName`; throws when it cannot be used.
+	/// The changes for `newName`. Throws when it cannot be used.
 	public func plan(to newName: String) throws -> Plan {
 		var new = newName
 		if kind == .variable || kind == .property, new.hasPrefix("$") { new.removeFirst() }

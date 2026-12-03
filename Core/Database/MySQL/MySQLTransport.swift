@@ -21,7 +21,7 @@ nonisolated final class MySQLTransport: Sendable {
 
 	func withDeadline<T>(_ work: () async throws -> T) async throws -> T { try await socket.withDeadline(work) }
 
-	/// Says goodbye and closes; only between commands.
+	/// Says goodbye and closes. Only between commands.
 	func quit() { socket.close(sending: MySQLProtocol.packet([1], sequence: 0)) }
 
 	// MARK: Connecting

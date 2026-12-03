@@ -4,7 +4,7 @@ nonisolated public struct AnchorID: Sendable, Hashable {
 }
 
 /// Byte offsets that follow edits (diagnostics, bookmarks, breakpoints, navigation history).
-/// An anchor inside deleted text moves to where the deletion was; an anchor at an
+/// An anchor inside deleted text moves to where the deletion was, an anchor at an
 /// insertion point stays before the new text with `.before`, moves after it with `.after`.
 nonisolated public struct AnchorSet: Sendable {
 	private struct Entry: Sendable {
@@ -44,7 +44,7 @@ nonisolated public struct AnchorSet: Sendable {
 			.sorted { $0.offset != $1.offset ? $0.offset < $1.offset : $0.id.raw < $1.id.raw }
 	}
 
-	/// Moves every anchor through an edit; `changes` are in the coordinates before it.
+	/// Moves every anchor through an edit. `changes` are in the coordinates before it.
 	public mutating func apply(_ changes: ChangeSet) {
 		guard !entries.isEmpty, !changes.isEmpty else { return }
 		for key in entries.keys {

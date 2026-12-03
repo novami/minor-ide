@@ -73,9 +73,9 @@ nonisolated public struct WorkspaceEdit: Sendable {
 }
 
 nonisolated extension Rope {
-	/// Byte replacements of LSP text edits, in order; nil when edits overlap.
+	/// Byte replacements of LSP text edits, in order, nil when edits overlap.
 	public func replacements(_ edits: [TextEdit], encoding: PositionEncoding) -> [(Range<Int>, String)]? {
-		// Insertions go before a replacement starting at the same place; insertions at one
+		// Insertions go before a replacement starting at the same place. Insertions at one
 		// place keep the server's order (the spec asks for that).
 		let list = edits.enumerated().map { (i, e) in (range(of: e.range, encoding: encoding), e.newText, i) }
 			.sorted { ($0.0.lowerBound, $0.0.upperBound, $0.2) < ($1.0.lowerBound, $1.0.upperBound, $1.2) }
@@ -95,7 +95,7 @@ nonisolated public struct CodeAction: Sendable {
 	public var edit: WorkspaceEdit?
 	/// `Command`: run after the edit (`workspace/executeCommand`).
 	public var command: JSONValue?
-	/// The action as sent; `codeAction/resolve` takes it back.
+	/// The action as sent. `codeAction/resolve` takes it back.
 	public var json: JSONValue
 
 	public init?(_ json: JSONValue) {
@@ -133,7 +133,7 @@ nonisolated extension LanguageServer {
 	public var supportsCodeActions: Bool { provides("codeActionProvider") }
 	public var supportsRename: Bool { provides("renameProvider") }
 
-	/// Code actions for `range` of an open document; `diagnostics` are the LSP diagnostics
+	/// Code actions for `range` of an open document. `diagnostics` are the LSP diagnostics
 	/// there (with ranges in the current text). Disabled ones come last.
 	public func codeActions(uri: String, range: Range<Int>, in rope: Rope, diagnostics: [JSONValue]) async throws -> [CodeAction] {
 		let params: JSONValue = [
@@ -153,13 +153,13 @@ nonisolated extension LanguageServer {
 		return resolved
 	}
 
-	/// Runs a command (`workspace/executeCommand`); its edits come back as `workspace/applyEdit`.
+	/// Runs a command (`workspace/executeCommand`). Its edits come back as `workspace/applyEdit`.
 	public func execute(_ command: JSONValue) async throws {
 		guard let name = command["command"]?.stringValue else { return }
 		_ = try await request("workspace/executeCommand", ["command": .string(name), "arguments": command["arguments"] ?? []])
 	}
 
-	/// The symbol at `offset` that can be renamed and its current name; nil when there is none.
+	/// The symbol at `offset` that can be renamed and its current name, nil when there is none.
 	/// Without `prepareRename` the word at `offset`.
 	public func prepareRename(uri: String, offset: Int, in rope: Rope) async throws -> (range: Range<Int>, name: String)? {
 		let word = rope.wordRange(at: offset)
@@ -194,7 +194,7 @@ nonisolated extension LanguageServer {
 
 nonisolated extension Rope {
 	/// The changed lines as they will read after `replacements` (sorted, not overlapping),
-	/// each with the new text marked (byte ranges in `text`); long lines are cut around it.
+	/// each with the new text marked (byte ranges in `text`). Long lines are cut around it.
 	public func previewLines(_ replacements: [(Range<Int>, String)]) -> [FileSearchLine] {
 		var lines: [FileSearchLine] = []
 		var i = 0

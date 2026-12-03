@@ -1,7 +1,7 @@
 import Foundation
 
 /// A file mask like `*.php, src/**, !tests/**, !*.min.js`: patterns separated by commas or
-/// spaces; a leading `!` excludes. A pattern without `/` matches the file name at any depth,
+/// spaces, a leading `!` excludes. A pattern without `/` matches the file name at any depth,
 /// one with `/` the path relative to the project (`dir/` means everything below `dir`).
 /// A path passes when no exclude matches and, if there are includes, one of them matches.
 nonisolated public struct PathMask: Sendable, Equatable {

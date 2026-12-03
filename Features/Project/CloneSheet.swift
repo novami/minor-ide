@@ -1,7 +1,7 @@
 import AppKit
 
 /// Clone Git Repository… (welcome window, File menu): a sheet with the repository address
-/// and the folder to clone into; `git clone` runs with its progress shown and can be
+/// and the folder to clone into. `git clone` runs with its progress shown and can be
 /// cancelled. The clone opens as a project in Restricted Mode, like any unknown folder.
 @MainActor
 final class CloneSheet: NSObject, NSTextFieldDelegate {

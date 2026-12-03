@@ -9,7 +9,7 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 	private let queue = DispatchQueue(label: "cz.novami.minor.ide.sqlite", qos: .userInitiated)
 	/// Used on `queue` only.
 	private var db: OpaquePointer?
-	/// `cancel` raises it; work started before then stops.
+	/// `cancel` raises it. Work started before then stops.
 	private let generation = OSAllocatedUnfairLock(initialState: 0)
 	/// The generation the running work started in (`queue` only).
 	private var active = 0
@@ -29,7 +29,7 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 		["", "-journal", "-wal"].contains { FileManager.default.fileExists(atPath: url.path + $0) }
 	}
 
-	/// Creates an empty database; nothing existing is overwritten, and a left-over journal
+	/// Creates an empty database. Nothing existing is overwritten, and a left-over journal
 	/// would be applied to the new file, so it counts as existing.
 	public static func create(at url: URL) throws {
 		guard !exists(at: url) else { throw CocoaError(.fileWriteFileExists) }
@@ -37,7 +37,7 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 		try Data().write(to: url, options: .withoutOverwriting)
 	}
 
-	/// Opens an existing database file; a missing one is not created.
+	/// Opens an existing database file, a missing one is not created.
 	public static func open(path: String, writable: Bool) async throws -> SQLiteSession {
 		try await Task.detached(priority: .userInitiated) {
 			var db: OpaquePointer?
@@ -81,7 +81,7 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 		}
 	}
 
-	/// `since`: the generation `cancel` has to leave alone for the work to start; nil for work
+	/// `since`: the generation `cancel` has to leave alone for the work to start, nil for work
 	/// a `cancel` stops only while it runs.
 	private func perform<T: Sendable>(since: Int? = nil, _ work: @escaping @Sendable (OpaquePointer) throws -> T) async throws -> T {
 		try await withCheckedThrowingContinuation { continuation in

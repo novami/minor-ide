@@ -48,7 +48,7 @@ final class SelectionEditingTests: XCTestCase {
 
 @MainActor
 final class SelectionDrawingTests: XCTestCase {
-	/// Draws a multi-line selection and two carets; selected text gets a different background.
+	/// Draws a multi-line selection and two carets. Selected text gets a different background.
 	func testDrawsSelection() throws {
 		let e = EditorView(text: "ahoj světe\ndruhý řádek\ntřetí")
 		e.frame = NSRect(x: 0, y: 0, width: 400, height: 100)
@@ -58,7 +58,7 @@ final class SelectionDrawingTests: XCTestCase {
 		if let path = ProcessInfo.processInfo.environment["MINORIDE_SNAPSHOT"] {
 			try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
 		}
-		// Line 2 is selected from its start; line 3 only holds a caret.
+		// Line 2 is selected from its start. Line 3 only holds a caret.
 		let scale = CGFloat(rep.pixelsWide) / e.bounds.width
 		func pixel(line: Int) -> NSColor? {
 			rep.colorAt(x: Int((e.textInset + 20) * scale), y: Int((CGFloat(line) + 0.5) * e.lineHeight * scale))

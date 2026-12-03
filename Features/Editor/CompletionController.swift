@@ -2,7 +2,7 @@ import AppKit
 
 /// Completion in one editor pane. A session starts when a word character (not a digit)
 /// or a trigger character of the server is typed outside strings and comments, or with ⌃Space /
-/// ⌥Esc; it lives while the caret stays in the typed word. The list is filtered locally as the word
+/// ⌥Esc. It lives while the caret stays in the typed word. The list is filtered locally as the word
 /// grows and asked again only when the server marked it incomplete. A result whose text changed in
 /// another way is dropped with its session. Return or Tab inserts the item at every caret (snippet
 /// with Tab stops, imports and other additional edits in the same undo step), a commit character of
@@ -30,7 +30,7 @@ final class CompletionController {
 		let id: Int
 		var trigger: Trigger
 		let source: Source
-		/// Start of the word being completed; everything typed since goes in after it.
+		/// Start of the word being completed. Everything typed since goes in after it.
 		let anchor: Int
 		/// Follows edits: an edit in front of the word moves it, which ends the session.
 		let anchorID: AnchorID
@@ -190,7 +190,7 @@ final class CompletionController {
 		return rope.bytes(in: s.anchor..<caret).allSatisfy(Self.isWord)
 	}
 
-	/// Asks for the list at the caret; one request at a time.
+	/// Asks for the list at the caret. One request at a time.
 	private func ask() {
 		guard var s = session, let editor else { return }
 		if s.inFlight != nil {
@@ -292,7 +292,7 @@ final class CompletionController {
 			observers.append(center.addObserver(forName: NSWindow.didResignKeyNotification, object: window, queue: .main) { [weak self] _ in
 				MainActor.assumeIsolated { self?.close() }
 			})
-			// Scrolling moves the list with the word; it hides while the word is out of view.
+			// Scrolling moves the list with the word. It hides while the word is out of view.
 			if let clip = editor.enclosingScrollView?.contentView {
 				clip.postsBoundsChangedNotifications = true
 				observers.append(center.addObserver(forName: NSView.boundsDidChangeNotification, object: clip, queue: .main) { [weak self] _ in
@@ -326,7 +326,7 @@ final class CompletionController {
 		_ = resolve(index)
 	}
 
-	/// Starts (once) `completionItem/resolve` for an item; the task delivers the merged item's JSON.
+	/// Starts (once) `completionItem/resolve` for an item. The task delivers the merged item's JSON.
 	private func resolve(_ index: Int) -> Task<JSONValue?, Never>? {
 		guard var s = session, case .server(let server, _, let support) = s.source, support.resolves,
 		      index < s.list.items.count, !s.list.items[index].resolved else {
@@ -349,7 +349,7 @@ final class CompletionController {
 		return task
 	}
 
-	/// `plain`: a commit character accepts; the snippet goes in as text, the caret after it.
+	/// `plain`: a commit character accepts. The snippet goes in as text, the caret after it.
 	private func accept(_ row: Int, plain: Bool = false) {
 		guard let s = session, let editor, row < s.shown.count else { return }
 		let index = s.shown[row], item = s.list.items[index]

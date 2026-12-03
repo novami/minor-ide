@@ -1,7 +1,7 @@
 import XCTest
 @testable import MinorIDE
 
-/// The project's debugger and its panel against a real Delve; skipped without
+/// The project's debugger and its panel against a real Delve. Skipped without
 /// `TEST_RUNNER_MINORIDE_DELVE`.
 @MainActor
 final class DebuggerTests: XCTestCase {

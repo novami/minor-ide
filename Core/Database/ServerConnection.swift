@@ -154,7 +154,7 @@ nonisolated final class ServerSocket: @unchecked Sendable {
 		return ServerSocket(connection: connection)
 	}
 
-	/// Runs a step of the sign-in; a server that stops answering loses the connection.
+	/// Runs a step of the sign-in, a server that stops answering loses the connection.
 	func withDeadline<T>(_ work: () async throws -> T) async throws -> T {
 		let timer = DispatchWorkItem { [connection] in connection.cancel() }
 		DispatchQueue.global().asyncAfter(deadline: .now() + Self.timeout, execute: timer)

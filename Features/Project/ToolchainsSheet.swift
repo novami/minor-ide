@@ -15,7 +15,7 @@ struct ToolchainsView: View {
 
 	@State private var selection: [Toolchain: String]
 	@State private var phpService: String?
-	/// The services of the project's Compose file; nil before they are read.
+	/// The services of the project's Compose file, nil before they are read.
 	@State private var services: [String]?
 	@State private var found: [Toolchain: [Installation]]?
 	@State private var failure: String?

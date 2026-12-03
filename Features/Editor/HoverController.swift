@@ -13,7 +13,7 @@ final class HoverController {
 	private var popup: InfoPopup?
 	private var askTask: Task<Void, Never>?
 	private var hideTask: Task<Void, Never>?
-	/// The word whose documentation shows; from the keyboard it does not follow the mouse.
+	/// The word whose documentation shows. From the keyboard it does not follow the mouse.
 	private var shown: (range: Range<Int>, byMouse: Bool)?
 	private var observers: [NSObjectProtocol] = []
 	private var generation = 0
@@ -369,7 +369,7 @@ final class SignatureHelpController {
 		return editor.firstRect(forCharacterRange: NSRange(location: utf16, length: 0), actualRange: nil)
 	}
 
-	/// The help follows the caret; it hides while the caret is out of view.
+	/// The help follows the caret. It hides while the caret is out of view.
 	private func followScroll() {
 		guard let popup, let help, let editor, let window = editor.window,
 		      let clip = editor.enclosingScrollView?.contentView else { return }
@@ -383,7 +383,7 @@ final class SignatureHelpController {
 	}
 
 	/// The signature in the editor font with the active parameter in bold, "2/3" before it when
-	/// there are several; below it the parameter's documentation and the first paragraph of the
+	/// there are several. Below it the parameter's documentation and the first paragraph of the
 	/// signature's.
 	static func text(_ help: SignatureHelp, font: NSFont, appearance: NSAppearance) -> NSAttributedString {
 		let signature = help.active

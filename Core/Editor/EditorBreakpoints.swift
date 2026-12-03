@@ -1,6 +1,6 @@
 import AppKit
 
-/// A breakpoint of a file; with a condition, the program stops only where it holds.
+/// A breakpoint of a file. With a condition, the program stops only where it holds.
 nonisolated public struct Breakpoint: Equatable, Sendable {
 	public var line: Int
 	/// Empty without one.
@@ -15,7 +15,7 @@ nonisolated public struct Breakpoint: Equatable, Sendable {
 /// Breakpoints and the line a debugger stands on: positions that follow edits, drawn behind
 /// the line numbers and the text.
 extension TextDocument {
-	/// By line (0-based), one per line; where edits joined two, a condition wins.
+	/// By line (0-based), one per line. Where edits joined two, a condition wins.
 	public var breakpoints: [Breakpoint] {
 		var result: [Int: String] = [:]
 		for mark in breakpointMarks {
@@ -57,7 +57,7 @@ extension TextDocument {
 		return !on.isEmpty
 	}
 
-	/// The line the debugger stands on (0-based); nil removes the mark.
+	/// The line the debugger stands on (0-based), nil removes the mark.
 	public func showExecution(line: Int?) {
 		if let executionAnchor { anchors.remove(executionAnchor) }
 		executionAnchor = line.flatMap { $0 >= 0 && $0 < rope.lineCount ? anchor(line: $0) : nil }
@@ -147,7 +147,7 @@ extension EditorView {
 	}
 }
 
-/// Content of the condition popover; Return saves, Escape closes.
+/// Content of the condition popover. Return saves, Escape closes.
 @MainActor
 private final class BreakpointConditionController: NSViewController {
 	private weak var editor: EditorView?

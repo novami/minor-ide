@@ -2,9 +2,9 @@ import Foundation
 
 /// All file paths of a project in memory (relative to the root), for opening a file by name.
 /// Built on a background queue, then kept current from file system events. Searching is
-/// synchronous and thread-safe; call it off the main thread.
+/// synchronous and thread-safe. Call it off the main thread.
 ///
-/// Files ignored by Git stay findable (`vendor/` sources) but rank lower; ignored hidden
+/// Files ignored by Git stay findable (`vendor/` sources) but rank lower. Ignored hidden
 /// folders (`.build`, `.idea`) and `node_modules` are not read at all.
 nonisolated public final class PathIndex: @unchecked Sendable {
 	public struct Match: Sendable, Equatable {

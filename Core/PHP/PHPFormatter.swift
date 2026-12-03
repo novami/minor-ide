@@ -8,7 +8,7 @@ nonisolated public enum PHPFormatter {
 	public struct Plan: Sendable, Equatable {
 		public let tool: Tool
 		public let binary: String
-		/// The project's configuration file; without one the code is formatted by PSR-12.
+		/// The project's configuration file. Without one the code is formatted by PSR-12.
 		public let configuration: String?
 	}
 
@@ -26,7 +26,7 @@ nonisolated public enum PHPFormatter {
 	static let csFixerConfigurations = [".php-cs-fixer.php", ".php-cs-fixer.dist.php"]
 	static let maxOutput = 64 << 20
 
-	/// The tool the project is configured for, else any installed one; nil when it is missing.
+	/// The tool the project is configured for, else any installed one, nil when it is missing.
 	public static func plan(root: URL, which: (String) -> String?) -> Plan? {
 		func configuration(_ names: [String]) -> String? {
 			names.first { FileManager.default.fileExists(atPath: root.appendingPathComponent($0).path) }
@@ -85,7 +85,7 @@ nonisolated public enum PHPFormatter {
 				let listed = String(decoding: output.stdout, as: UTF8.self)
 				guard let relative = relativePath(file, in: root), isListed(relative, in: listed) else { return .success(nil) }
 			}
-			// The tool rewrites files, so it gets a copy of the text; a container sees only the project.
+			// The tool rewrites files, so it gets a copy of the text, a container sees only the project.
 			let base = container == nil ? FileManager.default.temporaryDirectory : root.appendingPathComponent(".minoride")
 			let folder = TemporaryFiles.url(in: base)
 			let copy = folder.appendingPathComponent(file.lastPathComponent)

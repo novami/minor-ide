@@ -22,7 +22,7 @@ nonisolated extension PHPDefinition {
 		case .assignment:
 			return children.last.map { type(of: $0, before: use, depth: depth + 1) } ?? PHPType()
 		case .ternary, .binary:
-			// Either branch; of the binary operators only `??` passes objects on.
+			// Either branch. Of the binary operators only `??` passes objects on.
 			let isCoalesce = children.count > 1 && operatorText(after: children[0]) == "??"
 			guard tree.nodes[node].kind == .ternary || isCoalesce else { return PHPType() }
 			var result = PHPType()

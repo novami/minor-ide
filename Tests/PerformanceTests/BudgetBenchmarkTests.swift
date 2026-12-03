@@ -3,7 +3,7 @@ import XCTest
 @testable import MinorIDE
 
 /// The performance budgets of CONTRIBUTING.md, measured in a Release build on reference
-/// hardware; skipped elsewhere (Debug and CI timings say nothing about them):
+/// hardware. Skipped elsewhere (Debug and CI timings say nothing about them):
 ///
 ///     TEST_RUNNER_MINORIDE_BENCHMARK=1 xcodebuild test -scheme MinorIDE -configuration Release \
 ///       -destination 'platform=macOS,arch=arm64' ENABLE_TESTABILITY=YES \

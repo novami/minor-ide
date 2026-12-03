@@ -6,7 +6,7 @@ import SwiftUI
 @MainActor
 final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMenuItemValidation {
 	let window: EditorWindow
-	/// Panes in the order of the split view; at least one.
+	/// Panes in the order of the split view. At least one.
 	var panes: [EditorPane]
 	let editorSplit = NSSplitView()
 	let find: FindController
@@ -17,7 +17,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	/// The trust banner, the find bar, the editor and the status bar.
 	private let content: NSStackView
 
-	/// The folder this window belongs to; its windows are tabs of one window group.
+	/// The folder this window belongs to. Its windows are tabs of one window group.
 	let project: Project?
 	private var compareWindow: CompareWindow?
 	private(set) var sidebar: ProjectSidebar?
@@ -31,7 +31,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	/// Position and size: one per project (its tabs share the frame), one for loose files.
 	private var frameKeeper: WindowFrameKeeper!
 
-	/// The first pane's editor; `splitEditor` is the second pane's.
+	/// The first pane's editor. `splitEditor` is the second pane's.
 	var editor: EditorView { panes[0].editor }
 	var splitEditor: EditorView? { panes.count > 1 ? panes[1].editor : nil }
 	var focusedPane: EditorPane { panes.first { $0.editor === find.editor } ?? panes[0] }
@@ -179,7 +179,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 
 	// MARK: Restricted Mode (D18)
 
-	/// Bar in every tab of a project that is not trusted; hiding it lasts for the tab.
+	/// Bar in every tab of a project that is not trusted. Hiding it lasts for the tab.
 	private let trustBanner = DiskBanner(symbol: "shield.lefthalf.filled", tint: .secondaryLabelColor, returnKey: false)
 	private var trustBannerDismissed = false
 
@@ -200,7 +200,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		NSHelpManager.shared.openHelpAnchor(anchor, inBook: book)
 	}
 
-	/// File › Trust Project… asks first; Restrict Project applies at once (the safe direction).
+	/// File › Trust Project… asks first. Restrict Project applies at once (the safe direction).
 	@objc func toggleProjectTrust(_ sender: Any?) {
 		guard let project else { return }
 		if project.isTrusted {
@@ -249,7 +249,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 
 	private var placed = false
 
-	/// Brings the window to front; the first time where it was last (`restoring`), otherwise
+	/// Brings the window to front. The first time where it was last (`restoring`), otherwise
 	/// centred or cascaded from `after` like new document windows in standard Mac apps.
 	func show(after previous: NSWindow? = nil, restoring: Bool = false) {
 		if !placed {
@@ -662,7 +662,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
 			item.isCollapsed = collapse
 		} else {
-			// Resizes during the slide still report the old state; the buttons ignore them.
+			// Resizes during the slide still report the old state. The buttons ignore them.
 			animatingPanels += 1
 			NSAnimationContext.runAnimationGroup { _ in
 				item.animator().isCollapsed = collapse
@@ -775,7 +775,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		document.format.tabWidth = width
 	}
 
-	// MARK: Find (Edit › Find; the window delegate is in the responder chain of the editor and the bar)
+	// MARK: Find (Edit › Find. The window delegate is in the responder chain of the editor and the bar)
 
 	private func makeFindBar() -> FindBar {
 		let bar = FindBar(controller: find)
@@ -911,7 +911,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		}
 	}
 
-	/// Title and tab follow the focused pane's file; its format is in the status bar.
+	/// Title and tab follow the focused pane's file. Its format is in the status bar.
 	func updateTitle() {
 		let doc = document
 		let name = doc.url?.lastPathComponent ?? Strings.window.untitled
@@ -957,7 +957,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		}
 	}
 
-	/// Asks about each edited file no other window shows; true when the window may close.
+	/// Asks about each edited file no other window shows, true when the window may close.
 	func confirmClose(_ completion: @escaping (Bool) -> Void) {
 		let editors = panes.map(\.editor)
 		confirmEach(documents.filter { needsConfirm($0, closing: editors) }[...], completion)

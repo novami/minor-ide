@@ -8,7 +8,7 @@ nonisolated public enum PHPStubs {
 	/// Stubs of an installation not used for this long are removed.
 	static let keepDays = 30
 
-	/// The cached stub file for `php`, generated first when missing; nil when PHP fails.
+	/// The cached stub file for `php`, generated first when missing, nil when PHP fails.
 	/// The interpreter runs only the app's own script, outside any project. Call off the main thread.
 	public static func file(php: String, environment: [String: String], container: PHPContainer? = nil,
 	                        cache: URL = defaultCache, timeout: TimeInterval = 20) -> URL? {
@@ -35,7 +35,7 @@ nonisolated public enum PHPStubs {
 		return file
 	}
 
-	/// Removes stubs not used for `keepDays` days; they are generated again when needed.
+	/// Removes stubs not used for `keepDays` days. They are generated again when needed.
 	public static func prune(cache: URL = defaultCache, now: Date = Date()) {
 		let limit = now.addingTimeInterval(-Double(keepDays) * 86_400)
 		let files = (try? FileManager.default.contentsOfDirectory(at: cache, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []

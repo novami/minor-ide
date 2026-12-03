@@ -32,14 +32,14 @@ public final class TextDocument {
 	/// Called after every text change with the change (ranges in the text before it), the new
 	/// text and its version. One owner: the language server session of the file's project.
 	public var onTextEdit: ((ChangeSet, Rope, Int) -> Void)?
-	/// Shown but not editable (files too large to edit safely); editors refuse every change.
+	/// Shown but not editable (files too large to edit safely). Editors refuse every change.
 	public var isReadOnly = false
 	/// Large or minified file (simplified mode): no colouring and no soft wrapping.
 	public var isSimplified = false {
 		didSet { if isSimplified != oldValue { for view in views { view.wrapSettingsChanged() } } }
 	}
 
-	/// Indentation and tab display. The buffer always uses "\n"; line endings and charset
+	/// Indentation and tab display. The buffer always uses "\n". Line endings and charset
 	/// apply when saving.
 	public var format = FormatSettings() {
 		didSet {
@@ -52,7 +52,7 @@ public final class TextDocument {
 		}
 	}
 
-	/// Language of the document: colouring, comments, brackets; nil for plain text.
+	/// Language of the document: colouring, comments, brackets, nil for plain text.
 	public var language: SyntaxLanguage? {
 		didSet {
 			highlighter = language.map { SyntaxHighlighter(lexer: $0.lexer, lineCount: rope.lineCount) }
@@ -88,11 +88,11 @@ public final class TextDocument {
 		scheduleSyntaxCheck(after: .milliseconds(500))
 	}
 
-	/// Columns of the widest line (horizontal scrolling). Edits widen it at once; narrowing
+	/// Columns of the widest line (horizontal scrolling). Edits widen it at once. Narrowing
 	/// waits for a full measure off the main thread after a pause in editing.
 	public private(set) var maxColumns = 0
 	private var widthGeneration = 0
-	/// One waiting measure at a time; edits only move its due time (typing must stay cheap).
+	/// One waiting measure at a time. Edits only move its due time (typing must stay cheap).
 	private var widthDue: ContinuousClock.Instant = .now
 	private var widthWaiting = false
 
@@ -129,7 +129,7 @@ public final class TextDocument {
 		if checksSyntax && hasDiagnostics { postSyntaxCheckChange() }
 	}
 
-	/// Lines touched by an edit, measured before it; every view repaints from it.
+	/// Lines touched by an edit, measured before it. Every view repaints from it.
 	struct Edit {
 		var firstLine: Int
 		var lastLine: Int
@@ -201,7 +201,7 @@ public final class TextDocument {
 
 	// MARK: Git changes
 
-	/// Lines of the file at Git HEAD; nil hides the change gutter (no repository, untracked
+	/// Lines of the file at Git HEAD, nil hides the change gutter (no repository, untracked
 	/// file, Restricted Mode).
 	public var gitBase: [Substring]? {
 		didSet {

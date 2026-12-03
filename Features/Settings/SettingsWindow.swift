@@ -46,7 +46,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 	func snapshot(tab: Int, to path: String) {
 		show()
 		(window?.contentViewController as? NSTabViewController)?.selectedTabViewItemIndex = tab
-		let deadline = Date().addingTimeInterval(tab == 2 ? 8 : 1) // SwiftUI layout; tool checks run in the background
+		let deadline = Date().addingTimeInterval(tab == 2 ? 8 : 1) // SwiftUI layout. Tool checks run in the background
 		while Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
 		guard let window, let content = window.contentView else { return }
 		window.displayIfNeeded()
@@ -100,7 +100,7 @@ final class SettingsStore {
 	/// A format property of `section` ("*" or a language id) as written in the file.
 	func value(_ section: String, _ key: String) -> String? { file.format[section]?[key] }
 
-	/// `section` nil sets a top-level key; nil `value` removes the key (back to the default).
+	/// `section` nil sets a top-level key, nil `value` removes the key (back to the default).
 	func set(_ section: String?, _ key: String, _ value: JSONValue?) {
 		do {
 			try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -129,7 +129,7 @@ struct GeneralSettingsView: View {
 		return set.sorted()
 	}
 
-	/// Open editors change at once; the file watcher would follow a moment later.
+	/// Open editors change at once. The file watcher would follow a moment later.
 	private func applyFont() {
 		AppDelegate.loadEditorSettings()
 	}
@@ -291,7 +291,7 @@ struct FormatSettingsView: View {
 
 	private func numbers(_ range: ClosedRange<Int>) -> [(String, String)] { range.map { ("\($0)", "\($0)") } }
 
-	/// A picker over one property: Default (key absent) or one of `options`; a value written
+	/// A picker over one property: Default (key absent) or one of `options`, a value written
 	/// by hand that is not among them is shown too.
 	private func row(_ title: String, _ key: String, _ options: [(String, String)], number: Bool = false) -> some View {
 		let current = store.value(section, key)

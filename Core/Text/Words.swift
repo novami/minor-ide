@@ -46,7 +46,7 @@ nonisolated extension Rope {
 		return o
 	}
 
-	/// Run of same-class characters at the offset (double-click); at a line end the run before it.
+	/// Run of same-class characters at the offset (double-click). At a line end the run before it.
 	/// Whitespace runs stop at newlines.
 	public func wordRange(at offset: Int) -> Range<Int> {
 		let same = { (a: Unicode.Scalar, b: Unicode.Scalar) in

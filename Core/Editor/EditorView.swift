@@ -27,7 +27,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		set { document.format = newValue }
 	}
 
-	/// Takes `font` and its metrics; cached layouts and goal columns were measured in the old one.
+	/// Takes `font` and its metrics. Cached layouts and goal columns were measured in the old one.
 	func adoptFont(_ font: NSFont) {
 		let m = Self.metrics(font)
 		(self.font, ctFont, ascent, lineHeight, gutterWidth, newlineWidth, textAttributes, ascii) =
@@ -82,13 +82,13 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	/// Carets live in their own layer, so blinking and caret moves do not redraw text.
 	let caretLayer = CAShapeLayer()
 	var caretsDirty = true
-	/// Lines whose carets are in `caretLayer`; a scroll past them rebuilds the path.
+	/// Lines whose carets are in `caretLayer`, a scroll past them rebuilds the path.
 	var caretLines = 0..<0
-	/// Set once an assistive app (VoiceOver) asked for text; changes are posted only then.
+	/// Set once an assistive app (VoiceOver) asked for text. Changes are posted only then.
 	var accessibilityClientSeen = false
 	/// Measures key-to-frame latency when set (MINORIDE_LATENCY=1 in Debug builds).
 	public var latencyMonitor: LatencyMonitor?
-	/// Carets moved or the text changed (the status bar shows the position); keep it cheap.
+	/// Carets moved or the text changed (the status bar shows the position). Keep it cheap.
 	public var onCaretsChange: (() -> Void)?
 	/// Gets every command (key binding) first and returns true when it handled it (completion popup).
 	public var commandInterceptor: ((Selector) -> Bool)?
@@ -96,17 +96,17 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	public var onWillTypeText: ((String) -> Void)?
 	/// Called after text was typed (not pasted or replaced), with that text.
 	public var onTypedText: ((String) -> Void)?
-	/// ⌘+click or a middle click at a byte offset (jump to definition); false or nil: a plain click.
+	/// ⌘+click or a middle click at a byte offset (jump to definition), false or nil: a plain click.
 	public var onNavigate: ((Int) -> Bool)?
 	/// The word under the mouse while ⌘ is held, nil when it is released or the mouse leaves it.
 	public var onLinkHover: ((Range<Int>?) -> Void)?
-	/// Underlined as a link with a pointing hand (set by the hover handler); edits clear it.
+	/// Underlined as a link with a pointing hand (set by the hover handler). Edits clear it.
 	public var linkRange: Range<Int>? {
 		didSet { if oldValue != linkRange { linkChanged(oldValue) } }
 	}
 	public internal(set) var hoveredWord: Range<Int>?
 	/// The word the mouse rests over with no modifier and no button held, nil when it leaves
-	/// it (documentation on hover); the handler is told about every change.
+	/// it (documentation on hover). The handler is told about every change.
 	public var onMouseWord: ((Range<Int>?) -> Void)?
 	public var mouseWord: Range<Int>?
 	/// Tab stops of the inserted snippet while Tab visits them (framed in the text).
@@ -120,7 +120,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 			}
 		}
 	}
-	/// Folded regions as byte ranges (`Rope.foldRange`), sorted by start; nested folds allowed.
+	/// Folded regions as byte ranges (`Rope.foldRange`), sorted by start. Nested folds allowed.
 	public internal(set) var folds: [Range<Int>] = []
 	/// Rows on screen after folding and wrapping.
 	public internal(set) var display = DisplayMap()
@@ -132,12 +132,12 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	/// Header lines of folds, drawn with a placeholder after the text.
 	var foldedHeaders: Set<Int> = []
 
-	/// Language of the document: colouring, comments, brackets; nil for plain text.
+	/// Language of the document: colouring, comments, brackets, nil for plain text.
 	public var language: SyntaxLanguage? {
 		get { document.language }
 		set { document.language = newValue }
 	}
-	/// Syntax colouring; nil for plain text.
+	/// Syntax colouring, nil for plain text.
 	public var highlighter: SyntaxHighlighter? {
 		get { document.highlighter }
 		set { document.highlighter = newValue }
@@ -149,17 +149,17 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	/// The caret move in progress, for the VoiceOver notification.
 	var accessibilityMove: AccessibilityMove?
 	var accessibilityEdit: AccessibilityEdit?
-	/// A click on selected text that may start a drag; the dragged range and text; where a drop would land.
+	/// A click on selected text that may start a drag. The dragged range and text. Where a drop would land.
 	var textDragStart: TextDragStart?
 	var textDragSource: Range<Int>?
 	var dropOffset: Int?
 	var tokenColors: [NSColor?] = []
-	/// Increase Contrast is on; set with the token colours.
+	/// Increase Contrast is on. Set with the token colours.
 	var highContrast = false
 	var colorGlyphs: [[CGGlyph]] = []
 	var colorPositions: [[CGPoint]] = []
 
-	/// Find results, sorted; highlighted under the text. They follow edits until the next search.
+	/// Find results, sorted. Highlighted under the text. They follow edits until the next search.
 	public private(set) var findMatches: [Range<Int>] = []
 
 	public func setFindMatches(_ matches: [Range<Int>]) {
@@ -181,7 +181,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		self.init(document: TextDocument(text: text), font: font)
 	}
 
-	/// An editor of `document`; several editors of one document make a split view.
+	/// An editor of `document`. Several editors of one document make a split view.
 	public init(document: TextDocument, font: NSFont = .monospacedSystemFont(ofSize: 13, weight: .regular)) {
 		self.document = document
 		let m = Self.metrics(font)
@@ -217,7 +217,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		setNeedsCaretUpdate()
 	}
 
-	/// Height follows the rows; width is the scroll view's or the widest line's (wrapping:
+	/// Height follows the rows. Width is the scroll view's or the widest line's (wrapping:
 	/// the wrap column), whichever is larger, so unwrapped text scrolls horizontally.
 	public func updateSize() {
 		// The gutter (vertical ruler) floats over the clip view and insets it.
@@ -315,7 +315,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		updateCaretsIfNeeded()
 	}
 
-	/// Line numbers for the gutter; `rect` is in editor coordinates.
+	/// Line numbers for the gutter. `rect` is in editor coordinates.
 	func drawLineNumbers(_ ctx: CGContext, in rect: NSRect, rightEdge: CGFloat) {
 		let shown = lines(inY: rect.minY, rect.maxY)
 		guard let first = shown.first, let last = shown.last else { return }
@@ -363,7 +363,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		}
 	}
 
-	/// Fast-path lines are batched into one glyph draw per colour; CTLine fallbacks draw alone.
+	/// Fast-path lines are batched into one glyph draw per colour. CTLine fallbacks draw alone.
 	func drawBatch(_ ctx: CGContext, color: CGColor, lines: [Int], _ layoutAt: (Int) -> (LineLayout, CGFloat)) {
 		ctx.setFillColor(color)
 		batchGlyphs.removeAll(keepingCapacity: true)
@@ -449,7 +449,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		setSelections(SelectionSet(caret: rope.scalarBoundary(atOrBefore: offset)))
 	}
 
-	/// Moves every head; without `extend` each selection collapses to a caret there.
+	/// Moves every head. Without `extend` each selection collapses to a caret there.
 	private func move(extend: Bool, _ target: (Selection) -> Int) {
 		setSelections(selections.map { s in
 			let head = rope.scalarBoundary(atOrBefore: min(max(0, target(s)), rope.byteCount))
@@ -483,7 +483,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	func scrollCaretVisible() {
 		// A row above and below. Horizontally the view stays put while the caret is inside it
 		// and otherwise jumps a third of its width past the caret (scrolling by one character
-		// per key would redraw every row each time); near the line start it goes to the edge.
+		// per key would redraw every row each time). Near the line start it goes to the edge.
 		let p = point(of: caret, line: rope.line(containing: caret))
 		let visible = visibleRect, space = ascii.advances[0x20]
 		var x0 = visible.minX, x1 = visible.maxX
@@ -498,7 +498,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		if !visibleRect.contains(rect) { scrollToVisible(rect) }
 	}
 
-	/// Offset nearest to x on a row of a line; a row that wraps ends before its break.
+	/// Offset nearest to x on a row of a line, a row that wraps ends before its break.
 	private func offset(atX x: CGFloat, line: Int, segment: Int = 0) -> Int {
 		let l = layout(line), b = breaks(ofLine: line)
 		var target = l.unitIndex(atX: x - textInset)
@@ -535,7 +535,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		apply(ChangeSet([(range, text)]), kind: .other) { cs in SelectionSet(caret: cs.map(range.upperBound, bias: .after)) }
 	}
 
-	/// Applies replacements as part of the previous undo step; selections follow the edit.
+	/// Applies replacements as part of the previous undo step. Selections follow the edit.
 	public func replaceJoiningUndo(_ edits: [(Range<Int>, String)]) {
 		let changes = ChangeSet(edits)
 		guard !changes.isEmpty, !isReadOnly else { return }
@@ -545,12 +545,12 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		                                    kind: .other, time: ProcessInfo.processInfo.systemUptime), joiningLast: true)
 	}
 
-	/// Applies several replacements as one undo step; selections follow the edit.
+	/// Applies several replacements as one undo step. Selections follow the edit.
 	public func replace(_ edits: [(Range<Int>, String)]) {
 		apply(ChangeSet(edits), kind: .other) { selections.mapped(through: $0) }
 	}
 
-	/// Replaces every selection with its own text; carets end after the new text.
+	/// Replaces every selection with its own text. Carets end after the new text.
 	private func replaceSelections(_ kind: EditKind = .other, _ text: (Selection) -> String) {
 		replaceSelections(kind) { s in (s.range, text(s)) }
 	}
@@ -573,7 +573,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		                           kind: kind, time: ProcessInfo.processInfo.systemUptime))
 	}
 
-	/// Applies the edit through the document; every editor of it follows.
+	/// Applies the edit through the document. Every editor of it follows.
 	private func apply(_ changes: ChangeSet, selectionsAfter: (ChangeSet) -> SelectionSet) {
 		guard !changes.isEmpty else { return }
 		guard !isReadOnly else { NSSound.beep(); return }
@@ -603,7 +603,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 			foldsChanged = mapped.count != folds.count
 			folds = mapped
 		}
-		// Wrapped rows of the edited lines; lines below keep theirs but may move.
+		// Wrapped rows of the edited lines. Lines below keep theirs but may move.
 		var rowsChanged = false
 		if var map = wraps {
 			let hadWraps = !map.isEmpty
@@ -687,7 +687,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		addCursorRect(bounds, cursor: .iBeam) // AppKit clips it to the visible part
 	}
 
-	/// Click: caret; double: word; triple: line. Shift extends the primary selection,
+	/// Click: caret. Double: word. Triple: line. Shift extends the primary selection,
 	/// Option adds a selection (Option+drag selects a column).
 	func mouseDown(at point: NSPoint, clicks: Int, modifiers: NSEvent.ModifierFlags) {
 		if !foldedHeaders.isEmpty, case let l = line(at: point), foldedHeaders.contains(l), placeholderRect(l).contains(point) {
@@ -803,7 +803,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		case #selector(moveDown(_:)): moveVertically(1, extend: false)
 		case #selector(moveUpAndModifySelection(_:)): moveVertically(-1, extend: true)
 		case #selector(moveDownAndModifySelection(_:)): moveVertically(1, extend: true)
-		// Lines are rows on screen (wrapped lines have several); paragraphs are text lines.
+		// Lines are rows on screen (wrapped lines have several). Paragraphs are text lines.
 		case #selector(moveToBeginningOfLine(_:)), #selector(moveToLeftEndOfLine(_:)):
 			move(extend: false) { rowBounds(of: $0.head).lowerBound }
 		case #selector(moveToEndOfLine(_:)), #selector(moveToRightEndOfLine(_:)):
@@ -877,7 +877,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		}
 	}
 
-	/// ⌃T: swaps the characters around each caret; at the end of a line the two before it.
+	/// ⌃T: swaps the characters around each caret. At the end of a line the two before it.
 	private func transposeCharacters() {
 		guard selections.all.allSatisfy(\.isEmpty) else { return }
 		replaceSelections(.other) { s in
@@ -965,7 +965,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 
 	@objc public func paste(_ sender: Any?) {
 		guard let text = NSPasteboard.general.string(forType: .string) else { return }
-		// The buffer only holds "\n"; pasted Windows text must not bring "\r" in.
+		// The buffer only holds "\n". Pasted Windows text must not bring "\r" in.
 		let normalized = text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
 		replaceSelections { _ in normalized }
 	}
@@ -1030,7 +1030,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 
 	public func validAttributesForMarkedText() -> [NSAttributedString.Key] { [] }
 
-	/// Screen rect of the range's first line; input methods place their windows below it.
+	/// Screen rect of the range's first line. Input methods place their windows below it.
 	public func firstRect(forCharacterRange range: NSRange, actualRange: NSRangePointer?) -> NSRect {
 		let bytes = byteRange(range) ?? caret..<caret
 		let line = rope.line(containing: bytes.lowerBound)
@@ -1048,7 +1048,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		return rope.utf16Offset(ofByte: offset(at: local))
 	}
 
-	/// Byte range of a UTF-16 range clamped to the document; nil for NSNotFound.
+	/// Byte range of a UTF-16 range clamped to the document, nil for NSNotFound.
 	func byteRange(_ range: NSRange) -> Range<Int>? {
 		guard range.location != NSNotFound else { return nil }
 		let start = min(range.location, rope.utf16Count)

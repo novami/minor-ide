@@ -49,7 +49,7 @@ nonisolated private struct PHPInspector {
 		let range: Range<Int>
 	}
 
-	/// An alias as used in one namespace block; lowercase except for constants.
+	/// An alias as used in one namespace block. Lowercase except for constants.
 	private struct Use: Hashable {
 		let block: Int
 		let space: PHPIndex.Space
@@ -60,7 +60,7 @@ nonisolated private struct PHPInspector {
 	let path: String
 	let index: PHPIndex
 	private var scope = PHPNameScope()
-	/// The first token of every namespace, in order; imports are local to one.
+	/// The first token of every namespace, in order. Imports are local to one.
 	private var blocks: [Int32] = []
 	private var imports: [Import] = []
 	private var references: [Reference] = []

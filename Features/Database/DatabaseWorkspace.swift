@@ -16,7 +16,7 @@ extension Notification.Name {
 }
 
 /// The open database connections of a project window group. A production connection is read
-/// only until unlocked by hand; the unlock ends with the project's windows, and also when the
+/// only until unlocked by hand. The unlock ends with the project's windows, and also when the
 /// saved connection changes.
 @MainActor
 final class DatabaseWorkspace {
@@ -33,7 +33,7 @@ final class DatabaseWorkspace {
 		}
 	}
 
-	/// A connection being made; everyone asking for it meanwhile waits for the same one.
+	/// A connection being made. Everyone asking for it meanwhile waits for the same one.
 	@MainActor
 	private final class Pending {
 		let target: DatabaseTarget
@@ -102,7 +102,7 @@ final class DatabaseWorkspace {
 		!target.connection.production || unlocked.contains(target)
 	}
 
-	/// Allows or forbids writing to a production connection; it reconnects on next use, so an
+	/// Allows or forbids writing to a production connection. It reconnects on next use, so an
 	/// open transaction is rolled back.
 	func setUnlocked(_ unlock: Bool, _ target: DatabaseTarget) {
 		unlocked.removeAll { $0.isSame(target) }
@@ -202,7 +202,7 @@ final class DatabaseWorkspace {
 			await SSHPromptAlert.ask(prompt, connection: name)
 		}
 		if tunnel.secrets != saved {
-			// The tunnel works even when the Keychain refuses; the next one asks again.
+			// The tunnel works even when the Keychain refuses. The next one asks again.
 			try? await Databases.storeTunnelSecrets(tunnel.secrets, target.connection, in: target.scope)
 		}
 		return tunnel

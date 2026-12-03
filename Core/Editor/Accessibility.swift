@@ -57,7 +57,7 @@ extension EditorView {
 		return utf16Range(rope.offset(ofLine: line)..<end)
 	}
 
-	/// Voice Control and VoiceOver replace the primary selection; one undo step.
+	/// Voice Control and VoiceOver replace the primary selection. One undo step.
 	public override func setAccessibilitySelectedText(_ string: String?) {
 		let range = selections.primary.range
 		apply(ChangeSet([(range, string ?? "")]), kind: .other) { cs in
@@ -121,9 +121,9 @@ extension EditorView {
 		return utf16Range(rope.offset(ofLine: first)..<end)
 	}
 
-	/// Tells assistive apps about edits and caret moves; free until one has asked us anything.
+	/// Tells assistive apps about edits and caret moves. Free until one has asked us anything.
 	/// VoiceOver decides what to speak (the character, word or line reached) from the text
-	/// state keys NSTextView sends too; without them it stays silent on caret moves.
+	/// state keys NSTextView sends too. Without them it stays silent on caret moves.
 	func postAccessibilityChange(edited: Bool) {
 		defer { accessibilityMove = nil; accessibilityEdit = nil }
 		guard accessibilityClientSeen else { return }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The watched expressions of a project, kept in the app's preferences; one that seems to
+/// The watched expressions of a project, kept in the app's preferences. One that seems to
 /// hold a secret is left out.
 nonisolated public struct WatchStore {
 	private static let key = "Watches"

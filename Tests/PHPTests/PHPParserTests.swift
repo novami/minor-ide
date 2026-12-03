@@ -6,7 +6,7 @@ final class PHPParserTests: XCTestCase {
 		PHPParser.parse(Array(source.utf8))
 	}
 
-	/// `kind(child child)`; leaves that carry a name show their text.
+	/// `kind(child child)`. Leaves that carry a name show their text.
 	private static func dump(_ tree: PHPSyntaxTree, _ index: Int = 0) -> String {
 		let kind = tree.nodes[index].kind
 		if [.name, .variable, .literal].contains(kind) { return "'\(tree.text(of: index))'" }

@@ -13,7 +13,7 @@ nonisolated public struct Markup: Sendable, Equatable {
 
 	public init(blocks: [MarkupBlock]) { self.blocks = blocks }
 
-	/// `MarkupContent`, a `MarkedString` (string or `{language, value}`) or an array of them;
+	/// `MarkupContent`, a `MarkedString` (string or `{language, value}`) or an array of them.
 	/// nil when there is nothing to show.
 	public init?(_ json: JSONValue?) {
 		guard let json else { return nil }
@@ -36,7 +36,7 @@ nonisolated public struct Markup: Sendable, Equatable {
 	}
 
 	/// Fenced code blocks (``` or ~~~, with a language after the fence) apart from the prose
-	/// around them; empty prose and horizontal rules are left out.
+	/// around them. Empty prose and horizontal rules are left out.
 	public static func blocks(markdown text: String) -> [MarkupBlock] {
 		var blocks: [MarkupBlock] = []
 		var prose: [Substring] = [], code: [Substring] = []
@@ -112,7 +112,7 @@ nonisolated public struct SignatureHelp: Sendable, Equatable {
 
 	public var signatures: [Signature]
 	public var activeSignature: Int
-	/// Index in the active signature's parameters; nil highlights none.
+	/// Index in the active signature's parameters, nil highlights none.
 	public var activeParameter: Int?
 	/// As the server sent it: goes back in the context of the next request.
 	public var raw: JSONValue
@@ -125,7 +125,7 @@ nonisolated public struct SignatureHelp: Sendable, Equatable {
 		let index = json["activeSignature"]?.doubleValue.map { Int($0) } ?? 0
 		activeSignature = signatures.indices.contains(index) ? index : 0
 		let signature = signatures[activeSignature]
-		// Omitted means the first parameter; out of range (past the last) means none.
+		// Omitted means the first parameter. Out of range (past the last) means none.
 		let param = signature.activeParameter ?? json["activeParameter"]?.doubleValue.map { Int($0) } ?? 0
 		activeParameter = signature.parameters.indices.contains(param) ? param : nil
 		raw = json
@@ -200,7 +200,7 @@ nonisolated extension LanguageServer {
 		isRunning ? SignatureHelpSupport(capabilities["signatureHelpProvider"]) : nil
 	}
 
-	/// Hover at `offset` of an open document (`rope` is its current text); nil when there is none.
+	/// Hover at `offset` of an open document (`rope` is its current text), nil when there is none.
 	public func hover(uri: String, offset: Int, in rope: Rope) async throws -> Hover? {
 		Hover(try await request("textDocument/hover", [
 			"textDocument": ["uri": .string(uri)],
@@ -208,7 +208,7 @@ nonisolated extension LanguageServer {
 		]))
 	}
 
-	/// Signature help at `offset`; `current` is the help shown now (a retrigger).
+	/// Signature help at `offset`. `current` is the help shown now (a retrigger).
 	public func signatureHelp(uri: String, offset: Int, in rope: Rope, trigger: SignatureHelpTrigger,
 	                          current: SignatureHelp?) async throws -> SignatureHelp? {
 		var context: [String: JSONValue] = ["isRetrigger": .bool(current != nil)]

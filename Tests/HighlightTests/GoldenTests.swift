@@ -4,7 +4,7 @@ import XCTest
 
 /// Golden tests: each Golden/<name>.<ext> is lexed line by line and compared with
 /// Golden/<name>.<ext>.tokens ("line:column kind text" per token). MINORIDE_UPDATE_GOLDEN=1
-/// rewrites the expected files; review the diff before committing.
+/// rewrites the expected files. Review the diff before committing.
 final class GoldenTests: XCTestCase {
 	static let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Golden")
 

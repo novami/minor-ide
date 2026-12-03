@@ -2,7 +2,7 @@ import AppKit
 
 /// A popup with styled text near a place in the editor (hover documentation, parameter info):
 /// a borderless panel that never becomes key, so the editor keeps the keyboard. Long text
-/// scrolls; links open in the browser.
+/// scrolls. Links open in the browser.
 @MainActor
 final class InfoPopup: NSObject, NSTextViewDelegate {
 	enum Placement { case below, above }
@@ -12,7 +12,7 @@ final class InfoPopup: NSObject, NSTextViewDelegate {
 
 	/// The mouse left the panel.
 	var onMouseExit: (() -> Void)?
-	/// A clicked link the owner handles itself (returns true); web links open in the browser.
+	/// A clicked link the owner handles itself (returns true). Web links open in the browser.
 	var onLink: ((URL) -> Bool)?
 
 	private let panel: NSPanel
@@ -45,7 +45,7 @@ final class InfoPopup: NSObject, NSTextViewDelegate {
 		text.textContainerInset = NSSize(width: 6, height: 6)
 		text.textContainer?.lineFragmentPadding = 2
 		text.isVerticallyResizable = true
-		// The size is set by layout(); a fresh text view would otherwise follow its zero-width frame.
+		// The size is set by layout(), a fresh text view would otherwise follow its zero-width frame.
 		text.isHorizontallyResizable = false
 		text.textContainer?.widthTracksTextView = false
 		text.textContainer?.heightTracksTextView = false
@@ -62,7 +62,7 @@ final class InfoPopup: NSObject, NSTextViewDelegate {
 	var frame: NSRect { panel.frame }
 	var string: String { text.string }
 
-	/// `rect`: screen rect of the place; the popup goes on the preferred side, the other when there is no room.
+	/// `rect`: screen rect of the place. The popup goes on the preferred side, the other when there is no room.
 	func show(_ content: NSAttributedString, at rect: NSRect, placement: Placement, parent: NSWindow) {
 		text.textStorage?.setAttributedString(content)
 		anchor = rect

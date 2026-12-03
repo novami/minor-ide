@@ -12,7 +12,7 @@ nonisolated public struct PHPProposal: Equatable, Sendable {
 	public var detail: String?
 	/// What typing is matched against.
 	public var filterText: String
-	/// Replaces the word; a snippet when `isSnippet`.
+	/// Replaces the word, a snippet when `isSnippet`.
 	public var insertText: String
 	public var isSnippet = false
 	/// A `use` line the name needs, and the byte offset it goes to.
@@ -22,7 +22,7 @@ nonisolated public struct PHPProposal: Equatable, Sendable {
 
 nonisolated public struct PHPProposals: Sendable {
 	public var items: [PHPProposal] = []
-	/// Names were left out; asking again with a longer word finds them.
+	/// Names were left out. Asking again with a longer word finds them.
 	public var isIncomplete = false
 
 	/// As the answer of a completion request, positions in UTF-16 units of `rope`.
@@ -191,7 +191,7 @@ nonisolated private extension PHPDefinition {
 		                       filterText: name, insertText: name)
 		switch member.kind {
 		case .method:
-			// `self::` and `parent::` also call instance methods; magic ones only the parent's.
+			// `self::` and `parent::` also call instance methods. Magic ones only the parent's.
 			guard !isVariable, isStatic ? declaredStatic || isRelative : !declaredStatic,
 			      isParent || !name.hasPrefix("__") else { return nil }
 			item.kind = .method
@@ -277,7 +277,7 @@ nonisolated private extension PHPDefinition {
 				spaces = [.type]
 			case .classDeclaration, .interfaceDeclaration, .traitDeclaration, .enumDeclaration, .function, .method,
 			     .constElement, .enumCase:
-				// A declared name is new; a constant's value is not.
+				// A declared name is new, a constant's value is not.
 				if tree.child(parent, .name) == node { return PHPProposals() }
 			case .namespace, .goto, .label:
 				return PHPProposals()

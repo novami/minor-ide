@@ -1,5 +1,5 @@
 /// A declaration found in a PHP file. Names of types, functions and global constants are fully
-/// qualified without a leading `\`; member names are plain (properties without `$`).
+/// qualified without a leading `\`. Member names are plain (properties without `$`).
 nonisolated public struct PHPSymbol: Equatable, Sendable {
 	public enum Kind: Equatable, Sendable {
 		case classType, interfaceType, traitType, enumType, function, constant

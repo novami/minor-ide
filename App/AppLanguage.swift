@@ -3,7 +3,7 @@ import AppKit
 /// The UI language: loaded once at startup, chosen in Settings › General (CONTRIBUTING.md).
 @MainActor
 enum AppLanguage {
-	/// Language files in the app bundle; nil outside the bundle (swift run), where English is used.
+	/// Language files in the app bundle, nil outside the bundle (swift run), where English is used.
 	nonisolated static var directory: URL? {
 		Bundle.main.resourceURL.map { $0.appendingPathComponent("Localization") }
 			.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
@@ -19,7 +19,7 @@ enum AppLanguage {
 			.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 	}()
 
-	/// The preference in settings.json; nil follows the system.
+	/// The preference in settings.json, nil follows the system.
 	static func preference(_ file: SettingsFile?) -> String? {
 		file?.language.flatMap { $0 == "system" ? nil : $0 }
 	}

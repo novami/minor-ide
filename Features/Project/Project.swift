@@ -17,7 +17,7 @@ final class Project {
 	var onTrustChange: [() -> Void] = []
 	/// Called when the checked-out branch changed (the status bars show it).
 	var onGitHeadChange: [() -> Void] = []
-	/// The checked-out branch; nil in Restricted Mode or outside a repository.
+	/// The checked-out branch, nil in Restricted Mode or outside a repository.
 	private(set) var gitHead: GitHead?
 	private var watcher: FileWatcher?
 	private let trust: ProjectTrust
@@ -85,7 +85,7 @@ final class Project {
 		loadPHPStubs()
 	}
 
-	/// The Compose service whose PHP the project uses; nil for a PHP of this Mac.
+	/// The Compose service whose PHP the project uses, nil for a PHP of this Mac.
 	var phpService: String? { isTrusted ? PHPContainer.selection(project: url) : nil }
 
 	/// The chosen service as it is declared now. A failure says why it cannot be used: the
@@ -234,12 +234,12 @@ final class Project {
 		watcher = FileWatcher(paths: [url.path]) { [weak self] paths in self?.changed(paths) }
 	}
 
-	/// Stops the watch; the project must not be used for events afterwards.
+	/// Stops the watch. The project must not be used for events afterwards.
 	/// The shell in the bottom panel, started when the first tab shows it.
 	var terminal: ProjectTerminal { made(&madeTerminal) { ProjectTerminal(project: self) } }
 	private(set) var madeTerminal: ProjectTerminal?
 
-	/// Saves the project's edited files for a tool that reads them from disk; the name of
+	/// Saves the project's edited files for a tool that reads them from disk. The name of
 	/// one that cannot be saved without asking, nil when all are saved.
 	func saveEditedFiles() -> String? {
 		for doc in FileDocument.all {
@@ -290,7 +290,7 @@ final class Project {
 	private(set) lazy var testResults = TestsPanel(project: self)
 	private(set) lazy var debugger = Debugger(project: self)
 	private(set) lazy var debugPanel = DebugPanel(debugger: debugger)
-	/// Git, Docker, SQL and the terminal are built on first use; `made…` is nil until then.
+	/// Git, Docker, SQL and the terminal are built on first use. `made…` is nil until then.
 	var git: GitPanel { made(&madeGit) { GitPanel(project: self) } }
 	private(set) var madeGit: GitPanel?
 	var docker: DockerPanel { made(&madeDocker) { DockerPanel(project: self) } }

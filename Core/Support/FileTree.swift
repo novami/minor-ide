@@ -26,7 +26,7 @@ nonisolated public final class FileNode {
 		return loaded ?? []
 	}
 
-	/// Reads the folder again; returns true when the list of children changed.
+	/// Reads the folder again. Returns true when the list of children changed.
 	@discardableResult
 	public func reload() -> Bool {
 		guard isDirectory else { return false }

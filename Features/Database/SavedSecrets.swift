@@ -19,7 +19,7 @@ enum SavedSecrets {
 		return try? await Task.detached { try keychain.string(for: account) }.value
 	}
 
-	/// Stores `password` for `scope`; nil keeps the stored one, moving it along from `old`.
+	/// Stores `password` for `scope`, nil keeps the stored one, moving it along from `old`.
 	static func store(_ password: String?, _ passwordID: String, in scope: SavedScope, from old: SavedScope?) async throws {
 		let target = account(passwordID, in: scope)
 		let source = old.map { account(passwordID, in: $0) }

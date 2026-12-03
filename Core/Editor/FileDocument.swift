@@ -12,7 +12,7 @@ public final class FileDocument {
 	public static let stateDidChange = Notification.Name("FileDocumentStateDidChange")
 
 	/// Posted (object: the old document, `replacementKey`: the new one) when a document is
-	/// saved over the path of another open one; editors of the old one switch to the new one.
+	/// saved over the path of another open one. Editors of the old one switch to the new one.
 	public static let didReplace = Notification.Name("FileDocumentDidReplace")
 	public static let replacementKey = "replacement"
 
@@ -100,8 +100,8 @@ public final class FileDocument {
 	}
 
 	/// Replaces text in a file (replace in files). `edits` gets the current text and returns
-	/// replacements. An open file changes in its editor as one undo step and stays unsaved;
-	/// any other file is written at once like a save (encoding, line endings and Local History
+	/// replacements. An open file changes in its editor as one undo step and stays unsaved.
+	/// Any other file is written at once like a save (encoding, line endings and Local History
 	/// kept). Returns the number of replacements.
 	@discardableResult
 	public static func replace(in url: URL, _ edits: (Rope) throws -> [(Range<Int>, String)]) throws -> Int {
@@ -292,7 +292,7 @@ public final class FileDocument {
 
 	// MARK: Crash recovery
 
-	/// Where unsaved text is backed up; nil (tests, benchmark) keeps none.
+	/// Where unsaved text is backed up, nil (tests, benchmark) keeps none.
 	public static var backups: BackupStore?
 	/// Backups are written and removed in order, off the main thread.
 	private static let backupQueue = DispatchQueue(label: "MinorIDE.backups", qos: .utility)
@@ -329,7 +329,7 @@ public final class FileDocument {
 	/// Waits until queued backups are written or removed (quitting).
 	public static func flushBackups() { backupQueue.sync {} }
 
-	/// Puts text recovered after a crash into the editor; the document stays unsaved and
+	/// Puts text recovered after a crash into the editor. The document stays unsaved and
 	/// is backed up again at once.
 	public func recover(_ string: String) {
 		replaceText(string)
@@ -341,7 +341,7 @@ public final class FileDocument {
 
 	// MARK: Local History
 
-	/// Where saved versions are copied; nil (tests, benchmark) keeps no history.
+	/// Where saved versions are copied, nil (tests, benchmark) keeps no history.
 	public static var history: LocalHistory?
 
 	/// Saved versions of this file, newest first.
@@ -356,7 +356,7 @@ public final class FileDocument {
 		return TextFile.load(data, fallback: format.charset).text
 	}
 
-	/// Puts a saved version into the editor as one undoable step; saving is up to the user.
+	/// Puts a saved version into the editor as one undoable step. Saving is up to the user.
 	public func restore(_ version: LocalHistory.Version) {
 		guard let string = text(of: version) else { return }
 		replaceText(string)
@@ -373,7 +373,7 @@ public final class FileDocument {
 		return (try? write(to: url)) != nil
 	}
 
-	/// Writes the text with the document's line ending, charset and trimming; the document
+	/// Writes the text with the document's line ending, charset and trimming. The document
 	/// takes `url` (Save As).
 	public func write(to url: URL) throws {
 		let string = text.rope.string

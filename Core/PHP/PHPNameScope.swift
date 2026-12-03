@@ -5,7 +5,7 @@ nonisolated struct PHPNameScope {
 	/// Imports of each kind, keyed by the alias (lowercase except for constants).
 	private var imports: [PHPIndex.Space: [String: String]] = [:]
 
-	/// Applies a `.namespace` or `.useDeclaration` node; other nodes change nothing.
+	/// Applies a `.namespace` or `.useDeclaration` node. Other nodes change nothing.
 	mutating func apply(_ index: Int, of tree: PHPSyntaxTree) {
 		switch tree.nodes[index].kind {
 		case .namespace:
@@ -64,7 +64,7 @@ nonisolated struct PHPNameScope {
 	}
 
 	/// The space named by the significant token `skipping` positions into the node:
-	/// `function` or `const`; nil for a class import.
+	/// `function` or `const`, nil for a class import.
 	static func importSpace(_ index: Int, of tree: PHPSyntaxTree, skipping: Int) -> PHPIndex.Space? {
 		let node = tree.nodes[index]
 		var skip = skipping

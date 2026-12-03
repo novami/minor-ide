@@ -6,7 +6,7 @@ func functionKeyString(_ code: Int) -> String {
 }
 
 extension NSImage {
-	/// An SF Symbol; an empty image when the name is unknown to this macOS version.
+	/// An SF Symbol, an empty image when the name is unknown to this macOS version.
 	static func symbol(_ name: String, _ description: String?) -> NSImage {
 		NSImage(systemSymbolName: name, accessibilityDescription: description) ?? NSImage()
 	}

@@ -17,7 +17,7 @@ enum Servers {
 		}
 	}
 
-	/// Saves into `scope`; `old` is where the server was, it moves out of there.
+	/// Saves into `scope`. `old` is where the server was, it moves out of there.
 	static func save(_ server: RemoteServer, password: String?, in scope: SavedScope, from old: SavedScope?) async throws {
 		try await SavedSecrets.store(password, server.passwordID, in: scope, from: old)
 		try store(scope).save(server)
@@ -64,13 +64,13 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 	private let remotePath = NSTextField()
 	private let production = NSButton(checkboxWithTitle: Strings.server.productionServer, target: nil, action: nil)
 	private let saveButton: NSButton
-	/// The password as loaded from the Keychain (nil while loading); an unchanged one is not written again.
+	/// The password as loaded from the Keychain (nil while loading), an unchanged one is not written again.
 	private var loadedPassword: String?
 	private var authRow: NSGridRow!
 	private var keyRow: NSGridRow!
 	private var passwordRow: NSGridRow!
 
-	/// Shows the sheet on `window`; `server` nil adds a new one, `scope` is where it is saved.
+	/// Shows the sheet on `window`. `server` nil adds a new one, `scope` is where it is saved.
 	static func present(on window: NSWindow, project: Project, editing server: RemoteServer? = nil,
 	                    in scope: SavedScope? = nil) {
 		let sheet = ServerSheet(server: server, project: project, scope: scope)
@@ -243,7 +243,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 	@objc private func save(_ sender: Any?) {
 		let s = read()
 		guard s.isComplete else { return }
-		// Key login keeps no password; an empty field before the saved one loaded keeps it.
+		// Key login keeps no password, an empty field before the saved one loaded keeps it.
 		let typed = password.stringValue
 		let unchanged = typed == loadedPassword || (loadedPassword == nil && typed.isEmpty)
 		let pass: String? = !s.usesPassword ? "" : (unchanged ? nil : typed)

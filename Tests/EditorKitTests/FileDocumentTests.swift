@@ -3,7 +3,7 @@ import Foundation
 import XCTest
 @testable import MinorIDE
 
-/// One document per file, shared by editors in any window; edited flag, saving and disk changes.
+/// One document per file, shared by editors in any window. Edited flag, saving and disk changes.
 @MainActor
 final class FileDocumentTests: XCTestCase {
 	private func tempFile(_ text: String) throws -> URL {

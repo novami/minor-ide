@@ -16,7 +16,7 @@ nonisolated public struct Selection: Sendable, Hashable {
 	public var isReversed: Bool { head < anchor }
 }
 
-/// Selections sorted by position and never overlapping; `primary` is the one the
+/// Selections sorted by position and never overlapping. `primary` is the one the
 /// view scrolls to and that input methods see (the most recently added).
 nonisolated public struct SelectionSet: Sendable, Equatable {
 	public private(set) var all: [Selection]
@@ -91,7 +91,7 @@ nonisolated public struct SelectionSet: Sendable, Equatable {
 }
 
 /// Several replacements applied together (one per caret). Ranges are in the
-/// coordinates of the text before the edit; overlapping ranges are merged.
+/// coordinates of the text before the edit. Overlapping ranges are merged.
 nonisolated public struct ChangeSet: Sendable, Equatable {
 	public struct Change: Sendable, Equatable {
 		public var range: Range<Int>
@@ -136,7 +136,7 @@ nonisolated public struct ChangeSet: Sendable, Equatable {
 
 	public var isEmpty: Bool { changes.allSatisfy { $0.range.isEmpty && $0.text.isEmpty } }
 
-	/// The change set that undoes this one; `rope` is the text before the edit.
+	/// The change set that undoes this one. `rope` is the text before the edit.
 	public func inverted(against rope: Rope) -> ChangeSet {
 		var delta = 0
 		var out: [Change] = []

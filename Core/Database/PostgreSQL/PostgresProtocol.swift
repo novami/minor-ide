@@ -49,7 +49,7 @@ nonisolated enum PostgresProtocol {
 
 	private static func string(_ value: String) -> [UInt8] { Array(value.utf8) + [0] }
 
-	/// A message of `type`; the length counts itself.
+	/// A message of `type`. The length counts itself.
 	static func message(_ type: Character, _ payload: [UInt8] = []) -> [UInt8] {
 		[type.asciiValue ?? 0] + int32(UInt32(payload.count + 4)) + payload
 	}
@@ -145,7 +145,7 @@ nonisolated enum PostgresProtocol {
 		}
 	}
 
-	/// A `DataRow` of text values; adds the bytes kept to `size`.
+	/// A `DataRow` of text values. Adds the bytes kept to `size`.
 	static func row(_ payload: [UInt8], columns: [Column], size: inout Int) throws -> [DatabaseValue] {
 		var reader = Reader(payload)
 		guard try reader.int16() == columns.count else { throw ProtocolViolation() }

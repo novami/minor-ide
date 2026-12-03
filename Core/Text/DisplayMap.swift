@@ -1,5 +1,5 @@
 /// Maps document lines to display rows: folds hide lines, soft wrapping gives a line extra
-/// rows. Hidden ranges are merged and sorted; lookups are binary searches.
+/// rows. Hidden ranges are merged and sorted. Lookups are binary searches.
 nonisolated public struct DisplayMap: Sendable, Equatable {
 	/// Hidden line ranges, sorted and disjoint (adjacent ranges stay separate).
 	public private(set) var hidden: [ClosedRange<Int>] = []
@@ -68,7 +68,7 @@ nonisolated public struct DisplayMap: Sendable, Equatable {
 		return i < hidden.count && hidden[i].contains(line)
 	}
 
-	/// First display row of a line; a hidden line maps to the row of the line above its fold.
+	/// First display row of a line, a hidden line maps to the row of the line above its fold.
 	public func row(of line: Int) -> Int {
 		guard !wrapLine.isEmpty else { return foldRow(of: line) }
 		let line = visibleLine(atOrBefore: line)

@@ -1,4 +1,4 @@
-/// What produced an edit; typing and deleting runs coalesce into one undo step.
+/// What produced an edit. Typing and deleting runs coalesce into one undo step.
 nonisolated public enum EditKind: Sendable {
 	case typing, deleting, other
 }
@@ -24,8 +24,8 @@ nonisolated public struct Transaction: Sendable {
 	}
 }
 
-/// Undo/redo stacks. An undo step is a group of transactions applied in order;
-/// typing joins the previous step while it continues where it stopped, within
+/// Undo/redo stacks. An undo step is a group of transactions applied in order.
+/// Typing joins the previous step while it continues where it stopped, within
 /// `pause` seconds and without starting a new word or line.
 nonisolated public struct EditHistory: Sendable {
 	public struct Step: Sendable {
@@ -65,7 +65,7 @@ nonisolated public struct EditHistory: Sendable {
 		redoStack.removeAll()
 	}
 
-	/// Pops the last step; apply its transactions' inverses back to front.
+	/// Pops the last step. Apply its transactions' inverses back to front.
 	public mutating func undo() -> Step? {
 		guard let step = undoStack.popLast() else { return nil }
 		redoStack.append(step)
@@ -73,7 +73,7 @@ nonisolated public struct EditHistory: Sendable {
 		return step
 	}
 
-	/// Pops the last undone step; apply its transactions front to back.
+	/// Pops the last undone step. Apply its transactions front to back.
 	public mutating func redo() -> Step? {
 		guard let step = redoStack.popLast() else { return nil }
 		undoStack.append(step)

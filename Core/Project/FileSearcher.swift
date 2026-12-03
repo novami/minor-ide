@@ -12,7 +12,7 @@ nonisolated public enum FileSearcher {
 	/// How much of a long line is kept around its first match.
 	static let maxLineText = 400
 
-	/// Searches `root`; `onFile` is called (serialized, on a background thread) for every file
+	/// Searches `root`. `onFile` is called (serialized, on a background thread) for every file
 	/// with matches. Cancelling the task stops the search.
 	public static func search(root: URL, _ options: FileSearchOptions, onFile: @escaping @Sendable (FileSearchResult) -> Void) async throws -> FileSearchSummary {
 		let matcher = try Matcher(options)
@@ -61,7 +61,7 @@ nonisolated public enum FileSearcher {
 
 	// MARK: - One file
 
-	/// The matches of one file grouped by line, and their count; nil without matches.
+	/// The matches of one file grouped by line, and their count, nil without matches.
 	static func searchFile(_ url: URL, rel: String, _ matcher: Matcher, limit: Int) -> (FileSearchResult, Int)? {
 		guard limit > 0, let v = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), v.isRegularFile == true,
 		      (v.fileSize ?? 0) <= maxFileSize, let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return nil }
@@ -160,7 +160,7 @@ nonisolated struct Matcher: Sendable {
 		do { regex = try NSRegularExpression(pattern: expr, options: opts) } catch { throw FileSearchError.invalidRegex }
 	}
 
-	/// Byte ranges of the matches (at most `limit`); empty matches are not results.
+	/// Byte ranges of the matches (at most `limit`). Empty matches are not results.
 	func find(in b: UnsafeBufferPointer<UInt8>, data: Data, limit: Int) -> [Range<Int>] {
 		var out: [Range<Int>] = []
 		if let literal, let base = b.baseAddress {

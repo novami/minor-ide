@@ -61,7 +61,7 @@ nonisolated public enum PHPStan {
 		return .failure(.output(String(text.prefix(1000))))
 	}
 
-	/// The report of `--error-format=json`; nil when the output is something else.
+	/// The report of `--error-format=json`, nil when the output is something else.
 	static func report(_ data: Data, root: URL, host: ((String) -> String)? = nil) -> Report? {
 		guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
 		      object["totals"] != nil else { return nil }

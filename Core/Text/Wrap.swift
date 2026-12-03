@@ -1,6 +1,6 @@
 /// Soft wrapping at a fixed column (phase 1f). Rows after the first start at break points
 /// stored as UTF-16 units of the line, the unit the line layout uses. Rows break after the
-/// last space in them when there is one, otherwise at the column; spaces may hang past it.
+/// last space in them when there is one, otherwise at the column. Spaces may hang past it.
 nonisolated public struct WrapMap: Sendable, Equatable {
 	public let column: Int
 	public let tabWidth: Int

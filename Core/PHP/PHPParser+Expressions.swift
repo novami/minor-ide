@@ -1,5 +1,5 @@
 /// Precedence climbing over the PHP operator table. Left associative operators of one level share
-/// a flat `.binary` node, so long chains do not nest; access chains do nest, built iteratively.
+/// a flat `.binary` node, so long chains do not nest. Access chains do nest, built iteratively.
 nonisolated extension PHPParser {
 	/// Binding powers, higher binds tighter.
 	private enum Level {
@@ -125,7 +125,7 @@ nonisolated extension PHPParser {
 
 	// MARK: Operands
 
-	/// Adds exactly one node; the caller has checked `startsExpression`.
+	/// Adds exactly one node. The caller has checked `startsExpression`.
 	private mutating func operand() {
 		switch kind() {
 		case .variable: variable()
@@ -271,7 +271,7 @@ nonisolated extension PHPParser {
 
 	// MARK: Strings
 
-	/// Children are the interpolated expressions; the text between them stays in the tokens.
+	/// Children are the interpolated expressions. The text between them stays in the tokens.
 	private mutating func interpolatedString() {
 		node(.interpolatedString) { p in
 			p.advance()
@@ -381,7 +381,7 @@ nonisolated extension PHPParser {
 		accessChain(calls: false)
 	}
 
-	/// PHP 8.5 `clone($object, [...])` takes arguments; otherwise `clone` is a prefix operator.
+	/// PHP 8.5 `clone($object, [...])` takes arguments. Otherwise `clone` is a prefix operator.
 	private mutating func cloneExpression() {
 		let takesArguments = isOp("(", 1) && (isOp(")", 2) || isOperator("...", 2) || kind(2) == .ident && isOp(":", 3) || hasCommaInParentheses(1))
 		node(.cloneExpression) { p in
@@ -452,7 +452,7 @@ nonisolated extension PHPParser {
 
 	// MARK: Arrays, arguments, match
 
-	/// `[…]`, `array(…)` or `list(…)`; a skipped destructuring slot is an empty element.
+	/// `[…]`, `array(…)` or `list(…)`, a skipped destructuring slot is an empty element.
 	private mutating func arrayLiteral(_ kind: PHPNodeKind, closer: Character) {
 		node(kind) { p in
 			if p.keyword() != nil { p.advance() }
@@ -477,7 +477,7 @@ nonisolated extension PHPParser {
 		}
 	}
 
-	/// Plain arguments are expressions; named and unpacked ones are wrapped in `.argument`.
+	/// Plain arguments are expressions. Named and unpacked ones are wrapped in `.argument`.
 	mutating func argumentList() {
 		node(.argumentList) { p in
 			p.expect("(")
@@ -505,13 +505,13 @@ nonisolated extension PHPParser {
 		}
 	}
 
-	/// `match (…) {`; before PHP 8 `match` could name a function.
+	/// `match (…) {`. Before PHP 8 `match` could name a function.
 	private var isMatch: Bool {
 		guard isOp("(", 1), let end = closingBracket(1) else { return false }
 		return isOp("{", end + 1)
 	}
 
-	/// The last child of an arm is its result; a `default` arm has no other.
+	/// The last child of an arm is its result, a `default` arm has no other.
 	private mutating func matchExpression() {
 		node(.matchExpression) { p in
 			p.advance()
@@ -537,7 +537,7 @@ nonisolated extension PHPParser {
 
 	// MARK: Lookahead and recovery
 
-	/// Tokens a lookahead may read; keeps repeated scans over broken input linear enough.
+	/// Tokens a lookahead may read. Keeps repeated scans over broken input linear enough.
 	private static let lookaheadLimit = 4096
 
 	/// Offset of the bracket that closes the one at offset `start`.
@@ -571,7 +571,7 @@ nonisolated extension PHPParser {
 		return false
 	}
 
-	/// Expects a closing bracket; junk before it in the same statement is skipped.
+	/// Expects a closing bracket. Junk before it in the same statement is skipped.
 	mutating func close(_ closer: Character) {
 		if eat(closer) { return }
 		report(.expected(String(closer)))

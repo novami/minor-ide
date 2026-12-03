@@ -1,7 +1,7 @@
 import AppKit
 
-/// Folding by indentation (phase 1c; bracket and LSP folding come later). Rows are what the
-/// view shows; a fold hides whole lines under its header line. A caret or selection that
+/// Folding by indentation (phase 1c. Bracket and LSP folding come later). Rows are what the
+/// view shows, a fold hides whole lines under its header line. A caret or selection that
 /// lands in a fold (arrow keys, Find, undo) unfolds it.
 extension EditorView {
 	public var rowCount: Int { display.rowCount(lineCount: rope.lineCount) }
@@ -43,7 +43,7 @@ extension EditorView {
 		setNeedsCaretUpdate()
 	}
 
-	/// Unfolds folds that hide a selection end; true when any was removed.
+	/// Unfolds folds that hide a selection end, true when any was removed.
 	@discardableResult
 	func revealSelections() -> Bool {
 		guard !folds.isEmpty else { return false }
@@ -74,7 +74,7 @@ extension EditorView {
 		return nil
 	}
 
-	/// ⌥⌘←: folds the region at each caret; again, the enclosing one.
+	/// ⌥⌘←: folds the region at each caret. Again, the enclosing one.
 	@objc public func fold(_ sender: Any?) {
 		var new = folds
 		for s in selections.all {
@@ -121,7 +121,7 @@ extension EditorView {
 		}
 	}
 
-	/// Box after a folded header line; clicking it unfolds.
+	/// Box after a folded header line. Clicking it unfolds.
 	func placeholderRect(_ line: Int) -> NSRect {
 		let end = point(of: rope.lineRange(line).upperBound, line: line)
 		return NSRect(x: end.x + 6, y: end.y + 2, width: lineHeight * 1.6, height: lineHeight - 4)
@@ -146,7 +146,7 @@ extension EditorView {
 	/// line's indentation is read once and both kinds are stroked as one path each.
 	func drawFoldMarkers(_ ctx: CGContext, lines: [Int], centerX: CGFloat) {
 		guard let first = lines.first, let last = lines.last else { return }
-		// One read for the shown lines and a few below; folds can make the span long, then per line.
+		// One read for the shown lines and a few below. Folds can make the span long, then per line.
 		let span = first..<min(rope.lineCount, last + 9)
 		let known = span.count <= lines.count * 4 + 16 ? rope.indentations(ofLines: span, tabWidth: format.tabWidth) : []
 		func indent(_ line: Int) -> Int? {

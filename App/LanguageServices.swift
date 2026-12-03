@@ -10,7 +10,7 @@ final class LanguageServices {
 		/// No server needed yet (no Go file shown, or Restricted Mode).
 		case idle
 		case locating
-		/// gopls was not found; `goInstalled` says whether it can be installed with `go install`.
+		/// gopls was not found. `goInstalled` says whether it can be installed with `go install`.
 		case missing(goInstalled: Bool)
 		case installing
 		case server(ServerState)
@@ -88,7 +88,7 @@ final class LanguageServices {
 		}
 	}
 
-	/// Opens shown project files the server handles and closes the rest; starts gopls when
+	/// Opens shown project files the server handles and closes the rest. Starts gopls when
 	/// the first such file shows, stops it in Restricted Mode.
 	func sync() {
 		guard let project, !closed else { return }
@@ -145,7 +145,7 @@ final class LanguageServices {
 
 	private var semanticTasks: [String: Task<Void, Never>] = [:]
 
-	/// Asks for the document's semantic tokens after `delay`; a newer request or edit replaces
+	/// Asks for the document's semantic tokens after `delay`, a newer request or edit replaces
 	/// a pending one, and an answer for older text is dropped.
 	private func scheduleSemanticTokens(_ doc: FileDocument, uri: String, delay: Duration) {
 		semanticTasks[uri]?.cancel()
@@ -169,7 +169,7 @@ final class LanguageServices {
 		}
 	}
 
-	/// Editor tokens for the server's tokens; types the lexer colours well are left out.
+	/// Editor tokens for the server's tokens. Types the lexer colours well are left out.
 	/// Only the readonly modifier changes a colour.
 	nonisolated static func colors(_ lines: [[SemanticToken]], _ legend: SemanticLegend) -> [[Token]] {
 		let readonly = legend.modifiers.firstIndex(of: "readonly").map { 1 << $0 } ?? 0
@@ -263,7 +263,7 @@ final class LanguageServices {
 			let found = await Task.detached(priority: .userInitiated) {
 				(Gopls.locate(which: env.which, environment: environment, home: NSHomeDirectory()), env.which("go") != nil)
 			}.value
-			// Another toolchain was chosen meanwhile; `reload` looks again.
+			// Another toolchain was chosen meanwhile. `reload` looks again.
 			guard revision == project?.toolchainRevision else { return }
 			guard let project, project.isTrusted, !closed, server == nil else {
 				if status == .locating { setStatus(.idle) }
@@ -279,7 +279,7 @@ final class LanguageServices {
 		}
 	}
 
-	/// Events of a stopped server arrive late; only the current generation's count.
+	/// Events of a stopped server arrive late. Only the current generation's count.
 	private var generation = 0
 
 	private func launch(_ path: String, environment: [String: String], root: URL) {
@@ -342,7 +342,7 @@ final class LanguageServices {
 		server.start()
 	}
 
-	/// Starts again after crashes or a failed start; looks for gopls again when it was missing.
+	/// Starts again after crashes or a failed start. Looks for gopls again when it was missing.
 	func restart() {
 		if let server {
 			append("restart requested")
@@ -435,7 +435,7 @@ final class LanguageServices {
 		DispatchQueue.main.async { MainActor.assumeIsolated(work) }
 	}
 
-	/// Runs a tool in the home folder; output lines go to `line`.
+	/// Runs a tool in the home folder. Output lines go to `line`.
 	private static func run(_ path: String, _ arguments: [String], environment: [String: String],
 	                        line: @escaping @Sendable (String) -> Void) async -> Bool {
 		await withCheckedContinuation { continuation in

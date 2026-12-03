@@ -2,7 +2,7 @@ import AppKit
 import XCTest
 @testable import MinorIDE
 
-/// The switch is global; tests on the main actor run one at a time and switch it back.
+/// The switch is global. Tests on the main actor run one at a time and switch it back.
 @MainActor
 final class WrapEditorTests: XCTestCase {
 	func wrapped(_ text: String) -> EditorView {

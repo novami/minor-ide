@@ -13,7 +13,7 @@ nonisolated enum GoTestLocator {
 
 	/// The `-test.run` pattern for the test, or the subtest of it, around `line` (0-based):
 	/// the test's body or the comment right above it. A subtest counts when its name is a
-	/// literal; one named by a variable selects what surrounds it.
+	/// literal. One named by a variable selects what surrounds it.
 	static func pattern(in source: String, line: Int) -> String? {
 		let (tokens, commentLines) = scan(source)
 		for (i, token) in tokens.enumerated() where token.isAtStart && token.text == "func" && i + 2 < tokens.count {

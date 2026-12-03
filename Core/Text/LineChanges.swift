@@ -3,7 +3,7 @@
 nonisolated public struct LineChange: Sendable, Equatable {
 	public enum Kind: Sendable, Equatable { case added, modified, deleted }
 	public let kind: Kind
-	/// Lines of the current text; empty for a deletion (the lines were removed before
+	/// Lines of the current text. Empty for a deletion (the lines were removed before
 	/// `lines.lowerBound`).
 	public let lines: Range<Int>
 	/// Lines of the base version.
@@ -26,7 +26,7 @@ nonisolated public enum LineChanges {
 	}
 
 	/// Changes of `current` against `base`. The common head and tail are skipped first, so a
-	/// typical edit diffs only a few lines; a region with very many edits counts as modified.
+	/// typical edit diffs only a few lines, a region with very many edits counts as modified.
 	public static func compute(base: [Substring], current: [Substring], maxEdits: Int = 1000) -> [LineChange] {
 		var head = 0
 		while head < base.count, head < current.count, base[head] == current[head] { head += 1 }

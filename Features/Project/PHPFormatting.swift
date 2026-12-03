@@ -1,6 +1,6 @@
 import Foundation
 
-/// The formatted text of a file; nil when it is to stay as it is. Gets the editor's text,
+/// The formatted text of a file, nil when it is to stay as it is. Gets the editor's text,
 /// whether it is about to be saved and the time limit.
 typealias LocalFormat = @MainActor (_ text: String, _ onSave: Bool, _ timeout: Double) async throws -> String?
 

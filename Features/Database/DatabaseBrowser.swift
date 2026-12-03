@@ -107,7 +107,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 			v.translatesAutoresizingMaskIntoConstraints = false
 			view.addArrangedSubview(v)
 		}
-		// The divider is the user's; the schema takes what the panel gains.
+		// The divider is the user's. The schema takes what the panel gains.
 		view.setHoldingPriority(.defaultLow + 1, forSubviewAt: 0)
 		connections.heightAnchor.constraint(greaterThanOrEqualToConstant: 60).isActive = true
 		schema.heightAnchor.constraint(greaterThanOrEqualToConstant: 120).isActive = true
@@ -116,7 +116,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	// MARK: Connection
 
-	/// Connects and lists the tables; false when the connection is no longer saved.
+	/// Connects and lists the tables, false when the connection is no longer saved.
 	private func open(_ row: SavedRow) -> Bool {
 		let workspace = project.databases
 		guard let target = workspace.targets.first(where: { $0.id == row.id && $0.scope == row.scope }) else { return false }
@@ -161,7 +161,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 				for item in items where expanded.contains(item.table.displayName) { outline.expandItem(item) }
 				show(tables.isEmpty ? Strings.database.noTables : "")
 			} catch is CancellationError {
-				// Closed or interrupted; Refresh reads again.
+				// Closed or interrupted. Refresh reads again.
 				if load == loads { show("") }
 			} catch {
 				guard load == loads else { return }

@@ -2,7 +2,7 @@ import AVFoundation
 import AppKit
 
 /// Right-click menu, speech and the Services menu: what NSTextView offers for selected text.
-/// The app supplies the localized menu (`contextMenuProvider`); AppKit appends Services.
+/// The app supplies the localized menu (`contextMenuProvider`), AppKit appends Services.
 extension EditorView: @preconcurrency NSServicesMenuRequestor {
 	public override func menu(for event: NSEvent) -> NSMenu? {
 		// A right click outside the selection moves the caret there first, as in text views.

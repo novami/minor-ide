@@ -136,7 +136,7 @@ final class FormatTests: XCTestCase {
 		let loaded = TextFile.load(Data("old  \nkeep  \n".utf8))
 		let edited = loaded.text.replacingOccurrences(of: "old  ", with: "new  ")
 		let out = String(decoding: TextFile.save(edited, settings: s, originalLines: loaded.originalLines), as: UTF8.self)
-		// only the changed line is trimmed; CRLF everywhere; final newline kept
+		// only the changed line is trimmed, CRLF everywhere. Final newline kept
 		XCTAssertEqual(out, "new\r\nkeep  \r\n")
 
 		s.lineEnding = .lf

@@ -2,7 +2,7 @@ import Foundation
 
 /// Environment for the tools MinorIDE starts (D22). An app opened from the Finder does not
 /// get the PATH of the Terminal (no /opt/homebrew/bin), so it is read once from the user's
-/// login interactive shell. The command is a constant without user data; the output is
+/// login interactive shell. The command is a constant without user data. The output is
 /// taken between random markers because .zshrc may print. On failure or timeout the app's
 /// own PATH gets the usual tool folders appended.
 nonisolated public struct LoginEnvironment: Sendable, Equatable {

@@ -2,7 +2,7 @@ import Foundation
 
 /// Walks a project folder: every file not ignored by Git, folders in sorted order.
 nonisolated public enum FileWalker {
-	/// Calls `visit` with the '/'-separated path relative to `root` of every file; stops when
+	/// Calls `visit` with the '/'-separated path relative to `root` of every file. Stops when
 	/// `visit` returns false or the task is cancelled.
 	static func walk(root: URL, ignore: GitIgnoreSet, visit: (String) -> Bool) {
 		func rec(_ rel: String) -> Bool {

@@ -99,9 +99,9 @@ final class PanelView: NSView {
 		UserDefaults.standard.set(index, forKey: defaultsKey)
 	}
 
-	/// Shows the view `content` returns as the section's content; it is asked for only while
+	/// Shows the view `content` returns as the section's content. It is asked for only while
 	/// the section is selected, so a section never opened costs nothing. A view shared by several
-	/// panels (the project's terminal in each tab) moves into this one; call again when this
+	/// panels (the project's terminal in each tab) moves into this one. Call again when this
 	/// panel comes to the front.
 	func setContent(at index: Int, _ content: @escaping () -> NSView) {
 		contents[index] = content

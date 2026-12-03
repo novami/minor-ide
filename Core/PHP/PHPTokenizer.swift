@@ -4,7 +4,7 @@
 /// A string without interpolation is one `.string` or `.heredoc` token. An interpolating one is
 /// split into `.stringStart`, `.stringPart` and code tokens, and `.stringEnd`.
 ///
-/// Hot loops run over an `UnsafeBufferPointer`; every read goes through `byte(at:)`, which
+/// Hot loops run over an `UnsafeBufferPointer`. Every read goes through `byte(at:)`, which
 /// returns 0 past the end, so no access can leave the buffer.
 nonisolated public enum PHPTokenKind: UInt8, Sendable {
 	case eof, inlineHTML, openTag, closeTag, whitespace, comment, docComment
@@ -70,7 +70,7 @@ nonisolated public struct PHPTokenizer {
 	@inline(__always) func byte(at i: Int) -> UInt8 { i >= 0 && i < count ? src[i] : 0 }
 	@inline(__always) func peek(_ n: Int) -> UInt8 { byte(at: pos + n) }
 
-	/// Next token; keeps returning `.eof` at the end.
+	/// Next token. Keeps returning `.eof` at the end.
 	public mutating func next() -> PHPToken {
 		let start = pos
 		if pos >= count { return PHPToken(kind: .eof, op: 0, start: Int32(count), end: Int32(count)) }
@@ -211,7 +211,7 @@ nonisolated public struct PHPTokenizer {
 			}
 		}
 		digits()
-		// "1." is a float too; the digits after the dot are optional.
+		// "1." is a float too. The digits after the dot are optional.
 		if peek(0) == UInt8(ascii: ".") {
 			pos += 1
 			digits()

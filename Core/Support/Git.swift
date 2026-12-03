@@ -25,7 +25,7 @@ nonisolated public struct GitTool: Sendable {
 		                cancel: cancel, onError: onStderr)
 	}
 
-	/// The committed content of `file` at HEAD; nil when it is untracked, outside a repository
+	/// The committed content of `file` at HEAD, nil when it is untracked, outside a repository
 	/// or git fails.
 	public func headContents(of file: URL) -> Data? {
 		let dir = file.deletingLastPathComponent()
@@ -46,7 +46,7 @@ nonisolated public enum GitAddress {
 
 	public static func isValid(_ text: String) -> Bool { problem(text) == nil }
 
-	/// https, ssh and scp-like `user@host:path` addresses are accepted; never an option ("-…")
+	/// https, ssh and scp-like `user@host:path` addresses are accepted. Never an option ("-…")
 	/// or a transport that runs commands (`ext::`).
 	public static func problem(_ text: String) -> Problem? {
 		let s = text.trimmingCharacters(in: .whitespaces)

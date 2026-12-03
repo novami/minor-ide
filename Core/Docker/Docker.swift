@@ -19,7 +19,7 @@ nonisolated public struct DockerTool: Sendable {
 		self.environment = environment
 	}
 
-	/// The version of the engine; a failure when it does not answer.
+	/// The version of the engine, a failure when it does not answer.
 	public func engineVersion() -> Result<String, DockerFailure> {
 		run(["version", "--format", "{{.Server.Version}}"], timeout: 15)
 			.map { String(decoding: $0, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) }

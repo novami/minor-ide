@@ -50,7 +50,7 @@ nonisolated extension Rope {
 	}
 
 	/// Byte offset of an LSP position. A character past the line end means the line end and a line
-	/// past the last one the end of the text (as the spec asks); one inside a character snaps to its start.
+	/// past the last one the end of the text (as the spec asks). One inside a character snaps to its start.
 	public func byteOffset(of position: Position, encoding: PositionEncoding) -> Int {
 		guard position.line >= 0 else { return 0 }
 		guard position.line < lineCount else { return byteCount }

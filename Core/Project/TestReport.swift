@@ -3,7 +3,7 @@ import Foundation
 /// A failed test of a run, read from the report of `ProjectRun.Command.reporting(to:)`.
 nonisolated public struct TestFailure: Equatable, Sendable {
 	public let name: String
-	/// All that was said about it; may have several lines.
+	/// All that was said about it. May have several lines.
 	public let message: String
 	/// A file of the project and its 1-based line, when the report names one.
 	public let file: URL?
@@ -170,7 +170,7 @@ nonisolated public enum TestReport {
 					folder = root.appendingPathComponent(String(package.dropFirst(module.count + 1)))
 				}
 			}
-			// What a passed package printed is not a failure; compiler errors of another may precede it.
+			// What a passed package printed is not a failure. Compiler errors of another may precede it.
 			let found = reader.take().filter { !passed || $0.isBuild }
 			for test in found {
 				// A test that failed only through its subtests says nothing itself.
