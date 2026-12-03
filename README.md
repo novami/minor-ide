@@ -50,7 +50,7 @@ and the [minor-swift-starter](https://github.com/novami/minor-swift-starter) tem
   `Nette` (NEON, Latte), `Project`, `Database`, `Debug`, `Docker`, `Remote`, `Security`, `Localization`, `Support`. Everything except `Editor`
   must not import AppKit. Default actor isolation is MainActor, so these folders are marked `nonisolated`.
 - `Features/` — UI features (editor, project, settings, database).
-- `Tests/` — XCTest. `Resources/` — language files, help book, licenses. `Tools/` — localization generator, icon script.
+- `Tests/` — XCTest. `Resources/` — language files, help book, licenses. `Tools/` — localization and Help book generator, icon script.
 
 Design decisions:
 

@@ -1,0 +1,283 @@
+{
+	"$meta": {
+		"locale": "cs-CZ",
+		"name": "Čeština",
+		"englishName": "Czech",
+		"plural": {
+			"one": "i = 1 and v = 0"
+		},
+		"fallback": "en-US"
+	},
+	"index": {
+		"appleTitle": "Nápověda MinorIDE",
+		"description": "Nativní editor kódu pro Mac, primárně pro Go a PHP.",
+		"title": "Nápověda MinorIDE",
+		"h1": "Nápověda MinorIDE",
+		"intro": {
+			"p1": "MinorIDE je nativní editor pro Mac, primárně pro Go a PHP (poslouží i pro další jazyky): rychlý a klidný, se standardním chováním macOS. Je v rané fázi vývoje. Nápověda popisuje, co funguje dnes.",
+			"li1": "<a href=\"projects.html\">Soubory a projekty</a> <span>Otevírání složek, taby, strom souborů a změny na disku</span>",
+			"li2": "<a href=\"editing.html\">Úpravy textu</a> <span>Víc kurzorů, řádkové příkazy, komentáře, závorky, sbalování a rozdělený editor</span>",
+			"li3": "<a href=\"find.html\">Hledat a nahradit</a> <span>Lišta hledání, regulární výrazy a nahrazování</span>",
+			"li4": "<a href=\"format.html\">Formát souborů a nastavení</a> <span>Konce řádků, odsazení, kódování, .editorconfig a settings.json</span>",
+			"li5": "<a href=\"shortcuts.html\">Klávesové zkratky</a> <span>Všechny zkratky v jedné tabulce</span>",
+			"li6": "<a href=\"support.html\">Zpětná vazba a podpora</a> <span>Nahlášení chyby, příspěvky do kódu, podpora autora</span>"
+		}
+	},
+	"projects": {
+		"description": "Otevírání souborů a složek, taby, strom projektu a soubory změněné na disku.",
+		"title": "Soubory a projekty",
+		"nav": "Obsah nápovědy",
+		"h1": "Soubory a projekty",
+		"openAFileOrAProject": {
+			"title": "Otevření souboru nebo projektu",
+			"p1": "Zvolte <b>Soubor › Otevřít…</b> (⌘O) a vyberte soubor nebo složku. Složka se otevře jako projekt: okno se stromem souborů vlevo. Soubory můžete také přetáhnout na ikonu v Docku nebo použít <b>Otevřít v aplikaci</b> ve Finderu. Nedávné soubory a projekty jsou v <b>Soubor › Otevřít nedávné</b>.",
+			"p2": "Když MinorIDE startuje bez souboru k otevření, ukáže uvítací okno s nedávnými projekty a soubory: dvakrát klikněte nebo vyberte a stiskněte Return. Kdykoli ho otevřete přes <b>Okno › Vítejte v MinorIDE</b> (⇧⌘1)."
+		},
+		"tabs": {
+			"title": "Taby",
+			"p1": "Soubory projektu se otevírají jako taby jednoho okna. Mezi taby přepínáte ⌃Tab a ⌃⇧Tab. <b>Soubor › Znovu otevřít zavřený tab</b> (⇧⌘T) vrátí naposledy zavřený soubor. Tečka v zavíracím tlačítku tabu znamená, že okno má neuložené změny."
+		},
+		"theFileTree": {
+			"title": "Strom souborů",
+			"p1": "Kliknutím soubor otevřete, nebo ho vyberte a stiskněte Return. S klávesou Option (⌥+klik nebo ⌥Return) se soubor otevře ve druhé části rozděleného editoru. Klik s Controlem na soubor nebo složku nabídne <b>Nový soubor…</b>, <b>Nová složka…</b>, <b>Přejmenovat…</b>, <b>Přesunout do koše</b>, <b>Ukázat ve Finderu</b> a kopírování cesty.",
+			"p2": "Strom zobrazíte nebo skryjete přes <b>Zobrazení › Zobrazit boční panel</b> (⌃⌘S), pravý panel ⌃⌘I a spodní panel ⌃`."
+		},
+		"filesChangedOnDisk": {
+			"title": "Soubory změněné na disku",
+			"p1": "Když se soubor změní mimo MinorIDE (třeba po <code>git checkout</code>) a nemáte v něm neuložené změny, tiše se přenačte a kurzor zůstane na místě. Máte-li neuložené změny, lišta nabídne <b>Přenačíst</b>, <b>Ponechat moje</b> nebo <b>Porovnat</b>. Smazaný soubor zůstane otevřený. Uložením se znovu vytvoří."
+		},
+		"restrictedMode": {
+			"title": "Omezený režim",
+			"p1": "Projekt, který otevřete poprvé, je v Omezeném režimu. Ukazuje to lišta nad editorem. Git, jazykové servery, nástroje jako PHPStan, konfigurace spuštění a debugger umějí spustit kód ze souborů a nastavení projektu, proto je MinorIDE pro takový projekt nespouští a nečte <code>.minoride/local.json</code>. Úpravy, barvení a hledání fungují jako obvykle.",
+			"p2": "Pokud autorům projektu důvěřujete, zvolte <b>Důvěřovat projektu…</b> v liště nebo v menu Soubor. MinorIDE si volbu pamatuje pro danou složku mimo projekt, takže stažený repozitář si důvěru nemůže přinést sám. <b>Soubor › Omezit projekt</b> důvěru odebere."
+		},
+		"windowsAfterQuitting": {
+			"title": "Okna po ukončení",
+			"p1": "MinorIDE se řídí volbou <b>Zavírat okna při ukončení aplikace</b> v Nastavení systému › Plocha a Dock. Když je vypnutá, otevřené projekty a soubory se při příštím spuštění vrátí (okna bez názvu ne). S klávesou Option v menu MinorIDE najdete <b>Ukončit a ponechat okna</b> nebo <b>Ukončit a zavřít všechna okna</b>, které jednou udělají opak.",
+			"p2": "Okno projektu se otevře tam, kde bylo naposledy: na stejném monitoru, ve stejné velikosti, roztažené nebo na celé obrazovce. Když monitor není připojený, okno se přesune na hlavní. Okna samostatných souborů a uvítací okno si pamatují svou polohu zvlášť."
+		},
+		"savingAutomatically": {
+			"title": "Automatické ukládání",
+			"p1": "Zapněte <b>Ukládat soubory automaticky</b> v <b>MinorIDE › Nastavení…</b> (⌘,), karta <b>Obecné</b>. Upravené soubory se pak uloží při přepnutí na jiný tab, okno nebo aplikaci. Soubor, který se mezitím změnil na disku, se automaticky neuloží, abyste nepřepsali cizí změny. Soubory bez názvu také ne."
+		},
+		"afterACrash": {
+			"title": "Po pádu aplikace",
+			"p1": "Během úprav MinorIDE každých pár sekund zálohuje neuložený text. Když se aplikace neočekávaně ukončí, při dalším spuštění vrátí text do editorů (stále neuložený) a řekne, kolik souborů obnovila. Zálohy jsou ve vaší složce Knihovna, číst je můžete jen vy, a smažou se uložením nebo zavřením bez uložení."
+		},
+		"localHistory": {
+			"title": "Místní historie",
+			"p1": "Při každém uložení souboru si MinorIDE ponechá jeho kopii na 14 dní (první uložení uchová i verzi, která byla na disku předtím). Verze zobrazíte přes <b>Soubor › Místní historie…</b>, každá je porovnaná s textem v editoru. <b>Obnovit tuto verzi</b> ji vloží do editoru. Vrátíte to přes ⌘Z a na disk se zapíše až uložením. Kopie jsou ve vaší složce Knihovna a číst je můžete jen vy. Soubory nad 5 MB se nekopírují."
+		},
+		"binaryAndLargeFiles": {
+			"title": "Binární a velké soubory",
+			"p1": "Binární soubory se neotevírají jako text. Jejich bajty ukáže <b>Zobrazit hex</b>, náhled nabídne Finder. Soubory nad 5 MB nebo s velmi dlouhými řádky se kvůli rychlosti otevřou bez barvení syntaxe. Soubory nad 256 MB se otevřou jen pro čtení: můžete je číst, prohledávat a kopírovat, ale ne měnit (stavový řádek ukáže <b>Jen pro čtení</b>).",
+			"p2": "V důvěryhodném projektu, který je repozitářem Git, ukazuje stavový řádek vlevo aktuální větev (nebo commit, když není vybraná žádná větev)."
+		},
+		"debuggingGo": {
+			"title": "Ladění Go",
+			"p1": "V důvěryhodném projektu sestaví <b>Run › Debug File</b> (⌘Y) balíček souboru Go pomocí Delve a spustí ho. <b>Debug Tests of This Package</b> (⌥⌘Y) udělá totéž s jeho testy. Kliknutím na číslo řádku nebo volbou <b>Toggle Breakpoint</b> (⌘\\) se tam program zastaví. Sekce <b>Debug</b> v dolním panelu program krokuje a ukazuje rámce, proměnné a výstup. Program nedostává vstup z klávesnice. Delve nainstalujete příkazem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS se poprvé může zeptat na povolení."
+		},
+		"goLanguageServer": {
+			"title": "Jazykový server Go",
+			"p1": "Když v důvěryhodném projektu otevřete soubor Go, MinorIDE pro projekt spustí <code>gopls</code> (najde ho v PATH vašeho shellu nebo ve složce bin pro Go). <code>go.work</code> a víc modulů zvládá gopls sám. Během načítání balíčků ukazuje stavový řádek průběh. Když gopls chybí, klikněte ve stavovém řádku na <b>Nainstalovat gopls…</b>: MinorIDE se zeptá a spustí <code>go install golang.org/x/tools/gopls@v0.24.0</code>. Sekce <b>Jazykové servery</b> ve spodním panelu ukazuje stav a log, tlačítko <b>Restart</b> server spustí znovu (po pádu se spouští sám, nejvýš třikrát za minutu).",
+			"p2": "<b>Napovídání:</b> při psaní slova nebo po tečce se pod kurzorem otevře seznam návrhů z gopls, který se psaním zužuje. Vybírá se šipkami ↑ ↓, vkládá Returnem nebo Tabem, zavírá Esc. <b>Úpravy › Zobrazit doplnění</b> (⌃mezerník, také ⌥Esc) ho otevře kdekoli. Když ⌃mezerník přepíná vstupní zdroj (Nastavení systému › Klávesnice › Klávesové zkratky › Vstupní zdroje), použijte ⌥Esc. S více kurzory se položka vloží ke každému. U vybrané položky se ukáže její dokumentace. Vložené volání může mít zástupná místa: Tab skočí na další, ⇧Tab zpět, Esc je opustí. Chybějící import se přidá spolu s položkou, v jednom kroku Zpět.",
+			"p3": "<b>Dokumentace a parametry:</b> když ukazatel chvíli spočine na symbolu, pod ním se ukáže jeho dokumentace z gopls. Ukazatelem do ní můžete najet, posouvat ji a klikat na odkazy, psaní nebo Esc ji zavře. <b>Úpravy › Zobrazit dokumentaci</b> (F1) ji ukáže pro symbol u kurzoru. Po napsání otevírací závorky nebo čárky ve volání se nad kurzorem ukáže hlavička funkce s tučně zvýrazněným parametrem, který právě píšete, a jeho dokumentací. Sleduje kurzor a zavře se, když volání opustíte, nebo Esc. <b>Úpravy › Zobrazit informace o parametrech</b> (⌃⇧mezerník) ji ukáže u kurzoru.",
+			"p4": "<b>Proklik:</b> se stisknutým ⌘ se symbol pod ukazatelem, který někam vede, podtrhne. ⌘+klik nebo klik kolečkem myši skočí na jeho definici (i do jiného souboru). Klik na samotnou deklaraci ukáže její použití. Když cílů je víc, vyberete ho z nabídky. Menu <b>Navigace</b>: Přejít na definici (⌘B), na implementaci (⌥⌘B), na definici typu (⇧⌘B) pro symbol u kurzoru a <b>Najít použití</b> (⌥F7), které vypíše všechna použití do sekce <b>Použití</b> ve spodním panelu. Výběr řádku ho ukáže v editoru, Return do něj přesune fokus.",
+			"p5": "<b>Problémy:</b> chyby a varování od jazykového serveru se podtrhnou vlnovkou (chyby červeně, varování oranžově, poznámky modře, tipy tečkovaně. Nepoužitý kód je vybledlý), u čísla řádku je tečka (její popisek ukáže zprávu) a značka u pravého okraje editoru (klik na ni tam skočí). Zprávu ukáže i ukazatel podržený na podtrženém slově. <b>Navigace › Další problém</b> (F2) a <b>Předchozí problém</b> (⇧F2) posunou kurzor a ukážou zprávu. <b>Zobrazit problémy</b> otevře sekci <b>Problémy</b> ve spodním panelu s problémy celého projektu po souborech.",
+			"p6": "<b>PHPStan:</b> v důvěryhodném projektu se souborem <code>phpstan.neon</code>, <code>phpstan.neon.dist</code> nebo <code>phpstan.dist.neon</code> se každý uložený PHP soubor analyzuje pomocí <code>vendor/bin/phpstan</code>, jinak programem <code>phpstan</code> z PATH. <b>Navigace › Analyze Project with PHPStan</b> analyzuje vše, co uvádí konfigurace. Stejná položka menu běžící analýzu zastaví.",
+			"p7": "<b>Rychlé akce a přejmenování:</b> <b>Refaktorovat › Rychlé akce…</b> (⌥↩) ukáže u kurzoru menu s opravami problémů na tom místě (doporučená nahoře) a s refaktoringy výběru. Šedé položky v popisku řeknou proč. <b>Refaktorovat › Přejmenovat…</b> (⇧F6) přejmenuje symbol u kurzoru všude: napište nový název a sheet ukáže každý změněný řádek tak, jak bude vypadat. Otevřené soubory se změní v editoru a jde to vrátit. Ostatní se hned uloží a jejich předchozí verze zůstanou v Místní historii.",
+			"p8": "<b>Barvy z gopls:</b> jakmile gopls soubor načte, dostanou názvy barvu podle toho, co jsou: typy, funkce a metody, pole, konstanty. Do té doby a chvíli po psaní na řádku barví jen editor sám.",
+			"p9": "<b>Zpět a vpřed:</b> každý skok (na definici, na použití, přes Otevřít rychle nebo z výsledků hledání) si zapamatuje, odkud vedl. <b>Navigace › Zpět</b> (⌃⌘←, také boční tlačítko myši) vás vrátí, <b>Vpřed</b> (⌃⌘→) zase dopředu, i mezi taby. Místa se posouvají s úpravami textu. <b>Navigace › Nedávné soubory…</b> (⌃⌘E) nabídne naposledy otevřené soubory projektu. Psaním je zúžíte."
+		}
+	},
+	"editing": {
+		"description": "Víc kurzorů, řádkové příkazy, komentáře, závorky, sbalování kódu a rozdělený editor.",
+		"title": "Úpravy textu",
+		"nav": "Obsah nápovědy",
+		"h1": "Úpravy textu",
+		"multipleCursorsAndSelections": {
+			"title": "Víc kurzorů a výběrů",
+			"li1": "⌥+klik přidá kurzor. ⌥+tažení vybere sloupec.",
+			"li2": "<b>Úpravy › Vybrat další výskyt</b> (⌃G) přidá další výskyt výběru. ⌃⌘G vybere všechny.",
+			"li3": "Esc vrátí jediný kurzor."
+		},
+		"lines": {
+			"title": "Řádky",
+			"p1": "<b>Duplikovat řádek</b> (⇧⌘D) a <b>Přesunout řádek nahoru/dolů</b> (⌥⌘↑ / ⌥⌘↓) pracují se všemi vybranými řádky."
+		},
+		"commentsAndBrackets": {
+			"title": "Komentáře a závorky",
+			"p1": "<b>Zakomentovat výběr</b> (⌘/) zakomentuje nebo odkomentuje vybrané řádky podle jazyka. Závorky a uvozovky se samy uzavřou, napsaný zavírací znak se přeskočí a vybraný text se obalí. Return mezi závorkami odsadí nový řádek. Uvnitř řetězců a komentářů se nic z toho neděje."
+		},
+		"codeFolding": {
+			"title": "Sbalování kódu",
+			"p1": "Klikněte na šipku v okraji vedle čísel řádků, nebo použijte <b>Zobrazení › Sbalování kódu</b>: sbalit (⌥⌘←), rozbalit (⌥⌘→), sbalit vše (⌥⇧⌘←) a rozbalit vše (⌥⇧⌘→)."
+		},
+		"font": {
+			"title": "Písmo",
+			"p1": "<b>Nastavení › Obecné</b> nastaví písmo a velikost pro všechny editory. Otevřené soubory se změní hned. Výchozí volba Automaticky je Menlo ve velikosti 13, když je připojený displej bez Retiny (systémové písmo tam kreslí diakritiku příliš tence), jinak systémové neproporcionální písmo ve velikosti 13."
+		},
+		"wrappingLines": {
+			"title": "Zalamování řádků",
+			"p1": "<b>Zobrazení › Zalamovat řádky</b> (nebo Nastavení › Obecné) zapne zalamování ve všech editorech. Řádek se zalomí na délce řádku z karty Formát (bez ní na 120 znacích), pokud možno za mezerou. Šipky nahoru a dolů a ⌘← / ⌘→ se pohybují po zobrazených řádcích, ⌃A a ⌃E po celých řádcích textu. Velké a minifikované soubory se nezalamují. Řádky, které se nezalomí, a okno užší než délka řádku jdou posunout vodorovně (trackpadem nebo posuvníkem). Editor se posune i za kurzorem."
+		},
+		"pinnedEnclosingLines": {
+			"title": "Připnuté nadřazené řádky",
+			"p1": "Při posouvání zůstávají nad textem připnuté řádky, které otevírají třídu, funkci a bloky kolem horního okraje editoru (nejvýš tři), podle odsazení. Klik na řádek na něj přejde. Vypnout je jde v <b>Zobrazení › Připnout nadřazené řádky</b> (nebo Nastavení › Obecné)."
+		},
+		"draggingTextAndLookUp": {
+			"title": "Přetahování a vyhledání slova",
+			"p1": "Vybraný text jde přetáhnout myší na jiné místo (s ⌥ se zkopíruje) nebo do jiné aplikace. Text přetažený odjinud se vloží. Silný stisk na slovo, ⌃⌘D nebo <b>Vyhledat</b> v kontextové nabídce ukáže slovo ve Slovníku."
+		},
+		"accessibility": {
+			"title": "Přístupnost",
+			"p1": "Editor funguje s VoiceOverem a Ovládáním hlasem. Se zapnutým <b>Zvýšit kontrast</b> (Nastavení systému › Zpřístupnění › Monitor) jsou barvy syntaxe a zvýraznění výraznější, <b>Omezit pohyb</b> vypne animace panelů."
+		},
+		"splitEditor": {
+			"title": "Rozdělený editor",
+			"p1": "<b>Zobrazení › Rozdělit editor vedle sebe</b> nebo <b>pod sebe</b> ukáže soubor dvakrát. Každá část má vlastní kurzor a posun. ⌥+klik na soubor ve stromu ukáže ve druhé části jiný soubor. ⌘W zavře zaměřenou část. Název okna, ukládání a menu Formát se řídí zaměřenou částí."
+		},
+		"syntaxColouring": {
+			"title": "Barvení syntaxe",
+			"p1": "Go, PHP, Latte, NEON, SQL, JSON, JavaScript a TypeScript, CSS a SCSS, HTML, XML a SVG, YAML, shellové skripty, Dockerfile, Makefile, .env a Markdown. Barvy se řídí světlým a tmavým režimem."
+		}
+	},
+	"find": {
+		"description": "Hledání v souboru lištou hledání, regulární výrazy a nahrazování.",
+		"title": "Hledat a nahradit",
+		"nav": "Obsah nápovědy",
+		"h1": "Hledat a nahradit",
+		"intro": {
+			"p1": "<b>Úpravy › Najít › Najít…</b> (⌘F) otevře lištu hledání nad editorem. <b>Najít a nahradit…</b> (⌥⌘F) přidá pole pro nahrazení. Lišta ukazuje počet shod a která je vybraná.",
+			"li1": "Return a ⇧Return, nebo ⌘G a ⇧⌘G, přejdou na další a předchozí shodu.",
+			"li2": "Volby: <b>Aa</b> rozlišovat velikost písmen, <b>W</b> celá slova, <b>.*</b> regulární výraz, <b>AB</b> zachovat velikost písmen při nahrazení.",
+			"li3": "U regulárních výrazů použijte v nahrazení <code>$1</code> pro skupiny a <code>\\n</code>, <code>\\t</code>.",
+			"li4": "<b>Nahradit vše</b> je jeden krok Zpět.",
+			"li5": "⌘E použije výběr jako hledaný text (sdílený s ostatními aplikacemi), ⇧⌘E jako nahrazení.",
+			"p2": "Každé okno má vlastní hledání."
+		}
+	},
+	"format": {
+		"description": "Konce řádků, odsazení, kódování, .editorconfig a soubory nastavení.",
+		"title": "Formát souborů a nastavení",
+		"nav": "Obsah nápovědy",
+		"h1": "Formát souborů a nastavení",
+		"intro": {
+			"p1": "Stavový řádek pod editorem ukazuje pozici kurzoru, jazyk a jak se soubor uloží: konce řádků, odsazení a kódování. Kliknutím na kteroukoli z posledních tří ji pro aktuální soubor změníte. Existující soubor si drží své konce řádků i odsazení."
+		},
+		"formatMenu": {
+			"title": "Menu Formát",
+			"p1": "Změní <b>Konce řádků</b>, <b>Odsazení</b> a <b>Šířku tabulátoru</b> aktuálního souboru. Soubor se smíšenými konci řádků se ukáže jako <i>smíšené</i> a při uložení se sjednotí."
+		},
+		"defaultsAndSettings": {
+			"title": "Výchozí hodnoty a nastavení",
+			"p1": "Výchozí hodnoty odpovídají běžným standardům jazyků (PSR-12 pro PHP, gofmt pro Go). Změnit je můžete, od nejnižší priority po nejvyšší, v:",
+			"li1": "uživatelském nastavení: <b>MinorIDE › Nastavení…</b> (⌘,), karta <b>Formát</b>, pro všechny jazyky nebo jeden jazyk (ukládá se do <code>settings.json</code>, který ukáže <b>Otevřít settings.json</b>).",
+			"li2": "projektu: <code>.minoride/settings.json</code> ve složce projektu.",
+			"li3": "souborech <code>.editorconfig</code>.",
+			"p2": "Změna kteréhokoli z těchto souborů se hned projeví v otevřených souborech. Soubor, jehož formát jste změnili v menu Formát, si vaši volbu ponechá.",
+			"p3": "Pokud text obsahuje znaky, které kódování souboru neumí uložit (například € v ISO-8859-2), MinorIDE se před uložením zeptá a nabídne uložení v UTF-8."
+		},
+		"tools": {
+			"title": "Nástroje",
+			"p1": "<b>MinorIDE › Nastavení…</b>, karta <b>Nástroje</b>, ukazuje, které externí nástroje (git, go, gopls, php…) se našly, jejich verze a jak chybějící nainstalovat. MinorIDE je hledá podle PATH z vašeho přihlašovacího shellu, takže nástroje z Homebrew fungují i při spuštění z Finderu.",
+			"p2": "Ukládání je atomické a zachová práva souboru i symbolické odkazy."
+		}
+	},
+	"shortcuts": {
+		"description": "Všechny klávesové zkratky MinorIDE.",
+		"title": "Klávesové zkratky",
+		"nav": "Obsah nápovědy",
+		"h1": "Klávesové zkratky",
+		"intro": {
+			"p1": "Písmenné zkratky se řídí znakem na klávese, takže fungují na každém rozložení. Interpunkční se řídí polohou klávesy a menu ukazuje klávesu vašeho aktuálního rozložení (na české klávesnici je ⌘/ klávesa vpravo od tečky).",
+			"p2": "Fungují i standardní textové zkratky Macu: ⌥← a ⌥→ po slovech, ⌘← a ⌘→ na začátek a konec řádku, ⌃A, ⌃E, ⌃K a ⌃Y."
+		},
+		"headerAction": "Akce",
+		"headerShortcut": "Zkratka",
+		"row01Action": "Nový, Otevřít…, Zavřít",
+		"row01Shortcut": "⌘N, ⌘O, ⌘W",
+		"row02Action": "Uložit, Uložit jako…",
+		"row02Shortcut": "⌘S, ⇧⌘S",
+		"row03Action": "Znovu otevřít zavřený tab",
+		"row03Shortcut": "⇧⌘T",
+		"row04Action": "Nastavení…",
+		"row04Shortcut": "⌘,",
+		"row05Action": "Zpět, Znovu",
+		"row05Shortcut": "⌘Z, ⇧⌘Z",
+		"row06Action": "Vybrat další výskyt, všechny výskyty",
+		"row06Shortcut": "⌃G, ⌃⌘G",
+		"row07Action": "Přidat kurzor, sloupcový výběr",
+		"row07Shortcut": "⌥+klik, ⌥+tažení",
+		"row08Action": "Duplikovat řádek",
+		"row08Shortcut": "⇧⌘D",
+		"row09Action": "Přesunout řádek nahoru, dolů",
+		"row09Shortcut": "⌥⌘↑, ⌥⌘↓",
+		"row10Action": "Zakomentovat výběr",
+		"row10Shortcut": "⌘/",
+		"row11Action": "Zobrazit informace o parametrech, dokumentaci",
+		"row11Shortcut": "⌃⇧mezerník, F1",
+		"row12Action": "Najít…, Najít a nahradit…",
+		"row12Shortcut": "⌘F, ⌥⌘F",
+		"row13Action": "Najít další, předchozí",
+		"row13Shortcut": "⌘G, ⇧⌘G",
+		"row14Action": "Použít výběr pro hledání, nahrazení",
+		"row14Shortcut": "⌘E, ⇧⌘E",
+		"row15Action": "Přejít na výběr",
+		"row15Shortcut": "⌘J",
+		"row16Action": "Přejít na definici",
+		"row16Shortcut": "⌘B, ⌘+klik, klik kolečkem",
+		"row17Action": "Přejít na implementaci, na definici typu",
+		"row17Shortcut": "⌥⌘B, ⇧⌘B",
+		"row18Action": "Najít použití",
+		"row18Shortcut": "⌥F7",
+		"row19Action": "Další / předchozí problém",
+		"row19Shortcut": "F2 / ⇧F2",
+		"row20Action": "Rychlé akce…",
+		"row20Shortcut": "⌥↩",
+		"row21Action": "Přejmenovat…",
+		"row21Shortcut": "⇧F6",
+		"row22Action": "Zpět, Vpřed (po skocích)",
+		"row22Shortcut": "⌃⌘←, ⌃⌘→, boční tlačítka myši",
+		"row23Action": "Nedávné soubory…",
+		"row23Shortcut": "⌃⌘E",
+		"row24Action": "Sbalit, Rozbalit",
+		"row24Shortcut": "⌥⌘←, ⌥⌘→",
+		"row25Action": "Sbalit vše, Rozbalit vše",
+		"row25Shortcut": "⌥⇧⌘←, ⌥⇧⌘→",
+		"row26Action": "Otevřít ve druhé části rozděleného editoru",
+		"row26Shortcut": "⌥+klik, ⌥Return ve stromu",
+		"row27Action": "Boční, pravý a spodní panel",
+		"row27Shortcut": "⌃⌘S, ⌃⌘I, ⌃`",
+		"row28Action": "Další, předchozí tab",
+		"row28Shortcut": "⌃Tab, ⌃⇧Tab",
+		"row29Action": "Celá obrazovka",
+		"row29Shortcut": "⌃⌘F",
+		"row30Action": "Nápověda MinorIDE",
+		"row30Shortcut": "⌘?"
+	},
+	"support": {
+		"description": "Nahlášení chyby, nápady, příspěvky do kódu a podpora autora.",
+		"title": "Zpětná vazba a podpora",
+		"nav": "Obsah nápovědy",
+		"h1": "Zpětná vazba a podpora",
+		"reportABugOrSuggestAnIdea": {
+			"title": "Nahlášení chyby nebo nápadu",
+			"p1": "Díky, že MinorIDE zkoušíte! <a href=\"https://github.com/novami/minor-ide/issues/new\">Založte prosím issue na GitHubu</a>: popište, co jste udělali, co jste čekali a co se stalo, a přidejte verzi macOS. Rychle se tam dostanete přes <b>Nápověda › Nahlásit problém…</b>."
+		},
+		"contributeCode": {
+			"title": "Příspěvky do kódu",
+			"p1": "Vývojáři jsou vítáni: udělejte fork <a href=\"https://github.com/novami/minor-ide\">repozitáře</a>, změnu připravte ve větvi svého forku a pošlete pull request. Nejrychleji se posuzují malé, zaměřené pull requesty s testem."
+		},
+		"supportTheAuthor": {
+			"title": "Podpora autora",
+			"p1": "MinorIDE je zdarma a s otevřeným kódem. Vyvíjí ho jeden člověk ve volném čase. Pokud vám pomáhá, i malý příspěvek ho udrží v chodu:",
+			"li1": "<a href=\"https://github.com/sponsors/novami\">GitHub Sponsors</a> — měsíčně nebo jednorázově.",
+			"li2": "Bitcoin: <code class=\"address\">bc1qasvxqe0r76awkyklwjxsv5scrznxs08gtz7fzt</code> (<b>Nápověda › Podpořit MinorIDE…</b> ukáže QR kód)."
+		},
+		"author": {
+			"title": "Autor",
+			"p1": "Michal Novák, <a href=\"https://www.novami.cz\">www.novami.cz</a>. MinorIDE je vydáno pod licencí MIT."
+		}
+	}
+}

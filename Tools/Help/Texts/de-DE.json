@@ -1,0 +1,283 @@
+{
+	"$meta": {
+		"locale": "de-DE",
+		"name": "Deutsch",
+		"englishName": "German",
+		"plural": {
+			"one": "i = 1 and v = 0"
+		},
+		"fallback": "en-US"
+	},
+	"index": {
+		"appleTitle": "MinorIDE-Hilfe",
+		"description": "Nativer Code-Editor für den Mac, vor allem für Go und PHP.",
+		"title": "MinorIDE-Hilfe",
+		"h1": "MinorIDE-Hilfe",
+		"intro": {
+			"p1": "MinorIDE ist ein nativer Editor für den Mac, vor allem für Go und PHP (andere Sprachen funktionieren ebenfalls). Er ist auf Geschwindigkeit und ein ruhiges, typisches macOS-Gefühl ausgelegt. Er befindet sich in früher Entwicklung, und diese Hilfe beschreibt, was heute funktioniert.",
+			"li1": "<a href=\"projects.html\">Dateien und Projekte</a> <span>Ordner öffnen, Tabs, Dateibaum und Änderungen auf dem Datenträger</span>",
+			"li2": "<a href=\"editing.html\">Bearbeiten</a> <span>Mehrere Cursor, Zeilenbefehle, Kommentare, Klammern, Faltung und geteilter Editor</span>",
+			"li3": "<a href=\"find.html\">Suchen und Ersetzen</a> <span>Suchleiste, reguläre Ausdrücke und Ersetzen</span>",
+			"li4": "<a href=\"format.html\">Dateiformat und Einstellungen</a> <span>Zeilenenden, Einrückung, Codierung, .editorconfig und settings.json</span>",
+			"li5": "<a href=\"shortcuts.html\">Tastaturkurzbefehle</a> <span>Alle Kurzbefehle in einer Tabelle</span>",
+			"li6": "<a href=\"support.html\">Feedback und Unterstützung</a> <span>Fehler melden, mitarbeiten, den Autor unterstützen</span>"
+		}
+	},
+	"projects": {
+		"description": "Dateien und Ordner öffnen, Tabs und den Projektbaum verwenden und mit auf dem Datenträger geänderten Dateien umgehen.",
+		"title": "Dateien und Projekte",
+		"nav": "Hilfe-Startseite",
+		"h1": "Dateien und Projekte",
+		"openAFileOrAProject": {
+			"title": "Eine Datei oder ein Projekt öffnen",
+			"p1": "Wählen Sie <b>Ablage › Öffnen…</b> (⌘O) und wählen Sie eine Datei oder einen Ordner aus. Ein Ordner wird als Projekt geöffnet: ein Fenster mit dem Dateibaum links. Sie können Dateien auch auf das Dock-Symbol ziehen oder im Finder <b>Öffnen mit</b> verwenden. Zuletzt benutzte Dateien und Projekte finden Sie unter <b>Ablage › Benutzte Dokumente</b>.",
+			"p2": "Wenn MinorIDE ohne etwas zum Öffnen startet, listet das Willkommensfenster die zuletzt benutzten Projekte und Dateien auf. Doppelklicken Sie auf eines oder wählen Sie es aus und drücken Sie Return. Jederzeit zeigen Sie es mit <b>Fenster › Willkommen bei MinorIDE</b> (⇧⌘1) an."
+		},
+		"tabs": {
+			"title": "Tabs",
+			"p1": "Dateien eines Projekts werden als Tabs eines Fensters geöffnet. Zwischen Tabs wechseln Sie mit ⌃Tab und ⌃⇧Tab. <b>Ablage › Geschlossenen Tab wieder öffnen</b> (⇧⌘T) holt die zuletzt geschlossene Datei zurück. Ein Punkt im Schließen-Knopf eines Tabs bedeutet, dass das Fenster nicht gesicherte Änderungen enthält."
+		},
+		"theFileTree": {
+			"title": "Der Dateibaum",
+			"p1": "Klicken Sie auf eine Datei, um sie zu öffnen, oder wählen Sie sie aus und drücken Sie Return. Halten Sie die Wahltaste gedrückt (⌥-Klick oder ⌥Return), um die Datei im anderen Teil eines geteilten Editors zu öffnen. Mit Control-Klick auf eine Datei oder einen Ordner erhalten Sie <b>Neue Datei…</b>, <b>Neuer Ordner…</b>, <b>Umbenennen…</b>, <b>In den Papierkorb legen</b>, <b>Im Finder anzeigen</b> und das Kopieren des Pfads.",
+			"p2": "Den Baum blenden Sie mit <b>Darstellung › Seitenleiste einblenden</b> (⌃⌘S) ein oder aus, den rechten Bereich mit ⌃⌘I und den unteren Bereich mit ⌃`."
+		},
+		"filesChangedOnDisk": {
+			"title": "Auf dem Datenträger geänderte Dateien",
+			"p1": "Wenn sich eine Datei außerhalb von MinorIDE ändert (zum Beispiel nach <code>git checkout</code>) und Sie keine nicht gesicherten Änderungen haben, wird sie unauffällig neu geladen und der Cursor bleibt erhalten. Bei nicht gesicherten Änderungen bietet eine Leiste <b>Neu laden</b>, <b>Meine behalten</b> oder <b>Vergleichen</b> an. Eine gelöschte Datei bleibt geöffnet. Beim Sichern wird sie neu erstellt."
+		},
+		"restrictedMode": {
+			"title": "Eingeschränkter Modus",
+			"p1": "Ein Projekt, das Sie zum ersten Mal öffnen, befindet sich im eingeschränkten Modus, den eine Leiste über dem Editor anzeigt. Git, Language Server, Werkzeuge wie PHPStan, Ausführungskonfigurationen und der Debugger können Code aus den Dateien und Einstellungen eines Projekts ausführen, daher startet MinorIDE sie für das Projekt nicht und liest auch <code>.minoride/local.json</code> nicht. Bearbeiten, Färben und Suchen funktionieren wie gewohnt.",
+			"p2": "Wenn Sie den Autoren des Projekts vertrauen, wählen Sie <b>Projekt vertrauen…</b> in der Leiste oder im Menü „Ablage“. MinorIDE merkt sich die Wahl für den Ordner außerhalb des Projekts, damit ein heruntergeladenes Repository sich nicht selbst vertrauen kann. <b>Ablage › Projekt einschränken</b> nimmt das Vertrauen zurück."
+		},
+		"windowsAfterQuitting": {
+			"title": "Fenster nach dem Beenden",
+			"p1": "MinorIDE folgt der Einstellung <b>Beim Beenden einer App Fenster schließen</b> in den Systemeinstellungen › Schreibtisch &amp; Dock. Wenn sie ausgeschaltet ist, kehren die Projekte und Dateien, die Sie geöffnet hatten, beim nächsten Öffnen von MinorIDE zurück (Fenster ohne Titel nicht). Halten Sie im Menü „MinorIDE“ die Wahltaste gedrückt, um <b>Beenden und Fenster behalten</b> oder <b>Beenden und alle Fenster schließen</b> einmalig umgekehrt zu nutzen.",
+			"p2": "Ein Projektfenster öffnet sich dort, wo es zuletzt war: auf demselben Display, in derselben Größe, gezoomt oder im Vollbildmodus. Ist dieses Display nicht angeschlossen, wechselt das Fenster auf das Hauptdisplay. Fenster einzelner Dateien und das Willkommensfenster merken sich ihren Platz getrennt."
+		},
+		"savingAutomatically": {
+			"title": "Automatisch sichern",
+			"p1": "Schalten Sie <b>Dateien automatisch sichern</b> in <b>MinorIDE › Einstellungen…</b> (⌘,), Tab <b>Allgemein</b>, ein. Bearbeitete Dateien werden dann gesichert, wenn Sie zu einem anderen Tab, Fenster oder Programm wechseln. Eine Datei, die sich inzwischen auf dem Datenträger geändert hat, wird nicht automatisch gesichert, damit Sie keine Änderungen anderer überschreiben. Dateien ohne Titel werden ebenfalls nicht gesichert."
+		},
+		"afterACrash": {
+			"title": "Nach einem Absturz",
+			"p1": "Während Sie bearbeiten, legt MinorIDE alle paar Sekunden eine Sicherungskopie des nicht gesicherten Texts an. Wird es unerwartet beendet, setzt der nächste Start den Text wieder in die Editoren ein, weiterhin nicht gesichert, und sagt Ihnen, wie viele Dateien wiederhergestellt wurden. Die Sicherungskopien liegen in Ihrem Ordner „Library“, nur für Sie lesbar, und werden beim Sichern oder beim Schließen ohne Sichern entfernt."
+		},
+		"localHistory": {
+			"title": "Lokaler Verlauf",
+			"p1": "Bei jedem Sichern einer Datei bewahrt MinorIDE 14 Tage lang eine Kopie auf (beim ersten Sichern wird auch die Version aufbewahrt, die zuvor auf dem Datenträger lag). Wählen Sie <b>Ablage › Lokaler Verlauf…</b>, um die Versionen zu sehen, jede im Vergleich mit dem Text im Editor. <b>Diese Version wiederherstellen</b> setzt sie in den Editor ein. Sie können das mit ⌘Z widerrufen, und gesichert wird sie erst, wenn Sie die Datei sichern. Die Kopien liegen in Ihrem Ordner „Library“, nur für Sie lesbar. Dateien über 5 MB werden nicht kopiert."
+		},
+		"binaryAndLargeFiles": {
+			"title": "Binäre und große Dateien",
+			"p1": "Binäre Dateien werden nicht als Text geöffnet. Sie können ihre Bytes mit <b>Hex anzeigen</b> ansehen oder sie im Finder in der Übersicht betrachten. Dateien über 5 MB oder mit sehr langen Zeilen werden ohne Syntaxfärbung geöffnet, um schnell zu bleiben. Dateien über 256 MB werden schreibgeschützt geöffnet: Sie können sie lesen, durchsuchen und kopieren, aber nicht ändern (die Statusleiste zeigt <b>Schreibgeschützt</b>).",
+			"p2": "In einem vertrauenswürdigen Projekt, das ein Git-Repository ist, zeigt das linke Ende der Statusleiste den aktuellen Branch (oder den Commit, wenn kein Branch ausgecheckt ist)."
+		},
+		"debuggingGo": {
+			"title": "Go debuggen",
+			"p1": "In einem vertrauenswürdigen Projekt erstellt <b>Run › Debug File</b> (⌘Y) das Paket einer Go-Datei mit Delve und startet es. <b>Debug Tests of This Package</b> (⌥⌘Y) tut dasselbe mit seinen Tests. Klicken Sie auf eine Zeilennummer oder wählen Sie <b>Toggle Breakpoint</b> (⌘\\), um dort anzuhalten. Der Abschnitt <b>Debug</b> im unteren Bereich führt das Programm schrittweise aus und zeigt Frames, Variablen und die Ausgabe. Das Programm erhält keine Tastatureingabe. Delve wird mit <code>go install github.com/go-delve/delve/cmd/dlv@latest</code> installiert. macOS fragt beim ersten Mal möglicherweise nach einer Erlaubnis."
+		},
+		"goLanguageServer": {
+			"title": "Go-Language-Server",
+			"p1": "Wenn Sie in einem vertrauenswürdigen Projekt eine Go-Datei öffnen, startet MinorIDE <code>gopls</code> (gefunden im PATH Ihrer Shell oder im Go-bin-Ordner) für das Projekt. <code>go.work</code> und mehrere Module verarbeitet gopls selbst. Während es Pakete lädt, zeigt die Statusleiste den Fortschritt. Fehlt gopls, klicken Sie in der Statusleiste auf <b>gopls installieren…</b>. Nach einer Rückfrage führt MinorIDE <code>go install golang.org/x/tools/gopls@v0.24.0</code> aus. Der Abschnitt <b>Language Server</b> im unteren Bereich zeigt Status und Protokoll, und <b>Restart</b> startet ihn erneut (nach einem Absturz startet er von selbst neu, höchstens dreimal pro Minute).",
+			"p2": "<b>Vervollständigung:</b> Während Sie ein Wort oder nach einem Punkt tippen, öffnet sich unter dem Cursor eine Liste mit Vorschlägen von gopls, die sich beim Tippen verengt. Wählen Sie mit ↑ ↓ aus, fügen Sie mit Return oder Tab ein und schließen Sie mit Esc. <b>Bearbeiten › Vervollständigungen anzeigen</b> (⌃Leertaste, auch ⌥Esc) öffnet sie überall. Wenn ⌃Leertaste die Eingabequelle umschaltet (Systemeinstellungen › Tastatur › Tastaturkurzbefehle › Eingabequellen), verwenden Sie ⌥Esc. Bei mehreren Cursorn wird der Eintrag an jedem eingefügt. Der ausgewählte Eintrag zeigt seine Dokumentation. Eingefügte Aufrufe können Platzhalter enthalten: Tab springt zum nächsten, ⇧Tab zurück, Esc verlässt sie. Ein fehlender Import wird mit dem Eintrag im selben Schritt des Widerrufens hinzugefügt.",
+			"p3": "<b>Dokumentation und Parameter:</b> Verweilen Sie mit dem Zeiger auf einem Symbol, und seine Dokumentation von gopls erscheint darunter. Bewegen Sie den Zeiger hinein, um zu scrollen oder einen Link anzuklicken. Tippen oder Esc schließt sie. <b>Bearbeiten › Dokumentation anzeigen</b> (F1) zeigt sie für das Symbol am Cursor. Nach dem Tippen einer öffnenden Klammer oder eines Kommas in einem Aufruf erscheint die Signatur der Funktion über dem Cursor, wobei der Parameter, den Sie gerade tippen, fett und mit seiner Dokumentation dargestellt wird. Sie folgt dem Cursor und schließt sich, wenn Sie den Aufruf verlassen oder Esc drücken. <b>Bearbeiten › Parameterinfo anzeigen</b> (⌃⇧Leertaste) zeigt sie am Cursor.",
+			"p4": "<b>Zu Code springen:</b> Solange Sie ⌘ halten, wird ein Symbol unter dem Zeiger, das irgendwohin führt, unterstrichen. Mit ⌘-Klick oder einem Klick mit der mittleren Maustaste springen Sie zu seiner Definition, auch in einer anderen Datei. Ein Klick auf die Deklaration selbst zeigt ihre Verwendungen. Gibt es mehrere Ziele, wählen Sie eines aus einem Menü. Das Menü <b>Navigieren</b> enthält Zur Definition springen (⌘B), Zur Implementierung springen (⌥⌘B) und Zur Typdefinition springen (⇧⌘B) für das Symbol am Cursor sowie <b>Verwendungen suchen</b> (⌥F7), das jede Verwendung im Abschnitt <b>Verwendungen</b> des unteren Bereichs auflistet. Die Auswahl einer Zeile zeigt sie im Editor an, mit Return wechselt der Fokus dorthin.",
+			"p5": "<b>Probleme:</b> Fehler und Warnungen des Language Servers werden mit einer Wellenlinie unterstrichen (rote Fehler, orange Warnungen, blaue Hinweise, gepunktete Tipps, ungenutzter Code wird abgeblendet), mit einem Punkt neben der Zeilennummer markiert (seine Quickinfo enthält die Meldung) und am rechten Rand des Editors angezeigt (ein Klick führt dorthin). Verweilen Sie mit dem Zeiger auf einem unterstrichenen Wort, um die Meldung zu lesen. <b>Navigieren › Nächstes Problem</b> (F2) und <b>Vorheriges Problem</b> (⇧F2) bewegen den Cursor und zeigen die Meldung. <b>Probleme anzeigen</b> öffnet den Abschnitt <b>Probleme</b> im unteren Bereich mit den Problemen des gesamten Projekts nach Dateien.",
+			"p6": "<b>PHPStan:</b> In einem vertrauenswürdigen Projekt mit <code>phpstan.neon</code>, <code>phpstan.neon.dist</code> oder <code>phpstan.dist.neon</code> wird jede gesicherte PHP-Datei von <code>vendor/bin/phpstan</code> oder dem <code>phpstan</code> in Ihrem PATH analysiert. <b>Navigieren › Analyze Project with PHPStan</b> analysiert alles, was die Konfiguration auflistet. Derselbe Menüeintrag stoppt eine laufende Analyse.",
+			"p7": "<b>Schnellaktionen und Umbenennen:</b> <b>Refactoring › Schnellaktionen…</b> (⌥↩) zeigt am Cursor ein Menü mit Korrekturen für die dortigen Probleme (die vorgeschlagene oben) und Refactorings der Auswahl. Ausgegraute Einträge nennen den Grund in ihrer Quickinfo. <b>Refactoring › Umbenennen…</b> (⇧F6) benennt das Symbol am Cursor überall um. Tippen Sie den neuen Namen ein, und das Blatt listet jede geänderte Zeile so auf, wie sie danach lautet. Geöffnete Dateien ändern sich in ihren Editoren und die Änderung kann dort widerrufen werden. Andere Dateien werden sofort gesichert, ihre vorherigen Versionen liegen im lokalen Verlauf.",
+			"p8": "<b>Farben von gopls:</b> Sobald gopls eine Datei gelesen hat, erhalten Namen Farben nach ihrer Art: Typen, Funktionen und Methoden, Felder, Konstanten. Bis dahin und für einen Moment nach dem Tippen in einer Zeile stammen die Farben allein vom Editor.",
+			"p9": "<b>Zurück und Vorwärts:</b> Jeder Sprung (zu einer Definition oder Verwendung, über „Schnell öffnen“ oder aus Suchergebnissen) merkt sich, wo er begann. <b>Navigieren › Zurück</b> (⌃⌘←, auch die seitliche Maustaste) bringt Sie zurück, <b>Vorwärts</b> (⌃⌘→) wieder nach vorn, auch über Tabs hinweg. Die Stellen wandern mit Ihren Änderungen. <b>Navigieren › Zuletzt benutzte Dateien…</b> (⌃⌘E) listet die Projektdateien auf, die Sie zuletzt geöffnet haben. Tippen Sie, um die Liste einzugrenzen."
+		}
+	},
+	"editing": {
+		"description": "Mehrere Cursor, Zeilenbefehle, Kommentare, Klammern, Code-Faltung und der geteilte Editor.",
+		"title": "Bearbeiten",
+		"nav": "Hilfe-Startseite",
+		"h1": "Bearbeiten",
+		"multipleCursorsAndSelections": {
+			"title": "Mehrere Cursor und Auswahlen",
+			"li1": "Mit ⌥-Klick fügen Sie einen Cursor hinzu. Mit ⌥-Ziehen wählen Sie eine Spalte aus.",
+			"li2": "<b>Bearbeiten › Nächstes Vorkommen auswählen</b> (⌃G) fügt den nächsten Treffer der Auswahl hinzu. ⌃⌘G wählt alle aus.",
+			"li3": "Esc kehrt zu einem einzelnen Cursor zurück."
+		},
+		"lines": {
+			"title": "Zeilen",
+			"p1": "<b>Zeile duplizieren</b> (⇧⌘D) und <b>Zeile nach oben/unten verschieben</b> (⌥⌘↑ / ⌥⌘↓) wirken auf jede ausgewählte Zeile."
+		},
+		"commentsAndBrackets": {
+			"title": "Kommentare und Klammern",
+			"p1": "<b>Auswahl auskommentieren</b> (⌘/) kommentiert die ausgewählten Zeilen im Kommentarstil der Sprache aus oder wieder ein. Klammern und Anführungszeichen werden für Sie geschlossen, ein eingetipptes schließendes Zeichen wird übersprungen, und ausgewählter Text wird umschlossen. Return zwischen Klammern rückt die neue Zeile ein. Innerhalb von Zeichenketten und Kommentaren geschieht nichts davon."
+		},
+		"codeFolding": {
+			"title": "Code-Faltung",
+			"p1": "Klicken Sie auf den Pfeil in der Randspalte oder verwenden Sie <b>Darstellung › Code-Faltung</b>: falten (⌥⌘←), entfalten (⌥⌘→), alle falten (⌥⇧⌘←) und alle entfalten (⌥⇧⌘→)."
+		},
+		"font": {
+			"title": "Schrift",
+			"p1": "<b>Einstellungen › Allgemein</b> legt die Schrift und die Größe für jeden Editor fest. Geöffnete Dateien ändern sich sofort. Der Standard „Automatisch“ ist Menlo in Größe 13, wenn ein Display ohne Retina angeschlossen ist (die Systemschrift zeichnet Akzente dort zu dünn), und sonst die Monospace-Systemschrift in Größe 13."
+		},
+		"wrappingLines": {
+			"title": "Zeilenumbruch",
+			"p1": "<b>Darstellung › Zeilen umbrechen</b> (oder Einstellungen › Allgemein) schaltet den Umbruch in jedem Editor ein. Eine Zeile wird bei der Zeilenlänge aus dem Tab „Format“ umbrochen (120 Zeichen ohne diese Angabe), wenn möglich nach einem Leerzeichen. Die Pfeiltasten nach oben und unten sowie ⌘← / ⌘→ bewegen sich um Zeilen auf dem Bildschirm, ⌃A und ⌃E um ganze Textzeilen. Große und minifizierte Dateien werden nicht umbrochen. Zeilen ohne Umbruch und ein Fenster, das schmaler als die Zeilenlänge ist, scrollen waagerecht (Trackpad oder Scrollleiste). Der Editor folgt außerdem dem Cursor."
+		},
+		"pinnedEnclosingLines": {
+			"title": "Fixierte umgebende Zeilen",
+			"p1": "Beim Scrollen bleiben die Zeilen, die die Klasse, Funktion und Blöcke um den oberen Rand des Editors öffnen (bis zu drei), über dem Text fixiert. Sie werden anhand der Einrückung gefunden. Klicken Sie auf eine Zeile, um dorthin zu springen. <b>Darstellung › Umgebende Zeilen fixieren</b> (oder Einstellungen › Allgemein) schaltet sie aus."
+		},
+		"draggingTextAndLookUp": {
+			"title": "Text ziehen und Nachschlagen",
+			"p1": "Ziehen Sie ausgewählten Text, um ihn zu verschieben (mit gedrückter ⌥-Taste wird er kopiert) oder in ein anderes Programm zu bringen. Von anderswo gezogener Text wird eingefügt. Mit Force Click auf ein Wort, mit ⌃⌘D oder mit <b>Nachschlagen</b> im Kontextmenü sehen Sie es im Lexikon."
+		},
+		"accessibility": {
+			"title": "Bedienungshilfen",
+			"p1": "Der Editor funktioniert mit VoiceOver und Sprachsteuerung. Mit <b>Kontrast erhöhen</b> (Systemeinstellungen › Bedienungshilfen › Anzeige) werden Syntaxfarben und Hervorhebungen stärker. <b>Bewegung reduzieren</b> schaltet die Animationen der Bereiche aus."
+		},
+		"splitEditor": {
+			"title": "Geteilter Editor",
+			"p1": "<b>Darstellung › Editor nebeneinander teilen</b> oder <b>Editor übereinander teilen</b> zeigt die Datei zweimal an. Jeder Teil behält seinen eigenen Cursor und seine Scrollposition. Mit ⌥-Klick auf eine Datei im Baum zeigen Sie eine andere Datei im anderen Teil an. ⌘W schließt den aktiven Teil. Der Fenstertitel, das Sichern und das Menü „Format“ folgen dem aktiven Teil."
+		},
+		"syntaxColouring": {
+			"title": "Syntaxfärbung",
+			"p1": "Go, PHP, Latte, NEON, SQL, JSON, JavaScript und TypeScript, CSS und SCSS, HTML, XML und SVG, YAML, Shell-Skripte, Dockerfile, Makefile, .env und Markdown. Die Farben folgen dem hellen und dem dunklen Modus."
+		}
+	},
+	"find": {
+		"description": "Die aktuelle Datei mit der Suchleiste, regulären Ausdrücken und Ersetzen durchsuchen.",
+		"title": "Suchen und Ersetzen",
+		"nav": "Hilfe-Startseite",
+		"h1": "Suchen und Ersetzen",
+		"intro": {
+			"p1": "<b>Bearbeiten › Suchen › Suchen…</b> (⌘F) öffnet die Suchleiste über dem Editor. <b>Suchen und Ersetzen…</b> (⌥⌘F) fügt das Ersetzungsfeld hinzu. Die Leiste zeigt, wie viele Treffer es gibt und welcher ausgewählt ist.",
+			"li1": "Mit Return und ⇧Return oder ⌘G und ⇧⌘G springen Sie zum nächsten und zum vorherigen Treffer.",
+			"li2": "Optionen: <b>Aa</b> Groß-/Kleinschreibung beachten, <b>W</b> ganze Wörter, <b>.*</b> regulärer Ausdruck, <b>AB</b> Schreibweise beim Ersetzen beibehalten.",
+			"li3": "Bei regulären Ausdrücken verwenden Sie in der Ersetzung <code>$1</code> für Gruppen sowie <code>\\n</code> und <code>\\t</code>.",
+			"li4": "<b>Alle ersetzen</b> ist ein einziger Schritt des Widerrufens.",
+			"li5": "⌘E verwendet die Auswahl als Suchtext, den auch andere Mac-Programme nutzen. ⇧⌘E verwendet sie als Ersetzung.",
+			"p2": "Jedes Fenster hat seine eigene Suche."
+		}
+	},
+	"format": {
+		"description": "Zeilenenden, Einrückung, Codierung, .editorconfig und Einstellungsdateien.",
+		"title": "Dateiformat und Einstellungen",
+		"nav": "Hilfe-Startseite",
+		"h1": "Dateiformat und Einstellungen",
+		"intro": {
+			"p1": "Die Statusleiste unter dem Editor zeigt die Cursorposition, die Sprache und wie die Datei gesichert wird: Zeilenenden, Einrückung und Codierung. Klicken Sie auf eines der letzten drei, um es für die aktuelle Datei zu ändern. Eine vorhandene Datei behält ihre Zeilenenden und ihre Einrückung."
+		},
+		"formatMenu": {
+			"title": "Menü „Format“",
+			"p1": "Ändern Sie <b>Zeilenenden</b>, <b>Einrückung</b> und <b>Tab-Breite</b> der aktuellen Datei. Eine Datei mit gemischten Zeilenenden wird als <i>Gemischt</i> angezeigt und beim Sichern vereinheitlicht."
+		},
+		"defaultsAndSettings": {
+			"title": "Standardwerte und Einstellungen",
+			"p1": "Die Standardwerte folgen den üblichen Standards der jeweiligen Sprache (PSR-12 für PHP, gofmt für Go). Sie lassen sich ändern, in aufsteigender Priorität, in:",
+			"li1": "Ihren Einstellungen: <b>MinorIDE › Einstellungen…</b> (⌘,), Tab <b>Formatierung</b>, für alle Sprachen oder eine einzelne Sprache (gespeichert in <code>settings.json</code>, die <b>settings.json öffnen</b> anzeigt).",
+			"li2": "dem Projekt: <code>.minoride/settings.json</code> im Projektordner.",
+			"li3": "<code>.editorconfig</code>-Dateien.",
+			"p2": "Änderungen an diesen Dateien gelten sofort für geöffnete Dateien. Eine Datei, deren Format Sie im Menü „Format“ geändert haben, behält Ihre Wahl.",
+			"p3": "Wenn der Text Zeichen enthält, die die Codierung der Datei nicht speichern kann (zum Beispiel € in ISO-8859-2), fragt MinorIDE vor dem Sichern nach und bietet an, die Datei stattdessen in UTF-8 zu sichern."
+		},
+		"tools": {
+			"title": "Werkzeuge",
+			"p1": "<b>MinorIDE › Einstellungen…</b>, Tab <b>Werkzeuge</b>, zeigt, welche externen Werkzeuge (git, go, gopls, php …) gefunden wurden, mit ihren Versionen, und wie sich ein fehlendes installieren lässt. MinorIDE findet sie über den PATH Ihrer Login-Shell, daher funktionieren mit Homebrew installierte Werkzeuge auch dann, wenn MinorIDE aus dem Finder geöffnet wird.",
+			"p2": "Das Sichern erfolgt atomar und behält Dateiberechtigungen und symbolische Links bei."
+		}
+	},
+	"shortcuts": {
+		"description": "Alle Tastaturkurzbefehle von MinorIDE.",
+		"title": "Tastaturkurzbefehle",
+		"nav": "Hilfe-Startseite",
+		"h1": "Tastaturkurzbefehle",
+		"intro": {
+			"p1": "Kurzbefehle mit Buchstaben folgen dem Zeichen auf der Taste und funktionieren daher bei jeder Tastaturbelegung. Kurzbefehle mit Satzzeichen folgen der Position der Taste, und das Menü zeigt die Taste Ihrer aktuellen Belegung.",
+			"p2": "Die üblichen Texttasten des Macs funktionieren ebenfalls: ⌥← und ⌥→ wortweise, ⌘← und ⌘→ zum Zeilenanfang und Zeilenende, ⌃A, ⌃E, ⌃K und ⌃Y."
+		},
+		"headerAction": "Aktion",
+		"headerShortcut": "Kurzbefehl",
+		"row01Action": "Neu, Öffnen…, Schließen",
+		"row01Shortcut": "⌘N, ⌘O, ⌘W",
+		"row02Action": "Sichern, Sichern unter…",
+		"row02Shortcut": "⌘S, ⇧⌘S",
+		"row03Action": "Geschlossenen Tab wieder öffnen",
+		"row03Shortcut": "⇧⌘T",
+		"row04Action": "Einstellungen…",
+		"row04Shortcut": "⌘,",
+		"row05Action": "Widerrufen, Wiederholen",
+		"row05Shortcut": "⌘Z, ⇧⌘Z",
+		"row06Action": "Nächstes Vorkommen, alle Vorkommen auswählen",
+		"row06Shortcut": "⌃G, ⌃⌘G",
+		"row07Action": "Cursor hinzufügen, Spaltenauswahl",
+		"row07Shortcut": "⌥-Klick, ⌥-Ziehen",
+		"row08Action": "Zeile duplizieren",
+		"row08Shortcut": "⇧⌘D",
+		"row09Action": "Zeile nach oben, unten verschieben",
+		"row09Shortcut": "⌥⌘↑, ⌥⌘↓",
+		"row10Action": "Auswahl auskommentieren",
+		"row10Shortcut": "⌘/",
+		"row11Action": "Parameterinfo anzeigen, Dokumentation anzeigen",
+		"row11Shortcut": "⌃⇧Leertaste, F1",
+		"row12Action": "Suchen…, Suchen und Ersetzen…",
+		"row12Shortcut": "⌘F, ⌥⌘F",
+		"row13Action": "Weitersuchen, Rückwärts suchen",
+		"row13Shortcut": "⌘G, ⇧⌘G",
+		"row14Action": "Auswahl für Suchen, Ersetzen verwenden",
+		"row14Shortcut": "⌘E, ⇧⌘E",
+		"row15Action": "Zur Auswahl springen",
+		"row15Shortcut": "⌘J",
+		"row16Action": "Zur Definition springen",
+		"row16Shortcut": "⌘B, ⌘-Klick, mittlere Maustaste",
+		"row17Action": "Zur Implementierung, Typdefinition springen",
+		"row17Shortcut": "⌥⌘B, ⇧⌘B",
+		"row18Action": "Verwendungen suchen",
+		"row18Shortcut": "⌥F7",
+		"row19Action": "Nächstes / vorheriges Problem",
+		"row19Shortcut": "F2 / ⇧F2",
+		"row20Action": "Schnellaktionen…",
+		"row20Shortcut": "⌥↩",
+		"row21Action": "Umbenennen…",
+		"row21Shortcut": "⇧F6",
+		"row22Action": "Zurück, Vorwärts (nach Sprüngen)",
+		"row22Shortcut": "⌃⌘←, ⌃⌘→, seitliche Maustasten",
+		"row23Action": "Zuletzt benutzte Dateien…",
+		"row23Shortcut": "⌃⌘E",
+		"row24Action": "Falten, Entfalten",
+		"row24Shortcut": "⌥⌘←, ⌥⌘→",
+		"row25Action": "Alle falten, alle entfalten",
+		"row25Shortcut": "⌥⇧⌘←, ⌥⇧⌘→",
+		"row26Action": "Im anderen Teil eines geteilten Editors öffnen",
+		"row26Shortcut": "⌥-Klick, ⌥Return im Baum",
+		"row27Action": "Seitenleiste, rechten Bereich, unteren Bereich einblenden",
+		"row27Shortcut": "⌃⌘S, ⌃⌘I, ⌃`",
+		"row28Action": "Nächster, vorheriger Tab",
+		"row28Shortcut": "⌃Tab, ⌃⇧Tab",
+		"row29Action": "Vollbildmodus aktivieren",
+		"row29Shortcut": "⌃⌘F",
+		"row30Action": "MinorIDE-Hilfe",
+		"row30Shortcut": "⌘?"
+	},
+	"support": {
+		"description": "Einen Fehler melden, eine Idee vorschlagen, Code beisteuern oder den Autor unterstützen.",
+		"title": "Feedback und Unterstützung",
+		"nav": "Hilfe-Startseite",
+		"h1": "Feedback und Unterstützung",
+		"reportABugOrSuggestAnIdea": {
+			"title": "Einen Fehler melden oder eine Idee vorschlagen",
+			"p1": "Danke, dass Sie MinorIDE testen! Bitte <a href=\"https://github.com/novami/minor-ide/issues/new\">eröffnen Sie ein Issue auf GitHub</a>. Beschreiben Sie, was Sie getan haben, was Sie erwartet haben und was passiert ist, und geben Sie Ihre macOS-Version an. Mit <b>Hilfe › Problem melden…</b> gelangen Sie schnell dorthin."
+		},
+		"contributeCode": {
+			"title": "Code beisteuern",
+			"p1": "Entwickler sind willkommen: Forken Sie <a href=\"https://github.com/novami/minor-ide\">das Repository</a>, nehmen Sie Ihre Änderung auf einem Branch Ihres Forks vor und senden Sie einen Pull Request. Kleine, gezielte Pull Requests mit einem Test lassen sich am leichtesten prüfen."
+		},
+		"supportTheAuthor": {
+			"title": "Den Autor unterstützen",
+			"p1": "MinorIDE ist kostenlos und Open Source und wird in der Freizeit von einer Person entwickelt. Wenn es Ihnen hilft, hält ein kleiner Beitrag es am Leben:",
+			"li1": "<a href=\"https://github.com/sponsors/novami\">GitHub Sponsors</a> — monatlich oder einmalig.",
+			"li2": "Bitcoin: <code class=\"address\">bc1qasvxqe0r76awkyklwjxsv5scrznxs08gtz7fzt</code> (<b>Hilfe › MinorIDE unterstützen…</b> zeigt einen QR-Code)."
+		},
+		"author": {
+			"title": "Autor",
+			"p1": "Michal Novák, <a href=\"https://www.novami.cz\">www.novami.cz</a>. MinorIDE wird unter der MIT-Lizenz veröffentlicht."
+		}
+	}
+}

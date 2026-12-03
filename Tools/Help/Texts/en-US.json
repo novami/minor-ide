@@ -1,0 +1,282 @@
+{
+	"$meta": {
+		"locale": "en-US",
+		"name": "English",
+		"englishName": "English",
+		"plural": {
+			"one": "i = 1 and v = 0"
+		}
+	},
+	"index": {
+		"appleTitle": "MinorIDE Help",
+		"description": "Native code editor for the Mac, primarily for Go and PHP.",
+		"title": "MinorIDE Help",
+		"h1": "MinorIDE Help",
+		"intro": {
+			"p1": "MinorIDE is a native editor for the Mac, primarily for Go and PHP (other languages work too), built for speed and a calm, standard macOS feel. It is in early development. This help describes what works today.",
+			"li1": "<a href=\"projects.html\">Files and projects</a> <span>Open folders, tabs, the file tree and changes on disk</span>",
+			"li2": "<a href=\"editing.html\">Editing</a> <span>Multiple cursors, line commands, comments, brackets, folding and split editor</span>",
+			"li3": "<a href=\"find.html\">Find and replace</a> <span>Find bar, regular expressions and replacing</span>",
+			"li4": "<a href=\"format.html\">File format and settings</a> <span>Line endings, indentation, encoding, .editorconfig and settings.json</span>",
+			"li5": "<a href=\"shortcuts.html\">Keyboard shortcuts</a> <span>All shortcuts in one table</span>",
+			"li6": "<a href=\"support.html\">Feedback and support</a> <span>Report a bug, contribute, support the author</span>"
+		}
+	},
+	"projects": {
+		"description": "Open files and folders, use tabs and the project tree, and handle files changed on disk.",
+		"title": "Files and projects",
+		"nav": "Help home",
+		"h1": "Files and projects",
+		"openAFileOrAProject": {
+			"title": "Open a file or a project",
+			"p1": "Choose <b>File › Open…</b> (⌘O) and select a file or a folder. A folder opens as a project: a window with the file tree on the left. You can also drag files to the Dock icon or use <b>Open With</b> in the Finder. Recent files and projects are in <b>File › Open Recent</b>.",
+			"p2": "When MinorIDE starts with nothing to open, the welcome window lists recent projects and files: double-click one or select it and press Return. Show it any time with <b>Window › Welcome to MinorIDE</b> (⇧⌘1)."
+		},
+		"tabs": {
+			"title": "Tabs",
+			"p1": "Files of a project open as tabs of one window. Switch tabs with ⌃Tab and ⌃⇧Tab. <b>File › Reopen Closed Tab</b> (⇧⌘T) brings back the last closed file. A dot in a tab’s close button means the window has unsaved changes."
+		},
+		"theFileTree": {
+			"title": "The file tree",
+			"p1": "Click a file to open it, or select it and press Return. Hold Option (⌥-click or ⌥Return) to open the file in the other part of a split editor. Control-click a file or folder for <b>New File…</b>, <b>New Folder…</b>, <b>Rename…</b>, <b>Move to Trash</b>, <b>Show in Finder</b> and copying its path.",
+			"p2": "Show or hide the tree with <b>View › Show Sidebar</b> (⌃⌘S), the right panel with ⌃⌘I and the bottom panel with ⌃`."
+		},
+		"filesChangedOnDisk": {
+			"title": "Files changed on disk",
+			"p1": "When a file changes outside MinorIDE (for example after <code>git checkout</code>) and you have no unsaved changes, it reloads quietly and keeps your cursor. If you have unsaved changes, a bar offers <b>Reload</b>, <b>Keep Mine</b> or <b>Compare</b>. A deleted file stays open. Saving creates it again."
+		},
+		"restrictedMode": {
+			"title": "Restricted Mode",
+			"p1": "A project you open for the first time is in Restricted Mode, shown by a bar above the editor. Git, language servers, tools such as PHPStan, run configurations and the debugger can run code from a project’s files and settings, so MinorIDE doesn’t start them for the project, and it doesn’t read <code>.minoride/local.json</code>. Editing, colouring and search work as usual.",
+			"p2": "If you trust the project’s authors, choose <b>Trust Project…</b> in the bar or in the File menu. MinorIDE remembers the choice for the folder outside the project, so a downloaded repository cannot trust itself. <b>File › Restrict Project</b> takes the trust back."
+		},
+		"windowsAfterQuitting": {
+			"title": "Windows after quitting",
+			"p1": "MinorIDE follows <b>Close windows when quitting an application</b> in System Settings › Desktop &amp; Dock. When it is off, the projects and files you had open come back the next time you open MinorIDE (untitled windows don’t). Hold Option in the MinorIDE menu for <b>Quit and Keep Windows</b> or <b>Quit and Close All Windows</b> to do the opposite once.",
+			"p2": "A project window opens where it was last: on the same display, at the same size, zoomed or in full screen. If that display is not connected, the window moves to the main one. Windows of single files and the welcome window remember their place separately."
+		},
+		"savingAutomatically": {
+			"title": "Saving automatically",
+			"p1": "Turn on <b>Save files automatically</b> in <b>MinorIDE › Settings…</b> (⌘,), tab <b>General</b>. Edited files are then saved when you switch to another tab, window or app. A file that changed on disk meanwhile is not saved automatically, so you don’t overwrite someone else’s changes. Untitled files are not saved either."
+		},
+		"afterACrash": {
+			"title": "After a crash",
+			"p1": "While you edit, MinorIDE backs up unsaved text every few seconds. If it quits unexpectedly, the next launch puts the text back into the editors, still unsaved, and tells you how many files were recovered. The backups are stored in your Library folder, readable only by you, and are removed when you save or close without saving."
+		},
+		"localHistory": {
+			"title": "Local History",
+			"p1": "Each time you save a file, MinorIDE keeps a copy of it for 14 days (the first save also keeps the version that was on disk before). Choose <b>File › Local History…</b> to see the versions, each compared with the text in the editor. <b>Restore This Version</b> puts it into the editor. You can undo it with ⌘Z, and it is saved only when you save the file. The copies are stored in your Library folder, readable only by you. Files over 5 MB are not copied."
+		},
+		"binaryAndLargeFiles": {
+			"title": "Binary and large files",
+			"p1": "Binary files are not opened as text. You can view their bytes with <b>Show Hex</b> or preview them in the Finder. Files over 5 MB or with very long lines open without syntax colouring to stay fast. Files over 256 MB open read-only: you can read, search and copy, but not change them (the status bar shows <b>Read Only</b>).",
+			"p2": "In a trusted project that is a Git repository, the left end of the status bar shows the current branch (or the commit when no branch is checked out)."
+		},
+		"debuggingGo": {
+			"title": "Debugging Go",
+			"p1": "In a trusted project, <b>Run › Debug File</b> (⌘Y) builds the package of a Go file with Delve and starts it. <b>Debug Tests of This Package</b> (⌥⌘Y) does the same with its tests. Click a line number or choose <b>Toggle Breakpoint</b> (⌘\\) to stop there. The <b>Debug</b> section of the bottom panel steps through the program and shows frames, variables and output. The program gets no keyboard input. Delve is installed with <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS may ask for permission the first time."
+		},
+		"goLanguageServer": {
+			"title": "Go language server",
+			"p1": "When you open a Go file in a trusted project, MinorIDE starts <code>gopls</code> (found in your shell’s PATH or the Go bin folder) for the project. <code>go.work</code> and several modules are handled by gopls itself. While it loads packages, the status bar shows its progress. If gopls is missing, click <b>Install gopls…</b> in the status bar: MinorIDE runs <code>go install golang.org/x/tools/gopls@v0.24.0</code> after asking. The <b>Language Servers</b> section of the bottom panel shows its state and log, and <b>Restart</b> starts it again (it restarts on its own after a crash, at most three times a minute).",
+			"p2": "<b>Completion:</b> while you type a word or after a dot, a list of suggestions from gopls opens under the caret. It narrows as you type. Choose with ↑ ↓, insert with Return or Tab, close with Esc. <b>Edit › Show Completions</b> (⌃Space, also ⌥Esc) opens it anywhere. If ⌃Space switches the input source (System Settings › Keyboard › Keyboard Shortcuts › Input Sources), use ⌥Esc. With several carets the item goes in at each. The selected item shows its documentation. Inserted calls can have placeholders: Tab moves to the next one, ⇧Tab back, Esc leaves them. A missing import is added with the item, in the same undo step.",
+			"p3": "<b>Documentation and parameters:</b> rest the pointer on a symbol and its documentation from gopls appears below it. Move the pointer into it to scroll or click a link, typing or Esc closes it. <b>Edit › Show Documentation</b> (F1) shows it for the symbol at the caret. After typing an opening parenthesis or a comma in a call, the function's signature shows above the caret with the parameter you are typing in bold and its documentation. It follows the caret and closes when you leave the call or press Esc. <b>Edit › Show Parameter Info</b> (⌃⇧Space) shows it at the caret.",
+			"p4": "<b>Jumping to code:</b> while you hold ⌘, a symbol under the pointer that leads somewhere is underlined. ⌘-click or a middle click jumps to its definition, also in another file. A click on the declaration itself shows its usages. When there are several targets, choose one from a menu. The <b>Navigate</b> menu has Jump to Definition (⌘B), Jump to Implementation (⌥⌘B) and Jump to Type Definition (⇧⌘B) for the symbol at the caret, and <b>Find Usages</b> (⌥F7), which lists every usage in the <b>Usages</b> section of the bottom panel. Selecting a line shows it in the editor, Return moves the focus there.",
+			"p5": "<b>Problems:</b> errors and warnings from the language server are underlined with a wavy line (red errors, orange warnings, blue notes, dotted hints. Unused code is faded), marked with a dot next to the line number (its tooltip has the message) and along the right edge of the editor (a click goes there). Rest the pointer on an underlined word to read the message. <b>Navigate › Next Problem</b> (F2) and <b>Previous Problem</b> (⇧F2) move the caret and show the message. <b>Show Problems</b> opens the <b>Problems</b> section of the bottom panel with the problems of the whole project by file.",
+			"p6": "<b>PHPStan:</b> in a trusted project with <code>phpstan.neon</code>, <code>phpstan.neon.dist</code> or <code>phpstan.dist.neon</code>, every saved PHP file is analysed by <code>vendor/bin/phpstan</code>, or by the <code>phpstan</code> on your PATH. <b>Navigate › Analyze Project with PHPStan</b> analyses everything the configuration lists. The same menu item stops a running analysis.",
+			"p7": "<b>Quick actions and renaming:</b> <b>Refactor › Quick Actions…</b> (⌥↩) shows a menu at the caret with fixes for the problems there (the suggested one on top) and refactorings of the selection. Greyed-out entries say why in their tooltip. <b>Refactor › Rename…</b> (⇧F6) renames the symbol at the caret everywhere: type the new name and the sheet lists every changed line as it will read. Open files change in their editors and can be undone there. Other files are saved right away, with their previous versions in Local History.",
+			"p8": "<b>Colours from gopls:</b> once gopls has read a file, names get colours by what they are: types, functions and methods, fields, constants. Until then, and for a moment after you type on a line, the colours come from the editor alone.",
+			"p9": "<b>Back and Forward:</b> every jump (to a definition or usage, through Open Quickly or from search results) remembers where it started. <b>Navigate › Back</b> (⌃⌘←, also the side button of a mouse) takes you back, <b>Forward</b> (⌃⌘→) forward again, across tabs too. The places move with your edits. <b>Navigate › Recent Files…</b> (⌃⌘E) lists the project files you opened lately. Type to narrow it."
+		}
+	},
+	"editing": {
+		"description": "Multiple cursors, line commands, comments, brackets, code folding and the split editor.",
+		"title": "Editing",
+		"nav": "Help home",
+		"h1": "Editing",
+		"multipleCursorsAndSelections": {
+			"title": "Multiple cursors and selections",
+			"li1": "⌥-click adds a cursor. ⌥-drag selects a column.",
+			"li2": "<b>Edit › Select Next Occurrence</b> (⌃G) adds the next match of the selection. ⌃⌘G selects all of them.",
+			"li3": "Esc returns to a single cursor."
+		},
+		"lines": {
+			"title": "Lines",
+			"p1": "<b>Duplicate Line</b> (⇧⌘D) and <b>Move Line Up/Down</b> (⌥⌘↑ / ⌥⌘↓) work on every selected line."
+		},
+		"commentsAndBrackets": {
+			"title": "Comments and brackets",
+			"p1": "<b>Comment Selection</b> (⌘/) comments or uncomments the selected lines in the comment style of the language. Brackets and quotes are closed for you, typing a closing character steps over it, and selected text gets wrapped. Return between brackets indents the new line. None of this happens inside strings and comments."
+		},
+		"codeFolding": {
+			"title": "Code folding",
+			"p1": "Click the arrow in the gutter, or use <b>View › Code Folding</b>: fold (⌥⌘←), unfold (⌥⌘→), fold all (⌥⇧⌘←) and unfold all (⌥⇧⌘→)."
+		},
+		"font": {
+			"title": "Font",
+			"p1": "<b>Settings › General</b> sets the font and size for every editor. Open files change at once. The default, Automatic, is Menlo at size 13 when a display without Retina is connected (the system font draws accents too thin there) and the system monospaced font at size 13 otherwise."
+		},
+		"wrappingLines": {
+			"title": "Wrapping lines",
+			"p1": "<b>View › Wrap Lines</b> (or Settings › General) turns wrapping on in every editor. A line wraps at the line length from the Format tab (120 characters without it), after a space where possible. The Up and Down arrows and ⌘← / ⌘→ move by rows on screen, ⌃A and ⌃E by whole lines of text. Large and minified files are not wrapped. Lines that do not wrap, and a window narrower than the line length, scroll horizontally (trackpad or scroll bar). The editor also follows the cursor."
+		},
+		"pinnedEnclosingLines": {
+			"title": "Pinned enclosing lines",
+			"p1": "While you scroll, the lines that open the class, function and blocks around the top of the editor (up to three) stay pinned above the text, found by indentation. Click one to go to it. <b>View › Pin Enclosing Lines</b> (or Settings › General) turns them off."
+		},
+		"draggingTextAndLookUp": {
+			"title": "Dragging text and Look Up",
+			"p1": "Drag selected text to move it (hold ⌥ to copy) or into another app. Text dragged from elsewhere is inserted. Force click a word, press ⌃⌘D or choose <b>Look Up</b> in the context menu to see it in Dictionary."
+		},
+		"accessibility": {
+			"title": "Accessibility",
+			"p1": "The editor works with VoiceOver and Voice Control. With <b>Increase contrast</b> (System Settings › Accessibility › Display) syntax colours and highlights are stronger. <b>Reduce motion</b> turns off panel animations."
+		},
+		"splitEditor": {
+			"title": "Split editor",
+			"p1": "<b>View › Split Editor Side by Side</b> or <b>Top and Bottom</b> shows the file twice. Each part keeps its own cursor and scroll position. ⌥-click a file in the tree to show another file in the other part. ⌘W closes the focused part. The window title, saving and the Format menu follow the focused part."
+		},
+		"syntaxColouring": {
+			"title": "Syntax colouring",
+			"p1": "Go, PHP, Latte, NEON, SQL, JSON, JavaScript and TypeScript, CSS and SCSS, HTML, XML and SVG, YAML, shell scripts, Dockerfile, Makefile, .env and Markdown. Colours follow light and dark mode."
+		}
+	},
+	"find": {
+		"description": "Search the current file with the find bar, regular expressions and replacing.",
+		"title": "Find and replace",
+		"nav": "Help home",
+		"h1": "Find and replace",
+		"intro": {
+			"p1": "<b>Edit › Find › Find…</b> (⌘F) opens the find bar above the editor. <b>Find and Replace…</b> (⌥⌘F) adds the replace field. The bar shows how many matches there are and which one is selected.",
+			"li1": "Return and ⇧Return, or ⌘G and ⇧⌘G, go to the next and previous match.",
+			"li2": "Options: <b>Aa</b> match case, <b>W</b> whole words, <b>.*</b> regular expression, <b>AB</b> preserve case when replacing.",
+			"li3": "With regular expressions, use <code>$1</code> for groups and <code>\\n</code>, <code>\\t</code> in the replacement.",
+			"li4": "<b>Replace All</b> is a single step of Undo.",
+			"li5": "⌘E uses the selection as the search text, shared with other Mac apps. ⇧⌘E uses it as the replacement.",
+			"p2": "Each window has its own search."
+		}
+	},
+	"format": {
+		"description": "Line endings, indentation, encoding, .editorconfig and settings files.",
+		"title": "File format and settings",
+		"nav": "Help home",
+		"h1": "File format and settings",
+		"intro": {
+			"p1": "The status bar under the editor shows the cursor position, the language and how the file will be saved: line endings, indentation and encoding. Click any of the last three to change it for the current file. An existing file keeps its line endings and indentation."
+		},
+		"formatMenu": {
+			"title": "Format menu",
+			"p1": "Change <b>Line Endings</b>, <b>Indentation</b> and <b>Tab Width</b> of the current file. A file with mixed line endings is shown as <i>Mixed</i> and is unified when saved."
+		},
+		"defaultsAndSettings": {
+			"title": "Defaults and settings",
+			"p1": "Defaults follow the usual standards of each language (PSR-12 for PHP, gofmt for Go). They can be changed, from lowest to highest priority, in:",
+			"li1": "your settings: <b>MinorIDE › Settings…</b> (⌘,), tab <b>Formatting</b>, for all languages or one language (stored in <code>settings.json</code>, which <b>Open settings.json</b> shows).",
+			"li2": "the project: <code>.minoride/settings.json</code> in the project folder.",
+			"li3": "<code>.editorconfig</code> files.",
+			"p2": "Changes to any of these files apply to open files at once. A file whose format you changed in the Format menu keeps your choice.",
+			"p3": "If the text contains characters the file’s encoding can’t store (for example € in ISO-8859-2), MinorIDE asks before saving and offers to save the file in UTF-8 instead."
+		},
+		"tools": {
+			"title": "Tools",
+			"p1": "<b>MinorIDE › Settings…</b>, tab <b>Tools</b>, shows which external tools (git, go, gopls, php…) were found, with their versions, and how to install a missing one. MinorIDE finds them with the PATH of your login shell, so tools installed with Homebrew work even when MinorIDE is opened from the Finder.",
+			"p2": "Saving is atomic and keeps file permissions and symbolic links."
+		}
+	},
+	"shortcuts": {
+		"description": "All keyboard shortcuts of MinorIDE.",
+		"title": "Keyboard shortcuts",
+		"nav": "Help home",
+		"h1": "Keyboard shortcuts",
+		"intro": {
+			"p1": "Letter shortcuts follow the character on the key, so they work on any layout. Punctuation shortcuts follow the key position and the menu shows the key of your current layout.",
+			"p2": "Standard Mac text shortcuts work too: ⌥← and ⌥→ by words, ⌘← and ⌘→ to line start and end, ⌃A, ⌃E, ⌃K and ⌃Y."
+		},
+		"headerAction": "Action",
+		"headerShortcut": "Shortcut",
+		"row01Action": "New, Open…, Close",
+		"row01Shortcut": "⌘N, ⌘O, ⌘W",
+		"row02Action": "Save, Save As…",
+		"row02Shortcut": "⌘S, ⇧⌘S",
+		"row03Action": "Reopen Closed Tab",
+		"row03Shortcut": "⇧⌘T",
+		"row04Action": "Settings…",
+		"row04Shortcut": "⌘,",
+		"row05Action": "Undo, Redo",
+		"row05Shortcut": "⌘Z, ⇧⌘Z",
+		"row06Action": "Select Next Occurrence, All Occurrences",
+		"row06Shortcut": "⌃G, ⌃⌘G",
+		"row07Action": "Add cursor, column selection",
+		"row07Shortcut": "⌥-click, ⌥-drag",
+		"row08Action": "Duplicate Line",
+		"row08Shortcut": "⇧⌘D",
+		"row09Action": "Move Line Up, Down",
+		"row09Shortcut": "⌥⌘↑, ⌥⌘↓",
+		"row10Action": "Comment Selection",
+		"row10Shortcut": "⌘/",
+		"row11Action": "Show Parameter Info, Show Documentation",
+		"row11Shortcut": "⌃⇧Space, F1",
+		"row12Action": "Find…, Find and Replace…",
+		"row12Shortcut": "⌘F, ⌥⌘F",
+		"row13Action": "Find Next, Previous",
+		"row13Shortcut": "⌘G, ⇧⌘G",
+		"row14Action": "Use Selection for Find, Replace",
+		"row14Shortcut": "⌘E, ⇧⌘E",
+		"row15Action": "Jump to Selection",
+		"row15Shortcut": "⌘J",
+		"row16Action": "Jump to Definition",
+		"row16Shortcut": "⌘B, ⌘-click, middle click",
+		"row17Action": "Jump to Implementation, Type Definition",
+		"row17Shortcut": "⌥⌘B, ⇧⌘B",
+		"row18Action": "Find Usages",
+		"row18Shortcut": "⌥F7",
+		"row19Action": "Next / Previous Problem",
+		"row19Shortcut": "F2 / ⇧F2",
+		"row20Action": "Quick Actions…",
+		"row20Shortcut": "⌥↩",
+		"row21Action": "Rename…",
+		"row21Shortcut": "⇧F6",
+		"row22Action": "Back, Forward (after jumps)",
+		"row22Shortcut": "⌃⌘←, ⌃⌘→, side mouse buttons",
+		"row23Action": "Recent Files…",
+		"row23Shortcut": "⌃⌘E",
+		"row24Action": "Fold, Unfold",
+		"row24Shortcut": "⌥⌘←, ⌥⌘→",
+		"row25Action": "Fold All, Unfold All",
+		"row25Shortcut": "⌥⇧⌘←, ⌥⇧⌘→",
+		"row26Action": "Open in the other part of a split editor",
+		"row26Shortcut": "⌥-click, ⌥Return in the tree",
+		"row27Action": "Show Sidebar, Right Panel, Bottom Panel",
+		"row27Shortcut": "⌃⌘S, ⌃⌘I, ⌃`",
+		"row28Action": "Next, Previous Tab",
+		"row28Shortcut": "⌃Tab, ⌃⇧Tab",
+		"row29Action": "Enter Full Screen",
+		"row29Shortcut": "⌃⌘F",
+		"row30Action": "MinorIDE Help",
+		"row30Shortcut": "⌘?"
+	},
+	"support": {
+		"description": "Report a bug, suggest an idea, contribute code or support the author.",
+		"title": "Feedback and support",
+		"nav": "Help home",
+		"h1": "Feedback and support",
+		"reportABugOrSuggestAnIdea": {
+			"title": "Report a bug or suggest an idea",
+			"p1": "Thank you for testing MinorIDE! Please <a href=\"https://github.com/novami/minor-ide/issues/new\">open an issue on GitHub</a>: describe what you did, what you expected and what happened, and add your macOS version. Choose <b>Help › Report an Issue…</b> to get there quickly."
+		},
+		"contributeCode": {
+			"title": "Contribute code",
+			"p1": "Developers are welcome: fork <a href=\"https://github.com/novami/minor-ide\">the repository</a>, make your change on a branch of your fork and send a pull request. Small, focused pull requests with a test are the easiest to review."
+		},
+		"supportTheAuthor": {
+			"title": "Support the author",
+			"p1": "MinorIDE is free and open source, made in spare time by one person. If it helps you, a small contribution keeps it going:",
+			"li1": "<a href=\"https://github.com/sponsors/novami\">GitHub Sponsors</a> — monthly or one-time.",
+			"li2": "Bitcoin: <code class=\"address\">bc1qasvxqe0r76awkyklwjxsv5scrznxs08gtz7fzt</code> (<b>Help › Support MinorIDE…</b> shows a QR code)."
+		},
+		"author": {
+			"title": "Author",
+			"p1": "Michal Novák, <a href=\"https://www.novami.cz\">www.novami.cz</a>. MinorIDE is released under the MIT License."
+		}
+	}
+}
