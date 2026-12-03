@@ -55,7 +55,7 @@ nonisolated extension L10n {
 			"folderNameLabel": "Folder name:",
 			"gitNotInstalled": "Git is not installed. Install the Command Line Tools with “xcode-select --install”.",
 			"gitNotStarted": "Git could not be started.",
-			"passwordInAddress": "Remove the password or token from the address; Git asks the Keychain or SSH for it.",
+			"passwordInAddress": "Remove the password or token from the address. Git asks the Keychain or SSH for it.",
 			"repository": "Repository:",
 			"repositoryAddress": "Repository address",
 			"title": "Clone Git Repository",
@@ -196,7 +196,7 @@ nonisolated extension L10n {
 			"nulCharacter": "The statement contains a NUL character.",
 			"panelEmpty": "Results of SQL statements will appear here.",
 			"passwordNeedsTLS": "The server asks for the password itself, which is sent only over an encrypted connection.",
-			"passwordRequired": "The server asks for a password; enter it in the connection.",
+			"passwordRequired": "The server asks for a password. Enter it in the connection.",
 			"productionDatabase": "Production database",
 			"productionHint": "Shown in red and opened read-only by default.",
 			"protocolError": "The server sent an unexpected reply.",
@@ -240,14 +240,14 @@ nonisolated extension L10n {
 		"debug": {
 			"addWatch": "Watch an expression",
 			"arguments": "Arguments",
-			"argumentsDetail": "Separated by spaces; quotes keep spaces together. A line that seems to hold a password or token is never saved: it lasts until you quit.",
+			"argumentsDetail": "Separated by spaces. Quotes keep spaces together. A line that seems to hold a password or token is never saved: it lasts until you quit.",
 			"argumentsHidden": "not shown",
 			"argumentsTitle": "Arguments of the program in {folder}",
 			"argumentsUnclosed": "A quote or a backslash is left open.",
 			"breakpointRejected": "Breakpoint at {file}:{line} was not set: {message}",
 			"condition": "Breakpoint Condition…",
 			"conditionFailed": "Breakpoint condition failed: {message}",
-			"conditionHint": "Go expression, e.g. i > 10; empty for none",
+			"conditionHint": "Go expression, e.g. i > 10. Empty for none",
 			"conditionTitle": "Stop at line {line} when",
 			"ended": "The program ended.",
 			"exited": "The program exited with status {status}.",
@@ -293,8 +293,8 @@ nonisolated extension L10n {
 				"other": "{running} of {count} containers run"
 			},
 			"downDetail": {
-				"one": "{count} container of this application is removed with its network. Data in containers is lost; volumes stay.",
-				"other": "{count} containers of this application are removed with their network. Data in containers is lost; volumes stay."
+				"one": "{count} container of this application is removed with its network. Data in containers is lost, volumes stay.",
+				"other": "{count} containers of this application are removed with their network. Data in containers is lost, volumes stay."
 			},
 			"downQuestion": "Remove the containers of this application?",
 			"failed": "The Docker command failed.",
@@ -493,7 +493,7 @@ nonisolated extension L10n {
 		},
 		"latteSyntax": {
 			"mismatched": "Unexpected “{found}”, expecting “{expected}”.",
-			"unclosed": "“{tag}” is not closed; expecting “{closing}”.",
+			"unclosed": "“{tag}” is not closed, expecting “{closing}”.",
 			"unopened": "“{tag}” closes no tag.",
 			"unterminatedComment": "The comment is not closed.",
 			"unterminatedTag": "The tag is not closed."
@@ -649,7 +649,7 @@ nonisolated extension L10n {
 			"expectedStatement": "Expected a statement.",
 			"expectedType": "Expected a type.",
 			"expectedVariable": "Expected a variable.",
-			"timeLimit": "The file takes too long to check; later errors are not shown.",
+			"timeLimit": "The file takes too long to check. Later errors are not shown.",
 			"tooDeep": "The code is nested too deeply to check.",
 			"unexpected": "Unexpected “{token}”.",
 			"unexpectedEnd": "Unexpected end of file.",
@@ -692,7 +692,7 @@ nonisolated extension L10n {
 			"recentFiles": "Recent Files"
 		},
 		"refactor": {
-			"changesInfo": "Open files change in their editors and can be undone there. Other files are saved right away; their previous versions stay in Local History.",
+			"changesInfo": "Open files change in their editors and can be undone there. Other files are saved right away. Their previous versions stay in Local History.",
 			"someFilesFailed": "Some files could not be changed."
 		},
 		"run": {
@@ -733,7 +733,7 @@ nonisolated extension L10n {
 			"logInWith": "Log In With:",
 			"loginFolder": "Login folder",
 			"password": "Password",
-			"productionHint": "Shown in red; uploads ask for confirmation.",
+			"productionHint": "Shown in red. Uploads ask for confirmation.",
 			"productionServer": "Production server",
 			"remoteFolderLabel": "Remote Folder:",
 			"sshKey": "SSH Key"
@@ -759,7 +759,7 @@ nonisolated extension L10n {
 			"general": "General",
 			"indentSize": "Indent size",
 			"indentWith": "Indent with",
-			"invalidSettingsFile": "settings.json is not valid JSON. Fix it in the editor; until then these settings can’t be changed here.",
+			"invalidSettingsFile": "settings.json is not valid JSON. Fix it in the editor. Until then these settings can’t be changed here.",
 			"keep": "Keep",
 			"language": "Language",
 			"languageInfo": "The language of menus and windows. It changes after MinorIDE restarts.",
@@ -855,7 +855,7 @@ nonisolated extension L10n {
 		},
 		"toolchains": {
 			"defaultFromPath": "Default from PATH",
-			"info": "Applies to built-in PHP declarations, PHPStan and gopls in this project; a Docker service also runs PHP files, PHP tests and Composer. The choice is stored in .minoride/local.json and does not change the terminal.",
+			"info": "Applies to built-in PHP declarations, PHPStan and gopls in this project. A Docker service also runs PHP files, PHP tests and Composer. The choice is stored in .minoride/local.json and does not change the terminal.",
 			"menu": "Toolchains…",
 			"missing": "Not installed: {path}",
 			"title": "Toolchains of this project"
