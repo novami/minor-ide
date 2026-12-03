@@ -25,6 +25,22 @@ final class PluralRuleTests: XCTestCase {
 	}
 }
 
+final class LabelAndCaseTests: XCTestCase {
+	func testLabelSuffixAndTitleCase() throws {
+		func localizer(_ meta: String) throws -> Localizer {
+			Localizer(chain: [try Catalog(data: Data(#"{ "$meta": { "locale": "xx", \#(meta) }, "a": "b" }"#.utf8))])
+		}
+		let previous = L10n.current
+		defer { L10n.current = previous }
+		L10n.current = try localizer(#""menuCase": "title""#)
+		XCTAssertEqual("Name".label, "Name:")
+		XCTAssertEqual("pin enclosing lines in the file".titleCased, "Pin Enclosing Lines in the File")
+		L10n.current = try localizer(#""labelSuffix": "\u00a0:""#)
+		XCTAssertEqual("Nom".label, "Nom\u{a0}:")
+		XCTAssertEqual("wrap lines".titleCased, "wrap lines")
+	}
+}
+
 final class LocalizerTests: XCTestCase {
 	static let czechFile = #"""
 	{

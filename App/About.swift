@@ -31,14 +31,14 @@ extension AppDelegate {
 		func link(_ s: String, _ url: URL) { add(s, [.link: url]) }
 		let bold = [NSAttributedString.Key.font: NSFont.boldSystemFont(ofSize: NSFont.smallSystemFontSize)]
 
-		add(Strings.about.author); add(Links.author, bold); add(" · "); link("www.novami.cz", Links.website); add("\n")
+		add(Strings.about.author.label + " "); add(Links.author, bold); add(" · "); link("www.novami.cz", Links.website); add("\n")
 		add(Strings.about.license + " "); link(Strings.about.sourceCodeGithub, Links.repository); add("\n\n")
 
 		add(Strings.about.thanks + "\n", bold)
 		add(Strings.about.thanksTesters); link(Strings.about.issuesLink, Links.newIssue); add(".\n")
 		add(Strings.about.thanksDevelopers + "\n")
 		add(Strings.about.thanksProjects + "\n")
-		add(Strings.about.terminal); link("SwiftTerm", URL(string: "https://github.com/migueldeicaza/SwiftTerm")!)
+		add(Strings.panel.terminal.label + " "); link("SwiftTerm", URL(string: "https://github.com/migueldeicaza/SwiftTerm")!)
 		add(" © Miguel de Icaza · ")
 		if let license = Bundle.main.url(forResource: "SwiftTerm", withExtension: "txt", subdirectory: "Licenses") {
 			link(Strings.about.mitLicense, license)

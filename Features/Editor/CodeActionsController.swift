@@ -347,7 +347,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		field.font = .monospacedSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
 		field.delegate = self
 		field.setAccessibilityLabel(Strings.codeActions.newName)
-		let grid = NSGridView(views: [[NSTextField(labelWithString: Strings.common.newName), field]])
+		let grid = NSGridView(views: [[NSTextField(labelWithString: Strings.common.newName.label), field]])
 		grid.rowAlignment = .firstBaseline
 
 		let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("Change"))

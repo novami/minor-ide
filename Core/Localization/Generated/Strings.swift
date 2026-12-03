@@ -9,10 +9,11 @@ nonisolated extension L10n {
 			"englishName": "English",
 			"plural": {
 				"one": "i = 1 and v = 0"
-			}
+			},
+			"menuCase": "title"
 		},
 		"about": {
-			"author": "Author: ",
+			"author": "Author",
 			"bitcoinQRCode": "QR code of the Bitcoin address",
 			"copied": "Copied",
 			"copyAddress": "Copy Address",
@@ -25,7 +26,6 @@ nonisolated extension L10n {
 			"sponsorGithub": "Sponsor on GitHub",
 			"supportMinoride": "Support MinorIDE",
 			"supportText": "MinorIDE is free and open source, made by one person in spare time. A small contribution helps keep it fast, native and growing. Thank you!",
-			"terminal": "Terminal: ",
 			"thanks": "Thanks",
 			"thanksDevelopers": "To developers: pull requests from your fork are welcome.",
 			"thanksProjects": "To the open source projects MinorIDE is built with: Swift, Go and SQLite.",
@@ -48,14 +48,12 @@ nonisolated extension L10n {
 			"clone": "Clone",
 			"cloneFailed": "The clone failed.",
 			"cloneInto": "Clone into",
-			"cloneIntoLabel": "Clone into:",
 			"cloneWasCancelled": "The clone was cancelled.",
 			"folderName": "Folder name",
-			"folderNameLabel": "Folder name:",
 			"gitNotInstalled": "Git is not installed. Install the Command Line Tools with “xcode-select --install”.",
 			"gitNotStarted": "Git could not be started.",
 			"passwordInAddress": "Remove the password or token from the address. Git asks the Keychain or SSH for it.",
-			"repository": "Repository:",
+			"repository": "Repository",
 			"repositoryAddress": "Repository address",
 			"title": "Clone Git Repository",
 			"unencryptedAddress": "Unencrypted addresses are not accepted. Use https or ssh."
@@ -110,16 +108,17 @@ nonisolated extension L10n {
 				"other": "in {count} files"
 			},
 			"indexOfTotal": "{index} of {total}",
-			"newName": "New name:",
+			"name": "Name",
+			"newName": "New name",
 			"notFound": "Not found",
 			"ok": "OK",
+			"password": "Password",
 			"paste": "Paste",
 			"refresh": "Refresh",
 			"replace": "Replace",
 			"required": "Required",
 			"running": "Running…",
 			"save": "Save",
-			"services": "Services",
 			"showInFinder": "Show in Finder",
 			"version": "Version {version}"
 		},
@@ -141,16 +140,14 @@ nonisolated extension L10n {
 			"variable": "Variable"
 		},
 		"connection": {
-			"availableIn": "Available In:",
+			"availableIn": "Available In",
 			"fromSSHConfig": "From SSH configuration",
-			"host": "Host:",
-			"keyFile": "Key File:",
-			"name": "Name:",
-			"password": "Password:",
-			"port": "Port:",
+			"host": "Host",
+			"keyFile": "Key File",
+			"port": "Port",
 			"storedInKeychain": "Stored in the Keychain",
-			"type": "Type:",
-			"user": "User:"
+			"type": "Type",
+			"user": "User"
 		},
 		"database": {
 			"addDatabase": "Add Database",
@@ -158,7 +155,7 @@ nonisolated extension L10n {
 			"allowWritesInfo": "This is a production database. Writing stays allowed until you turn it off or close the project’s windows.",
 			"allowWritesQuestion": "Allow writing to “{name}”?",
 			"badCAFile": "“{name}” holds no certificate.",
-			"caFileLabel": "CA File:",
+			"caFileLabel": "CA File",
 			"cancelled": "The query was stopped.",
 			"certificateRejected": "The certificate of the server could not be verified. {reason}",
 			"changedRows": {
@@ -179,11 +176,10 @@ nonisolated extension L10n {
 			"copyNotSupported": "COPY from or to the application is not supported.",
 			"copyRows": "Copy Rows",
 			"copyValue": "Copy Value",
-			"databaseLabel": "Database:",
 			"disconnect": "Disconnect",
 			"editDatabase": "Edit Database",
 			"fileExists": "“{name}” or its journal already exists. Enter another name, or use Choose for an existing database.",
-			"fileLabel": "File:",
+			"fileLabel": "File",
 			"firstRows": {
 				"one": "First {count} row",
 				"other": "First {count} rows"
@@ -217,12 +213,12 @@ nonisolated extension L10n {
 			"serverTooOld": "The server is too old. MySQL 5.7 or MariaDB 10.2 or newer is needed.",
 			"serverWithoutTLS": "The server offers no encrypted connection. Only a server on this Mac without a CA file is used without one.",
 			"showData": "Show Data",
-			"sshHostLabel": "SSH Host:",
+			"sshHostLabel": "SSH Host",
 			"sshOtherTitle": "SSH sign-in for “{name}”",
 			"sshPassphraseTitle": "SSH key passphrase for “{name}”",
 			"sshPasswordTitle": "SSH password for “{name}”",
-			"sshPortLabel": "SSH Port:",
-			"sshUserLabel": "SSH User:",
+			"sshPortLabel": "SSH Port",
+			"sshUserLabel": "SSH User",
 			"stop": "Stop",
 			"stopQuery": "Stop SQL Query",
 			"systemAuthorities": "System certificates",
@@ -254,7 +250,6 @@ nonisolated extension L10n {
 			"file": "Debug File",
 			"frames": "Frames",
 			"goroutine": "Goroutine",
-			"name": "Name",
 			"noCalls": "Calling functions of the program is not supported.",
 			"notFound": "dlv not found. Install it with: go install github.com/go-delve/delve/cmd/dlv@latest",
 			"output": "Program Output",
@@ -341,6 +336,7 @@ nonisolated extension L10n {
 				"one": "{running} of {count} service runs",
 				"other": "{running} of {count} services run"
 			},
+			"services": "Services",
 			"showServices": "Docker Services",
 			"startAnyway": "Start Anyway",
 			"working": "Working…"
@@ -385,7 +381,6 @@ nonisolated extension L10n {
 			"lineEndingCR": "CR (Classic Mac)",
 			"lineEndingCRLF": "CRLF (Windows)",
 			"lineEndingLF": "LF (macOS, Unix)",
-			"lineEndings": "Line Endings",
 			"plainText": "Plain Text",
 			"spaceCount": {
 				"one": "{count} space",
@@ -531,7 +526,6 @@ nonisolated extension L10n {
 			"newTerminalTab": "New Terminal Tab",
 			"nextProblem": "Next Problem",
 			"openRecent": "Open Recent",
-			"pinEnclosingLines": "Pin Enclosing Lines",
 			"previousProblem": "Previous Problem",
 			"quickActions": "Quick Actions…",
 			"quitAndKeepWindows": "Quit and Keep Windows",
@@ -545,6 +539,7 @@ nonisolated extension L10n {
 			"selectAll": "Select All",
 			"selectAllOccurrences": "Select All Occurrences",
 			"selectNextOccurrence": "Select Next Occurrence",
+			"services": "Services",
 			"settings": "Settings…",
 			"showAll": "Show All",
 			"showCompletions": "Show Completions",
@@ -554,7 +549,6 @@ nonisolated extension L10n {
 			"showSidebar": "Show Sidebar",
 			"splitSideBySide": "Split Editor Side by Side",
 			"splitTopBottom": "Split Editor Top and Bottom",
-			"tabWidth": "Tab Width",
 			"trustProject": "Trust Project…",
 			"twoSpaces": "2 Spaces",
 			"undo": "Undo",
@@ -565,7 +559,6 @@ nonisolated extension L10n {
 			"view": "View",
 			"welcomeMinoride": "Welcome to MinorIDE",
 			"window": "Window",
-			"wrapLines": "Wrap Lines",
 			"zoom": "Zoom"
 		},
 		"navigation": {
@@ -699,12 +692,11 @@ nonisolated extension L10n {
 			"chooseKey": "Choose the private key for the server.",
 			"editServer": "Edit Server",
 			"ftps": "FTPS (FTP over TLS)",
-			"logInWith": "Log In With:",
+			"logInWith": "Log In With",
 			"loginFolder": "Login folder",
-			"password": "Password",
 			"productionHint": "Shown in red. Uploads ask for confirmation.",
 			"productionServer": "Production server",
-			"remoteFolderLabel": "Remote Folder:",
+			"remoteFolderLabel": "Remote Folder",
 			"sshKey": "SSH Key"
 		},
 		"settings": {
@@ -763,9 +755,9 @@ nonisolated extension L10n {
 			"findInFolder": "Find in Folder…",
 			"invalidFileName": "“{name}” is not a valid file name.",
 			"moveToTrash": "Move to Trash",
-			"newFileName": "New file name:",
+			"newFileName": "New file name",
 			"newFolder": "New Folder…",
-			"newFolderName": "New folder name:",
+			"newFolderName": "New folder name",
 			"openInSplitEditor": "Open in Split Editor",
 			"projectFiles": "Project Files"
 		},
@@ -935,7 +927,6 @@ nonisolated public enum Strings {
 		public static var sponsorGithub: String { L10n.string("about.sponsorGithub") }
 		public static var supportMinoride: String { L10n.string("about.supportMinoride") }
 		public static var supportText: String { L10n.string("about.supportText") }
-		public static var terminal: String { L10n.string("about.terminal") }
 		public static var thanks: String { L10n.string("about.thanks") }
 		public static var thanksDevelopers: String { L10n.string("about.thanksDevelopers") }
 		public static var thanksProjects: String { L10n.string("about.thanksProjects") }
@@ -955,10 +946,8 @@ nonisolated public enum Strings {
 		public static var clone: String { L10n.string("clone.clone") }
 		public static var cloneFailed: String { L10n.string("clone.cloneFailed") }
 		public static var cloneInto: String { L10n.string("clone.cloneInto") }
-		public static var cloneIntoLabel: String { L10n.string("clone.cloneIntoLabel") }
 		public static var cloneWasCancelled: String { L10n.string("clone.cloneWasCancelled") }
 		public static var folderName: String { L10n.string("clone.folderName") }
-		public static var folderNameLabel: String { L10n.string("clone.folderNameLabel") }
 		public static var gitNotInstalled: String { L10n.string("clone.gitNotInstalled") }
 		public static var gitNotStarted: String { L10n.string("clone.gitNotStarted") }
 		public static var passwordInAddress: String { L10n.string("clone.passwordInAddress") }
@@ -1008,16 +997,17 @@ nonisolated public enum Strings {
 		public static func inEditor(name: some CustomStringConvertible) -> String { L10n.string("common.inEditor", ["name": .text(String(describing: name))]) }
 		public static func inFiles(count: Int) -> String { L10n.string("common.inFiles", count: count) }
 		public static func indexOfTotal(index: some CustomStringConvertible, total: some CustomStringConvertible) -> String { L10n.string("common.indexOfTotal", ["index": .text(String(describing: index)), "total": .text(String(describing: total))]) }
+		public static var name: String { L10n.string("common.name") }
 		public static var newName: String { L10n.string("common.newName") }
 		public static var notFound: String { L10n.string("common.notFound") }
 		public static var ok: String { L10n.string("common.ok") }
+		public static var password: String { L10n.string("common.password") }
 		public static var paste: String { L10n.string("common.paste") }
 		public static var refresh: String { L10n.string("common.refresh") }
 		public static var replace: String { L10n.string("common.replace") }
 		public static var required: String { L10n.string("common.required") }
 		public static var running: String { L10n.string("common.running") }
 		public static var save: String { L10n.string("common.save") }
-		public static var services: String { L10n.string("common.services") }
 		public static var showInFinder: String { L10n.string("common.showInFinder") }
 		public static func version(version: some CustomStringConvertible) -> String { L10n.string("common.version", ["version": .text(String(describing: version))]) }
 	}
@@ -1043,8 +1033,6 @@ nonisolated public enum Strings {
 		public static var fromSSHConfig: String { L10n.string("connection.fromSSHConfig") }
 		public static var host: String { L10n.string("connection.host") }
 		public static var keyFile: String { L10n.string("connection.keyFile") }
-		public static var name: String { L10n.string("connection.name") }
-		public static var password: String { L10n.string("connection.password") }
 		public static var port: String { L10n.string("connection.port") }
 		public static var storedInKeychain: String { L10n.string("connection.storedInKeychain") }
 		public static var type: String { L10n.string("connection.type") }
@@ -1074,7 +1062,6 @@ nonisolated public enum Strings {
 		public static var copyNotSupported: String { L10n.string("database.copyNotSupported") }
 		public static var copyRows: String { L10n.string("database.copyRows") }
 		public static var copyValue: String { L10n.string("database.copyValue") }
-		public static var databaseLabel: String { L10n.string("database.databaseLabel") }
 		public static var disconnect: String { L10n.string("database.disconnect") }
 		public static var editDatabase: String { L10n.string("database.editDatabase") }
 		public static func fileExists(name: some CustomStringConvertible) -> String { L10n.string("database.fileExists", ["name": .text(String(describing: name))]) }
@@ -1143,7 +1130,6 @@ nonisolated public enum Strings {
 		public static var file: String { L10n.string("debug.file") }
 		public static var frames: String { L10n.string("debug.frames") }
 		public static var goroutine: String { L10n.string("debug.goroutine") }
-		public static var name: String { L10n.string("debug.name") }
 		public static var noCalls: String { L10n.string("debug.noCalls") }
 		public static var notFound: String { L10n.string("debug.notFound") }
 		public static var output: String { L10n.string("debug.output") }
@@ -1212,6 +1198,7 @@ nonisolated public enum Strings {
 		public static var riskSSHAgent: String { L10n.string("docker.riskSSHAgent") }
 		public static func riskUnconfined(option: some CustomStringConvertible) -> String { L10n.string("docker.riskUnconfined", ["option": .text(String(describing: option))]) }
 		public static func runningCount(count: Int, running: some CustomStringConvertible) -> String { L10n.string("docker.runningCount", count: count, ["running": .text(String(describing: running))]) }
+		public static var services: String { L10n.string("docker.services") }
 		public static var showServices: String { L10n.string("docker.showServices") }
 		public static var startAnyway: String { L10n.string("docker.startAnyway") }
 		public static var working: String { L10n.string("docker.working") }
@@ -1250,7 +1237,6 @@ nonisolated public enum Strings {
 		public static var lineEndingCR: String { L10n.string("format.lineEndingCR") }
 		public static var lineEndingCRLF: String { L10n.string("format.lineEndingCRLF") }
 		public static var lineEndingLF: String { L10n.string("format.lineEndingLF") }
-		public static var lineEndings: String { L10n.string("format.lineEndings") }
 		public static var plainText: String { L10n.string("format.plainText") }
 		public static func spaceCount(count: Int) -> String { L10n.string("format.spaceCount", count: count) }
 		public static var tabs: String { L10n.string("format.tabs") }
@@ -1390,7 +1376,6 @@ nonisolated public enum Strings {
 		public static var newTerminalTab: String { L10n.string("menu.newTerminalTab") }
 		public static var nextProblem: String { L10n.string("menu.nextProblem") }
 		public static var openRecent: String { L10n.string("menu.openRecent") }
-		public static var pinEnclosingLines: String { L10n.string("menu.pinEnclosingLines") }
 		public static var previousProblem: String { L10n.string("menu.previousProblem") }
 		public static var quickActions: String { L10n.string("menu.quickActions") }
 		public static var quitAndKeepWindows: String { L10n.string("menu.quitAndKeepWindows") }
@@ -1404,6 +1389,7 @@ nonisolated public enum Strings {
 		public static var selectAll: String { L10n.string("menu.selectAll") }
 		public static var selectAllOccurrences: String { L10n.string("menu.selectAllOccurrences") }
 		public static var selectNextOccurrence: String { L10n.string("menu.selectNextOccurrence") }
+		public static var services: String { L10n.string("menu.services") }
 		public static var settings: String { L10n.string("menu.settings") }
 		public static var showAll: String { L10n.string("menu.showAll") }
 		public static var showCompletions: String { L10n.string("menu.showCompletions") }
@@ -1413,7 +1399,6 @@ nonisolated public enum Strings {
 		public static var showSidebar: String { L10n.string("menu.showSidebar") }
 		public static var splitSideBySide: String { L10n.string("menu.splitSideBySide") }
 		public static var splitTopBottom: String { L10n.string("menu.splitTopBottom") }
-		public static var tabWidth: String { L10n.string("menu.tabWidth") }
 		public static var trustProject: String { L10n.string("menu.trustProject") }
 		public static var twoSpaces: String { L10n.string("menu.twoSpaces") }
 		public static var undo: String { L10n.string("menu.undo") }
@@ -1424,7 +1409,6 @@ nonisolated public enum Strings {
 		public static var view: String { L10n.string("menu.view") }
 		public static var welcomeMinoride: String { L10n.string("menu.welcomeMinoride") }
 		public static var window: String { L10n.string("menu.window") }
-		public static var wrapLines: String { L10n.string("menu.wrapLines") }
 		public static var zoom: String { L10n.string("menu.zoom") }
 	}
 	nonisolated public enum navigation {
@@ -1548,7 +1532,6 @@ nonisolated public enum Strings {
 		public static var ftps: String { L10n.string("server.ftps") }
 		public static var logInWith: String { L10n.string("server.logInWith") }
 		public static var loginFolder: String { L10n.string("server.loginFolder") }
-		public static var password: String { L10n.string("server.password") }
 		public static var productionHint: String { L10n.string("server.productionHint") }
 		public static var productionServer: String { L10n.string("server.productionServer") }
 		public static var remoteFolderLabel: String { L10n.string("server.remoteFolderLabel") }

@@ -5,10 +5,11 @@
 		"englishName": "English",
 		"plural": {
 			"one": "i = 1 and v = 0"
-		}
+		},
+		"menuCase": "title"
 	},
 	"about": {
-		"author": "Author: ",
+		"author": "Author",
 		"bitcoinQRCode": "QR code of the Bitcoin address",
 		"copied": "Copied",
 		"copyAddress": "Copy Address",
@@ -21,7 +22,6 @@
 		"sponsorGithub": "Sponsor on GitHub",
 		"supportMinoride": "Support MinorIDE",
 		"supportText": "MinorIDE is free and open source, made by one person in spare time. A small contribution helps keep it fast, native and growing. Thank you!",
-		"terminal": "Terminal: ",
 		"thanks": "Thanks",
 		"thanksDevelopers": "To developers: pull requests from your fork are welcome.",
 		"thanksProjects": "To the open source projects MinorIDE is built with: Swift, Go and SQLite.",
@@ -44,14 +44,12 @@
 		"clone": "Clone",
 		"cloneFailed": "The clone failed.",
 		"cloneInto": "Clone into",
-		"cloneIntoLabel": "Clone into:",
 		"cloneWasCancelled": "The clone was cancelled.",
 		"folderName": "Folder name",
-		"folderNameLabel": "Folder name:",
 		"gitNotInstalled": "Git is not installed. Install the Command Line Tools with “xcode-select --install”.",
 		"gitNotStarted": "Git could not be started.",
 		"passwordInAddress": "Remove the password or token from the address. Git asks the Keychain or SSH for it.",
-		"repository": "Repository:",
+		"repository": "Repository",
 		"repositoryAddress": "Repository address",
 		"title": "Clone Git Repository",
 		"unencryptedAddress": "Unencrypted addresses are not accepted. Use https or ssh."
@@ -106,16 +104,17 @@
 			"other": "in {count} files"
 		},
 		"indexOfTotal": "{index} of {total}",
-		"newName": "New name:",
+		"name": "Name",
+		"newName": "New name",
 		"notFound": "Not found",
 		"ok": "OK",
+		"password": "Password",
 		"paste": "Paste",
 		"refresh": "Refresh",
 		"replace": "Replace",
 		"required": "Required",
 		"running": "Running…",
 		"save": "Save",
-		"services": "Services",
 		"showInFinder": "Show in Finder",
 		"version": "Version {version}"
 	},
@@ -137,16 +136,14 @@
 		"variable": "Variable"
 	},
 	"connection": {
-		"availableIn": "Available In:",
+		"availableIn": "Available In",
 		"fromSSHConfig": "From SSH configuration",
-		"host": "Host:",
-		"keyFile": "Key File:",
-		"name": "Name:",
-		"password": "Password:",
-		"port": "Port:",
+		"host": "Host",
+		"keyFile": "Key File",
+		"port": "Port",
 		"storedInKeychain": "Stored in the Keychain",
-		"type": "Type:",
-		"user": "User:"
+		"type": "Type",
+		"user": "User"
 	},
 	"database": {
 		"addDatabase": "Add Database",
@@ -154,7 +151,7 @@
 		"allowWritesInfo": "This is a production database. Writing stays allowed until you turn it off or close the project’s windows.",
 		"allowWritesQuestion": "Allow writing to “{name}”?",
 		"badCAFile": "“{name}” holds no certificate.",
-		"caFileLabel": "CA File:",
+		"caFileLabel": "CA File",
 		"cancelled": "The query was stopped.",
 		"certificateRejected": "The certificate of the server could not be verified. {reason}",
 		"changedRows": {
@@ -175,11 +172,10 @@
 		"copyNotSupported": "COPY from or to the application is not supported.",
 		"copyRows": "Copy Rows",
 		"copyValue": "Copy Value",
-		"databaseLabel": "Database:",
 		"disconnect": "Disconnect",
 		"editDatabase": "Edit Database",
 		"fileExists": "“{name}” or its journal already exists. Enter another name, or use Choose for an existing database.",
-		"fileLabel": "File:",
+		"fileLabel": "File",
 		"firstRows": {
 			"one": "First {count} row",
 			"other": "First {count} rows"
@@ -213,12 +209,12 @@
 		"serverTooOld": "The server is too old. MySQL 5.7 or MariaDB 10.2 or newer is needed.",
 		"serverWithoutTLS": "The server offers no encrypted connection. Only a server on this Mac without a CA file is used without one.",
 		"showData": "Show Data",
-		"sshHostLabel": "SSH Host:",
+		"sshHostLabel": "SSH Host",
 		"sshOtherTitle": "SSH sign-in for “{name}”",
 		"sshPassphraseTitle": "SSH key passphrase for “{name}”",
 		"sshPasswordTitle": "SSH password for “{name}”",
-		"sshPortLabel": "SSH Port:",
-		"sshUserLabel": "SSH User:",
+		"sshPortLabel": "SSH Port",
+		"sshUserLabel": "SSH User",
 		"stop": "Stop",
 		"stopQuery": "Stop SQL Query",
 		"systemAuthorities": "System certificates",
@@ -250,7 +246,6 @@
 		"file": "Debug File",
 		"frames": "Frames",
 		"goroutine": "Goroutine",
-		"name": "Name",
 		"noCalls": "Calling functions of the program is not supported.",
 		"notFound": "dlv not found. Install it with: go install github.com/go-delve/delve/cmd/dlv@latest",
 		"output": "Program Output",
@@ -337,6 +332,7 @@
 			"one": "{running} of {count} service runs",
 			"other": "{running} of {count} services run"
 		},
+		"services": "Services",
 		"showServices": "Docker Services",
 		"startAnyway": "Start Anyway",
 		"working": "Working…"
@@ -381,7 +377,6 @@
 		"lineEndingCR": "CR (Classic Mac)",
 		"lineEndingCRLF": "CRLF (Windows)",
 		"lineEndingLF": "LF (macOS, Unix)",
-		"lineEndings": "Line Endings",
 		"plainText": "Plain Text",
 		"spaceCount": {
 			"one": "{count} space",
@@ -527,7 +522,6 @@
 		"newTerminalTab": "New Terminal Tab",
 		"nextProblem": "Next Problem",
 		"openRecent": "Open Recent",
-		"pinEnclosingLines": "Pin Enclosing Lines",
 		"previousProblem": "Previous Problem",
 		"quickActions": "Quick Actions…",
 		"quitAndKeepWindows": "Quit and Keep Windows",
@@ -541,6 +535,7 @@
 		"selectAll": "Select All",
 		"selectAllOccurrences": "Select All Occurrences",
 		"selectNextOccurrence": "Select Next Occurrence",
+		"services": "Services",
 		"settings": "Settings…",
 		"showAll": "Show All",
 		"showCompletions": "Show Completions",
@@ -550,7 +545,6 @@
 		"showSidebar": "Show Sidebar",
 		"splitSideBySide": "Split Editor Side by Side",
 		"splitTopBottom": "Split Editor Top and Bottom",
-		"tabWidth": "Tab Width",
 		"trustProject": "Trust Project…",
 		"twoSpaces": "2 Spaces",
 		"undo": "Undo",
@@ -561,7 +555,6 @@
 		"view": "View",
 		"welcomeMinoride": "Welcome to MinorIDE",
 		"window": "Window",
-		"wrapLines": "Wrap Lines",
 		"zoom": "Zoom"
 	},
 	"navigation": {
@@ -695,12 +688,11 @@
 		"chooseKey": "Choose the private key for the server.",
 		"editServer": "Edit Server",
 		"ftps": "FTPS (FTP over TLS)",
-		"logInWith": "Log In With:",
+		"logInWith": "Log In With",
 		"loginFolder": "Login folder",
-		"password": "Password",
 		"productionHint": "Shown in red. Uploads ask for confirmation.",
 		"productionServer": "Production server",
-		"remoteFolderLabel": "Remote Folder:",
+		"remoteFolderLabel": "Remote Folder",
 		"sshKey": "SSH Key"
 	},
 	"settings": {
@@ -759,9 +751,9 @@
 		"findInFolder": "Find in Folder…",
 		"invalidFileName": "“{name}” is not a valid file name.",
 		"moveToTrash": "Move to Trash",
-		"newFileName": "New file name:",
+		"newFileName": "New file name",
 		"newFolder": "New Folder…",
-		"newFolderName": "New folder name:",
+		"newFolderName": "New folder name",
 		"openInSplitEditor": "Open in Split Editor",
 		"projectFiles": "Project Files"
 	},

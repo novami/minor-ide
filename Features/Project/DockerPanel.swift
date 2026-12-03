@@ -17,7 +17,7 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 	private let project: Project
 	private let status = NSTextField(labelWithString: "")
 	private let table = ActionTable()
-	private let modePicker = NSSegmentedControl(labels: [Strings.common.services, Strings.docker.containers, Strings.docker.images],
+	private let modePicker = NSSegmentedControl(labels: [Strings.docker.services, Strings.docker.containers, Strings.docker.images],
 	                                            trackingMode: .selectOne, target: nil, action: nil)
 	private let upButton = NSButton(title: "Up", target: nil, action: nil)
 	private let startButton = NSButton(title: "Start", target: nil, action: nil)

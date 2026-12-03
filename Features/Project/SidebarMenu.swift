@@ -94,7 +94,7 @@ extension ProjectSidebar: NSMenuDelegate {
 	@objc private func newFile(_ sender: Any?) {
 		guard let node = node(sender) else { return }
 		let folder = folder(of: node)
-		askName(Strings.sidebar.newFileName, initial: "", in: folder.url) { name in
+		askName(Strings.sidebar.newFileName.label, initial: "", in: folder.url) { name in
 			let url = folder.url.appendingPathComponent(name)
 			guard FileManager.default.createFile(atPath: url.path, contents: Data()) else { return self.fail(Strings.sidebar.fileNotCreated) }
 			self.refresh(folder)
@@ -105,7 +105,7 @@ extension ProjectSidebar: NSMenuDelegate {
 	@objc private func newFolder(_ sender: Any?) {
 		guard let node = node(sender) else { return }
 		let folder = folder(of: node)
-		askName(Strings.sidebar.newFolderName, initial: "", in: folder.url) { name in
+		askName(Strings.sidebar.newFolderName.label, initial: "", in: folder.url) { name in
 			do {
 				try FileManager.default.createDirectory(at: folder.url.appendingPathComponent(name), withIntermediateDirectories: false)
 				self.refresh(folder)
@@ -117,7 +117,7 @@ extension ProjectSidebar: NSMenuDelegate {
 
 	@objc private func rename(_ sender: Any?) {
 		guard let node = node(sender), let parent = node.parent else { return }
-		askName(Strings.common.newName, initial: node.name, in: parent.url) { name in
+		askName(Strings.common.newName.label, initial: node.name, in: parent.url) { name in
 			guard name != node.name else { return }
 			let target = parent.url.appendingPathComponent(name)
 			do {

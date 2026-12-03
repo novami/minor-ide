@@ -48,9 +48,9 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 		let title = NSTextField(labelWithString: Strings.clone.title)
 		title.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
 		let grid = NSGridView(views: [
-			[NSTextField(labelWithString: Strings.clone.repository), address],
-			[NSTextField(labelWithString: Strings.clone.cloneIntoLabel), location],
-			[NSTextField(labelWithString: Strings.clone.folderNameLabel), name],
+			[NSTextField(labelWithString: Strings.clone.repository.label), address],
+			[NSTextField(labelWithString: Strings.clone.cloneInto.label), location],
+			[NSTextField(labelWithString: Strings.clone.folderName.label), name],
 		])
 		grid.column(at: 0).xPlacement = .trailing
 		grid.rowAlignment = .firstBaseline

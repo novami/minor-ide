@@ -105,7 +105,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 			kind.addItem(withTitle: title)
 			kind.lastItem?.representedObject = k.rawValue
 		}
-		authentication.addItems(withTitles: [Strings.server.sshKey, Strings.server.password])
+		authentication.addItems(withTitles: [Strings.server.sshKey, Strings.common.password])
 		for popup in [kind, authentication] {
 			popup.target = self
 			popup.action = #selector(changed(_:))
@@ -127,7 +127,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 			l.alignment = .right
 			return l
 		}
-		let hostRow = NSStackView(views: [host, NSTextField(labelWithString: Strings.connection.port), port])
+		let hostRow = NSStackView(views: [host, NSTextField(labelWithString: Strings.connection.port.label), port])
 		hostRow.spacing = 6
 		host.setContentHuggingPriority(.defaultLow, for: .horizontal)
 		port.widthAnchor.constraint(equalToConstant: 64).isActive = true
@@ -138,15 +138,15 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		productionNote.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		productionNote.textColor = .secondaryLabelColor
 
-		grid.addRow(with: [label(Strings.connection.availableIn), scope.popup])
-		grid.addRow(with: [label(Strings.connection.type), kind])
-		grid.addRow(with: [label(Strings.connection.name), name])
-		grid.addRow(with: [label(Strings.connection.host), hostRow])
-		grid.addRow(with: [label(Strings.connection.user), user])
-		authRow = grid.addRow(with: [label(Strings.server.logInWith), authentication])
-		keyRow = grid.addRow(with: [label(Strings.connection.keyFile), keyStack])
-		passwordRow = grid.addRow(with: [label(Strings.connection.password), password])
-		grid.addRow(with: [label(Strings.server.remoteFolderLabel), remotePath])
+		grid.addRow(with: [label(Strings.connection.availableIn.label), scope.popup])
+		grid.addRow(with: [label(Strings.connection.type.label), kind])
+		grid.addRow(with: [label(Strings.common.name.label), name])
+		grid.addRow(with: [label(Strings.connection.host.label), hostRow])
+		grid.addRow(with: [label(Strings.connection.user.label), user])
+		authRow = grid.addRow(with: [label(Strings.server.logInWith.label), authentication])
+		keyRow = grid.addRow(with: [label(Strings.connection.keyFile.label), keyStack])
+		passwordRow = grid.addRow(with: [label(Strings.common.password.label), password])
+		grid.addRow(with: [label(Strings.server.remoteFolderLabel.label), remotePath])
 		grid.addRow(with: [NSGridCell.emptyContentView, production])
 		grid.addRow(with: [NSGridCell.emptyContentView, productionNote])
 		grid.rowSpacing = 8

@@ -161,7 +161,7 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 			field.setContentHuggingPriority(.defaultLow, for: .horizontal)
 			return stack
 		}
-		let hostRow = NSStackView(views: [host, NSTextField(labelWithString: Strings.connection.port), port])
+		let hostRow = NSStackView(views: [host, NSTextField(labelWithString: Strings.connection.port.label), port])
 		hostRow.spacing = 6
 		host.setContentHuggingPriority(.defaultLow, for: .horizontal)
 		port.widthAnchor.constraint(equalToConstant: 64).isActive = true
@@ -169,20 +169,20 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		productionNote.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		productionNote.textColor = .secondaryLabelColor
 
-		grid.addRow(with: [label(Strings.connection.availableIn), scope.popup])
-		grid.addRow(with: [label(Strings.connection.type), kind])
-		grid.addRow(with: [label(Strings.connection.name), name])
+		grid.addRow(with: [label(Strings.connection.availableIn.label), scope.popup])
+		grid.addRow(with: [label(Strings.connection.type.label), kind])
+		grid.addRow(with: [label(Strings.common.name.label), name])
 		networkRows = [
-			grid.addRow(with: [label(Strings.connection.host), hostRow]),
-			grid.addRow(with: [label(Strings.connection.user), user]),
-			grid.addRow(with: [label(Strings.connection.password), password]),
-			grid.addRow(with: [label(Strings.database.databaseLabel), database]),
+			grid.addRow(with: [label(Strings.connection.host.label), hostRow]),
+			grid.addRow(with: [label(Strings.connection.user.label), user]),
+			grid.addRow(with: [label(Strings.common.password.label), password]),
+			grid.addRow(with: [label(Strings.common.database.label), database]),
 		]
 		let tlsNote = NSTextField(wrappingLabelWithString: Strings.database.tlsHint)
 		tlsNote.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		tlsNote.textColor = .secondaryLabelColor
 		networkRows += [
-			grid.addRow(with: [label(Strings.database.caFileLabel), withButton(caFile, choose(#selector(chooseCAFile(_:))))]),
+			grid.addRow(with: [label(Strings.database.caFileLabel.label), withButton(caFile, choose(#selector(chooseCAFile(_:))))]),
 			grid.addRow(with: [NSGridCell.emptyContentView, tlsNote]),
 		]
 		let fileButtons = NSStackView(views: [
@@ -191,15 +191,15 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		])
 		fileButtons.spacing = 6
 		fileRows = [
-			grid.addRow(with: [label(Strings.database.fileLabel), file]),
+			grid.addRow(with: [label(Strings.database.fileLabel.label), file]),
 			grid.addRow(with: [NSGridCell.emptyContentView, fileButtons]),
 		]
 		let sshRow = grid.addRow(with: [NSGridCell.emptyContentView, useSSH])
 		sshRows = [
-			grid.addRow(with: [label(Strings.database.sshHostLabel), sshHost]),
-			grid.addRow(with: [label(Strings.database.sshPortLabel), sshPort]),
-			grid.addRow(with: [label(Strings.database.sshUserLabel), sshUser]),
-			grid.addRow(with: [label(Strings.connection.keyFile), withButton(sshKey, choose(#selector(chooseKey(_:))))]),
+			grid.addRow(with: [label(Strings.database.sshHostLabel.label), sshHost]),
+			grid.addRow(with: [label(Strings.database.sshPortLabel.label), sshPort]),
+			grid.addRow(with: [label(Strings.database.sshUserLabel.label), sshUser]),
+			grid.addRow(with: [label(Strings.connection.keyFile.label), withButton(sshKey, choose(#selector(chooseKey(_:))))]),
 		]
 		networkRows.append(sshRow)
 		networkRows += sshRows

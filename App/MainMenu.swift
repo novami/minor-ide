@@ -14,7 +14,7 @@ enum MainMenu {
 			m.item(Strings.menu.settings, #selector(AppDelegate.showSettings(_:)), ",", target: target)
 			m.item(Strings.menu.secureKeyboardEntry, #selector(AppDelegate.toggleSecureKeyboardEntry(_:)), target: target)
 			m.addItem(.separator())
-			let services = m.item(Strings.common.services, nil)
+			let services = m.item(Strings.menu.services, nil)
 			services.submenu = NSMenu()
 			NSApp.servicesMenu = services.submenu
 			m.addItem(.separator())
@@ -82,7 +82,7 @@ enum MainMenu {
 		main.add(submenu: Strings.menu.format) { m in
 			m.item(Strings.menu.formatCode, #selector(DocumentWindow.formatCode(_:)), "l", [.command, .option])
 			m.addItem(.separator())
-			let eol = m.item(Strings.format.lineEndings, nil)
+			let eol = m.item(Strings.settings.lineEndings.titleCased, nil)
 			eol.submenu = NSMenu()
 			for (title, value) in [(Strings.format.lineEndingLF, "lf"), (Strings.format.lineEndingCRLF, "crlf"), (Strings.format.lineEndingCR, "cr")] {
 				eol.menuOrEmpty.item(title, #selector(AppDelegate.setLineEnding(_:)), target: target).representedObject = value
@@ -94,7 +94,7 @@ enum MainMenu {
 			}
 			indent.menuOrEmpty.addItem(.separator())
 			indent.menuOrEmpty.item(Strings.format.convertIndentation, #selector(EditorView.convertIndentation(_:)))
-			let width = m.item(Strings.menu.tabWidth, nil)
+			let width = m.item(Strings.settings.tabWidth.titleCased, nil)
 			width.submenu = NSMenu()
 			for w in [2, 4, 8] {
 				width.menuOrEmpty.item("\(w)", #selector(AppDelegate.setTabWidth(_:)), target: target).tag = w
@@ -111,8 +111,8 @@ enum MainMenu {
 			m.item(Strings.menu.splitTopBottom, #selector(DocumentWindow.splitEditorTopAndBottom(_:)))
 			m.item(Strings.menu.closeEditorSplit, #selector(DocumentWindow.closeEditorSplit(_:)))
 			m.addItem(.separator())
-			m.item(Strings.menu.wrapLines, #selector(AppDelegate.toggleWrapLines(_:)), target: target)
-			m.item(Strings.menu.pinEnclosingLines, #selector(AppDelegate.toggleStickyLines(_:)), target: target)
+			m.item(Strings.settings.wrapLines.titleCased, #selector(AppDelegate.toggleWrapLines(_:)), target: target)
+			m.item(Strings.settings.pinEnclosingLines.titleCased, #selector(AppDelegate.toggleStickyLines(_:)), target: target)
 			let folding = m.item(Strings.menu.codeFolding, nil)
 			folding.submenu = NSMenu(title: Strings.menu.codeFolding)
 			let left = functionKeyString(NSLeftArrowFunctionKey), right = functionKeyString(NSRightArrowFunctionKey)

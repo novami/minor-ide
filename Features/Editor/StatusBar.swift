@@ -9,7 +9,7 @@ final class StatusBar: NSView {
 	private let position = NSTextField(labelWithString: "")
 	private let language = NSTextField(labelWithString: "")
 	private let readOnly = NSTextField(labelWithString: Strings.statusBar.readOnly)
-	private let lineEnding = StatusBar.popUp(Strings.format.lineEndings)
+	private let lineEnding = StatusBar.popUp(Strings.settings.lineEndings.titleCased)
 	private let indentation = StatusBar.popUp(Strings.format.indentation)
 	private let encoding = StatusBar.popUp(Strings.format.encoding)
 	private let restricted = NSButton()
