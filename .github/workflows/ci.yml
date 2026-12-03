@@ -58,11 +58,16 @@ jobs:
           key: derived-${{ runner.os }}-${{ github.sha }}
           restore-keys: derived-${{ runner.os }}-
 
-      - name: Build and test
+      - name: Build
         if: steps.scope.outputs.code == 'true'
         run: |
           xcodebuild -version
-          xcodebuild test -quiet -scheme MinorIDE -destination 'platform=macOS,arch=arm64'
+          sysctl -n hw.ncpu
+          xcodebuild build-for-testing -quiet -scheme MinorIDE -destination 'platform=macOS,arch=arm64' COMPILER_INDEX_STORE_ENABLE=NO
+
+      - name: Test
+        if: steps.scope.outputs.code == 'true'
+        run: xcodebuild test-without-building -quiet -scheme MinorIDE -destination 'platform=macOS,arch=arm64'
 
       - name: Save DerivedData
         if: success() && steps.scope.outputs.code == 'true' && github.ref == 'refs/heads/main'
