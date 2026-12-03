@@ -27,13 +27,13 @@ final class FindBar: NSView, NSSearchFieldDelegate {
 	init(controller: FindController) {
 		self.controller = controller
 		super.init(frame: .zero)
-		findField.placeholderString = Strings.common.find
+		findField.placeholderString = Strings.find.findField
 		findField.delegate = self
 		findField.sendsSearchStringImmediately = true
-		findField.setAccessibilityLabel(Strings.common.find)
-		replaceField.placeholderString = Strings.common.replace
+		findField.setAccessibilityLabel(Strings.find.findField)
+		replaceField.placeholderString = Strings.find.replaceField
 		replaceField.delegate = self
-		replaceField.setAccessibilityLabel(Strings.common.replace)
+		replaceField.setAccessibilityLabel(Strings.find.replaceField)
 
 		navigation.segmentCount = 2
 		navigation.trackingMode = .momentary
@@ -105,7 +105,7 @@ final class FindBar: NSView, NSSearchFieldDelegate {
 			replaceField.widthAnchor.constraint(equalTo: findField.widthAnchor),
 		])
 		setAccessibilityRole(.group)
-		setAccessibilityLabel(Strings.common.find)
+		setAccessibilityLabel(Strings.find.findField)
 		controller.onUpdate = { [weak self] in self?.updateStatus() }
 	}
 

@@ -483,6 +483,7 @@
 	},
 	"find": {
 		"all": "All",
+		"findField": "Find",
 		"findNext": "Find Next",
 		"findPrevious": "Find Previous",
 		"invalidPattern": "Invalid pattern",
@@ -494,6 +495,7 @@
 		"preserveCase": "Preserve Case",
 		"regularExpression": "Regular Expression",
 		"replaceAll": "Replace All",
+		"replaceField": "Replace",
 		"wholeWord": "Whole Word"
 	},
 	"findInFiles": {
