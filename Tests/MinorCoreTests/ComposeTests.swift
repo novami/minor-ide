@@ -27,6 +27,22 @@ final class ComposeTests: XCTestCase {
 		XCTAssertNil(Compose.services(config: Data("no".utf8), root: root))
 	}
 
+	func testBuildsAndProvidersReachingOut() throws {
+		let config = """
+		{"services": {
+		  "app": {"build": {"context": "/tmp/shop", "additional_contexts": {"c": "/Users/x/src", "d": "docker-image://alpine"},
+		                    "ssh": {"default": null}, "secrets": [{"source": "key"}]}},
+		  "ai": {"provider": {"type": "model"}},
+		  "ok": {"build": {"context": "/tmp/shop/app"}}
+		}, "secrets": {"key": {"file": "/Users/x/.ssh/id"}}}
+		"""
+		let services = try XCTUnwrap(Compose.services(config: Data(config.utf8), root: root))
+		XCTAssertEqual(services.map(\.name), ["ai", "app", "ok"])
+		XCTAssertEqual(services[0].risks, [.provider("model")])
+		XCTAssertEqual(services[1].risks, [.build("/Users/x/src"), .sshAgent, .mount("/Users/x/.ssh/id")])
+		XCTAssertEqual(services[2].risks, [])
+	}
+
 	func testStateOfContainersAsLinesOrArray() {
 		let line = #"{"Service":"web","State":"running","Status":"Up 2 minutes","Publishers":"#
 			+ #"[{"PublishedPort":8080,"TargetPort":80},{"PublishedPort":8080,"TargetPort":80},{"PublishedPort":0,"TargetPort":9}]}"#

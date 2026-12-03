@@ -21,10 +21,10 @@ connections.
 |---|---|---|
 | Stolen stored secrets | malware reads files in `~/Library` | passwords only in the Keychain (login keychain, no iCloud), settings files hold only item IDs; a project's items have Keychain accounts of their own |
 | Malicious project | `.git/config` hooks, Composer scripts, PHPStan bootstrap files and extensions, formatter configurations and rules, a shell prompt that runs Git | **Restricted Mode**: until the user trusts the project, no Git, gopls, PHP, PHPStan, formatter, Composer or Run command is started for it and no shell starts by itself; built-in parsers still work because they never execute code; trust is stored per path outside the project |
-| Hostile project files | a `.gitignore` or `.editorconfig` pattern that takes forever to match | globs match without backtracking; the PHP parser has a nesting and time limit; messages of a language server have a size limit |
+| Hostile project files | a `.gitignore` or `.editorconfig` pattern that takes forever to match, a link to `/dev/zero` or a FIFO in place of a settings file | globs match without backtracking; project settings files are read only as regular files within a size limit; the PHP parser has a nesting and time limit; messages of a language server have a size limit |
 | Terminal output | a remote host reads the clipboard or disguises a link | OSC 52 can neither read nor write the clipboard; links open only for `http`, `https` and `mailto` |
 | Credentials in a clone address | a token in the process table and `.git/config` | addresses with a password or token are refused; `http://` and `git://` are refused; hooks and the `ext` transport are off |
-| Docker escape to the host | a Compose file with privileged mode, host sharing or a mount of `~` | no Docker command in Restricted Mode; before Up the files are read again and such settings must be confirmed (a warning, not a sandbox: builds and images run what the project says); Down and removal of containers never remove volumes, images are never removed by force, and both removals say first what goes away |
+| Docker escape to the host | a Compose file with privileged mode, host sharing, a mount of `~`, a `provider` program, a build reading folders outside the project or using the SSH agent | no Docker command in Restricted Mode; before Up the files are read again and such settings must be confirmed; service names are passed after `--` (a warning, not a sandbox: builds and images run what the project says); Down and removal of containers never remove volumes, images are never removed by force, and both removals say first what goes away |
 | PHP in a container | a project names another service or program in `.minoride/local.json` | read only in trusted projects, only a service the Compose file declares; no fallback to another PHP; paths in reports are mapped back and only files inside the project are linked |
 | Man in the middle | forged SSH host | Git runs SSH with `StrictHostKeyChecking=yes` (unless `GIT_SSH_COMMAND` is already set); a database tunnel asks before trusting an unknown host key and refuses a changed one |
 | Forged update | compromised GitHub account | MinorUpdater: HTTPS only, SHA-256 of the archive, same Developer ID Team ID, no downgrade |
@@ -97,16 +97,19 @@ are recognized by name only: arguments named like one (or holding an address wit
 not stored and are masked in the Debug panel, and a condition or watch comparing such a name with a
 literal is not stored.
 
+## Run, tests and Git
+
+Run commands are fixed argument lists without a composed shell string; Composer scripts and tests
+run code of the project, so they need a trusted project. A test run writes its report to the user's
+temporary folder, deleted once read; only files inside the project are linked from it. A commit,
+branch switch, pull or push from the Git panel runs the project's Git hooks and the transports its
+Git configuration allows; passwords come only from the SSH agent or a Git credential helper.
+
 ## Planned
 
-Not built yet; each needs its protection and test when it is: server connections
-(TLS that always verifies, `known_hosts` confirmation, secrets only through stdin or askpass)
-and run configurations (off in Restricted Mode). Run commands are
-fixed argument lists without a composed shell string; Composer scripts and tests run code of the
-project. A commit, branch switch, pull or push from the Git panel runs the project's Git hooks
-and the transports its Git configuration allows; passwords come only from SSH agent or a Git
-credential helper. A test run writes its report to the user's temporary folder, deleted once read; only
-files inside the project are linked from it.
+Not built yet; each needs its protection and test when it is: server connections (TLS that always
+verifies, `known_hosts` confirmation, secrets only through stdin or askpass) and run configurations
+(off in Restricted Mode).
 
 ## Code rules
 

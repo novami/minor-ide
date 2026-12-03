@@ -57,7 +57,7 @@ nonisolated public struct EditorConfigFile: Sendable {
 nonisolated public enum EditorConfig {
 	/// Collects properties for a file from `.editorconfig` files in its directory and the parents,
 	/// stopping at `root = true`. Closer files win.
-	public static func properties(forFile path: String, read: (String) -> String? = { try? String(contentsOfFile: $0, encoding: .utf8) }) -> [String: String] {
+	public static func properties(forFile path: String, read: (String) -> String? = { BoundedRead.text(URL(fileURLWithPath: $0)) }) -> [String: String] {
 		var files: [(dir: String, file: EditorConfigFile)] = []
 		var dir = (path as NSString).deletingLastPathComponent
 		while true {
