@@ -20,7 +20,7 @@ MinorIDE is a native macOS IDE for PHP and Go, written in Swift for Apple Silico
 
 ## Localization
 
-Every UI text is `Strings.<key>`. Add the English text to `Resources/Localization/en-US.json` and the Czech to `cs-CZ.json`, run `Tools/l10n.sh generate`, and commit the JSON files with `Strings.swift` in one commit. Czech must stay complete and unused keys fail the check (`ToolingTests`). Adding a language means adding one file.
+Every UI text is `Strings.<key>`. Add the English text to `Resources/Localization/en-US.json` and the Czech and German to `cs-CZ.json` and `de-DE.json`, run `Tools/l10n.sh generate`, and commit the JSON files with `Strings.swift` in one commit. Czech and German must stay complete and unused keys fail the check (`ToolingTests`). Adding a language means adding one file.
 
 ## UI
 

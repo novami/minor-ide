@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Mehrere Cursor, Zeilenbefehle, Kommentare, Klammern, Code-Faltung und der geteilte Editor.">
+<title>Bearbeiten</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Hilfe-Startseite</a></nav>
+<main>
+<h1>Bearbeiten</h1>
+<h2>Mehrere Cursor und Auswahlen</h2>
+<ul>
+<li>Mit ⌥-Klick fügen Sie einen Cursor hinzu. Mit ⌥-Ziehen wählen Sie eine Spalte aus.</li>
+<li><b>Bearbeiten › Nächstes Vorkommen auswählen</b> (⌃G) fügt den nächsten Treffer der Auswahl hinzu. ⌃⌘G wählt alle aus.</li>
+<li>Esc kehrt zu einem einzelnen Cursor zurück.</li>
+</ul>
+<h2>Zeilen</h2>
+<p><b>Zeile duplizieren</b> (⇧⌘D) und <b>Zeile nach oben/unten verschieben</b> (⌥⌘↑ / ⌥⌘↓) wirken auf jede ausgewählte Zeile.</p>
+<h2>Kommentare und Klammern</h2>
+<p><b>Auswahl auskommentieren</b> (⌘/) kommentiert die ausgewählten Zeilen im Kommentarstil der Sprache aus oder wieder ein. Klammern und Anführungszeichen werden für Sie geschlossen, ein eingetipptes schließendes Zeichen wird übersprungen, und ausgewählter Text wird umschlossen. Return zwischen Klammern rückt die neue Zeile ein. Innerhalb von Zeichenketten und Kommentaren geschieht nichts davon.</p>
+<h2>Code-Faltung</h2>
+<p>Klicken Sie auf den Pfeil in der Randspalte oder verwenden Sie <b>Darstellung › Code-Faltung</b>: falten (⌥⌘←), entfalten (⌥⌘→), alle falten (⌥⇧⌘←) und alle entfalten (⌥⇧⌘→).</p>
+<h2>Schrift</h2>
+<p><b>Einstellungen › Allgemein</b> legt die Schrift und die Größe für jeden Editor fest. Geöffnete Dateien ändern sich sofort. Der Standard „Automatisch“ ist Menlo in Größe 13, wenn ein Display ohne Retina angeschlossen ist (die Systemschrift zeichnet Akzente dort zu dünn), und sonst die Monospace-Systemschrift in Größe 13.</p>
+<h2>Zeilenumbruch</h2>
+<p><b>Darstellung › Zeilen umbrechen</b> (oder Einstellungen › Allgemein) schaltet den Umbruch in jedem Editor ein. Eine Zeile wird bei der Zeilenlänge aus dem Tab „Format“ umbrochen (120 Zeichen ohne diese Angabe), wenn möglich nach einem Leerzeichen. Die Pfeiltasten nach oben und unten sowie ⌘← / ⌘→ bewegen sich um Zeilen auf dem Bildschirm, ⌃A und ⌃E um ganze Textzeilen. Große und minifizierte Dateien werden nicht umbrochen. Zeilen ohne Umbruch und ein Fenster, das schmaler als die Zeilenlänge ist, scrollen waagerecht (Trackpad oder Scrollleiste). Der Editor folgt außerdem dem Cursor.</p>
+<h2>Fixierte umgebende Zeilen</h2>
+<p>Beim Scrollen bleiben die Zeilen, die die Klasse, Funktion und Blöcke um den oberen Rand des Editors öffnen (bis zu drei), über dem Text fixiert. Sie werden anhand der Einrückung gefunden. Klicken Sie auf eine Zeile, um dorthin zu springen. <b>Darstellung › Umgebende Zeilen fixieren</b> (oder Einstellungen › Allgemein) schaltet sie aus.</p>
+<h2>Text ziehen und Nachschlagen</h2>
+<p>Ziehen Sie ausgewählten Text, um ihn zu verschieben (mit gedrückter ⌥-Taste wird er kopiert) oder in ein anderes Programm zu bringen. Von anderswo gezogener Text wird eingefügt. Mit Force Click auf ein Wort, mit ⌃⌘D oder mit <b>Nachschlagen</b> im Kontextmenü sehen Sie es im Lexikon.</p>
+<h2>Bedienungshilfen</h2>
+<p>Der Editor funktioniert mit VoiceOver und Sprachsteuerung. Mit <b>Kontrast erhöhen</b> (Systemeinstellungen › Bedienungshilfen › Anzeige) werden Syntaxfarben und Hervorhebungen stärker. <b>Bewegung reduzieren</b> schaltet die Animationen der Bereiche aus.</p>
+<h2>Geteilter Editor</h2>
+<p><b>Darstellung › Editor nebeneinander teilen</b> oder <b>Editor übereinander teilen</b> zeigt die Datei zweimal an. Jeder Teil behält seinen eigenen Cursor und seine Scrollposition. Mit ⌥-Klick auf eine Datei im Baum zeigen Sie eine andere Datei im anderen Teil an. ⌘W schließt den aktiven Teil. Der Fenstertitel, das Sichern und das Menü „Format“ folgen dem aktiven Teil.</p>
+<h2>Syntaxfärbung</h2>
+<p>Go, PHP, Latte, NEON, SQL, JSON, JavaScript und TypeScript, CSS und SCSS, HTML, XML und SVG, YAML, Shell-Skripte, Dockerfile, Makefile, .env und Markdown. Die Farben folgen dem hellen und dem dunklen Modus.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Zeilenenden, Einrückung, Codierung, .editorconfig und Einstellungsdateien.">
+<title>Dateiformat und Einstellungen</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Hilfe-Startseite</a></nav>
+<main>
+<h1>Dateiformat und Einstellungen</h1>
+<p>Die Statusleiste unter dem Editor zeigt die Cursorposition, die Sprache und wie die Datei gesichert wird: Zeilenenden, Einrückung und Codierung. Klicken Sie auf eines der letzten drei, um es für die aktuelle Datei zu ändern. Eine vorhandene Datei behält ihre Zeilenenden und ihre Einrückung.</p>
+<h2>Menü „Format“</h2>
+<p>Ändern Sie <b>Zeilenenden</b>, <b>Einrückung</b> und <b>Tab-Breite</b> der aktuellen Datei. Eine Datei mit gemischten Zeilenenden wird als <i>Gemischt</i> angezeigt und beim Sichern vereinheitlicht.</p>
+<h2>Standardwerte und Einstellungen</h2>
+<p>Die Standardwerte folgen den üblichen Standards der jeweiligen Sprache (PSR-12 für PHP, gofmt für Go). Sie lassen sich ändern, in aufsteigender Priorität, in:</p>
+<ol>
+<li>Ihren Einstellungen: <b>MinorIDE › Einstellungen…</b> (⌘,), Tab <b>Formatierung</b>, für alle Sprachen oder eine einzelne Sprache (gespeichert in <code>settings.json</code>, die <b>settings.json öffnen</b> anzeigt).</li>
+<li>dem Projekt: <code>.minoride/settings.json</code> im Projektordner.</li>
+<li><code>.editorconfig</code>-Dateien.</li>
+</ol>
+<p>Änderungen an diesen Dateien gelten sofort für geöffnete Dateien. Eine Datei, deren Format Sie im Menü „Format“ geändert haben, behält Ihre Wahl.</p>
+<p>Wenn der Text Zeichen enthält, die die Codierung der Datei nicht speichern kann (zum Beispiel € in ISO-8859-2), fragt MinorIDE vor dem Sichern nach und bietet an, die Datei stattdessen in UTF-8 zu sichern.</p>
+<h2>Werkzeuge</h2>
+<p><b>MinorIDE › Einstellungen…</b>, Tab <b>Werkzeuge</b>, zeigt, welche externen Werkzeuge (git, go, gopls, php …) gefunden wurden, mit ihren Versionen, und wie sich ein fehlendes installieren lässt. MinorIDE findet sie über den PATH Ihrer Login-Shell, daher funktionieren mit Homebrew installierte Werkzeuge auch dann, wenn MinorIDE aus dem Finder geöffnet wird.</p>
+<p>Das Sichern erfolgt atomar und behält Dateiberechtigungen und symbolische Links bei.</p>
+</main>
+</body>
+</html>
