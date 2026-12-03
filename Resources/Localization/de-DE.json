@@ -662,7 +662,8 @@
 		"statusIdle": "Noch nicht gesucht.",
 		"statusNotConfigured": "Updates sind in diesem Build nicht eingerichtet (kein Update-Feed und kein Signaturschlüssel).",
 		"statusUpToDate": "MinorIDE ist auf dem neuesten Stand.",
-		"tab": "Updates"
+		"tab": "Updates",
+		"unsignedBuild": "Updates sind für nicht signierte Builds deaktiviert."
 	},
 	"usages": {
 		"emptyHint": "Verwendungen eines Symbols erscheinen hier. Verwenden Sie Navigieren › Verwendungen suchen in einem Editor.",

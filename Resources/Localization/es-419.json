@@ -662,7 +662,8 @@
 		"statusIdle": "Aún no se ha comprobado.",
 		"statusNotConfigured": "Las actualizaciones no están configuradas en esta compilación (sin canal de actualización ni clave de firma).",
 		"statusUpToDate": "MinorIDE está actualizado.",
-		"tab": "Actualizaciones"
+		"tab": "Actualizaciones",
+		"unsignedBuild": "Las actualizaciones están desactivadas en las compilaciones sin firmar."
 	},
 	"usages": {
 		"emptyHint": "Aquí aparecen los usos de un símbolo. Usa Navegar › Buscar usos en un editor.",

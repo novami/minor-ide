@@ -17,6 +17,11 @@ struct UpdatesSettingsView: View {
 		}
 	}
 
+	/// The updater package reports its reasons in English, the one we know is shown translated.
+	private static func localized(_ reason: String) -> String {
+		reason == "Updates are disabled for unsigned builds" ? Strings.updates.unsignedBuild : reason
+	}
+
 	var body: some View {
 		Form {
 			Section {
@@ -31,7 +36,7 @@ struct UpdatesSettingsView: View {
 				}
 				Text(status).font(.callout).foregroundStyle(.secondary)
 				if case .failed(let message) = updater.state { Text(message).font(.callout).foregroundStyle(.red) }
-				if case .unavailable(let reason) = updater.state { Text(reason).font(.callout).foregroundStyle(.secondary) }
+				if case .unavailable(let reason) = updater.state { Text(Self.localized(reason)).font(.callout).foregroundStyle(.secondary) }
 				HStack {
 					Button(Strings.updates.checkNow) { Task { await updater.checkForUpdates() } }
 						.disabled(!updater.isAvailable || updater.state == .checking)

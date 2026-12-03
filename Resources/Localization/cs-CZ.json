@@ -704,7 +704,8 @@
 		"statusIdle": "Zatím nekontrolováno.",
 		"statusNotConfigured": "V tomto sestavení nejsou aktualizace nastavené (chybí zdroj aktualizací nebo klíč podpisu).",
 		"statusUpToDate": "MinorIDE je aktuální.",
-		"tab": "Aktualizace"
+		"tab": "Aktualizace",
+		"unsignedBuild": "Aktualizace jsou u nepodepsaných sestavení vypnuté."
 	},
 	"usages": {
 		"emptyHint": "Zde se zobrazují použití symbolu. V editoru zvolte Navigace › Najít použití.",

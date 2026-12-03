@@ -115,6 +115,43 @@ final class ToolingTests: XCTestCase {
 	}
 
 
+	/// The Help book: sources valid in every language and the generated files up to date (CI gate).
+	func testShippedHelpIsValidAndUpToDate() throws {
+		let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+		var report = Validator.Report()
+		let (_, english) = try XCTUnwrap(Validator.read(root.appendingPathComponent("Resources/Localization/en-US.json"), into: &report))
+		let output = HelpGenerator(sources: root.appendingPathComponent("Tools/Help"), required: ["cs-CZ", "de-DE", "es-419", "fr-FR"],
+		                           keptLabels: HelpGenerator.keptLabels(of: english)).run()
+		XCTAssertTrue(output.report.errors.isEmpty, output.report.errors.joined(separator: "\n"))
+		let book = root.appendingPathComponent("Resources/MinorIDE.help/Contents/Resources")
+		for (path, text) in output.files {
+			XCTAssertEqual(try? String(contentsOf: book.appendingPathComponent(path), encoding: .utf8), text, "\(path) is out of date, run Tools/l10n.sh generate")
+		}
+	}
+
+	func testHelpGeneratorFindsProblems() throws {
+		let page = "<html lang=\"{{lang}}\">\n<p>{{a.one}}</p>\n<p>{{a.two}}</p>\n"
+		func texts(_ locale: String, _ body: String) -> String {
+			let meta = "\"$meta\": { \"locale\": \"" + locale + "\", \"name\": \"N\", \"englishName\": \"N\", \"plural\": { \"one\": \"i = 1 and v = 0\" } }"
+			return "{ " + meta + ", " + body + " }"
+		}
+		let dir = FileManager.default.temporaryDirectory.appendingPathComponent("HelpTests-\(UUID().uuidString)")
+		try FileManager.default.createDirectory(at: dir.appendingPathComponent("Pages"), withIntermediateDirectories: true)
+		try FileManager.default.createDirectory(at: dir.appendingPathComponent("Texts"), withIntermediateDirectories: true)
+		defer { try? FileManager.default.removeItem(at: dir) }
+		try page.write(to: dir.appendingPathComponent("Pages/p.html"), atomically: true, encoding: .utf8)
+		try texts("en-US", #""a": { "one": "Use <b>Run › Debug File</b>", "two": "Two", "three": "Unused" }"#)
+			.write(to: dir.appendingPathComponent("Texts/en-US.json"), atomically: true, encoding: .utf8)
+		try texts("cs-CZ", #""a": { "one": "Použij <b>Spustit › Ladit soubor</b>" }"#)
+			.write(to: dir.appendingPathComponent("Texts/cs-CZ.json"), atomically: true, encoding: .utf8)
+		let output = HelpGenerator(sources: dir, required: ["cs-CZ"], keptLabels: ["Debug File"]).run()
+		for text in ["\"Debug File\" stays English", "a.two is not translated", "a.three is not used in any page"] {
+			XCTAssertTrue(output.report.errors.contains { $0.contains(text) }, text)
+		}
+		XCTAssertEqual(output.files["cs.lproj/p.html"]?.contains("<html lang=\"cs\">"), true)
+		XCTAssertEqual(output.files["cs.lproj/p.html"]?.contains("<p>Two</p>"), true) // falls back to English
+	}
+
 	func write(_ files: [String: String]) throws -> URL {
 		let dir = FileManager.default.temporaryDirectory.appendingPathComponent("L10nTests-\(UUID().uuidString)")
 		try FileManager.default.createDirectory(at: dir.appendingPathComponent("Sources"), withIntermediateDirectories: true)
