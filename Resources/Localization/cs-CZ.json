@@ -288,6 +288,7 @@
 	},
 	"find": {
 		"all": "Vše",
+		"findField": "Najít",
 		"findNext": "Najít další",
 		"findPrevious": "Najít předchozí",
 		"invalidPattern": "Neplatný výraz",
@@ -301,6 +302,7 @@
 		"preserveCase": "Zachovat velikost písmen",
 		"regularExpression": "Regulární výraz",
 		"replaceAll": "Nahradit vše",
+		"replaceField": "Nahradit",
 		"wholeWord": "Celá slova"
 	},
 	"findInFiles": {

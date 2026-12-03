@@ -266,6 +266,7 @@
 	},
 	"find": {
 		"all": "Todo",
+		"findField": "Buscar",
 		"findNext": "Buscar siguiente",
 		"findPrevious": "Buscar anterior",
 		"invalidPattern": "Patrón no válido",
@@ -277,6 +278,7 @@
 		"preserveCase": "Conservar mayúsculas",
 		"regularExpression": "Expresión regular",
 		"replaceAll": "Reemplazar todo",
+		"replaceField": "Reemplazar",
 		"wholeWord": "Palabra completa"
 	},
 	"findInFiles": {

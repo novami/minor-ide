@@ -487,6 +487,7 @@ nonisolated extension L10n {
 		},
 		"find": {
 			"all": "All",
+			"findField": "Find",
 			"findNext": "Find Next",
 			"findPrevious": "Find Previous",
 			"invalidPattern": "Invalid pattern",
@@ -498,6 +499,7 @@ nonisolated extension L10n {
 			"preserveCase": "Preserve Case",
 			"regularExpression": "Regular Expression",
 			"replaceAll": "Replace All",
+			"replaceField": "Replace",
 			"wholeWord": "Whole Word"
 		},
 		"findInFiles": {
@@ -1349,6 +1351,7 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum find {
 		public static var all: String { L10n.string("find.all") }
+		public static var findField: String { L10n.string("find.findField") }
 		public static var findNext: String { L10n.string("find.findNext") }
 		public static var findPrevious: String { L10n.string("find.findPrevious") }
 		public static var invalidPattern: String { L10n.string("find.invalidPattern") }
@@ -1357,6 +1360,7 @@ nonisolated public enum Strings {
 		public static var preserveCase: String { L10n.string("find.preserveCase") }
 		public static var regularExpression: String { L10n.string("find.regularExpression") }
 		public static var replaceAll: String { L10n.string("find.replaceAll") }
+		public static var replaceField: String { L10n.string("find.replaceField") }
 		public static var wholeWord: String { L10n.string("find.wholeWord") }
 	}
 	nonisolated public enum findInFiles {

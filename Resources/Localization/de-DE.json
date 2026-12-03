@@ -266,6 +266,7 @@
 	},
 	"find": {
 		"all": "Alle",
+		"findField": "Suchen",
 		"findNext": "Weitersuchen",
 		"findPrevious": "Rückwärts suchen",
 		"invalidPattern": "Ungültiges Muster",
@@ -277,6 +278,7 @@
 		"preserveCase": "Schreibweise beibehalten",
 		"regularExpression": "Regulärer Ausdruck",
 		"replaceAll": "Alle ersetzen",
+		"replaceField": "Ersetzen",
 		"wholeWord": "Ganzes Wort"
 	},
 	"findInFiles": {
