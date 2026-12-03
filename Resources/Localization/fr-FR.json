@@ -41,18 +41,12 @@
 	},
 	"clone": {
 		"alreadyExistsFolder": "« {name} » existe déjà dans ce dossier.",
-		"cancelling": "Annulation…",
-		"clone": "Cloner",
 		"cloneFailed": "Le clonage a échoué.",
-		"cloneInto": "Cloner dans",
 		"cloneWasCancelled": "Le clonage a été annulé.",
 		"folderName": "Nom du dossier",
 		"gitNotInstalled": "Git n’est pas installé. Installez les outils en ligne de commande avec « xcode-select --install ».",
 		"gitNotStarted": "Git n’a pas pu être démarré.",
 		"passwordInAddress": "Retirez le mot de passe ou le jeton de l’adresse. Git le demande au Trousseau ou à SSH.",
-		"repository": "Dépôt",
-		"repositoryAddress": "Adresse du dépôt",
-		"title": "Cloner un dépôt Git",
 		"unencryptedAddress": "Les adresses non chiffrées sont refusées. Utilisez https ou ssh."
 	},
 	"codeActions": {
@@ -125,16 +119,7 @@
 	},
 	"completion": {
 		"completions": "Complétions",
-		"constant": "Constante",
-		"field": "Champ",
-		"function": "Fonction",
-		"keyword": "Mot-clé",
-		"method": "Méthode",
-		"package": "Paquet",
-		"plainText": "Texte",
-		"snippet": "Extrait",
-		"type": "Type",
-		"variable": "Variable"
+		"plainText": "Texte"
 	},
 	"connection": {
 		"availableIn": "Disponible dans",
@@ -170,7 +155,6 @@
 		"connectionLost": "La connexion au serveur a été perdue. {reason}",
 		"connectionTimedOut": "Le serveur n’a pas répondu à temps.",
 		"copyName": "Copier le nom",
-		"copyNotSupported": "COPY depuis ou vers l’application n’est pas pris en charge.",
 		"copyRows": "Copier les lignes",
 		"copyValue": "Copier la valeur",
 		"disconnect": "Se déconnecter",
@@ -196,7 +180,6 @@
 		"protocolError": "Le serveur a envoyé une réponse inattendue.",
 		"rememberSecret": "Mémoriser dans le Trousseau",
 		"results": "Résultats",
-		"rollBack": "Annuler la transaction",
 		"rollBackInfo": "Une transaction est ouverte. Désactiver l’écriture reconnecte et abandonne ses modifications.",
 		"rollBackQuestion": "Abandonner la transaction ouverte ?",
 		"rowCount": {
@@ -230,79 +213,29 @@
 		"writeTransactionRefused": "L’écriture n’est pas autorisée : la transaction ouverte en écriture a été annulée."
 	},
 	"debug": {
-		"addWatch": "Surveiller une expression",
-		"arguments": "Arguments",
 		"argumentsDetail": "Séparés par des espaces, les guillemets regroupent les espaces. Une ligne qui ressemble à un mot de passe ou à un jeton n’est pas enregistrée et dure jusqu’à la fermeture de l’application.",
-		"argumentsHidden": "masqués",
 		"argumentsTitle": "Arguments du programme dans {folder}",
 		"argumentsUnclosed": "Un guillemet ou une barre oblique inverse reste ouvert.",
-		"breakpointRejected": "Le point d’arrêt à {file}:{line} n’a pas été défini : {message}",
-		"condition": "Condition du point d’arrêt…",
-		"conditionFailed": "La condition du point d’arrêt a échoué : {message}",
-		"conditionHint": "Expression Go, p. ex. i > 10. Vide pour aucune",
-		"conditionTitle": "S’arrêter à la ligne {line} lorsque",
-		"ended": "Le programme est terminé.",
-		"exited": "Le programme s’est terminé avec le statut {status}.",
-		"failed": "Le débogage n’a pas démarré.",
-		"file": "Déboguer le fichier",
-		"frames": "Cadres",
-		"goroutine": "Goroutine",
 		"noCalls": "L’appel de fonctions du programme n’est pas pris en charge.",
-		"notFound": "dlv introuvable. Installez-le avec : go install github.com/go-delve/delve/cmd/dlv@latest",
-		"output": "Sortie du programme",
-		"panel": "Débogage",
-		"panelEmpty": "Déboguez un fichier Go ou ses tests depuis le menu Exécution. Cliquez sur un numéro de ligne pour définir un point d’arrêt.",
-		"panicked": "Panique : {message}",
-		"pause": "Pause",
-		"paused": "En pause.",
-		"rememberArguments": "Mémoriser et afficher dans le panneau Débogage",
-		"removeWatch": "Retirer la surveillance",
-		"resume": "Continuer",
-		"show": "Afficher le débogueur",
-		"start": "Déboguer",
-		"startedWith": "Arguments : {arguments}",
-		"starting": "Compilation…",
-		"stepInto": "Entrer dans",
-		"stepOut": "Sortir de",
-		"stepOver": "Passer au-dessus",
-		"stop": "Arrêter le débogage",
-		"stopped": "Le débogage a été arrêté.",
+		"panelEmpty": "Déboguez un fichier Go ou ses tests depuis le menu Run. Cliquez sur un numéro de ligne pour définir un point d’arrêt.",
+		"rememberArguments": "Mémoriser et afficher dans le panneau Debug",
 		"testArgumentsDetail": "Options du binaire de test. Pour déboguer un cas d’un tableau, ajoutez son nom au motif : ^TestName$/^case_name$ (les espaces deviennent des tirets bas).",
-		"testArgumentsTitle": "Arguments des tests dans {folder}",
-		"testAtCursor": "Déboguer le test au curseur",
-		"testFile": "Déboguer les tests de ce paquet",
-		"toggleBreakpoint": "Activer ou désactiver le point d’arrêt",
-		"value": "Valeur",
-		"variables": "Variables",
-		"withArguments": "Déboguer avec des arguments…"
+		"testArgumentsTitle": "Arguments des tests dans {folder}"
 	},
 	"docker": {
-		"containers": "Conteneurs",
-		"containersRunning": {
-			"one": "{running} conteneur sur {count} est en cours d’exécution",
-			"other": "{running} conteneurs sur {count} sont en cours d’exécution"
-		},
 		"downDetail": {
 			"one": "{count} conteneur de cette application est supprimé avec son réseau. Les données dans les conteneurs sont perdues, les volumes sont conservés.",
 			"other": "{count} conteneurs de cette application sont supprimés avec leur réseau. Les données dans les conteneurs sont perdues, les volumes sont conservés."
 		},
 		"downQuestion": "Supprimer les conteneurs de cette application ?",
 		"failed": "La commande Docker a échoué.",
-		"imageCount": {
-			"one": "{count} image",
-			"other": "{count} images"
-		},
-		"images": "Images",
 		"imagesUsed": "Conteneurs créés à partir d’elles (Docker conserve une image dont un conteneur a besoin) :",
 		"loading": "Lecture de Docker…",
-		"logs": "Journaux",
 		"noComposeFile": "Le dossier du projet ne contient aucun fichier Compose.",
-		"notCreated": "aucun conteneur",
 		"notInstalled": "Docker n’est pas installé.",
 		"notRunning": "Docker n’est pas en cours d’exécution. Démarrez-le et actualisez.",
 		"panelEmpty": "Les services du fichier Compose du projet apparaissent ici.",
-		"phpIn": "Service Docker {name}",
-		"phpNoService": "Le fichier Compose ne déclare aucun service {name}. Choisissez à nouveau PHP dans Fichier › Chaînes d’outils…",
+		"phpNoService": "Le fichier Compose ne déclare aucun service {name}. Choisissez à nouveau PHP dans Fichier › Toolchains…",
 		"phpNotMounted": "Le service {name} ne monte pas le dossier du projet, son PHP ne peut donc pas fonctionner avec le projet.",
 		"phpRestricted": "PHP dans un conteneur est désactivé en mode restreint.",
 		"remove": "Supprimer",
@@ -329,12 +262,6 @@
 		"riskQuestion": "Démarrer des services ayant accès à ce Mac ?",
 		"riskSSHAgent": "peut utiliser les clés SSH de ce Mac pendant la construction",
 		"riskUnconfined": "désactive une protection ({option})",
-		"runningCount": {
-			"one": "{running} service sur {count} est en cours d’exécution",
-			"other": "{running} services sur {count} sont en cours d’exécution"
-		},
-		"services": "Services",
-		"showServices": "Services Docker",
 		"startAnyway": "Démarrer quand même",
 		"working": "Traitement…"
 	},
@@ -375,9 +302,6 @@
 		"convertIndentation": "Convertir l’indentation",
 		"encoding": "Encodage",
 		"indentation": "Indentation",
-		"lineEndingCR": "CR (Mac classique)",
-		"lineEndingCRLF": "CRLF (Windows)",
-		"lineEndingLF": "LF (macOS, Unix)",
 		"plainText": "Texte brut",
 		"spaceCount": {
 			"one": "{count} espace",
@@ -386,19 +310,6 @@
 		"tabs": "Tabulations"
 	},
 	"git": {
-		"added": "Ajouté",
-		"amend": "Modifier le dernier commit",
-		"branch": "Branche",
-		"branchName": "Nom de la branche",
-		"clean": "aucune modification",
-		"commit": "Commit",
-		"committed": "Dernier commit",
-		"committing": "Commit en cours…",
-		"conflicted": "Conflit",
-		"createBranch": "Créer la branche",
-		"deleted": "Supprimé",
-		"detached": "HEAD détachée",
-		"discard": "Annuler les modifications",
 		"discardDetail": "Les fichiers reviennent à leur état du dernier commit. Leurs versions actuelles sont placées dans la Corbeille.",
 		"discardQuestion": "Annuler les modifications de « {name} » ?",
 		"discardSeveralQuestion": {
@@ -406,40 +317,17 @@
 			"other": "Annuler les modifications de {count} fichiers ?"
 		},
 		"failed": "La commande Git a échoué.",
-		"fetch": "Fetch",
-		"fetching": "Fetch en cours…",
 		"inCommit": "Inclure {name} dans le commit",
-		"message": "Message de commit",
-		"modified": "Modifié",
-		"newBranch": "Nouvelle branche",
 		"newBranchDetail": "La branche part du commit actuel et emporte les modifications non validées.",
 		"noDiff": "Un fichier binaire ou très volumineux n’a pas de comparaison.",
 		"noRepository": "Ce n’est pas un dépôt Git.",
-		"noRepositoryTitle": "Aucun dépôt",
 		"openFile": "Ouvrir le fichier",
 		"panelEmpty": "Les modifications du dépôt Git du projet apparaissent ici.",
 		"publishTo": "Publie la branche sur {remote}",
-		"pull": "Pull",
-		"pulling": "Pull en cours…",
-		"push": "Push",
-		"pushing": "Push en cours…",
-		"renamed": "Renommé",
 		"restricted": "Git ne s’exécute pas en mode restreint.",
-		"showChanges": "Afficher les modifications",
-		"showDiff": "Comparer avec le dernier commit",
-		"stage": "Inclure dans le commit",
-		"stageAll": "Tout inclure",
-		"stagedCount": "{staged} sur {count} dans le commit",
-		"unstage": "Retirer du commit",
-		"untracked": "Non suivi",
-		"working": "Actuel"
+		"showChanges": "Afficher les modifications"
 	},
 	"gitGutter": {
-		"addedLines": "Lignes ajoutées",
-		"changedLines": "Lignes modifiées",
-		"committedLines": "Lignes du dernier commit",
-		"deletedLines": "Lignes supprimées",
-		"revert": "Restaurer",
 		"revertHint": "Remettre les lignes du dernier commit"
 	},
 	"hex": {
@@ -459,24 +347,9 @@
 		"install": "Installer",
 		"installGopls": "Installer gopls ?",
 		"installGoplsInfo": "L’intelligence du code Go nécessite gopls. MinorIDE exécute « {command} », qui le télécharge depuis le proxy de modules Go.",
-		"installing": "Installation…",
-		"log": "Journal du serveur de langage",
-		"lookingForGopls": "Recherche de gopls…",
 		"notInstalled": "Non installé. Installez-le avec go install.",
 		"notInstalledNoGo": "Non installé. Installez d’abord Go, puis gopls.",
-		"restart": "Redémarrer",
-		"restartingAfterCrash": "Redémarrage après un plantage ({attempt} sur 3)…",
-		"running": "En cours d’exécution",
-		"starting": "Démarrage…",
-		"startsWithGoFile": "Démarre à l’ouverture d’un fichier Go",
-		"stopped": "Arrêté",
-		"stoppedAfterCrashes": "Arrêté après des plantages répétés. Cliquez sur Redémarrer pour réessayer."
-	},
-	"latteSyntax": {
-		"mismatched": "« {found} » inattendu, « {expected} » attendu.",
-		"unclosed": "« {tag} » n’est pas fermé, « {closing} » attendu.",
-		"unopened": "« {tag} » ne ferme aucune balise.",
-		"unterminatedTag": "La balise n’est pas fermée."
+		"startsWithGoFile": "Démarre à l’ouverture d’un fichier Go"
 	},
 	"localHistory": {
 		"empty": "Aucune version enregistrée pour l’instant. Une copie du fichier est conservée à chaque enregistrement, pendant 14 jours.",
@@ -564,15 +437,6 @@
 			"other": "Afficher les {count} utilisations"
 		}
 	},
-	"neonSyntax": {
-		"badIndentation": "Indentation incorrecte.",
-		"duplicateKey": "Clé « {name} » en double.",
-		"invalidEscape": "Séquence d’échappement « {token} » non valide.",
-		"mixedIndentation": "Les tabulations et les espaces sont combinés de manière non valide.",
-		"tooDeep": "Le fichier est trop profondément imbriqué pour être vérifié.",
-		"unacceptableKey": "Ceci ne peut pas servir de clé.",
-		"unexpectedLineEnd": "Fin de ligne inattendue."
-	},
 	"panel": {
 		"bottomPanel": "Panneau du bas",
 		"databasesEmpty": "Les connexions aux bases de données MySQL, MariaDB, PostgreSQL et SQLite apparaîtront ici.",
@@ -600,34 +464,9 @@
 		"terminal": "Terminal",
 		"terminalEmpty": "Un terminal dans le dossier du projet apparaîtra ici.",
 		"tests": "Tests",
-		"testsEmpty": "Les échecs des tests lancés depuis le menu Exécution apparaîtront ici.",
+		"testsEmpty": "Les échecs des tests lancés depuis le menu Run apparaîtront ici.",
 		"usages": "Utilisations",
 		"usagesEmpty": "Les utilisations d’un symbole trouvées avec Navigation › Rechercher les utilisations apparaîtront ici."
-	},
-	"phpSyntax": {
-		"expected": "« {token} » attendu.",
-		"expectedClassName": "Nom de classe attendu.",
-		"expectedDeclaration": "Déclaration attendue.",
-		"expectedExpression": "Expression attendue.",
-		"expectedMember": "Membre de classe attendu.",
-		"expectedName": "Nom attendu.",
-		"expectedOffset": "Index de tableau attendu.",
-		"expectedStatement": "Instruction attendue.",
-		"expectedType": "Type attendu.",
-		"expectedVariable": "Variable attendue.",
-		"timeLimit": "La vérification du fichier prend trop de temps. Les erreurs suivantes ne sont pas affichées.",
-		"tooDeep": "Le code est trop profondément imbriqué pour être vérifié.",
-		"unknownClass": "Classe inconnue « {name} ».",
-		"unknownFunction": "Fonction inconnue « {name} ».",
-		"unusedImport": "Import inutilisé « {name} »."
-	},
-	"phpstan": {
-		"analyzeProject": "Analyser le projet avec PHPStan",
-		"analyzing": "PHPStan analyse…",
-		"failed": "PHPStan a échoué : {message}",
-		"noResult": "PHPStan n’a pas terminé.",
-		"notFound": "PHPStan introuvable. Ajoutez-le avec Composer ou installez-le de sorte qu’il soit dans votre PATH.",
-		"stopAnalysis": "Arrêter l’analyse PHPStan"
 	},
 	"problems": {
 		"errorCount": {
@@ -658,15 +497,10 @@
 		"someFilesFailed": "Certains fichiers n’ont pas pu être modifiés."
 	},
 	"run": {
-		"menu": "Exécution",
 		"noTests": "Le projet ne contient aucun test que MinorIDE puisse exécuter.",
 		"notFound": "{tool} introuvable. Installez-le ou ajoutez-le à votre PATH.",
 		"notRunnable": "Ce fichier ne peut pas être exécuté.",
-		"runAgain": "Exécuter à nouveau",
-		"runFile": "Exécuter le fichier",
-		"runTests": "Exécuter les tests",
-		"saveFirst": "Enregistrez d’abord « {name} ».",
-		"testFile": "Tester ce fichier"
+		"saveFirst": "Enregistrez d’abord « {name} »."
 	},
 	"savedList": {
 		"allProjects": "Tous les projets",
@@ -688,7 +522,6 @@
 		"addServer": "Ajouter un serveur",
 		"chooseKey": "Choisissez la clé privée du serveur.",
 		"editServer": "Modifier le serveur",
-		"ftps": "FTPS (FTP sur TLS)",
 		"logInWith": "Se connecter avec",
 		"loginFolder": "Dossier de connexion",
 		"productionHint": "Affiché en rouge. Les envois demandent une confirmation.",
@@ -766,13 +599,8 @@
 			"one": "{count} curseur",
 			"other": "{count} curseurs"
 		},
-		"detachedHead": "HEAD détachée à {commit}",
 		"encodingHint": "Encodage utilisé à l’enregistrement",
-		"gitBranch": "Branche Git : {branch}",
-		"goplsNotInstalled": "gopls non installé",
-		"goplsStopped": "gopls arrêté",
 		"indentSpaces": "{size} espaces",
-		"installingGopls": "Installation de gopls…",
 		"largeFileReadOnly": "Les fichiers de plus de 256 Mo s’ouvrent en lecture seule.",
 		"lineColumn": "Ligne {line}, colonne {column}",
 		"mixedLineEndings": "Mixtes → {lineEnding}",
@@ -783,17 +611,10 @@
 			"one": "{count} caractère sélectionné",
 			"other": "{count} caractères sélectionnés"
 		},
-		"startingGopls": "Démarrage de gopls…",
 		"statusBar": "Barre d’état",
 		"tabWidthValue": "Largeur de tabulation : {width}",
 		"tabsWithWidth": "Tabulations ({width})",
 		"undecodableReadOnly": "Le fichier contient des octets que son encodage ne peut pas afficher, il est donc en lecture seule."
-	},
-	"syntax": {
-		"unexpected": "« {token} » inattendu.",
-		"unexpectedEnd": "Fin de fichier inattendue.",
-		"unterminatedComment": "Le commentaire n’est pas fermé.",
-		"unterminatedString": "La chaîne n’est pas fermée."
 	},
 	"terminal": {
 		"closeTab": "Fermer l’onglet de terminal",
@@ -806,26 +627,13 @@
 		"tabs": "Onglets de terminal"
 	},
 	"testResults": {
-		"failedCount": {
-			"one": "{count} test échoué",
-			"other": "{count} tests échoués"
-		},
-		"passed": "Tous les tests ont réussi.",
-		"runFailed": "L’exécution a échoué. Consultez son onglet dans le terminal.",
-		"running": "Exécution des tests…"
+		"runFailed": "L’exécution a échoué. Consultez son onglet dans le terminal."
 	},
 	"toolchains": {
-		"defaultFromPath": "Par défaut depuis le PATH",
 		"info": "S’applique aux déclarations PHP, à PHPStan et à gopls dans ce projet. Un service Docker exécute aussi les fichiers PHP, les tests et Composer. Enregistré dans .minoride/local.json, non utilisé par le terminal.",
-		"menu": "Chaînes d’outils…",
-		"missing": "Non installé : {path}",
-		"title": "Chaînes d’outils de ce projet"
+		"missing": "Non installé : {path}"
 	},
 	"tools": {
-		"gitIntegration": "Intégration de Git",
-		"goCodeIntelligence": "Intelligence du code Go",
-		"goDebugging": "Débogage Go",
-		"goLanguageFeatures": "Fonctions du langage Go",
 		"installCommandLineTools": "Installez les outils en ligne de commande : xcode-select --install",
 		"installGo": "Installez Go depuis go.dev ou avec Homebrew : brew install go",
 		"installed": "Installé",
@@ -834,10 +642,7 @@
 		"partOfMacOS": "Fait partie de macOS.",
 		"pathFallback": "Le PATH de votre shell n’a pas pu être lu, MinorIDE cherche donc aussi dans /opt/homebrew/bin, /usr/local/bin et ~/go/bin.",
 		"pathInfo": "Les outils sont trouvés avec le PATH de votre shell de connexion. Un outil manquant ne désactive que ce qui en dépend.",
-		"phpContainer": "PHP dans un conteneur",
-		"phpstanFormatters": "PHPStan et formateurs",
 		"serverSync": "Synchronisation avec les serveurs",
-		"sshAndTunnels": "SSH, SFTP et tunnels",
 		"versionNeeds": "{version} (nécessite {minimum})"
 	},
 	"updates": {

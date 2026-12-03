@@ -26,6 +26,13 @@ nonisolated public struct CatalogMeta: Sendable {
 	public var labelSuffix = ":"
 	/// "title" when menu items and buttons use title case (English). Other languages use sentence case.
 	public var menuTitleCase = false
+	/// Only in the source language: messages and namespaces that stay in English in every language
+	/// (names of tools and technologies, Git, debugging, code terms). Translations of them are errors.
+	public var keepEnglish: [String] = []
+
+	public func keepsEnglish(_ key: String) -> Bool {
+		keepEnglish.contains { key == $0 || key.hasPrefix($0 + ".") }
+	}
 }
 
 /// One language file, flattened to dotted key paths.
@@ -50,7 +57,8 @@ nonisolated public struct Catalog: Sendable {
 		}
 		meta = CatalogMeta(locale: locale, name: metaTree["name"]?.string ?? "", englishName: metaTree["englishName"]?.string ?? "",
 		                   fallback: metaTree["fallback"]?.string, plural: plural,
-		                   labelSuffix: metaTree["labelSuffix"]?.string ?? ":", menuTitleCase: metaTree["menuCase"]?.string == "title")
+		                   labelSuffix: metaTree["labelSuffix"]?.string ?? ":", menuTitleCase: metaTree["menuCase"]?.string == "title",
+		                   keepEnglish: Self.strings(metaTree["keepEnglish"]))
 		pluralRules = try PluralRules(plural)
 		var messages: [String: Message] = [:]
 		var problems: [String] = []
@@ -59,6 +67,11 @@ nonisolated public struct Catalog: Sendable {
 		}
 		self.messages = messages
 		self.problems = problems
+	}
+
+	private static func strings(_ tree: JSONTree?) -> [String] {
+		guard case .array(let items)? = tree else { return [] }
+		return items.compactMap(\.string)
 	}
 
 	/// A catalog without messages.

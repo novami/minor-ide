@@ -68,12 +68,15 @@ nonisolated public struct Validator {
 		}
 		if sourceText.contains("\"\"\"#") { report.errors.append("\(sourceLanguage).json: must not contain \"\"\"#") }
 		checkNames(source, into: &report)
+		for entry in source.meta.keepEnglish where !source.messages.keys.contains(where: { $0 == entry || $0.hasPrefix(entry + ".") }) {
+			report.errors.append("en-US.json: keepEnglish entry \(entry) matches no message")
+		}
 		if let sources { checkUsage(source, sources: sources, into: &report) }
 
 		for url in files where url != sourceURL {
 			guard let (_, catalog) = Self.read(url, into: &report) else { continue }
 			let done = compare(catalog, with: source, into: &report)
-			report.completeness.append((catalog.meta.locale, done, source.messages.count))
+			report.completeness.append((catalog.meta.locale, done, source.messages.keys.filter { !source.meta.keepsEnglish($0) }.count))
 		}
 		for language in required where !report.completeness.contains(where: { $0.language == language }) {
 			report.errors.append("\(language).json is required but missing")
@@ -121,7 +124,10 @@ nonisolated public struct Validator {
 		for key in catalog.messages.keys.sorted() where source.messages[key] == nil {
 			report.errors.append("\(file): \(key) is not in en-US.json")
 		}
-		for key in source.messages.keys.sorted() {
+		for key in catalog.messages.keys.sorted() where source.messages[key] != nil && source.meta.keepsEnglish(key) {
+			report.errors.append("\(file): \(key) stays in English (keepEnglish in en-US.json) and must not be translated")
+		}
+		for key in source.messages.keys.sorted() where !source.meta.keepsEnglish(key) {
 			guard let original = source.messages[key] else { continue }
 			guard let message = catalog.messages[key] else {
 				if isRequired { report.errors.append("\(file): \(key) is not translated") }

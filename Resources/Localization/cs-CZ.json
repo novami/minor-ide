@@ -44,18 +44,12 @@
 	},
 	"clone": {
 		"alreadyExistsFolder": "„{name}“ v této složce už existuje.",
-		"cancelling": "Ruší se…",
-		"clone": "Klonovat",
 		"cloneFailed": "Klonování selhalo.",
-		"cloneInto": "Klonovat do",
 		"cloneWasCancelled": "Klonování bylo zrušeno.",
 		"folderName": "Název složky",
 		"gitNotInstalled": "Git není nainstalovaný. Nainstalujte Command Line Tools příkazem „xcode-select --install“.",
 		"gitNotStarted": "Git nešlo spustit.",
 		"passwordInAddress": "Odeberte z adresy heslo nebo token. Git si je vyžádá z Klíčenky nebo přes SSH.",
-		"repository": "Repozitář",
-		"repositoryAddress": "Adresa repozitáře",
-		"title": "Klonovat repozitář Git",
 		"unencryptedAddress": "Nešifrované adresy nejsou povolené. Použijte https nebo ssh."
 	},
 	"codeActions": {
@@ -134,16 +128,7 @@
 	},
 	"completion": {
 		"completions": "Návrhy doplnění",
-		"constant": "Konstanta",
-		"field": "Pole",
-		"function": "Funkce",
-		"keyword": "Klíčové slovo",
-		"method": "Metoda",
-		"package": "Balíček",
-		"plainText": "Text",
-		"snippet": "Šablona",
-		"type": "Typ",
-		"variable": "Proměnná"
+		"plainText": "Text"
 	},
 	"connection": {
 		"availableIn": "Dostupné v",
@@ -181,7 +166,6 @@
 		"connectionLost": "Spojení se serverem se přerušilo. {reason}",
 		"connectionTimedOut": "Server neodpověděl včas.",
 		"copyName": "Kopírovat název",
-		"copyNotSupported": "COPY z aplikace ani do ní není podporováno.",
 		"copyRows": "Kopírovat řádky",
 		"copyValue": "Kopírovat hodnotu",
 		"disconnect": "Odpojit",
@@ -209,7 +193,6 @@
 		"protocolError": "Server poslal neočekávanou odpověď.",
 		"rememberSecret": "Zapamatovat v Klíčence",
 		"results": "Výsledky",
-		"rollBack": "Vrátit zpět",
 		"rollBackInfo": "Je otevřená transakce. Vypnutím zápisu se spojení obnoví a její změny se zahodí.",
 		"rollBackQuestion": "Zahodit otevřenou transakci?",
 		"rowCount": {
@@ -245,60 +228,16 @@
 		"writeTransactionRefused": "Zápis není povolen: transakce otevřená pro zápis byla zrušena."
 	},
 	"debug": {
-		"addWatch": "Sledovat výraz",
-		"arguments": "Argumenty",
 		"argumentsDetail": "Oddělené mezerami, uvozovky drží mezery pohromadě. Řádek, který vypadá jako heslo nebo token, se neuloží a platí do ukončení aplikace.",
-		"argumentsHidden": "nezobrazují se",
 		"argumentsTitle": "Argumenty programu ve složce {folder}",
 		"argumentsUnclosed": "Uvozovka nebo zpětné lomítko nejsou uzavřené.",
-		"breakpointRejected": "Breakpoint na {file}:{line} se nepodařilo nastavit: {message}",
-		"condition": "Podmínka breakpointu…",
-		"conditionFailed": "Podmínku breakpointu nelze vyhodnotit: {message}",
-		"conditionHint": "Výraz v Go, např. i > 10. Prázdné = bez podmínky",
-		"conditionTitle": "Zastavit na řádku {line}, když",
-		"ended": "Program skončil.",
-		"exited": "Program skončil se stavem {status}.",
-		"failed": "Ladění se nespustilo.",
-		"file": "Ladit soubor",
-		"frames": "Rámce",
-		"goroutine": "Goroutina",
 		"noCalls": "Volání funkcí programu není podporováno.",
-		"notFound": "dlv nebyl nalezen. Nainstalujte ho příkazem: go install github.com/go-delve/delve/cmd/dlv@latest",
-		"output": "Výstup programu",
-		"panel": "Ladění",
-		"panelEmpty": "Ladění souboru Go nebo jeho testů spustíte z nabídky Spustit. Breakpoint nastavíte kliknutím na číslo řádku.",
-		"panicked": "Panic: {message}",
-		"pause": "Pozastavit",
-		"paused": "Pozastaveno.",
+		"panelEmpty": "Ladění souboru Go nebo jeho testů spustíte z nabídky Run. Breakpoint nastavíte kliknutím na číslo řádku.",
 		"rememberArguments": "Zapamatovat a ukázat v panelu Debug",
-		"removeWatch": "Přestat sledovat",
-		"resume": "Pokračovat",
-		"show": "Zobrazit ladění",
-		"start": "Ladit",
-		"startedWith": "Argumenty: {arguments}",
-		"starting": "Sestavuje se…",
-		"stepInto": "Krok dovnitř",
-		"stepOut": "Krok ven",
-		"stepOver": "Krok přes",
-		"stop": "Ukončit ladění",
-		"stopped": "Ladění ukončeno.",
 		"testArgumentsDetail": "Přepínače testovací binárky. Pro jeden případ tabulky doplňte jeho jméno do vzoru: ^TestName$/^jmeno_pripadu$ (z mezer jsou podtržítka).",
-		"testArgumentsTitle": "Argumenty testů ve složce {folder}",
-		"testAtCursor": "Ladit test pod kurzorem",
-		"testFile": "Ladit testy tohoto balíčku",
-		"toggleBreakpoint": "Přepnout breakpoint",
-		"value": "Hodnota",
-		"variables": "Proměnné",
-		"withArguments": "Ladit s argumenty…"
+		"testArgumentsTitle": "Argumenty testů ve složce {folder}"
 	},
 	"docker": {
-		"containers": "Kontejnery",
-		"containersRunning": {
-			"few": "Běží {running} z {count} kontejnerů",
-			"many": "Běží {running} z {count} kontejneru",
-			"one": "Běží {running} z {count} kontejneru",
-			"other": "Běží {running} z {count} kontejnerů"
-		},
 		"downDetail": {
 			"few": "Odstraní se {count} kontejnery této aplikace i se sítí. Data v kontejnerech se ztratí, svazky zůstanou.",
 			"many": "Odstraní se {count} kontejneru této aplikace i se sítí. Data v kontejnerech se ztratí, svazky zůstanou.",
@@ -307,22 +246,12 @@
 		},
 		"downQuestion": "Odstranit kontejnery této aplikace?",
 		"failed": "Příkaz Dockeru selhal.",
-		"imageCount": {
-			"few": "{count} obrazy",
-			"many": "{count} obrazu",
-			"one": "{count} obraz",
-			"other": "{count} obrazů"
-		},
-		"images": "Obrazy",
 		"imagesUsed": "Kontejnery z nich vytvořené (obraz, který kontejner potřebuje, Docker ponechá):",
 		"loading": "Načítání Dockeru…",
-		"logs": "Protokoly",
 		"noComposeFile": "Složka projektu nemá soubor Compose.",
-		"notCreated": "bez kontejneru",
 		"notInstalled": "Docker není nainstalovaný.",
 		"notRunning": "Docker neběží. Spusťte jej a obnovte seznam.",
 		"panelEmpty": "Zde se zobrazí služby ze souboru Compose projektu.",
-		"phpIn": "Služba Dockeru {name}",
 		"phpNoService": "Soubor Compose nedeklaruje službu {name}. Vyberte PHP znovu v nabídce File › Toolchains….",
 		"phpNotMounted": "Služba {name} nepřipojuje složku projektu, takže její PHP s projektem pracovat nemůže.",
 		"phpRestricted": "PHP v kontejneru je v omezeném režimu vypnuté.",
@@ -354,14 +283,6 @@
 		"riskQuestion": "Spustit služby s přístupem k tomuto Macu?",
 		"riskSSHAgent": "při sestavení může použít SSH klíče tohoto Macu",
 		"riskUnconfined": "vypíná ochranu ({option})",
-		"runningCount": {
-			"few": "Běží {running} z {count} služeb",
-			"many": "Běží {running} z {count} služby",
-			"one": "Běží {running} z {count} služby",
-			"other": "Běží {running} z {count} služeb"
-		},
-		"services": "Služby",
-		"showServices": "Služby Dockeru",
 		"startAnyway": "Přesto spustit",
 		"working": "Pracuje se…"
 	},
@@ -406,9 +327,6 @@
 		"convertIndentation": "Převést odsazení",
 		"encoding": "Kódování",
 		"indentation": "Odsazení",
-		"lineEndingCR": "CR (starý Mac OS)",
-		"lineEndingCRLF": "CRLF (Windows)",
-		"lineEndingLF": "LF (macOS, Unix)",
 		"plainText": "Prostý text",
 		"spaceCount": {
 			"few": "{count} mezery",
@@ -419,19 +337,6 @@
 		"tabs": "Tabulátory"
 	},
 	"git": {
-		"added": "Přidaný",
-		"amend": "Upravit poslední commit",
-		"branch": "Větev",
-		"branchName": "Název větve",
-		"clean": "beze změn",
-		"commit": "Commitnout",
-		"committed": "Poslední commit",
-		"committing": "Probíhá commit…",
-		"conflicted": "Konflikt",
-		"createBranch": "Vytvořit větev",
-		"deleted": "Smazaný",
-		"detached": "Odpojený HEAD",
-		"discard": "Zahodit změny",
 		"discardDetail": "Soubory se vrátí do stavu z posledního commitu. Jejich současné verze se přesunou do Koše.",
 		"discardQuestion": "Zahodit změny v souboru „{name}“?",
 		"discardSeveralQuestion": {
@@ -441,40 +346,17 @@
 			"other": "Zahodit změny v {count} souborech?"
 		},
 		"failed": "Příkaz Gitu selhal.",
-		"fetch": "Fetch",
-		"fetching": "Probíhá fetch…",
 		"inCommit": "Zahrnout {name} do commitu",
-		"message": "Zpráva commitu",
-		"modified": "Změněný",
-		"newBranch": "Nová větev",
 		"newBranchDetail": "Větev začne na současném commitu a vezme s sebou necommitnuté změny.",
 		"noDiff": "Binární nebo velmi velký soubor nelze porovnat.",
 		"noRepository": "Složka není repozitář Git.",
-		"noRepositoryTitle": "Žádný repozitář",
 		"openFile": "Otevřít soubor",
 		"panelEmpty": "Zde se zobrazí změny v repozitáři Git projektu.",
 		"publishTo": "Zveřejní větev do {remote}",
-		"pull": "Pull",
-		"pulling": "Probíhá pull…",
-		"push": "Push",
-		"pushing": "Probíhá push…",
-		"renamed": "Přejmenovaný",
 		"restricted": "V omezeném režimu se Git nespouští.",
-		"showChanges": "Zobrazit změny",
-		"showDiff": "Porovnat s posledním commitem",
-		"stage": "Zahrnout do commitu",
-		"stageAll": "Zahrnout vše",
-		"stagedCount": "V commitu: {staged} z {count}",
-		"unstage": "Vyjmout z commitu",
-		"untracked": "Nesledovaný",
-		"working": "Současná verze"
+		"showChanges": "Zobrazit změny"
 	},
 	"gitGutter": {
-		"addedLines": "Přidané řádky",
-		"changedLines": "Změněné řádky",
-		"committedLines": "Řádky v posledním commitu",
-		"deletedLines": "Smazané řádky",
-		"revert": "Vrátit",
 		"revertHint": "Vrátit řádky z posledního commitu"
 	},
 	"hex": {
@@ -494,24 +376,9 @@
 		"install": "Nainstalovat",
 		"installGopls": "Nainstalovat gopls?",
 		"installGoplsInfo": "Funkce pro kód v Go potřebují gopls. MinorIDE spustí „{command}“, který ho stáhne z proxy modulů Go.",
-		"installing": "Instaluje se…",
-		"log": "Log jazykového serveru",
-		"lookingForGopls": "Hledá se gopls…",
 		"notInstalled": "Není nainstalovaný. Nainstalujte ho přes go install.",
 		"notInstalledNoGo": "Není nainstalovaný. Nejdřív nainstalujte Go, pak gopls.",
-		"restart": "Restartovat",
-		"restartingAfterCrash": "Nové spuštění po pádu ({attempt} ze 3)…",
-		"running": "Běží",
-		"starting": "Spouští se…",
-		"startsWithGoFile": "Spustí se po otevření souboru Go",
-		"stopped": "Zastaveno",
-		"stoppedAfterCrashes": "Zastaveno po opakovaných pádech. Zkuste to znovu tlačítkem Restartovat."
-	},
-	"latteSyntax": {
-		"mismatched": "Neočekávané „{found}“, očekává se „{expected}“.",
-		"unclosed": "„{tag}“ není uzavřený, očekává se „{closing}“.",
-		"unopened": "„{tag}“ neuzavírá žádný tag.",
-		"unterminatedTag": "Tag není uzavřený."
+		"startsWithGoFile": "Spustí se po otevření souboru Go"
 	},
 	"localHistory": {
 		"empty": "Zatím žádné uložené verze. Při každém uložení se kopie souboru uchová na 14 dní.",
@@ -601,15 +468,6 @@
 			"other": "Zobrazit všech {count} použití"
 		}
 	},
-	"neonSyntax": {
-		"badIndentation": "Chybné odsazení.",
-		"duplicateKey": "Zdvojený klíč „{name}“.",
-		"invalidEscape": "Neplatná escape sekvence „{token}“.",
-		"mixedIndentation": "Tabulátory a mezery jsou zkombinovány neplatně.",
-		"tooDeep": "Soubor je zanořený příliš hluboko na kontrolu.",
-		"unacceptableKey": "Tohle nelze použít jako klíč.",
-		"unexpectedLineEnd": "Neočekávaný konec řádku."
-	},
 	"panel": {
 		"bottomPanel": "Spodní panel",
 		"databasesEmpty": "Tady se zobrazí připojení k databázím MySQL, MariaDB, PostgreSQL a SQLite.",
@@ -637,34 +495,9 @@
 		"terminal": "Terminál",
 		"terminalEmpty": "Tady se zobrazí terminál ve složce projektu.",
 		"tests": "Testy",
-		"testsEmpty": "Tady se zobrazí neúspěšné testy spuštěné z nabídky Spustit.",
+		"testsEmpty": "Tady se zobrazí neúspěšné testy spuštěné z nabídky Run.",
 		"usages": "Použití",
 		"usagesEmpty": "Zde se zobrazí použití symbolu nalezená přes Navigace › Najít použití."
-	},
-	"phpSyntax": {
-		"expected": "Očekává se „{token}“.",
-		"expectedClassName": "Očekává se název třídy.",
-		"expectedDeclaration": "Očekává se deklarace.",
-		"expectedExpression": "Očekává se výraz.",
-		"expectedMember": "Očekává se člen třídy.",
-		"expectedName": "Očekává se název.",
-		"expectedOffset": "Očekává se index pole.",
-		"expectedStatement": "Očekává se příkaz.",
-		"expectedType": "Očekává se typ.",
-		"expectedVariable": "Očekává se proměnná.",
-		"timeLimit": "Kontrola souboru trvá příliš dlouho. Další chyby se nezobrazí.",
-		"tooDeep": "Kód je zanořený příliš hluboko, nelze jej zkontrolovat.",
-		"unknownClass": "Neznámá třída „{name}“.",
-		"unknownFunction": "Neznámá funkce „{name}“.",
-		"unusedImport": "Nepoužitý import „{name}“."
-	},
-	"phpstan": {
-		"analyzeProject": "Analyzovat projekt pomocí PHPStan",
-		"analyzing": "PHPStan analyzuje…",
-		"failed": "PHPStan selhal: {message}",
-		"noResult": "PHPStan nedoběhl.",
-		"notFound": "PHPStan nebyl nalezen. Přidejte jej přes Composer nebo jej nainstalujte tak, aby byl v PATH.",
-		"stopAnalysis": "Zastavit analýzu PHPStan"
 	},
 	"problems": {
 		"errorCount": {
@@ -701,15 +534,10 @@
 		"someFilesFailed": "Některé soubory nešlo změnit."
 	},
 	"run": {
-		"menu": "Spustit",
 		"noTests": "Projekt nemá testy, které MinorIDE umí spustit.",
 		"notFound": "Program {tool} nebyl nalezen. Nainstalujte ho nebo ho přidejte do PATH.",
 		"notRunnable": "Tento soubor nelze spustit.",
-		"runAgain": "Spustit znovu",
-		"runFile": "Spustit soubor",
-		"runTests": "Spustit testy",
-		"saveFirst": "Nejdřív uložte soubor „{name}“.",
-		"testFile": "Otestovat tento soubor"
+		"saveFirst": "Nejdřív uložte soubor „{name}“."
 	},
 	"savedList": {
 		"allProjects": "Všech projektech",
@@ -731,7 +559,6 @@
 		"addServer": "Přidat server",
 		"chooseKey": "Vyberte soukromý klíč pro server.",
 		"editServer": "Upravit server",
-		"ftps": "FTPS (FTP přes TLS)",
 		"logInWith": "Přihlášení",
 		"loginFolder": "Domovská složka",
 		"productionHint": "Zobrazí se červeně, nahrávání vyžaduje potvrzení.",
@@ -811,13 +638,8 @@
 			"one": "{count} kurzor",
 			"other": "{count} kurzorů"
 		},
-		"detachedHead": "Odpojená HEAD na {commit}",
 		"encodingHint": "Kódování použité při uložení",
-		"gitBranch": "Větev Git: {branch}",
-		"goplsNotInstalled": "gopls není nainstalovaný",
-		"goplsStopped": "gopls se zastavil",
 		"indentSpaces": "{size} mezery",
-		"installingGopls": "Instaluje se gopls…",
 		"largeFileReadOnly": "Soubory větší než 256 MB se otevírají jen pro čtení.",
 		"lineColumn": "Řádek {line}, sloupec {column}",
 		"mixedLineEndings": "smíšené → {lineEnding}",
@@ -830,17 +652,10 @@
 			"one": "vybrán {count} znak",
 			"other": "vybráno {count} znaků"
 		},
-		"startingGopls": "Spouští se gopls…",
 		"statusBar": "Stavový řádek",
 		"tabWidthValue": "Šířka tabulátoru: {width}",
 		"tabsWithWidth": "tabulátory: {width}",
 		"undecodableReadOnly": "Soubor obsahuje bajty, které jeho kódování neumí zobrazit, proto je jen pro čtení."
-	},
-	"syntax": {
-		"unexpected": "Neočekávané „{token}“.",
-		"unexpectedEnd": "Neočekávaný konec souboru.",
-		"unterminatedComment": "Komentář není ukončený.",
-		"unterminatedString": "Řetězec není ukončený."
 	},
 	"terminal": {
 		"closeTab": "Zavřít panel terminálu",
@@ -853,28 +668,13 @@
 		"tabs": "Panely terminálu"
 	},
 	"testResults": {
-		"failedCount": {
-			"few": "{count} neúspěšné testy",
-			"many": "{count} neúspěšného testu",
-			"one": "{count} neúspěšný test",
-			"other": "{count} neúspěšných testů"
-		},
-		"passed": "Všechny testy prošly.",
-		"runFailed": "Běh selhal. Podrobnosti jsou na jeho kartě v terminálu.",
-		"running": "Testy běží…"
+		"runFailed": "Běh selhal. Podrobnosti jsou na jeho kartě v terminálu."
 	},
 	"toolchains": {
-		"defaultFromPath": "Výchozí z PATH",
 		"info": "Platí pro deklarace PHP, PHPStan a gopls v tomto projektu. Služba Dockeru spouští i soubory PHP, testy a Composer. Ukládá se do .minoride/local.json, terminálu se netýká.",
-		"menu": "Sady nástrojů…",
-		"missing": "Není nainstalováno: {path}",
-		"title": "Sady nástrojů projektu"
+		"missing": "Není nainstalováno: {path}"
 	},
 	"tools": {
-		"gitIntegration": "Integrace Gitu",
-		"goCodeIntelligence": "Inteligence kódu Go",
-		"goDebugging": "Ladění Go",
-		"goLanguageFeatures": "Funkce pro jazyk Go",
 		"installCommandLineTools": "Nainstalujte Command Line Tools: xcode-select --install",
 		"installGo": "Nainstalujte Go z go.dev nebo přes Homebrew: brew install go",
 		"installed": "Nainstalováno",
@@ -883,10 +683,7 @@
 		"partOfMacOS": "Součást macOS.",
 		"pathFallback": "PATH z vašeho shellu se nepodařilo načíst, MinorIDE proto hledá i v /opt/homebrew/bin, /usr/local/bin a ~/go/bin.",
 		"pathInfo": "Nástroje se hledají podle PATH z vašeho přihlašovacího shellu. Chybějící nástroj vypne jen to, co ho potřebuje.",
-		"phpContainer": "PHP v kontejneru",
-		"phpstanFormatters": "PHPStan a formátovače",
 		"serverSync": "Synchronizace se servery",
-		"sshAndTunnels": "SSH, SFTP a tunely",
 		"versionNeeds": "{version} (potřeba {minimum})"
 	},
 	"updates": {
