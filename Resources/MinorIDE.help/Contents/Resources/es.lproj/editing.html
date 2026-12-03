@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Varios cursores, comandos de línea, comentarios, paréntesis, plegado de código y editor dividido.">
+<title>Edición</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Inicio de la ayuda</a></nav>
+<main>
+<h1>Edición</h1>
+<h2>Varios cursores y selecciones</h2>
+<ul>
+<li>⌥-clic añade un cursor. ⌥-arrastrar selecciona una columna.</li>
+<li><b>Edición › Seleccionar la aparición siguiente</b> (⌃G) añade la siguiente coincidencia de la selección. ⌃⌘G las selecciona todas.</li>
+<li>Esc vuelve a un solo cursor.</li>
+</ul>
+<h2>Líneas</h2>
+<p><b>Duplicar línea</b> (⇧⌘D) y <b>Mover línea hacia arriba/abajo</b> (⌥⌘↑ / ⌥⌘↓) actúan sobre todas las líneas seleccionadas.</p>
+<h2>Comentarios y paréntesis</h2>
+<p><b>Comentar selección</b> (⌘/) comenta o descomenta las líneas seleccionadas con el estilo de comentarios del lenguaje. Los paréntesis y las comillas se cierran solos, al escribir un carácter de cierre se pasa por encima de él y el texto seleccionado se envuelve. Intro entre paréntesis sangra la línea nueva. Nada de esto ocurre dentro de cadenas ni comentarios.</p>
+<h2>Plegado de código</h2>
+<p>Haz clic en la flecha del margen o usa <b>Visualización › Plegado de código</b>: plegar (⌥⌘←), desplegar (⌥⌘→), plegar todo (⌥⇧⌘←) y desplegar todo (⌥⇧⌘→).</p>
+<h2>Fuente</h2>
+<p><b>Ajustes › General</b> define la fuente y el tamaño de todos los editores. Los archivos abiertos cambian al instante. El valor predeterminado, Automática, es Menlo con tamaño 13 cuando hay conectada una pantalla sin Retina (la fuente del sistema dibuja ahí los acentos demasiado finos) y, en caso contrario, la fuente monoespaciada del sistema con tamaño 13.</p>
+<h2>Ajuste de líneas</h2>
+<p><b>Visualización › Ajustar líneas</b> (o Ajustes › General) activa el ajuste en todos los editores. Una línea se ajusta a la longitud de línea de la pestaña Formato (120 caracteres si no está definida), si es posible tras un espacio. Las flechas arriba y abajo y ⌘← / ⌘→ se mueven por filas de pantalla, ⌃A y ⌃E por líneas completas de texto. Los archivos grandes y minificados no se ajustan. Las líneas que no se ajustan, y una ventana más estrecha que la longitud de línea, se desplazan en horizontal (trackpad o barra de desplazamiento). El editor también sigue al cursor.</p>
+<h2>Líneas contenedoras fijadas</h2>
+<p>Al desplazarte, las líneas que abren la clase, la función y los bloques que rodean la parte superior del editor (hasta tres) quedan fijadas sobre el texto, localizadas por la sangría. Haz clic en una para ir a ella. <b>Visualización › Fijar líneas contenedoras</b> (o Ajustes › General) las desactiva.</p>
+<h2>Arrastrar texto y Buscar en el diccionario</h2>
+<p>Arrastra el texto seleccionado para moverlo (mantén ⌥ para copiarlo) o a otra app. El texto arrastrado desde otro lugar se inserta. Haz clic con fuerza en una palabra, pulsa ⌃⌘D o elige <b>Buscar</b> en el menú contextual para verla en el Diccionario.</p>
+<h2>Accesibilidad</h2>
+<p>El editor funciona con VoiceOver y Control por voz. Con <b>Aumentar contraste</b> (Ajustes del Sistema › Accesibilidad › Pantalla) los colores de sintaxis y los resaltados son más intensos. <b>Reducir movimiento</b> desactiva las animaciones de los paneles.</p>
+<h2>Editor dividido</h2>
+<p><b>Visualización › Dividir editor en columnas</b> o <b>en filas</b> muestra el archivo dos veces. Cada parte conserva su propio cursor y posición de desplazamiento. ⌥-clic en un archivo del árbol muestra otro archivo en la otra parte. ⌘W cierra la parte enfocada. El título de la ventana, el guardado y el menú Formato siguen a la parte enfocada.</p>
+<h2>Coloreado de sintaxis</h2>
+<p>Go, PHP, Latte, NEON, SQL, JSON, JavaScript y TypeScript, CSS y SCSS, HTML, XML y SVG, YAML, scripts de shell, Dockerfile, Makefile, .env y Markdown. Los colores siguen el modo claro y oscuro.</p>
+</main>
+</body>
+</html>
