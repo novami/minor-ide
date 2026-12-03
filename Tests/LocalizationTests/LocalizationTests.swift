@@ -55,9 +55,10 @@ final class LocalizerTests: XCTestCase {
 
 	static let englishFile = #"""
 	{
-		"$meta": { "locale": "en-US", "plural": { "one": "i = 1 and v = 0" } },
+		"$meta": { "locale": "en-US", "plural": { "one": "i = 1 and v = 0" }, "keepEnglish": ["git"] },
 		"files": { "selected": { "one": "{count} file selected", "other": "{count} files selected" } },
-		"only": { "english": "Only in English" }
+		"only": { "english": "Only in English" },
+		"git": { "commit": "Commit" }
 	}
 	"""#
 
@@ -79,6 +80,10 @@ final class LocalizerTests: XCTestCase {
 	func testMissingTranslationIsMarkedInDebug() throws {
 		try XCTAssertEqual(localizer().string("only.english"), "⟦only.english⟧")
 		try XCTAssertEqual(localizer().string("no.such.key"), "⟦no.such.key⟧")
+	}
+
+	func testKeptEnglishFallsBackWithoutMarker() throws {
+		try XCTAssertEqual(localizer().string("git.commit"), "Commit")
 	}
 
 	func testCatalogReportsProblemsAndParserReportsDuplicates() throws {
@@ -135,6 +140,30 @@ final class ToolingTests: XCTestCase {
 		XCTAssertTrue(code.contains("public static func `open`(path: some CustomStringConvertible, date: Date) -> String"))
 		XCTAssertTrue(code.contains("public enum ContainerVariant: String, Sendable { case genitive }"))
 		XCTAssertTrue(code.contains("public static var `default`: String { L10n.string(\"default\") }"))
+	}
+
+	func testValidatorKeepsEnglishKeys() throws {
+		let english = #"""
+		{
+			"$meta": { "locale": "en-US", "name": "English", "englishName": "English", "plural": { "one": "i = 1 and v = 0" }, "keepEnglish": ["git", "nothing"] },
+			"git": { "commit": "Commit", "push": "Push" },
+			"save": "Save"
+		}
+		"""#
+		let czech = #"""
+		{
+			"$meta": { "locale": "cs-CZ", "name": "Čeština", "englishName": "Czech", "plural": { "one": "i = 1 and v = 0", "few": "i = 2..4 and v = 0", "many": "v != 0" } },
+			"git": { "push": "Odeslat" },
+			"save": "Uložit"
+		}
+		"""#
+		let dir = try write(["en-US.json": english, "cs-CZ.json": czech, "Sources/a.swift": "_ = Strings.git.commit + Strings.git.push + Strings.save"])
+		defer { try? FileManager.default.removeItem(at: dir) }
+		let report = Validator(directory: dir, sources: dir.appendingPathComponent("Sources"), required: ["cs-CZ"]).run()
+		XCTAssertEqual(report.errors.count, 2, report.errors.joined(separator: "\n"))
+		XCTAssertTrue(report.errors.contains { $0.contains("git.push stays in English") })
+		XCTAssertTrue(report.errors.contains { $0.contains("keepEnglish entry nothing matches no message") })
+		XCTAssertEqual(report.completeness.first?.total, 1)
 	}
 
 	func testValidatorFindsProblems() throws {

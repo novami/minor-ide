@@ -52,7 +52,7 @@ nonisolated public final class Localizer: Sendable {
 			}
 			guard let template else { continue }
 			#if DEBUG
-			if index > 0, index == chain.count - 1 { return L10n.missing(key, language: language) }
+			if index > 0, index == chain.count - 1, !catalog.meta.keepsEnglish(key) { return L10n.missing(key, language: language) }
 			#endif
 			_ = index
 			var arguments = arguments
