@@ -4,11 +4,15 @@ import AppKit
 /// next commit, the commit message, the branches, and fetch, pull and push. Nothing runs in
 /// Restricted Mode.
 @MainActor
-final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTextViewDelegate, NSMenuDelegate {
+final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, NSTextViewDelegate, NSMenuDelegate {
 	let view = PanelContentView()
 	private let project: Project
 	private let status = NSTextField(labelWithString: "")
-	private let table = ActionTable()
+	private let table = ActionOutline()
+	/// The changes as folders and files, and the folders the user closed.
+	private var tree: [GitNode] = []
+	private var collapsed = Set<String>()
+	private var rebuilding = false
 	private let messageScroll = NSTextView.scrollableTextView()
 	private lazy var message = messageScroll.documentView as? NSTextView ?? NSTextView()
 	private let amend = NSButton(checkboxWithTitle: Strings.git.amend, target: nil, action: nil)
@@ -52,7 +56,10 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		status.lineBreakMode = .byTruncatingTail
 		status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-		table.addTableColumn(NSTableColumn(identifier: .init("change")))
+		let column = NSTableColumn(identifier: .init("change"))
+		table.addTableColumn(column)
+		table.outlineTableColumn = column
+		table.indentationPerLevel = 14
 		table.headerView = nil
 		table.style = .plain
 		table.rowSizeStyle = .small
@@ -182,9 +189,7 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 				case .failure(let failure): statusFailure = failure.message
 				case nil: break
 				}
-				table.reloadData()
-				table.selectRowIndexes(IndexSet(state.changes.indices.filter { selected.contains(state.changes[$0].path) }),
-				                       byExtendingSelection: false)
+				reloadTree(selecting: selected)
 				updateBranchMenu()
 				update()
 			}
@@ -199,7 +204,7 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 	}
 
 	private func update() {
-		if !project.isTrusted || !isRepository { table.reloadData() }
+		if !project.isTrusted || !isRepository { reloadTree(selecting: []) }
 		let old = status.stringValue
 		let staged = state.changes.count { $0.staging != .none }
 		if let running {
@@ -313,11 +318,14 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 	}
 
 	@objc private func toggle(_ sender: NSButton) {
-		let row = table.row(for: sender)
-		guard state.changes.indices.contains(row) else { return }
-		let change = state.changes[row]
-		if change.staging == .full { unstage([change]) } else { stage([change]) }
-		table.reloadData(forRowIndexes: [row], columnIndexes: [0]) // until the status is read
+		guard let node = table.item(atRow: table.row(for: sender)) as? GitNode else { return }
+		if let change = node.change {
+			if change.staging == .full { unstage([change]) } else { stage([change]) }
+		} else if node.staging == .full {
+			unstage(node.changes)
+		} else {
+			stage(node.changes.filter { $0.kind != .conflicted && $0.staging != .full })
+		}
 	}
 
 	private func toggleSelected() {
@@ -485,15 +493,19 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 
 	// MARK: Rows
 
+	/// The selected files, a selected folder stands for the files in it.
 	private var selectedChanges: [GitChange] {
-		table.selectedRowIndexes.filter { state.changes.indices.contains($0) }.map { state.changes[$0] }
+		var seen = Set<String>()
+		return table.selectedRowIndexes.compactMap { table.item(atRow: $0) as? GitNode }
+			.flatMap(\.changes).filter { seen.insert($0.path).inserted }
 	}
 
 	/// The rows a context menu acts on: the selection when clicked inside it.
 	private var targetChanges: [GitChange] {
 		let clicked = table.clickedRow
-		guard state.changes.indices.contains(clicked), !table.selectedRowIndexes.contains(clicked) else { return selectedChanges }
-		return [state.changes[clicked]]
+		guard clicked >= 0, !table.selectedRowIndexes.contains(clicked),
+		      let node = table.item(atRow: clicked) as? GitNode else { return selectedChanges }
+		return node.changes
 	}
 
 	func menuNeedsUpdate(_ menu: NSMenu) {
@@ -526,10 +538,20 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 	}
 
 	@objc private func rowOpened(_ sender: Any?) {
-		if state.changes.indices.contains(table.clickedRow) { showDiff(state.changes[table.clickedRow]) }
+		guard let node = table.item(atRow: table.clickedRow) as? GitNode else { return }
+		if let change = node.change {
+			showDiff(change)
+		} else if table.isItemExpanded(node) {
+			table.collapseItem(node)
+		} else {
+			table.expandItem(node)
+		}
 	}
 
-	private func showDiff() { selectedChanges.first.map(showDiff) }
+	private func showDiff() {
+		let nodes = table.selectedRowIndexes.compactMap { table.item(atRow: $0) as? GitNode }
+		nodes.compactMap(\.change).first.map(showDiff)
+	}
 
 	/// HEAD against the file in the editor or on disk.
 	private func showDiff(_ change: GitChange) {
@@ -560,32 +582,79 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 
 	// MARK: Table
 
-	func numberOfRows(in tableView: NSTableView) -> Int { state.changes.count }
+	private func reloadTree(selecting selected: Set<String>) {
+		tree = GitNode.tree(state.changes)
+		rebuilding = true
+		table.reloadData()
+		for node in tree { expand(node) }
+		rebuilding = false
+		func rows(_ node: GitNode) -> [Int] {
+			let own = node.change.map { selected.contains($0.path) } == true ? [table.row(forItem: node)] : []
+			return own + node.children.flatMap(rows)
+		}
+		table.selectRowIndexes(IndexSet(tree.flatMap(rows).filter { $0 >= 0 }), byExtendingSelection: false)
+	}
 
-	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+	private func expand(_ node: GitNode) {
+		guard !node.children.isEmpty, !collapsed.contains(node.path) else { return }
+		table.expandItem(node)
+		node.children.forEach(expand)
+	}
+
+	func outlineViewItemDidCollapse(_ notification: Notification) {
+		guard !rebuilding, let node = notification.userInfo?["NSObject"] as? GitNode else { return }
+		collapsed.insert(node.path)
+	}
+
+	func outlineViewItemDidExpand(_ notification: Notification) {
+		guard !rebuilding, let node = notification.userInfo?["NSObject"] as? GitNode else { return }
+		collapsed.remove(node.path)
+	}
+
+	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
+		(item as? GitNode)?.children.count ?? tree.count
+	}
+
+	func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
+		(item as? GitNode)?.children[index] ?? tree[index]
+	}
+
+	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
+		!((item as? GitNode)?.children.isEmpty ?? true)
+	}
+
+	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
+		guard let node = item as? GitNode else { return nil }
 		let id = NSUserInterfaceItemIdentifier("ChangeRow")
-		let cell = tableView.makeView(withIdentifier: id, owner: self) as? GitChangeCell ?? GitChangeCell(id)
-		let change = state.changes[row]
-		let (letter, kind, color) = Self.look(change.kind)
+		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? GitChangeCell ?? GitChangeCell(id)
 		cell.check.target = self
 		cell.check.action = #selector(toggle(_:))
-		cell.check.state = switch change.staging {
+		cell.check.state = switch node.staging {
 		case .none: .off
 		case .partial: .mixed
 		case .full: .on
 		}
 		cell.check.isEnabled = !busy
+		guard let change = node.change else {
+			let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+			let text = NSMutableAttributedString(string: node.name, attributes: [.font: small])
+			text.append(NSAttributedString(string: "  \(node.changes.count)",
+			                               attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
+			cell.textField?.attributedStringValue = text
+			cell.check.setAccessibilityLabel(Strings.git.inCommit(name: node.path))
+			cell.textField?.setAccessibilityLabel(node.path)
+			cell.toolTip = node.path
+			return cell
+		}
+		let (letter, kind, color) = Self.look(change.kind)
 		cell.check.setAccessibilityLabel(Strings.git.inCommit(name: change.path))
 		let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
 		let text = NSMutableAttributedString(string: letter + "  ", attributes: [
 			.font: NSFont.monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .bold), .foregroundColor: color,
 		])
-		let name = change.path.hasSuffix("/") ? change.path : (change.path as NSString).lastPathComponent
-		text.append(NSAttributedString(string: name, attributes: [.font: small]))
-		var detail = change.path.hasSuffix("/") ? "" : (change.path as NSString).deletingLastPathComponent
-		if let original = change.original { detail = "← " + original }
-		if !detail.isEmpty {
-			text.append(NSAttributedString(string: "  " + detail,
+		text.append(NSAttributedString(string: node.name, attributes: [.font: small]))
+		if let original = change.original {
+			text.append(NSAttributedString(string: "  ← " + original,
 			                               attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
 		}
 		cell.textField?.attributedStringValue = text
@@ -603,6 +672,67 @@ final class GitPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTe
 		case .untracked: ("?", Strings.git.untracked, .systemGreen)
 		case .conflicted: ("!", Strings.git.conflicted, .systemRed)
 		}
+	}
+}
+
+/// A folder or a changed file in the tree of changes.
+final class GitNode {
+	var name: String
+	var path: String
+	let change: GitChange?
+	var children: [GitNode] = []
+
+	init(name: String, path: String, change: GitChange? = nil) {
+		self.name = name
+		self.path = path
+		self.change = change
+	}
+
+	/// The changed files in this node and below it.
+	var changes: [GitChange] { change.map { [$0] } ?? children.flatMap(\.changes) }
+
+	var staging: GitChange.Staging {
+		let all = changes
+		if all.allSatisfy({ $0.staging == .full }) { return .full }
+		return all.allSatisfy { $0.staging == .none } ? .none : .partial
+	}
+
+	/// Folders first, then files by name, a folder holding only one folder is joined with it.
+	static func tree(_ changes: [GitChange]) -> [GitNode] {
+		let root = GitNode(name: "", path: "")
+		for change in changes {
+			let isFolder = change.path.hasSuffix("/")
+			let parts = change.path.split(separator: "/").map(String.init)
+			guard let last = parts.last else { continue }
+			var parent = root
+			for (i, part) in parts.dropLast().enumerated() {
+				let path = parts[...i].joined(separator: "/")
+				if let existing = parent.children.first(where: { $0.change == nil && $0.path == path }) {
+					parent = existing
+				} else {
+					let node = GitNode(name: part, path: path)
+					parent.children.append(node)
+					parent = node
+				}
+			}
+			parent.children.append(GitNode(name: isFolder ? last + "/" : last, path: change.path, change: change))
+		}
+		func finish(_ node: GitNode) {
+			node.children.sort {
+				let (a, b) = ($0.change == nil, $1.change == nil)
+				return a != b ? a : $0.name.localizedStandardCompare($1.name) == .orderedAscending
+			}
+			for child in node.children where child.change == nil {
+				while child.children.count == 1, let only = child.children.first, only.change == nil {
+					child.name += "/" + only.name
+					child.path = only.path
+					child.children = only.children
+				}
+				finish(child)
+			}
+		}
+		finish(root)
+		return root.children
 	}
 }
 
