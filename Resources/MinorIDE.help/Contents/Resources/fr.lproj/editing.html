@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Curseurs multiples, commandes de ligne, commentaires, parenthèses, repli du code et éditeur divisé.">
+<title>Édition</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Accueil de l’aide</a></nav>
+<main>
+<h1>Édition</h1>
+<h2>Curseurs multiples et sélections</h2>
+<ul>
+<li>⌥-clic ajoute un curseur. ⌥-glisser sélectionne une colonne.</li>
+<li><b>Édition › Sélectionner l’occurrence suivante</b> (⌃G) ajoute l’occurrence suivante de la sélection. ⌃⌘G les sélectionne toutes.</li>
+<li>Échap revient à un seul curseur.</li>
+</ul>
+<h2>Lignes</h2>
+<p><b>Dupliquer la ligne</b> (⇧⌘D) et <b>Déplacer la ligne vers le haut ou le bas</b> (⌥⌘↑ / ⌥⌘↓) agissent sur toutes les lignes sélectionnées.</p>
+<h2>Commentaires et parenthèses</h2>
+<p><b>Commenter la sélection</b> (⌘/) commente ou décommente les lignes sélectionnées avec le style de commentaire du langage. Les parenthèses et les guillemets se ferment tout seuls, taper un caractère fermant passe par-dessus et le texte sélectionné est entouré. Retour entre des parenthèses indente la nouvelle ligne. Rien de tout cela ne se produit dans les chaînes ni les commentaires.</p>
+<h2>Repli du code</h2>
+<p>Cliquez sur la flèche dans la marge ou utilisez <b>Présentation › Repli du code</b> : replier (⌥⌘←), déplier (⌥⌘→), tout replier (⌥⇧⌘←) et tout déplier (⌥⇧⌘→).</p>
+<h2>Police</h2>
+<p><b>Réglages › Général</b> définit la police et la taille de tous les éditeurs. Les fichiers ouverts changent immédiatement. La valeur par défaut, Automatique, est Menlo en taille 13 lorsqu’un écran sans Retina est connecté (la police système y dessine les accents trop fins) et, sinon, la police à chasse fixe du système en taille 13.</p>
+<h2>Retour à la ligne automatique</h2>
+<p><b>Présentation › Retour à la ligne automatique</b> (ou Réglages › Général) l’active dans tous les éditeurs. Une ligne est coupée à la longueur de ligne de l’onglet Format (120 caractères si non définie), si possible après une espace. Les flèches haut et bas et ⌘← / ⌘→ se déplacent par ligne affichée, ⌃A et ⌃E par ligne de texte entière. Les fichiers volumineux et minifiés ne sont pas renvoyés à la ligne. Les lignes qui ne le sont pas, et une fenêtre plus étroite que la longueur de ligne, défilent horizontalement (trackpad ou barre de défilement). L’éditeur suit aussi le curseur.</p>
+<h2>Lignes englobantes épinglées</h2>
+<p>Pendant le défilement, les lignes qui ouvrent la classe, la fonction et les blocs entourant le haut de l’éditeur (jusqu’à trois) restent épinglées au-dessus du texte, repérées grâce à l’indentation. Cliquez sur l’une d’elles pour y aller. <b>Présentation › Épingler les lignes englobantes</b> (ou Réglages › Général) les désactive.</p>
+<h2>Glisser du texte et Rechercher dans le dictionnaire</h2>
+<p>Faites glisser le texte sélectionné pour le déplacer (maintenez ⌥ pour le copier) ou vers une autre app. Le texte glissé depuis un autre endroit est inséré. Appuyez fermement sur un mot, tapez ⌃⌘D ou choisissez <b>Rechercher</b> dans le menu contextuel pour le voir dans le Dictionnaire.</p>
+<h2>Accessibilité</h2>
+<p>L’éditeur fonctionne avec VoiceOver et le Contrôle de la voix. Avec <b>Augmenter le contraste</b> (Réglages Système › Accessibilité › Écran), les couleurs de syntaxe et les surlignages sont plus marqués. <b>Réduire les animations</b> désactive les animations des panneaux.</p>
+<h2>Éditeur divisé</h2>
+<p><b>Présentation › Diviser l’éditeur côte à côte</b> ou <b>haut et bas</b> affiche le fichier deux fois. Chaque partie garde son propre curseur et sa position de défilement. ⌥-clic sur un fichier de l’arborescence affiche un autre fichier dans l’autre partie. ⌘W ferme la partie active. Le titre de la fenêtre, l’enregistrement et le menu Format suivent la partie active.</p>
+<h2>Coloration syntaxique</h2>
+<p>Go, PHP, Latte, NEON, SQL, JSON, JavaScript et TypeScript, CSS et SCSS, HTML, XML et SVG, YAML, scripts shell, Dockerfile, Makefile, .env et Markdown. Les couleurs suivent le mode clair et le mode sombre.</p>
+</main>
+</body>
+</html>

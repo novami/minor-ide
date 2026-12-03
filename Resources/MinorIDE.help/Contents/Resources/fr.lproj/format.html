@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Fins de ligne, indentation, encodage, .editorconfig et fichiers de réglages.">
+<title>Format de fichier et réglages</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Accueil de l’aide</a></nav>
+<main>
+<h1>Format de fichier et réglages</h1>
+<p>La barre d’état sous l’éditeur affiche la position du curseur, le langage et la façon dont le fichier sera enregistré : fins de ligne, indentation et encodage. Cliquez sur l’un des trois derniers pour le modifier dans le fichier actuel. Un fichier existant conserve ses fins de ligne et son indentation.</p>
+<h2>Menu Format</h2>
+<p>Modifie les <b>Fins de ligne</b>, l’<b>Indentation</b> et la <b>Largeur de tabulation</b> du fichier actuel. Un fichier aux fins de ligne mixtes est affiché comme <i>Mixtes</i> et uniformisé à l’enregistrement.</p>
+<h2>Valeurs par défaut et réglages</h2>
+<p>Les valeurs par défaut suivent les normes usuelles de chaque langage (PSR-12 pour PHP, gofmt pour Go). Elles peuvent être modifiées, de la priorité la plus faible à la plus forte, dans :</p>
+<ol>
+<li>vos réglages : <b>MinorIDE › Réglages…</b> (⌘,), onglet <b>Format</b>, pour tous les langages ou pour un seul (ils sont enregistrés dans <code>settings.json</code>, que <b>Ouvrir settings.json</b> affiche).</li>
+<li>le projet : <code>.minoride/settings.json</code> dans le dossier du projet.</li>
+<li>les fichiers <code>.editorconfig</code>.</li>
+</ol>
+<p>Les modifications de l’un de ces fichiers s’appliquent immédiatement aux fichiers ouverts. Un fichier dont vous avez changé le format dans le menu Format conserve votre choix.</p>
+<p>Si le texte contient des caractères que l’encodage du fichier ne peut pas stocker (par exemple € en ISO-8859-2), MinorIDE demande avant d’enregistrer et propose d’enregistrer le fichier en UTF-8.</p>
+<h2>Outils</h2>
+<p><b>MinorIDE › Réglages…</b>, onglet <b>Outils</b>, indique quels outils externes (git, go, gopls, php…) ont été trouvés, avec leurs versions, et comment installer un outil manquant. MinorIDE les trouve avec le PATH de votre shell de connexion, si bien que les outils installés avec Homebrew fonctionnent même lorsque MinorIDE est ouvert depuis le Finder.</p>
+<p>L’enregistrement est atomique et conserve les autorisations des fichiers et les liens symboliques.</p>
+</main>
+</body>
+</html>

@@ -32,7 +32,7 @@ case "generate":
 case "validate":
 	let options = Array(arguments.dropFirst())
 	let required = Set(options.indices.filter { options[$0] == "--require" && $0 + 1 < options.count }.map { options[$0 + 1] })
-	let report = Validator(directory: resources, sources: sources, required: required.isEmpty ? ["cs-CZ", "de-DE", "es-419"] : required).run()
+	let report = Validator(directory: resources, sources: sources, required: required.isEmpty ? ["cs-CZ", "de-DE", "es-419", "fr-FR"] : required).run()
 	var errors = report.errors
 	if report.errors.isEmpty, (try? String(contentsOf: output, encoding: .utf8)) != generated() {
 		errors.append("\(output.path) is out of date; run make l10n")
