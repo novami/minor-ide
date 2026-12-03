@@ -56,7 +56,7 @@
 		"folderNameLabel": "Název složky:",
 		"gitNotInstalled": "Git není nainstalovaný. Nainstalujte Command Line Tools příkazem „xcode-select --install“.",
 		"gitNotStarted": "Git nešlo spustit.",
-		"passwordInAddress": "Odeberte z adresy heslo nebo token; Git si je vyžádá z Klíčenky nebo přes SSH.",
+		"passwordInAddress": "Odeberte z adresy heslo nebo token. Git si je vyžádá z Klíčenky nebo přes SSH.",
 		"repository": "Repozitář:",
 		"repositoryAddress": "Adresa repozitáře",
 		"title": "Klonovat repozitář Git",
@@ -207,7 +207,7 @@
 		"nulCharacter": "Příkaz obsahuje znak NUL.",
 		"panelEmpty": "Zde se zobrazí výsledky SQL příkazů.",
 		"passwordNeedsTLS": "Server vyžaduje samotné heslo a to se posílá jen šifrovaným spojením.",
-		"passwordRequired": "Server vyžaduje heslo; zadejte ho ve spojení.",
+		"passwordRequired": "Server vyžaduje heslo. Zadejte ho ve spojení.",
 		"productionDatabase": "Produkční databáze",
 		"productionHint": "Zobrazí se červeně a ve výchozím stavu se otevře jen pro čtení.",
 		"protocolError": "Server poslal neočekávanou odpověď.",
@@ -253,14 +253,14 @@
 	"debug": {
 		"addWatch": "Sledovat výraz",
 		"arguments": "Argumenty",
-		"argumentsDetail": "Oddělené mezerami; uvozovky drží mezery pohromadě. Řádek, který vypadá, že obsahuje heslo nebo token, se neuloží a platí jen do ukončení aplikace.",
+		"argumentsDetail": "Oddělené mezerami. Uvozovky drží mezery pohromadě. Řádek, který vypadá, že obsahuje heslo nebo token, se neuloží a platí jen do ukončení aplikace.",
 		"argumentsHidden": "nezobrazují se",
 		"argumentsTitle": "Argumenty programu ve složce {folder}",
 		"argumentsUnclosed": "Uvozovka nebo zpětné lomítko nejsou uzavřené.",
 		"breakpointRejected": "Breakpoint na {file}:{line} se nepodařilo nastavit: {message}",
 		"condition": "Podmínka breakpointu…",
 		"conditionFailed": "Podmínku breakpointu nelze vyhodnotit: {message}",
-		"conditionHint": "Výraz v Go, např. i > 10; prázdné = bez podmínky",
+		"conditionHint": "Výraz v Go, např. i > 10. Prázdné = bez podmínky",
 		"conditionTitle": "Zastavit na řádku {line}, když",
 		"ended": "Program skončil.",
 		"exited": "Program skončil se stavem {status}.",
@@ -526,7 +526,7 @@
 	},
 	"latteSyntax": {
 		"mismatched": "Neočekávané „{found}“, očekává se „{expected}“.",
-		"unclosed": "„{tag}“ není uzavřený; očekává se „{closing}“.",
+		"unclosed": "„{tag}“ není uzavřený, očekává se „{closing}“.",
 		"unopened": "„{tag}“ neuzavírá žádný tag.",
 		"unterminatedComment": "Komentář není uzavřený.",
 		"unterminatedTag": "Tag není uzavřený."
@@ -684,7 +684,7 @@
 		"expectedStatement": "Očekává se příkaz.",
 		"expectedType": "Očekává se typ.",
 		"expectedVariable": "Očekává se proměnná.",
-		"timeLimit": "Kontrola souboru trvá příliš dlouho; další chyby se nezobrazí.",
+		"timeLimit": "Kontrola souboru trvá příliš dlouho. Další chyby se nezobrazí.",
 		"tooDeep": "Kód je zanořený příliš hluboko, nelze jej zkontrolovat.",
 		"unexpected": "Neočekávané „{token}“.",
 		"unexpectedEnd": "Neočekávaný konec souboru.",
@@ -733,7 +733,7 @@
 		"recentFiles": "Nedávné soubory"
 	},
 	"refactor": {
-		"changesInfo": "Otevřené soubory se změní v editoru a jde to tam vrátit. Ostatní soubory se hned uloží; jejich předchozí verze zůstanou v Místní historii.",
+		"changesInfo": "Otevřené soubory se změní v editoru a jde to tam vrátit. Ostatní soubory se hned uloží. Jejich předchozí verze zůstanou v Místní historii.",
 		"someFilesFailed": "Některé soubory nešlo změnit."
 	},
 	"run": {
@@ -800,7 +800,7 @@
 		"general": "Obecné",
 		"indentSize": "Velikost odsazení",
 		"indentWith": "Odsazení",
-		"invalidSettingsFile": "settings.json není platný JSON. Opravte ho v editoru; do té doby tu nastavení nejde měnit.",
+		"invalidSettingsFile": "settings.json není platný JSON. Opravte ho v editoru. Do té doby tu nastavení nejde měnit.",
 		"keep": "Ponechat",
 		"language": "Jazyk",
 		"languageInfo": "Jazyk nabídek a oken. Změní se po restartu MinorIDE.",
@@ -902,7 +902,7 @@
 	},
 	"toolchains": {
 		"defaultFromPath": "Výchozí z PATH",
-		"info": "Platí pro vestavěné deklarace PHP, PHPStan a gopls v tomto projektu; služba Dockeru spouští i soubory PHP, testy PHP a Composer. Volba se ukládá do .minoride/local.json; terminálu se netýká.",
+		"info": "Platí pro vestavěné deklarace PHP, PHPStan a gopls v tomto projektu. Služba Dockeru spouští i soubory PHP, testy PHP a Composer. Volba se ukládá do .minoride/local.json, terminálu se netýká.",
 		"menu": "Sady nástrojů…",
 		"missing": "Není nainstalováno: {path}",
 		"title": "Sady nástrojů projektu"
