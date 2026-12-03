@@ -180,7 +180,7 @@
 			"one": "Erste {count} Zeile",
 			"other": "Erste {count} Zeilen"
 		},
-		"hostKeyChanged": "Der Schlüssel des SSH-Servers hat sich geändert, daher wurde die Verbindung abgelehnt. Wenn die Änderung erwartet ist, entfernen Sie den alten Schlüssel aus known_hosts.",
+		"hostKeyChanged": "Der Schlüssel des SSH-Servers hat sich geändert, die Verbindung wurde abgelehnt. Ist die Änderung erwartet, entfernen Sie den alten Schlüssel aus known_hosts.",
 		"newFile": "Neu…",
 		"newQuery": "Neue SQL-Abfrage",
 		"newSQLiteFile": "Neue, leere SQLite-Datenbank erstellen.",
@@ -231,7 +231,7 @@
 	"debug": {
 		"addWatch": "Ausdruck überwachen",
 		"arguments": "Argumente",
-		"argumentsDetail": "Durch Leerzeichen getrennt. Anführungszeichen halten Leerzeichen zusammen. Eine Zeile, die ein Passwort oder einen Token zu enthalten scheint, wird nie gesichert und gilt nur bis zum Beenden.",
+		"argumentsDetail": "Durch Leerzeichen getrennt, Anführungszeichen halten Leerzeichen zusammen. Eine Zeile, die wie ein Passwort oder Token aussieht, wird nicht gesichert und gilt bis zum Beenden.",
 		"argumentsHidden": "nicht angezeigt",
 		"argumentsTitle": "Argumente des Programms in {folder}",
 		"argumentsUnclosed": "Ein Anführungszeichen oder ein Backslash ist nicht geschlossen.",
@@ -457,7 +457,7 @@
 	"languageServers": {
 		"install": "Installieren",
 		"installGopls": "gopls installieren?",
-		"installGoplsInfo": "Die Go-Codeanalyse benötigt gopls. MinorIDE führt „{command}“ aus, das gopls vom Go-Modul-Proxy in Ihren Go-bin-Ordner lädt.",
+		"installGoplsInfo": "Die Go-Codeanalyse benötigt gopls. MinorIDE führt „{command}“ aus, das es vom Go-Modul-Proxy lädt.",
 		"installing": "Wird installiert…",
 		"log": "Protokoll des Language Servers",
 		"lookingForGopls": "gopls wird gesucht…",
@@ -653,7 +653,7 @@
 		"recentFiles": "Zuletzt benutzte Dateien"
 	},
 	"refactor": {
-		"changesInfo": "Geöffnete Dateien werden in ihren Editoren geändert und die Änderung kann dort widerrufen werden. Andere Dateien werden sofort gesichert. Ihre vorherigen Versionen bleiben im lokalen Verlauf.",
+		"changesInfo": "Geöffnete Dateien werden in ihren Editoren geändert und können dort widerrufen werden. Andere Dateien werden sofort gesichert, ihre alten Versionen bleiben im lokalen Verlauf.",
 		"someFilesFailed": "Einige Dateien konnten nicht geändert werden."
 	},
 	"run": {
@@ -699,8 +699,8 @@
 		"allLanguages": "Alle Sprachen",
 		"allLanguagesInfo": "Gilt für jede Sprache, sofern die Sprache keinen eigenen Wert festlegt.",
 		"automatic": "Automatisch",
-		"automaticFontInfo": "„Automatisch“ verwendet Menlo, wenn ein Display ohne Retina angeschlossen ist, weil es Akzente und andere dünne Striche scharf hält, sonst die Monospace-Systemschrift.",
-		"autosaveInfo": "Bearbeitete Dateien werden gesichert, wenn Sie zu einem anderen Tab, Fenster oder Programm wechseln. Dateien, die inzwischen auf dem Datenträger geändert wurden, werden nicht gesichert. Jede gesicherte Version bleibt im lokalen Verlauf.",
+		"automaticFontInfo": "„Automatisch“ verwendet Menlo auf Displays ohne Retina, das Akzente scharf hält, sonst die Monospace-Systemschrift.",
+		"autosaveInfo": "Bearbeitete Dateien werden gesichert, wenn Sie zu einem anderen Tab, Fenster oder Programm wechseln, außer wenn sie sich inzwischen auf dem Datenträger geändert haben. Jede gesicherte Version bleibt im lokalen Verlauf.",
 		"codingStandard": "Coding-Standard",
 		"codingStandardInfo": "„Standard“ folgt dem Standard der Sprache, etwa PSR-12 für PHP und gofmt für Go. Die eigenen Zeilenenden einer Datei, .editorconfig und Projekteinstellungen haben Vorrang.",
 		"default": "Standard",
@@ -727,7 +727,7 @@
 		"notSet": "Nicht festgelegt",
 		"openSettingsJson": "settings.json öffnen",
 		"pinEnclosingLines": "Umgebende Zeilen fixieren",
-		"pinEnclosingLinesInfo": "Beim Scrollen bleiben die Zeilen, die die Klasse, Funktion und Blöcke um den oberen Rand des Editors öffnen, über dem Text fixiert. Klicken Sie auf eine Zeile, um dorthin zu springen.",
+		"pinEnclosingLinesInfo": "Beim Scrollen bleiben die Zeilen, die die umgebende Klasse, Funktion und Blöcke öffnen, über dem Text fixiert. Klicken Sie auf eine Zeile, um dorthin zu springen.",
 		"removeAllLines": "Aus allen Zeilen entfernen",
 		"removeEditedLines": "Aus bearbeiteten Zeilen entfernen",
 		"restartInfo": "Geöffnete Fenster kehren nach dem Neustart zurück. Zuvor werden Sie nach nicht gesicherten Änderungen gefragt.",
@@ -815,7 +815,7 @@
 	},
 	"toolchains": {
 		"defaultFromPath": "Standard aus PATH",
-		"info": "Gilt für die eingebauten PHP-Deklarationen, PHPStan und gopls in diesem Projekt. Ein Docker-Service führt außerdem PHP-Dateien, PHP-Tests und Composer aus. Die Auswahl wird in .minoride/local.json gespeichert und ändert das Terminal nicht.",
+		"info": "Gilt für PHP-Deklarationen, PHPStan und gopls in diesem Projekt. Ein Docker-Service führt auch PHP-Dateien, Tests und Composer aus. Gespeichert in .minoride/local.json, gilt nicht für das Terminal.",
 		"menu": "Toolchains…",
 		"missing": "Nicht installiert: {path}",
 		"title": "Toolchains dieses Projekts"
@@ -896,11 +896,11 @@
 		"startSpeaking": "Sprachausgabe starten",
 		"stopSpeaking": "Sprachausgabe stoppen",
 		"trust": "Vertrauen",
-		"trustInfo": "Ein vertrauenswürdiges Projekt kann Code ausführen, wenn MinorIDE Git, Language Server, Werkzeuge, Ausführungskonfigurationen oder den Debugger darauf anwendet. Vertrauen Sie nur Projekten von Autoren, denen Sie vertrauen.",
+		"trustInfo": "Ein vertrauenswürdiges Projekt kann Code über Git, Language Server, Werkzeuge, Ausführungskonfigurationen und den Debugger ausführen. Vertrauen Sie nur Autoren, die Sie kennen.",
 		"trustQuestion": "Dem Projekt „{project}“ vertrauen?",
 		"unsavedChangesLost": "Seine nicht gesicherten Änderungen gehen verloren.",
 		"unsupportedCharacters": "„{name}“ enthält Zeichen, die {encoding} nicht speichern kann, zum Beispiel „{character}“.",
-		"unsupportedCharactersInfo": "Beim Sichern in {encoding} würden sie durch Fragezeichen ersetzt. Sie können die Datei stattdessen in UTF-8 sichern oder diese Zeichen entfernen.",
+		"unsupportedCharactersInfo": "Beim Sichern in {encoding} würden sie durch Fragezeichen ersetzt. Sichern Sie die Datei in UTF-8 oder entfernen Sie die Zeichen.",
 		"untitled": "Ohne Titel"
 	}
 }

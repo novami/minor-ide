@@ -194,7 +194,7 @@
 			"one": "První {count} řádek",
 			"other": "Prvních {count} řádků"
 		},
-		"hostKeyChanged": "Klíč SSH serveru se změnil, proto bylo spojení odmítnuto. Pokud je změna očekávaná, odstraňte starý klíč ze souboru known_hosts.",
+		"hostKeyChanged": "Klíč SSH serveru se změnil, spojení bylo odmítnuto. Pokud je změna očekávaná, odstraňte starý klíč ze souboru known_hosts.",
 		"newFile": "Nová…",
 		"newQuery": "Nový SQL dotaz",
 		"newSQLiteFile": "Vytvořit novou prázdnou databázi SQLite.",
@@ -247,7 +247,7 @@
 	"debug": {
 		"addWatch": "Sledovat výraz",
 		"arguments": "Argumenty",
-		"argumentsDetail": "Oddělené mezerami. Uvozovky drží mezery pohromadě. Řádek, který vypadá, že obsahuje heslo nebo token, se neuloží a platí jen do ukončení aplikace.",
+		"argumentsDetail": "Oddělené mezerami, uvozovky drží mezery pohromadě. Řádek, který vypadá jako heslo nebo token, se neuloží a platí do ukončení aplikace.",
 		"argumentsHidden": "nezobrazují se",
 		"argumentsTitle": "Argumenty programu ve složce {folder}",
 		"argumentsUnclosed": "Uvozovka nebo zpětné lomítko nejsou uzavřené.",
@@ -493,7 +493,7 @@
 	"languageServers": {
 		"install": "Nainstalovat",
 		"installGopls": "Nainstalovat gopls?",
-		"installGoplsInfo": "Funkce pro kód v Go potřebují gopls. MinorIDE spustí „{command}“, který ho stáhne z proxy modulů Go do vaší složky bin pro Go.",
+		"installGoplsInfo": "Funkce pro kód v Go potřebují gopls. MinorIDE spustí „{command}“, který ho stáhne z proxy modulů Go.",
 		"installing": "Instaluje se…",
 		"log": "Log jazykového serveru",
 		"lookingForGopls": "Hledá se gopls…",
@@ -697,7 +697,7 @@
 		"recentFiles": "Nedávné soubory"
 	},
 	"refactor": {
-		"changesInfo": "Otevřené soubory se změní v editoru a jde to tam vrátit. Ostatní soubory se hned uloží. Jejich předchozí verze zůstanou v Místní historii.",
+		"changesInfo": "Otevřené soubory se změní v editoru a jde to tam vrátit. Ostatní soubory se hned uloží, jejich staré verze zůstanou v Místní historii.",
 		"someFilesFailed": "Některé soubory nešlo změnit."
 	},
 	"run": {
@@ -743,8 +743,8 @@
 		"allLanguages": "Všechny jazyky",
 		"allLanguagesInfo": "Platí pro všechny jazyky, pokud jazyk nemá vlastní hodnotu.",
 		"automatic": "Automaticky",
-		"automaticFontInfo": "Automaticky se použije Menlo, když je připojený displej bez Retiny (diakritiku a jiné tenké tahy kreslí ostře), jinak systémové neproporcionální písmo.",
-		"autosaveInfo": "Upravené soubory se uloží při přepnutí na jiný tab, okno nebo aplikaci. Soubory, které se mezitím změnily na disku, se neukládají. Každé uložení se uchová v Místní historii.",
+		"automaticFontInfo": "Automaticky se použije Menlo na displeji bez Retiny (ostřejší diakritika), jinak systémové neproporcionální písmo.",
+		"autosaveInfo": "Upravené soubory se uloží při přepnutí na jiný tab, okno nebo aplikaci, kromě souborů, které se mezitím změnily na disku. Každé uložení se uchová v Místní historii.",
 		"codingStandard": "Standard kódu",
 		"codingStandardInfo": "Výchozí hodnota se řídí standardem jazyka, například PSR-12 pro PHP a gofmt pro Go. Přednost mají konce řádků samotného souboru, .editorconfig a nastavení projektu.",
 		"default": "Výchozí",
@@ -771,7 +771,7 @@
 		"notSet": "Nenastaveno",
 		"openSettingsJson": "Otevřít settings.json",
 		"pinEnclosingLines": "Připnout nadřazené řádky",
-		"pinEnclosingLinesInfo": "Při posouvání zůstanou nad textem připnuté řádky, které otevírají třídu, funkci a bloky kolem horního okraje editoru. Klik na řádek na něj přejde.",
+		"pinEnclosingLinesInfo": "Při posouvání zůstanou nad textem připnuté řádky, které otevírají okolní třídu, funkci a bloky. Kliknutím na řádek na něj přejdete.",
 		"removeAllLines": "Odstranit ze všech řádků",
 		"removeEditedLines": "Odstranit z upravených řádků",
 		"restartInfo": "Otevřená okna se po restartu vrátí. Na neuložené změny se aplikace nejdřív zeptá.",
@@ -865,7 +865,7 @@
 	},
 	"toolchains": {
 		"defaultFromPath": "Výchozí z PATH",
-		"info": "Platí pro vestavěné deklarace PHP, PHPStan a gopls v tomto projektu. Služba Dockeru spouští i soubory PHP, testy PHP a Composer. Volba se ukládá do .minoride/local.json, terminálu se netýká.",
+		"info": "Platí pro deklarace PHP, PHPStan a gopls v tomto projektu. Služba Dockeru spouští i soubory PHP, testy a Composer. Ukládá se do .minoride/local.json, terminálu se netýká.",
 		"menu": "Sady nástrojů…",
 		"missing": "Není nainstalováno: {path}",
 		"title": "Sady nástrojů projektu"
@@ -948,11 +948,11 @@
 		"startSpeaking": "Začít mluvit",
 		"stopSpeaking": "Přestat mluvit",
 		"trust": "Důvěřovat",
-		"trustInfo": "Důvěryhodný projekt může spustit kód, když na něm MinorIDE použije Git, jazykové servery, nástroje, konfigurace spuštění nebo debugger. Důvěřujte jen projektům od autorů, kterým věříte.",
+		"trustInfo": "Důvěryhodný projekt může spouštět kód přes Git, jazykové servery, nástroje, konfigurace spuštění a debugger. Důvěřujte jen autorům, které znáte.",
 		"trustQuestion": "Důvěřovat projektu „{project}“?",
 		"unsavedChangesLost": "Jeho neuložené změny se ztratí.",
 		"unsupportedCharacters": "„{name}“ obsahuje znaky, které kódování {encoding} neumí uložit, například „{character}“.",
-		"unsupportedCharactersInfo": "Uložením v {encoding} by se nahradily otazníky. Soubor můžete místo toho uložit v UTF-8, nebo tyto znaky odstranit.",
+		"unsupportedCharactersInfo": "Uložením v {encoding} by se nahradily otazníky. Uložte soubor v UTF-8, nebo tyto znaky odstraňte.",
 		"untitled": "Bez názvu"
 	}
 }

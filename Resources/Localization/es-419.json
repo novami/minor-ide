@@ -180,7 +180,7 @@
 			"one": "Primera fila ({count})",
 			"other": "Primeras {count} filas"
 		},
-		"hostKeyChanged": "La clave del servidor SSH cambió, así que se rechazó la conexión. Si el cambio es esperado, elimina la clave antigua de known_hosts.",
+		"hostKeyChanged": "La clave del servidor SSH cambió y se rechazó la conexión. Si es lo esperado, elimina la clave antigua de known_hosts.",
 		"newFile": "Nueva…",
 		"newQuery": "Nueva consulta SQL",
 		"newSQLiteFile": "Crear una base de datos SQLite nueva y vacía.",
@@ -231,7 +231,7 @@
 	"debug": {
 		"addWatch": "Observar una expresión",
 		"arguments": "Argumentos",
-		"argumentsDetail": "Separados por espacios. Las comillas mantienen juntos los espacios. Una línea que parezca contener una contraseña o un token nunca se guarda: dura hasta que salgas.",
+		"argumentsDetail": "Separados por espacios, las comillas mantienen juntos los espacios. Una línea que parezca una contraseña o un token no se guarda y dura hasta que salgas.",
 		"argumentsHidden": "no se muestran",
 		"argumentsTitle": "Argumentos del programa en {folder}",
 		"argumentsUnclosed": "Queda abierta una comilla o una barra invertida.",
@@ -457,7 +457,7 @@
 	"languageServers": {
 		"install": "Instalar",
 		"installGopls": "¿Instalar gopls?",
-		"installGoplsInfo": "La inteligencia de código de Go necesita gopls. MinorIDE ejecuta “{command}”, que lo descarga del proxy de módulos de Go a tu carpeta bin de Go.",
+		"installGoplsInfo": "La inteligencia de código de Go necesita gopls. MinorIDE ejecuta “{command}”, que lo descarga del proxy de módulos de Go.",
 		"installing": "Instalando…",
 		"log": "Registro del servidor de lenguaje",
 		"lookingForGopls": "Buscando gopls…",
@@ -653,7 +653,7 @@
 		"recentFiles": "Archivos recientes"
 	},
 	"refactor": {
-		"changesInfo": "Los archivos abiertos cambian en sus editores y se pueden deshacer allí. Los demás archivos se guardan de inmediato. Sus versiones anteriores permanecen en el historial local.",
+		"changesInfo": "Los archivos abiertos cambian en sus editores y se pueden deshacer allí. Los demás se guardan de inmediato y sus versiones anteriores quedan en el historial local.",
 		"someFilesFailed": "No se pudieron modificar algunos archivos."
 	},
 	"run": {
@@ -699,8 +699,8 @@
 		"allLanguages": "Todos los lenguajes",
 		"allLanguagesInfo": "Se aplica a todos los lenguajes, salvo que el lenguaje defina su propio valor.",
 		"automatic": "Automática",
-		"automaticFontInfo": "Automática usa Menlo cuando hay conectada una pantalla sin Retina, porque mantiene nítidos los acentos y otros trazos finos, y en caso contrario la fuente monoespaciada del sistema.",
-		"autosaveInfo": "Los archivos editados se guardan al cambiar a otra pestaña, ventana o app. Los archivos modificados en el disco mientras tanto no se guardan. Cada guardado se conserva en el historial local.",
+		"automaticFontInfo": "Automática usa Menlo con una pantalla sin Retina, porque mantiene nítidos los acentos, y si no la fuente monoespaciada del sistema.",
+		"autosaveInfo": "Los archivos editados se guardan al cambiar a otra pestaña, ventana o app, salvo los que cambiaron en el disco mientras tanto. Cada guardado se conserva en el historial local.",
 		"codingStandard": "Estándar de código",
 		"codingStandardInfo": "Predeterminado sigue el estándar del lenguaje, como PSR-12 para PHP y gofmt para Go. Los finales de línea del propio archivo, .editorconfig y los ajustes del proyecto tienen prioridad.",
 		"default": "Predeterminado",
@@ -727,7 +727,7 @@
 		"notSet": "Sin definir",
 		"openSettingsJson": "Abrir settings.json",
 		"pinEnclosingLines": "Fijar líneas contenedoras",
-		"pinEnclosingLinesInfo": "Al desplazarte, las líneas que abren la clase, la función y los bloques que rodean la parte superior del editor quedan fijadas sobre el texto. Haz clic en una para ir a ella.",
+		"pinEnclosingLinesInfo": "Al desplazarte, las líneas que abren la clase, la función y los bloques contenedores quedan fijadas sobre el texto. Haz clic en una para ir a ella.",
 		"removeAllLines": "Quitar de todas las líneas",
 		"removeEditedLines": "Quitar de las líneas editadas",
 		"restartInfo": "Las ventanas abiertas vuelven tras el reinicio. Primero se te pregunta por los cambios sin guardar.",
@@ -815,7 +815,7 @@
 	},
 	"toolchains": {
 		"defaultFromPath": "Predeterminada del PATH",
-		"info": "Se aplica a las declaraciones de PHP integradas, PHPStan y gopls de este proyecto. Un servicio de Docker también ejecuta archivos PHP, pruebas de PHP y Composer. La elección se guarda en .minoride/local.json y no cambia el terminal.",
+		"info": "Se aplica a las declaraciones de PHP, PHPStan y gopls de este proyecto. Un servicio de Docker también ejecuta archivos PHP, pruebas y Composer. Se guarda en .minoride/local.json y no afecta al terminal.",
 		"menu": "Toolchains…",
 		"missing": "No instalado: {path}",
 		"title": "Toolchains de este proyecto"
@@ -896,11 +896,11 @@
 		"startSpeaking": "Comenzar a hablar",
 		"stopSpeaking": "Detener la locución",
 		"trust": "Confiar",
-		"trustInfo": "Un proyecto de confianza puede ejecutar código cuando MinorIDE usa en él Git, servidores de lenguaje, herramientas, configuraciones de ejecución o el depurador. Confía solo en proyectos de autores en los que confíes.",
+		"trustInfo": "Un proyecto de confianza puede ejecutar código mediante Git, servidores de lenguaje, herramientas, configuraciones de ejecución y el depurador. Confía solo en autores que conozcas.",
 		"trustQuestion": "¿Confiar en el proyecto “{project}”?",
 		"unsavedChangesLost": "Sus cambios sin guardar se perderán.",
 		"unsupportedCharacters": "“{name}” contiene caracteres que {encoding} no puede almacenar, como “{character}”.",
-		"unsupportedCharactersInfo": "Guardar en {encoding} los reemplazaría por signos de interrogación. En su lugar, puedes guardar el archivo en UTF-8 o quitar esos caracteres.",
+		"unsupportedCharactersInfo": "Guardar en {encoding} los reemplazaría por signos de interrogación. Guarda en UTF-8 o quita esos caracteres.",
 		"untitled": "Sin título"
 	}
 }
