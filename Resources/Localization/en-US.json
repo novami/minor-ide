@@ -180,7 +180,7 @@
 			"one": "First {count} row",
 			"other": "First {count} rows"
 		},
-		"hostKeyChanged": "The key of the SSH server has changed, so the connection was refused. If the change is expected, remove the old key from known_hosts.",
+		"hostKeyChanged": "The SSH server’s key has changed, so the connection was refused. If that is expected, remove the old key from known_hosts.",
 		"newFile": "New…",
 		"newQuery": "New SQL Query",
 		"newSQLiteFile": "Create a new, empty SQLite database.",
@@ -231,7 +231,7 @@
 	"debug": {
 		"addWatch": "Watch an expression",
 		"arguments": "Arguments",
-		"argumentsDetail": "Separated by spaces. Quotes keep spaces together. A line that seems to hold a password or token is never saved: it lasts until you quit.",
+		"argumentsDetail": "Separated by spaces, quotes keep spaces together. A line that looks like a password or token is not saved and lasts until you quit.",
 		"argumentsHidden": "not shown",
 		"argumentsTitle": "Arguments of the program in {folder}",
 		"argumentsUnclosed": "A quote or a backslash is left open.",
@@ -457,7 +457,7 @@
 	"languageServers": {
 		"install": "Install",
 		"installGopls": "Install gopls?",
-		"installGoplsInfo": "Go code intelligence needs gopls. MinorIDE runs “{command}”, which downloads it from the Go module proxy into your Go bin folder.",
+		"installGoplsInfo": "Go code intelligence needs gopls. MinorIDE runs “{command}”, which downloads it from the Go module proxy.",
 		"installing": "Installing…",
 		"log": "Language Server Log",
 		"lookingForGopls": "Looking for gopls…",
@@ -653,7 +653,7 @@
 		"recentFiles": "Recent Files"
 	},
 	"refactor": {
-		"changesInfo": "Open files change in their editors and can be undone there. Other files are saved right away. Their previous versions stay in Local History.",
+		"changesInfo": "Open files change in their editors and can be undone there. Other files are saved at once, their old versions stay in Local History.",
 		"someFilesFailed": "Some files could not be changed."
 	},
 	"run": {
@@ -699,8 +699,8 @@
 		"allLanguages": "All Languages",
 		"allLanguagesInfo": "Applies to every language unless the language sets its own value.",
 		"automatic": "Automatic",
-		"automaticFontInfo": "Automatic uses Menlo when a display without Retina is connected, because it keeps accents and other thin strokes sharp, and the system monospaced font otherwise.",
-		"autosaveInfo": "Edited files are saved when you switch to another tab, window or app. Files changed on disk meanwhile are not saved. Every save is kept in Local History.",
+		"automaticFontInfo": "Automatic uses Menlo with a display without Retina, which keeps accents sharp, and the system monospaced font otherwise.",
+		"autosaveInfo": "Edited files are saved when you switch to another tab, window or app, except files that changed on disk meanwhile. Every save is kept in Local History.",
 		"codingStandard": "Coding standard",
 		"codingStandardInfo": "Default follows the language’s standard, such as PSR-12 for PHP and gofmt for Go. A file’s own line endings, .editorconfig and project settings take precedence.",
 		"default": "Default",
@@ -727,7 +727,7 @@
 		"notSet": "Not set",
 		"openSettingsJson": "Open settings.json",
 		"pinEnclosingLines": "Pin enclosing lines",
-		"pinEnclosingLinesInfo": "While you scroll, the lines that open the class, function and blocks around the top of the editor stay pinned above the text. Click one to go to it.",
+		"pinEnclosingLinesInfo": "While you scroll, the lines that open the enclosing class, function and blocks stay pinned above the text. Click one to go to it.",
 		"removeAllLines": "Remove from all lines",
 		"removeEditedLines": "Remove from edited lines",
 		"restartInfo": "Open windows come back after the restart. You are asked about unsaved changes first.",
@@ -815,7 +815,7 @@
 	},
 	"toolchains": {
 		"defaultFromPath": "Default from PATH",
-		"info": "Applies to built-in PHP declarations, PHPStan and gopls in this project. A Docker service also runs PHP files, PHP tests and Composer. The choice is stored in .minoride/local.json and does not change the terminal.",
+		"info": "Applies to PHP declarations, PHPStan and gopls in this project. A Docker service also runs PHP files, tests and Composer. Saved in .minoride/local.json, not used by the terminal.",
 		"menu": "Toolchains…",
 		"missing": "Not installed: {path}",
 		"title": "Toolchains of this project"
@@ -896,11 +896,11 @@
 		"startSpeaking": "Start Speaking",
 		"stopSpeaking": "Stop Speaking",
 		"trust": "Trust",
-		"trustInfo": "A trusted project can run code when MinorIDE uses Git, language servers, tools, run configurations or the debugger on it. Trust only projects from authors you trust.",
+		"trustInfo": "A trusted project can run code through Git, language servers, tools, run configurations and the debugger. Trust only authors you know.",
 		"trustQuestion": "Trust the project “{project}”?",
 		"unsavedChangesLost": "Its unsaved changes will be lost.",
 		"unsupportedCharacters": "“{name}” contains characters that {encoding} can’t store, such as “{character}”.",
-		"unsupportedCharactersInfo": "Saving in {encoding} would replace them with question marks. You can save the file in UTF-8 instead, or remove those characters.",
+		"unsupportedCharactersInfo": "Saving in {encoding} would replace them with question marks. Save in UTF-8 instead, or remove them.",
 		"untitled": "Untitled"
 	}
 }
