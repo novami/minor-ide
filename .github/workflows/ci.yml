@@ -42,8 +42,8 @@ jobs:
             files=$(git diff --name-only HEAD^1 HEAD)
             docs='\.md$|^LICENSE$'
             l10n="$docs|^Resources/Localization/|^Resources/MinorIDE\.help/|^Tools/Help/|^Core/Localization/Generated/"
-            if [ -n "$files" ] && ! echo "$files" | grep -qvE "$docs"; then scope=skip
-            elif [ -n "$files" ] && ! echo "$files" | grep -qvE "$l10n"; then scope=l10n; fi
+            if [ -n "$files" ] && [ -z "$(echo "$files" | grep -vE "$docs")" ]; then scope=skip
+            elif [ -n "$files" ] && [ -z "$(echo "$files" | grep -vE "$l10n")" ]; then scope=l10n; fi
           fi
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
           echo "scope: $scope"
