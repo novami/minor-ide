@@ -1,5 +1,5 @@
 /// Colouring from a language server's semantic tokens laid over the lexer's tokens. The lexer
-/// stays the base (it is instant and knows strings, comments and keywords); semantic tokens
+/// stays the base (it is instant and knows strings, comments and keywords). Semantic tokens
 /// only recolour names the lexer cannot tell apart.
 nonisolated extension TokenKind {
 	/// The kind for a standard semantic token type, nil when the lexer's colour stays.

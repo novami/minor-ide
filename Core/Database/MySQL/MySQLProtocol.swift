@@ -50,7 +50,7 @@ nonisolated enum MySQLProtocol {
 			try take(size).reversed().reduce(0) { $0 << 8 | UInt64($1) }
 		}
 
-		/// A length-encoded integer; nil is the NULL of a row.
+		/// A length-encoded integer, nil is the NULL of a row.
 		mutating func lengthEncoded() throws -> UInt64? {
 			switch try integer(1) {
 			case 0xFB: nil
@@ -140,7 +140,7 @@ nonisolated enum MySQLProtocol {
 		return payload + Array(plugin.utf8) + [0]
 	}
 
-	/// The proof of the password for `plugin`; nil for a plugin the client does not support.
+	/// The proof of the password for `plugin`, nil for a plugin the client does not support.
 	static func authentication(plugin: String, password: String, scramble: [UInt8]) -> [UInt8]? {
 		let scramble = Array(scramble.prefix(20))
 		switch plugin {
@@ -235,7 +235,7 @@ nonisolated enum MySQLProtocol {
 		}
 	}
 
-	/// A row of the text protocol; adds the bytes kept to `size`.
+	/// A row of the text protocol. Adds the bytes kept to `size`.
 	static func row(_ payload: [UInt8], columns: [Column], size: inout Int) throws -> [DatabaseValue] {
 		var reader = Reader(payload)
 		return try columns.map { column in

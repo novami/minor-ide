@@ -3,7 +3,7 @@ import Network
 import os
 
 /// What the framer reads in plain text before TLS starts. The framer fills it on the queue of
-/// the connection; `greeting` is read after the connection is ready or has failed.
+/// the connection. `greeting` is read after the connection is ready or has failed.
 nonisolated final class MySQLStartTLSContext: Sendable {
 	struct State {
 		/// Payload of the first packet of the server.

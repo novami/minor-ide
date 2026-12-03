@@ -1,7 +1,7 @@
 import Foundation
 
 /// A connection to a MySQL or MariaDB server. A read-only session asks the server for read-only
-/// transactions before every statement and rolls back a transaction opened for writing; the
+/// transactions before every statement and rolls back a transaction opened for writing. The
 /// privileges of the database user remain the real boundary.
 nonisolated public final class MySQLSession: DatabaseSession {
 	private static let systemSchemas = "('information_schema', 'mysql', 'performance_schema', 'sys')"
@@ -81,7 +81,7 @@ nonisolated public final class MySQLSession: DatabaseSession {
 					throw DatabaseError(Strings.database.unsupportedAuthentication(plugin: plugin))
 				}
 				try await transport.write(answer)
-			// The cached password was accepted; `OK` follows.
+			// The cached password was accepted. `OK` follows.
 			case 0x01 where plugin == "caching_sha2_password" && reply == [1, 3]:
 				continue
 			// The server wants the password itself, which only goes through TLS.
@@ -123,7 +123,7 @@ nonisolated public final class MySQLSession: DatabaseSession {
 				status = ok.status
 			case 0xFF:
 				throw MySQLProtocol.errorPacket(first)
-			// `LOCAL INFILE` was not offered; a server asking for a file anyway is not obeyed.
+			// `LOCAL INFILE` was not offered, a server asking for a file anyway is not obeyed.
 			case 0xFB, nil:
 				throw ProtocolViolation()
 			default:
@@ -203,7 +203,7 @@ nonisolated public final class MySQLSession: DatabaseSession {
 		}
 	}
 
-	/// Tables of the current database; without one, of all databases but the server's own.
+	/// Tables of the current database. Without one, of all databases but the server's own.
 	public func tables() async throws -> [SchemaTable] {
 		try await queue.perform {
 			let sql = """

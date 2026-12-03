@@ -7,7 +7,7 @@ nonisolated public struct NEONError: Error, Equatable {
 	}
 
 	public let code: Code
-	/// Byte range in the checked source; empty at the end of the file.
+	/// Byte range in the checked source. Empty at the end of the file.
 	public let range: Range<Int>
 }
 

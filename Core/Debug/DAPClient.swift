@@ -31,14 +31,14 @@ nonisolated public final class DAPClient: @unchecked Sendable {
 		Thread.detachNewThread { self.read() }
 	}
 
-	/// Ends the connection; waiting requests fail.
+	/// Ends the connection. Waiting requests fail.
 	public func close() {
 		lock.withLock {
 			if !released { _ = shutdown(descriptor, SHUT_RDWR) }
 		}
 	}
 
-	/// The body of the answer; `.null` when it has none.
+	/// The body of the answer. `.null` when it has none.
 	@discardableResult
 	public func request(_ command: String, _ arguments: JSONValue = [:]) async throws -> JSONValue {
 		try await withCheckedThrowingContinuation { continuation in
@@ -88,7 +88,7 @@ nonisolated public final class DAPClient: @unchecked Sendable {
 			defer { pending = [:] }
 			return Array(pending.values)
 		}
-		// A blocked write returns once the socket is shut down; then its number can be reused.
+		// A blocked write returns once the socket is shut down, then its number can be reused.
 		_ = shutdown(descriptor, SHUT_RDWR)
 		writeLock.withLock {
 			lock.withLock {

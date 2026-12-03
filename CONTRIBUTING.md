@@ -5,7 +5,7 @@ MinorIDE is a native macOS IDE for PHP and Go, written in Swift for Apple Silico
 ## Workflow
 
 - `xcodebuild test -scheme MinorIDE -destination 'platform=macOS,arch=arm64'` runs the XCTest suite; `swiftlint lint --strict` must be clean (CI enforces both).
-- Small commits, each with a test for the main path. Every PHP capability starts with a marker test; every fixed parser bug gets a fixture.
+- Small commits, each with a test for the main path. Every PHP capability starts with a marker test. Every fixed parser bug gets a fixture.
 - Releases: a tag `X.Y.Z` runs `release.yml` (see [README.md](README.md#releases)).
 
 ## Rules
@@ -13,10 +13,10 @@ MinorIDE is a native macOS IDE for PHP and Go, written in Swift for Apple Silico
 - Swift only, tabs, Swift 6 strict concurrency. Default isolation is MainActor, so new files in `Core/` (except `Editor`) declare `nonisolated`.
 - Modules below the UI (everything in `Core/` except `Editor`) must not import AppKit. The main thread is for UI only.
 - No new dependency without discussion. No reference to competing IDEs in UI, code or docs.
-- PHP intelligence is built into the app (no LSP); LSP is only for gopls. The PHP parser must never trap (no `!`, checked indexes, time limit).
-- Processes start with an argument array, never through a shell with a composed string; tools that run to their end go through `ToolProcess`. See [SECURITY.md](SECURITY.md).
+- PHP intelligence is built into the app (no LSP), LSP is only for gopls. The PHP parser must never trap (no `!`, checked indexes, time limit).
+- Processes start with an argument array, never through a shell with a composed string. Tools that run to their end go through `ToolProcess`. See [SECURITY.md](SECURITY.md).
 - File patterns are matched with `Glob`, folders of a project are read with `DirectoryReader`, settings files of a project (possibly hostile) with `BoundedRead`.
-- Code, comments and documentation in simple US English; Czech only in translations.
+- Code, comments and documentation in simple US English. Czech only in translations.
 
 ## Localization
 
@@ -28,4 +28,4 @@ Follow the [Apple HIG](https://developer.apple.com/design/human-interface-guidel
 
 ## Performance
 
-Changes to the editing path must stay within budget (M2 reference hardware): key press to commit p99 < 8 ms, relex of a line < 1 ms, open a 10 MB file < 300 ms, PHP parse of a common file < 2 ms, open by name < 50 ms, idle memory < 100 MB. `BudgetBenchmarkTests` checks them in a Release build (the command is in the file). Language intelligence, databases and Docker start lazily; lists are virtualized; UI updates from background work are coalesced.
+Changes to the editing path must stay within budget (M2 reference hardware): key press to commit p99 < 8 ms, relex of a line < 1 ms, open a 10 MB file < 300 ms, PHP parse of a common file < 2 ms, open by name < 50 ms, idle memory < 100 MB. `BudgetBenchmarkTests` checks them in a Release build (the command is in the file). Language intelligence, databases and Docker start lazily. Lists are virtualized, UI updates from background work are coalesced.

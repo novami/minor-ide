@@ -1,7 +1,7 @@
 import AppKit
 
 /// Jump to definition with the mouse: ⌘+click or a middle click calls `onNavigate`
-/// at the clicked offset; while ⌘ is held, the word under the mouse goes to `onLinkHover`, and the
+/// at the clicked offset. While ⌘ is held, the word under the mouse goes to `onLinkHover`, and the
 /// handler underlines it (`linkRange`) once it knows the word leads somewhere.
 extension EditorView {
 	public override func updateTrackingAreas() {
@@ -73,7 +73,7 @@ extension EditorView {
 		updateLinkHover(at: convert(window.mouseLocationOutsideOfEventStream, from: nil), modifiers: NSEvent.modifierFlags)
 	}
 
-	/// The word (letters, digits, _) under `point`; nil past the end of a line or over spaces.
+	/// The word (letters, digits, _) under `point`, nil past the end of a line or over spaces.
 	func linkWord(at point: NSPoint) -> Range<Int>? {
 		let offset = offset(at: point)
 		let range = rope.wordRange(at: offset)

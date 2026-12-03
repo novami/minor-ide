@@ -6,7 +6,7 @@ nonisolated public enum Toolchain: String, CaseIterable, Sendable {
 }
 
 /// Installed PHP and Go toolchains and a project's choice of them. Finding them only reads
-/// folders; nothing runs.
+/// folders. Nothing runs.
 nonisolated public struct Toolchains: Sendable {
 	static let key = "toolchains"
 
@@ -49,7 +49,7 @@ nonisolated public struct Toolchains: Sendable {
 		return names.filter(matches).sorted { $0.localizedStandardCompare($1) == .orderedDescending }.map { parent + "/" + $0 }
 	}
 
-	/// The version `binary` reports, run outside any project; nil when it does not say.
+	/// The version `binary` reports, run outside any project, nil when it does not say.
 	public static func version(_ kind: Toolchain, binary: String, environment: [String: String]) -> String? {
 		var environment = environment
 		// The installed Go answers, not one it would download.

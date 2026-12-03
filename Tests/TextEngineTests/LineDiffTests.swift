@@ -2,7 +2,7 @@ import XCTest
 @testable import MinorIDE
 
 final class LineDiffTests: XCTestCase {
-	/// Applying the runs to the old lines gives the new ones; the edit count is minimal.
+	/// Applying the runs to the old lines gives the new ones. The edit count is minimal.
 	func testRunsRebuildNewTextMinimally() {
 		let a = ["a", "b", "c", "a", "b", "b", "a"], b = ["c", "b", "a", "b", "a", "c"]
 		let runs = LineDiff.diff(a, b)

@@ -2,7 +2,7 @@ import Foundation
 import os
 
 /// A connection to a PostgreSQL server (10 or newer). In a read-only session every statement
-/// runs in a read-only transaction of its own, which it cannot turn into a writing one; the
+/// runs in a read-only transaction of its own, which it cannot turn into a writing one. The
 /// privileges of the database user remain the real boundary.
 nonisolated public final class PostgresSession: DatabaseSession {
 	/// What `cancel` needs to name this connection.
@@ -155,7 +155,7 @@ nonisolated public final class PostgresSession: DatabaseSession {
 				// The server closes without another message.
 				if error.isFatal { throw error }
 				failure = error
-			// The server waits for data; it skipped the `Sync` already sent.
+			// The server waits for data. It skipped the `Sync` already sent.
 			case "G":
 				copied = true
 				try await transport.write(PostgresProtocol.message("f", [0]) + PostgresProtocol.message("S"))
@@ -188,7 +188,7 @@ nonisolated public final class PostgresSession: DatabaseSession {
 			// inside it neither `DO` nor a procedure can commit.
 			try await execute("SELECT 1")
 			var result = try await execute(sql, limit: limit)
-			// Keeps what `SET` changed; nothing else can have been written.
+			// Keeps what `SET` changed. Nothing else can have been written.
 			try await execute("COMMIT")
 			result.wrote = false
 			result.changes = 0
@@ -225,7 +225,7 @@ nonisolated public final class PostgresSession: DatabaseSession {
 
 	// MARK: Schema
 
-	/// Tables of the connected database but the server's own; those outside `public` carry
+	/// Tables of the connected database but the server's own. Those outside `public` carry
 	/// their schema.
 	public func tables() async throws -> [SchemaTable] {
 		try await queue.perform {

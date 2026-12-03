@@ -23,12 +23,12 @@ struct SnippetSession {
 
 extension EditorView {
 	/// Replaces `range` with the snippet (indented like the current line) and applies `additionalEdits`
-	/// (which must not overlap it) as one undo step; selects the first tab stop.
+	/// (which must not overlap it) as one undo step. Selects the first tab stop.
 	public func insertSnippet(_ snippet: Snippet, replacing range: Range<Int>, additionalEdits: [(Range<Int>, String)] = []) {
 		insertSnippet(snippet, replacing: [range], additionalEdits: additionalEdits)
 	}
 
-	/// The snippet at every range (one per caret, sorted, not overlapping); their tab stops are
+	/// The snippet at every range (one per caret, sorted, not overlapping). Their tab stops are
 	/// visited together. `additionalEdits` overlapping a range are dropped.
 	public func insertSnippet(_ snippet: Snippet, replacing ranges: [Range<Int>], additionalEdits: [(Range<Int>, String)] = []) {
 		guard !ranges.isEmpty else { return }
@@ -81,7 +81,7 @@ extension EditorView {
 		SelectionSet(ranges.map { Selection(anchor: $0.lowerBound, head: $0.upperBound) })
 	}
 
-	/// Tab, ⇧Tab and Esc while a snippet session runs; false lets the editor handle the key.
+	/// Tab, ⇧Tab and Esc while a snippet session runs, false lets the editor handle the key.
 	func snippetCommand(_ selector: Selector) -> Bool {
 		guard var session = snippetSession else { return false }
 		switch selector {

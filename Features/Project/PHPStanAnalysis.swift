@@ -55,7 +55,7 @@ final class PHPStanAnalysis {
 	private func saved(_ doc: FileDocument) {
 		guard let path = path(of: doc), canAnalyse else { return }
 		pending.insert(path)
-		// An older run of single files starts again with this one; the project run goes on.
+		// An older run of single files starts again with this one. The project run goes on.
 		if !analysingProject { token.cancel() }
 		start()
 	}
@@ -67,7 +67,7 @@ final class PHPStanAnalysis {
 		start()
 	}
 
-	/// Ends the analysis; what was found before stays.
+	/// Ends the analysis. What was found before stays.
 	func stop() {
 		pending = []
 		wantsProject = false

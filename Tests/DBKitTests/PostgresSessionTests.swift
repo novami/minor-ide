@@ -48,7 +48,7 @@ final class PostgresProtocolTests: XCTestCase {
 	}
 }
 
-/// Against a running server; skipped unless `TEST_RUNNER_MINORIDE_POSTGRES` is
+/// Against a running server. Skipped unless `TEST_RUNNER_MINORIDE_POSTGRES` is
 /// `port|user|password|database`, optionally with `TEST_RUNNER_MINORIDE_POSTGRES_CA`.
 final class PostgresSessionTests: XCTestCase {
 	private func options() throws -> ServerOptions {
@@ -136,7 +136,7 @@ final class PostgresSessionTests: XCTestCase {
 		] {
 			await expectError(session, sql)
 		}
-		// Each of these may succeed or fail alone; the write after it must not.
+		// Each of these may succeed or fail alone. The write after it must not.
 		for sql in [
 			"SET SESSION CHARACTERISTICS AS TRANSACTION READ WRITE", "SET default_transaction_read_only = off",
 			"BEGIN READ WRITE", "COMMIT AND CHAIN", "ROLLBACK", "SET TRANSACTION READ WRITE", "RESET transaction_read_only",

@@ -74,7 +74,7 @@ nonisolated public struct GitStatus: Equatable, Sendable {
 			let xy = Array(parts[1])
 			guard xy.count == 2 else { continue }
 			let kind: GitChange.Kind
-			// A copy is a new file; its source is a change of its own.
+			// A copy is a new file. Its source is a change of its own.
 			let copied = xy.contains("C")
 			if record.first == "u" {
 				kind = .conflicted
@@ -126,7 +126,7 @@ nonisolated public struct GitFailure: Error, Equatable, Sendable {
 /// The commands of the Git panel. All of them wait for git (call off the main thread) and
 /// work in the repository's root.
 nonisolated extension GitTool {
-	/// The root of the working tree containing `folder`; nil outside a repository.
+	/// The root of the working tree containing `folder`, nil outside a repository.
 	public func repositoryRoot(of folder: URL) -> URL? {
 		guard let out = try? checked(["rev-parse", "--show-toplevel"], in: folder).get() else { return nil }
 		let path = String(decoding: out, as: UTF8.self).trimmingCharacters(in: .newlines)
@@ -167,13 +167,13 @@ nonisolated extension GitTool {
 		}
 		if change.kind == .untracked { return .success(()) }
 		if case .failure(let failure) = unstage([change], in: root) { return .failure(failure) }
-		// Only files known to HEAD can be checked out; an added or renamed-to one is not.
+		// Only files known to HEAD can be checked out, an added or renamed-to one is not.
 		let old = change.original ?? change.path
 		guard (try? checked(["cat-file", "-e", "HEAD:" + old], in: root).get()) != nil else { return .success(()) }
 		return checked(["--literal-pathspecs", "checkout", "-q", "HEAD", "--", old], in: root).map { _ in () }
 	}
 
-	/// Commits the index; the project's hooks run, so it may take long.
+	/// Commits the index. The project's hooks run, so it may take long.
 	public func commit(message: String, amend: Bool, in root: URL,
 	                   cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
 		checked(["commit", "-q", "-m", message] + (amend ? ["--amend"] : []), in: root, timeout: 600, cancel: cancel)
@@ -198,7 +198,7 @@ nonisolated extension GitTool {
 		checked(["switch", "-q", "--track", remoteBranch], in: root, timeout: 600)
 	}
 
-	/// A new branch from the current commit; local changes come along.
+	/// A new branch from the current commit. Local changes come along.
 	public func createBranch(_ name: String, in root: URL) -> Result<Data, GitFailure> {
 		checked(["switch", "-q", "-c", name], in: root, timeout: 600)
 	}
@@ -225,7 +225,7 @@ nonisolated extension GitTool {
 		return String(decoding: out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
 	}
 
-	/// The committed content of a file; nil when HEAD has none.
+	/// The committed content of a file, nil when HEAD has none.
 	public func headContents(path: String, in root: URL) -> Data? {
 		try? checked(["cat-file", "blob", "HEAD:" + path], in: root).get()
 	}

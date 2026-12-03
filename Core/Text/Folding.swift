@@ -68,7 +68,7 @@ nonisolated extension Rope {
 		return last > line ? (line + 1)...last : nil
 	}
 
-	/// True when `line` heads a fold; looks only as far as the next non-blank line.
+	/// True when `line` heads a fold. Looks only as far as the next non-blank line.
 	public func isFoldHeader(_ line: Int, tabWidth: Int) -> Bool {
 		guard let indent = indentation(ofLine: line, tabWidth: tabWidth) else { return false }
 		var next = line + 1

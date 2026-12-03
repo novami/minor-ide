@@ -23,7 +23,7 @@ extension DocumentWindow {
 		if let name = sender.representedObject as? String { run(.composerScript(name)) }
 	}
 
-	/// Whether a Run menu item applies; nil for other actions.
+	/// Whether a Run menu item applies, nil for other actions.
 	func validateRunItem(_ action: Selector?) -> Bool? {
 		let project = project.flatMap { $0.isTrusted ? $0 : nil }
 		let file = document.url.flatMap { url in project?.contains(url) == true ? url : nil }

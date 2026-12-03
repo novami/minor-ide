@@ -54,7 +54,7 @@ extension ProjectSidebar: NSMenuDelegate {
 	/// Folder new items go into: the node itself or its parent.
 	private func folder(of node: FileNode) -> FileNode { node.isDirectory ? node : (node.parent ?? project.root) }
 
-	/// Asks for a name in a sheet; `done` gets a valid, unused name.
+	/// Asks for a name in a sheet. `done` gets a valid, unused name.
 	private func askName(_ message: String, initial: String, in folder: URL, done: @escaping (String) -> Void) {
 		let alert = NSAlert()
 		alert.messageText = message

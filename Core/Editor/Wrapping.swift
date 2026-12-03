@@ -5,8 +5,8 @@ extension Notification.Name {
 }
 
 /// Soft wrapping (phase 1f): one switch for all editors, wrapping at the file's
-/// `max_line_length` (120 without it); files in simplified mode never wrap. A line takes
-/// `display.rows(ofLine:)` rows; a row is a range of the line's UTF-16 units drawn shifted
+/// `max_line_length` (120 without it). Files in simplified mode never wrap. A line takes
+/// `display.rows(ofLine:)` rows, a row is a range of the line's UTF-16 units drawn shifted
 /// left by the x of its first unit. An offset at a break belongs to the row it starts.
 extension EditorView {
 	/// Wrap long lines in every editor (settings.json "wrap_lines").
@@ -119,7 +119,7 @@ extension EditorView {
 		return rows
 	}
 
-	/// Rectangles covering a byte range on the given lines, one per row; a range going on to
+	/// Rectangles covering a byte range on the given lines, one per row, a range going on to
 	/// the next line shows its line break as a short block past the end of the line.
 	func rangeRects(_ range: Range<Int>, lines: ClosedRange<Int>) -> [CGRect] {
 		let lowerLine = rope.line(containing: range.lowerBound), upperLine = rope.line(containing: range.upperBound)

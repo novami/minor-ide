@@ -19,7 +19,7 @@ nonisolated public struct PHPType: Equatable, Sendable {
 		elements += other.elements.filter { !elements.contains($0) }
 	}
 
-	/// Written names made fully qualified; built-in ones are dropped. `owner` is the surrounding type.
+	/// Written names made fully qualified. Built-in ones are dropped. `owner` is the surrounding type.
 	func resolved(in scope: PHPNameScope, owner: PHPSymbol?) -> PHPType {
 		func resolve(_ name: String) -> [String] {
 			let lower = name.lowercased()
@@ -50,7 +50,7 @@ nonisolated struct PHPDocComment {
 		var offset: Int
 	}
 
-	/// `@var`; the name is nil when the tag has none.
+	/// `@var`. The name is nil when the tag has none.
 	var variables: [(name: String?, type: PHPType)] = []
 	/// `@param`, by name without `$`.
 	var parameters: [String: PHPType] = [:]
@@ -68,7 +68,7 @@ nonisolated struct PHPDocComment {
 		}
 	}
 
-	/// The type of `$name` that a `@var` tag gives; a tag without a name counts when `unnamed`.
+	/// The type of `$name` that a `@var` tag gives, a tag without a name counts when `unnamed`.
 	func variable(_ name: String, unnamed: Bool) -> PHPType? {
 		variables.first { $0.name == name }?.type ?? (unnamed ? variables.first { $0.name == nil }?.type : nil)
 	}
@@ -154,7 +154,7 @@ nonisolated struct PHPDocComment {
 			return String(decoding: bytes[start..<position], as: UTF8.self)
 		}
 
-		/// `$name` next, also after `&` or `...`; the offset is that of the name.
+		/// `$name` next, also after `&` or `...`. The offset is that of the name.
 		mutating func variable() -> (name: String, offset: Int)? {
 			spaces()
 			skip { $0 == UInt8(ascii: "&") || $0 == UInt8(ascii: ".") }

@@ -56,7 +56,7 @@ nonisolated struct NavigationTarget: Sendable {
 }
 
 /// Jumps from one editor pane: ⌘+click or a middle click on a symbol goes to its
-/// definition, on the declaration itself to its usages; while ⌘ is held, a symbol with a
+/// definition, on the declaration itself to its usages. While ⌘ is held, a symbol with a
 /// definition is underlined. Several targets show as a menu at the symbol. Navigate menu:
 /// definition, implementation, type definition at the caret, usages into the Usages panel.
 @MainActor
@@ -224,7 +224,7 @@ final class NavigationController {
 		return rope.string(in: range)
 	}
 
-	/// None: a beep; one: the jump; several: a menu at the symbol (usages: at most 30, then
+	/// None: a beep. One: the jump. Several: a menu at the symbol (usages: at most 30, then
 	/// the rest in the Usages panel).
 	private func present(_ locations: [Location], at offset: Int, usagesOf name: String? = nil) async {
 		guard let end = endpoint() else { return }

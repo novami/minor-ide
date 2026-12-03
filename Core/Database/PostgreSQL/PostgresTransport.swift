@@ -21,7 +21,7 @@ nonisolated final class PostgresTransport: Sendable {
 
 	func withDeadline<T>(_ work: () async throws -> T) async throws -> T { try await socket.withDeadline(work) }
 
-	/// Says goodbye and closes; only between queries.
+	/// Says goodbye and closes. Only between queries.
 	func quit() { socket.close(sending: PostgresProtocol.message("X")) }
 
 	/// Connects, over TLS unless the server is on this Mac and offers none.

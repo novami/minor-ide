@@ -1,17 +1,17 @@
-/// Tokens of a document, kept current across edits. The state at each line start is stored;
-/// after an edit lexing restarts at the edited line and stops as soon as the state at a
+/// Tokens of a document, kept current across edits. The state at each line start is stored.
+/// After an edit lexing restarts at the edited line and stops as soon as the state at a
 /// line start equals the one stored before (usually right after the edited line). States
 /// past `validUpTo` are computed when a line there is drawn, or in the background
 /// (`backgroundJob` / `finishBackgroundJob`).
 nonisolated public final class SyntaxHighlighter {
 	public let lexer: any Lexer
-	/// State at the start of each line (count = lines + 1); entries after `validUpTo` are stale.
+	/// State at the start of each line (count = lines + 1). Entries after `validUpTo` are stale.
 	private var states: GapArray<LexState>
 	/// states[0...validUpTo] are correct.
 	public private(set) var validUpTo = 0
 	/// Lines relexed in one edit before the rest is left for later (an opened block comment).
 	public var eagerLimit = 2000
-	/// Bumped by every edit; background results for an older generation are dropped.
+	/// Bumped by every edit. Background results for an older generation are dropped.
 	public private(set) var generation = 0
 	private var scratch: [Token] = []
 
@@ -22,13 +22,13 @@ nonisolated public final class SyntaxHighlighter {
 
 	private var lineCount: Int { states.count - 1 }
 
-	/// Tokens of one line; lexes forward from the last known state when needed.
+	/// Tokens of one line. Lexes forward from the last known state when needed.
 	public func tokens(line: Int, in rope: Rope) -> [Token] {
 		ensureStates(upTo: line, in: rope)
 		return tokens(line: line, bytes: rope.bytes(in: rope.lineRange(line)))
 	}
 
-	/// Tokens of a line whose bytes the caller already has; states up to it must be known
+	/// Tokens of a line whose bytes the caller already has. States up to it must be known
 	/// (`tokens(line:in:)` or `prepare(upTo:in:)`).
 	public func tokens(line: Int, bytes: [UInt8]) -> [Token] {
 		var state = states[line]
@@ -99,7 +99,7 @@ nonisolated public final class SyntaxHighlighter {
 	@discardableResult
 	public func edit(firstLine: Int, oldLastLine: Int, newLastLine: Int, in rope: Rope) -> ClosedRange<Int> {
 		generation += 1
-		// Keep the states after the edit, shifted; the edited lines' states are unknown.
+		// Keep the states after the edit, shifted. The edited lines' states are unknown.
 		let delta = newLastLine - oldLastLine
 		states.replace((firstLine + 1)..<(oldLastLine + 1), with: .start, count: newLastLine - firstLine)
 		let previousValid = validUpTo
@@ -146,7 +146,7 @@ nonisolated public final class SyntaxHighlighter {
 		return Job(lexer: lexer, rope: rope, from: validUpTo, state: states[validUpTo], generation: generation)
 	}
 
-	/// States at the starts of lines job.from+1 … end; runs on any thread.
+	/// States at the starts of lines job.from+1 … end. Runs on any thread.
 	public static func lexStates(_ job: Job) -> [LexState] {
 		var state = job.state
 		var result: [LexState] = []
@@ -160,7 +160,7 @@ nonisolated public final class SyntaxHighlighter {
 		return result
 	}
 
-	/// Stores background results unless an edit came in between; true when stored.
+	/// Stores background results unless an edit came in between, true when stored.
 	@discardableResult
 	public func finishBackgroundJob(_ job: Job, states result: [LexState]) -> Bool {
 		guard job.generation == generation, job.from <= validUpTo else { return false }

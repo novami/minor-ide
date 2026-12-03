@@ -27,7 +27,7 @@ nonisolated public struct SavedItemStore<Item: SavedItem>: Sendable {
 		SettingsStoreFile.local(project).url
 	}
 
-	/// Items sorted by name; an unreadable file has none.
+	/// Items sorted by name, an unreadable file has none.
 	public func load() -> [Item] {
 		guard let items = (try? file.read())?[key],
 		      let data = try? JSONSerialization.data(withJSONObject: items),
@@ -60,7 +60,7 @@ nonisolated public struct SavedItemStore<Item: SavedItem>: Sendable {
 	}
 }
 
-/// A JSON object in a file the app writes key by key; the other keys are kept.
+/// A JSON object in a file the app writes key by key. The other keys are kept.
 nonisolated struct SettingsStoreFile {
 	let url: URL
 
@@ -69,7 +69,7 @@ nonisolated struct SettingsStoreFile {
 		SettingsStoreFile(url: project.appendingPathComponent(".minoride/local.json"))
 	}
 
-	/// A missing file is empty; an unreadable one throws, so saving never overwrites it.
+	/// A missing file is empty, an unreadable one throws, so saving never overwrites it.
 	func read() throws -> [String: Any] {
 		guard FileManager.default.fileExists(atPath: url.path) else { return [:] }
 		guard let data = BoundedRead.data(url), let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {

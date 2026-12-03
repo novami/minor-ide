@@ -5,7 +5,7 @@ import SwiftTerm
 /// The project's shells in the bottom panel (2b.4), shared by the project's tabs (the tab in
 /// front shows them). Each is a login shell of the user started in the project folder, so
 /// PATH and the rest of the environment come from the user's own profile. Several shells
-/// are tabs in a strip above the terminal; `exit` closes one.
+/// are tabs in a strip above the terminal. `exit` closes one.
 ///
 /// Restricted Mode: the shell does not start by itself, because a prompt theme may run Git
 /// in the folder (and Git can run code from an untrusted repository's config).
@@ -20,7 +20,7 @@ final class ProjectTerminal: NSObject {
 		var title: String?
 		/// Set for a tab running a command of the Run menu instead of a shell.
 		var command: ProjectRun.Command?
-		/// The exit status of a finished command; its tab stays with the output.
+		/// The exit status of a finished command. Its tab stays with the output.
 		var status: Int32?
 		/// Told once how a command ended: its exit status, or nil when its tab went away first.
 		var onEnd: (@MainActor (Int32?) -> Void)?
@@ -176,7 +176,7 @@ final class ProjectTerminal: NSObject {
 			strip.setWidth(0, forSegment: i)
 		}
 		if sessions.indices.contains(current) { strip.selectedSegment = current }
-		// A single shell needs no strip; a command shows its name and state there.
+		// A single shell needs no strip, a command shows its name and state there.
 		stripHeight.constant = sessions.count > 1 || sessions.contains { $0.command != nil } ? 28 : 0
 	}
 
@@ -346,7 +346,7 @@ final class TerminalView: LocalProcessTerminalView {
 		applyColors()
 	}
 
-	/// The terminal's own scroller stays visible while disabled; shown only with scrollback.
+	/// The terminal's own scroller stays visible while disabled. Shown only with scrollback.
 	override func viewWillDraw() {
 		super.viewWillDraw()
 		let hidden = !canScroll

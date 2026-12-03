@@ -29,7 +29,7 @@ nonisolated public struct Catalog: Sendable {
 	public let meta: CatalogMeta
 	public let messages: [String: Message]
 	public let pluralRules: PluralRules
-	/// Problems found while reading (bad templates, unknown shapes); the validator reports them.
+	/// Problems found while reading (bad templates, unknown shapes). The validator reports them.
 	public let problems: [String]
 
 	public init(data: Data) throws {

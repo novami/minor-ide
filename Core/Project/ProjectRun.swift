@@ -1,10 +1,10 @@
 import Foundation
 
-/// What Run starts for a project: the program, the tests and Composer. It only reads files;
-/// the commands run code of the project, so callers start them for a trusted project only.
+/// What Run starts for a project: the program, the tests and Composer. It only reads files.
+/// The commands run code of the project, so callers start them for a trusted project only.
 nonisolated public enum ProjectRun {
 	public struct Command: Equatable, Sendable {
-		/// Names the terminal tab; a command with the same title takes the tab over.
+		/// Names the terminal tab, a command with the same title takes the tab over.
 		public let title: String
 		public let executable: String
 		public let arguments: [String]
@@ -91,7 +91,7 @@ nonisolated public enum ProjectRun {
 		}.sorted()
 	}
 
-	/// The commands of a request; several when the project has more than one kind of tests.
+	/// The commands of a request. Several when the project has more than one kind of tests.
 	public static func commands(_ request: Request, root: URL, which: (String) -> String?) -> Result<[Command], Failure> {
 		do {
 			return .success(try build(request, root: root, which: which))

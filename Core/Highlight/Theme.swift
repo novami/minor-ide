@@ -20,7 +20,7 @@ nonisolated public struct Theme: Sendable, Codable, Equatable {
 	}
 
 	/// The kind's colour moved towards black or white (away from the background) until it
-	/// has at least `ratio` WCAG contrast against `background`; for Increase Contrast.
+	/// has at least `ratio` WCAG contrast against `background`. For Increase Contrast.
 	public func rgba(_ kind: TokenKind, contrast ratio: Double, against background: (Double, Double, Double)) -> (Double, Double, Double, Double)? {
 		guard let c = rgba(kind) else { return nil }
 		let bg = Self.luminance(background)

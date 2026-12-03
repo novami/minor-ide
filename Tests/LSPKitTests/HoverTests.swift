@@ -10,7 +10,7 @@ final class HoverTests: XCTestCase {
 			.code("plain", language: nil),
 			.markdown("[`ToUpper` on pkg.go.dev](https://pkg.go.dev)"),
 		])
-		// An unclosed fence runs to the end; inline backticks are prose.
+		// An unclosed fence runs to the end. Inline backticks are prose.
 		XCTAssertEqual(Markup.blocks(markdown: "Use `x`.\n```php\n$a"), [.markdown("Use `x`."), .code("$a", language: "php")])
 	}
 
@@ -35,7 +35,7 @@ final class HoverTests: XCTestCase {
 		XCTAssertEqual(help.active.parameters.map(\.range), [2..<8, 10..<15])
 		XCTAssertEqual(help.activeParameter, 1)
 		XCTAssertEqual(help.active.parameters[1].documentation?.blocks, [.markdown("second")])
-		// Offsets in UTF-16; out of range means no active parameter; the signature's own wins.
+		// Offsets in UTF-16. Out of range means no active parameter. The signature's own wins.
 		let offsets: JSONValue = ["signatures": [["label": "g(č int)", "parameters": [["label": [2, 7]]], "activeParameter": 0]], "activeParameter": 5]
 		XCTAssertEqual(SignatureHelp(offsets)?.active.parameters.first?.range, 2..<7)
 		XCTAssertEqual(SignatureHelp(offsets)?.activeParameter, 0)

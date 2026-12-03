@@ -53,9 +53,9 @@ nonisolated public struct LanguageServerHandlers: Sendable {
 	public var progress: @Sendable (ProgressEvent) -> Void = { _ in }
 	/// `textDocument/publishDiagnostics`, with byte ranges for open documents.
 	public var diagnostics: @Sendable (PublishedDiagnostics) -> Void = { _ in }
-	/// `workspace/applyEdit`: the WorkspaceEdit; returns whether it was applied.
+	/// `workspace/applyEdit`: the WorkspaceEdit. Returns whether it was applied.
 	public var applyEdit: @Sendable (JSONValue) async -> Bool = { _ in false }
-	/// `window/showDocument`: a file (with the line to show) or a web page; returns whether it was shown.
+	/// `window/showDocument`: a file (with the line to show) or a web page. Returns whether it was shown.
 	public var showDocument: @Sendable (URL, _ line: Int?) async -> Bool = { _, _ in false }
 
 	public init() {}
@@ -161,7 +161,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 		}
 	}
 
-	/// `shutdown` + `exit`; kills the process when it does not answer within `timeout`.
+	/// `shutdown` + `exit`. Kills the process when it does not answer within `timeout`.
 	public func stop(timeout: TimeInterval = 2) async {
 		let client: JSONRPCClient? = queue.sync {
 			stopping = true
@@ -190,7 +190,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 	public var capabilities: JSONValue { queue.sync { caps } }
 	public var positionEncoding: PositionEncoding { queue.sync { encoding } }
 	public var isRunning: Bool { queue.sync { ready } }
-	/// What the running server offers for completion; nil when it is not running or has no completion.
+	/// What the running server offers for completion, nil when it is not running or has no completion.
 	public var completionSupport: CompletionSupport? { queue.sync { ready ? completion : nil } }
 	public var processIdentifier: Int32? { queue.sync { rpc?.processIdentifier } }
 
@@ -319,7 +319,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 		}
 	}
 
-	/// `text` is the document after `changes`; ranges in `changes` refer to the text before.
+	/// `text` is the document after `changes`. Ranges in `changes` refer to the text before.
 	public func change(uri: String, version: Int, changes: ChangeSet, text: Rope) {
 		queue.async { [self] in
 			guard var doc = docs[uri] else { return }
@@ -377,7 +377,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 
 	// MARK: Messages
 
-	/// A request to the server; cancelling the task sends `$/cancelRequest`.
+	/// A request to the server. Cancelling the task sends `$/cancelRequest`.
 	/// Document changes made before the call reach the server first.
 	public func request(_ method: String, _ params: JSONValue = .null) async throws -> JSONValue {
 		guard let client = queue.sync(execute: { ready ? rpc : nil }) else { throw LSPError.notRunning }

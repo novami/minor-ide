@@ -18,7 +18,7 @@ import AppKit
 
 extension AppDelegate {
 
-	/// Handles a utility argument and quits; false for a normal launch.
+	/// Handles a utility argument and quits, false for a normal launch.
 	func runUtility(_ args: ArraySlice<String>) -> Bool {
 		if args.first == "--l10n-sample" { // prints plural forms of the loaded language
 			print([0, 1, 2, 3, 4, 5, 11, 21, 22, 25, 101].map { Strings.format.spaceCount(count: $0) }.joined(separator: ", "))
@@ -67,7 +67,7 @@ extension AppDelegate {
 	/// ruler's content inset), plus the caret layer that cacheDisplay skips.
 	func snapshot(to path: String) {
 		guard let view = editor.enclosingScrollView else { return }
-		// A project window is also saved whole as <png>-window.png (sidebar included);
+		// A project window is also saved whole as <png>-window.png (sidebar included).
 		// MINORIDE_OPEN=<file> opens a file of the project first.
 		if let doc = documents.last, doc.project != nil {
 			if let file = ProcessInfo.processInfo.environment["MINORIDE_OPEN"] { open(URL(fileURLWithPath: file)) }
@@ -158,7 +158,7 @@ extension AppDelegate {
 		      let ctx = NSGraphicsContext(bitmapImageRep: canvas) else { return }
 		NSGraphicsContext.current = ctx
 		ctx.cgContext.scaleBy(x: CGFloat(canvas.pixelsWide) / view.bounds.width, y: CGFloat(canvas.pixelsHigh) / view.bounds.height)
-		// The bitmap context is not flipped; the scroll view may be.
+		// The bitmap context is not flipped. The scroll view may be.
 		func canvasY(_ y: CGFloat) -> CGFloat { view.isFlipped ? view.bounds.height - y : y }
 		NSColor.textBackgroundColor.setFill()
 		view.bounds.fill()

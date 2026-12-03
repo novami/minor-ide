@@ -3,8 +3,8 @@ import CoreText
 import Foundation
 
 /// Layout of one text line. Lines whose characters all map 1:1 to glyphs of the editor
-/// font take a fast path (glyph array + positions drawn with one CTFontDrawGlyphs call);
-/// anything else (emoji, combining marks, font fallback) is typeset with a CTLine.
+/// font take a fast path (glyph array + positions drawn with one CTFontDrawGlyphs call).
+/// Anything else (emoji, combining marks, font fallback) is typeset with a CTLine.
 struct LineLayout {
 	/// Fast path: x offset of each UTF-16 unit boundary, `units + 1` entries, tabs expanded.
 	private let unitX: [CGFloat]

@@ -158,7 +158,7 @@ nonisolated public enum SQLStatements {
 			byte >= 0x80 || byte == UInt8(ascii: "_") || UnicodeScalar(byte).properties.isAlphabetic
 				|| (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte)
 		}
-		/// Past the closing quote; a doubled quote reads as two strings.
+		/// Past the closing quote, a doubled quote reads as two strings.
 		func quoted(_ from: Int, _ quote: UInt8, escapes: Bool) -> Int {
 			var j = from + 1
 			while j < bytes.count && bytes[j] != quote { j += escapes && bytes[j] == UInt8(ascii: "\\") ? 2 : 1 }

@@ -139,7 +139,7 @@ final class BreakpointTests: XCTestCase {
 		let menu = try XCTUnwrap(gutter.menu(for: try event(.rightMouseDown, x: gutter.bounds.width - 25, line: 2)))
 		XCTAssertEqual(menu.items.count, 2)
 		let before = Set(NSApp.windows.map(ObjectIdentifier.init))
-		// The action as the menu sends it; the test application does not dispatch it.
+		// The action as the menu sends it. The test application does not dispatch it.
 		let item = menu.items[1], target = try XCTUnwrap(item.target as? NSObject)
 		target.perform(try XCTUnwrap(item.action), with: item)
 		let views = NSApp.windows.filter { !before.contains(ObjectIdentifier($0)) }.compactMap(\.contentView)

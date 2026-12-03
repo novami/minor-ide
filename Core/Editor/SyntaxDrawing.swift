@@ -1,6 +1,6 @@
 import AppKit
 
-/// Syntax colours: tokens come from the highlighter per drawn line; glyphs are batched per
+/// Syntax colours: tokens come from the highlighter per drawn line. Glyphs are batched per
 /// token kind, so a screen still takes one glyph draw call per colour.
 extension EditorView {
 	/// Colours of the theme matching the view's appearance, by token kind.
@@ -64,7 +64,7 @@ extension EditorView {
 	}
 
 	/// Text of the rows, coloured by tokens when there is a highlighter. Each row draws the
-	/// glyphs of its units shifted left by the x of its first unit; fallback lines (CTLine)
+	/// glyphs of its units shifted left by the x of its first unit. Fallback lines (CTLine)
 	/// draw whole, clipped to the row.
 	func drawText(_ ctx: CGContext, rows: [(line: Int, segment: Int)], highlighter: SyntaxHighlighter?, textColor: CGColor,
 	              xRange: ClosedRange<CGFloat> = -.infinity...(.infinity)) {

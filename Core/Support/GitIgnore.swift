@@ -49,7 +49,7 @@ nonisolated public struct GitIgnore: Sendable {
 }
 
 /// The `.gitignore` files of a tree, read on demand and cached per folder. Deeper files win
-/// over higher ones; `.git/info/exclude` of the root is the lowest priority.
+/// over higher ones. `.git/info/exclude` of the root is the lowest priority.
 nonisolated public final class GitIgnoreSet: @unchecked Sendable {
 	public let root: URL
 	private let lock = NSLock()

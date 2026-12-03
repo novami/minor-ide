@@ -2,7 +2,7 @@ import XCTest
 @testable import MinorIDE
 
 final class NavigationHistoryTests: XCTestCase {
-	/// Places are "file:line"; the same string is the same place.
+	/// Places are "file:line". The same string is the same place.
 	let same: (String, String) -> Bool = { $0 == $1 }
 
 	func testBackAndForwardLikeABrowser() {

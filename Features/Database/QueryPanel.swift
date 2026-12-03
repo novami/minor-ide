@@ -103,7 +103,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		targets = workspace.targets
 		let previous = selected
 		selected = previous.flatMap { old in targets.first { $0.isSame(old) } } ?? workspace.remembered
-		// With one connection there is nothing to choose; otherwise the choice is the user's.
+		// With one connection there is nothing to choose. Otherwise the choice is the user's.
 		if selected == nil && targets.count == 1 { selected = targets.first }
 		if let previous, selected != previous {
 			stop(nil)
@@ -146,7 +146,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		select(targets[i])
 	}
 
-	/// Chooses the connection statements run against; ignored while one runs.
+	/// Chooses the connection statements run against. Ignored while one runs.
 	func select(_ target: DatabaseTarget) {
 		guard running == nil else { return }
 		workspace.remembered = target
@@ -203,7 +203,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		}
 	}
 
-	/// `on`: the connection the statement was made for; it does not run against another one.
+	/// `on`: the connection the statement was made for. It does not run against another one.
 	func run(_ sql: String, on expected: DatabaseTarget? = nil) {
 		guard running == nil, expected == nil || expected == selected else { return NSSound.beep() }
 		guard let target = selected else {
@@ -364,7 +364,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	}
 }
 
-/// The result grid; Edit › Copy copies the selected rows.
+/// The result grid. Edit › Copy copies the selected rows.
 private final class ResultTable: NSTableView, NSMenuItemValidation {
 	var onCopy: (() -> Void)?
 

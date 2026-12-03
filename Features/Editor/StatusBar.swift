@@ -1,6 +1,6 @@
 import AppKit
 
-/// Bar under the editor (plan: UX › Stavový řádek): Git branch and cursor position on the left; language,
+/// Bar under the editor (plan: UX › Stavový řádek): Git branch and cursor position on the left. Language,
 /// line endings, indentation and encoding (each a menu that changes it) and Restricted
 /// Mode on the right. Shows the focused pane's file.
 @MainActor
@@ -15,7 +15,7 @@ final class StatusBar: NSView {
 	private let restricted = NSButton()
 	/// gopls progress, start, crash or a missing install (hidden while it runs idle).
 	private let languageServer = NSButton()
-	/// Shows or hides the bottom panel (project windows only); lit while it is shown.
+	/// Shows or hides the bottom panel (project windows only). Lit while it is shown.
 	private let bottomPanel = NSButton()
 	/// Checked-out Git branch (trusted project in a repository only).
 	private let branchIcon = NSImageView()

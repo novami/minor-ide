@@ -60,7 +60,7 @@ public final class GutterView: NSRulerView {
 		setNeedsDisplay(NSRect(x: 0, y: top, width: bounds.width, height: max(0, bounds.maxY - top)))
 	}
 
-	/// A click in the marker column right of the numbers folds or unfolds that line; a click
+	/// A click in the marker column right of the numbers folds or unfolds that line, a click
 	/// on a Git change bar at the leading edge shows the change, one on a number sets or
 	/// removes a breakpoint.
 	public override func mouseDown(with event: NSEvent) {

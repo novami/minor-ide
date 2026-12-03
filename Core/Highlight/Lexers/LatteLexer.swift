@@ -125,7 +125,7 @@ nonisolated public struct LatteLexer: Lexer {
 			let name = s.pos
 			while !s.atEnd && (Bytes.isIdent(s.peek()) || s.peek() == 0x2D || s.peek() == 0x3A) { s.pos += 1 }
 			tokens.append(Token(start, s.pos - start, .tag))
-			// <script> and <style> bodies are not HTML; remember which one is open.
+			// <script> and <style> bodies are not HTML. Remember which one is open.
 			let opening = s[start + 1] != 0x2F
 			state.text = opening && (s.startsIgnoringCase(with: "script", at: name) && s.pos - name == 6
 				|| s.startsIgnoringCase(with: "style", at: name) && s.pos - name == 5) ? Array(s.slice(name, s.pos)) : []
@@ -231,7 +231,7 @@ nonisolated public struct LatteLexer: Lexer {
 				kind = .plain
 			}
 			if kind != .plain { tokens.append(Token(start, s.pos - start, kind)) }
-		} else if b == 0x7B { // nested braces: {var $a = {…}} is rare; keep the tag open
+		} else if b == 0x7B { // nested braces: {var $a = {…}} is rare. Keep the tag open
 			s.pos += 1
 		} else {
 			s.pos += 1

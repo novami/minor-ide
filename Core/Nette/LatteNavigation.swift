@@ -4,7 +4,7 @@ import Foundation
 /// actions and signals, and the way between a presenter and its templates, by the
 /// directory conventions of Nette. Paths are relative to the project.
 nonisolated struct LatteNavigation {
-	/// A place in a file; empty at the start of a whole file.
+	/// A place in a file. Empty at the start of a whole file.
 	struct Target: Hashable {
 		let path: String
 		let range: Range<Int>
@@ -132,7 +132,7 @@ nonisolated struct LatteNavigation {
 		}
 	}
 
-	/// The methods of the types or their parents; without any, the action's template, and
+	/// The methods of the types or their parents. Without any, the action's template, and
 	/// without that the types themselves.
 	private func members(_ prefixes: [String], _ name: String, of types: [PHPIndex.Declaration],
 	                     otherwise: (path: String, action: String?)?) -> [Target] {
@@ -158,7 +158,7 @@ nonisolated struct LatteNavigation {
 		return types.map { Target($0.path, Self.range($0.symbol)) }
 	}
 
-	/// Presenter classes called `name`; a relative link prefers the nearest ones.
+	/// Presenter classes called `name`, a relative link prefers the nearest ones.
 	private func presenters(named name: String, modules: [String], from path: String,
 	                        absolute: Bool) -> [PHPIndex.Declaration] {
 		let wanted = Array((name + "Presenter").utf8)
@@ -302,7 +302,7 @@ nonisolated struct LatteNavigation {
 		path.lastIndex(of: "/").map { String(path[path.index(after: $0)...]) } ?? path
 	}
 
-	/// `relative` against `folder`; nil when it leads above the project.
+	/// `relative` against `folder`, nil when it leads above the project.
 	private static func join(_ folder: String, _ relative: String) -> String? {
 		var parts = folder.split(separator: "/")
 		for part in relative.split(separator: "/") {

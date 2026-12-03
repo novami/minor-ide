@@ -31,7 +31,7 @@ final class GitHeadTests: XCTestCase {
 	}
 
 	func testStopsAtTheRootOutsideRepositories() {
-		// The temporary folder is not in a repository; its URL's parents end in "/..".
+		// The temporary folder is not in a repository. Its URL's parents end in "/..".
 		let folder = FileManager.default.temporaryDirectory.appendingPathComponent("no-repo-\(UUID().uuidString)")
 		XCTAssertNil(GitHead.gitDirectory(for: folder))
 	}

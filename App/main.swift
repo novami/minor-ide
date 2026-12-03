@@ -1,9 +1,9 @@
 import MinorUpdater
 import AppKit
 
-// Usage: MinorIDE [file]   opens a file; Debug builds have more arguments (see Snapshot.swift).
+// Usage: MinorIDE [file]   opens a file. Debug builds have more arguments (see Snapshot.swift).
 
-// The allocator has read it by now (LSEnvironment of Info.plist); tools must not inherit it.
+// The allocator has read it by now (LSEnvironment of Info.plist). Tools must not inherit it.
 unsetenv("MallocSpaceEfficient")
 AppLanguage.start()
 let app = NSApplication.shared
@@ -81,7 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	/// A file inside an open project opens as a tab of that project's window.
 	func open(_ url: URL) { open(url, from: nil) }
 
-	/// `from`: the project a jump starts in; a file outside every project (Go's standard library,
+	/// `from`: the project a jump starts in, a file outside every project (Go's standard library,
 	/// the module cache) opens as its tab, and the project's language server takes it.
 	func open(_ url: URL, from origin: Project?) {
 		let isFolder = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
@@ -117,7 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		NSDocumentController.shared.noteNewRecentDocumentURL(url)
 	}
 
-	/// The open document of a file, or the file loaded; nil (after telling the user) for a
+	/// The open document of a file, or the file loaded, nil (after telling the user) for a
 	/// binary file or a read error.
 	private func loadText(_ url: URL) -> FileDocument? {
 		if let open = FileDocument.document(for: url) { return open }
@@ -137,7 +137,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		}
 	}
 
-	/// Binary files are not opened as text; Finder (Space for Quick Look) can show them.
+	/// Binary files are not opened as text. Finder (Space for Quick Look) can show them.
 	private func refuseBinary(_ url: URL) {
 		let alert = NSAlert()
 		alert.messageText = Strings.app.notTextFile(name: url.lastPathComponent)
@@ -206,7 +206,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		FileDocument.all.forEach { $0.checkDisk() } // git checkout or another editor while away
 	}
 
-	/// Opens a folder in a project window with the file tree; an empty editor until a file
+	/// Opens a folder in a project window with the file tree, an empty editor until a file
 	/// is opened, which then replaces it.
 	func openProject(_ url: URL) {
 		let root = url.standardizedFileURL
@@ -221,7 +221,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		NSDocumentController.shared.noteNewRecentDocumentURL(root)
 	}
 
-	/// Open files among `paths` (FSEvents) compare themselves with the disk; a changed
+	/// Open files among `paths` (FSEvents) compare themselves with the disk, a changed
 	/// settings file re-resolves the format of every open file.
 	private static func checkDisk(changed paths: [String]) {
 		let changed = Set(paths.map { URL(fileURLWithPath: $0).standardizedFileURL.path })
@@ -408,7 +408,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
 	// MARK: Crash recovery
 
-	/// Puts text backed up before a crash back into editors (unsaved); a file that no longer
+	/// Puts text backed up before a crash back into editors (unsaved), a file that no longer
 	/// exists gets an untitled window. Returns how many documents got text back.
 	private func recover(from store: BackupStore) -> Int {
 		var count = 0
@@ -439,7 +439,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		if let window = current?.window { alert.beginSheetModal(for: window) } else { alert.runModal() }
 	}
 
-	/// Reopens projects and files in their order; the window that was in front comes last.
+	/// Reopens projects and files in their order. The window that was in front comes last.
 	private func restore(_ session: Session) {
 		for window in session.windows {
 			if let project = window.project { openProject(URL(fileURLWithPath: project)) }
@@ -448,7 +448,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		if let front = session.front { open(URL(fileURLWithPath: front)) }
 	}
 
-	/// Window › Welcome to MinorIDE; also at launch with nothing to open.
+	/// Window › Welcome to MinorIDE. Also at launch with nothing to open.
 	private var cloneSheet: CloneSheet?
 
 	/// File › Clone Git Repository… and the welcome window's button.
@@ -579,7 +579,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		return .terminateLater
 	}
 
-	/// Each window asks about its edited files; a file shown in several windows is asked once
+	/// Each window asks about its edited files, a file shown in several windows is asked once
 	/// (Don't Save clears its edited flag, Save saves it).
 	private func confirmNext(_ remaining: ArraySlice<DocumentWindow>) {
 		guard let doc = remaining.first else {

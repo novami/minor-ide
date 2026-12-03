@@ -35,7 +35,7 @@ nonisolated public struct ToolCheck: Sendable, Equatable {
 		return String(text[range])
 	}
 
-	/// Compares dotted versions numerically (1.10 > 1.9); missing parts count as 0.
+	/// Compares dotted versions numerically (1.10 > 1.9). Missing parts count as 0.
 	public static func compare(_ a: String, _ b: String) -> Int {
 		let x = a.split(separator: ".").map { Int($0) ?? 0 }, y = b.split(separator: ".").map { Int($0) ?? 0 }
 		for i in 0..<max(x.count, y.count) {

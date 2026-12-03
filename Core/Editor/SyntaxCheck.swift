@@ -13,10 +13,10 @@ extension TextDocument {
 
 	private static func isChecked(_ language: SyntaxLanguage?) -> Bool { checker(language) != nil }
 
-	/// Who reports the problems of the built-in checks; also the names of their languages.
+	/// Who reports the problems of the built-in checks. Also the names of their languages.
 	static let builtInSources = [PHPSyntaxCheck.source, NEONSyntaxCheck.source, LatteSyntaxCheck.source]
 
-	/// The language's name when it has a built-in check; it is the source of its problems.
+	/// The language's name when it has a built-in check. It is the source of its problems.
 	private static func checker(_ language: SyntaxLanguage?) -> String? {
 		builtInSources.first { $0 == language?.name }
 	}
@@ -98,7 +98,7 @@ nonisolated struct PHPSyntaxCheck: Sendable {
 
 	let code: PHPDiagnostic.Code
 	let range: Range<Int>
-	/// The unexpected token, shortened; empty at the end of the file.
+	/// The unexpected token, shortened. Empty at the end of the file.
 	let token: String
 
 	static func problems(in tree: PHPSyntaxTree) -> [PHPSyntaxCheck] {
@@ -153,7 +153,7 @@ nonisolated struct PHPSyntaxCheck: Sendable {
 }
 
 enum NEONSyntaxCheck {
-	/// Who reports the problems; also the language's name.
+	/// Who reports the problems. Also the language's name.
 	nonisolated static let source = "NEON"
 
 	static func diagnostic(_ error: NEONError, in rope: Rope) -> EditorDiagnostic {
@@ -175,7 +175,7 @@ enum NEONSyntaxCheck {
 }
 
 enum LatteSyntaxCheck {
-	/// Who reports the problems; also the language's name.
+	/// Who reports the problems. Also the language's name.
 	nonisolated static let source = "Latte"
 
 	static func diagnostic(_ problem: LatteTemplate.Problem) -> EditorDiagnostic {

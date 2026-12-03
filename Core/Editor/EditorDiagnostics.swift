@@ -3,7 +3,7 @@ import AppKit
 /// A problem in the text (a language server's diagnostic): a wavy underline, a dot in the
 /// gutter and a mark along the right edge.
 public struct EditorDiagnostic: Sendable, Equatable {
-	/// Another place that explains the problem; line and character as the server counts them.
+	/// Another place that explains the problem. Line and character as the server counts them.
 	public struct Related: Sendable, Equatable {
 		public var url: URL
 		public var line: Int
@@ -67,7 +67,7 @@ struct DiagnosticMark {
 }
 
 extension TextDocument {
-	/// Replaces the problems; ranges are byte offsets in the current text. They follow edits
+	/// Replaces the problems. Ranges are byte offsets in the current text. They follow edits
 	/// until the next call.
 	public func setDiagnostics(_ items: [EditorDiagnostic]) {
 		if items.isEmpty && diagnosticMarks.isEmpty { return }
@@ -139,7 +139,7 @@ extension EditorView {
 		return document.diagnostics.filter { $0.range.lowerBound <= end && $0.range.upperBound >= start }
 	}
 
-	/// Wavy underlines below the baseline (dotted for hints); unused code is faded.
+	/// Wavy underlines below the baseline (dotted for hints). Unused code is faded.
 	func drawDiagnostics(_ ctx: CGContext, lines: ClosedRange<Int>) {
 		// Hints first: errors are drawn over everything else.
 		for d in diagnostics(lines: lines).sorted(by: { $0.severity > $1.severity }) {
@@ -224,7 +224,7 @@ extension EditorView {
 	}
 
 	/// Navigate › Next Problem (F2) / Previous Problem (⇧F2): the caret moves to the start of
-	/// the next problem after the caret (around the end of the file); hints are skipped while
+	/// the next problem after the caret (around the end of the file). Hints are skipped while
 	/// there are other problems. Returns the problem, nil (and a beep) when there is none.
 	@discardableResult
 	public func goToDiagnostic(forward: Bool) -> EditorDiagnostic? {
@@ -337,7 +337,7 @@ public final class DiagnosticStripView: NSView {
 		marks().filter { abs($0.rect.midY - point.y) <= 4 }.min { abs($0.rect.midY - point.y) < abs($1.rect.midY - point.y) }?.diagnostic
 	}
 
-	/// Only the marks take clicks; elsewhere the text below gets them.
+	/// Only the marks take clicks. Elsewhere the text below gets them.
 	public override func hitTest(_ point: NSPoint) -> NSView? {
 		guard !isHidden, let superview, frame.contains(point) else { return nil }
 		return mark(near: convert(point, from: superview)) == nil ? nil : self

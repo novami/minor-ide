@@ -35,7 +35,7 @@ final class LayerTests {
 		XCTAssertTrue(path.contains(CGPoint(x: e.textInset + width + 1, y: e.lineHeight * 1.5)))
 		XCTAssertTrue(path.contains(CGPoint(x: e.textInset + width + 1, y: e.lineHeight * 2.5)))
 		XCTAssertFalse(path.contains(CGPoint(x: e.textInset + 1, y: e.lineHeight * 0.5)))
-		// A test process may not get a key window; blinking runs only while carets show.
+		// A test process may not get a key window. Blinking runs only while carets show.
 		XCTAssertEqual((e.caretLayer.animation(forKey: "blink") != nil), e.showsCarets)
 
 		// Blinking needs no draw pass at all.

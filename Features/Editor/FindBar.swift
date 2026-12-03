@@ -1,7 +1,7 @@
 import AppKit
 
 /// Find bar above the editor in the style of the system one: search field, match count,
-/// previous/next, options; a second row for replacing. Return finds the next match,
+/// previous/next, options, a second row for replacing. Return finds the next match,
 /// Shift+Return the previous, Esc closes the bar.
 @MainActor
 final class FindBar: NSView, NSSearchFieldDelegate {

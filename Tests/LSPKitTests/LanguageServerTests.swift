@@ -134,7 +134,7 @@ final class LanguageServerTests: XCTestCase {
 
 		h.server.crash()
 		try await waitUntil { h.servers.value.count == 2 && h.lsp.isRunning }
-		// The document is reopened with its latest version; the open progress is ended.
+		// The document is reopened with its latest version. The open progress is ended.
 		try await waitUntil { h.server.notifications("textDocument/didOpen").first?["textDocument"]?["version"] == 7 }
 		XCTAssertEqual(h.progress.value.last, ProgressEvent(token: "1", kind: .end))
 

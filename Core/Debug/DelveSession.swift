@@ -8,7 +8,7 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 		/// The program stands: `thread` is the goroutine that stopped it, `message` says why
 		/// for a panic.
 		case stopped(thread: Int, reason: String, message: String?)
-		/// Sent once; nothing comes after it.
+		/// Sent once. Nothing comes after it.
 		case ended(exitCode: Int?)
 	}
 
@@ -76,7 +76,7 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 	deinit { stop() }
 
 	/// Builds and starts the program, with the breakpoints (files by path, 1-based lines) set
-	/// before its first statement. Building has no time limit; `stop` ends it.
+	/// before its first statement. Building has no time limit. `stop` ends it.
 	public func start(breakpoints: [URL: [Breakpoint]]) async throws -> [URL: [Rejected]] {
 		let client = try await connect()
 		try await client.request("initialize", ["adapterID": "go", "linesStartAt1": true, "columnsStartAt1": true,
@@ -98,7 +98,7 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 		return rejected
 	}
 
-	/// Replaces the breakpoints of a file (1-based lines); also while the program runs.
+	/// Replaces the breakpoints of a file (1-based lines). Also while the program runs.
 	public func setBreakpoints(_ file: URL, _ breakpoints: [Breakpoint]) async throws -> [Rejected] {
 		let body = try await send("setBreakpoints", [
 			"source": ["path": .string(Self.realPath(file).path)],
@@ -177,7 +177,7 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 		try await send(step.rawValue, ["threadId": .number(Double(thread))])
 	}
 
-	/// Stops a running program where it is; a `stopped` event follows.
+	/// Stops a running program where it is, a `stopped` event follows.
 	public func pause(thread: Int) async throws {
 		try await send("pause", ["threadId": .number(Double(thread))])
 	}

@@ -74,7 +74,7 @@ final class NEONNamesTests: XCTestCase {
 		                            files: Array(files.keys)) { files[$0] }
 		XCTAssertEqual(usages.filter { $0.path == "a.neon" }.count, 5)
 
-		// Started in the NEON file; the declaration and both kinds of files change.
+		// Started in the NEON file. The declaration and both kinds of files change.
 		let rename = try PHPRename.prepare(at: try offset(of: "- App\\Router", in: neon) + 7, source: Array(neon.utf8),
 		                                   path: "a.neon", index: index, files: Array(files.keys)) { files[$0] }
 		let plan = try rename.plan(to: "Routes")

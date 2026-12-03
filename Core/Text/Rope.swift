@@ -39,7 +39,7 @@ nonisolated public struct TextSummary: Sendable, Equatable {
 	}
 }
 
-/// B-tree node. Leaves hold UTF-8 bytes; all leaves are at height 0.
+/// B-tree node. Leaves hold UTF-8 bytes. All leaves are at height 0.
 /// Nodes are mutated in place only while uniquely referenced (no snapshot shares them),
 /// otherwise copied first, so every Rope value behaves as an immutable snapshot.
 nonisolated final class Node: @unchecked Sendable {
@@ -225,7 +225,7 @@ nonisolated public struct Rope: Sendable {
 		return units + TextSummary(bytes: node.bytes[0..<o]).utf16
 	}
 
-	/// Byte offset of a UTF-16 offset; one inside a surrogate pair maps to the start of its scalar.
+	/// Byte offset of a UTF-16 offset. One inside a surrogate pair maps to the start of its scalar.
 	public func byteOffset(ofUTF16 units: Int) -> Int {
 		var node = root
 		var u = min(max(units, 0), utf16Count)
@@ -240,7 +240,7 @@ nonisolated public struct Rope: Sendable {
 			guard let n = next else { return byteCount }
 			node = n
 		}
-		// Leaves may split a UTF-8 sequence; count lead bytes like TextSummary does.
+		// Leaves may split a UTF-8 sequence. Count lead bytes like TextSummary does.
 		var i = 0
 		let bytes = node.bytes
 		while i < bytes.count {
@@ -298,7 +298,7 @@ nonisolated public struct Rope: Sendable {
 		if !isKnownUniquelyReferenced(&node) { node = node.copy() }
 	}
 
-	/// Inserts in place; returns overflow siblings (same height) to place right of `node`.
+	/// Inserts in place. Returns overflow siblings (same height) to place right of `node`.
 	static func insert<C: Collection>(_ node: inout Node, at offset: Int, _ bytes: C, _ added: TextSummary) -> [Node]
 		where C.Element == UInt8 {
 		makeUnique(&node)
@@ -331,7 +331,7 @@ nonisolated public struct Rope: Sendable {
 		return groups
 	}
 
-	/// Deletes in place; returns true when the node became empty.
+	/// Deletes in place. Returns true when the node became empty.
 	static func delete(_ node: inout Node, _ range: Range<Int>) -> Bool {
 		makeUnique(&node)
 		if node.isLeaf {
@@ -398,7 +398,7 @@ nonisolated public struct Rope: Sendable {
 		}
 	}
 
-	/// Checks structural invariants; used by tests.
+	/// Checks structural invariants. Used by tests.
 	func validate() -> Bool {
 		func check(_ n: Node) -> Bool {
 			if n.isLeaf { return n.bytes.count <= Node.maxLeaf && n.summary == TextSummary(bytes: n.bytes) }

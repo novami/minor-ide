@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-/// An error a database server reports; the connection stays usable unless `isFatal`.
+/// An error a database server reports. The connection stays usable unless `isFatal`.
 nonisolated protocol ServerReplyError: Error {
 	var message: String { get }
 	/// The statement was stopped on request.
@@ -15,14 +15,14 @@ nonisolated final class SessionQueue: Sendable {
 	private static let stopTimeout = DispatchTimeInterval.seconds(5)
 
 	private struct State {
-		/// `cancel` raises it; work started before then stops.
+		/// `cancel` raises it. Work started before then stops.
 		var generation = 0
-		/// The generation the running work started in; nil while idle.
+		/// The generation the running work started in, nil while idle.
 		var active: Int?
 		var closed = false
 		/// The last queued work, which the next one waits for.
 		var tail: Task<Void, Never>?
-		/// A request to stop on its way; it must not hit the statement after.
+		/// A request to stop on its way. It must not hit the statement after.
 		var stop: Task<Void, Never>?
 	}
 
@@ -85,7 +85,7 @@ nonisolated final class SessionQueue: Sendable {
 	}
 
 	/// Runs `work` after the work queued before it. `since`: the generation `cancel` has to leave
-	/// alone for the work to start; nil for work a `cancel` stops only while it runs.
+	/// alone for the work to start, nil for work a `cancel` stops only while it runs.
 	func perform<T: Sendable>(since: Int? = nil, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
 		let task: Task<T, Error> = state.withLock { state in
 			let previous = state.tail
@@ -121,7 +121,7 @@ nonisolated final class SessionQueue: Sendable {
 		return try await task.value
 	}
 
-	/// What the user is told; a server's own words stay as they are.
+	/// What the user is told, a server's own words stay as they are.
 	static func readable(_ error: Error) -> Error {
 		switch error {
 		case is DatabaseError, is CancellationError, is CocoaError: error

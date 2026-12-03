@@ -1,5 +1,5 @@
 /// Syntax tree stored as a flat array of nodes. Every node covers a token range and links to its
-/// first child and next sibling; whitespace and comments stay reachable through the tokens.
+/// first child and next sibling. Whitespace and comments stay reachable through the tokens.
 /// Operators are the tokens between the children. Access chains nest without a limit, so walk
 /// the tree iteratively.
 nonisolated public enum PHPNodeKind: UInt8, Sendable {

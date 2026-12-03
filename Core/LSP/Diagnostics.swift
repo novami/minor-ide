@@ -22,7 +22,7 @@ nonisolated public struct Diagnostic: Sendable, Equatable {
 	/// Unused code (drawn faded by some editors).
 	public var unnecessary: Bool
 	public var deprecated: Bool
-	/// The diagnostic as sent; code actions (quick fixes) send it back.
+	/// The diagnostic as sent. Code actions (quick fixes) send it back.
 	public var json: JSONValue
 
 	public init?(_ json: JSONValue) {
@@ -49,7 +49,7 @@ nonisolated public struct Diagnostic: Sendable, Equatable {
 }
 
 /// The diagnostics of one file. `ranges` are byte ranges in the text of `version` (the version
-/// the server diagnosed, or the latest sent when it gave none); nil when the file is not open.
+/// the server diagnosed, or the latest sent when it gave none), nil when the file is not open.
 nonisolated public struct PublishedDiagnostics: Sendable {
 	public var uri: String
 	public var version: Int?

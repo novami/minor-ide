@@ -107,7 +107,7 @@ final class WelcomeWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 
 	private func actionButton(_ title: String, _ symbol: String, _ action: Selector) -> NSButton {
 		let button = HoverButton(title: title, target: target, action: action)
-		// Symbols differ in width; a fixed box lines up the titles.
+		// Symbols differ in width, a fixed box lines up the titles.
 		let glyph = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
 			.withSymbolConfiguration(.init(pointSize: 17, weight: .regular))
 		let box = NSImage(size: NSSize(width: 26, height: 22), flipped: false) { rect in
@@ -274,7 +274,7 @@ final class HoverButton: NSButton {
 	}
 }
 
-/// Return or Enter opens the selected row; the row under the mouse is highlighted and shows
+/// Return or Enter opens the selected row. The row under the mouse is highlighted and shows
 /// the pointing hand.
 final class RecentTable: NSTableView {
 	var onReturn: (() -> Void)?
@@ -321,7 +321,7 @@ final class RecentTable: NSTableView {
 	}
 }
 
-/// Draws a light rounded background under the mouse; selection draws as usual.
+/// Draws a light rounded background under the mouse. Selection draws as usual.
 final class RecentRowView: NSTableRowView {
 	var isHovered = false { didSet { if isHovered != oldValue { needsDisplay = true } } }
 

@@ -30,7 +30,7 @@ nonisolated public enum Compose {
 		public let name: String
 		public var mounts: [Mount] = []
 		public var risks: [Risk] = []
-		/// `running`, `exited`…; nil without a container.
+		/// `running`, `exited`…, nil without a container.
 		public var state: String?
 		/// What Docker says about it, such as the uptime or the exit code.
 		public var status = ""

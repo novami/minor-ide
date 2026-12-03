@@ -46,12 +46,12 @@ nonisolated public final class JSONRPCClient: @unchecked Sendable {
 
 	/// Called for notifications (method, params). Runs on a background queue.
 	public var onNotification: (@Sendable (String, JSONValue) -> Void)?
-	/// Answers requests from the other side; without it they get "method not found".
+	/// Answers requests from the other side. Without it they get "method not found".
 	public var onRequest: (@Sendable (String, JSONValue) async throws -> JSONValue)?
 	/// Called once when the other side goes away (process exit or end of input).
 	public var onExit: (@Sendable () -> Void)?
 
-	/// Starts the process. `stderr` gets its error output; without it the output goes to ours.
+	/// Starts the process. `stderr` gets its error output. Without it the output goes to ours.
 	public init(executable: URL, arguments: [String], environment: [String: String]? = nil,
 	            directory: URL? = nil, stderr: (@Sendable (Data) -> Void)? = nil) throws {
 		let process = Process()

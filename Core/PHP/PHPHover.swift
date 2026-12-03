@@ -4,7 +4,7 @@ nonisolated public enum PHPHover {
 	/// Declarations of one name shown at once (conditional declarations, copies).
 	private static let maxShown = 3
 
-	/// Blocks describing `declarations`; `source` returns the current text of a listed file.
+	/// Blocks describing `declarations`. `source` returns the current text of a listed file.
 	public static func markup(for declarations: [PHPIndex.Declaration], source: (String) -> [UInt8]?) -> Markup? {
 		var blocks: [MarkupBlock] = []
 		var seen: Set<String> = []

@@ -4,7 +4,7 @@ import AppKit
 /// to other editors and apps or with Option), dropping text from anywhere, and Look Up (force click,
 /// ⌃⌘D, context menu).
 extension EditorView: NSDraggingSource {
-	/// A click on selected text that may become a drag; a click without moving places the caret.
+	/// A click on selected text that may become a drag, a click without moving places the caret.
 	struct TextDragStart {
 		var point: NSPoint
 		var range: Range<Int>
@@ -18,7 +18,7 @@ extension EditorView: NSDraggingSource {
 		return TextDragStart(point: point, range: range)
 	}
 
-	/// Starts the drag once the mouse moved a few points; true while the click is a drag candidate.
+	/// Starts the drag once the mouse moved a few points, true while the click is a drag candidate.
 	func continueTextDrag(_ event: NSEvent) -> Bool {
 		guard let start = textDragStart else { return false }
 		let p = convert(event.locationInWindow, from: nil)

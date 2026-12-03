@@ -4,7 +4,7 @@ import Foundation
 /// ~/Library/Application Support/MinorIDE/trusted.json, so a repository cannot bring its own
 /// trust. An unknown project runs in Restricted Mode: no tools, Git, language servers,
 /// debugger or commands from its settings, and `.minoride/local.json` is not read.
-/// The file is read on every query, so all windows agree; an unreadable file trusts nothing.
+/// The file is read on every query, so all windows agree, an unreadable file trusts nothing.
 nonisolated public struct ProjectTrust: Sendable {
 	public let storeURL: URL
 

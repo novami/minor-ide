@@ -1,7 +1,7 @@
 import Foundation
 
 /// Keeps a `PHPIndex` of one project current: the project's own PHP files (not ignored by Git)
-/// and what Composer autoloads. Works on a background queue; reads files, runs nothing.
+/// and what Composer autoloads. Works on a background queue. Reads files, runs nothing.
 nonisolated public final class PHPIndexer: @unchecked Sendable {
 	/// Bigger files are generated data, not code worth completing.
 	static let maxFileSize = 2 << 20
@@ -119,7 +119,7 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		lock.withLock { observer }?()
 	}
 
-	/// A PHP file of the project itself; installed packages are chosen by the autoload.
+	/// A PHP file of the project itself. Installed packages are chosen by the autoload.
 	private func isOwn(_ path: String) -> Bool {
 		PHPAutoload.isPHP(path) && !isInstalled(path)
 	}
@@ -142,7 +142,7 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 			if stat(changed, &info) != 0 {
 				removeTree(path)
 			} else if info.st_mode & S_IFMT == S_IFDIR {
-				// New or renamed folders; build output in ignored ones does not matter.
+				// New or renamed folders. Build output in ignored ones does not matter.
 				if autoload.touches(path) || !paths.isIgnored(folder: path) { needsSync = true }
 			} else if autoload.covers(path) || isOwn(path) && paths.isTracked(path) {
 				load(path)
@@ -187,8 +187,8 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		for file in stamps.keys.filter({ $0.hasPrefix(prefix) }) { forget(file) }
 	}
 
-	/// PHP files below an autoload folder. The folder may be a link (a path repository);
-	/// links to folders inside it are not followed.
+	/// PHP files below an autoload folder. The folder may be a link (a path repository).
+	/// Links to folders inside it are not followed.
 	private func walk(_ folder: String, into found: inout Set<String>) {
 		var stack = [folder]
 		while let current = stack.popLast(), found.count < Self.maxFiles, !isStopped {

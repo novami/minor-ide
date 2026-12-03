@@ -4,7 +4,7 @@
 
 Please do not open a public issue. Use GitHub's private vulnerability reporting
 (Security tab › Report a vulnerability). Include the version, the steps to reproduce and the impact.
-Reports are answered on a best-effort basis; this is a one-person project.
+Reports are answered on a best-effort basis. This is a one-person project.
 
 ## Supported versions
 
@@ -19,19 +19,19 @@ connections.
 
 | Threat | Example | Protection |
 |---|---|---|
-| Stolen stored secrets | malware reads files in `~/Library` | passwords only in the Keychain (login keychain, no iCloud), settings files hold only item IDs; a project's items have Keychain accounts of their own |
-| Malicious project | `.git/config` hooks, Composer scripts, PHPStan bootstrap files and extensions, formatter configurations and rules, a shell prompt that runs Git | **Restricted Mode**: until the user trusts the project, no Git, gopls, PHP, PHPStan, formatter, Composer or Run command is started for it and no shell starts by itself; built-in parsers still work because they never execute code; trust is stored per path outside the project |
-| Hostile project files | a `.gitignore` or `.editorconfig` pattern that takes forever to match, a link to `/dev/zero` or a FIFO in place of a settings file | globs match without backtracking; project settings files are read only as regular files within a size limit; the PHP parser has a nesting and time limit; messages of a language server have a size limit |
-| Terminal output | a remote host reads the clipboard or disguises a link | OSC 52 can neither read nor write the clipboard; links open only for `http`, `https` and `mailto` |
-| Credentials in a clone address | a token in the process table and `.git/config` | addresses with a password or token are refused; `http://` and `git://` are refused; hooks and the `ext` transport are off |
-| Docker escape to the host | a Compose file with privileged mode, host sharing, a mount of `~`, a `provider` program, a build reading folders outside the project or using the SSH agent | no Docker command in Restricted Mode; before Up the files are read again and such settings must be confirmed; service names are passed after `--` (a warning, not a sandbox: builds and images run what the project says); Down and removal of containers never remove volumes, images are never removed by force, and both removals say first what goes away |
-| PHP in a container | a project names another service or program in `.minoride/local.json` | read only in trusted projects, only a service the Compose file declares; no fallback to another PHP; paths in reports are mapped back and only files inside the project are linked |
-| Man in the middle | forged SSH host | Git runs SSH with `StrictHostKeyChecking=yes` (unless `GIT_SSH_COMMAND` is already set); a database tunnel asks before trusting an unknown host key and refuses a changed one |
+| Stolen stored secrets | malware reads files in `~/Library` | passwords only in the Keychain (login keychain, no iCloud), settings files hold only item IDs, a project's items have Keychain accounts of their own |
+| Malicious project | `.git/config` hooks, Composer scripts, PHPStan bootstrap files and extensions, formatter configurations and rules, a shell prompt that runs Git | **Restricted Mode**: until the user trusts the project, no Git, gopls, PHP, PHPStan, formatter, Composer or Run command is started for it and no shell starts by itself. Built-in parsers still work because they never execute code. Trust is stored per path outside the project |
+| Hostile project files | a `.gitignore` or `.editorconfig` pattern that takes forever to match, a link to `/dev/zero` or a FIFO in place of a settings file | globs match without backtracking. Project settings files are read only as regular files within a size limit. The PHP parser has a nesting and time limit. Messages of a language server have a size limit |
+| Terminal output | a remote host reads the clipboard or disguises a link | OSC 52 can neither read nor write the clipboard. Links open only for `http`, `https` and `mailto` |
+| Credentials in a clone address | a token in the process table and `.git/config` | addresses with a password or token are refused; `http://` and `git://` are refused. Hooks and the `ext` transport are off |
+| Docker escape to the host | a Compose file with privileged mode, host sharing, a mount of `~`, a `provider` program, a build reading folders outside the project or using the SSH agent | no Docker command in Restricted Mode. Before Up the files are read again and such settings must be confirmed. Service names are passed after `--` (a warning, not a sandbox: builds and images run what the project says). Down and removal of containers never remove volumes, images are never removed by force, and both removals say first what goes away |
+| PHP in a container | a project names another service or program in `.minoride/local.json` | read only in trusted projects, only a service the Compose file declares. No fallback to another PHP. Paths in reports are mapped back and only files inside the project are linked |
+| Man in the middle | forged SSH host | Git runs SSH with `StrictHostKeyChecking=yes` (unless `GIT_SSH_COMMAND` is already set), a database tunnel asks before trusting an unknown host key and refuses a changed one |
 | Forged update | compromised GitHub account | MinorUpdater: HTTPS only, SHA-256 of the archive, same Developer ID Team ID, no downgrade |
 | Compromised dependency or CI | moved tag, malicious new version | `Package.resolved` pins commits (SwiftTerm to an exact version), workflows and GitHub Actions are pinned by commit, release secrets are passed one by one |
-| Local network attack | another process connects to the app | the app opens no listening ports; the socket of an SSH tunnel is in a folder only the user can enter |
-| Data loss | crash while saving, replace in files | atomic save preserving permissions, owner, extended attributes and symlink targets; files that do not decode open read only; replacing never writes characters the encoding cannot store; Local History; crash backups; deleted files go to the Trash |
-| Path traversal | `../` in Composer manifests, links out of a project | autoload paths must stay inside the project; a project’s toolchain choice is taken only when it names an installed PHP or Go; rename does not follow links out of it |
+| Local network attack | another process connects to the app | the app opens no listening ports. The socket of an SSH tunnel is in a folder only the user can enter |
+| Data loss | crash while saving, replace in files | atomic save preserving permissions, owner, extended attributes and symlink targets. Files that do not decode open read only. Replacing never writes characters the encoding cannot store. Local History. Crash backups. Deleted files go to the Trash |
+| Path traversal | `../` in Composer manifests, links out of a project | autoload paths must stay inside the project, a project’s toolchain choice is taken only when it names an installed PHP or Go. Rename does not follow links out of it |
 
 ## Databases
 
@@ -39,12 +39,12 @@ SQLite files are opened through the system library with the schema untrusted. Co
 creates a file; **New…** in the connection form creates an empty one and replaces nothing. A
 connection marked as production opens the file read only and denies attaching other files until the
 user allows writing, which lasts while the project is open. A project's own connections are listed
-only in a trusted project. SQL runs only on the user's command; there is no query history.
+only in a trusted project. SQL runs only on the user's command. There is no query history.
 
 MySQL and MariaDB are reached with the app's own client. The server's certificate and name are
 verified (against the system's authorities or a chosen CA file) and a server without TLS is refused.
 **Exception:** for `localhost`, `127.0.0.1` and `::1` without a CA file nothing is verified and a
-server without TLS is used in plain text; another program on this Mac posing as the server can then
+server without TLS is used in plain text. Another program on this Mac posing as the server can then
 learn the password. `LOAD DATA LOCAL` and several statements in one query are never offered to the
 server, and `mysql_clear_password` is refused. A read-only production connection asks for read-only
 transactions before every statement and rolls back a transaction opened for writing. The server
@@ -52,7 +52,7 @@ still allows some administration (`SET GLOBAL`, `FLUSH`) and a stored procedure 
 so only the privileges of the database user are a boundary.
 
 PostgreSQL follows the same TLS rules. The password is only proven through `SCRAM-SHA-256`, and the
-server has to prove that it knows it too; cleartext and MD5 sign-in are refused. There is no channel
+server has to prove that it knows it too. Cleartext and MD5 sign-in are refused. There is no channel
 binding. Every statement is sent alone through the extended protocol, and `COPY` with the client is
 refused. A read-only production connection runs each statement in a read-only transaction of its own,
 which cannot be turned into a writing one. Functions reaching outside the database (`dblink`,
@@ -68,13 +68,13 @@ Questions of `ssh` are shown to the user. Answers travel through named pipes, ne
 arguments, the environment or a file. A password or passphrase is remembered only on request, in
 the Keychain, and is filed under the exact question, a password also under the users, hosts and
 ports of the route as `ssh -G` reads them (the ports of a jump host's own jumps are not followed),
-so another server or key never receives it; text
+so another server or key never receives it. Text
 a server asks on its own is never taken for a host key question. `ssh` runs under a fixed script
 that ends it when the app quits or crashes.
 
 ## Temporary files and caches
 
-Temporary files carry the number of the process that made them. They are removed after use; what a crash or a quit left
+Temporary files carry the number of the process that made them. They are removed after use. What a crash or a quit left
 behind is removed at the next launch and then daily (in `.minoride/` of a trusted project when it opens). Cached PHP
 declarations go after 30 days without use, Local History versions after 14 days.
 
@@ -83,14 +83,14 @@ declarations go after 30 days without use, Local History versions after 14 days.
 Git, gopls, `go`, `dlv`, PHPStan, the PHP formatters, Docker and the `ssh` of a tunnel get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
 `GOFLAGS`, `SSH_AUTH_SOCK`, `DOCKER_HOST` and `DOCKER_CONTEXT` taken from the login shell. The terminal starts a login shell with the
 app's environment. Variables set for the app are therefore visible to all of them. The PHP that
-generates stubs gets only `PATH`, `HOME` and `TMPDIR`; with PHP in a container it is started through
+generates stubs gets only `PATH`, `HOME` and `TMPDIR`. With PHP in a container it is started through
 `docker compose exec`, which gets the environment of Docker.
 
-The debugger starts `dlv` only in a trusted project; it builds and runs code of the project.
+The debugger starts `dlv` only in a trusted project. It builds and runs code of the project.
 Delve listens on a Unix socket in a folder only the user can open, which also holds the built
-program and is removed with the session. It gets the same environment as Go; the debugged
+program and is removed with the session. It gets the same environment as Go. The debugged
 program inherits it and gets no input. Breakpoint conditions and watched expressions are evaluated
-by Delve in the stopped program; calls of its functions are refused. Program arguments, conditions
+by Delve in the stopped program. Calls of its functions are refused. Program arguments, conditions
 and watches are stored in the app's preferences, so they are no place for passwords. A line of
 arguments the user chooses not to remember is neither stored nor shown. Apart from that, secrets
 are recognized by name only: arguments named like one (or holding an address with a password) are
@@ -99,15 +99,15 @@ literal is not stored.
 
 ## Run, tests and Git
 
-Run commands are fixed argument lists without a composed shell string; Composer scripts and tests
+Run commands are fixed argument lists without a composed shell string. Composer scripts and tests
 run code of the project, so they need a trusted project. A test run writes its report to the user's
-temporary folder, deleted once read; only files inside the project are linked from it. A commit,
+temporary folder, deleted once read. Only files inside the project are linked from it. A commit,
 branch switch, pull or push from the Git panel runs the project's Git hooks and the transports its
-Git configuration allows; passwords come only from the SSH agent or a Git credential helper.
+Git configuration allows. Passwords come only from the SSH agent or a Git credential helper.
 
 ## Planned
 
-Not built yet; each needs its protection and test when it is: server connections (TLS that always
+Not built yet. Each needs its protection and test when it is: server connections (TLS that always
 verifies, `known_hosts` confirmation, secrets only through stdin or askpass) and run configurations
 (off in Restricted Mode).
 

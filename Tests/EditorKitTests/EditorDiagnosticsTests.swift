@@ -29,7 +29,7 @@ final class EditorDiagnosticsTests: XCTestCase {
 		XCTAssertNil(a.diagnosticRange(at: NSPoint(x: a.rangeRects(0..<1, lines: 0...0)[0].midX, y: r.midY)))
 	}
 
-	/// F2 / ⇧F2: from the caret to the next / previous problem, around the end; hints are
+	/// F2 / ⇧F2: from the caret to the next / previous problem, around the end. Hints are
 	/// skipped while there are other problems.
 	func testNextAndPreviousProblemWrapAround() {
 		let a = EditorView(text: "aaa\nbbb\nccc\n")

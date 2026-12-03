@@ -16,10 +16,10 @@ nonisolated public struct PHPDefinition {
 	var parsed: [String: [PHPSymbol]] = [:]
 	/// Variables that stand for a declared property, as in a template with a `{templateType}`.
 	var bound: [String: [PHPIndex.Declaration]] = [:]
-	/// Expressions that may still be typed; bounds code whose types branch again and again.
+	/// Expressions that may still be typed. Bounds code whose types branch again and again.
 	var budget = 500
 
-	/// Declarations of the name at the byte `offset` of `source`; empty when unknown.
+	/// Declarations of the name at the byte `offset` of `source`. Empty when unknown.
 	public static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
 	                        unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPIndex.Declaration] {
 		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(source))
@@ -37,7 +37,7 @@ nonisolated public struct PHPDefinition {
 		return resolve(token: token)
 	}
 
-	/// Declarations of the name `token`; `scope` must be the one in effect there.
+	/// Declarations of the name `token`. `scope` must be the one in effect there.
 	mutating func resolve(token: Int) -> [PHPIndex.Declaration] {
 		locate(token)
 		guard let node = chain.last, chain.count > 1 else { return [] }
@@ -101,7 +101,7 @@ nonisolated public struct PHPDefinition {
 			return isFirst ? functions(text) : constant(text)
 		case .classDeclaration, .interfaceDeclaration, .traitDeclaration, .enumDeclaration, .function, .method,
 		     .constElement, .enumCase:
-			// The first name is the declared one; a constant's value may be another constant.
+			// The first name is the declared one, a constant's value may be another constant.
 			return tree.child(parent, .name) == node ? declaration(at: node) : constant(text)
 		case .useClause:
 			return imported(node, in: parent)
@@ -223,7 +223,7 @@ nonisolated public struct PHPDefinition {
 		var isParent = false
 	}
 
-	/// What the access `node` is applied to; nil when `node` is no access.
+	/// What the access `node` is applied to, nil when `node` is no access.
 	mutating func receiver(of node: Int, before use: Int? = nil, depth: Int = 0) -> Receiver? {
 		let access = tree.nodes[node].kind
 		let isInstance = access == .methodCall || access == .propertyFetch

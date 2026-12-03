@@ -4,11 +4,11 @@ import os
 /// A question of `ssh` that only the user can answer.
 nonisolated public struct SSHPrompt: Sendable, Equatable {
 	public enum Kind: Sendable, Equatable {
-		/// The server is not in `known_hosts`; `text` holds the fingerprint of its key.
+		/// The server is not in `known_hosts`. `text` holds the fingerprint of its key.
 		case hostKey
 		case password
 		case passphrase
-		/// A one-time code, for instance; never remembered.
+		/// A one-time code, for instance. Never remembered.
 		case other
 	}
 
@@ -74,7 +74,7 @@ nonisolated struct SSHRoute: Equatable {
 		return "[" + hops.map { $0.account + ":" + $0.port }.joined(separator: " ") + "] " + question
 	}
 
-	/// Asks `ssh -G` how it reads its configuration; nil when it cannot tell (call off the main thread).
+	/// Asks `ssh -G` how it reads its configuration, nil when it cannot tell (call off the main thread).
 	static func resolve(_ executable: String, _ arguments: [String], environment: [String: String]) -> SSHRoute? {
 		func settings(_ arguments: [String]) -> [String: String]? {
 			guard let result = ToolProcess.run(executable, ["-G"] + arguments, environment: environment,
@@ -105,7 +105,7 @@ nonisolated struct SSHRoute: Equatable {
 /// `ssh` come through an askpass script and two named pipes, so no answer is ever in an
 /// argument, the environment or a file.
 nonisolated public final class SSHForward: Sendable {
-	/// Questions and answers pass through the pipes; `read` and `printf` are shell builtins.
+	/// Questions and answers pass through the pipes. `read` and `printf` are shell builtins.
 	private static let askpass = """
 	#!/bin/sh
 	[ "${SSH_ASKPASS_PROMPT-}" = none ] && exit 0
@@ -161,7 +161,7 @@ nonisolated public final class SSHForward: Sendable {
 			throw DatabaseError(Strings.database.connectionFailed(reason: host))
 		}
 		let options = [
-			// A forward of the configuration may find its port taken; the tunnel works without it.
+			// A forward of the configuration may find its port taken. The tunnel works without it.
 			"ExitOnForwardFailure=no", "StrictHostKeyChecking=ask", "BatchMode=no", "NumberOfPasswordPrompts=3",
 			// A tunnel of its own, which ends with this process.
 			"ControlMaster=no", "ControlPath=none", "ForkAfterAuthentication=no",
@@ -249,7 +249,7 @@ nonisolated public final class SSHForward: Sendable {
 		}
 	}
 
-	/// A folder only this user can enter; its path is short enough for a socket.
+	/// A folder only this user can enter. Its path is short enough for a socket.
 	private static func privateFolder() throws -> String {
 		guard let path = TemporaryFiles.makeFolder() else { throw posixError() }
 		return path
@@ -293,7 +293,7 @@ nonisolated public final class SSHForward: Sendable {
 
 /// The running `ssh` with its folder and what it wrote to the error output.
 nonisolated private final class SSHProcess: @unchecked Sendable {
-	/// The shell watching `ssh`; only started and asked about, from any thread.
+	/// The shell watching `ssh`. Only started and asked about, from any thread.
 	let process = Process()
 	/// Closing its writing end stops `ssh`.
 	private let input = Foundation.Pipe()
@@ -349,7 +349,7 @@ nonisolated private final class SSHProcess: @unchecked Sendable {
 		return DatabaseError(Strings.database.tunnelFailed(reason: status))
 	}
 
-	/// Ends `ssh` and removes the folder; closing the pipes ends a waiting askpass.
+	/// Ends `ssh` and removes the folder. Closing the pipes ends a waiting askpass.
 	func stop(after delay: TimeInterval) {
 		let end: @Sendable () -> Void = { [self] in
 			let first = stopped.withLock { done in

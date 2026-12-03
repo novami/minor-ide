@@ -1,6 +1,6 @@
 import Foundation
 
-/// What Find looks for. Plain text is matched literally; `regex` uses ICU syntax with ^ and $
+/// What Find looks for. Plain text is matched literally. `regex` uses ICU syntax with ^ and $
 /// at line boundaries. Whole word means no word character touches the match on either side.
 nonisolated public struct FindQuery: Sendable, Equatable {
 	public var text: String
@@ -70,7 +70,7 @@ nonisolated extension Rope {
 		return NSString(bytes: bytes, length: bytes.count, encoding: String.Encoding.utf8.rawValue) ?? ""
 	}
 
-	/// Sorted, non-overlapping, non-empty matches; at most `limit` of them.
+	/// Sorted, non-overlapping, non-empty matches. At most `limit` of them.
 	public func matches(of query: FindQuery, limit: Int = .max) throws -> [Range<Int>] {
 		var found: [Range<Int>] = []
 		try enumerateMatches(of: query) { range, _, _ in
@@ -125,7 +125,7 @@ nonisolated extension Rope {
 	}
 
 	/// Calls `body` for each match with the regex result and the searched text (nil on the
-	/// plain byte path); `body` returns false to stop.
+	/// plain byte path). `body` returns false to stop.
 	private func enumerateMatches(of query: FindQuery, _ body: (Range<Int>, NSTextCheckingResult?, NSString?) -> Bool) throws {
 		guard !query.text.isEmpty else { return }
 		if !query.regex && query.caseSensitive {
@@ -144,7 +144,7 @@ nonisolated extension Rope {
 }
 
 nonisolated extension ChangeSet {
-	/// Ranges moved through the edit; ranges an edit overlaps or inserts into are dropped.
+	/// Ranges moved through the edit. Ranges an edit overlaps or inserts into are dropped.
 	/// With `closedEnd` an edit starting exactly at a range's end drops it too (folds: joining
 	/// the next line onto the last hidden line must unfold).
 	public func mapUntouched(_ ranges: [Range<Int>], closedEnd: Bool = false) -> [Range<Int>] {

@@ -1,7 +1,7 @@
 import Foundation
 
 /// What Composer can load: the paths named by `composer.json` and by the installed packages.
-/// Only the JSON files are read; nothing from the project is executed. All paths are relative
+/// Only the JSON files are read. Nothing from the project is executed. All paths are relative
 /// to the project root and never leave it.
 nonisolated public struct PHPAutoload: Equatable, Sendable {
 	static let maxManifestSize = 32 << 20
@@ -87,7 +87,7 @@ nonisolated public struct PHPAutoload: Equatable, Sendable {
 		}
 	}
 
-	/// `base/path` without `.` and `..`; nil when it leaves the project.
+	/// `base/path` without `.` and `..`, nil when it leaves the project.
 	static func join(_ base: String, _ path: String) -> String? {
 		guard !path.hasPrefix("/") else { return nil }
 		var parts = base.split(separator: "/")

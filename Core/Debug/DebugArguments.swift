@@ -84,7 +84,7 @@ public struct DebugArguments {
 		return result
 	}
 
-	/// The words of a line, with quotes and backslashes as in a shell and nothing expanded;
+	/// The words of a line, with quotes and backslashes as in a shell and nothing expanded.
 	/// nil where a quote or a backslash is left open.
 	public nonisolated static func split(_ text: String) -> [String]? {
 		var words: [String] = []

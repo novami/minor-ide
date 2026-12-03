@@ -73,7 +73,7 @@ struct LayoutCache {
 		slots = [value]
 	}
 
-	/// Frees layouts on a background queue; freeing thousands on the main thread caused 2 ms frame spikes.
+	/// Frees layouts on a background queue. Freeing thousands on the main thread caused 2 ms frame spikes.
 	private static func release(_ layouts: [LineLayout?]) {
 		guard !layouts.isEmpty else { return }
 		let box = Evicted(layouts)
@@ -81,7 +81,7 @@ struct LayoutCache {
 	}
 }
 
-/// CTLine is immutable and safe to release on any thread; nothing touches evicted layouts again.
+/// CTLine is immutable and safe to release on any thread. Nothing touches evicted layouts again.
 private final class Evicted: @unchecked Sendable {
 	private var layouts: [LineLayout?]?
 	init(_ layouts: [LineLayout?]) { self.layouts = layouts }

@@ -22,7 +22,7 @@ final class Debugger {
 	private let watchStore: WatchStore
 	/// What the status line says about the last stop or end.
 	private(set) var status = ""
-	/// The panel: the state, frames or variables changed; the program or Delve wrote.
+	/// The panel: the state, frames or variables changed. The program or Delve wrote.
 	var onChange: (() -> Void)?
 	var onOutput: ((String) -> Void)?
 	var onClear: (() -> Void)?
@@ -49,7 +49,7 @@ final class Debugger {
 		observer = NotificationCenter.default.addObserver(forName: FileDocument.didSave, object: nil, queue: .main) { [weak self] note in
 			guard let document = note.object as? FileDocument else { return }
 			MainActor.assumeIsolated {
-				// Edits move breakpoints; the saved file is what they now belong to.
+				// Edits move breakpoints. The saved file is what they now belong to.
 				if document.text.allowsBreakpoints, let url = document.url, self?.project.contains(url) == true {
 					self?.store.set(document.text.breakpoints, of: url)
 				}
@@ -256,7 +256,7 @@ final class Debugger {
 		watchValues = watches.map { DelveSession.Variable(name: $0, value: "", reference: 0) }
 	}
 
-	/// Shows the stack of another goroutine; stepping then follows it.
+	/// Shows the stack of another goroutine. Stepping then follows it.
 	func select(goroutine id: Int) {
 		guard case .paused(let thread) = state, id != thread else { return }
 		generation += 1
@@ -353,7 +353,7 @@ final class Debugger {
 					values.append(DelveSession.Variable(name: expression, value: message, reference: 0))
 				}
 			}
-			// The list may have changed meanwhile; that change evaluates it again.
+			// The list may have changed meanwhile. That change evaluates it again.
 			guard run == generation, selectedFrame == index, watches == expressions else { return }
 			watchValues = values
 			onChange?()

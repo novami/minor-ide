@@ -22,7 +22,7 @@ nonisolated public enum DatabaseValue: Sendable, Equatable {
 }
 
 nonisolated public struct QueryResult: Sendable, Equatable {
-	/// Names of the result columns; empty for statements without a result.
+	/// Names of the result columns. Empty for statements without a result.
 	public var columns: [String] = []
 	public var rows: [[DatabaseValue]] = []
 	/// More rows exist than were read.
@@ -52,7 +52,7 @@ nonisolated public struct SchemaTable: Sendable, Equatable {
 
 nonisolated public struct SchemaColumn: Sendable, Equatable {
 	public let name: String
-	/// As declared; may be empty.
+	/// As declared. May be empty.
 	public let type: String
 	public let notNull: Bool
 	public let primaryKey: Bool
@@ -74,7 +74,7 @@ nonisolated public protocol DatabaseSession: AnyObject, Sendable {
 	var isOpen: Bool { get }
 	func tables() async throws -> [SchemaTable]
 	func columns(of table: SchemaTable) async throws -> [SchemaColumn]
-	/// Runs one or more statements; the rows are those of the last one returning any, at most
+	/// Runs one or more statements. The rows are those of the last one returning any, at most
 	/// `limit`. Throws `CancellationError` after `cancel()`.
 	func run(_ sql: String, limit: Int) async throws -> QueryResult
 	/// Interrupts the running `run`.

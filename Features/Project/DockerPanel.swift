@@ -2,7 +2,7 @@ import AppKit
 
 /// Docker: a section of the bottom panel with the services of the project's Compose
 /// application, and the containers and images of the engine. Compose commands, logs and
-/// shells run in tabs of the terminal; the lists follow Docker's events while on screen.
+/// shells run in tabs of the terminal. The lists follow Docker's events while on screen.
 /// Nothing runs in Restricted Mode.
 @MainActor
 final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate {
@@ -574,7 +574,7 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 		compose(["build"], services: selectedServices.map(\.name))
 	}
 
-	/// The whole application; volumes stay.
+	/// The whole application. Volumes stay.
 	@objc private func down(_ sender: Any?) {
 		guard let window = view.window, project.isTrusted else { return }
 		let alert = NSAlert()

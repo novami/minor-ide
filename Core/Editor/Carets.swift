@@ -1,7 +1,7 @@
 import AppKit
 import QuartzCore
 
-/// Carets as one shape layer above the text. Moving them rebuilds a path; blinking is a
+/// Carets as one shape layer above the text. Moving them rebuilds a path. Blinking is a
 /// Core Animation opacity animation, so neither redraws text nor runs code per blink.
 extension EditorView {
 	func setUpCaretLayer() {

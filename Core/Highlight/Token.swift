@@ -1,4 +1,4 @@
-/// What a token is; themes map kinds to colours. Plain text is not stored as tokens.
+/// What a token is. Themes map kinds to colours. Plain text is not stored as tokens.
 nonisolated public enum TokenKind: UInt8, Sendable, CaseIterable, Codable {
 	case plain, keyword, type, function, string, escape, number, constant, comment, variable
 	case property, tag, attribute, macro, invalid
@@ -6,7 +6,7 @@ nonisolated public enum TokenKind: UInt8, Sendable, CaseIterable, Codable {
 	public var name: String { String(describing: self) }
 }
 
-/// A token inside one line; offsets are bytes from the line start.
+/// A token inside one line. Offsets are bytes from the line start.
 nonisolated public struct Token: Sendable, Equatable {
 	public var start: Int
 	public var length: Int
@@ -145,7 +145,7 @@ nonisolated struct LineScanner {
 
 	mutating func skipIdent() { while !atEnd && Bytes.isIdent(self[pos]) { pos += 1 } }
 
-	/// Number literal: decimal, 0x/0b/0o, underscores, fraction, exponent; returns false if none.
+	/// Number literal: decimal, 0x/0b/0o, underscores, fraction, exponent. Returns false if none.
 	mutating func scanNumber() -> Bool {
 		let start = pos
 		if peek() == 0x2E { // .5

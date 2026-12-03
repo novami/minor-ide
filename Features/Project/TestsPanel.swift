@@ -89,7 +89,7 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 		runs.append(item)
 		reload()
 		let root = project.url
-		// A container writes the report into its own temporary folder; it is fetched afterwards.
+		// A container writes the report into its own temporary folder. It is fetched afterwards.
 		let remote = command.container.map { _ in "/tmp/" + report.lastPathComponent }
 		let started = command.reporting(to: remote.map { URL(fileURLWithPath: $0) } ?? report).contained()
 		terminal.run(started, environment: environment) { [weak self] status in

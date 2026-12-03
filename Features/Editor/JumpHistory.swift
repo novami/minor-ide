@@ -1,6 +1,6 @@
 import AppKit
 
-/// A place for Back and Forward; in an open file it follows edits (an anchor).
+/// A place for Back and Forward. In an open file it follows edits (an anchor).
 @MainActor
 final class JumpPlace {
 	let url: URL
@@ -20,7 +20,7 @@ final class JumpPlace {
 		return saved
 	}
 
-	/// The line in the open file; the offset when the file was closed since.
+	/// The line in the open file. The offset when the file was closed since.
 	var line: Int { doc.map { $0.text.rope.line(containing: min(offset, $0.text.rope.byteCount)) } ?? -offset - 1 }
 
 	func release() {

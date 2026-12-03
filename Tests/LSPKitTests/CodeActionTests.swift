@@ -12,7 +12,7 @@ final class CodeActionTests: XCTestCase {
 		let changes = WorkspaceEdit(["changes": ["file:///b.go": [edit(0, 0, 1, "x")], "file:///a.go": [edit(1, 0, 0, "y")]]])!
 		XCTAssertEqual(changes.files.map(\.uri), ["file:///a.go", "file:///b.go"])
 		XCTAssertTrue(changes.files.allSatisfy { $0.version == nil })
-		// Entries of one file merge; a file operation is noted, not applied.
+		// Entries of one file merge, a file operation is noted, not applied.
 		let docs = WorkspaceEdit(["documentChanges": [
 			["textDocument": ["uri": "file:///a.go", "version": 3], "edits": [edit(0, 0, 1, "x")]],
 			["kind": "rename", "oldUri": "file:///a.go", "newUri": "file:///c.go"],
@@ -47,7 +47,7 @@ final class CodeActionTests: XCTestCase {
 	func testLineSpanCoversWholeLines() {
 		let rope = Rope("ab\ncd\nef")
 		XCTAssertEqual(rope.lineSpan(of: 4..<4), 3..<6)
-		// Ending at the start of a line does not take that line; the last line has no break.
+		// Ending at the start of a line does not take that line. The last line has no break.
 		XCTAssertEqual(rope.lineSpan(of: 1..<6), 0..<6)
 		XCTAssertEqual(rope.lineSpan(of: 4..<7), 3..<8)
 	}

@@ -5,7 +5,7 @@ import Foundation
 /// folder, `**/` stands for zero or more folders, any other `**` for anything. `\` escapes.
 ///
 /// Patterns come from projects and tools, so matching takes time proportional to pattern
-/// length × path length for every pattern; there is no backtracking.
+/// length × path length for every pattern. There is no backtracking.
 nonisolated public struct Glob: Sendable, Equatable {
 	private enum Token: Sendable, Equatable {
 		case literal(Unicode.Scalar)
@@ -43,7 +43,7 @@ nonisolated public struct Glob: Sendable, Equatable {
 	// MARK: Matching
 
 	private static func match(_ tokens: [Token], _ path: ArraySlice<Unicode.Scalar>) -> Bool {
-		// Most patterns fail on their first or last literal; no table is needed for that.
+		// Most patterns fail on their first or last literal. No table is needed for that.
 		if case .literal(let c)? = tokens.first, path.first != c { return false }
 		if case .literal(let c)? = tokens.last, path.last != c { return false }
 		let s = Array(path), n = s.count
@@ -110,7 +110,7 @@ nonisolated public struct Glob: Sendable, Equatable {
 		return out
 	}
 
-	/// `[abc]`, `[a-z]`, `[!x]` starting at `start`, and the index after it; nil when unclosed.
+	/// `[abc]`, `[a-z]`, `[!x]` starting at `start`, and the index after it, nil when unclosed.
 	private static func set(_ p: [Unicode.Scalar], from start: Int) -> (Token, Int)? {
 		var i = start + 1
 		var negated = false
@@ -134,7 +134,7 @@ nonisolated public struct Glob: Sendable, Equatable {
 		return (.set(ranges, negated: negated), i + 1)
 	}
 
-	/// Every pattern without braces that `p` stands for; nil when there are too many.
+	/// Every pattern without braces that `p` stands for, nil when there are too many.
 	/// A `{` without its `}` is a plain character.
 	private static func expand(_ p: [Unicode.Scalar]) -> [[Unicode.Scalar]]? {
 		var done: [[Unicode.Scalar]] = []

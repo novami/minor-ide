@@ -44,7 +44,7 @@ final class DiskBanner: NSView {
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("not supported") }
 
-	/// Shows the message with buttons (title, action, hides the bar); the first is the default.
+	/// Shows the message with buttons (title, action, hides the bar). The first is the default.
 	func show(_ message: String, _ choices: [(String, () -> Void, Bool)]) {
 		label.stringValue = message
 		setAccessibilityLabel(message)

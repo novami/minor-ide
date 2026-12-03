@@ -83,7 +83,7 @@ final class CompletionPopup: NSObject, NSTableViewDataSource, NSTableViewDelegat
 
 	var isVisible: Bool { panel.isVisible }
 
-	/// `rect`: screen rect of the completed word's start; the list opens below it, above when there is no room.
+	/// `rect`: screen rect of the completed word's start. The list opens below it, above when there is no room.
 	func show(_ rows: [Row], selected: Int, docs text: String?, at rect: NSRect, parent: NSWindow, font: NSFont) {
 		self.rows = rows
 		self.font = font

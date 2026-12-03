@@ -23,7 +23,7 @@ nonisolated public struct DatabaseConnection: SavedItem, Equatable {
 		/// nil takes it from `~/.ssh/config`, 22 by default.
 		public var port: Int?
 		public var user: String
-		/// Private key file; empty uses `~/.ssh/config` and the agent.
+		/// Private key file. Empty uses `~/.ssh/config` and the agent.
 		public var keyFile: String
 
 		public init(host: String = "", port: Int? = nil, user: String = "", keyFile: String = "") {

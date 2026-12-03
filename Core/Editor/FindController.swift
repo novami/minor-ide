@@ -1,7 +1,7 @@
 import AppKit
 
-/// Find and replace in one document; selections go to `editor`, highlights to its editors in the same window. Searches run off the main thread on a snapshot of the
-/// rope; a newer query or edit discards older results.
+/// Find and replace in one document. Selections go to `editor`, highlights to its editors in the same window. Searches run off the main thread on a snapshot of the
+/// rope, a newer query or edit discards older results.
 @MainActor
 public final class FindController {
 	/// The editor that gets the selected match (the focused pane of a split).
@@ -50,7 +50,7 @@ public final class FindController {
 		return i < matches.count && matches[i] == range ? i : nil
 	}
 
-	/// Starts a new search; text changes call this too. `delay` coalesces fast typing.
+	/// Starts a new search. Text changes call this too. `delay` coalesces fast typing.
 	public func refresh(delay: Duration = .zero) {
 		search?.cancel()
 		generation += 1
@@ -79,7 +79,7 @@ public final class FindController {
 		}
 	}
 
-	/// Drops results after an edit while the bar is closed; the next ⌘G searches again.
+	/// Drops results after an edit while the bar is closed. The next ⌘G searches again.
 	public func invalidate() {
 		search?.cancel()
 		generation += 1
@@ -103,7 +103,7 @@ public final class FindController {
 		onUpdate?()
 	}
 
-	/// Replaces the selected match and moves to the next one; elsewhere it only moves.
+	/// Replaces the selected match and moves to the next one. Elsewhere it only moves.
 	public func replaceAndFind() async {
 		await waitForResults()
 		if let i = currentIndex {
@@ -118,7 +118,7 @@ public final class FindController {
 		await findNext()
 	}
 
-	/// Replaces every match as one undo step; returns how many were replaced.
+	/// Replaces every match as one undo step. Returns how many were replaced.
 	@discardableResult
 	public func replaceAll() async -> Int {
 		await waitForResults()

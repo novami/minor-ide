@@ -236,7 +236,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		pullButton.toolTip = state.upstream
 		let hasMessage = !message.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 		let hasConflict = state.changes.contains { $0.kind == .conflicted }
-		// Amend may change only the message; a finished merge may have nothing staged.
+		// Amend may change only the message, a finished merge may have nothing staged.
 		let hasContent = staged > 0 || amend.state == .on || isMerging
 		commitButton.isEnabled = ready && hasMessage && hasContent && !hasConflict
 	}
@@ -404,7 +404,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		return false
 	}
 
-	/// The pull-down's first item is its title; then the branches, the current one checked.
+	/// The pull-down's first item is its title, then the branches, the current one checked.
 	private func updateBranchMenu() {
 		let menu = NSMenu()
 		menu.autoenablesItems = false
@@ -493,7 +493,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 
 	// MARK: Rows
 
-	/// The selected files; a selected folder stands for the files in it.
+	/// The selected files, a selected folder stands for the files in it.
 	private var selectedChanges: [GitChange] {
 		var seen = Set<String>()
 		return table.selectedRowIndexes.compactMap { table.item(atRow: $0) as? GitNode }
@@ -697,7 +697,7 @@ final class GitNode {
 		return all.allSatisfy { $0.staging == .none } ? .none : .partial
 	}
 
-	/// Folders first, then files by name; a folder holding only one folder is joined with it.
+	/// Folders first, then files by name, a folder holding only one folder is joined with it.
 	static func tree(_ changes: [GitChange]) -> [GitNode] {
 		let root = GitNode(name: "", path: "")
 		for change in changes {

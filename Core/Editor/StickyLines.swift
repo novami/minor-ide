@@ -5,7 +5,7 @@ extension Notification.Name {
 }
 
 /// Lines that open the blocks around the top of the view (class, function, if …) stay
-/// pinned over the text while scrolling (phase 1f); found by indentation like folding.
+/// pinned over the text while scrolling (phase 1f). Found by indentation like folding.
 extension EditorView {
 	/// Pin enclosing lines in every editor (settings.json "sticky_lines").
 	public static var showsStickyLines = true {
@@ -15,7 +15,7 @@ extension EditorView {
 	static let maxStickyLines = 3
 
 	/// Lines to pin for the current scroll position, outermost first. A header is pinned only
-	/// while its own row is above its slot; the line under the pinned rows decides which.
+	/// while its own row is above its slot. The line under the pinned rows decides which.
 	func stickyLines() -> [Int] {
 		// Simplified mode: lines can be megabytes long, the scan reads whole lines.
 		guard Self.showsStickyLines, !document.isSimplified else { return [] }
@@ -50,7 +50,7 @@ extension EditorView {
 }
 
 /// Pinned rows over the top of the editor's scroll view, gutter included: a sibling of the
-/// clip view, so it does not scroll; its text follows the horizontal scroll. A click scrolls
+/// clip view, so it does not scroll. Its text follows the horizontal scroll. A click scrolls
 /// to the line and puts the caret there.
 @MainActor
 public final class StickyLinesView: NSView {
@@ -102,7 +102,7 @@ public final class StickyLinesView: NSView {
 	public override var isFlipped: Bool { true }
 	public override var isOpaque: Bool { true }
 
-	/// Recomputes the pinned lines and the frame; repaints only when what it shows changed.
+	/// Recomputes the pinned lines and the frame. Repaints only when what it shows changed.
 	func update() {
 		guard let editor, let scroll = editor.enclosingScrollView else { return }
 		let new = editor.stickyLines()

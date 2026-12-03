@@ -6,7 +6,7 @@ final class EditorWindow: NSWindow {
 	var closesPane: (() -> Bool)?
 
 	override func performClose(_ sender: Any?) {
-		// The close button closes the window; only the menu item (⌘W) closes a pane.
+		// The close button closes the window. Only the menu item (⌘W) closes a pane.
 		if sender is NSMenuItem, closesPane?() == true { return }
 		super.performClose(sender)
 	}
@@ -52,7 +52,7 @@ final class EditorPane {
 	}
 }
 
-/// The editor of a window split in two panes (View › Split Editor); each pane shows a file,
+/// The editor of a window split in two panes (View › Split Editor). Each pane shows a file,
 /// the same one or another.
 extension DocumentWindow {
 	static func makeScrollView(for editor: EditorView) -> NSScrollView {
@@ -151,7 +151,7 @@ extension DocumentWindow {
 		editorSplit.layoutSubtreeIfNeeded()
 	}
 
-	/// Closes the focused pane (asking to save a file no other editor shows); false without a split.
+	/// Closes the focused pane (asking to save a file no other editor shows), false without a split.
 	func closeFocusedPane() -> Bool {
 		guard panes.count > 1 else { return false }
 		let pane = focusedPane

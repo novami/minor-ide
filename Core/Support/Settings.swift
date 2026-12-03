@@ -24,7 +24,7 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 	/// Editor font family and size (system monospaced, 13 unless set).
 	public var fontFamily: String?
 	public var fontSize: Double?
-	/// UI language as a locale code ("cs-CZ"); nil or "system" follows the system. Applies after a restart.
+	/// UI language as a locale code ("cs-CZ"), nil or "system" follows the system. Applies after a restart.
 	public var language: String?
 
 	public init() {}
@@ -80,7 +80,7 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 	public enum UpdateError: Error { case unreadable }
 
 	/// settings.json `data` with one value changed and everything else kept (keys come out
-	/// sorted). `section` nil is a top-level key, otherwise a section of "format"; nil `value`
+	/// sorted). `section` nil is a top-level key, otherwise a section of "format", nil `value`
 	/// removes the key and a section left empty. A file that is not a JSON object is not
 	/// overwritten (throws).
 	public static func updating(_ data: Data?, section: String?, key: String, value: JSONValue?) throws -> Data {

@@ -55,7 +55,7 @@ struct SavedList {
 	let deleteText: String
 	let emptyTitle: String
 	let emptyText: String
-	/// What a double click does instead of editing; false when the item cannot be opened.
+	/// What a double click does instead of editing, false when the item cannot be opened.
 	var open: (@MainActor (SavedRow) -> Bool)?
 	var openTitle = ""
 

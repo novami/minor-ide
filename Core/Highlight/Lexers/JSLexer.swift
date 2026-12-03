@@ -25,7 +25,7 @@ nonisolated public struct JSLexer: Lexer {
 		if state.mode == Mode.single.rawValue || state.mode == Mode.double.rawValue { state.mode = Mode.code.rawValue }
 	}
 
-	/// Lexes part of a line; token offsets are relative to the slice.
+	/// Lexes part of a line. Token offsets are relative to the slice.
 	func lexSegment(_ line: ArraySlice<UInt8>, state: inout LexState, tokens: inout [Token]) {
 		var s = LineScanner(line)
 		// Last significant byte: decides whether "/" starts a regex or divides.

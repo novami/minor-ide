@@ -2,7 +2,7 @@ import AppKit
 
 /// Line and occurrence commands (phase 1c). Each command is one undo step.
 extension EditorView {
-	/// Line blocks the selections touch, in order; touching or adjacent blocks are merged.
+	/// Line blocks the selections touch, in order. Touching or adjacent blocks are merged.
 	/// A selection ending at a line start does not include that line.
 	func selectedLineBlocks() -> [ClosedRange<Int>] {
 		var blocks: [ClosedRange<Int>] = []
@@ -34,7 +34,7 @@ extension EditorView {
 		}
 	}
 
-	/// ⇧⌘D: copies the selected lines below themselves; the selections move to the copy.
+	/// ⇧⌘D: copies the selected lines below themselves. The selections move to the copy.
 	@objc public func duplicateLines(_ sender: Any?) {
 		let blocks = selectedLineBlocks()
 		var edits: [(Range<Int>, String)] = []
@@ -147,7 +147,7 @@ extension EditorView {
 		reveal(start..<start)
 	}
 
-	/// Jump to Selection (⌘J) from the menu; the key binding route goes through doCommand.
+	/// Jump to Selection (⌘J) from the menu. The key binding route goes through doCommand.
 	@objc public override func centerSelectionInVisibleArea(_ sender: Any?) {
 		doCommand(by: #selector(NSResponder.centerSelectionInVisibleArea(_:)))
 	}

@@ -4,7 +4,7 @@ import AppKit
 extension LanguageServices {
 
 	/// Snapshot check: waits for gopls to settle, edits `editor` in memory and asks for its
-	/// symbols; prints the state, the symbols and the end of the log.
+	/// symbols. Prints the state, the symbols and the end of the log.
 	func checkForSnapshot(_ editor: EditorView, url: URL, pane: EditorPane, usages: UsagesPanel) {
 		let completion = pane.completion, navigation = pane.navigation
 		func wait(_ done: () -> Bool) {

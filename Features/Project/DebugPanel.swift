@@ -23,7 +23,7 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 
 	private final class Item {
 		let variable: DelveSession.Variable
-		/// The position among the watches; nil for a variable and for children.
+		/// The position among the watches, nil for a variable and for children.
 		let watch: Int?
 		var children: [Item]?
 		var isLoading = false
@@ -143,7 +143,7 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		for v in [scrolled(frames), values, consoleScroll] { split.addArrangedSubview(v) }
 		split.autosaveName = "DebugPanelSplit"
 		for v in split.arrangedSubviews { v.widthAnchor.constraint(greaterThanOrEqualToConstant: 120).isActive = true }
-		// How the width is first shared; a dragged divider is stronger.
+		// How the width is first shared, a dragged divider is stronger.
 		for (v, share) in zip(split.arrangedSubviews, [0.28, 0.4]) {
 			let width = v.widthAnchor.constraint(equalTo: split.widthAnchor, multiplier: share)
 			width.priority = NSLayoutConstraint.Priority(270)

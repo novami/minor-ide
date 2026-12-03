@@ -1,7 +1,7 @@
 import AppKit
 
 /// Find in Project (⇧⌘F): a section of the bottom panel shared by the project's tabs. The
-/// searcher reads the files on disk (.gitignore respected) and streams results per file; files
+/// searcher reads the files on disk (.gitignore respected) and streams results per file. Files
 /// with unsaved changes are searched here in their editor text. Selecting a line shows the
 /// match in the editor, Return or a double click also moves the focus there. Replace All
 /// changes open files in their editors (undoable, unsaved) and writes the others.
@@ -14,7 +14,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 	private let replaceButton = NSButton()
 	private let scopeButton = NSPopUpButton()
 	private let maskField = NSTextField()
-	/// Folder (relative to the project) the search is limited to; set by Find in Folder.
+	/// Folder (relative to the project) the search is limited to. Set by Find in Folder.
 	private(set) var folder = ""
 	private let caseButton = FindBar.toggle("Aa", Strings.find.matchCase)
 	private let wordButton = FindBar.toggle("W", Strings.find.wholeWord)
@@ -154,7 +154,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		searchNow(nil)
 	}
 
-	/// Puts the focus into the search field; `query` (the editor's selection) replaces its text.
+	/// Puts the focus into the search field. `query` (the editor's selection) replaces its text.
 	func focus(query: String?) {
 		if let query, !query.isEmpty, !query.contains("\n") {
 			field.stringValue = query
@@ -183,7 +183,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 
 	func controlTextDidChange(_ obj: Notification) {
 		guard (obj.object as? NSSearchField) === field || (obj.object as? NSTextField) === maskField else { return }
-		// Searching while typing, after a short pause; an empty field clears the results.
+		// Searching while typing, after a short pause, an empty field clears the results.
 		typing += 1
 		let typed = typing
 		DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
@@ -398,7 +398,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		if focusEditor {
 			editor.window?.makeFirstResponder(editor)
 		} else {
-			// The panel moves with the tab in front; keep browsing results there.
+			// The panel moves with the tab in front. Keep browsing results there.
 			DispatchQueue.main.async { [weak self] in
 				guard let self, let window = view.window else { return }
 				window.makeFirstResponder(outline)
@@ -572,7 +572,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		return cell
 	}
 
-	/// "42  text" with the matches marked; leading indentation dropped.
+	/// "42  text" with the matches marked. Leading indentation dropped.
 	static func lineText(_ line: FileSearchLine) -> NSAttributedString {
 		let font = NSFont.monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
 		let result = NSMutableAttributedString(string: String(line.line + 1) + "  ", attributes: [

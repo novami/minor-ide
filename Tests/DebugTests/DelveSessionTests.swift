@@ -1,7 +1,7 @@
 import XCTest
 @testable import MinorIDE
 
-/// Against a real Delve; skipped unless `TEST_RUNNER_MINORIDE_DELVE` is the path of `dlv`.
+/// Against a real Delve. Skipped unless `TEST_RUNNER_MINORIDE_DELVE` is the path of `dlv`.
 nonisolated final class DelveSessionTests: XCTestCase {
 	nonisolated(unsafe) private var root: URL!
 

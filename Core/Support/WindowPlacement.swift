@@ -35,7 +35,7 @@ nonisolated public struct WindowPlacement: Codable, Sendable, Equatable {
 	}
 
 	/// The frame to use on the displays connected now (the first is the main one): on the same
-	/// display, wherever it is in the arrangement; without it centred on the main display.
+	/// display, wherever it is in the arrangement. Without it centred on the main display.
 	/// Always fits the visible area of its display.
 	public func frame(on displays: [Display]) -> CGRect {
 		guard let main = displays.first else { return frame }
@@ -60,8 +60,8 @@ nonisolated public struct WindowPlacement: Codable, Sendable, Equatable {
 	}
 }
 
-/// Window placements by key (a project's path, the welcome window), kept in user defaults;
-/// the least recently used go beyond `limit`.
+/// Window placements by key (a project's path, the welcome window), kept in user defaults.
+/// The least recently used go beyond `limit`.
 nonisolated public struct WindowPlacements: @unchecked Sendable { // UserDefaults is thread-safe
 	public let defaults: UserDefaults
 	public let limit: Int

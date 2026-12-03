@@ -1,6 +1,6 @@
 import AppKit
 
-/// The project's files as a source list. A click on a file opens it; folders load lazily.
+/// The project's files as a source list. A click on a file opens it. Folders load lazily.
 @MainActor
 final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineViewDelegate {
 	let project: Project

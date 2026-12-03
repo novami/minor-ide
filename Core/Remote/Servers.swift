@@ -6,7 +6,7 @@ nonisolated public struct RemoteServer: SavedItem, Equatable {
 	public enum Kind: String, Codable, Sendable, CaseIterable {
 		/// SFTP over the system `ssh` (D14): `~/.ssh/config` and ssh-agent apply.
 		case sftp
-		/// FTP over explicit TLS (D15); plain FTP is not supported.
+		/// FTP over explicit TLS (D15). Plain FTP is not supported.
 		case ftps
 
 		public var defaultPort: Int {
@@ -31,9 +31,9 @@ nonisolated public struct RemoteServer: SavedItem, Equatable {
 	public var port: Int?
 	public var user: String
 	public var authentication: Authentication
-	/// Private key file for `.key`; empty uses `~/.ssh/config` and the agent.
+	/// Private key file for `.key`. Empty uses `~/.ssh/config` and the agent.
 	public var keyFile: String
-	/// The remote root folder; empty is the login folder.
+	/// The remote root folder. Empty is the login folder.
 	public var remotePath: String
 	public var production: Bool
 
@@ -57,7 +57,7 @@ nonisolated public struct RemoteServer: SavedItem, Equatable {
 
 	public var effectivePort: Int { port ?? kind.defaultPort }
 
-	/// FTPS always logs in with a password; SFTP as chosen.
+	/// FTPS always logs in with a password, SFTP as chosen.
 	public var usesPassword: Bool { kind == .ftps || authentication == .password }
 
 	/// Everything required for the kind is filled in. SFTP may take the user from `~/.ssh/config`.

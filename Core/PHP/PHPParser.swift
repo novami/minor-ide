@@ -2,7 +2,7 @@
 /// fails and never traps: broken input produces diagnostics and `.error` nodes.
 /// Nesting is limited, and every loop either consumes a token or ends.
 nonisolated public struct PHPParser {
-	/// Nested statements beyond this are skipped; keeps the recursion safe on small thread stacks.
+	/// Nested statements beyond this are skipped. Keeps the recursion safe on small thread stacks.
 	static let maxDepth = 128
 
 	let source: [UInt8]
@@ -185,7 +185,7 @@ nonisolated public struct PHPParser {
 		if pos > start { nodes[index].endToken = significant[pos - 1] + 1 }
 	}
 
-	/// Puts a new node around the last finished child of the current node; `body` adds its siblings.
+	/// Puts a new node around the last finished child of the current node. `body` adds its siblings.
 	/// The wrapper takes over the child's slot, so the existing links stay valid.
 	mutating func wrapLast(_ kind: PHPNodeKind, _ body: (inout PHPParser) -> Void) {
 		guard let slot = open.last?.lastChild, slot >= 0 else { return body(&self) }

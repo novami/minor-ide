@@ -3,7 +3,7 @@ import XCTest
 
 @MainActor
 final class EditorSemanticTokensTests: XCTestCase {
-	/// Tokens shift with edits on their line and with new lines; touched ones are dropped.
+	/// Tokens shift with edits on their line and with new lines. Touched ones are dropped.
 	func testTokensFollowEdits() {
 		let a = EditorView(text: "foo(bar)\nbaz\n")
 		a.document.setSemanticTokens([[Token(0, 3, .function), Token(4, 3, .type)], [Token(0, 3, .property)], []])

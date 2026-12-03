@@ -25,7 +25,7 @@ extension DocumentWindow {
 	@objc func debugStepOut(_ sender: Any?) { project?.debugger.step(.out) }
 	@objc func debugStop(_ sender: Any?) { project?.debugger.stop() }
 
-	/// Whether a debugging item applies; nil for other actions.
+	/// Whether a debugging item applies, nil for other actions.
 	func validateDebugItem(_ action: Selector?) -> Bool? {
 		let state = project?.debugger.state ?? .idle
 		let isPaused = if case .paused = state { true } else { false }

@@ -102,7 +102,7 @@ nonisolated public enum TextFile {
 		if settings.charset == .utf8bom { data.append(contentsOf: [0xEF, 0xBB, 0xBF]) }
 		if settings.charset == .utf16be { data.append(contentsOf: [0xFE, 0xFF]) }
 		if settings.charset == .utf16le { data.append(contentsOf: [0xFF, 0xFE]) }
-		// Characters the charset cannot store become "?"; the app asks first (firstUnencodable).
+		// Characters the charset cannot store become "?". The app asks first (firstUnencodable).
 		data.append(out.data(using: settings.charset.encoding, allowLossyConversion: true) ?? Data(out.utf8))
 		return data
 	}
@@ -126,7 +126,7 @@ nonisolated public enum TextFile {
 		do {
 			try data.write(to: temp)
 			// Permissions, owner, ACL and extended attributes of the old file. A different owner
-			// cannot be set without privileges; then everything else is copied and the user owns the file.
+			// cannot be set without privileges, then everything else is copied and the user owns the file.
 			if copyfile(target.path, temp.path, nil, copyfile_flags_t(COPYFILE_METADATA)) != 0 {
 				guard copyfile(target.path, temp.path, nil, copyfile_flags_t(COPYFILE_XATTR | COPYFILE_ACL)) == 0 else {
 					throw CocoaError(.fileWriteUnknown)
@@ -156,7 +156,7 @@ nonisolated public enum TextFile {
 	static func normalizeLineEndings(_ text: String) -> (text: String, dominant: LineEnding?, mixed: Bool) {
 		var lf = 0, crlf = 0, cr = 0
 		var source = text
-		// Counted in place; the text is copied only when it has "\r" to remove.
+		// Counted in place. The text is copied only when it has "\r" to remove.
 		let out: [UInt8]? = source.withUTF8 { bytes in
 			for (i, b) in bytes.enumerated() {
 				if b == 0x0A {
@@ -191,7 +191,7 @@ nonisolated public enum TextFile {
 		var tabLines = 0, spaceLines = 0
 		var steps: [Int: Int] = [:]
 		var previous = 0
-		// Only the first 20 000 lines; split is eager, so cut the text before splitting.
+		// Only the first 20 000 lines. Split is eager, so cut the text before splitting.
 		var end = text.utf8.endIndex, newlines = 0
 		for i in text.utf8.indices where text.utf8[i] == 0x0A {
 			newlines += 1

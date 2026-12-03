@@ -1,8 +1,8 @@
 /// Semantic colouring from the language server, laid over the lexer's tokens when drawing.
-/// Tokens follow edits until the next set arrives; tokens an edit touches are dropped.
+/// Tokens follow edits until the next set arrives. Tokens an edit touches are dropped.
 extension TextDocument {
 	/// Replaces the semantic tokens: one sorted array per line (offsets in bytes from the line
-	/// start); empty clears them. A set for another line count is ignored.
+	/// start). Empty clears them. A set for another line count is ignored.
 	public func setSemanticTokens(_ lines: [[Token]]) {
 		let new = lines.allSatisfy(\.isEmpty) ? [] : lines
 		guard new.isEmpty || new.count == rope.lineCount else { return }

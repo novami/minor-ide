@@ -1,7 +1,7 @@
 /// The PHP of a Latte template written as PHP statements, in the order of the template, so
 /// that types follow and names resolve like in code. Types come from `{varType}`,
 /// `{templateType}`, `{var}`, `{default}`, `{parameters}` and `{define}`. The flow is not
-/// followed; of the scopes only that of `{define}`.
+/// followed. Of the scopes only that of `{define}`.
 nonisolated struct LatteCode {
 	/// A piece of the template copied into the statements.
 	private struct Segment {
@@ -49,7 +49,7 @@ nonisolated struct LatteCode {
 	private var whole = false
 	private let template: [UInt8]
 
-	/// `offset` is the place asked about; nil reads the whole template alike.
+	/// `offset` is the place asked about, nil reads the whole template alike.
 	init(template: [UInt8], index: PHPIndex, at offset: Int? = nil) {
 		self.template = template
 		whole = offset == nil
@@ -74,13 +74,13 @@ nonisolated struct LatteCode {
 		}
 	}
 
-	/// Where the byte `offset` of the template is in `source`; nil outside PHP.
+	/// Where the byte `offset` of the template is in `source`, nil outside PHP.
 	func offset(of offset: Int) -> Int? {
 		segments.first { $0.range.lowerBound <= offset && offset <= $0.range.upperBound }
 			.map { $0.php + offset - $0.range.lowerBound }
 	}
 
-	/// A range of `source` as a range of the template; nil for what was added.
+	/// A range of `source` as a range of the template, nil for what was added.
 	func original(_ range: Range<Int32>) -> Range<Int32>? {
 		let start = Int(range.lowerBound)
 		guard let segment = segments.last(where: { $0.php <= start }) else { return nil }
@@ -257,7 +257,7 @@ nonisolated struct LatteCode {
 		bound[name] = whole ? found + [Self.rebound] : nil
 	}
 
-	/// `[Type] $name [= value]`; `rebinds` when the variable is a new one from here on.
+	/// `[Type] $name [= value]`. `rebinds` when the variable is a new one from here on.
 	private mutating func declaration(_ element: Range<Int>, isDefault: Bool, rebinds: Bool) {
 		guard let dollar = element.first(where: { template[$0] == UInt8(ascii: "$") }) else {
 			// Only the type is written yet.
