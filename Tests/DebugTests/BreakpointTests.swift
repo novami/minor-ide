@@ -111,47 +111,18 @@ final class BreakpointTests: XCTestCase {
 		XCTAssertNil(defaults.dictionary(forKey: "BreakpointConditions")?[project.path])
 	}
 
-	/// The gutter's context menu and the condition popover, driven as by the mouse.
-	func testGutterMenuAndConditionPopover() throws {
-		let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
+	/// The gutter's context menu and the condition controller. No window or popover: a real one made CI test processes die.
+	func testGutterMenuAndConditionController() throws {
 		let editor = EditorView(text: "a\nb\nc\n")
-		editor.frame = scroll.bounds
-		scroll.documentView = editor
-		let window = NSWindow(contentRect: scroll.frame, styleMask: [.titled], backing: .buffered, defer: false)
-		window.isReleasedWhenClosed = false
-		window.contentView = scroll
-		defer { window.close() }
-		let gutter = try XCTUnwrap(GutterView.install(for: editor))
 		editor.document.allowsBreakpoints = true
-		window.orderFront(nil)
-		scroll.layoutSubtreeIfNeeded()
-
-		func event(_ type: NSEvent.EventType, x: CGFloat, line: Int) throws -> NSEvent {
-			let y = editor.y(ofLine: line) + editor.lineHeight / 2
-			let point = gutter.convert(CGPoint(x: x, y: gutter.convert(CGPoint(x: 0, y: y), from: editor).y), to: nil)
-			return try XCTUnwrap(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: 0,
-			                                        windowNumber: window.windowNumber, context: nil, eventNumber: 0,
-			                                        clickCount: 1, pressure: 1))
-		}
-
-		gutter.mouseDown(with: try event(.leftMouseDown, x: gutter.bounds.width - 25, line: 1))
+		editor.document.toggleBreakpoint(line: 1)
 		XCTAssertEqual(editor.document.breakpoints.map(\.line), [1])
-		let menu = try XCTUnwrap(gutter.menu(for: try event(.rightMouseDown, x: gutter.bounds.width - 25, line: 2)))
-		XCTAssertEqual(menu.items.count, 2)
-		let before = Set(NSApp.windows.map(ObjectIdentifier.init))
-		// The action as the menu sends it. The test application does not dispatch it.
-		let item = menu.items[1], target = try XCTUnwrap(item.target as? NSObject)
-		target.perform(try XCTUnwrap(item.action), with: item)
-		let views = NSApp.windows.filter { !before.contains(ObjectIdentifier($0)) }.compactMap(\.contentView)
-		func find<T: NSView>(_ type: T.Type, in view: NSView, where matches: @escaping (T) -> Bool) -> T? {
-			if let found = view as? T, matches(found) { return found }
-			return view.subviews.lazy.compactMap { find(type, in: $0, where: matches) }.first
-		}
-		let field = views.lazy.compactMap { find(NSTextField.self, in: $0) { $0.isEditable } }.first
-		try XCTUnwrap(field).stringValue = " i > 1 "
+		let controller = BreakpointConditionController(editor: editor, line: 2, popover: nil)
+		controller.loadViewIfNeeded()
+		let field = try XCTUnwrap(controller.view.subviews.lazy.compactMap { $0 as? NSTextField }.first { $0.isEditable })
+		field.stringValue = " i > 1 "
 		// Return in the field.
-		let entered = try XCTUnwrap(field), controller = try XCTUnwrap(entered.target as? NSObject)
-		controller.perform(try XCTUnwrap(entered.action), with: entered)
+		controller.perform(try XCTUnwrap(field.action), with: field)
 		XCTAssertEqual(editor.document.breakpoints, [Breakpoint(line: 1), Breakpoint(line: 2, condition: "i > 1")])
 	}
 

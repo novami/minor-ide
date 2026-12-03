@@ -149,13 +149,13 @@ extension EditorView {
 
 /// Content of the condition popover. Return saves, Escape closes.
 @MainActor
-private final class BreakpointConditionController: NSViewController {
+final class BreakpointConditionController: NSViewController {
 	private weak var editor: EditorView?
 	private weak var popover: NSPopover?
 	private let line: Int
 	private let field = NSTextField()
 
-	init(editor: EditorView, line: Int, popover: NSPopover) {
+	init(editor: EditorView, line: Int, popover: NSPopover?) {
 		self.editor = editor
 		self.line = line
 		self.popover = popover
