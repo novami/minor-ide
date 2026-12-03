@@ -16,7 +16,57 @@ jobs:
   lint:
     uses: novami/minor-swift-core/.github/workflows/lint.yml@c6f8cec7b4b839c43e3c4b0ae0ca2775820b1a07 # 0.1.6
 
-  test:
-    uses: novami/minor-swift-core/.github/workflows/app-test.yml@c6f8cec7b4b839c43e3c4b0ae0ca2775820b1a07 # 0.1.6
-    with:
-      scheme: MinorIDE
+  # Same steps as the shared app-test workflow, plus two savings. A pull request that changes only
+  # Markdown or LICENSE skips the build, and DerivedData (the compiled packages) is cached.
+  # The job is named like the shared one, so the required check "test / xctest" keeps reporting.
+  xctest:
+    name: test / xctest
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Decide whether code changed
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            files=$(git diff --name-only HEAD^1 HEAD)
+            if [ -n "$files" ] && ! echo "$files" | grep -qvE '\.md$|^LICENSE$'; then code=false; fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "code changed: $code"
+
+      - name: Trust the package plugins the repository lists
+        if: steps.scope.outputs.code == 'true'
+        run: |
+          list=".github/trusted-package-plugins.json"
+          if [ -f "$list" ]; then
+            mkdir -p "$HOME/Library/org.swift.swiftpm/security"
+            cp "$list" "$HOME/Library/org.swift.swiftpm/security/plugins.json"
+          fi
+
+      # Only main saves, pull requests read it. A new entry per commit, the newest one is restored.
+      - name: Restore DerivedData
+        if: steps.scope.outputs.code == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Developer/Xcode/DerivedData
+          key: derived-${{ runner.os }}-${{ github.sha }}
+          restore-keys: derived-${{ runner.os }}-
+
+      - name: Build and test
+        if: steps.scope.outputs.code == 'true'
+        run: |
+          xcodebuild -version
+          xcodebuild test -quiet -scheme MinorIDE -destination 'platform=macOS,arch=arm64'
+
+      - name: Save DerivedData
+        if: success() && steps.scope.outputs.code == 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Developer/Xcode/DerivedData
+          key: derived-${{ runner.os }}-${{ github.sha }}
