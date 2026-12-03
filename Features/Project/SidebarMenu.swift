@@ -26,11 +26,11 @@ extension ProjectSidebar: NSMenuDelegate {
 			add(Strings.sidebar.openInSplitEditor, #selector(openInSplit(_:)))
 			menu.addItem(.separator())
 		}
-		add(Strings.sidebar.newFile, #selector(newFile(_:)))
+		add(Strings.welcome.newFile.withEllipsis, #selector(newFile(_:)))
 		add(Strings.sidebar.newFolder, #selector(newFolder(_:)))
 		if node !== project.root {
 			menu.addItem(.separator())
-			add(Strings.common.rename, #selector(rename(_:)))
+			add(Strings.codeActions.rename.withEllipsis, #selector(rename(_:)))
 			add(Strings.sidebar.moveToTrash, #selector(moveToTrash(_:)))
 		}
 		if node.isDirectory {
@@ -73,7 +73,7 @@ extension ProjectSidebar: NSMenuDelegate {
 					return self.fail(Strings.sidebar.invalidFileName(name: name))
 				}
 				if name != initial, FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path) {
-					return self.fail(Strings.sidebar.alreadyExists(name: name))
+					return self.fail(Strings.common.alreadyExists(name: name))
 				}
 				done(name)
 			}
@@ -94,7 +94,7 @@ extension ProjectSidebar: NSMenuDelegate {
 	@objc private func newFile(_ sender: Any?) {
 		guard let node = node(sender) else { return }
 		let folder = folder(of: node)
-		askName(Strings.sidebar.newFileName, initial: "", in: folder.url) { name in
+		askName(Strings.sidebar.newFileName.label, initial: "", in: folder.url) { name in
 			let url = folder.url.appendingPathComponent(name)
 			guard FileManager.default.createFile(atPath: url.path, contents: Data()) else { return self.fail(Strings.sidebar.fileNotCreated) }
 			self.refresh(folder)
@@ -105,7 +105,7 @@ extension ProjectSidebar: NSMenuDelegate {
 	@objc private func newFolder(_ sender: Any?) {
 		guard let node = node(sender) else { return }
 		let folder = folder(of: node)
-		askName(Strings.sidebar.newFolderName, initial: "", in: folder.url) { name in
+		askName(Strings.sidebar.newFolderName.label, initial: "", in: folder.url) { name in
 			do {
 				try FileManager.default.createDirectory(at: folder.url.appendingPathComponent(name), withIntermediateDirectories: false)
 				self.refresh(folder)
@@ -117,7 +117,7 @@ extension ProjectSidebar: NSMenuDelegate {
 
 	@objc private func rename(_ sender: Any?) {
 		guard let node = node(sender), let parent = node.parent else { return }
-		askName(Strings.common.newName, initial: node.name, in: parent.url) { name in
+		askName(Strings.common.newName.label, initial: node.name, in: parent.url) { name in
 			guard name != node.name else { return }
 			let target = parent.url.appendingPathComponent(name)
 			do {

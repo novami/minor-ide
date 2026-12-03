@@ -293,7 +293,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			menu.item(Strings.menu.jumpToDefinition, #selector(DocumentWindow.jumpToDefinition(_:)))
 			menu.item(Strings.menu.findUsages, #selector(DocumentWindow.findUsages(_:)))
 			menu.item(Strings.menu.quickActions, #selector(DocumentWindow.showQuickActions(_:)))
-			menu.item(Strings.common.rename, #selector(DocumentWindow.renameSymbol(_:)))
+			menu.item(Strings.codeActions.rename.withEllipsis, #selector(DocumentWindow.renameSymbol(_:)))
 			menu.item(Strings.menu.formatCode, #selector(DocumentWindow.formatCode(_:)))
 			menu.addItem(.separator())
 		}
@@ -302,7 +302,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		menu.item(Strings.common.paste, #selector(NSText.paste(_:)))
 		menu.addItem(.separator())
 		menu.item(Strings.menu.commentSelection, #selector(EditorView.toggleComment(_:)))
-		menu.item(Strings.find.findEllipsis, #selector(DocumentWindow.showFind(_:)))
+		menu.item(Strings.common.find.withEllipsis, #selector(DocumentWindow.showFind(_:)))
 		menu.addItem(.separator())
 		let speech = menu.item(Strings.window.speech, nil)
 		speech.submenu = NSMenu(title: Strings.window.speech)

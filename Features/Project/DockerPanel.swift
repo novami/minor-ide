@@ -27,8 +27,8 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 	private let buildButton = NSButton(title: "Build", target: nil, action: nil)
 	private let logsButton = NSButton(title: Strings.docker.logs, target: nil, action: nil)
 	private let shellButton = NSButton(title: "Shell", target: nil, action: nil)
-	private let removeButton = NSButton(title: Strings.docker.removeEllipsis, target: nil, action: nil)
-	private let refreshButton = NSButton(title: Strings.docker.refresh, target: nil, action: nil)
+	private let removeButton = NSButton(title: Strings.docker.remove.withEllipsis, target: nil, action: nil)
+	private let refreshButton = NSButton(title: Strings.common.refresh, target: nil, action: nil)
 
 	private enum State: Equatable {
 		case restricted, loading, notInstalled, noComposeFile, ready

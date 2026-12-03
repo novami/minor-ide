@@ -126,9 +126,9 @@ nonisolated struct PHPSyntaxCheck: Sendable {
 	@MainActor private var message: String {
 		switch code {
 		case .expected(let what): Self.expected(what)
-		case .unexpected: token.isEmpty ? Strings.phpSyntax.unexpectedEnd : Strings.phpSyntax.unexpected(token: token)
-		case .unterminatedString: Strings.phpSyntax.unterminatedString
-		case .unterminatedComment: Strings.phpSyntax.unterminatedComment
+		case .unexpected: token.isEmpty ? Strings.syntax.unexpectedEnd : Strings.syntax.unexpected(token: token)
+		case .unterminatedString: Strings.syntax.unterminatedString
+		case .unterminatedComment: Strings.syntax.unterminatedComment
 		case .tooDeep: Strings.phpSyntax.tooDeep
 		case .timeLimit: Strings.phpSyntax.timeLimit
 		}
@@ -146,7 +146,7 @@ nonisolated struct PHPSyntaxCheck: Sendable {
 		case "statement": Strings.phpSyntax.expectedStatement
 		case "class name": Strings.phpSyntax.expectedClassName
 		case "offset": Strings.phpSyntax.expectedOffset
-		case "end of string": Strings.phpSyntax.unterminatedString
+		case "end of string": Strings.syntax.unterminatedString
 		default: Strings.phpSyntax.expected(token: what)
 		}
 	}
@@ -159,10 +159,10 @@ enum NEONSyntaxCheck {
 	static func diagnostic(_ error: NEONError, in rope: Rope) -> EditorDiagnostic {
 		let token = String(String(decoding: rope.bytes(in: error.range), as: UTF8.self).prefix(40))
 		let message = switch error.code {
-		case .unexpected where token.isEmpty: Strings.neonSyntax.unexpectedEnd
+		case .unexpected where token.isEmpty: Strings.syntax.unexpectedEnd
 		case .unexpected where token.hasPrefix("\n"): Strings.neonSyntax.unexpectedLineEnd
-		case .unexpected: Strings.neonSyntax.unexpected(token: token)
-		case .unterminatedString: Strings.neonSyntax.unterminatedString
+		case .unexpected: Strings.syntax.unexpected(token: token)
+		case .unterminatedString: Strings.syntax.unterminatedString
 		case .invalidEscape: Strings.neonSyntax.invalidEscape(token: token)
 		case .badIndentation: Strings.neonSyntax.badIndentation
 		case .mixedIndentation: Strings.neonSyntax.mixedIndentation
@@ -183,7 +183,7 @@ enum LatteSyntaxCheck {
 		func closing(_ name: String) -> String { "{/\(name)}" }
 		let message = switch problem.code {
 		case .unterminatedTag: Strings.latteSyntax.unterminatedTag
-		case .unterminatedComment: Strings.latteSyntax.unterminatedComment
+		case .unterminatedComment: Strings.syntax.unterminatedComment
 		case .unclosed(let name): Strings.latteSyntax.unclosed(tag: "{\(name)}", closing: closing(name))
 		case .unopened(let name): Strings.latteSyntax.unopened(tag: closing(name))
 		case .mismatched(let found, let expected): Strings.latteSyntax.mismatched(found: closing(found), expected: closing(expected))

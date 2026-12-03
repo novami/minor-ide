@@ -22,6 +22,10 @@ nonisolated public struct CatalogMeta: Sendable {
 	public var englishName: String
 	public var fallback: String?
 	public var plural: [String: String]
+	/// Follows a form label (":" by default, a no-break space and ":" in French).
+	public var labelSuffix = ":"
+	/// "title" when menu items and buttons use title case (English). Other languages use sentence case.
+	public var menuTitleCase = false
 }
 
 /// One language file, flattened to dotted key paths.
@@ -45,7 +49,8 @@ nonisolated public struct Catalog: Sendable {
 			for rule in rules { plural[rule.key] = rule.value.string ?? "" }
 		}
 		meta = CatalogMeta(locale: locale, name: metaTree["name"]?.string ?? "", englishName: metaTree["englishName"]?.string ?? "",
-		                   fallback: metaTree["fallback"]?.string, plural: plural)
+		                   fallback: metaTree["fallback"]?.string, plural: plural,
+		                   labelSuffix: metaTree["labelSuffix"]?.string ?? ":", menuTitleCase: metaTree["menuCase"]?.string == "title")
 		pluralRules = try PluralRules(plural)
 		var messages: [String: Message] = [:]
 		var problems: [String] = []

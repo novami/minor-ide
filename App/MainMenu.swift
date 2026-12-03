@@ -29,9 +29,9 @@ enum MainMenu {
 
 		main.add(submenu: Strings.menu.file) { m in
 			m.item(Strings.menu.new, #selector(AppDelegate.newDocument(_:)), "n", target: target)
-			m.item(Strings.menu.open, #selector(AppDelegate.openDocument(_:)), "o", target: target)
-			m.item(Strings.menu.openQuickly, #selector(DocumentWindow.openQuickly(_:)), "o", [.command, .shift])
-			m.item(Strings.menu.cloneGitRepository, #selector(AppDelegate.cloneRepository(_:)), target: target)
+			m.item(Strings.welcome.open.withEllipsis, #selector(AppDelegate.openDocument(_:)), "o", target: target)
+			m.item(Strings.quickOpen.openQuickly.withEllipsis, #selector(DocumentWindow.openQuickly(_:)), "o", [.command, .shift])
+			m.item(Strings.clone.title.withEllipsis, #selector(AppDelegate.cloneRepository(_:)), target: target)
 			let recent = m.item(Strings.menu.openRecent, nil)
 			let recentMenu = RecentMenu(target: target)
 			recentMenu.delegate = recentMenu
@@ -41,7 +41,7 @@ enum MainMenu {
 			m.item(Strings.menu.reopenClosedTab, #selector(AppDelegate.reopenClosedTab(_:)), "t", [.command, .shift], target: target)
 			m.item(Strings.common.save, #selector(AppDelegate.saveDocument(_:)), "s", target: target)
 			m.item(Strings.menu.saveAs, #selector(AppDelegate.saveDocumentAs(_:)), "s", [.command, .shift], target: target)
-			m.item(Strings.menu.localHistoryEllipsis, #selector(DocumentWindow.showLocalHistory(_:)))
+			m.item(Strings.menu.localHistory.withEllipsis, #selector(DocumentWindow.showLocalHistory(_:)))
 			m.addItem(.separator())
 			m.item(Strings.toolchains.menu, #selector(DocumentWindow.showToolchains(_:)))
 			m.item(Strings.menu.trustProject, #selector(DocumentWindow.toggleProjectTrust(_:)))
@@ -69,9 +69,9 @@ enum MainMenu {
 			m.addItem(.separator())
 			let find = m.item(Strings.common.find, nil)
 			find.submenu = NSMenu(title: Strings.common.find)
-			find.menuOrEmpty.item(Strings.find.findEllipsis, #selector(DocumentWindow.showFind(_:)), "f")
+			find.menuOrEmpty.item(Strings.common.find.withEllipsis, #selector(DocumentWindow.showFind(_:)), "f")
 			find.menuOrEmpty.item(Strings.menu.findAndReplace, #selector(DocumentWindow.showFindAndReplace(_:)), "f", [.command, .option])
-			find.menuOrEmpty.item(Strings.menu.findInProject, #selector(DocumentWindow.findInProject(_:)), "f", [.command, .shift])
+			find.menuOrEmpty.item(Strings.findInFiles.title.withEllipsis, #selector(DocumentWindow.findInProject(_:)), "f", [.command, .shift])
 			find.menuOrEmpty.item(Strings.find.findNext, #selector(DocumentWindow.findNextMatch(_:)), "g")
 			find.menuOrEmpty.item(Strings.find.findPrevious, #selector(DocumentWindow.findPreviousMatch(_:)), "g", [.command, .shift])
 			find.menuOrEmpty.item(Strings.menu.useSelectionForFind, #selector(DocumentWindow.useSelectionForFind(_:)), "e")
@@ -82,7 +82,7 @@ enum MainMenu {
 		main.add(submenu: Strings.menu.format) { m in
 			m.item(Strings.menu.formatCode, #selector(DocumentWindow.formatCode(_:)), "l", [.command, .option])
 			m.addItem(.separator())
-			let eol = m.item(Strings.format.lineEndings, nil)
+			let eol = m.item(Strings.settings.lineEndings.titleCased, nil)
 			eol.submenu = NSMenu()
 			for (title, value) in [(Strings.format.lineEndingLF, "lf"), (Strings.format.lineEndingCRLF, "crlf"), (Strings.format.lineEndingCR, "cr")] {
 				eol.menuOrEmpty.item(title, #selector(AppDelegate.setLineEnding(_:)), target: target).representedObject = value
@@ -94,7 +94,7 @@ enum MainMenu {
 			}
 			indent.menuOrEmpty.addItem(.separator())
 			indent.menuOrEmpty.item(Strings.format.convertIndentation, #selector(EditorView.convertIndentation(_:)))
-			let width = m.item(Strings.menu.tabWidth, nil)
+			let width = m.item(Strings.settings.tabWidth.titleCased, nil)
 			width.submenu = NSMenu()
 			for w in [2, 4, 8] {
 				width.menuOrEmpty.item("\(w)", #selector(AppDelegate.setTabWidth(_:)), target: target).tag = w
@@ -111,8 +111,8 @@ enum MainMenu {
 			m.item(Strings.menu.splitTopBottom, #selector(DocumentWindow.splitEditorTopAndBottom(_:)))
 			m.item(Strings.menu.closeEditorSplit, #selector(DocumentWindow.closeEditorSplit(_:)))
 			m.addItem(.separator())
-			m.item(Strings.menu.wrapLines, #selector(AppDelegate.toggleWrapLines(_:)), target: target)
-			m.item(Strings.menu.pinEnclosingLines, #selector(AppDelegate.toggleStickyLines(_:)), target: target)
+			m.item(Strings.settings.wrapLines.titleCased, #selector(AppDelegate.toggleWrapLines(_:)), target: target)
+			m.item(Strings.settings.pinEnclosingLines.titleCased, #selector(AppDelegate.toggleStickyLines(_:)), target: target)
 			let folding = m.item(Strings.menu.codeFolding, nil)
 			folding.submenu = NSMenu(title: Strings.menu.codeFolding)
 			let left = functionKeyString(NSLeftArrowFunctionKey), right = functionKeyString(NSRightArrowFunctionKey)
@@ -129,7 +129,7 @@ enum MainMenu {
 			let left = functionKeyString(NSLeftArrowFunctionKey), right = functionKeyString(NSRightArrowFunctionKey)
 			m.item(Strings.menu.back, #selector(DocumentWindow.navigateBack(_:)), left, [.command, .control])
 			m.item(Strings.menu.forward, #selector(DocumentWindow.navigateForward(_:)), right, [.command, .control])
-			m.item(Strings.menu.recentFiles, #selector(DocumentWindow.showRecentFiles(_:)), "e", [.command, .control])
+			m.item(Strings.quickOpen.recentFiles.withEllipsis, #selector(DocumentWindow.showRecentFiles(_:)), "e", [.command, .control])
 			m.addItem(.separator())
 			m.item(Strings.menu.jumpToDefinition, #selector(DocumentWindow.jumpToDefinition(_:)), "b")
 			m.item(Strings.menu.jumpToImplementation, #selector(DocumentWindow.jumpToImplementation(_:)), "b", [.command, .option])
@@ -146,7 +146,7 @@ enum MainMenu {
 
 		main.add(submenu: Strings.menu.refactor) { m in
 			m.item(Strings.menu.quickActions, #selector(DocumentWindow.showQuickActions(_:)), "\r", .option)
-			m.item(Strings.common.rename, #selector(DocumentWindow.renameSymbol(_:)), functionKeyString(NSF6FunctionKey), .shift)
+			m.item(Strings.codeActions.rename.withEllipsis, #selector(DocumentWindow.renameSymbol(_:)), functionKeyString(NSF6FunctionKey), .shift)
 		}
 
 		main.add(submenu: Strings.run.menu) { m in
@@ -177,7 +177,7 @@ enum MainMenu {
 			m.item(Strings.docker.showServices, #selector(DocumentWindow.showDocker(_:)))
 		}
 
-		main.add(submenu: Strings.database.menu) { m in
+		main.add(submenu: Strings.common.database) { m in
 			m.item(Strings.database.newQuery, #selector(DocumentWindow.newSQLQuery(_:)))
 			m.item(Strings.database.runStatement, #selector(DocumentWindow.runSQLStatement(_:)), "\r", .command)
 			m.item(Strings.database.stopQuery, #selector(DocumentWindow.stopSQLQuery(_:)))
@@ -190,7 +190,7 @@ enum MainMenu {
 			m.item(Strings.git.pull, #selector(DocumentWindow.gitPull(_:)))
 			m.item(Strings.git.push, #selector(DocumentWindow.gitPush(_:)))
 			m.addItem(.separator())
-			m.item(Strings.git.newBranchEllipsis, #selector(DocumentWindow.gitNewBranch(_:)))
+			m.item(Strings.git.newBranch.withEllipsis, #selector(DocumentWindow.gitNewBranch(_:)))
 		}
 
 		main.add(submenu: Strings.menu.window) { m in
@@ -207,7 +207,7 @@ enum MainMenu {
 			m.item(Strings.menu.minorideHelp, #selector(NSApplication.showHelp(_:)), "?")
 			m.addItem(.separator())
 			m.item(Strings.menu.reportIssue, #selector(AppDelegate.reportIssue(_:)), target: target)
-			m.item(Strings.menu.supportMinoride, #selector(AppDelegate.showSupport(_:)), target: target)
+			m.item(Strings.about.supportMinoride.withEllipsis, #selector(AppDelegate.showSupport(_:)), target: target)
 			NSApp.helpMenu = m // AppKit adds the menu search field
 		}
 		return main

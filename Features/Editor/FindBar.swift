@@ -53,7 +53,7 @@ final class FindBar: NSView, NSSearchFieldDelegate {
 			button.target = self
 			button.action = #selector(optionsChanged(_:))
 		}
-		let done = NSButton(title: Strings.find.done, target: self, action: #selector(close(_:)))
+		let done = NSButton(title: Strings.common.done, target: self, action: #selector(close(_:)))
 		done.bezelStyle = .rounded
 		done.controlSize = .small
 		let replaceButton = NSButton(title: Strings.common.replace, target: self, action: #selector(replace(_:)))

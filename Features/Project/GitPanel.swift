@@ -71,7 +71,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		table.doubleAction = #selector(rowOpened(_:))
 		table.onReturn = { [weak self] in self?.showDiff() }
 		table.onSpace = { [weak self] in self?.toggleSelected() }
-		table.setAccessibilityLabel(Strings.git.changes)
+		table.setAccessibilityLabel(Strings.common.changes)
 		let menu = NSMenu()
 		menu.delegate = self
 		table.menu = menu
@@ -416,7 +416,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			item.representedObject = value
 			return item
 		}
-		_ = add(Strings.git.newBranchEllipsis, #selector(newBranch(_:)))
+		_ = add(Strings.git.newBranch.withEllipsis, #selector(newBranch(_:)))
 		if !branches.local.isEmpty { menu.addItem(.separator()) }
 		for name in branches.local {
 			add(name, #selector(pickLocal(_:)), name).state = name == state.branch ? .on : .off
@@ -525,7 +525,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		add(Strings.git.stage, #selector(stageItem(_:)), enabled: !busy && changes.contains { $0.staging != .full })
 		add(Strings.git.unstage, #selector(unstageItem(_:)), enabled: !busy && changes.contains { $0.staging != .none })
 		menu.addItem(.separator())
-		add(Strings.git.discardEllipsis, #selector(discard(_:)), enabled: !busy && changes.contains(where: \.canDiscard))
+		add(Strings.git.discard.withEllipsis, #selector(discard(_:)), enabled: !busy && changes.contains(where: \.canDiscard))
 	}
 
 	@objc private func stageItem(_ sender: Any?) { stage(targetChanges.filter { $0.staging != .full }) }

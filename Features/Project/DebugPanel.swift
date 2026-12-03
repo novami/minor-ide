@@ -82,7 +82,7 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		frames.target = self
 		frames.action = #selector(frameClicked(_:))
 		frames.setAccessibilityLabel(Strings.debug.frames)
-		for (id, title) in [("name", Strings.debug.name), ("value", Strings.debug.value)] {
+		for (id, title) in [("name", Strings.common.name), ("value", Strings.debug.value)] {
 			let column = NSTableColumn(identifier: .init(id))
 			column.title = title
 			column.width = id == "name" ? 140 : 220

@@ -137,7 +137,7 @@ struct GeneralSettingsView: View {
 	var body: some View {
 		Form {
 			Section {
-				Picker(Strings.settings.uiLanguage, selection: Binding(
+				Picker(Strings.settings.language, selection: Binding(
 					get: { AppLanguage.preference(store.file) ?? "" },
 					set: { code in
 						store.set(nil, "language", code.isEmpty ? nil : .string(code))

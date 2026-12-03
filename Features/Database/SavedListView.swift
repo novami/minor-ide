@@ -211,7 +211,7 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 				menu.addItem(withTitle: list.openTitle, action: #selector(activate(_:)), keyEquivalent: "").target = self
 			}
 			menu.addItem(withTitle: Strings.savedList.edit, action: #selector(edit(_:)), keyEquivalent: "").target = self
-			menu.addItem(withTitle: Strings.savedList.deleteEllipsis, action: #selector(delete(_:)), keyEquivalent: "").target = self
+			menu.addItem(withTitle: Strings.savedList.delete.withEllipsis, action: #selector(delete(_:)), keyEquivalent: "").target = self
 			menu.addItem(.separator())
 		}
 		menu.addItem(withTitle: list.addTitle, action: #selector(add(_:)), keyEquivalent: "").target = self
@@ -284,7 +284,7 @@ extension SavedList {
 			}
 		},
 		label: Strings.savedList.databases,
-		addTitle: Strings.savedList.addDatabase,
+		addTitle: Strings.database.addDatabase.withEllipsis,
 		deleteTitle: Strings.savedList.deleteDatabase,
 		deleteText: Strings.savedList.deleteDatabaseInfo,
 		emptyTitle: Strings.panel.noDatabases,
@@ -313,7 +313,7 @@ extension SavedList {
 			}
 		},
 		label: Strings.savedList.servers,
-		addTitle: Strings.savedList.addServer,
+		addTitle: Strings.server.addServer.withEllipsis,
 		deleteTitle: Strings.savedList.deleteServer,
 		deleteText: Strings.savedList.deleteServerInfo,
 		emptyTitle: Strings.panel.noServers,

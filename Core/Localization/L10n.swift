@@ -108,3 +108,24 @@ nonisolated public enum L10n {
 		return "en-US"
 	}
 }
+
+nonisolated public extension String {
+	/// A form label: the text plus the language's label suffix, so no string carries a colon.
+	var label: String { self + L10n.current.chain[0].meta.labelSuffix }
+
+	/// A menu or button title: one sentence-case string serves both titles and labels.
+	/// Title case applies only in languages that use it (English).
+	var titleCased: String {
+		guard L10n.current.chain[0].meta.menuTitleCase else { return self }
+		let small: Set<String> = ["a", "an", "and", "as", "at", "but", "by", "for", "in", "nor", "of", "on", "or", "the", "to"]
+		var index = 0
+		return split(separator: " ", omittingEmptySubsequences: false).map { word in
+			defer { index += 1 }
+			guard let first = word.first, first.isLowercase, index == 0 || !small.contains(String(word)) else { return String(word) }
+			return first.uppercased() + word.dropFirst()
+		}.joined(separator: " ")
+	}
+
+	/// Menu and button titles that open a dialog end with an ellipsis, so one string serves both forms.
+	var withEllipsis: String { self + "…" }
+}

@@ -26,7 +26,7 @@ enum WorkspaceEditor {
 		for move in edit.moves where FileManager.default.fileExists(atPath: move.to.path) {
 			// A change of case finds the file itself.
 			if move.from.path.lowercased() != move.to.path.lowercased() {
-				return Strings.codeActions.fileExists(name: move.to.lastPathComponent)
+				return Strings.common.alreadyExists(name: move.to.lastPathComponent)
 			}
 		}
 		var failed: [String] = []
@@ -347,7 +347,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		field.font = .monospacedSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
 		field.delegate = self
 		field.setAccessibilityLabel(Strings.codeActions.newName)
-		let grid = NSGridView(views: [[NSTextField(labelWithString: Strings.common.newName), field]])
+		let grid = NSGridView(views: [[NSTextField(labelWithString: Strings.common.newName.label), field]])
 		grid.rowAlignment = .firstBaseline
 
 		let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("Change"))
@@ -358,7 +358,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		table.style = .plain
 		table.dataSource = self
 		table.delegate = self
-		table.setAccessibilityLabel(Strings.codeActions.changes)
+		table.setAccessibilityLabel(Strings.common.changes)
 		let scroll = NSScrollView()
 		scroll.documentView = table
 		scroll.hasVerticalScroller = true
