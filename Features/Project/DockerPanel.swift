@@ -17,7 +17,7 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 	private let project: Project
 	private let status = NSTextField(labelWithString: "")
 	private let table = ActionTable()
-	private let modePicker = NSSegmentedControl(labels: [Strings.docker.services, Strings.docker.containers, Strings.docker.images],
+	private let modePicker = NSSegmentedControl(labels: [Strings.common.services, Strings.docker.containers, Strings.docker.images],
 	                                            trackingMode: .selectOne, target: nil, action: nil)
 	private let upButton = NSButton(title: "Up", target: nil, action: nil)
 	private let startButton = NSButton(title: "Start", target: nil, action: nil)
@@ -27,8 +27,8 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 	private let buildButton = NSButton(title: "Build", target: nil, action: nil)
 	private let logsButton = NSButton(title: Strings.docker.logs, target: nil, action: nil)
 	private let shellButton = NSButton(title: "Shell", target: nil, action: nil)
-	private let removeButton = NSButton(title: Strings.docker.removeEllipsis, target: nil, action: nil)
-	private let refreshButton = NSButton(title: Strings.docker.refresh, target: nil, action: nil)
+	private let removeButton = NSButton(title: Strings.docker.remove.withEllipsis, target: nil, action: nil)
+	private let refreshButton = NSButton(title: Strings.common.refresh, target: nil, action: nil)
 
 	private enum State: Equatable {
 		case restricted, loading, notInstalled, noComposeFile, ready

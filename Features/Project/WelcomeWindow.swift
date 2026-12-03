@@ -82,7 +82,7 @@ final class WelcomeWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 		let buttons = NSStackView(views: [
 			actionButton(Strings.welcome.openFolderOrFile, "folder", #selector(AppDelegate.openDocument(_:))),
 			actionButton(Strings.welcome.newFile, "doc.badge.plus", #selector(AppDelegate.newDocument(_:))),
-			actionButton(Strings.menu.cloneGitRepository, "arrow.down.circle", #selector(AppDelegate.cloneRepository(_:))),
+			actionButton(Strings.clone.title.withEllipsis, "arrow.down.circle", #selector(AppDelegate.cloneRepository(_:))),
 		])
 		buttons.orientation = .vertical
 		buttons.alignment = .leading

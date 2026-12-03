@@ -35,9 +35,9 @@
 		"notTextFileInfo": "MinorIDE upravuje jen textové soubory. Můžete si prohlédnout jeho bajty nebo náhled ve Finderu přes Quick Look.",
 		"quitCloseAllWindows": "Ukončit a zavřít všechna okna",
 		"recoveredFiles": {
-			"one": "MinorIDE obnovil neuložené změny v {count} souboru.",
 			"few": "MinorIDE obnovil neuložené změny v {count} souborech.",
 			"many": "MinorIDE obnovil neuložené změny v {count} souboru.",
+			"one": "MinorIDE obnovil neuložené změny v {count} souboru.",
 			"other": "MinorIDE obnovil neuložené změny v {count} souborech."
 		},
 		"recoveredInfo": "MinorIDE se neočekávaně ukončil. Obnovený text ještě není uložený: soubory uložte, nebo je zavřete bez uložení.",
@@ -51,7 +51,6 @@
 		"cloneInto": "Klonovat do",
 		"cloneIntoLabel": "Klonovat do:",
 		"cloneWasCancelled": "Klonování bylo zrušeno.",
-		"connecting": "Připojování…",
 		"folderName": "Název složky",
 		"folderNameLabel": "Název složky:",
 		"gitNotInstalled": "Git není nainstalovaný. Nainstalujte Command Line Tools příkazem „xcode-select --install“.",
@@ -65,16 +64,14 @@
 	"codeActions": {
 		"cannotRename": "Tento prvek nejde přejmenovat.",
 		"changeCount": {
-			"one": "{count} změna",
 			"few": "{count} změny",
 			"many": "{count} změny",
+			"one": "{count} změna",
 			"other": "{count} změn"
 		},
-		"changes": "Změny",
 		"declaredOutsideProject": "Je deklarováno mimo projekt, takže ho nelze přejmenovat.",
 		"fileChanged": "Soubor se mezitím změnil. Zkuste to znovu.",
 		"fileChangedNamed": "Soubor „{name}“ se mezitím změnil. Zkuste to znovu.",
-		"fileExists": "„{name}“ už existuje.",
 		"fileOperationsUnsupported": "Změna vytváří, přejmenovává nebo maže soubory, což MinorIDE zatím neumí.",
 		"fileRenamed": "„{name}“ se přejmenuje na „{newName}“.",
 		"formatterNoResult": "Formátovač nedoběhl.",
@@ -93,25 +90,30 @@
 		"reservedName": "Tento název má v PHP zvláštní význam.",
 		"typeNewName": "Napište nový název.",
 		"uncertainPlaces": {
-			"one": "{count} místo se stejným názvem na něj možná odkazuje a zůstane beze změny.",
 			"few": "{count} místa se stejným názvem na něj možná odkazují a zůstanou beze změny.",
 			"many": "{count} místa se stejným názvem na něj možná odkazuje a zůstane beze změny.",
+			"one": "{count} místo se stejným názvem na něj možná odkazuje a zůstane beze změny.",
 			"other": "{count} míst se stejným názvem na něj možná odkazuje a zůstane beze změny."
 		}
 	},
 	"common": {
 		"add": "Přidat",
+		"alreadyExists": "„{name}“ už existuje.",
 		"cancel": "Zrušit",
+		"changes": "Změny",
 		"checkAgain": "Zkontrolovat znovu",
 		"choose": "Vybrat…",
+		"connecting": "Připojování…",
 		"copy": "Kopírovat",
 		"cut": "Vyjmout",
+		"database": "Databáze",
+		"done": "Hotovo",
 		"find": "Najít",
 		"inEditor": "{name} (v editoru)",
 		"inFiles": {
-			"one": "v {count} souboru",
 			"few": "v {count} souborech",
 			"many": "v {count} souboru",
+			"one": "v {count} souboru",
 			"other": "v {count} souborech"
 		},
 		"indexOfTotal": "{index} z {total}",
@@ -119,10 +121,12 @@
 		"notFound": "Nenalezeno",
 		"ok": "OK",
 		"paste": "Vložit",
-		"rename": "Přejmenovat…",
+		"refresh": "Obnovit",
 		"replace": "Nahradit",
 		"required": "Povinné",
+		"running": "Běží…",
 		"save": "Uložit",
+		"services": "Služby",
 		"showInFinder": "Ukázat ve Finderu",
 		"version": "Verze {version}"
 	},
@@ -138,8 +142,8 @@
 		"keyword": "Klíčové slovo",
 		"method": "Metoda",
 		"package": "Balíček",
-		"snippet": "Šablona",
 		"plainText": "Text",
+		"snippet": "Šablona",
 		"type": "Typ",
 		"variable": "Proměnná"
 	},
@@ -165,9 +169,9 @@
 		"cancelled": "Dotaz byl zastaven.",
 		"certificateRejected": "Certifikát serveru se nepodařilo ověřit. {reason}",
 		"changedRows": {
-			"one": "Změněn {count} řádek",
 			"few": "Změněny {count} řádky",
 			"many": "Změněno {count} řádku",
+			"one": "Změněn {count} řádek",
 			"other": "Změněno {count} řádků"
 		},
 		"chooseCAFile": "Vyberte certifikát autority, která podepsala certifikát serveru.",
@@ -176,7 +180,6 @@
 		"chooseSQLiteFile": "Vyberte soubor databáze SQLite.",
 		"chooseTunnelKey": "Vyberte soukromý klíč pro SSH tunel.",
 		"connect": "Připojit",
-		"connecting": "Připojování…",
 		"connection": "Spojení",
 		"connectionFailed": "K serveru se nepodařilo připojit. {reason}",
 		"connectionLost": "Spojení se serverem se přerušilo. {reason}",
@@ -187,18 +190,16 @@
 		"copyValue": "Kopírovat hodnotu",
 		"databaseLabel": "Databáze:",
 		"disconnect": "Odpojit",
-		"done": "Hotovo",
 		"editDatabase": "Upravit databázi",
 		"fileExists": "„{name}“ nebo jeho žurnál už existuje. Zadejte jiný název, nebo existující databázi vyberte tlačítkem Vybrat.",
 		"fileLabel": "Soubor:",
 		"firstRows": {
-			"one": "První {count} řádek",
 			"few": "První {count} řádky",
 			"many": "Prvních {count} řádku",
+			"one": "První {count} řádek",
 			"other": "Prvních {count} řádků"
 		},
 		"hostKeyChanged": "Klíč SSH serveru se změnil, proto bylo spojení odmítnuto. Pokud je změna očekávaná, odstraňte starý klíč ze souboru known_hosts.",
-		"menu": "Databáze",
 		"newFile": "Nová…",
 		"newQuery": "Nový SQL dotaz",
 		"newSQLiteFile": "Vytvořit novou prázdnou databázi SQLite.",
@@ -211,21 +212,19 @@
 		"productionDatabase": "Produkční databáze",
 		"productionHint": "Zobrazí se červeně a ve výchozím stavu se otevře jen pro čtení.",
 		"protocolError": "Server poslal neočekávanou odpověď.",
-		"refresh": "Obnovit",
 		"rememberSecret": "Zapamatovat v Klíčence",
 		"results": "Výsledky",
 		"rollBack": "Vrátit zpět",
 		"rollBackInfo": "Je otevřená transakce. Vypnutím zápisu se spojení obnoví a její změny se zahodí.",
 		"rollBackQuestion": "Zahodit otevřenou transakci?",
 		"rowCount": {
-			"one": "{count} řádek",
 			"few": "{count} řádky",
 			"many": "{count} řádku",
+			"one": "{count} řádek",
 			"other": "{count} řádků"
 		},
 		"rowLimit": "Nejvyšší počet řádků načtených z výsledku",
 		"runStatement": "Spustit SQL příkaz",
-		"running": "Běží…",
 		"schema": "Tabulky",
 		"serverNotProven": "Server neprokázal, že zná heslo.",
 		"serverTooOld": "Server je příliš starý. Je potřeba MySQL 5.7 nebo MariaDB 10.2 či novější.",
@@ -280,7 +279,6 @@
 		"rememberArguments": "Zapamatovat a ukázat v panelu Debug",
 		"removeWatch": "Přestat sledovat",
 		"resume": "Pokračovat",
-		"running": "Běží…",
 		"show": "Zobrazit ladění",
 		"start": "Ladit",
 		"startedWith": "Argumenty: {arguments}",
@@ -302,9 +300,9 @@
 	"docker": {
 		"containers": "Kontejnery",
 		"containersRunning": {
-			"one": "Běží {running} z {count} kontejneru",
 			"few": "Běží {running} z {count} kontejnerů",
 			"many": "Běží {running} z {count} kontejneru",
+			"one": "Běží {running} z {count} kontejneru",
 			"other": "Běží {running} z {count} kontejnerů"
 		},
 		"downDetail": {
@@ -316,9 +314,9 @@
 		"downQuestion": "Odstranit kontejnery této aplikace?",
 		"failed": "Příkaz Dockeru selhal.",
 		"imageCount": {
-			"one": "{count} obraz",
 			"few": "{count} obrazy",
 			"many": "{count} obrazu",
+			"one": "{count} obraz",
 			"other": "{count} obrazů"
 		},
 		"images": "Obrazy",
@@ -334,20 +332,18 @@
 		"phpNoService": "Soubor Compose nedeklaruje službu {name}. Vyberte PHP znovu v nabídce File › Toolchains….",
 		"phpNotMounted": "Služba {name} nepřipojuje složku projektu, takže její PHP s projektem pracovat nemůže.",
 		"phpRestricted": "PHP v kontejneru je v omezeném režimu vypnuté.",
-		"refresh": "Obnovit",
 		"remove": "Odstranit",
 		"removeContainers": {
-			"one": "Odstranit {count} kontejner?",
 			"few": "Odstranit {count} kontejnery?",
 			"many": "Odstranit {count} kontejneru?",
+			"one": "Odstranit {count} kontejner?",
 			"other": "Odstranit {count} kontejnerů?"
 		},
 		"removeContainersDetail": "Soubory zapsané uvnitř odstraněného kontejneru se ztratí. Svazky zůstanou.",
-		"removeEllipsis": "Odstranit…",
 		"removeImages": {
-			"one": "Odstranit {count} obraz?",
 			"few": "Odstranit {count} obrazy?",
 			"many": "Odstranit {count} obrazu?",
+			"one": "Odstranit {count} obraz?",
 			"other": "Odstranit {count} obrazů?"
 		},
 		"removeImagesDetail": "Odstraněný obraz je potřeba znovu stáhnout nebo sestavit.",
@@ -370,23 +366,20 @@
 			"one": "Běží {running} z {count} služby",
 			"other": "Běží {running} z {count} služeb"
 		},
-		"services": "Služby",
 		"showServices": "Služby Dockeru",
 		"startAnyway": "Přesto spustit",
 		"working": "Pracuje se…"
 	},
 	"find": {
 		"all": "Vše",
-		"done": "Hotovo",
-		"findEllipsis": "Najít…",
 		"findNext": "Najít další",
 		"findPrevious": "Najít předchozí",
 		"invalidPattern": "Neplatný výraz",
 		"matchCase": "Rozlišovat velikost písmen",
 		"matchCount": {
-			"one": "{count} výskyt",
 			"few": "{count} výskyty",
 			"many": "{count} výskytu",
+			"one": "{count} výskyt",
 			"other": "{count} výskytů"
 		},
 		"preserveCase": "Zachovat velikost písmen",
@@ -399,13 +392,12 @@
 		"invalidRegularExpression": "Neplatný regulární výraz",
 		"noResults": "Nic nenalezeno",
 		"previewMore": {
-			"one": "… a další {count} řádek",
 			"few": "… a další {count} řádky",
 			"many": "… a dalších {count} řádku",
+			"one": "… a další {count} řádek",
 			"other": "… a dalších {count} řádků"
 		},
 		"prompt": "Pište pro hledání v projektu. Soubory ignorované Gitem se přeskočí.",
-		"replaceAll": "Nahradit vše…",
 		"replaceConfirmation": "Nahradit {matches} textem „{replacement}“?",
 		"scopeFolder": "Složka: {folder}",
 		"scopeOpenFiles": "Otevřené soubory",
@@ -425,9 +417,9 @@
 		"lineEndings": "Konce řádků",
 		"plainText": "Prostý text",
 		"spaceCount": {
-			"one": "{count} mezera",
 			"few": "{count} mezery",
 			"many": "{count} mezery",
+			"one": "{count} mezera",
 			"other": "{count} mezer"
 		},
 		"tabs": "Tabulátory"
@@ -437,7 +429,6 @@
 		"amend": "Upravit poslední commit",
 		"branch": "Větev",
 		"branchName": "Název větve",
-		"changes": "Změny",
 		"clean": "beze změn",
 		"commit": "Commitnout",
 		"committed": "Poslední commit",
@@ -448,12 +439,11 @@
 		"detached": "Odpojený HEAD",
 		"discard": "Zahodit změny",
 		"discardDetail": "Soubory se vrátí do stavu z posledního commitu. Jejich současné verze se přesunou do Koše.",
-		"discardEllipsis": "Zahodit změny…",
 		"discardQuestion": "Zahodit změny v souboru „{name}“?",
 		"discardSeveralQuestion": {
-			"one": "Zahodit změny v {count} souboru?",
 			"few": "Zahodit změny ve {count} souborech?",
 			"many": "Zahodit změny v {count} souboru?",
+			"one": "Zahodit změny v {count} souboru?",
 			"other": "Zahodit změny v {count} souborech?"
 		},
 		"failed": "Příkaz Gitu selhal.",
@@ -464,7 +454,6 @@
 		"modified": "Změněný",
 		"newBranch": "Nová větev",
 		"newBranchDetail": "Větev začne na současném commitu a vezme s sebou necommitnuté změny.",
-		"newBranchEllipsis": "Nová větev…",
 		"noDiff": "Binární nebo velmi velký soubor nelze porovnat.",
 		"noRepository": "Složka není repozitář Git.",
 		"noRepositoryTitle": "Žádný repozitář",
@@ -528,7 +517,6 @@
 		"mismatched": "Neočekávané „{found}“, očekává se „{expected}“.",
 		"unclosed": "„{tag}“ není uzavřený, očekává se „{closing}“.",
 		"unopened": "„{tag}“ neuzavírá žádný tag.",
-		"unterminatedComment": "Komentář není uzavřený.",
 		"unterminatedTag": "Tag není uzavřený."
 	},
 	"localHistory": {
@@ -541,7 +529,6 @@
 		"back": "Zpět",
 		"bringAllToFront": "Převést vše do popředí",
 		"clearMenu": "Vymazat nabídku",
-		"cloneGitRepository": "Klonovat repozitář Git…",
 		"close": "Zavřít",
 		"closeEditorSplit": "Zavřít rozdělení editoru",
 		"codeFolding": "Sbalování kódu",
@@ -551,7 +538,6 @@
 		"enterFullScreen": "Zapnout režim celé obrazovky",
 		"file": "Soubor",
 		"findAndReplace": "Najít a nahradit…",
-		"findInProject": "Najít v projektu…",
 		"findUsages": "Najít použití",
 		"fold": "Sbalit",
 		"foldAll": "Sbalit vše",
@@ -569,7 +555,6 @@
 		"jumpToSelection": "Přejít na výběr",
 		"jumpToTypeDefinition": "Přejít na definici typu",
 		"localHistory": "Místní historie",
-		"localHistoryEllipsis": "Místní historie…",
 		"minimize": "Minimalizovat",
 		"minorideHelp": "Nápověda MinorIDE",
 		"moveLineDown": "Přesunout řádek dolů",
@@ -578,15 +563,12 @@
 		"new": "Nový",
 		"newTerminalTab": "Nový panel terminálu",
 		"nextProblem": "Další problém",
-		"open": "Otevřít…",
-		"openQuickly": "Rychle otevřít…",
 		"openRecent": "Otevřít nedávné",
 		"pinEnclosingLines": "Připnout nadřazené řádky",
 		"previousProblem": "Předchozí problém",
 		"quickActions": "Rychlé akce…",
 		"quitAndKeepWindows": "Ukončit a ponechat okna",
 		"quitMinoride": "Ukončit MinorIDE",
-		"recentFiles": "Nedávné soubory…",
 		"redo": "Znovu",
 		"refactor": "Refaktorovat",
 		"reopenClosedTab": "Znovu otevřít zavřený tab",
@@ -596,7 +578,6 @@
 		"selectAll": "Vybrat vše",
 		"selectAllOccurrences": "Vybrat všechny výskyty",
 		"selectNextOccurrence": "Vybrat další výskyt",
-		"services": "Služby",
 		"settings": "Nastavení…",
 		"showAll": "Zobrazit vše",
 		"showCompletions": "Zobrazit doplnění",
@@ -606,7 +587,6 @@
 		"showSidebar": "Zobrazit boční panel",
 		"splitSideBySide": "Rozdělit editor vedle sebe",
 		"splitTopBottom": "Rozdělit editor pod sebe",
-		"supportMinoride": "Podpořit MinorIDE…",
 		"tabWidth": "Šířka tabulátoru",
 		"trustProject": "Důvěřovat projektu…",
 		"twoSpaces": "2 mezery",
@@ -623,9 +603,9 @@
 	},
 	"navigation": {
 		"showAllUsages": {
-			"one": "Zobrazit {count} použití",
 			"few": "Zobrazit všechna {count} použití",
 			"many": "Zobrazit všech {count} použití",
+			"one": "Zobrazit {count} použití",
 			"other": "Zobrazit všech {count} použití"
 		}
 	},
@@ -636,14 +616,10 @@
 		"mixedIndentation": "Tabulátory a mezery jsou zkombinovány neplatně.",
 		"tooDeep": "Soubor je zanořený příliš hluboko na kontrolu.",
 		"unacceptableKey": "Tohle nelze použít jako klíč.",
-		"unexpected": "Neočekávané „{token}“.",
-		"unexpectedEnd": "Neočekávaný konec souboru.",
-		"unexpectedLineEnd": "Neočekávaný konec řádku.",
-		"unterminatedString": "Řetězec není uzavřený."
+		"unexpectedLineEnd": "Neočekávaný konec řádku."
 	},
 	"panel": {
 		"bottomPanel": "Spodní panel",
-		"database": "Databáze",
 		"databasesEmpty": "Tady se zobrazí připojení k databázím MySQL, MariaDB, PostgreSQL a SQLite.",
 		"hideBottomPanel": "Skrýt spodní panel",
 		"hideRightPanel": "Skrýt pravý panel",
@@ -686,10 +662,6 @@
 		"expectedVariable": "Očekává se proměnná.",
 		"timeLimit": "Kontrola souboru trvá příliš dlouho. Další chyby se nezobrazí.",
 		"tooDeep": "Kód je zanořený příliš hluboko, nelze jej zkontrolovat.",
-		"unexpected": "Neočekávané „{token}“.",
-		"unexpectedEnd": "Neočekávaný konec souboru.",
-		"unterminatedComment": "Komentář není ukončený.",
-		"unterminatedString": "Řetězec není ukončený.",
 		"unknownClass": "Neznámá třída „{name}“.",
 		"unknownFunction": "Neznámá funkce „{name}“.",
 		"unusedImport": "Nepoužitý import „{name}“."
@@ -704,23 +676,23 @@
 	},
 	"problems": {
 		"errorCount": {
-			"one": "{count} chyba",
 			"few": "{count} chyby",
 			"many": "{count} chyby",
+			"one": "{count} chyba",
 			"other": "{count} chyb"
 		},
 		"lineColumn": "řádek {line}, sloupec {column}",
 		"noProblems": "Žádné problémy.",
 		"noteCount": {
-			"one": "{count} poznámka",
 			"few": "{count} poznámky",
 			"many": "{count} poznámky",
+			"one": "{count} poznámka",
 			"other": "{count} poznámek"
 		},
 		"warningCount": {
-			"one": "{count} varování",
 			"few": "{count} varování",
 			"many": "{count} varování",
+			"one": "{count} varování",
 			"other": "{count} varování"
 		}
 	},
@@ -748,15 +720,12 @@
 		"testFile": "Otestovat tento soubor"
 	},
 	"savedList": {
-		"addDatabase": "Přidat databázi…",
-		"addServer": "Přidat server…",
 		"allProjects": "Všech projektech",
 		"databases": "Databáze",
 		"delete": "Smazat",
 		"deleteConfirmation": "Smazat „{name}“?",
 		"deleteDatabase": "Smazat databázi…",
 		"deleteDatabaseInfo": "Smaže se spojení a jeho heslo v Klíčence. Samotná databáze se nezmění.",
-		"deleteEllipsis": "Smazat…",
 		"deleteServer": "Smazat server…",
 		"deleteServerInfo": "Server a jeho heslo v Klíčence budou smazány. Soubory na serveru se nezmění.",
 		"edit": "Upravit…",
@@ -825,19 +794,16 @@
 		"tabWidth": "Šířka tabulátoru",
 		"tools": "Nástroje",
 		"trailingSpaces": "Mezery na konci řádků",
-		"uiLanguage": "Jazyk",
 		"wrapLines": "Zalamovat řádky",
 		"wrapLinesInfo": "Dlouhé řádky pokračují na dalším řádku po délce řádku z karty Formát (když není nastavená, po 120 znacích). Velké a minifikované soubory se nezalamují."
 	},
 	"sidebar": {
-		"alreadyExists": "„{name}“ už existuje.",
 		"copyPath": "Kopírovat cestu",
 		"copyRelativePath": "Kopírovat relativní cestu",
 		"fileNotCreated": "Soubor se nepodařilo vytvořit.",
 		"findInFolder": "Najít ve složce…",
 		"invalidFileName": "„{name}“ není platný název souboru.",
 		"moveToTrash": "Přesunout do koše",
-		"newFile": "Nový soubor…",
 		"newFileName": "Název nového souboru:",
 		"newFolder": "Nová složka…",
 		"newFolderName": "Název nové složky:",
@@ -849,9 +815,9 @@
 	},
 	"statusBar": {
 		"cursorCount": {
-			"one": "{count} kurzor",
 			"few": "{count} kurzory",
 			"many": "{count} kurzoru",
+			"one": "{count} kurzor",
 			"other": "{count} kurzorů"
 		},
 		"detachedHead": "Odpojená HEAD na {commit}",
@@ -868,9 +834,9 @@
 		"restrictedMode": "Omezený režim",
 		"restrictedModeHint": "MinorIDE z tohoto projektu nespouští Git, nástroje ani příkazy. Kliknutím mu začnete důvěřovat.",
 		"selectedCharacters": {
-			"one": "vybrán {count} znak",
 			"few": "vybrány {count} znaky",
 			"many": "vybráno {count} znaku",
+			"one": "vybrán {count} znak",
 			"other": "vybráno {count} znaků"
 		},
 		"startingGopls": "Spouští se gopls…",
@@ -878,6 +844,12 @@
 		"tabWidthValue": "Šířka tabulátoru: {width}",
 		"tabsWithWidth": "tabulátory: {width}",
 		"undecodableReadOnly": "Soubor obsahuje bajty, které jeho kódování neumí zobrazit, proto je jen pro čtení."
+	},
+	"syntax": {
+		"unexpected": "Neočekávané „{token}“.",
+		"unexpectedEnd": "Neočekávaný konec souboru.",
+		"unterminatedComment": "Komentář není ukončený.",
+		"unterminatedString": "Řetězec není ukončený."
 	},
 	"terminal": {
 		"closeTab": "Zavřít panel terminálu",
@@ -891,9 +863,9 @@
 	},
 	"testResults": {
 		"failedCount": {
-			"one": "{count} neúspěšný test",
 			"few": "{count} neúspěšné testy",
 			"many": "{count} neúspěšného testu",
+			"one": "{count} neúspěšný test",
 			"other": "{count} neúspěšných testů"
 		},
 		"passed": "Všechny testy prošly.",
@@ -951,9 +923,9 @@
 		"noUsagesOf": "„{name}“ nemá žádná použití.",
 		"title": "Použití „{name}“: {summary}",
 		"usageCount": {
-			"one": "{count} použití",
 			"few": "{count} použití",
 			"many": "{count} použití",
+			"one": "{count} použití",
 			"other": "{count} použití"
 		}
 	},

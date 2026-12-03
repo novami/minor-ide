@@ -108,3 +108,8 @@ nonisolated public enum L10n {
 		return "en-US"
 	}
 }
+
+nonisolated public extension String {
+	/// Menu and button titles that open a dialog end with an ellipsis, so one string serves both forms.
+	var withEllipsis: String { self + "…" }
+}

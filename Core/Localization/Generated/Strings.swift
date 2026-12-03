@@ -50,7 +50,6 @@ nonisolated extension L10n {
 			"cloneInto": "Clone into",
 			"cloneIntoLabel": "Clone into:",
 			"cloneWasCancelled": "The clone was cancelled.",
-			"connecting": "Connecting…",
 			"folderName": "Folder name",
 			"folderNameLabel": "Folder name:",
 			"gitNotInstalled": "Git is not installed. Install the Command Line Tools with “xcode-select --install”.",
@@ -67,11 +66,9 @@ nonisolated extension L10n {
 				"one": "{count} change",
 				"other": "{count} changes"
 			},
-			"changes": "Changes",
 			"declaredOutsideProject": "It is declared outside the project, so it cannot be renamed.",
 			"fileChanged": "The file changed in the meantime. Try again.",
 			"fileChangedNamed": "“{name}” changed in the meantime. Try again.",
-			"fileExists": "“{name}” already exists.",
 			"fileOperationsUnsupported": "The change creates, renames or deletes files, which MinorIDE does not do yet.",
 			"fileRenamed": "“{name}” will be renamed to “{newName}”.",
 			"formatterNoResult": "The formatter did not finish.",
@@ -96,11 +93,16 @@ nonisolated extension L10n {
 		},
 		"common": {
 			"add": "Add",
+			"alreadyExists": "“{name}” already exists.",
 			"cancel": "Cancel",
+			"changes": "Changes",
 			"checkAgain": "Check Again",
 			"choose": "Choose…",
+			"connecting": "Connecting…",
 			"copy": "Copy",
 			"cut": "Cut",
+			"database": "Database",
+			"done": "Done",
 			"find": "Find",
 			"inEditor": "{name} (in the editor)",
 			"inFiles": {
@@ -112,10 +114,12 @@ nonisolated extension L10n {
 			"notFound": "Not found",
 			"ok": "OK",
 			"paste": "Paste",
-			"rename": "Rename…",
+			"refresh": "Refresh",
 			"replace": "Replace",
 			"required": "Required",
+			"running": "Running…",
 			"save": "Save",
+			"services": "Services",
 			"showInFinder": "Show in Finder",
 			"version": "Version {version}"
 		},
@@ -131,8 +135,8 @@ nonisolated extension L10n {
 			"keyword": "Keyword",
 			"method": "Method",
 			"package": "Package",
-			"snippet": "Snippet",
 			"plainText": "Text",
+			"snippet": "Snippet",
 			"type": "Type",
 			"variable": "Variable"
 		},
@@ -167,7 +171,6 @@ nonisolated extension L10n {
 			"chooseSQLiteFile": "Choose the SQLite database file.",
 			"chooseTunnelKey": "Choose the private key for the SSH tunnel.",
 			"connect": "Connect",
-			"connecting": "Connecting…",
 			"connection": "Connection",
 			"connectionFailed": "Could not connect to the server. {reason}",
 			"connectionLost": "The connection to the server was lost. {reason}",
@@ -178,7 +181,6 @@ nonisolated extension L10n {
 			"copyValue": "Copy Value",
 			"databaseLabel": "Database:",
 			"disconnect": "Disconnect",
-			"done": "Done",
 			"editDatabase": "Edit Database",
 			"fileExists": "“{name}” or its journal already exists. Enter another name, or use Choose for an existing database.",
 			"fileLabel": "File:",
@@ -187,7 +189,6 @@ nonisolated extension L10n {
 				"other": "First {count} rows"
 			},
 			"hostKeyChanged": "The key of the SSH server has changed, so the connection was refused. If the change is expected, remove the old key from known_hosts.",
-			"menu": "Database",
 			"newFile": "New…",
 			"newQuery": "New SQL Query",
 			"newSQLiteFile": "Create a new, empty SQLite database.",
@@ -200,7 +201,6 @@ nonisolated extension L10n {
 			"productionDatabase": "Production database",
 			"productionHint": "Shown in red and opened read-only by default.",
 			"protocolError": "The server sent an unexpected reply.",
-			"refresh": "Refresh",
 			"rememberSecret": "Remember in Keychain",
 			"results": "Results",
 			"rollBack": "Roll Back",
@@ -212,7 +212,6 @@ nonisolated extension L10n {
 			},
 			"rowLimit": "Most rows read from a result",
 			"runStatement": "Run SQL Statement",
-			"running": "Running…",
 			"schema": "Tables",
 			"serverNotProven": "The server could not prove that it knows the password.",
 			"serverTooOld": "The server is too old. MySQL 5.7 or MariaDB 10.2 or newer is needed.",
@@ -267,7 +266,6 @@ nonisolated extension L10n {
 			"rememberArguments": "Remember and show in the Debug panel",
 			"removeWatch": "Remove Watch",
 			"resume": "Continue",
-			"running": "Running…",
 			"show": "Show Debugger",
 			"start": "Debug",
 			"startedWith": "Arguments: {arguments}",
@@ -315,14 +313,12 @@ nonisolated extension L10n {
 			"phpNoService": "The Compose file declares no service {name}. Choose the PHP again in File › Toolchains….",
 			"phpNotMounted": "The service {name} does not mount the project folder, so its PHP cannot work with the project.",
 			"phpRestricted": "PHP in a container is off in Restricted Mode.",
-			"refresh": "Refresh",
 			"remove": "Remove",
 			"removeContainers": {
 				"one": "Remove {count} container?",
 				"other": "Remove {count} containers?"
 			},
 			"removeContainersDetail": "Files written inside a removed container are lost. Volumes stay.",
-			"removeEllipsis": "Remove…",
 			"removeImages": {
 				"one": "Remove {count} image?",
 				"other": "Remove {count} images?"
@@ -345,15 +341,12 @@ nonisolated extension L10n {
 				"one": "{running} of {count} service runs",
 				"other": "{running} of {count} services run"
 			},
-			"services": "Services",
 			"showServices": "Docker Services",
 			"startAnyway": "Start Anyway",
 			"working": "Working…"
 		},
 		"find": {
 			"all": "All",
-			"done": "Done",
-			"findEllipsis": "Find…",
 			"findNext": "Find Next",
 			"findPrevious": "Find Previous",
 			"invalidPattern": "Invalid pattern",
@@ -376,7 +369,6 @@ nonisolated extension L10n {
 				"other": "… and {count} more lines"
 			},
 			"prompt": "Type to search the project. Files ignored by Git are skipped.",
-			"replaceAll": "Replace All…",
 			"replaceConfirmation": "Replace {matches} with “{replacement}”?",
 			"scopeFolder": "Folder: {folder}",
 			"scopeOpenFiles": "Open Files",
@@ -406,7 +398,6 @@ nonisolated extension L10n {
 			"amend": "Amend last commit",
 			"branch": "Branch",
 			"branchName": "Branch name",
-			"changes": "Changes",
 			"clean": "no changes",
 			"commit": "Commit",
 			"committed": "Last commit",
@@ -417,7 +408,6 @@ nonisolated extension L10n {
 			"detached": "Detached HEAD",
 			"discard": "Discard Changes",
 			"discardDetail": "The files return to their state in the last commit. Their current versions move to the Trash.",
-			"discardEllipsis": "Discard Changes…",
 			"discardQuestion": "Discard the changes of “{name}”?",
 			"discardSeveralQuestion": {
 				"one": "Discard the changes of {count} file?",
@@ -431,7 +421,6 @@ nonisolated extension L10n {
 			"modified": "Modified",
 			"newBranch": "New Branch",
 			"newBranchDetail": "The branch starts at the current commit and takes the uncommitted changes with it.",
-			"newBranchEllipsis": "New Branch…",
 			"noDiff": "A binary or very large file has no comparison.",
 			"noRepository": "Not a Git repository.",
 			"noRepositoryTitle": "No Repository",
@@ -495,7 +484,6 @@ nonisolated extension L10n {
 			"mismatched": "Unexpected “{found}”, expecting “{expected}”.",
 			"unclosed": "“{tag}” is not closed, expecting “{closing}”.",
 			"unopened": "“{tag}” closes no tag.",
-			"unterminatedComment": "The comment is not closed.",
 			"unterminatedTag": "The tag is not closed."
 		},
 		"localHistory": {
@@ -508,7 +496,6 @@ nonisolated extension L10n {
 			"back": "Back",
 			"bringAllToFront": "Bring All to Front",
 			"clearMenu": "Clear Menu",
-			"cloneGitRepository": "Clone Git Repository…",
 			"close": "Close",
 			"closeEditorSplit": "Close Editor Split",
 			"codeFolding": "Code Folding",
@@ -518,7 +505,6 @@ nonisolated extension L10n {
 			"enterFullScreen": "Enter Full Screen",
 			"file": "File",
 			"findAndReplace": "Find and Replace…",
-			"findInProject": "Find in Project…",
 			"findUsages": "Find Usages",
 			"fold": "Fold",
 			"foldAll": "Fold All",
@@ -536,7 +522,6 @@ nonisolated extension L10n {
 			"jumpToSelection": "Jump to Selection",
 			"jumpToTypeDefinition": "Jump to Type Definition",
 			"localHistory": "Local History",
-			"localHistoryEllipsis": "Local History…",
 			"minimize": "Minimize",
 			"minorideHelp": "MinorIDE Help",
 			"moveLineDown": "Move Line Down",
@@ -545,15 +530,12 @@ nonisolated extension L10n {
 			"new": "New",
 			"newTerminalTab": "New Terminal Tab",
 			"nextProblem": "Next Problem",
-			"open": "Open…",
-			"openQuickly": "Open Quickly…",
 			"openRecent": "Open Recent",
 			"pinEnclosingLines": "Pin Enclosing Lines",
 			"previousProblem": "Previous Problem",
 			"quickActions": "Quick Actions…",
 			"quitAndKeepWindows": "Quit and Keep Windows",
 			"quitMinoride": "Quit MinorIDE",
-			"recentFiles": "Recent Files…",
 			"redo": "Redo",
 			"refactor": "Refactor",
 			"reopenClosedTab": "Reopen Closed Tab",
@@ -563,7 +545,6 @@ nonisolated extension L10n {
 			"selectAll": "Select All",
 			"selectAllOccurrences": "Select All Occurrences",
 			"selectNextOccurrence": "Select Next Occurrence",
-			"services": "Services",
 			"settings": "Settings…",
 			"showAll": "Show All",
 			"showCompletions": "Show Completions",
@@ -573,7 +554,6 @@ nonisolated extension L10n {
 			"showSidebar": "Show Sidebar",
 			"splitSideBySide": "Split Editor Side by Side",
 			"splitTopBottom": "Split Editor Top and Bottom",
-			"supportMinoride": "Support MinorIDE…",
 			"tabWidth": "Tab Width",
 			"trustProject": "Trust Project…",
 			"twoSpaces": "2 Spaces",
@@ -601,14 +581,10 @@ nonisolated extension L10n {
 			"mixedIndentation": "Tabs and spaces are combined in an invalid way.",
 			"tooDeep": "The file is nested too deeply to check.",
 			"unacceptableKey": "This cannot be used as a key.",
-			"unexpected": "Unexpected “{token}”.",
-			"unexpectedEnd": "Unexpected end of file.",
-			"unexpectedLineEnd": "Unexpected end of line.",
-			"unterminatedString": "The string is not closed."
+			"unexpectedLineEnd": "Unexpected end of line."
 		},
 		"panel": {
 			"bottomPanel": "Bottom Panel",
-			"database": "Database",
 			"databasesEmpty": "Connections to MySQL, MariaDB, PostgreSQL and SQLite databases will appear here.",
 			"hideBottomPanel": "Hide Bottom Panel",
 			"hideRightPanel": "Hide Right Panel",
@@ -651,10 +627,6 @@ nonisolated extension L10n {
 			"expectedVariable": "Expected a variable.",
 			"timeLimit": "The file takes too long to check. Later errors are not shown.",
 			"tooDeep": "The code is nested too deeply to check.",
-			"unexpected": "Unexpected “{token}”.",
-			"unexpectedEnd": "Unexpected end of file.",
-			"unterminatedComment": "The comment is not closed.",
-			"unterminatedString": "The string is not closed.",
 			"unknownClass": "Unknown class “{name}”.",
 			"unknownFunction": "Unknown function “{name}”.",
 			"unusedImport": "Unused import “{name}”."
@@ -707,15 +679,12 @@ nonisolated extension L10n {
 			"testFile": "Test This File"
 		},
 		"savedList": {
-			"addDatabase": "Add Database…",
-			"addServer": "Add Server…",
 			"allProjects": "All Projects",
 			"databases": "Databases",
 			"delete": "Delete",
 			"deleteConfirmation": "Delete “{name}”?",
 			"deleteDatabase": "Delete Database…",
 			"deleteDatabaseInfo": "The connection and its password in the Keychain will be deleted. The database itself is not changed.",
-			"deleteEllipsis": "Delete…",
 			"deleteServer": "Delete Server…",
 			"deleteServerInfo": "The server and its password in the Keychain will be deleted. Files on the server are not changed.",
 			"edit": "Edit…",
@@ -784,19 +753,16 @@ nonisolated extension L10n {
 			"tabWidth": "Tab width",
 			"tools": "Tools",
 			"trailingSpaces": "Trailing spaces",
-			"uiLanguage": "Language",
 			"wrapLines": "Wrap lines",
 			"wrapLinesInfo": "Long lines continue on the next row at the line length from Format (120 when not set). Large and minified files are not wrapped."
 		},
 		"sidebar": {
-			"alreadyExists": "“{name}” already exists.",
 			"copyPath": "Copy Path",
 			"copyRelativePath": "Copy Relative Path",
 			"fileNotCreated": "The file could not be created.",
 			"findInFolder": "Find in Folder…",
 			"invalidFileName": "“{name}” is not a valid file name.",
 			"moveToTrash": "Move to Trash",
-			"newFile": "New File…",
 			"newFileName": "New file name:",
 			"newFolder": "New Folder…",
 			"newFolderName": "New folder name:",
@@ -833,6 +799,12 @@ nonisolated extension L10n {
 			"tabWidthValue": "Tab Width: {width}",
 			"tabsWithWidth": "Tabs ({width})",
 			"undecodableReadOnly": "The file has bytes its encoding cannot show, so it is read only."
+		},
+		"syntax": {
+			"unexpected": "Unexpected “{token}”.",
+			"unexpectedEnd": "Unexpected end of file.",
+			"unterminatedComment": "The comment is not closed.",
+			"unterminatedString": "The string is not closed."
 		},
 		"terminal": {
 			"closeTab": "Close Terminal Tab",
@@ -985,7 +957,6 @@ nonisolated public enum Strings {
 		public static var cloneInto: String { L10n.string("clone.cloneInto") }
 		public static var cloneIntoLabel: String { L10n.string("clone.cloneIntoLabel") }
 		public static var cloneWasCancelled: String { L10n.string("clone.cloneWasCancelled") }
-		public static var connecting: String { L10n.string("clone.connecting") }
 		public static var folderName: String { L10n.string("clone.folderName") }
 		public static var folderNameLabel: String { L10n.string("clone.folderNameLabel") }
 		public static var gitNotInstalled: String { L10n.string("clone.gitNotInstalled") }
@@ -999,11 +970,9 @@ nonisolated public enum Strings {
 	nonisolated public enum codeActions {
 		public static var cannotRename: String { L10n.string("codeActions.cannotRename") }
 		public static func changeCount(count: Int) -> String { L10n.string("codeActions.changeCount", count: count) }
-		public static var changes: String { L10n.string("codeActions.changes") }
 		public static var declaredOutsideProject: String { L10n.string("codeActions.declaredOutsideProject") }
 		public static var fileChanged: String { L10n.string("codeActions.fileChanged") }
 		public static func fileChangedNamed(name: some CustomStringConvertible) -> String { L10n.string("codeActions.fileChangedNamed", ["name": .text(String(describing: name))]) }
-		public static func fileExists(name: some CustomStringConvertible) -> String { L10n.string("codeActions.fileExists", ["name": .text(String(describing: name))]) }
 		public static var fileOperationsUnsupported: String { L10n.string("codeActions.fileOperationsUnsupported") }
 		public static func fileRenamed(name: some CustomStringConvertible, newName: some CustomStringConvertible) -> String { L10n.string("codeActions.fileRenamed", ["name": .text(String(describing: name)), "newName": .text(String(describing: newName))]) }
 		public static var formatterNoResult: String { L10n.string("codeActions.formatterNoResult") }
@@ -1025,11 +994,16 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum common {
 		public static var add: String { L10n.string("common.add") }
+		public static func alreadyExists(name: some CustomStringConvertible) -> String { L10n.string("common.alreadyExists", ["name": .text(String(describing: name))]) }
 		public static var cancel: String { L10n.string("common.cancel") }
+		public static var changes: String { L10n.string("common.changes") }
 		public static var checkAgain: String { L10n.string("common.checkAgain") }
 		public static var choose: String { L10n.string("common.choose") }
+		public static var connecting: String { L10n.string("common.connecting") }
 		public static var copy: String { L10n.string("common.copy") }
 		public static var cut: String { L10n.string("common.cut") }
+		public static var database: String { L10n.string("common.database") }
+		public static var done: String { L10n.string("common.done") }
 		public static var find: String { L10n.string("common.find") }
 		public static func inEditor(name: some CustomStringConvertible) -> String { L10n.string("common.inEditor", ["name": .text(String(describing: name))]) }
 		public static func inFiles(count: Int) -> String { L10n.string("common.inFiles", count: count) }
@@ -1038,10 +1012,12 @@ nonisolated public enum Strings {
 		public static var notFound: String { L10n.string("common.notFound") }
 		public static var ok: String { L10n.string("common.ok") }
 		public static var paste: String { L10n.string("common.paste") }
-		public static var rename: String { L10n.string("common.rename") }
+		public static var refresh: String { L10n.string("common.refresh") }
 		public static var replace: String { L10n.string("common.replace") }
 		public static var required: String { L10n.string("common.required") }
+		public static var running: String { L10n.string("common.running") }
 		public static var save: String { L10n.string("common.save") }
+		public static var services: String { L10n.string("common.services") }
 		public static var showInFinder: String { L10n.string("common.showInFinder") }
 		public static func version(version: some CustomStringConvertible) -> String { L10n.string("common.version", ["version": .text(String(describing: version))]) }
 	}
@@ -1090,7 +1066,6 @@ nonisolated public enum Strings {
 		public static var chooseSQLiteFile: String { L10n.string("database.chooseSQLiteFile") }
 		public static var chooseTunnelKey: String { L10n.string("database.chooseTunnelKey") }
 		public static var connect: String { L10n.string("database.connect") }
-		public static var connecting: String { L10n.string("database.connecting") }
 		public static var connection: String { L10n.string("database.connection") }
 		public static func connectionFailed(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionFailed", ["reason": .text(String(describing: reason))]) }
 		public static func connectionLost(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionLost", ["reason": .text(String(describing: reason))]) }
@@ -1101,13 +1076,11 @@ nonisolated public enum Strings {
 		public static var copyValue: String { L10n.string("database.copyValue") }
 		public static var databaseLabel: String { L10n.string("database.databaseLabel") }
 		public static var disconnect: String { L10n.string("database.disconnect") }
-		public static var done: String { L10n.string("database.done") }
 		public static var editDatabase: String { L10n.string("database.editDatabase") }
 		public static func fileExists(name: some CustomStringConvertible) -> String { L10n.string("database.fileExists", ["name": .text(String(describing: name))]) }
 		public static var fileLabel: String { L10n.string("database.fileLabel") }
 		public static func firstRows(count: Int) -> String { L10n.string("database.firstRows", count: count) }
 		public static var hostKeyChanged: String { L10n.string("database.hostKeyChanged") }
-		public static var menu: String { L10n.string("database.menu") }
 		public static var newFile: String { L10n.string("database.newFile") }
 		public static var newQuery: String { L10n.string("database.newQuery") }
 		public static var newSQLiteFile: String { L10n.string("database.newSQLiteFile") }
@@ -1120,7 +1093,6 @@ nonisolated public enum Strings {
 		public static var productionDatabase: String { L10n.string("database.productionDatabase") }
 		public static var productionHint: String { L10n.string("database.productionHint") }
 		public static var protocolError: String { L10n.string("database.protocolError") }
-		public static var refresh: String { L10n.string("database.refresh") }
 		public static var rememberSecret: String { L10n.string("database.rememberSecret") }
 		public static var results: String { L10n.string("database.results") }
 		public static var rollBack: String { L10n.string("database.rollBack") }
@@ -1129,7 +1101,6 @@ nonisolated public enum Strings {
 		public static func rowCount(count: Int) -> String { L10n.string("database.rowCount", count: count) }
 		public static var rowLimit: String { L10n.string("database.rowLimit") }
 		public static var runStatement: String { L10n.string("database.runStatement") }
-		public static var running: String { L10n.string("database.running") }
 		public static var schema: String { L10n.string("database.schema") }
 		public static var serverNotProven: String { L10n.string("database.serverNotProven") }
 		public static var serverTooOld: String { L10n.string("database.serverTooOld") }
@@ -1184,7 +1155,6 @@ nonisolated public enum Strings {
 		public static var rememberArguments: String { L10n.string("debug.rememberArguments") }
 		public static var removeWatch: String { L10n.string("debug.removeWatch") }
 		public static var resume: String { L10n.string("debug.resume") }
-		public static var running: String { L10n.string("debug.running") }
 		public static var show: String { L10n.string("debug.show") }
 		public static var start: String { L10n.string("debug.start") }
 		public static func startedWith(arguments: some CustomStringConvertible) -> String { L10n.string("debug.startedWith", ["arguments": .text(String(describing: arguments))]) }
@@ -1223,11 +1193,9 @@ nonisolated public enum Strings {
 		public static func phpNoService(name: some CustomStringConvertible) -> String { L10n.string("docker.phpNoService", ["name": .text(String(describing: name))]) }
 		public static func phpNotMounted(name: some CustomStringConvertible) -> String { L10n.string("docker.phpNotMounted", ["name": .text(String(describing: name))]) }
 		public static var phpRestricted: String { L10n.string("docker.phpRestricted") }
-		public static var refresh: String { L10n.string("docker.refresh") }
 		public static var remove: String { L10n.string("docker.remove") }
 		public static func removeContainers(count: Int) -> String { L10n.string("docker.removeContainers", count: count) }
 		public static var removeContainersDetail: String { L10n.string("docker.removeContainersDetail") }
-		public static var removeEllipsis: String { L10n.string("docker.removeEllipsis") }
 		public static func removeImages(count: Int) -> String { L10n.string("docker.removeImages", count: count) }
 		public static var removeImagesDetail: String { L10n.string("docker.removeImagesDetail") }
 		public static var removeRunning: String { L10n.string("docker.removeRunning") }
@@ -1244,15 +1212,12 @@ nonisolated public enum Strings {
 		public static var riskSSHAgent: String { L10n.string("docker.riskSSHAgent") }
 		public static func riskUnconfined(option: some CustomStringConvertible) -> String { L10n.string("docker.riskUnconfined", ["option": .text(String(describing: option))]) }
 		public static func runningCount(count: Int, running: some CustomStringConvertible) -> String { L10n.string("docker.runningCount", count: count, ["running": .text(String(describing: running))]) }
-		public static var services: String { L10n.string("docker.services") }
 		public static var showServices: String { L10n.string("docker.showServices") }
 		public static var startAnyway: String { L10n.string("docker.startAnyway") }
 		public static var working: String { L10n.string("docker.working") }
 	}
 	nonisolated public enum find {
 		public static var all: String { L10n.string("find.all") }
-		public static var done: String { L10n.string("find.done") }
-		public static var findEllipsis: String { L10n.string("find.findEllipsis") }
 		public static var findNext: String { L10n.string("find.findNext") }
 		public static var findPrevious: String { L10n.string("find.findPrevious") }
 		public static var invalidPattern: String { L10n.string("find.invalidPattern") }
@@ -1269,7 +1234,6 @@ nonisolated public enum Strings {
 		public static var noResults: String { L10n.string("findInFiles.noResults") }
 		public static func previewMore(count: Int) -> String { L10n.string("findInFiles.previewMore", count: count) }
 		public static var prompt: String { L10n.string("findInFiles.prompt") }
-		public static var replaceAll: String { L10n.string("findInFiles.replaceAll") }
 		public static func replaceConfirmation(matches: some CustomStringConvertible, replacement: some CustomStringConvertible) -> String { L10n.string("findInFiles.replaceConfirmation", ["matches": .text(String(describing: matches)), "replacement": .text(String(describing: replacement))]) }
 		public static func scopeFolder(folder: some CustomStringConvertible) -> String { L10n.string("findInFiles.scopeFolder", ["folder": .text(String(describing: folder))]) }
 		public static var scopeOpenFiles: String { L10n.string("findInFiles.scopeOpenFiles") }
@@ -1296,7 +1260,6 @@ nonisolated public enum Strings {
 		public static var amend: String { L10n.string("git.amend") }
 		public static var branch: String { L10n.string("git.branch") }
 		public static var branchName: String { L10n.string("git.branchName") }
-		public static var changes: String { L10n.string("git.changes") }
 		public static var clean: String { L10n.string("git.clean") }
 		public static var commit: String { L10n.string("git.commit") }
 		public static var committed: String { L10n.string("git.committed") }
@@ -1307,7 +1270,6 @@ nonisolated public enum Strings {
 		public static var detached: String { L10n.string("git.detached") }
 		public static var discard: String { L10n.string("git.discard") }
 		public static var discardDetail: String { L10n.string("git.discardDetail") }
-		public static var discardEllipsis: String { L10n.string("git.discardEllipsis") }
 		public static func discardQuestion(name: some CustomStringConvertible) -> String { L10n.string("git.discardQuestion", ["name": .text(String(describing: name))]) }
 		public static func discardSeveralQuestion(count: Int) -> String { L10n.string("git.discardSeveralQuestion", count: count) }
 		public static var failed: String { L10n.string("git.failed") }
@@ -1318,7 +1280,6 @@ nonisolated public enum Strings {
 		public static var modified: String { L10n.string("git.modified") }
 		public static var newBranch: String { L10n.string("git.newBranch") }
 		public static var newBranchDetail: String { L10n.string("git.newBranchDetail") }
-		public static var newBranchEllipsis: String { L10n.string("git.newBranchEllipsis") }
 		public static var noDiff: String { L10n.string("git.noDiff") }
 		public static var noRepository: String { L10n.string("git.noRepository") }
 		public static var noRepositoryTitle: String { L10n.string("git.noRepositoryTitle") }
@@ -1382,7 +1343,6 @@ nonisolated public enum Strings {
 		public static func mismatched(found: some CustomStringConvertible, expected: some CustomStringConvertible) -> String { L10n.string("latteSyntax.mismatched", ["found": .text(String(describing: found)), "expected": .text(String(describing: expected))]) }
 		public static func unclosed(tag: some CustomStringConvertible, closing: some CustomStringConvertible) -> String { L10n.string("latteSyntax.unclosed", ["tag": .text(String(describing: tag)), "closing": .text(String(describing: closing))]) }
 		public static func unopened(tag: some CustomStringConvertible) -> String { L10n.string("latteSyntax.unopened", ["tag": .text(String(describing: tag))]) }
-		public static var unterminatedComment: String { L10n.string("latteSyntax.unterminatedComment") }
 		public static var unterminatedTag: String { L10n.string("latteSyntax.unterminatedTag") }
 	}
 	nonisolated public enum localHistory {
@@ -1395,7 +1355,6 @@ nonisolated public enum Strings {
 		public static var back: String { L10n.string("menu.back") }
 		public static var bringAllToFront: String { L10n.string("menu.bringAllToFront") }
 		public static var clearMenu: String { L10n.string("menu.clearMenu") }
-		public static var cloneGitRepository: String { L10n.string("menu.cloneGitRepository") }
 		public static var close: String { L10n.string("menu.close") }
 		public static var closeEditorSplit: String { L10n.string("menu.closeEditorSplit") }
 		public static var codeFolding: String { L10n.string("menu.codeFolding") }
@@ -1405,7 +1364,6 @@ nonisolated public enum Strings {
 		public static var enterFullScreen: String { L10n.string("menu.enterFullScreen") }
 		public static var file: String { L10n.string("menu.file") }
 		public static var findAndReplace: String { L10n.string("menu.findAndReplace") }
-		public static var findInProject: String { L10n.string("menu.findInProject") }
 		public static var findUsages: String { L10n.string("menu.findUsages") }
 		public static var fold: String { L10n.string("menu.fold") }
 		public static var foldAll: String { L10n.string("menu.foldAll") }
@@ -1423,7 +1381,6 @@ nonisolated public enum Strings {
 		public static var jumpToSelection: String { L10n.string("menu.jumpToSelection") }
 		public static var jumpToTypeDefinition: String { L10n.string("menu.jumpToTypeDefinition") }
 		public static var localHistory: String { L10n.string("menu.localHistory") }
-		public static var localHistoryEllipsis: String { L10n.string("menu.localHistoryEllipsis") }
 		public static var minimize: String { L10n.string("menu.minimize") }
 		public static var minorideHelp: String { L10n.string("menu.minorideHelp") }
 		public static var moveLineDown: String { L10n.string("menu.moveLineDown") }
@@ -1432,15 +1389,12 @@ nonisolated public enum Strings {
 		public static var new: String { L10n.string("menu.new") }
 		public static var newTerminalTab: String { L10n.string("menu.newTerminalTab") }
 		public static var nextProblem: String { L10n.string("menu.nextProblem") }
-		public static var `open`: String { L10n.string("menu.open") }
-		public static var openQuickly: String { L10n.string("menu.openQuickly") }
 		public static var openRecent: String { L10n.string("menu.openRecent") }
 		public static var pinEnclosingLines: String { L10n.string("menu.pinEnclosingLines") }
 		public static var previousProblem: String { L10n.string("menu.previousProblem") }
 		public static var quickActions: String { L10n.string("menu.quickActions") }
 		public static var quitAndKeepWindows: String { L10n.string("menu.quitAndKeepWindows") }
 		public static var quitMinoride: String { L10n.string("menu.quitMinoride") }
-		public static var recentFiles: String { L10n.string("menu.recentFiles") }
 		public static var redo: String { L10n.string("menu.redo") }
 		public static var refactor: String { L10n.string("menu.refactor") }
 		public static var reopenClosedTab: String { L10n.string("menu.reopenClosedTab") }
@@ -1450,7 +1404,6 @@ nonisolated public enum Strings {
 		public static var selectAll: String { L10n.string("menu.selectAll") }
 		public static var selectAllOccurrences: String { L10n.string("menu.selectAllOccurrences") }
 		public static var selectNextOccurrence: String { L10n.string("menu.selectNextOccurrence") }
-		public static var services: String { L10n.string("menu.services") }
 		public static var settings: String { L10n.string("menu.settings") }
 		public static var showAll: String { L10n.string("menu.showAll") }
 		public static var showCompletions: String { L10n.string("menu.showCompletions") }
@@ -1460,7 +1413,6 @@ nonisolated public enum Strings {
 		public static var showSidebar: String { L10n.string("menu.showSidebar") }
 		public static var splitSideBySide: String { L10n.string("menu.splitSideBySide") }
 		public static var splitTopBottom: String { L10n.string("menu.splitTopBottom") }
-		public static var supportMinoride: String { L10n.string("menu.supportMinoride") }
 		public static var tabWidth: String { L10n.string("menu.tabWidth") }
 		public static var trustProject: String { L10n.string("menu.trustProject") }
 		public static var twoSpaces: String { L10n.string("menu.twoSpaces") }
@@ -1485,14 +1437,10 @@ nonisolated public enum Strings {
 		public static var mixedIndentation: String { L10n.string("neonSyntax.mixedIndentation") }
 		public static var tooDeep: String { L10n.string("neonSyntax.tooDeep") }
 		public static var unacceptableKey: String { L10n.string("neonSyntax.unacceptableKey") }
-		public static func unexpected(token: some CustomStringConvertible) -> String { L10n.string("neonSyntax.unexpected", ["token": .text(String(describing: token))]) }
-		public static var unexpectedEnd: String { L10n.string("neonSyntax.unexpectedEnd") }
 		public static var unexpectedLineEnd: String { L10n.string("neonSyntax.unexpectedLineEnd") }
-		public static var unterminatedString: String { L10n.string("neonSyntax.unterminatedString") }
 	}
 	nonisolated public enum panel {
 		public static var bottomPanel: String { L10n.string("panel.bottomPanel") }
-		public static var database: String { L10n.string("panel.database") }
 		public static var databasesEmpty: String { L10n.string("panel.databasesEmpty") }
 		public static var hideBottomPanel: String { L10n.string("panel.hideBottomPanel") }
 		public static var hideRightPanel: String { L10n.string("panel.hideRightPanel") }
@@ -1535,12 +1483,8 @@ nonisolated public enum Strings {
 		public static var expectedVariable: String { L10n.string("phpSyntax.expectedVariable") }
 		public static var timeLimit: String { L10n.string("phpSyntax.timeLimit") }
 		public static var tooDeep: String { L10n.string("phpSyntax.tooDeep") }
-		public static func unexpected(token: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unexpected", ["token": .text(String(describing: token))]) }
-		public static var unexpectedEnd: String { L10n.string("phpSyntax.unexpectedEnd") }
 		public static func unknownClass(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownClass", ["name": .text(String(describing: name))]) }
 		public static func unknownFunction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownFunction", ["name": .text(String(describing: name))]) }
-		public static var unterminatedComment: String { L10n.string("phpSyntax.unterminatedComment") }
-		public static var unterminatedString: String { L10n.string("phpSyntax.unterminatedString") }
 		public static func unusedImport(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedImport", ["name": .text(String(describing: name))]) }
 	}
 	nonisolated public enum phpstan {
@@ -1582,15 +1526,12 @@ nonisolated public enum Strings {
 		public static var testFile: String { L10n.string("run.testFile") }
 	}
 	nonisolated public enum savedList {
-		public static var addDatabase: String { L10n.string("savedList.addDatabase") }
-		public static var addServer: String { L10n.string("savedList.addServer") }
 		public static var allProjects: String { L10n.string("savedList.allProjects") }
 		public static var databases: String { L10n.string("savedList.databases") }
 		public static var delete: String { L10n.string("savedList.delete") }
 		public static func deleteConfirmation(name: some CustomStringConvertible) -> String { L10n.string("savedList.deleteConfirmation", ["name": .text(String(describing: name))]) }
 		public static var deleteDatabase: String { L10n.string("savedList.deleteDatabase") }
 		public static var deleteDatabaseInfo: String { L10n.string("savedList.deleteDatabaseInfo") }
-		public static var deleteEllipsis: String { L10n.string("savedList.deleteEllipsis") }
 		public static var deleteServer: String { L10n.string("savedList.deleteServer") }
 		public static var deleteServerInfo: String { L10n.string("savedList.deleteServerInfo") }
 		public static var edit: String { L10n.string("savedList.edit") }
@@ -1659,19 +1600,16 @@ nonisolated public enum Strings {
 		public static var tabWidth: String { L10n.string("settings.tabWidth") }
 		public static var tools: String { L10n.string("settings.tools") }
 		public static var trailingSpaces: String { L10n.string("settings.trailingSpaces") }
-		public static var uiLanguage: String { L10n.string("settings.uiLanguage") }
 		public static var wrapLines: String { L10n.string("settings.wrapLines") }
 		public static var wrapLinesInfo: String { L10n.string("settings.wrapLinesInfo") }
 	}
 	nonisolated public enum sidebar {
-		public static func alreadyExists(name: some CustomStringConvertible) -> String { L10n.string("sidebar.alreadyExists", ["name": .text(String(describing: name))]) }
 		public static var copyPath: String { L10n.string("sidebar.copyPath") }
 		public static var copyRelativePath: String { L10n.string("sidebar.copyRelativePath") }
 		public static var fileNotCreated: String { L10n.string("sidebar.fileNotCreated") }
 		public static var findInFolder: String { L10n.string("sidebar.findInFolder") }
 		public static func invalidFileName(name: some CustomStringConvertible) -> String { L10n.string("sidebar.invalidFileName", ["name": .text(String(describing: name))]) }
 		public static var moveToTrash: String { L10n.string("sidebar.moveToTrash") }
-		public static var newFile: String { L10n.string("sidebar.newFile") }
 		public static var newFileName: String { L10n.string("sidebar.newFileName") }
 		public static var newFolder: String { L10n.string("sidebar.newFolder") }
 		public static var newFolderName: String { L10n.string("sidebar.newFolderName") }
@@ -1702,6 +1640,12 @@ nonisolated public enum Strings {
 		public static func tabWidthValue(width: some CustomStringConvertible) -> String { L10n.string("statusBar.tabWidthValue", ["width": .text(String(describing: width))]) }
 		public static func tabsWithWidth(width: some CustomStringConvertible) -> String { L10n.string("statusBar.tabsWithWidth", ["width": .text(String(describing: width))]) }
 		public static var undecodableReadOnly: String { L10n.string("statusBar.undecodableReadOnly") }
+	}
+	nonisolated public enum syntax {
+		public static func unexpected(token: some CustomStringConvertible) -> String { L10n.string("syntax.unexpected", ["token": .text(String(describing: token))]) }
+		public static var unexpectedEnd: String { L10n.string("syntax.unexpectedEnd") }
+		public static var unterminatedComment: String { L10n.string("syntax.unterminatedComment") }
+		public static var unterminatedString: String { L10n.string("syntax.unterminatedString") }
 	}
 	nonisolated public enum terminal {
 		public static var closeTab: String { L10n.string("terminal.closeTab") }

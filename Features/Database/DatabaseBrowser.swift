@@ -56,7 +56,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		let bar = NSStackView(views: [
 			title,
 			button("square.and.pencil", Strings.database.newQuery, #selector(newQuery(_:))),
-			button("arrow.clockwise", Strings.database.refresh, #selector(refresh(_:))),
+			button("arrow.clockwise", Strings.common.refresh, #selector(refresh(_:))),
 			button("xmark", Strings.database.disconnect, #selector(disconnect(_:))),
 		])
 		bar.spacing = 6
@@ -150,7 +150,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		let load = loads
 		title.stringValue = target.connection.name
 		title.textColor = target.connection.production ? .systemRed : .labelColor
-		if items.isEmpty { show(Strings.database.connecting) }
+		if items.isEmpty { show(Strings.common.connecting) }
 		Task {
 			do {
 				let tables = try await project.databases.session(for: target).tables()

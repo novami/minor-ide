@@ -26,11 +26,11 @@ extension ProjectSidebar: NSMenuDelegate {
 			add(Strings.sidebar.openInSplitEditor, #selector(openInSplit(_:)))
 			menu.addItem(.separator())
 		}
-		add(Strings.sidebar.newFile, #selector(newFile(_:)))
+		add(Strings.welcome.newFile.withEllipsis, #selector(newFile(_:)))
 		add(Strings.sidebar.newFolder, #selector(newFolder(_:)))
 		if node !== project.root {
 			menu.addItem(.separator())
-			add(Strings.common.rename, #selector(rename(_:)))
+			add(Strings.codeActions.rename.withEllipsis, #selector(rename(_:)))
 			add(Strings.sidebar.moveToTrash, #selector(moveToTrash(_:)))
 		}
 		if node.isDirectory {
@@ -73,7 +73,7 @@ extension ProjectSidebar: NSMenuDelegate {
 					return self.fail(Strings.sidebar.invalidFileName(name: name))
 				}
 				if name != initial, FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path) {
-					return self.fail(Strings.sidebar.alreadyExists(name: name))
+					return self.fail(Strings.common.alreadyExists(name: name))
 				}
 				done(name)
 			}

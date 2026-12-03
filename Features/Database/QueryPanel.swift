@@ -210,7 +210,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			return report(targets.isEmpty ? Strings.database.noConnections : Strings.database.chooseConnectionFirst)
 		}
 		show(QueryResult())
-		report(Strings.database.running)
+		report(Strings.common.running)
 		let started = ContinuousClock.now
 		let maxRows = Self.rowLimits[max(limit.indexOfSelectedItem, 0)]
 		running = Task {
@@ -255,7 +255,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 				: Strings.database.rowCount(count: result.rows.count))
 		}
 		if result.changes > 0 { parts.append(Strings.database.changedRows(count: result.changes)) }
-		if parts.isEmpty { parts.append(Strings.database.done) }
+		if parts.isEmpty { parts.append(Strings.common.done) }
 		parts.append(String(format: "%.3f s", seconds))
 		if result.inTransaction { parts.append(Strings.database.transactionOpen) }
 		return parts.joined(separator: " · ")

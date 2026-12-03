@@ -134,7 +134,7 @@ extension PanelView {
 	/// Right panel (an AppKit inspector item): saved databases and server browsers (phases 6 and 6b fill them).
 	static func inspector(project: Project) -> PanelView {
 		let panel = PanelView(sections: [
-			Section(title: Strings.panel.database, symbol: "cylinder.split.1x2",
+			Section(title: Strings.common.database, symbol: "cylinder.split.1x2",
 			        emptyTitle: Strings.panel.noDatabases,
 			        emptyText: Strings.panel.databasesEmpty),
 			Section(title: Strings.panel.server, symbol: "server.rack",

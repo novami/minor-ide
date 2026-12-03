@@ -64,7 +64,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		field.action = #selector(searchNow(_:))
 		replaceField.placeholderString = Strings.common.replace
 		replaceField.setAccessibilityLabel(Strings.common.replace)
-		replaceButton.title = Strings.findInFiles.replaceAll
+		replaceButton.title = Strings.find.replaceAll.withEllipsis
 		replaceButton.bezelStyle = .rounded
 		replaceButton.controlSize = .small
 		replaceButton.target = self

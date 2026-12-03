@@ -149,7 +149,7 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 		progress.isIndeterminate = true
 		progress.startAnimation(nil)
 		status.textColor = .secondaryLabelColor
-		status.stringValue = Strings.clone.connecting
+		status.stringValue = Strings.common.connecting
 		let url = address.stringValue.trimmingCharacters(in: .whitespaces)
 		let sink = CloneProgress(self)
 		Task {

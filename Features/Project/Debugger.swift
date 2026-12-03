@@ -121,7 +121,7 @@ final class Debugger {
 				// A breakpoint may have stopped the program before the answer arrived.
 				if state == .starting {
 					state = .running
-					status = Strings.debug.running
+					status = Strings.common.running
 				}
 				for url in changedWhileStarting { send(url) }
 				onChange?()
@@ -148,7 +148,7 @@ final class Debugger {
 		generation += 1
 		let run = generation
 		state = .running
-		status = Strings.debug.running
+		status = Strings.common.running
 		clearStop()
 		onChange?()
 		Task {
