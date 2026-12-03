@@ -399,7 +399,8 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 	/// Runs `docker compose …` in a terminal tab named after the command.
 	private func compose(_ arguments: [String], services names: [String]) {
 		let title = (["compose", arguments[0]] + names).joined(separator: " ")
-		runInTerminal(["compose"] + arguments + names, title: title)
+		// A service name may start with "-", which is allowed in a Compose file.
+		runInTerminal(["compose"] + arguments + (names.isEmpty ? [] : ["--"] + names), title: title)
 	}
 
 	private func runInTerminal(_ arguments: [String], title: String) {
@@ -492,6 +493,9 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 		case .device(let path): Strings.docker.riskDevice(path: path)
 		case .unconfined(let option): Strings.docker.riskUnconfined(option: option)
 		case .mount(let path): Strings.docker.riskMount(path: path)
+		case .provider(let name): Strings.docker.riskProvider(name: name)
+		case .build(let path): Strings.docker.riskBuild(path: path)
+		case .sshAgent: Strings.docker.riskSSHAgent
 		}
 	}
 

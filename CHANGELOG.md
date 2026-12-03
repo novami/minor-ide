@@ -4,9 +4,11 @@ All notable changes are listed here. The project has no tagged release yet.
 
 ## Unreleased
 
+- Security: Docker Up also warns about a Compose `provider` program, a build reading folders outside the project or using the SSH agent; service names are passed to `docker compose` after `--`.
+- Security: project files (`.gitignore`, `.editorconfig`, `.git/HEAD`, `composer.json`, `go.mod`, `local.json`) are read only when they are regular files within a size limit; a link to a device or a FIFO no longer hangs or fills the memory.
 - Go debugger (Delve): breakpoints in the gutter, debugging a program or a package's tests, stepping, frames, variables and output in the Debug panel.
 - Go debugger: conditional breakpoints, watched expressions, goroutines, debugging the test or subtest at the cursor and program arguments; arguments for tests too; secrets, and arguments marked not to be remembered, are not stored.
-- Migration to the Minor common base: Xcode project with `Config/*.xcconfig`, MinorKeychain, MinorUpdater, SwiftTerm 1.18.0, XCTest, SwiftLint `--strict` in CI.
+- Migration to the Minor common base: Xcode project with `Config/*.xcconfig`, MinorKeychain, MinorUpdater, SwiftTerm, XCTest, SwiftLint `--strict` in CI.
 - Full-text PHP tokenizer (`Core/PHP`) for the upcoming parser; the highlighter knows `die`, `__halt_compiler` and magic constants.
 - PHP parser: declarations, statements, expressions and string interpolation with error recovery into a flat syntax tree.
 - PHP jump to definition (⌘B, ⌘+click) for classes, functions, constants and members of statically known classes.
@@ -25,7 +27,7 @@ All notable changes are listed here. The project has no tagged release yet.
 - Fixed: replace in files could damage files their encoding cannot hold; some ignore patterns froze the app; a malformed language server message crashed it; PHP rename could write through a link out of the project; installing an update with unsaved files.
 - Toolchains: **File › Toolchains…** chooses the installed PHP and Go of a trusted project.
 - Fixed: restarting gopls by hand counted as a crash, and its messages appeared twice in the log.
-- SwiftTerm 1.99.4.
+- SwiftTerm updated to 1.99.4.
 - **Run** menu in a trusted project: Run File (⌘R), Run Tests (⌘U), Test This File (⌃⌘U), Run Again (⌃⌘R) and Composer, with `go`, PHPUnit and Nette Tester in terminal tabs. Edited files of the project are saved first. Failed tests are listed in the bottom panel, which opens on a failure, with a jump to the failing line.
 - **Git** (⌘K) in a trusted project: changed files in the bottom panel, compared with the last commit, included in the commit by whole files, commit and amend, and discard, which moves the current version to the Trash. Branches can be switched and created, and the **Git** menu fetches, pulls (fast-forward only) and pushes (never by force; a new branch is published).
 - **Docker** in a trusted project: the services of the Compose file in the bottom panel, with up (warning about access to the Mac), stop, restart, down without removing volumes, build, logs and a shell in terminal tabs. All containers and images of the engine are listed with resource use; removal asks first, never takes volumes and never forces an image away.

@@ -83,7 +83,7 @@ nonisolated public enum ProjectRun {
 
 	/// The scripts of `composer.json` that are meant to be started by name, not by an event.
 	public static func composerScripts(_ root: URL) -> [String] {
-		guard let data = try? Data(contentsOf: root.appendingPathComponent("composer.json")),
+		guard let data = BoundedRead.data(root.appendingPathComponent("composer.json"), limit: PHPAutoload.maxManifestSize),
 		      let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
 		      let scripts = object["scripts"] as? [String: Any] else { return [] }
 		return scripts.keys.filter { name in

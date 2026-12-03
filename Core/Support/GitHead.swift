@@ -36,7 +36,7 @@ nonisolated public enum GitHead: Equatable, Sendable {
 			var isDir: ObjCBool = false
 			if fm.fileExists(atPath: git.path, isDirectory: &isDir) {
 				if isDir.boolValue { return git }
-				guard let text = try? String(contentsOf: git, encoding: .utf8),
+				guard let text = BoundedRead.text(git, limit: 1 << 16),
 				      let line = text.split(separator: "\n").first, line.hasPrefix("gitdir:") else { return nil }
 				let path = line.dropFirst(7).trimmingCharacters(in: .whitespaces)
 				return URL(fileURLWithPath: path, relativeTo: dir).standardizedFileURL
@@ -51,7 +51,7 @@ nonisolated public enum GitHead: Equatable, Sendable {
 	/// The HEAD of the repository containing `folder`, nil outside a repository.
 	public static func read(for folder: URL) -> GitHead? {
 		guard let dir = gitDirectory(for: folder),
-		      let text = try? String(contentsOf: dir.appendingPathComponent("HEAD"), encoding: .utf8) else { return nil }
+		      let text = BoundedRead.text(dir.appendingPathComponent("HEAD"), limit: 1 << 16) else { return nil }
 		return parse(text)
 	}
 }

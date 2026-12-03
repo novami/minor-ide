@@ -12,6 +12,12 @@ nonisolated public enum Compose {
 		case unconfined(String)
 		/// A path of this Mac outside the project.
 		case mount(String)
+		/// A program of this Mac that Compose runs in place of a container (`provider`).
+		case provider(String)
+		/// A folder of this Mac outside the project that a build reads.
+		case build(String)
+		/// A build that may use the SSH keys of this Mac.
+		case sshAgent
 	}
 
 	/// A folder of this Mac mounted into a service.
@@ -77,8 +83,19 @@ nonisolated public enum Compose {
 				if volume["type"] as? String == "bind" { service.mounts.append(Mount(source: path, target: target)) }
 				if !isInside(path, root) { service.risks.append(.mount(path)) }
 			}
+			if let type = (declared["provider"] as? [String: Any])?["type"] as? String { service.risks.append(.provider(type)) }
+			let build = declared["build"] as? [String: Any]
+			if let build {
+				let extra = (build["additional_contexts"] as? [String: Any] ?? [:]).values.compactMap { $0 as? String }
+				for path in ([build["context"] as? String].compactMap { $0 } + extra.sorted())
+				where path.hasPrefix("/") && !isInside(path, root) {
+					service.risks.append(.build(path))
+				}
+				if build["ssh"] != nil { service.risks.append(.sshAgent) }
+			}
 			for (section, paths) in shared.sorted(by: { $0.key < $1.key }) {
-				for use in declared[section] as? [[String: Any]] ?? [] {
+				let uses = (declared[section] as? [[String: Any]] ?? []) + (section == "secrets" ? build?["secrets"] as? [[String: Any]] ?? [] : [])
+				for use in uses {
 					guard let source = use["source"] as? String, let path = paths[source], !isInside(path, root) else { continue }
 					service.risks.append(.mount(path))
 				}

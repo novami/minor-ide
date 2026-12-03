@@ -6,13 +6,16 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 
 - Own editor (rope, Core Text rendering, folding, find and replace, local history)
 - Go: gopls integration (completion, navigation, hover, diagnostics, rename, formatting)
-- PHP, Latte and NEON highlighting; PHP and NEON syntax errors, unpaired Latte tags, navigation between Latte templates and presenters, unused PHP imports and unknown classes and functions from the own parser and index; completion, jump to definition and hover from an own index, which also covers class names in NEON for definitions, usages and rename and typed expressions in Latte templates, whose usages and renames are covered too, more intelligence is planned in-app (no LSP)
+- PHP, Latte and NEON highlighting and syntax errors (own lexer and parser, no LSP)
+- PHP intelligence from an own index and type inference: completion, jump to definition, hover, find usages, rename, unused imports, unknown classes and functions
+- NEON: class names with jump, usages and rename; Latte: tag pairing, navigation between templates and presenters, typed completion, hover, usages and rename
 - Run menu in trusted projects: the open PHP file or Go package, `go test`, PHPUnit and Nette Tester (all or the open file), Composer install, update and scripts, in terminal tabs; failed tests listed in the bottom panel with a jump to the line
 - PHPStan in trusted projects with a PHPStan configuration: saved files and, on request, the whole project
 - PHP formatting in trusted projects by DressCode or PHP CS Fixer (the project’s `vendor/bin`, else the one on PATH): ⌥⌘L formats the whole file by the project’s configuration, without one by PSR-12; format on save (Settings) only with a configuration and only for the files it covers; PHP CS Fixer works on a temporary copy (with PHP in a container in `.minoride/`)
 - Git in trusted projects: changed files with a comparison against the last commit, whole files in or out of the commit, commit and amend, discard (the current version moves to the Trash), branches (switch, create), fetch, fast-forward pull and push
-- Docker in trusted projects: the services of the project’s Compose file with their state; up (with a warning for privileged mode, host sharing or paths outside the project), stop, restart, down (volumes stay), build, logs and a shell in terminal tabs; all containers (start, stop, restart, remove, logs, shell, processor and memory use) and images (remove), removal only after showing what goes away
+- Docker in trusted projects: the services of the project’s Compose file with their state; up (with a warning for privileged mode, host sharing, a provider program or paths outside the project, also in a build), stop, restart, down (volumes stay), build, logs and a shell in terminal tabs; all containers (start, stop, restart, remove, logs, shell, processor and memory use) and images (remove), removal only after showing what goes away
 - PHP in a container: File › Toolchains… can choose a service of the Compose file as the project’s PHP; PHP files, PHPUnit, Nette Tester, Composer, PHPStan and the built-in declarations then run through `docker compose exec`, with paths mapped from the service’s mounts (the service has to run and mount the project folder)
+- Go debugger (Delve) in trusted projects: breakpoints with conditions, stepping, variables, watches, goroutines, debugging a test at the cursor
 - Quick Open, Find in Files with scopes and replace preview, Git change gutter, terminal
 - SQLite, MySQL (5.7+), MariaDB (10.2+) and PostgreSQL (10+) databases (own clients; `mysql_native_password`, `caching_sha2_password` and `SCRAM-SHA-256`; optional CA file): tables and columns in the right panel, SQL from an editor tab (the selection or the statement at the cursor, ⌘↩) with results in the bottom panel (up to a chosen number of rows, 1 000 by default; can be stopped); a new empty database can be created from the connection form; the chosen connection is remembered per project; production connections are read only until writing is allowed
 - Saved database (also through an SSH tunnel) and server connections, English and Czech UI
@@ -42,9 +45,9 @@ The project is an Xcode project with synchronized folders; all build settings ar
 [minor-swift-core](https://github.com/novami/minor-swift-core) (MinorKeychain, MinorUpdater)
 and the [minor-swift-starter](https://github.com/novami/minor-swift-starter) template.
 
-- `App/` — entry point, menus, windows. The workspace window is AppKit, settings and panels are SwiftUI .
-- `Core/` — engine code below the UI: `Text` (rope), `Highlight`, `Editor`, `LSP` (gopls client),
-  `Project`, `Database`, `Remote`, `Security`, `Localization`, `Support`. Everything except `Editor`
+- `App/` — entry point, menus, windows. The workspace window is AppKit, settings and panels are SwiftUI.
+- `Core/` — engine code below the UI: `Text` (rope), `Highlight`, `Editor`, `LSP` (gopls client), `PHP`,
+  `Nette` (NEON, Latte), `Project`, `Database`, `Debug`, `Docker`, `Remote`, `Security`, `Localization`, `Support`. Everything except `Editor`
   must not import AppKit. Default actor isolation is MainActor, so these folders are marked `nonisolated`.
 - `Features/` — UI features (editor, project, settings, database).
 - `Tests/` — XCTest. `Resources/` — language files, help book, licenses. `Tools/` — localization generator, icon script.
@@ -68,14 +71,13 @@ Design decisions:
 - Go debugging: own DAP client and Delve (`dlv dap`) over a Unix socket in a private folder, so no
   network port opens. Interactive PHP debugging (Xdebug) comes later.
 - PHP and Go toolchains: existing installations are detected (Homebrew, `/usr/local`, asdf, mise, `~/sdk`, PATH) and a trusted project can choose among them; MinorIDE
-  downloads no PHP, a missing one is installed with Homebrew. Project settings live in `.minoride/` inside the project, trust decisions outside it.
-- Project search stays the Swift implementation without an index .
+  downloads no PHP, a missing one is only suggested (`brew install php`). Project settings live in `.minoride/` inside the project, trust decisions outside it.
+- Project search stays the Swift implementation without an index.
 - Distribution: Developer ID, notarization and MinorUpdater only. No sandbox, hardened runtime.
 
 ## Roadmap
 
-Done: editor, Go through gopls, localization, project search, migration to the Minor base, PHP tokenizer and parser, PHP syntax errors and index diagnostics, PHPStan, PHP formatting, run and tests, test results, Go debugger (breakpoints with conditions, stepping, variables, expressions, goroutines), Git changes, commit, branches and remotes, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL databases, SSH tunnels.
-Also done: Nette, Latte and NEON. Next: a signed first release.
+Done: editor, Go with gopls and Delve, PHP (parser, index, diagnostics, PHPStan, formatting), Nette, Latte and NEON, run and tests, Git, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL with SSH tunnels. Next: a signed first release.
 After the first release: Xdebug, Redis, Node.js tooling, more languages.
 
 ## Dependencies
