@@ -206,6 +206,20 @@ final class PanelContentView: NSView {
 	}
 }
 
+/// A tree of a panel with its own actions for Return and Space.
+final class ActionOutline: NSOutlineView {
+	var onReturn: (() -> Void)?
+	var onSpace: (() -> Void)?
+
+	override func keyDown(with event: NSEvent) {
+		switch event.keyCode {
+		case 36, 76: onReturn?()
+		case 49: onSpace?()
+		default: super.keyDown(with: event)
+		}
+	}
+}
+
 /// A table of a panel with its own actions for Return and Space.
 final class ActionTable: NSTableView {
 	var onReturn: (() -> Void)?
