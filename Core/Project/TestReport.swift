@@ -158,7 +158,7 @@ nonisolated public enum TestReport {
 		let plain = output.replacing(#/\x1B\[[0-9;?]*[A-Za-z]/#, with: "")
 			// A terminal ends lines with CR LF, which is one character.
 			.replacing("\r\n", with: "\n").replacing("\r", with: "")
-		let module = (try? String(contentsOf: root.appendingPathComponent("go.mod"), encoding: .utf8))?
+		let module = BoundedRead.text(root.appendingPathComponent("go.mod"))?
 			.firstMatch(of: #/(?m)^module\s+"?([^\s"]+)/#).map { String($0.1) }
 		var result: [TestFailure] = []
 		func close(package: String?, passed: Bool = false) {

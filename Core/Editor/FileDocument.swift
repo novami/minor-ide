@@ -76,6 +76,8 @@ public final class FileDocument {
 	/// and the file itself.
 	public static func load(_ url: URL) throws -> FileDocument {
 		if let open = document(for: url) { return open }
+		// A link to a device or a FIFO would read for good.
+		guard BoundedRead.isRegularFile(url) else { throw CocoaError(.fileReadUnsupportedScheme, userInfo: [NSFilePathErrorKey: url.path]) }
 		let data = try Data(contentsOf: url)
 		let loaded = TextFile.load(data, keepLines: data.count <= TextFile.readOnlyBytes)
 		let resolved = resolve(path: url.path, detected: loaded.detected)

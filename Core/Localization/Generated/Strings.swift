@@ -335,6 +335,9 @@ nonisolated extension L10n {
 			"riskDevice": "uses the device {path}",
 			"riskHost": "shares the host ({setting})",
 			"riskMount": "mounts {path}",
+			"riskProvider": "runs a program of this Mac ({name})",
+			"riskBuild": "reads {path} while building",
+			"riskSSHAgent": "may use the SSH keys of this Mac while building",
 			"riskPrivileged": "runs in privileged mode",
 			"riskQuestion": "Start services with access to this Mac?",
 			"riskUnconfined": "turns off a protection ({option})",
@@ -1229,13 +1232,16 @@ nonisolated public enum Strings {
 		public static var removeImagesDetail: String { L10n.string("docker.removeImagesDetail") }
 		public static var removeRunning: String { L10n.string("docker.removeRunning") }
 		public static var restricted: String { L10n.string("docker.restricted") }
+		public static func riskBuild(path: some CustomStringConvertible) -> String { L10n.string("docker.riskBuild", ["path": .text(String(describing: path))]) }
 		public static func riskCapability(name: some CustomStringConvertible) -> String { L10n.string("docker.riskCapability", ["name": .text(String(describing: name))]) }
 		public static var riskDetail: String { L10n.string("docker.riskDetail") }
 		public static func riskDevice(path: some CustomStringConvertible) -> String { L10n.string("docker.riskDevice", ["path": .text(String(describing: path))]) }
 		public static func riskHost(setting: some CustomStringConvertible) -> String { L10n.string("docker.riskHost", ["setting": .text(String(describing: setting))]) }
 		public static func riskMount(path: some CustomStringConvertible) -> String { L10n.string("docker.riskMount", ["path": .text(String(describing: path))]) }
 		public static var riskPrivileged: String { L10n.string("docker.riskPrivileged") }
+		public static func riskProvider(name: some CustomStringConvertible) -> String { L10n.string("docker.riskProvider", ["name": .text(String(describing: name))]) }
 		public static var riskQuestion: String { L10n.string("docker.riskQuestion") }
+		public static var riskSSHAgent: String { L10n.string("docker.riskSSHAgent") }
 		public static func riskUnconfined(option: some CustomStringConvertible) -> String { L10n.string("docker.riskUnconfined", ["option": .text(String(describing: option))]) }
 		public static func runningCount(count: Int, running: some CustomStringConvertible) -> String { L10n.string("docker.runningCount", count: count, ["running": .text(String(describing: running))]) }
 		public static var services: String { L10n.string("docker.services") }

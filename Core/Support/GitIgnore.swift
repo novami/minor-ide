@@ -59,7 +59,7 @@ nonisolated public final class GitIgnoreSet: @unchecked Sendable {
 	public init(root: URL) {
 		self.root = root.standardizedFileURL
 		let info = GitHead.gitDirectory(for: self.root).map { $0.appendingPathComponent("info/exclude") }
-		exclude = info.flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map(GitIgnore.init)
+		exclude = info.flatMap { BoundedRead.text($0) }.map(GitIgnore.init)
 	}
 
 	/// Forgets cached files (a `.gitignore` changed).
@@ -68,7 +68,7 @@ nonisolated public final class GitIgnoreSet: @unchecked Sendable {
 	private func patterns(in folder: String) -> GitIgnore {
 		if let known = lock.withLock({ files[folder] }) { return known }
 		let url = folder.isEmpty ? root : root.appendingPathComponent(folder)
-		let text = (try? String(contentsOf: url.appendingPathComponent(".gitignore"), encoding: .utf8)) ?? ""
+		let text = BoundedRead.text(url.appendingPathComponent(".gitignore")) ?? ""
 		let parsed = GitIgnore(text)
 		lock.withLock { files[folder] = parsed }
 		return parsed
