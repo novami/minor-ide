@@ -5,4 +5,4 @@ UPDATE_REPOSITORY = novami/minor-ide
 APP_CATEGORY = public.app-category.developer-tools
 
 // Apple Developer Team ID (not secret). Required for Release builds.
-DEVELOPMENT_TEAM =
+DEVELOPMENT_TEAM = 8SX425CQF3
