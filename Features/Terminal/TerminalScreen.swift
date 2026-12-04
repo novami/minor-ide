@@ -191,6 +191,43 @@ final class TerminalScreen {
 		return out
 	}
 
+	/// The text of a line and the column of every UTF-16 unit of it (for searching and links).
+	func rowText(_ index: Int) -> (text: String, columns: [Int]) {
+		var text = String.UnicodeScalarView()
+		var columns: [Int] = []
+		for (col, cell) in line(at: index).cells.enumerated() where cell.scalar != 0 {
+			let scalar = Self.scalar(cell.scalar)
+			text.append(scalar)
+			columns += Array(repeating: col, count: scalar.utf16.count)
+		}
+		return (String(text), columns)
+	}
+
+	/// Where the characters `range` of a line's text are.
+	func span(of range: Range<String.Index>, in text: String, columns: [Int], line index: Int) -> (from: TerminalPosition, to: TerminalPosition) {
+		let start = text.utf16.distance(from: text.startIndex, to: range.lowerBound)
+		let last = max(text.utf16.distance(from: text.startIndex, to: range.upperBound) - 1, start)
+		let cells = line(at: index).cells
+		let end = columns[last] + (cells[columns[last]].flags.contains(.wide) ? 1 : 0)
+		return (position(line: index, col: columns[start]), position(line: index, col: end))
+	}
+
+	/// Every place the query is in the text, smart case (a capital letter makes it case sensitive).
+	func find(_ query: String, limit: Int = 10_000) -> [(from: TerminalPosition, to: TerminalPosition)] {
+		guard !query.isEmpty else { return [] }
+		let options: String.CompareOptions = query == query.lowercased() ? [.caseInsensitive] : []
+		var found: [(TerminalPosition, TerminalPosition)] = []
+		for i in 0..<lineCount {
+			let (text, columns) = rowText(i)
+			var from = text.startIndex
+			while found.count < limit, let r = text.range(of: query, options: options, range: from..<text.endIndex) {
+				found.append(span(of: r, in: text, columns: columns, line: i))
+				from = r.upperBound
+			}
+		}
+		return found
+	}
+
 	static func scalar(_ v: UInt32) -> Unicode.Scalar { Unicode.Scalar(v) ?? "\u{FFFD}" }
 
 	// MARK: Size

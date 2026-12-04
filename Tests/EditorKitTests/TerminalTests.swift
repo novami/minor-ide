@@ -73,6 +73,15 @@ final class TerminalTests: XCTestCase {
 		XCTAssertEqual(row(s, s.cursor.y), "next")
 	}
 
+	func testFindIsSmartCaseAndFindsLinks() {
+		let s = screen("Foo foo\r\nxfoo漢foo", cols: 20, rows: 4)
+		XCTAssertEqual(s.find("foo").count, 4)
+		XCTAssertEqual(s.find("Foo").count, 1)
+		let last = s.find("foo")[3]
+		XCTAssertEqual(last.from.col, 6)
+		XCTAssertEqual(last.to.col, 8)
+	}
+
 	/// Random and real program output, with the size changing in between, must never crash.
 	func testGarbageAndResizesDoNotCrash() {
 		var seed: UInt64 = 42

@@ -41,6 +41,11 @@ final class TerminalView: NSView {
 	private var focused = false
 	private var blinkOn = true
 	private var blinkTimer: Timer?
+	private var findBar: TerminalFindBar?
+	private var matches: [(from: TerminalPosition, to: TerminalPosition)] = []
+	private var matchLines: [Int: [ClosedRange<Int>]] = [:]
+	private var currentMatch: Int?
+	private var hover: (url: URL, line: Int, cols: ClosedRange<Int>)?
 
 	var font: NSFont = .monospacedSystemFont(ofSize: 12, weight: .regular) {
 		didSet {
@@ -179,6 +184,9 @@ final class TerminalView: NSView {
 		var background = CGColor(gray: 1, alpha: 1)
 		var cursor = CGColor(gray: 0.5, alpha: 1)
 		var selection = CGColor(gray: 0.8, alpha: 1)
+		var match = CGColor(gray: 0.8, alpha: 1)
+		var currentMatch = CGColor(gray: 0.6, alpha: 1)
+		var link = CGColor(gray: 0.5, alpha: 1)
 		var palette: [CGColor] = []
 	}
 
@@ -204,6 +212,9 @@ final class TerminalView: NSView {
 			theme.background = NSColor.textBackgroundColor.cgColor
 			theme.cursor = NSColor.controlAccentColor.cgColor
 			theme.selection = NSColor.selectedTextBackgroundColor.cgColor
+			theme.match = NSColor.systemYellow.withAlphaComponent(0.55).cgColor
+			theme.currentMatch = NSColor.systemOrange.cgColor
+			theme.link = NSColor.linkColor.cgColor
 		}
 		theme.palette = (isDark ? Self.dark : Self.light).map(Self.color)
 		let levels = [0, 95, 135, 175, 215, 255]
@@ -261,12 +272,20 @@ final class TerminalView: NSView {
 		let line = screen.line(at: index)
 		let y = padY + CGFloat(row) * cell.height
 		let selected = selectedColumns(line: index)
+		let absolute = screen.position(line: index, col: 0).line
+		let matchRanges = matchLines[absolute] ?? []
+		let current = currentMatch.flatMap { matches[$0].from.line == absolute ? matches[$0] : nil }
 		let blockCursor = index == cursorLine && focused && screen.cursorShape == 0
 		let cursorColumn = index == cursorLine ? screen.cursor.x : -1
 		let count = min(line.cells.count, screen.cols)
 		// Runs of cells with the same look.
 		var runs: [(start: Int, end: Int)] = []
-		func special(_ c: Int) -> Int { c == cursorColumn && blockCursor ? 2 : (selected?.contains(c) == true ? 1 : 0) }
+		func special(_ c: Int) -> Int {
+			if c == cursorColumn && blockCursor { return 2 }
+			if selected?.contains(c) == true { return 1 }
+			if let current, c >= current.from.col, c <= current.to.col { return 4 }
+			return matchRanges.contains { $0.contains(c) } ? 3 : 0
+		}
 		func same(_ a: Int, _ b: Int) -> Bool {
 			let x = line.cells[a], z = line.cells[b]
 			return x.fg == z.fg && x.bg == z.bg && x.flags.subtracting(.wide) == z.flags.subtracting(.wide) && special(a) == special(b)
@@ -292,6 +311,7 @@ final class TerminalView: NSView {
 			}
 			if special == 1 { (bg, fill) = (theme.selection, true) }
 			if special == 2 { (fg, bg, fill) = (theme.background, theme.cursor, true) }
+			if special >= 3 { (fg, bg, fill) = (CGColor(gray: 0, alpha: 1), special == 4 ? theme.currentMatch : theme.match, true) }
 			if cell.flags.contains(.dim) { fg = fg.copy(alpha: 0.6) ?? fg }
 			return (fg, bg, fill)
 		}
@@ -346,6 +366,11 @@ final class TerminalView: NSView {
 			if c.flags.contains(.strike) { context.fill(CGRect(x: x, y: y + cell.height / 2, width: width, height: 1)) }
 		}
 
+		if let hover, hover.line == absolute {
+			context.setFillColor(theme.link)
+			context.fill(CGRect(x: padX + CGFloat(hover.cols.lowerBound) * cell.width, y: y + baseline + 1.5,
+			                    width: CGFloat(hover.cols.count) * cell.width, height: 1))
+		}
 		guard index == cursorLine, !blockCursor || screen.cursorShape != 0 else { return }
 		context.setFillColor(theme.cursor)
 		context.setStrokeColor(theme.cursor)
@@ -577,7 +602,8 @@ final class TerminalView: NSView {
 		return screen.position(line: topLine + c.row, col: c.col)
 	}
 
-	private func reports(_ event: NSEvent) -> Bool { screen.mouse != .off && !event.modifierFlags.contains(.shift) }
+	/// Shift selects and ⌘ opens links even while a program has the mouse.
+	private func reports(_ event: NSEvent) -> Bool { screen.mouse != .off && event.modifierFlags.isDisjoint(with: [.shift, .command]) }
 
 	private func report(button: Int, event: NSEvent, press: Bool, motion: Bool = false) {
 		let c = cell(at: event)
@@ -601,7 +627,13 @@ final class TerminalView: NSView {
 		let p = position(of: event)
 		anchor = p
 		switch event.clickCount {
-		case 1: selection = nil
+		case 1:
+			if event.modifierFlags.contains(.shift), let selection { // extends the selection
+				anchor = selection.from
+				self.selection = (selection.from, p)
+			} else {
+				selection = nil
+			}
 		case 2: selection = word(at: p)
 		default: selection = (TerminalPosition(line: p.line, col: 0), TerminalPosition(line: p.line, col: screen.cols - 1))
 		}
@@ -631,8 +663,8 @@ final class TerminalView: NSView {
 
 	override func mouseUp(with event: NSEvent) {
 		if pressedButton != nil { return releaseMouse(event) }
-		if !dragged, event.modifierFlags.contains(.command), let url = link(at: position(of: event)), Self.opens(url) {
-			NSWorkspace.shared.open(url)
+		if !dragged, event.modifierFlags.contains(.command), let found = linkRange(at: position(of: event)) {
+			NSWorkspace.shared.open(found.url)
 		}
 		anchor = nil
 	}
@@ -676,26 +708,132 @@ final class TerminalView: NSView {
 
 	private static let linkPattern = try? NSRegularExpression(pattern: #"(?:https?://|mailto:)[^\s<>"'`]+"#)
 
-	/// The web or mail address at a position in the text.
-	private func link(at p: TerminalPosition) -> URL? {
+	/// The web or mail address at a position in the text and the columns it covers.
+	private func linkRange(at p: TerminalPosition) -> (url: URL, line: Int, cols: ClosedRange<Int>)? {
 		let index = screen.index(of: p)
 		guard index >= 0, index < screen.lineCount else { return nil }
-		var text = String.UnicodeScalarView()
-		var starts: [Int] = []
-		for c in screen.line(at: index).cells {
-			starts.append(text.reduce(0) { $0 + String($1).utf16.count })
-			if c.scalar != 0 { text.append(TerminalScreen.scalar(c.scalar)) }
-		}
-		let string = String(text)
-		guard p.col < starts.count else { return nil }
-		let ns = string as NSString
-		for match in Self.linkPattern?.matches(in: string, range: NSRange(location: 0, length: ns.length)) ?? []
-		where NSLocationInRange(starts[p.col], match.range) {
+		let (text, columns) = screen.rowText(index)
+		guard let offset = columns.lastIndex(where: { $0 <= p.col }) else { return nil }
+		let ns = text as NSString
+		for match in Self.linkPattern?.matches(in: text, range: NSRange(location: 0, length: ns.length)) ?? []
+		where NSLocationInRange(offset, match.range) {
 			var address = ns.substring(with: match.range)
 			while let last = address.last, ".,;:!?)]}".contains(last) { address.removeLast() }
-			return URL(string: address)
+			let length = address.utf16.count
+			guard let url = URL(string: address), Self.opens(url), offset < match.range.location + length else { return nil }
+			return (url, p.line, columns[match.range.location]...columns[match.range.location + length - 1])
 		}
 		return nil
+	}
+
+	/// With ⌘ held, the link under the pointer is underlined and the pointer is a hand.
+	private func updateHover(flags: NSEvent.ModifierFlags, at point: NSPoint) {
+		var found: (url: URL, line: Int, cols: ClosedRange<Int>)?
+		if flags.contains(.command), pressedButton == nil, bounds.contains(point) {
+			let col = min(max(Int((point.x - padX) / cell.width), 0), screen.cols - 1)
+			let row = min(max(Int((point.y - padY) / cell.height), 0), screen.rows - 1)
+			found = linkRange(at: screen.position(line: topLine + row, col: col))
+		}
+		(found == nil ? NSCursor.iBeam : NSCursor.pointingHand).set()
+		guard found?.url != hover?.url || found?.cols != hover?.cols || found?.line != hover?.line else { return }
+		hover = found
+		needsDisplay = true
+	}
+
+	override func updateTrackingAreas() {
+		super.updateTrackingAreas()
+		for area in trackingAreas { removeTrackingArea(area) }
+		addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+		                               owner: self))
+	}
+
+	override func mouseMoved(with event: NSEvent) {
+		updateHover(flags: event.modifierFlags, at: convert(event.locationInWindow, from: nil))
+	}
+
+	override func mouseExited(with event: NSEvent) { updateHover(flags: [], at: .zero) }
+
+	override func flagsChanged(with event: NSEvent) {
+		if let window { updateHover(flags: event.modifierFlags, at: convert(window.mouseLocationOutsideOfEventStream, from: nil)) }
+		super.flagsChanged(with: event)
+	}
+
+	// MARK: Find
+
+	/// ⌘F: the find bar over the terminal.
+	func showFind() {
+		let bar = findBar ?? makeFindBar()
+		if bar.field.stringValue.isEmpty, let text = selectedText, !text.isEmpty, !text.contains("\n") {
+			bar.field.stringValue = text
+		} else if bar.field.stringValue.isEmpty, let text = FindPasteboard.read() {
+			bar.field.stringValue = text
+		}
+		search(bar.field.stringValue)
+		window?.makeFirstResponder(bar.field)
+		bar.field.currentEditor()?.selectAll(nil)
+	}
+
+	private func makeFindBar() -> TerminalFindBar {
+		let bar = TerminalFindBar()
+		bar.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(bar)
+		NSLayoutConstraint.activate([
+			bar.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+			bar.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -(8 + scrollerReserve + 8)),
+			bar.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 8),
+		])
+		bar.onQuery = { [unowned self] in search($0) }
+		bar.onStep = { [unowned self] in step(forward: $0) }
+		bar.onClose = { [unowned self] in closeFind() }
+		findBar = bar
+		return bar
+	}
+
+	func closeFind() {
+		if let text = findBar?.field.stringValue { FindPasteboard.write(text) }
+		findBar?.removeFromSuperview()
+		findBar = nil
+		matches = []
+		matchLines = [:]
+		currentMatch = nil
+		needsDisplay = true
+		window?.makeFirstResponder(self)
+	}
+
+	var isFindShown: Bool { findBar != nil }
+
+	/// Runs the search again (the output changed) and goes to the match nearest the end.
+	private func search(_ query: String) {
+		matches = screen.find(query)
+		matchLines = [:]
+		for m in matches { matchLines[m.from.line, default: []].append(m.from.col...m.to.col) }
+		currentMatch = matches.indices.last
+		reveal(currentMatch)
+		showMatchStatus(query)
+	}
+
+	/// ⌘G and ⌘⇧G.
+	func step(forward: Bool) {
+		guard let bar = findBar else { return showFind() }
+		let query = bar.field.stringValue
+		if matches.isEmpty || screen.find(query).count != matches.count { search(query) }
+		guard !matches.isEmpty else { return showMatchStatus(query) }
+		let next = (currentMatch ?? (forward ? -1 : 0)) + (forward ? 1 : -1)
+		currentMatch = (next + matches.count) % matches.count
+		reveal(currentMatch)
+		showMatchStatus(query)
+	}
+
+	private func showMatchStatus(_ query: String) {
+		findBar?.show(count: matches.count, current: currentMatch, hasQuery: !query.isEmpty)
+	}
+
+	/// Scrolls so that the match is in view.
+	private func reveal(_ match: Int?) {
+		needsDisplay = true
+		guard let match else { return }
+		let index = screen.index(of: matches[match].from)
+		if index < topLine || index >= topLine + screen.rows { setOffset(screen.scrollbackCount - max(index - screen.rows / 2, 0)) }
 	}
 
 	// MARK: Accessibility
