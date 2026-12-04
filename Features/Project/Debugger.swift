@@ -101,10 +101,10 @@ final class Debugger {
 			guard let delve = DebugTarget.delve(login) else { return fail(Strings.debug.notFound) }
 			do {
 				let relay = Relay()
-				let session = try DelveSession(delve: delve, environment: environment, target: target) { [weak self] event in
+				let session = try DelveSession(delve: delve, environment: environment, target: target) { [weak owner = self] event in
 					relay.add(event) { events in
 						MainActor.assumeIsolated {
-							for event in events { self?.handle(event, from: relay) }
+							for event in events { owner?.handle(event, from: relay) }
 						}
 					}
 				}

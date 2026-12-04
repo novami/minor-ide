@@ -131,9 +131,9 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 				let set = Set(recent)
 				found = found.filter { set.contains($0.path) }
 			}
-			DispatchQueue.main.async { [weak self] in
-				guard let self, gen == generation else { return }
-				show(found, for: q)
+			DispatchQueue.main.async { [weak owner = self] in
+				guard let owner, gen == owner.generation else { return }
+				owner.show(found, for: q)
 			}
 		}
 	}

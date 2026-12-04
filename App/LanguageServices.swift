@@ -373,8 +373,8 @@ final class LanguageServices {
 				return
 			}
 			append("go " + Gopls.installArguments.joined(separator: " "))
-			let ok = await Self.run(go, Gopls.installArguments, environment: environment) { [weak self] line in
-				Self.main { self?.append(line) }
+			let ok = await Self.run(go, Gopls.installArguments, environment: environment) { [weak owner = self] line in
+				Self.main { owner?.append(line) }
 			}
 			guard !closed else { return }
 			append(ok ? "gopls installed" : "go install failed")
