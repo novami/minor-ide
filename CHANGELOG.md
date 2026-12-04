@@ -4,7 +4,7 @@ All notable changes are listed here. The project has no tagged release yet.
 
 ## Unreleased
 
-- German, Spanish, French and Japanese translations of the app and its Help book.
+- German, Spanish, French, Japanese and Polish translations of the app and its Help book.
 - minor-swift-core 0.1.6: the updater installs only an asset from the repository's GitHub release downloads and removes a failed download.
 - Security: Docker Up also warns about a Compose `provider` program, a build reading folders outside the project or using the SSH agent. Service names are passed to `docker compose` after `--`.
 - Security: project files (`.gitignore`, `.editorconfig`, `.git/HEAD`, `composer.json`, `go.mod`, `local.json`) are read only when they are regular files within a size limit, a link to a device or a FIFO no longer hangs or fills the memory.

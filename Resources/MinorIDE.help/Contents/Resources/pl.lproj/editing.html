@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Wiele kursorów, polecenia na wierszach, komentarze, nawiasy, zwijanie kodu i podział edytora.">
+<title>Edycja</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Strona główna pomocy</a></nav>
+<main>
+<h1>Edycja</h1>
+<h2>Wiele kursorów i zaznaczeń</h2>
+<ul>
+<li>Kliknięcie z ⌥ dodaje kursor. Przeciągnięcie z ⌥ zaznacza kolumnę.</li>
+<li><b>Edycja › Zaznacz następne wystąpienie</b> (⌃G) dodaje następne dopasowanie zaznaczenia. ⌃⌘G zaznacza wszystkie.</li>
+<li>Esc wraca do jednego kursora.</li>
+</ul>
+<h2>Wiersze</h2>
+<p><b>Duplikuj wiersz</b> (⇧⌘D) i <b>Przesuń wiersz w górę/w dół</b> (⌥⌘↑ / ⌥⌘↓) działają na każdym zaznaczonym wierszu.</p>
+<h2>Komentarze i nawiasy</h2>
+<p><b>Zakomentuj zaznaczenie</b> (⌘/) komentuje lub odkomentowuje zaznaczone wiersze w stylu komentarzy danego języka. Nawiasy i cudzysłowy są domykane za Ciebie, wpisanie znaku zamykającego przeskakuje go, a zaznaczony tekst zostaje obramowany. Return między nawiasami wcina nowy wiersz. Nic z tego nie dzieje się wewnątrz ciągów znaków i komentarzy.</p>
+<h2>Zwijanie kodu</h2>
+<p>Kliknij strzałkę na marginesie albo użyj <b>Widok › Zwijanie kodu</b>: zwiń (⌥⌘←), rozwiń (⌥⌘→), zwiń wszystko (⌥⇧⌘←) i rozwiń wszystko (⌥⇧⌘→).</p>
+<h2>Czcionka</h2>
+<p><b>Ustawienia › Ogólne</b> ustawiają czcionkę i rozmiar dla każdego edytora. Otwarte pliki zmieniają się od razu. Domyślne Automatycznie to Menlo w rozmiarze 13, gdy podłączony jest wyświetlacz bez Retiny (czcionka systemowa rysuje tam zbyt cienkie akcenty), a w pozostałych przypadkach systemowa czcionka o stałej szerokości w rozmiarze 13.</p>
+<h2>Zawijanie wierszy</h2>
+<p><b>Widok › Zawijaj wiersze</b> (albo Ustawienia › Ogólne) włącza zawijanie w każdym edytorze. Wiersz zawija się przy długości wiersza z karty Format (120 znaków bez niej), w miarę możliwości po spacji. Strzałki w górę i w dół oraz ⌘← / ⌘→ przesuwają po rzędach na ekranie, a ⌃A i ⌃E po całych wierszach tekstu. Duże i zminifikowane pliki nie są zawijane. Wiersze, które się nie zawijają, oraz okno węższe niż długość wiersza przewijają się poziomo (gładzik lub pasek przewijania). Edytor podąża też za kursorem.</p>
+<h2>Przypięte wiersze nadrzędne</h2>
+<p>Podczas przewijania wiersze otwierające klasę, funkcję i bloki wokół górnej części edytora (do trzech) pozostają przypięte nad tekstem, znajdowane według wcięć. Kliknij jeden, aby do niego przejść. <b>Widok › Przypnij wiersze nadrzędne</b> (albo Ustawienia › Ogólne) je wyłącza.</p>
+<h2>Przeciąganie tekstu i Wyszukaj</h2>
+<p>Przeciągnij zaznaczony tekst, aby go przenieść (przytrzymaj ⌥, aby skopiować) lub upuść w innej aplikacji. Tekst przeciągnięty skądinąd jest wstawiany. Kliknij słowo z naciskiem, naciśnij ⌃⌘D albo wybierz <b>Wyszukaj</b> w menu kontekstowym, aby zobaczyć je w Słowniku.</p>
+<h2>Dostępność</h2>
+<p>Edytor współpracuje z VoiceOver i Sterowaniem głosowym. Przy włączonym <b>Zwiększ kontrast</b> (Ustawienia systemowe › Dostępność › Wyświetlacz) kolory składni i podświetlenia są mocniejsze. <b>Ogranicz ruch</b> wyłącza animacje paneli.</p>
+<h2>Podział edytora</h2>
+<p><b>Widok › Podziel edytor obok siebie</b> lub <b>góra i dół</b> pokazuje plik dwa razy. Każda część zachowuje własny kursor i położenie przewijania. Kliknięcie pliku w drzewie z ⌥ pokazuje inny plik w drugiej części. ⌘W zamyka część z fokusem. Tytuł okna, zapis i menu Format podążają za częścią z fokusem.</p>
+<h2>Kolorowanie składni</h2>
+<p>Go, PHP, Latte, NEON, SQL, JSON, JavaScript i TypeScript, CSS i SCSS, HTML, XML i SVG, YAML, skrypty powłoki, Dockerfile, Makefile, .env i Markdown. Kolory podążają za trybem jasnym i ciemnym.</p>
+</main>
+</body>
+</html>

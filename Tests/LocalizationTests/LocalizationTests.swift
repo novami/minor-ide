@@ -120,7 +120,7 @@ final class ToolingTests: XCTestCase {
 		let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 		var report = Validator.Report()
 		let (_, english) = try XCTUnwrap(Validator.read(root.appendingPathComponent("Resources/Localization/en-US.json"), into: &report))
-		let output = HelpGenerator(sources: root.appendingPathComponent("Tools/Help"), required: ["cs-CZ", "de-DE", "es-419", "fr-FR", "ja-JP"],
+		let output = HelpGenerator(sources: root.appendingPathComponent("Tools/Help"), required: ["cs-CZ", "de-DE", "es-419", "fr-FR", "ja-JP", "pl-PL"],
 		                           keptLabels: HelpGenerator.keptLabels(of: english)).run()
 		XCTAssertTrue(output.report.errors.isEmpty, output.report.errors.joined(separator: "\n"))
 		let book = root.appendingPathComponent("Resources/MinorIDE.help/Contents/Resources")
