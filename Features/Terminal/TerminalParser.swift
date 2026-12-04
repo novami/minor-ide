@@ -23,7 +23,21 @@ struct TerminalParser {
 	private static let maxString = 4096
 
 	mutating func feed(_ bytes: [UInt8], into screen: TerminalScreen) {
-		for byte in bytes { step(byte, screen) }
+		bytes.withUnsafeBufferPointer { buffer in
+			var i = 0
+			while i < buffer.count {
+				// A run of printable ASCII goes to the screen in one piece.
+				if state == .ground, utf8Left == 0, buffer[i] >= 0x20, buffer[i] < 0x7F {
+					var end = i + 1
+					while end < buffer.count, buffer[end] >= 0x20, buffer[end] < 0x7F { end += 1 }
+					screen.printASCII(UnsafeBufferPointer(rebasing: buffer[i..<end]))
+					i = end
+				} else {
+					step(buffer[i], screen)
+					i += 1
+				}
+			}
+		}
 	}
 
 	private mutating func step(_ b: UInt8, _ screen: TerminalScreen) {
@@ -118,8 +132,8 @@ struct TerminalParser {
 	private func dispatchEscape(_ b: UInt8, _ screen: TerminalScreen) {
 		if let first = intermediates.first {
 			switch (first, b) {
-			case (0x28, _): screen.cursor.graphics[0] = b == 0x30 // ESC ( 0
-			case (0x29, _): screen.cursor.graphics[1] = b == 0x30
+			case (0x28, _): screen.cursor.g0Graphics = b == 0x30 // ESC ( 0
+			case (0x29, _): screen.cursor.g1Graphics = b == 0x30
 			case (0x23, 0x38): screen.fillWithE()
 			default: break
 			}

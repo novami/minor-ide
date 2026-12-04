@@ -58,11 +58,12 @@ private struct Scrollback {
 	var count: Int { items.count - head }
 	subscript(i: Int) -> TerminalLine { items[head + i] }
 
+	/// Keeps a compact copy: trailing blanks are not kept, except in a wrapped line, which keeps
+	/// its width so that joining it with the next one needs every cell.
 	mutating func append(_ line: TerminalLine) {
-		var line = line
-		// A wrapped line keeps its width, joining it with the next one needs every cell.
-		while !line.wrapped, let last = line.cells.last, last.isBlank { line.cells.removeLast() }
-		items.append(line)
+		var end = line.cells.count
+		if !line.wrapped { while end > 0, line.cells[end - 1].isBlank { end -= 1 } }
+		items.append(TerminalLine(cells: Array(line.cells[..<end]), wrapped: line.wrapped))
 		added += 1
 		guard count > limit else { return }
 		head += 1
@@ -103,8 +104,10 @@ final class TerminalScreen {
 		var pen = Cell()
 		var wrapPending = false
 		var originMode = false
-		var graphics = [false, false]
+		var g0Graphics = false
+		var g1Graphics = false
 		var shifted = false
+		var graphicsActive: Bool { shifted ? g1Graphics : g0Graphics }
 	}
 
 	var cursor = Cursor()
@@ -127,9 +130,10 @@ final class TerminalScreen {
 	var cursorShape = 0
 	var cursorBlinks = true
 
-	/// Rows changed since the view last looked. `nil` for none.
-	private(set) var dirty: ClosedRange<Int>?
-	private(set) var allDirty = true
+	/// Rows changed since the view last looked (`dirtyHi` is -1 for none).
+	private var dirtyLo = Int.max
+	private var dirtyHi = -1
+	private var allDirty = true
 	/// Called with a program's request to set the window title and with its queries' answers.
 	var onTitle: ((String) -> Void)?
 	var onReply: (([UInt8]) -> Void)?
@@ -161,12 +165,13 @@ final class TerminalScreen {
 	func index(of position: TerminalPosition) -> Int { position.line - base }
 
 	func takeDirty() -> (range: ClosedRange<Int>?, all: Bool) {
-		defer { dirty = nil; allDirty = false }
-		return (dirty, allDirty)
+		defer { dirtyLo = Int.max; dirtyHi = -1; allDirty = false }
+		return (dirtyHi >= 0 ? dirtyLo...dirtyHi : nil, allDirty)
 	}
 
 	private func touch(_ row: Int) {
-		dirty = dirty.map { min($0.lowerBound, row)...max($0.upperBound, row) } ?? row...row
+		if row < dirtyLo { dirtyLo = row }
+		if row > dirtyHi { dirtyHi = row }
 	}
 
 	private func touchAll() { allDirty = true }
@@ -391,9 +396,48 @@ final class TerminalScreen {
 	/// DEC special graphics (line drawing), `ESC ( 0`.
 	private static let graphics: [UInt32] = Array("◆▒␉␌␍␊°±␤␋┘┐┌└┼⎺⎻─⎼⎽├┤┴┬│≤≥π≠£·".unicodeScalars.map(\.value))
 
+	/// Printable ASCII, a whole run at a time: the common case, kept away from the general `put`.
+	func printASCII(_ bytes: UnsafeBufferPointer<UInt8>) {
+		var i = 0
+		while i < bytes.count {
+			// Anything unusual takes the general path one character at a time.
+			guard !cursor.wrapPending, !insertMode, !cursor.graphicsActive, cursor.x < cols else {
+				put(UInt32(bytes[i]))
+				i += 1
+				continue
+			}
+			let count = min(cols - cursor.x, bytes.count - i)
+			let pen = cursor.pen
+			var written = 0
+			let x = cursor.x
+			grid[cursor.y].cells.withUnsafeMutableBufferPointer { cells in
+				while written < count {
+					let old = cells[x + written]
+					if old.scalar == 0 || old.flags.contains(.wide) { break } // overwriting half of a wide character
+					var cell = pen
+					cell.scalar = UInt32(bytes[i + written])
+					cells[x + written] = cell
+					written += 1
+				}
+			}
+			guard written > 0 else {
+				put(UInt32(bytes[i]))
+				i += 1
+				continue
+			}
+			touch(cursor.y)
+			i += written
+			cursor.x += written
+			if cursor.x >= cols {
+				cursor.x = cols - 1
+				cursor.wrapPending = autoWrap
+			}
+		}
+	}
+
 	func put(_ value: UInt32) {
 		var value = value
-		if cursor.graphics[cursor.shifted ? 1 : 0], (0x60...0x7E).contains(value) { value = Self.graphics[Int(value) - 0x60] }
+		if cursor.graphicsActive, (0x60...0x7E).contains(value) { value = Self.graphics[Int(value) - 0x60] }
 		let w = min(Self.width(of: value), cols) // nothing is double width in a one column terminal
 		// A zero width joiner glues the next character (family emoji) to the previous cell.
 		if joinNext {
@@ -477,7 +521,7 @@ final class TerminalScreen {
 
 	func tab(_ count: Int = 1) {
 		cursor.wrapPending = false
-		for _ in 0..<count {
+		for _ in 0..<min(count, cols) {
 			repeat { cursor.x += 1 } while cursor.x < cols - 1 && !tabs[cursor.x]
 			cursor.x = min(cursor.x, cols - 1)
 		}
@@ -485,7 +529,7 @@ final class TerminalScreen {
 
 	func backTab(_ count: Int = 1) {
 		cursor.wrapPending = false
-		for _ in 0..<count {
+		for _ in 0..<min(count, cols) {
 			repeat { cursor.x -= 1 } while cursor.x > 0 && !tabs[cursor.x]
 			cursor.x = max(cursor.x, 0)
 		}
@@ -531,12 +575,17 @@ final class TerminalScreen {
 	func scroll(up n: Int) {
 		let n = min(n, scrollBottom - scrollTop + 1)
 		guard n > 0 else { return }
-		if scrollTop == 0, !isAlternate {
-			for i in 0..<n { scrollback.append(grid[i]) }
-			onScrollbackGrew?()
+		// Lines leaving the top are cleared and reused at the bottom, so scrolling allocates nothing.
+		var blank = Cell()
+		blank.bg = cursor.pen.bg
+		for _ in 0..<n {
+			var line = grid.remove(at: scrollTop)
+			if scrollTop == 0, !isAlternate { scrollback.append(line) }
+			for c in line.cells.indices { line.cells[c] = blank }
+			line.wrapped = false
+			grid.insert(line, at: scrollBottom)
 		}
-		grid.removeSubrange(scrollTop..<scrollTop + n)
-		grid.insert(contentsOf: (0..<n).map { _ in blankLine() }, at: scrollBottom - n + 1)
+		if scrollTop == 0, !isAlternate { onScrollbackGrew?() }
 		touchAll()
 	}
 
