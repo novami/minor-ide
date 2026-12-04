@@ -18,7 +18,7 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 - Go debugger (Delve) in trusted projects: breakpoints with conditions, stepping, variables, watches, goroutines, debugging a test at the cursor
 - Quick Open, Find in Files with scopes and replace preview, Git change gutter, terminal
 - SQLite, MySQL (5.7+), MariaDB (10.2+) and PostgreSQL (10+) databases (own clients; `mysql_native_password`, `caching_sha2_password` and `SCRAM-SHA-256`. Optional CA file): tables and columns in the right panel, SQL from an editor tab (the selection or the statement at the cursor, ⌘↩) with results in the bottom panel (up to a chosen number of rows, 1 000 by default. Can be stopped), a new empty database can be created from the connection form. The chosen connection is remembered per project. Production connections are read only until writing is allowed
-- Saved database (also through an SSH tunnel) and server connections, English, Czech, German, Spanish and French UI
+- Saved database (also through an SSH tunnel) and server connections, English, Czech, German, Spanish, French, Japanese and Polish UI
 - Update checks from GitHub Releases (Settings › Updates)
 
 ## Requirements

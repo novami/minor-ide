@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="検索バー、正規表現、置換で現在のファイルを検索します。">
+<title>検索と置換</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">ヘルプのホーム</a></nav>
+<main>
+<h1>検索と置換</h1>
+<p><b>編集 › 検索 › 検索…</b>（⌘F）で、エディタの上に検索バーが開きます。<b>検索と置換…</b>（⌥⌘F）では置換フィールドが加わります。バーには一致の件数と、選択中の一致が表示されます。</p>
+<ul>
+<li>Returnと⇧Return、または⌘Gと⇧⌘Gで、次と前の一致へ移動します。</li>
+<li>オプション: <b>Aa</b>は大文字と小文字を区別、<b>W</b>は単語単位、<b>.*</b>は正規表現、<b>AB</b>は置換時に大文字と小文字を維持します。</li>
+<li>正規表現では、グループに<code>$1</code>を、置換には<code>\n</code>、<code>\t</code>を使用できます。</li>
+<li><b>すべて置換</b>は、取り消しの1ステップになります。</li>
+<li>⌘Eは選択範囲を検索テキストとして使用し、ほかのMacアプリと共有されます。⇧⌘Eは置換テキストとして使用します。</li>
+</ul>
+<p>検索はウインドウごとに独立しています。</p>
+</main>
+</body>
+</html>

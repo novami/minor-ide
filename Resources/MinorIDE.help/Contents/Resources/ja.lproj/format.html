@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="改行コード、インデント、エンコーディング、.editorconfig、設定ファイル。">
+<title>ファイル形式と設定</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">ヘルプのホーム</a></nav>
+<main>
+<h1>ファイル形式と設定</h1>
+<p>エディタの下のステータスバーには、カーソル位置、言語、ファイルの保存形式（改行コード、インデント、エンコーディング）が表示されます。最後の3つのいずれかをクリックすると、現在のファイルについて変更できます。既存のファイルは、その改行コードとインデントを維持します。</p>
+<h2>フォーマットメニュー</h2>
+<p>現在のファイルの<b>改行コード</b>、<b>インデント</b>、<b>タブ幅</b>を変更します。改行コードが混在するファイルは<i>混在</i>と表示され、保存時に統一されます。</p>
+<h2>デフォルトと設定</h2>
+<p>デフォルトは、各言語の一般的な標準（PHPはPSR-12、Goはgofmt）に従います。次の場所で変更できます（優先度の低い順）。</p>
+<ol>
+<li>ユーザ設定: <b>MinorIDE › 設定…</b>（⌘,）の<b>フォーマット</b>タブで、すべての言語または1つの言語に対して設定します（<code>settings.json</code>に保存され、<b>settings.jsonを開く</b>で表示できます）。</li>
+<li>プロジェクト: プロジェクトフォルダ内の<code>.minoride/settings.json</code>。</li>
+<li><code>.editorconfig</code>ファイル。</li>
+</ol>
+<p>これらのファイルのいずれかを変更すると、開いているファイルにすぐに反映されます。フォーマットメニューで形式を変更したファイルは、その選択を維持します。</p>
+<p>ファイルのエンコーディングで保存できない文字（たとえばISO-8859-2での€）がテキストに含まれている場合、MinorIDEは保存前に確認し、代わりにUTF-8でファイルを保存することを提案します。</p>
+<h2>ツール</h2>
+<p><b>MinorIDE › 設定…</b>の<b>ツール</b>タブには、見つかった外部ツール（git、go、gopls、phpなど）とそのバージョン、見つからないツールのインストール方法が表示されます。MinorIDEはログインシェルのPATHでツールを探すため、FinderからMinorIDEを開いた場合でも、Homebrewでインストールしたツールが使えます。</p>
+<p>保存はアトミックに行われ、ファイルのアクセス権とシンボリックリンクは維持されます。</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,283 @@
+{
+	"$meta": {
+		"locale": "pl-PL",
+		"name": "Polski",
+		"englishName": "Polish",
+		"plural": {
+			"one": "i = 1 and v = 0"
+		},
+		"fallback": "en-US"
+	},
+	"index": {
+		"appleTitle": "Pomoc MinorIDE",
+		"description": "Natywny edytor kodu dla Maca, głównie dla Go i PHP.",
+		"title": "Pomoc MinorIDE",
+		"h1": "Pomoc MinorIDE",
+		"intro": {
+			"p1": "MinorIDE jest natywnym edytorem dla Maca, głównie dla Go i PHP (inne języki też działają), stworzonym z myślą o szybkości i spokojnym, standardowym wyglądzie macOS. Jest na wczesnym etapie rozwoju. Ta pomoc opisuje to, co działa dzisiaj.",
+			"li1": "<a href=\"projects.html\">Pliki i projekty</a> <span>Otwieranie folderów, karty, drzewo plików i zmiany na dysku</span>",
+			"li2": "<a href=\"editing.html\">Edycja</a> <span>Wiele kursorów, polecenia na wierszach, komentarze, nawiasy, zwijanie i podział edytora</span>",
+			"li3": "<a href=\"find.html\">Znajdowanie i zamiana</a> <span>Pasek wyszukiwania, wyrażenia regularne i zamiana</span>",
+			"li4": "<a href=\"format.html\">Format pliku i ustawienia</a> <span>Zakończenia wierszy, wcięcia, kodowanie, .editorconfig i settings.json</span>",
+			"li5": "<a href=\"shortcuts.html\">Skróty klawiszowe</a> <span>Wszystkie skróty w jednej tabeli</span>",
+			"li6": "<a href=\"support.html\">Opinie i wsparcie</a> <span>Zgłoś błąd, dołóż się do kodu, wesprzyj autora</span>"
+		}
+	},
+	"projects": {
+		"description": "Otwieranie plików i folderów, karty i drzewo projektu oraz obsługa plików zmienionych na dysku.",
+		"title": "Pliki i projekty",
+		"nav": "Strona główna pomocy",
+		"h1": "Pliki i projekty",
+		"openAFileOrAProject": {
+			"title": "Otwieranie pliku lub projektu",
+			"p1": "Wybierz <b>Plik › Otwórz…</b> (⌘O) i zaznacz plik lub folder. Folder otwiera się jako projekt: okno z drzewem plików po lewej. Możesz też przeciągnąć pliki na ikonę w Docku albo użyć <b>Otwórz w programie</b> w Finderze. Ostatnie pliki i projekty są w <b>Plik › Otwórz ostatnie</b>.",
+			"p2": "Gdy MinorIDE startuje bez niczego do otwarcia, okno powitalne wyświetla ostatnie projekty i pliki: kliknij dwukrotnie jeden z nich albo zaznacz go i naciśnij Return. Pokażesz je w każdej chwili przez <b>Okno › Witaj w MinorIDE</b> (⇧⌘1)."
+		},
+		"tabs": {
+			"title": "Karty",
+			"p1": "Pliki projektu otwierają się jako karty jednego okna. Karty przełączasz skrótami ⌃Tab i ⌃⇧Tab. <b>Plik › Otwórz ponownie zamkniętą kartę</b> (⇧⌘T) przywraca ostatnio zamknięty plik. Kropka w przycisku zamykania karty oznacza, że okno ma niezapisane zmiany."
+		},
+		"theFileTree": {
+			"title": "Drzewo plików",
+			"p1": "Kliknij plik, aby go otworzyć, albo zaznacz go i naciśnij Return. Przytrzymaj Option (kliknięcie z ⌥ lub ⌥Return), aby otworzyć plik w drugiej części podzielonego edytora. Kliknij plik lub folder z klawiszem Control, aby wybrać <b>Nowy plik…</b>, <b>Nowy folder…</b>, <b>Zmień nazwę…</b>, <b>Przenieś do Kosza</b>, <b>Pokaż w Finderze</b> i kopiowanie jego ścieżki.",
+			"p2": "Drzewo pokażesz lub ukryjesz przez <b>Widok › Pokaż pasek boczny</b> (⌃⌘S), prawy panel skrótem ⌃⌘I, a dolny skrótem ⌃`."
+		},
+		"filesChangedOnDisk": {
+			"title": "Pliki zmienione na dysku",
+			"p1": "Gdy plik zmieni się poza MinorIDE (na przykład po <code>git checkout</code>), a Ty nie masz niezapisanych zmian, wczyta się po cichu i zachowa kursor. Jeśli masz niezapisane zmiany, pasek zaproponuje <b>Wczytaj ponownie</b>, <b>Zachowaj moje</b> lub <b>Porównaj</b>. Usunięty plik pozostaje otwarty. Zapis utworzy go ponownie."
+		},
+		"restrictedMode": {
+			"title": "Tryb ograniczony",
+			"p1": "Projekt otwierany po raz pierwszy jest w trybie ograniczonym, co pokazuje pasek nad edytorem. Git, serwery języków, narzędzia takie jak PHPStan, konfiguracje uruchamiania i debugger mogą uruchamiać kod z plików i ustawień projektu, więc MinorIDE ich dla projektu nie startuje i nie czyta <code>.minoride/local.json</code>. Edycja, kolorowanie i wyszukiwanie działają jak zwykle.",
+			"p2": "Jeśli ufasz autorom projektu, wybierz <b>Zaufaj projektowi…</b> na pasku lub w menu Plik. MinorIDE zapamiętuje ten wybór dla folderu poza projektem, więc pobrane repozytorium nie może samo sobie zaufać. <b>Plik › Ogranicz projekt</b> cofa zaufanie."
+		},
+		"windowsAfterQuitting": {
+			"title": "Okna po zakończeniu",
+			"p1": "MinorIDE stosuje się do ustawienia <b>Zamykaj okna przy zamykaniu programu</b> w Ustawieniach systemowych › Biurko i Dock. Gdy jest wyłączone, otwarte projekty i pliki wracają przy następnym uruchomieniu MinorIDE (okna bez tytułu nie). Przytrzymaj Option w menu MinorIDE, aby jednorazowo wybrać odwrotność: <b>Zakończ i zachowaj okna</b> lub <b>Zakończ i zamknij wszystkie okna</b>.",
+			"p2": "Okno projektu otwiera się tam, gdzie było ostatnio: na tym samym wyświetlaczu, w tym samym rozmiarze, powiększone lub na pełnym ekranie. Jeśli ten wyświetlacz nie jest podłączony, okno przechodzi na główny. Okna pojedynczych plików i okno powitalne pamiętają swoje miejsce osobno."
+		},
+		"savingAutomatically": {
+			"title": "Automatyczny zapis",
+			"p1": "Włącz <b>Zapisuj pliki automatycznie</b> w <b>MinorIDE › Ustawienia…</b> (⌘,), na karcie <b>Ogólne</b>. Edytowane pliki są wtedy zapisywane po przełączeniu na inną kartę, okno lub aplikację. Plik zmieniony w międzyczasie na dysku nie jest zapisywany automatycznie, abyś nie nadpisał cudzych zmian. Pliki bez tytułu też nie są zapisywane."
+		},
+		"afterACrash": {
+			"title": "Po awarii",
+			"p1": "Podczas edycji MinorIDE co kilka sekund zapisuje kopię niezapisanego tekstu. Jeśli zakończy działanie nieoczekiwanie, przy następnym uruchomieniu wstawi tekst z powrotem do edytorów, nadal niezapisany, i powie, ile plików odzyskano. Kopie są przechowywane w folderze Biblioteka, czytelne tylko dla Ciebie, i znikają po zapisie lub zamknięciu bez zapisu."
+		},
+		"localHistory": {
+			"title": "Historia lokalna",
+			"p1": "Przy każdym zapisie pliku MinorIDE przechowuje jego kopię przez 14 dni (pierwszy zapis zachowuje też wersję, która była wcześniej na dysku). Wybierz <b>Plik › Historia lokalna…</b>, aby zobaczyć wersje, każdą porównaną z tekstem w edytorze. <b>Przywróć tę wersję</b> wstawia ją do edytora. Możesz to cofnąć skrótem ⌘Z, a zapisana zostanie dopiero po zapisie pliku. Kopie są przechowywane w folderze Biblioteka, czytelne tylko dla Ciebie. Pliki większe niż 5 MB nie są kopiowane."
+		},
+		"binaryAndLargeFiles": {
+			"title": "Pliki binarne i duże",
+			"p1": "Pliki binarne nie są otwierane jako tekst. Ich bajty obejrzysz przez <b>Pokaż jako hex</b> albo podejrzysz je w Finderze. Pliki większe niż 5 MB lub z bardzo długimi wierszami otwierają się bez kolorowania składni, aby pozostać szybkimi. Pliki większe niż 256 MB otwierają się tylko do odczytu: możesz je czytać, przeszukiwać i kopiować, ale nie zmieniać (pasek stanu pokazuje <b>Tylko do odczytu</b>).",
+			"p2": "W zaufanym projekcie będącym repozytorium Git lewy koniec paska stanu pokazuje bieżącą gałąź (albo commit, gdy żadna gałąź nie jest wybrana)."
+		},
+		"debuggingGo": {
+			"title": "Debugowanie Go",
+			"p1": "W zaufanym projekcie <b>Run › Debug File</b> (⌘Y) buduje pakiet pliku Go za pomocą Delve i go uruchamia. <b>Debug Tests of This Package</b> (⌥⌘Y) robi to samo z jego testami. Kliknij numer wiersza lub wybierz <b>Toggle Breakpoint</b> (⌘\\), aby się tam zatrzymać. Sekcja <b>Debug</b> dolnego panelu wykonuje program krok po kroku i pokazuje ramki, zmienne i wyjście. Program nie otrzymuje wejścia z klawiatury. Delve instaluje się poleceniem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, przy pierwszym użyciu macOS może poprosić o zgodę."
+		},
+		"goLanguageServer": {
+			"title": "Serwer języka Go",
+			"p1": "Gdy otworzysz plik Go w zaufanym projekcie, MinorIDE uruchamia dla projektu <code>gopls</code> (znaleziony w PATH Twojej powłoki lub w folderze bin Go). <code>go.work</code> i wiele modułów obsługuje sam gopls. Gdy ładuje pakiety, pasek stanu pokazuje postęp. Jeśli gopls brakuje, kliknij <b>Zainstaluj gopls…</b> na pasku stanu: po zapytaniu MinorIDE uruchomi <code>go install golang.org/x/tools/gopls@v0.24.0</code>. Sekcja <b>Serwery języków</b> dolnego panelu pokazuje jego stan i dziennik, a <b>Restart</b> startuje go od nowa (po awarii restartuje się sam, najwyżej trzy razy na minutę).",
+			"p2": "<b>Podpowiedzi:</b> gdy piszesz słowo lub po kropce, pod kursorem otwiera się lista propozycji z gopls. Zawęża się w miarę pisania. Wybierasz ↑ ↓, wstawiasz Return lub Tab, zamykasz Esc. <b>Edycja › Pokaż podpowiedzi</b> (⌃Space, także ⌥Esc) otwiera ją w dowolnym miejscu. Jeśli ⌃Space przełącza źródło wprowadzania (Ustawienia systemowe › Klawiatura › Skróty klawiszowe › Źródła wprowadzania), użyj ⌥Esc. Przy wielu kursorach pozycja trafia do każdego. Zaznaczona pozycja pokazuje swoją dokumentację. Wstawione wywołania mogą mieć symbole zastępcze: Tab przechodzi do następnego, ⇧Tab wstecz, Esc je opuszcza. Brakujący import jest dodawany razem z pozycją, w tym samym kroku cofania.",
+			"p3": "<b>Dokumentacja i parametry:</b> zatrzymaj wskaźnik na symbolu, a pod nim pojawi się jego dokumentacja z gopls. Przesuń wskaźnik do niej, aby przewijać lub kliknąć łącze, pisanie albo Esc ją zamyka. <b>Edycja › Pokaż dokumentację</b> (F1) pokazuje ją dla symbolu przy kursorze. Po wpisaniu nawiasu otwierającego lub przecinka w wywołaniu sygnatura funkcji pojawia się nad kursorem, z wpisywanym parametrem pogrubionym i jego dokumentacją. Podąża za kursorem i zamyka się, gdy opuścisz wywołanie lub naciśniesz Esc. <b>Edycja › Pokaż informacje o parametrach</b> (⌃⇧Space) pokazuje ją przy kursorze.",
+			"p4": "<b>Przechodzenie do kodu:</b> gdy trzymasz ⌘, symbol pod wskaźnikiem, który dokądś prowadzi, jest podkreślony. Kliknięcie z ⌘ lub środkowym przyciskiem przechodzi do jego definicji, także w innym pliku. Kliknięcie samej deklaracji pokazuje jej użycia. Gdy celów jest kilka, wybierasz jeden z menu. Menu <b>Nawigacja</b> ma Przejdź do definicji (⌘B), Przejdź do implementacji (⌥⌘B) i Przejdź do definicji typu (⇧⌘B) dla symbolu przy kursorze oraz <b>Znajdź użycia</b> (⌥F7), które wypisuje każde użycie w sekcji <b>Użycia</b> dolnego panelu. Zaznaczenie wiersza pokazuje go w edytorze, Return przenosi tam fokus.",
+			"p5": "<b>Problemy:</b> błędy i ostrzeżenia z serwera języka są podkreślone falistą linią (błędy na czerwono, ostrzeżenia na pomarańczowo, uwagi na niebiesko, wskazówki kropkowane. Nieużywany kod jest wyblakły), oznaczone kropką obok numeru wiersza (jej opis ma komunikat) oraz wzdłuż prawej krawędzi edytora (kliknięcie tam przenosi). Zatrzymaj wskaźnik na podkreślonym słowie, aby przeczytać komunikat. <b>Nawigacja › Następny problem</b> (F2) i <b>Poprzedni problem</b> (⇧F2) przesuwają kursor i pokazują komunikat. <b>Pokaż problemy</b> otwiera sekcję <b>Problemy</b> dolnego panelu z problemami całego projektu według plików.",
+			"p6": "<b>PHPStan:</b> w zaufanym projekcie z <code>phpstan.neon</code>, <code>phpstan.neon.dist</code> lub <code>phpstan.dist.neon</code> każdy zapisany plik PHP jest analizowany przez <code>vendor/bin/phpstan</code> albo przez <code>phpstan</code> z Twojego PATH. <b>Nawigacja › Analyze Project with PHPStan</b> analizuje wszystko, co wymienia konfiguracja. Ta sama pozycja menu zatrzymuje trwającą analizę.",
+			"p7": "<b>Szybkie akcje i zmiana nazw:</b> <b>Refaktoryzacja › Szybkie akcje…</b> (⌥↩) pokazuje przy kursorze menu z poprawkami problemów w tym miejscu (zalecana na górze) i refaktoryzacjami zaznaczenia. Wyszarzone pozycje wyjaśniają w opisie dlaczego. <b>Refaktoryzacja › Zmień nazwę…</b> (⇧F6) zmienia nazwę symbolu przy kursorze wszędzie: wpisz nową nazwę, a arkusz wypisze każdy zmieniony wiersz w ostatecznej postaci. Otwarte pliki zmieniają się w swoich edytorach i można tam cofnąć zmiany. Pozostałe pliki są zapisywane od razu, a ich poprzednie wersje trafiają do Historii lokalnej.",
+			"p8": "<b>Kolory z gopls:</b> gdy gopls wczyta plik, nazwy dostają kolory zależnie od tego, czym są: typy, funkcje i metody, pola, stałe. Wcześniej, a także chwilę po wpisaniu czegoś w wierszu, kolory pochodzą tylko z edytora.",
+			"p9": "<b>Wstecz i Dalej:</b> każdy skok (do definicji lub użycia, przez Otwórz szybko albo z wyników wyszukiwania) zapamiętuje miejsce startu. <b>Nawigacja › Wstecz</b> (⌃⌘←, także boczny przycisk myszy) cofa, <b>Dalej</b> (⌃⌘→) idzie znowu naprzód, także między kartami. Miejsca przesuwają się wraz z Twoimi edycjami. <b>Nawigacja › Ostatnie pliki…</b> (⌃⌘E) wypisuje pliki projektu otwarte niedawno. Wpisz tekst, aby zawęzić listę."
+		}
+	},
+	"editing": {
+		"description": "Wiele kursorów, polecenia na wierszach, komentarze, nawiasy, zwijanie kodu i podział edytora.",
+		"title": "Edycja",
+		"nav": "Strona główna pomocy",
+		"h1": "Edycja",
+		"multipleCursorsAndSelections": {
+			"title": "Wiele kursorów i zaznaczeń",
+			"li1": "Kliknięcie z ⌥ dodaje kursor. Przeciągnięcie z ⌥ zaznacza kolumnę.",
+			"li2": "<b>Edycja › Zaznacz następne wystąpienie</b> (⌃G) dodaje następne dopasowanie zaznaczenia. ⌃⌘G zaznacza wszystkie.",
+			"li3": "Esc wraca do jednego kursora."
+		},
+		"lines": {
+			"title": "Wiersze",
+			"p1": "<b>Duplikuj wiersz</b> (⇧⌘D) i <b>Przesuń wiersz w górę/w dół</b> (⌥⌘↑ / ⌥⌘↓) działają na każdym zaznaczonym wierszu."
+		},
+		"commentsAndBrackets": {
+			"title": "Komentarze i nawiasy",
+			"p1": "<b>Zakomentuj zaznaczenie</b> (⌘/) komentuje lub odkomentowuje zaznaczone wiersze w stylu komentarzy danego języka. Nawiasy i cudzysłowy są domykane za Ciebie, wpisanie znaku zamykającego przeskakuje go, a zaznaczony tekst zostaje obramowany. Return między nawiasami wcina nowy wiersz. Nic z tego nie dzieje się wewnątrz ciągów znaków i komentarzy."
+		},
+		"codeFolding": {
+			"title": "Zwijanie kodu",
+			"p1": "Kliknij strzałkę na marginesie albo użyj <b>Widok › Zwijanie kodu</b>: zwiń (⌥⌘←), rozwiń (⌥⌘→), zwiń wszystko (⌥⇧⌘←) i rozwiń wszystko (⌥⇧⌘→)."
+		},
+		"font": {
+			"title": "Czcionka",
+			"p1": "<b>Ustawienia › Ogólne</b> ustawiają czcionkę i rozmiar dla każdego edytora. Otwarte pliki zmieniają się od razu. Domyślne Automatycznie to Menlo w rozmiarze 13, gdy podłączony jest wyświetlacz bez Retiny (czcionka systemowa rysuje tam zbyt cienkie akcenty), a w pozostałych przypadkach systemowa czcionka o stałej szerokości w rozmiarze 13."
+		},
+		"wrappingLines": {
+			"title": "Zawijanie wierszy",
+			"p1": "<b>Widok › Zawijaj wiersze</b> (albo Ustawienia › Ogólne) włącza zawijanie w każdym edytorze. Wiersz zawija się przy długości wiersza z karty Format (120 znaków bez niej), w miarę możliwości po spacji. Strzałki w górę i w dół oraz ⌘← / ⌘→ przesuwają po rzędach na ekranie, a ⌃A i ⌃E po całych wierszach tekstu. Duże i zminifikowane pliki nie są zawijane. Wiersze, które się nie zawijają, oraz okno węższe niż długość wiersza przewijają się poziomo (gładzik lub pasek przewijania). Edytor podąża też za kursorem."
+		},
+		"pinnedEnclosingLines": {
+			"title": "Przypięte wiersze nadrzędne",
+			"p1": "Podczas przewijania wiersze otwierające klasę, funkcję i bloki wokół górnej części edytora (do trzech) pozostają przypięte nad tekstem, znajdowane według wcięć. Kliknij jeden, aby do niego przejść. <b>Widok › Przypnij wiersze nadrzędne</b> (albo Ustawienia › Ogólne) je wyłącza."
+		},
+		"draggingTextAndLookUp": {
+			"title": "Przeciąganie tekstu i Wyszukaj",
+			"p1": "Przeciągnij zaznaczony tekst, aby go przenieść (przytrzymaj ⌥, aby skopiować) lub upuść w innej aplikacji. Tekst przeciągnięty skądinąd jest wstawiany. Kliknij słowo z naciskiem, naciśnij ⌃⌘D albo wybierz <b>Wyszukaj</b> w menu kontekstowym, aby zobaczyć je w Słowniku."
+		},
+		"accessibility": {
+			"title": "Dostępność",
+			"p1": "Edytor współpracuje z VoiceOver i Sterowaniem głosowym. Przy włączonym <b>Zwiększ kontrast</b> (Ustawienia systemowe › Dostępność › Wyświetlacz) kolory składni i podświetlenia są mocniejsze. <b>Ogranicz ruch</b> wyłącza animacje paneli."
+		},
+		"splitEditor": {
+			"title": "Podział edytora",
+			"p1": "<b>Widok › Podziel edytor obok siebie</b> lub <b>góra i dół</b> pokazuje plik dwa razy. Każda część zachowuje własny kursor i położenie przewijania. Kliknięcie pliku w drzewie z ⌥ pokazuje inny plik w drugiej części. ⌘W zamyka część z fokusem. Tytuł okna, zapis i menu Format podążają za częścią z fokusem."
+		},
+		"syntaxColouring": {
+			"title": "Kolorowanie składni",
+			"p1": "Go, PHP, Latte, NEON, SQL, JSON, JavaScript i TypeScript, CSS i SCSS, HTML, XML i SVG, YAML, skrypty powłoki, Dockerfile, Makefile, .env i Markdown. Kolory podążają za trybem jasnym i ciemnym."
+		}
+	},
+	"find": {
+		"description": "Przeszukiwanie bieżącego pliku za pomocą paska wyszukiwania, wyrażeń regularnych i zamiany.",
+		"title": "Znajdowanie i zamiana",
+		"nav": "Strona główna pomocy",
+		"h1": "Znajdowanie i zamiana",
+		"intro": {
+			"p1": "<b>Edycja › Znajdź › Znajdź…</b> (⌘F) otwiera pasek wyszukiwania nad edytorem. <b>Znajdź i zamień…</b> (⌥⌘F) dodaje pole zamiany. Pasek pokazuje, ile jest wyników i który jest zaznaczony.",
+			"li1": "Return i ⇧Return albo ⌘G i ⇧⌘G przechodzą do następnego i poprzedniego wyniku.",
+			"li2": "Opcje: <b>Aa</b> uwzględnij wielkość liter, <b>W</b> całe słowa, <b>.*</b> wyrażenie regularne, <b>AB</b> zachowaj wielkość liter przy zamianie.",
+			"li3": "W wyrażeniach regularnych używaj <code>$1</code> dla grup oraz <code>\\n</code>, <code>\\t</code> w zamienniku.",
+			"li4": "<b>Zamień wszystkie</b> to jeden krok cofania.",
+			"li5": "⌘E używa zaznaczenia jako szukanego tekstu, współdzielonego z innymi aplikacjami Maca. ⇧⌘E używa go jako zamiennika.",
+			"p2": "Każde okno ma własne wyszukiwanie."
+		}
+	},
+	"format": {
+		"description": "Zakończenia wierszy, wcięcia, kodowanie, .editorconfig i pliki ustawień.",
+		"title": "Format pliku i ustawienia",
+		"nav": "Strona główna pomocy",
+		"h1": "Format pliku i ustawienia",
+		"intro": {
+			"p1": "Pasek stanu pod edytorem pokazuje położenie kursora, język oraz sposób zapisu pliku: zakończenia wierszy, wcięcia i kodowanie. Kliknij którekolwiek z trzech ostatnich, aby zmienić je dla bieżącego pliku. Istniejący plik zachowuje swoje zakończenia wierszy i wcięcia."
+		},
+		"formatMenu": {
+			"title": "Menu Format",
+			"p1": "Zmienia <b>Zakończenia wierszy</b>, <b>Wcięcia</b> i <b>Szerokość tabulatora</b> bieżącego pliku. Plik z mieszanymi zakończeniami wierszy jest pokazywany jako <i>Mieszane</i> i ujednolicany przy zapisie."
+		},
+		"defaultsAndSettings": {
+			"title": "Wartości domyślne i ustawienia",
+			"p1": "Wartości domyślne podążają za zwykłymi standardami każdego języka (PSR-12 dla PHP, gofmt dla Go). Można je zmienić, od najniższego do najwyższego priorytetu, w:",
+			"li1": "Twoich ustawieniach: <b>MinorIDE › Ustawienia…</b> (⌘,), karta <b>Formatowanie</b>, dla wszystkich języków lub jednego (zapisane w <code>settings.json</code>, który pokazuje <b>Otwórz settings.json</b>).",
+			"li2": "projekcie: <code>.minoride/settings.json</code> w folderze projektu.",
+			"li3": "plikach <code>.editorconfig</code>.",
+			"p2": "Zmiany w którymkolwiek z tych plików obowiązują otwarte pliki od razu. Plik, którego format zmieniłeś w menu Format, zachowuje Twój wybór.",
+			"p3": "Jeśli tekst zawiera znaki, których kodowanie pliku nie potrafi zapisać (na przykład € w ISO-8859-2), MinorIDE pyta przed zapisem i proponuje zapisanie pliku w UTF-8."
+		},
+		"tools": {
+			"title": "Narzędzia",
+			"p1": "<b>MinorIDE › Ustawienia…</b>, karta <b>Narzędzia</b>, pokazuje, które zewnętrzne narzędzia (git, go, gopls, php…) znaleziono, z ich wersjami, i jak zainstalować brakujące. MinorIDE znajduje je według PATH Twojej powłoki logowania, więc narzędzia zainstalowane przez Homebrew działają, nawet gdy MinorIDE otworzysz z Findera.",
+			"p2": "Zapis jest atomowy i zachowuje uprawnienia plików oraz dowiązania symboliczne."
+		}
+	},
+	"shortcuts": {
+		"description": "Wszystkie skróty klawiszowe MinorIDE.",
+		"title": "Skróty klawiszowe",
+		"nav": "Strona główna pomocy",
+		"h1": "Skróty klawiszowe",
+		"intro": {
+			"p1": "Skróty literowe podążają za znakiem na klawiszu, więc działają w każdym układzie. Skróty ze znakami interpunkcyjnymi podążają za położeniem klawisza, a menu pokazuje klawisz Twojego bieżącego układu.",
+			"p2": "Standardowe skróty tekstowe Maca też działają: ⌥← i ⌥→ po słowach, ⌘← i ⌘→ na początek i koniec wiersza, ⌃A, ⌃E, ⌃K i ⌃Y."
+		},
+		"headerAction": "Akcja",
+		"headerShortcut": "Skrót",
+		"row01Action": "Nowy, Otwórz…, Zamknij",
+		"row01Shortcut": "⌘N, ⌘O, ⌘W",
+		"row02Action": "Zapisz, Zapisz jako…",
+		"row02Shortcut": "⌘S, ⇧⌘S",
+		"row03Action": "Otwórz ponownie zamkniętą kartę",
+		"row03Shortcut": "⇧⌘T",
+		"row04Action": "Ustawienia…",
+		"row04Shortcut": "⌘,",
+		"row05Action": "Cofnij, Ponów",
+		"row05Shortcut": "⌘Z, ⇧⌘Z",
+		"row06Action": "Zaznacz następne wystąpienie, wszystkie wystąpienia",
+		"row06Shortcut": "⌃G, ⌃⌘G",
+		"row07Action": "Dodaj kursor, zaznaczenie kolumny",
+		"row07Shortcut": "kliknięcie z ⌥, przeciągnięcie z ⌥",
+		"row08Action": "Duplikuj wiersz",
+		"row08Shortcut": "⇧⌘D",
+		"row09Action": "Przesuń wiersz w górę, w dół",
+		"row09Shortcut": "⌥⌘↑, ⌥⌘↓",
+		"row10Action": "Zakomentuj zaznaczenie",
+		"row10Shortcut": "⌘/",
+		"row11Action": "Pokaż informacje o parametrach, Pokaż dokumentację",
+		"row11Shortcut": "⌃⇧Space, F1",
+		"row12Action": "Znajdź…, Znajdź i zamień…",
+		"row12Shortcut": "⌘F, ⌥⌘F",
+		"row13Action": "Znajdź następny, poprzedni",
+		"row13Shortcut": "⌘G, ⇧⌘G",
+		"row14Action": "Użyj zaznaczenia do wyszukiwania, zamiany",
+		"row14Shortcut": "⌘E, ⇧⌘E",
+		"row15Action": "Przejdź do zaznaczenia",
+		"row15Shortcut": "⌘J",
+		"row16Action": "Przejdź do definicji",
+		"row16Shortcut": "⌘B, kliknięcie z ⌘, środkowy przycisk",
+		"row17Action": "Przejdź do implementacji, definicji typu",
+		"row17Shortcut": "⌥⌘B, ⇧⌘B",
+		"row18Action": "Znajdź użycia",
+		"row18Shortcut": "⌥F7",
+		"row19Action": "Następny / poprzedni problem",
+		"row19Shortcut": "F2 / ⇧F2",
+		"row20Action": "Szybkie akcje…",
+		"row20Shortcut": "⌥↩",
+		"row21Action": "Zmień nazwę…",
+		"row21Shortcut": "⇧F6",
+		"row22Action": "Wstecz, Dalej (po skokach)",
+		"row22Shortcut": "⌃⌘←, ⌃⌘→, boczne przyciski myszy",
+		"row23Action": "Ostatnie pliki…",
+		"row23Shortcut": "⌃⌘E",
+		"row24Action": "Zwiń, Rozwiń",
+		"row24Shortcut": "⌥⌘←, ⌥⌘→",
+		"row25Action": "Zwiń wszystko, Rozwiń wszystko",
+		"row25Shortcut": "⌥⇧⌘←, ⌥⇧⌘→",
+		"row26Action": "Otwórz w drugiej części podzielonego edytora",
+		"row26Shortcut": "kliknięcie z ⌥, ⌥Return w drzewie",
+		"row27Action": "Pokaż pasek boczny, prawy panel, dolny panel",
+		"row27Shortcut": "⌃⌘S, ⌃⌘I, ⌃`",
+		"row28Action": "Następna, poprzednia karta",
+		"row28Shortcut": "⌃Tab, ⌃⇧Tab",
+		"row29Action": "Włącz tryb pełnoekranowy",
+		"row29Shortcut": "⌃⌘F",
+		"row30Action": "Pomoc MinorIDE",
+		"row30Shortcut": "⌘?"
+	},
+	"support": {
+		"description": "Zgłoś błąd, podaj pomysł, dołóż się do kodu lub wesprzyj autora.",
+		"title": "Opinie i wsparcie",
+		"nav": "Strona główna pomocy",
+		"h1": "Opinie i wsparcie",
+		"reportABugOrSuggestAnIdea": {
+			"title": "Zgłoś błąd lub podaj pomysł",
+			"p1": "Dziękuję za testowanie MinorIDE! <a href=\"https://github.com/novami/minor-ide/issues/new\">Otwórz zgłoszenie na GitHubie</a>: opisz, co zrobiłeś, czego oczekiwałeś i co się stało, i dodaj wersję macOS. Wybierz <b>Pomoc › Zgłoś problem…</b>, aby szybko tam trafić."
+		},
+		"contributeCode": {
+			"title": "Dołóż się do kodu",
+			"p1": "Programiści są mile widziani: zrób fork <a href=\"https://github.com/novami/minor-ide\">repozytorium</a>, wprowadź zmianę w gałęzi swojego forka i wyślij pull request. Najłatwiej recenzuje się małe, skupione pull requesty z testem."
+		},
+		"supportTheAuthor": {
+			"title": "Wesprzyj autora",
+			"p1": "MinorIDE jest darmowe i otwarte, tworzy je w wolnym czasie jedna osoba. Jeśli Ci pomaga, drobny datek pozwala mu trwać:",
+			"li1": "<a href=\"https://github.com/sponsors/novami\">GitHub Sponsors</a> — miesięcznie lub jednorazowo.",
+			"li2": "Bitcoin: <code class=\"address\">bc1qasvxqe0r76awkyklwjxsv5scrznxs08gtz7fzt</code> (<b>Pomoc › Wesprzyj MinorIDE…</b> pokazuje kod QR)."
+		},
+		"author": {
+			"title": "Autor",
+			"p1": "Michal Novák, <a href=\"https://www.novami.cz\">www.novami.cz</a>. MinorIDE jest wydawane na licencji MIT."
+		}
+	}
+}
