@@ -9,7 +9,7 @@ let output = URL(fileURLWithPath: "Core/Localization/Generated/Strings.swift")
 let sources = URL(fileURLWithPath: ".")
 let helpSources = URL(fileURLWithPath: "Tools/Help")
 let helpOutput = URL(fileURLWithPath: "Resources/MinorIDE.help/Contents/Resources")
-let defaultLanguages: Set = ["cs-CZ", "de-DE", "es-419", "fr-FR", "ja-JP"]
+let defaultLanguages: Set = ["cs-CZ", "de-DE", "es-419", "fr-FR", "ja-JP", "pl-PL"]
 
 /// The Help book built from `Tools/Help`: the files by path in the book and the problems found.
 func helpBook(required: Set<String>) -> HelpGenerator.Output {

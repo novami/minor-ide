@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Zakończenia wierszy, wcięcia, kodowanie, .editorconfig i pliki ustawień.">
+<title>Format pliku i ustawienia</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Strona główna pomocy</a></nav>
+<main>
+<h1>Format pliku i ustawienia</h1>
+<p>Pasek stanu pod edytorem pokazuje położenie kursora, język oraz sposób zapisu pliku: zakończenia wierszy, wcięcia i kodowanie. Kliknij którekolwiek z trzech ostatnich, aby zmienić je dla bieżącego pliku. Istniejący plik zachowuje swoje zakończenia wierszy i wcięcia.</p>
+<h2>Menu Format</h2>
+<p>Zmienia <b>Zakończenia wierszy</b>, <b>Wcięcia</b> i <b>Szerokość tabulatora</b> bieżącego pliku. Plik z mieszanymi zakończeniami wierszy jest pokazywany jako <i>Mieszane</i> i ujednolicany przy zapisie.</p>
+<h2>Wartości domyślne i ustawienia</h2>
+<p>Wartości domyślne podążają za zwykłymi standardami każdego języka (PSR-12 dla PHP, gofmt dla Go). Można je zmienić, od najniższego do najwyższego priorytetu, w:</p>
+<ol>
+<li>Twoich ustawieniach: <b>MinorIDE › Ustawienia…</b> (⌘,), karta <b>Formatowanie</b>, dla wszystkich języków lub jednego (zapisane w <code>settings.json</code>, który pokazuje <b>Otwórz settings.json</b>).</li>
+<li>projekcie: <code>.minoride/settings.json</code> w folderze projektu.</li>
+<li>plikach <code>.editorconfig</code>.</li>
+</ol>
+<p>Zmiany w którymkolwiek z tych plików obowiązują otwarte pliki od razu. Plik, którego format zmieniłeś w menu Format, zachowuje Twój wybór.</p>
+<p>Jeśli tekst zawiera znaki, których kodowanie pliku nie potrafi zapisać (na przykład € w ISO-8859-2), MinorIDE pyta przed zapisem i proponuje zapisanie pliku w UTF-8.</p>
+<h2>Narzędzia</h2>
+<p><b>MinorIDE › Ustawienia…</b>, karta <b>Narzędzia</b>, pokazuje, które zewnętrzne narzędzia (git, go, gopls, php…) znaleziono, z ich wersjami, i jak zainstalować brakujące. MinorIDE znajduje je według PATH Twojej powłoki logowania, więc narzędzia zainstalowane przez Homebrew działają, nawet gdy MinorIDE otworzysz z Findera.</p>
+<p>Zapis jest atomowy i zachowuje uprawnienia plików oraz dowiązania symboliczne.</p>
+</main>
+</body>
+</html>

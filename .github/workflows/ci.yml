@@ -51,7 +51,7 @@ jobs:
       - name: Validate the language files and Help
         if: steps.scope.outputs.scope == 'l10n'
         run: |
-          Tools/l10n.sh validate --require cs-CZ --require de-DE --require es-419 --require fr-FR --require ja-JP
+          Tools/l10n.sh validate --require cs-CZ --require de-DE --require es-419 --require fr-FR --require ja-JP --require pl-PL
           Tools/l10n.sh generate
           if [ -n "$(git status --porcelain)" ]; then
             git status --short
