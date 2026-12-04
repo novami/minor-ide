@@ -61,6 +61,8 @@ final class ProjectTerminal: NSObject {
 		close.isBordered = false
 		close.controlSize = .small
 		close.toolTip = Strings.terminal.closeTab
+		// Many tabs shorten their labels instead of pushing the buttons out of sight.
+		strip.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		let bar = NSStackView(views: [strip, add, close, NSView()])
 		bar.spacing = 6
 		bar.edgeInsets = NSEdgeInsets(top: 0, left: 8, bottom: 0, right: 8)

@@ -43,6 +43,10 @@ struct TerminalLine {
 	var cells: [Cell]
 	/// The text goes on in the next line (it wrapped at the margin), so copying joins them.
 	var wrapped = false
+
+	static func blank(width: Int, bg: TerminalColor = .default) -> TerminalLine {
+		TerminalLine(cells: Array(repeating: Cell(bg: bg), count: width))
+	}
 }
 
 /// Lines that scrolled out of the top, oldest dropped first. Trailing blanks are not kept.
@@ -245,11 +249,7 @@ final class TerminalScreen {
 
 	/// The alternate screen and a change of rows only: lines are cut or padded, nothing is rewrapped.
 	private func truncate(cols newCols: Int, rows newRows: Int) {
-		for i in grid.indices {
-			if newCols < grid[i].cells.count { grid[i].cells.removeLast(grid[i].cells.count - newCols) } else {
-				grid[i].cells += Array(repeating: Cell(), count: newCols - grid[i].cells.count)
-			}
-		}
+		grid = grid.map { fitted($0, to: newCols) }
 		if newRows < rows {
 			// The lines above the cursor go to the scrollback, below it are dropped.
 			let overflow = rows - newRows
@@ -262,23 +262,19 @@ final class TerminalScreen {
 			cursor.y -= fromTop
 			if fromTop > 0 { onScrollbackGrew?() }
 		} else {
-			grid += (rows..<newRows).map { _ in TerminalLine(cells: Array(repeating: Cell(), count: newCols)) }
+			grid += (rows..<newRows).map { _ in .blank(width: newCols) }
 		}
-		if var main = mainGrid {
-			main = main.map { fitted($0, to: newCols) }
-			while main.count < newRows { main.append(TerminalLine(cells: Array(repeating: Cell(), count: newCols))) }
-			main.removeLast(main.count - newRows)
-			mainGrid = main
+		if let main = mainGrid {
+			var resized = main.map { fitted($0, to: newCols) }
+			while resized.count < newRows { resized.append(.blank(width: newCols)) }
+			resized.removeLast(resized.count - newRows)
+			mainGrid = resized
 		}
 		cols = newCols
 		rows = newRows
-		scrollTop = 0
-		scrollBottom = rows - 1
 		cursor.x = min(cursor.x, cols - 1)
 		cursor.y = min(max(cursor.y, 0), rows - 1)
-		cursor.wrapPending = false
-		tabs = Self.defaultTabs(cols)
-		touchAll()
+		finishResize()
 	}
 
 	/// A change of columns in the main screen: the text is wrapped again at the new width (lines
@@ -368,11 +364,7 @@ final class TerminalScreen {
 
 	private static func defaultTabs(_ cols: Int) -> [Bool] { (0..<cols).map { $0 % 8 == 0 } }
 
-	private func blankLine() -> TerminalLine {
-		var blank = Cell()
-		blank.bg = cursor.pen.bg
-		return TerminalLine(cells: Array(repeating: blank, count: cols))
-	}
+	private func blankLine() -> TerminalLine { .blank(width: cols, bg: cursor.pen.bg) }
 
 	// MARK: Printing
 
