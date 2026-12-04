@@ -9,10 +9,8 @@
 /* Begin PBXBuildFile section */
 		AA0000000000000000000102 /* MinorKeychain in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000202 /* MinorKeychain */; };
 		AA0000000000000000000103 /* MinorUpdater in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000203 /* MinorUpdater */; };
-		AA0000000000000000000104 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000204 /* SwiftTerm */; };
 		AA0000000000000000011521 /* Localization in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000521 /* Localization */; };
 		AA0000000000000000011522 /* MinorIDE.help in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000522 /* MinorIDE.help */; };
-		AA0000000000000000011523 /* Licenses in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000523 /* Licenses */; };
 		AA0000000000000000011524 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000524 /* AppIcon.icns */; };
 /* End PBXBuildFile section */
 
@@ -40,15 +38,30 @@
 		AA0000000000000000000519 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		AA0000000000000000000521 /* Localization */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Localization; path = Resources/Localization; sourceTree = "<group>"; };
 		AA0000000000000000000522 /* MinorIDE.help */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MinorIDE.help; path = Resources/MinorIDE.help; sourceTree = "<group>"; };
-		AA0000000000000000000523 /* Licenses */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Licenses; path = Resources/Licenses; sourceTree = "<group>"; };
 		AA0000000000000000000524 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; name = AppIcon.icns; path = Resources/AppIcon.icns; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		AA0000000000000000000601 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
-		AA0000000000000000000602 /* Core */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Core; sourceTree = "<group>"; };
-		AA0000000000000000000603 /* Features */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Features; sourceTree = "<group>"; };
-		AA0000000000000000000604 /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
+		AA0000000000000000000601 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000602 /* Core */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Core;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000603 /* Features */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Features;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000604 /* Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -58,7 +71,6 @@
 			files = (
 				AA0000000000000000000102 /* MinorKeychain in Frameworks */,
 				AA0000000000000000000103 /* MinorUpdater in Frameworks */,
-				AA0000000000000000000104 /* SwiftTerm in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -115,7 +127,6 @@
 			children = (
 				AA0000000000000000000521 /* Localization */,
 				AA0000000000000000000522 /* MinorIDE.help */,
-				AA0000000000000000000523 /* Licenses */,
 				AA0000000000000000000524 /* AppIcon.icns */,
 			);
 			name = Resources;
@@ -145,7 +156,6 @@
 			packageProductDependencies = (
 				AA0000000000000000000202 /* MinorKeychain */,
 				AA0000000000000000000203 /* MinorUpdater */,
-				AA0000000000000000000204 /* SwiftTerm */,
 			);
 			productName = MinorIDE;
 			productReference = AA0000000000000000000501 /* MinorIDE.app */;
@@ -201,8 +211,7 @@
 			mainGroup = AA0000000000000000000801;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				AA0000000000000000000E01 /* XCRemoteSwiftPackageReference "MinorSwiftCore" */,
-				AA0000000000000000000E02 /* XCRemoteSwiftPackageReference "SwiftTerm" */,
+				AA0000000000000000000E01 /* XCRemoteSwiftPackageReference "minor-swift-core" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AA0000000000000000000803 /* Products */;
@@ -222,7 +231,6 @@
 			files = (
 				AA0000000000000000011521 /* Localization in Resources */,
 				AA0000000000000000011522 /* MinorIDE.help in Resources */,
-				AA0000000000000000011523 /* Licenses in Resources */,
 				AA0000000000000000011524 /* AppIcon.icns in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -337,7 +345,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		AA0000000000000000000E01 /* XCRemoteSwiftPackageReference "MinorSwiftCore" */ = {
+		AA0000000000000000000E01 /* XCRemoteSwiftPackageReference "minor-swift-core" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/novami/minor-swift-core.git";
 			requirement = {
@@ -345,31 +353,18 @@
 				minimumVersion = 0.1.6;
 			};
 		};
-		AA0000000000000000000E02 /* XCRemoteSwiftPackageReference "SwiftTerm" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/migueldeicaza/SwiftTerm.git";
-			requirement = {
-				kind = exactVersion;
-				version = 1.99.4;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		AA0000000000000000000202 /* MinorKeychain */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = AA0000000000000000000E01 /* XCRemoteSwiftPackageReference "MinorSwiftCore" */;
+			package = AA0000000000000000000E01 /* XCRemoteSwiftPackageReference "minor-swift-core" */;
 			productName = MinorKeychain;
 		};
 		AA0000000000000000000203 /* MinorUpdater */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = AA0000000000000000000E01 /* XCRemoteSwiftPackageReference "MinorSwiftCore" */;
+			package = AA0000000000000000000E01 /* XCRemoteSwiftPackageReference "minor-swift-core" */;
 			productName = MinorUpdater;
-		};
-		AA0000000000000000000204 /* SwiftTerm */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = AA0000000000000000000E02 /* XCRemoteSwiftPackageReference "SwiftTerm" */;
-			productName = SwiftTerm;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -59,15 +59,6 @@ jobs:
             exit 1
           fi
 
-      - name: Trust the package plugins the repository lists
-        if: steps.scope.outputs.scope == 'full'
-        run: |
-          list=".github/trusted-package-plugins.json"
-          if [ -f "$list" ]; then
-            mkdir -p "$HOME/Library/org.swift.swiftpm/security"
-            cp "$list" "$HOME/Library/org.swift.swiftpm/security/plugins.json"
-          fi
-
       # Only the nightly run on main saves, pull requests read it. The newest entry is restored.
       - name: Restore DerivedData
         if: steps.scope.outputs.scope == 'full'
