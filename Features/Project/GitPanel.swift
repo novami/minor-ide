@@ -575,7 +575,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			let compare = CompareWindow(title: file.lastPathComponent, old: LineChanges.lines(before).joined(separator: "\n"),
 			                            new: LineChanges.lines(after).joined(separator: "\n"),
 			                            oldLabel: Strings.git.committed, newLabel: Strings.git.working)
-			compare.onClose = { [weak self, weak compare] in self?.compareWindows.removeAll { $0 === compare } }
+			compare.onClose = { [weak owner = self, weak compare] in owner?.compareWindows.removeAll { $0 === compare } }
 			compareWindows.append(compare)
 		}
 	}

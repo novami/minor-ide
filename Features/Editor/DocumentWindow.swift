@@ -347,7 +347,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	private static let panelKeys = (side: "PanelSidebarHidden", inspector: "PanelInspectorHidden", bottom: "PanelBottomHidden")
 
 	private func observePanels() {
-		guard let panels else { return }
+		guard panels != nil else { return }
 		applyPanels()
 		// Split views post this after collapsing or expanding an item.
 		for view in panelSplitViews {

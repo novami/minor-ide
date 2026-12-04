@@ -242,10 +242,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		let center = NotificationCenter.default
 		center.addObserver(forName: NSWindow.didResignKeyNotification, object: nil, queue: .main) { [weak self] note in
 			// A sheet taking focus (Save changes?) must not save before the user answers.
-			guard let window = note.object as? NSWindow, window.attachedSheet == nil else { return }
+			guard let window = note.object as? NSWindow else { return }
 			let id = ObjectIdentifier(window)
 			MainActor.assumeIsolated {
-				guard let self, Self.autoSaveEnabled else { return }
+				guard let self, Self.autoSaveEnabled, window.attachedSheet == nil else { return }
 				self.documents.first { ObjectIdentifier($0.window) == id }?.documents.forEach { $0.autoSave() }
 			}
 		}
