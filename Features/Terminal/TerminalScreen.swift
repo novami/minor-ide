@@ -60,7 +60,8 @@ private struct Scrollback {
 
 	mutating func append(_ line: TerminalLine) {
 		var line = line
-		while let last = line.cells.last, last.isBlank { line.cells.removeLast() }
+		// A wrapped line keeps its width, joining it with the next one needs every cell.
+		while !line.wrapped, let last = line.cells.last, last.isBlank { line.cells.removeLast() }
 		items.append(line)
 		added += 1
 		guard count > limit else { return }
@@ -108,6 +109,7 @@ final class TerminalScreen {
 
 	var cursor = Cursor()
 	private var savedCursor = Cursor()
+	private var joinNext = false
 	private var scrollTop = 0
 	private var scrollBottom: Int
 	private var tabs: [Bool]
@@ -123,6 +125,7 @@ final class TerminalScreen {
 	var sgrMouse = false
 	/// 0 block, 1 underline, 2 bar.
 	var cursorShape = 0
+	var cursorBlinks = true
 
 	/// Rows changed since the view last looked. `nil` for none.
 	private(set) var dirty: ClosedRange<Int>?
@@ -195,6 +198,11 @@ final class TerminalScreen {
 	func resize(cols newCols: Int, rows newRows: Int) {
 		let newCols = max(newCols, 1), newRows = max(newRows, 1)
 		guard newCols != cols || newRows != rows else { return }
+		if newCols != cols, !isAlternate { reflow(to: newCols, rows: newRows) } else { truncate(cols: newCols, rows: newRows) }
+	}
+
+	/// The alternate screen and a change of rows only: lines are cut or padded, nothing is rewrapped.
+	private func truncate(cols newCols: Int, rows newRows: Int) {
 		for i in grid.indices {
 			if newCols < grid[i].cells.count { grid[i].cells.removeLast(grid[i].cells.count - newCols) } else {
 				grid[i].cells += Array(repeating: Cell(), count: newCols - grid[i].cells.count)
@@ -227,6 +235,83 @@ final class TerminalScreen {
 		cursor.x = min(cursor.x, cols - 1)
 		cursor.y = min(max(cursor.y, 0), rows - 1)
 		cursor.wrapPending = false
+		tabs = Self.defaultTabs(cols)
+		touchAll()
+	}
+
+	/// A change of columns in the main screen: the text is wrapped again at the new width (lines
+	/// that wrapped at the margin are joined first), so narrowing the terminal and widening it
+	/// again loses nothing. The cursor stays on the same character.
+	private func reflow(to newCols: Int, rows newRows: Int) {
+		let cursorIndex = scrollback.count + cursor.y
+		var lastRow = cursor.y
+		for r in stride(from: rows - 1, to: cursor.y, by: -1) where !grid[r].cells.allSatisfy(\.isBlank) {
+			lastRow = r
+			break
+		}
+		// Logical lines: the cells of a wrapped line and its continuations, without the second halves of wide characters.
+		var logical: [[Cell]] = []
+		var current: [Cell] = []
+		var cursorLogical = -1, cursorUnit = 0
+		for i in 0...(scrollback.count + lastRow) {
+			let line = line(at: i)
+			if i == cursorIndex {
+				cursorLogical = logical.count
+				cursorUnit = current.count + line.cells.prefix(cursor.x).filter { $0.scalar != 0 }.count
+			}
+			current += line.cells.filter { $0.scalar != 0 }
+			if !line.wrapped || i == scrollback.count + lastRow {
+				// Trailing blanks go, but not the ones the cursor stands in.
+				let keep = logical.count == cursorLogical ? cursorUnit : 0
+				while current.count > keep, current.last?.isBlank == true { current.removeLast() }
+				if current.count < keep { current += Array(repeating: Cell(), count: keep - current.count) }
+				logical.append(current)
+				current = []
+			}
+		}
+		var out: [TerminalLine] = []
+		var row: [Cell] = []
+		var cursorRow = 0, cursorCol = 0
+		func finish(wrapped: Bool) {
+			row += Array(repeating: Cell(), count: newCols - row.count)
+			out.append(TerminalLine(cells: row, wrapped: wrapped))
+			row = []
+		}
+		for (n, units) in logical.enumerated() {
+			for (u, unit) in units.enumerated() {
+				let wide = unit.flags.contains(.wide) && newCols > 1
+				if row.count + (wide ? 2 : 1) > newCols { finish(wrapped: true) }
+				if n == cursorLogical, u == cursorUnit { (cursorRow, cursorCol) = (out.count, row.count) }
+				var unit = unit
+				if !wide { unit.flags.remove(.wide) }
+				row.append(unit)
+				if wide { row.append(Cell(scalar: 0, fg: unit.fg, bg: unit.bg)) }
+			}
+			if n == cursorLogical, cursorUnit >= units.count {
+				if row.count >= newCols { finish(wrapped: true) }
+				(cursorRow, cursorCol) = (out.count, row.count)
+			}
+			finish(wrapped: false)
+		}
+		let start = min(max(out.count - newRows, 0), cursorRow)
+		scrollback.removeAll()
+		for line in out[..<start] { scrollback.append(line) }
+		grid = Array(out[start..<min(start + newRows, out.count)])
+		cols = newCols
+		rows = newRows
+		while grid.count < newRows { grid.append(blankLine()) }
+		cursor.x = min(cursorCol, cols - 1)
+		cursor.y = min(cursorRow - start, rows - 1)
+		finishResize()
+		onScrollbackGrew?()
+	}
+
+	private func finishResize() {
+		scrollTop = 0
+		scrollBottom = rows - 1
+		cursor.wrapPending = false
+		savedCursor.x = min(savedCursor.x, cols - 1)
+		savedCursor.y = min(savedCursor.y, rows - 1)
 		tabs = Self.defaultTabs(cols)
 		touchAll()
 	}
@@ -272,7 +357,13 @@ final class TerminalScreen {
 	func put(_ value: UInt32) {
 		var value = value
 		if cursor.graphics[cursor.shifted ? 1 : 0], (0x60...0x7E).contains(value) { value = Self.graphics[Int(value) - 0x60] }
-		let w = Self.width(of: value)
+		let w = min(Self.width(of: value), cols) // nothing is double width in a one column terminal
+		// A zero width joiner glues the next character (family emoji) to the previous cell.
+		if joinNext {
+			joinNext = false
+			return
+		}
+		if value == 0x200D { joinNext = true }
 		if w == 0 { return combine(value) }
 		if cursor.wrapPending {
 			cursor.wrapPending = false
@@ -531,6 +622,7 @@ final class TerminalScreen {
 		mouse = .off
 		sgrMouse = false
 		cursorShape = 0
+		cursorBlinks = true
 		eraseInDisplay(2)
 	}
 

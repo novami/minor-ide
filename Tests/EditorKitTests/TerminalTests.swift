@@ -61,6 +61,64 @@ final class TerminalTests: XCTestCase {
 		XCTAssertEqual(row(s, 0), "")
 	}
 
+	/// Narrowing and widening again loses nothing, and the cursor stays after the text.
+	func testResizeRewrapsLines() {
+		let s = screen("0123456789ABCDEFGHIJ0123456789\r\nnext", cols: 20, rows: 5)
+		func all() -> String { s.text(from: s.position(line: 0, col: 0), to: s.position(line: s.lineCount - 1, col: s.cols - 1)).trimmingCharacters(in: .newlines) }
+		s.resize(cols: 7, rows: 5)
+		XCTAssertEqual(all(), "0123456789ABCDEFGHIJ0123456789\nnext")
+		s.resize(cols: 40, rows: 5)
+		XCTAssertEqual(all(), "0123456789ABCDEFGHIJ0123456789\nnext")
+		XCTAssertEqual(s.cursor.x, 4)
+		XCTAssertEqual(row(s, s.cursor.y), "next")
+	}
+
+	/// Random and real program output, with the size changing in between, must never crash.
+	func testGarbageAndResizesDoNotCrash() {
+		var seed: UInt64 = 42
+		func next(_ n: Int) -> Int {
+			seed = seed &* 6364136223846793005 &+ 1442695040888963407
+			return Int(seed >> 33) % n
+		}
+		let pieces = ["\u{1B}", "[", "]", "?", ";", ":", "0", "1", "5", "99", "H", "J", "K", "m", "r", "L", "M", "P", "@", "X", "h", "l", "(", "0", "\r", "\n", "\t",
+		              "\u{8}", "a", "漢", "e\u{301}", "😀", "\u{07}", "\u{1B}[?1049h", "\u{1B}[?1049l", "\u{1B}[3J", "\u{1B}[1;1r", "\u{1B}[38;2;1;2;3m", "\u{80}", "\u{1B}]0;t\u{07}"]
+		let s = TerminalScreen(cols: 12, rows: 5)
+		var parser = TerminalParser()
+		for _ in 0..<4000 {
+			var chunk = ""
+			for _ in 0..<(1 + next(30)) { chunk += pieces[next(pieces.count)] }
+			parser.feed(Array(chunk.utf8), into: s)
+			if next(6) == 0 { s.resize(cols: 1 + next(30), rows: 1 + next(12)) }
+			_ = s.text(from: s.position(line: 0, col: 0), to: s.position(line: s.lineCount - 1, col: s.cols - 1))
+		}
+		XCTAssertEqual(s.grid.count, s.rows)
+		XCTAssertTrue(s.grid.allSatisfy { $0.cells.count == s.cols })
+	}
+
+	func testRealProgramsDoNotCrash() {
+		final class Box: @unchecked Sendable {
+			let lock = NSLock()
+			var bytes: [UInt8] = []
+		}
+		for command in ["top -l 1 -n 5", "ls -laG /usr/bin | head -80", "vim -u NONE -c 'qa!' 2>/dev/null; exit 0", "less -F /etc/hosts"] {
+			let box = Box()
+			let ended = expectation(description: command)
+			let process = TerminalProcess(executable: "/bin/sh", arguments: ["sh", "-c", command], environment: ["TERM=xterm-256color", "LANG=en_US.UTF-8", "PATH=/usr/bin:/bin"],
+			                              directory: "/", size: (100, 30),
+			                              onOutput: { b in box.lock.withLock { box.bytes += b } }, onExit: { _ in ended.fulfill() })
+			XCTAssertNotNil(process)
+			wait(for: [ended], timeout: 20)
+			let s = TerminalScreen(cols: 100, rows: 30)
+			var parser = TerminalParser()
+			let bytes = box.lock.withLock { box.bytes }
+			for (i, piece) in stride(from: 0, to: bytes.count, by: 97).enumerated() {
+				parser.feed(Array(bytes[piece..<min(piece + 97, bytes.count)]), into: s)
+				if i % 7 == 0 { s.resize(cols: 40 + i % 90, rows: 10 + i % 30) }
+			}
+			XCTAssertEqual(s.grid.count, s.rows, command)
+		}
+	}
+
 	func testProcessOutputAndExit() {
 		final class Box: @unchecked Sendable {
 			let lock = NSLock()

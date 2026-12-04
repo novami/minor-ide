@@ -219,7 +219,10 @@ struct TerminalParser {
 		case 0x74: // t
 			if param(0, 0) == 18 { screen.onReply?(Array("\u{1B}[8;\(screen.rows);\(screen.cols)t".utf8)) }
 		case 0x71: // q with a space: cursor shape
-			if intermediates == [0x20] { screen.cursorShape = [0, 0, 0, 1, 1, 2, 2][min(param(0, 0), 6)] }
+			guard intermediates == [0x20] else { break }
+			let style = min(param(0, 0), 6)
+			screen.cursorShape = [0, 0, 0, 1, 1, 2, 2][style]
+			screen.cursorBlinks = style % 2 == 1 || style == 0
 		default: break
 		}
 	}

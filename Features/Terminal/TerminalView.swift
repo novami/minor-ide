@@ -39,6 +39,8 @@ final class TerminalView: NSView {
 	private var lastReported = (col: -1, row: -1)
 	private var marked: NSAttributedString?
 	private var focused = false
+	private var blinkOn = true
+	private var blinkTimer: Timer?
 
 	var font: NSFont = .monospacedSystemFont(ofSize: 12, weight: .regular) {
 		didSet {
@@ -243,12 +245,14 @@ final class TerminalView: NSView {
 
 	override func draw(_ dirtyRect: NSRect) {
 		guard let context = NSGraphicsContext.current?.cgContext else { return }
+		EditorView.smoothFonts(context) // accents stay visible on displays without Retina
 		context.setFillColor(theme.background)
 		context.fill(dirtyRect)
 		let first = max(Int((dirtyRect.minY - padY) / cell.height), 0)
 		let last = min(Int((dirtyRect.maxY - padY) / cell.height), screen.rows - 1)
 		guard first <= last else { return }
-		let cursorLine = offset == 0 && screen.cursorVisible ? screen.scrollbackCount + screen.cursor.y : -1
+		let blinkHidden = focused && screen.cursorBlinks && !blinkOn
+		let cursorLine = offset == 0 && screen.cursorVisible && !blinkHidden ? screen.scrollbackCount + screen.cursor.y : -1
 		for row in first...last { drawRow(row, line: topLine + row, cursorLine: cursorLine, in: context) }
 		if let marked, cursorLine >= 0 { drawMarked(marked) }
 	}
@@ -424,6 +428,7 @@ final class TerminalView: NSView {
 	private func send(_ text: String) { process?.send(Array(text.utf8)) }
 
 	private func typed() {
+		restartBlink()
 		selection = nil
 		if offset != 0 { setOffset(0) }
 		needsDisplay = true
@@ -497,8 +502,29 @@ final class TerminalView: NSView {
 		return code.map { String(TerminalScreen.scalar($0)) }
 	}
 
+	/// The cursor blinks while the terminal has the focus, unless the user reduces motion. Typing shows it at once.
+	private func restartBlink() {
+		blinkTimer?.invalidate()
+		blinkTimer = nil
+		setBlink(true)
+		guard focused, screen.cursorBlinks, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+		blinkTimer = Timer.scheduledTimer(withTimeInterval: 0.55, repeats: true) { [weak self] _ in
+			MainActor.assumeIsolated {
+				guard let self, self.focused, self.window != nil else { return self?.restartBlink() ?? () }
+				self.setBlink(!self.blinkOn)
+			}
+		}
+	}
+
+	private func setBlink(_ on: Bool) {
+		guard on != blinkOn else { return }
+		blinkOn = on
+		setNeedsDisplay(NSRect(x: 0, y: padY + CGFloat(screen.cursor.y) * cell.height, width: bounds.width, height: cell.height))
+	}
+
 	override func becomeFirstResponder() -> Bool {
 		focused = true
+		restartBlink()
 		needsDisplay = true
 		if screen.focusReporting { send("\u{1B}[I") }
 		return super.becomeFirstResponder()
@@ -506,6 +532,7 @@ final class TerminalView: NSView {
 
 	override func resignFirstResponder() -> Bool {
 		focused = false
+		restartBlink()
 		needsDisplay = true
 		if screen.focusReporting { send("\u{1B}[O") }
 		return super.resignFirstResponder()
