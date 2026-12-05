@@ -366,6 +366,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		panel.urls.forEach(open)
 	}
 
+	private var folderCompareWindows: [FolderCompareWindow] = []
+
+	/// File › Compare Folders…: two folders one after another.
+	@objc func compareFolders(_ sender: Any?) {
+		func choose(_ message: String) -> URL? {
+			let panel = NSOpenPanel()
+			panel.canChooseFiles = false
+			panel.canChooseDirectories = true
+			panel.message = message
+			return panel.runModal() == .OK ? panel.url : nil
+		}
+		guard let first = choose(Strings.compare.chooseFirstFolder), let second = choose(Strings.compare.chooseSecondFolder) else { return }
+		let window = FolderCompareWindow(old: first, new: second)
+		window.onClose = { [weak self, weak window] in self?.folderCompareWindows.removeAll { $0 === window } }
+		folderCompareWindows.append(window)
+	}
+
 	// MARK: Session (macOS setting: Close windows when quitting an application)
 
 	/// System Settings › Desktop & Dock: off = windows are kept (NSQuitAlwaysKeepsWindows).
