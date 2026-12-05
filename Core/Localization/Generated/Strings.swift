@@ -326,6 +326,11 @@ nonisolated extension L10n {
 			"copyValue": "Copy Value",
 			"disconnect": "Disconnect",
 			"editDatabase": "Edit Database",
+			"exportAs": "Export as {format}",
+			"exported": {
+				"one": "Exported {count} row.",
+				"other": "Exported {count} rows."
+			},
 			"fileExists": "“{name}” or its journal already exists. Enter another name, or use Choose for an existing database.",
 			"fileLabel": "File",
 			"firstRows": {
@@ -1231,6 +1236,8 @@ nonisolated public enum Strings {
 		public static var copyValue: String { L10n.string("database.copyValue") }
 		public static var disconnect: String { L10n.string("database.disconnect") }
 		public static var editDatabase: String { L10n.string("database.editDatabase") }
+		public static func exportAs(format: some CustomStringConvertible) -> String { L10n.string("database.exportAs", ["format": .text(String(describing: format))]) }
+		public static func exported(count: Int) -> String { L10n.string("database.exported", count: count) }
 		public static func fileExists(name: some CustomStringConvertible) -> String { L10n.string("database.fileExists", ["name": .text(String(describing: name))]) }
 		public static var fileLabel: String { L10n.string("database.fileLabel") }
 		public static func firstRows(count: Int) -> String { L10n.string("database.firstRows", count: count) }

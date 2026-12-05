@@ -157,6 +157,11 @@
 		"copyValue": "Copiar valor",
 		"disconnect": "Desconectar",
 		"editDatabase": "Editar base de datos",
+		"exportAs": "Exportar como {format}",
+		"exported": {
+			"one": "Se exportó {count} fila.",
+			"other": "Se exportaron {count} filas."
+		},
 		"fileExists": "“{name}” o su journal ya existe. Introduce otro nombre o usa Elegir para una base de datos existente.",
 		"fileLabel": "Archivo",
 		"firstRows": {

@@ -322,6 +322,11 @@
 		"copyValue": "Copy Value",
 		"disconnect": "Disconnect",
 		"editDatabase": "Edit Database",
+		"exportAs": "Export as {format}",
+		"exported": {
+			"one": "Exported {count} row.",
+			"other": "Exported {count} rows."
+		},
 		"fileExists": "“{name}” or its journal already exists. Enter another name, or use Choose for an existing database.",
 		"fileLabel": "File",
 		"firstRows": {

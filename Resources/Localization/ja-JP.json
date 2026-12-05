@@ -151,6 +151,10 @@
 		"copyValue": "値をコピー",
 		"disconnect": "切断",
 		"editDatabase": "データベースを編集",
+		"exportAs": "{format}として書き出す",
+		"exported": {
+			"other": "{count}行を書き出しました。"
+		},
 		"fileExists": "「{name}」またはそのジャーナルがすでに存在します。別の名前を入力するか、既存のデータベースには「選択」を使用してください。",
 		"fileLabel": "ファイル",
 		"firstRows": {
