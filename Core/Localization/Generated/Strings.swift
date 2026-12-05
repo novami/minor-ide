@@ -29,6 +29,7 @@ nonisolated extension L10n {
 				"completion.variable",
 				"database.copyNotSupported",
 				"database.rollBack",
+				"database.setNull",
 				"debug.addWatch",
 				"debug.arguments",
 				"debug.argumentsHidden",
@@ -302,9 +303,13 @@ nonisolated extension L10n {
 			"allowWrites": "Allow Writes",
 			"allowWritesInfo": "This is a production database. Writing stays allowed until you turn it off or close the project’s windows.",
 			"allowWritesQuestion": "Allow writing to “{name}”?",
+			"applyChanges": "Apply Changes",
+			"applyChangesDetail": "These statements run in one transaction on “{name}”. If one fails, nothing is changed.",
+			"applyChangesQuestion": "Apply the changes?",
 			"badCAFile": "“{name}” holds no certificate.",
 			"caFileLabel": "CA File",
 			"cancelled": "The query was stopped.",
+			"cannotEditColumn": "The column “{name}” cannot be written back.",
 			"certificateRejected": "The certificate of the server could not be verified. {reason}",
 			"changedRows": {
 				"one": "{count} row changed",
@@ -324,6 +329,8 @@ nonisolated extension L10n {
 			"copyNotSupported": "COPY from or to the application is not supported.",
 			"copyRows": "Copy Rows",
 			"copyValue": "Copy Value",
+			"deleteRows": "Delete Rows",
+			"discardChanges": "Discard Changes",
 			"disconnect": "Disconnect",
 			"editDatabase": "Edit Database",
 			"exportAs": "Export as {format}",
@@ -338,20 +345,27 @@ nonisolated extension L10n {
 				"other": "First {count} rows"
 			},
 			"hostKeyChanged": "The SSH server’s key has changed, so the connection was refused. If that is expected, remove the old key from known_hosts.",
+			"insertRow": "Insert Row",
 			"newFile": "New…",
 			"newQuery": "New SQL Query",
 			"newSQLiteFile": "Create a new, empty SQLite database.",
 			"noConnections": "Add a database in the right panel first.",
+			"noPrimaryKey": "No primary key: the rows cannot be edited.",
 			"noTables": "The database has no tables.",
 			"nulCharacter": "The statement contains a NUL character.",
 			"panelEmpty": "Results of SQL statements will appear here.",
 			"passwordNeedsTLS": "The server asks for the password itself, which is sent only over an encrypted connection.",
 			"passwordRequired": "The server asks for a password. Enter it in the connection.",
+			"pendingChanges": "Apply or discard the changes of the table first.",
 			"productionDatabase": "Production database",
 			"productionHint": "Shown in red and opened read-only by default.",
 			"protocolError": "The server sent an unexpected reply.",
 			"rememberSecret": "Remember in Keychain",
 			"results": "Results",
+			"reviewChanges": {
+				"one": "Review {count} change",
+				"other": "Review {count} changes"
+			},
 			"rollBack": "Roll Back",
 			"rollBackInfo": "A transaction is open. Turning writes off reconnects and discards its changes.",
 			"rollBackQuestion": "Discard the open transaction?",
@@ -365,6 +379,7 @@ nonisolated extension L10n {
 			"serverNotProven": "The server could not prove that it knows the password.",
 			"serverTooOld": "The server is too old. MySQL 5.7 or MariaDB 10.2 or newer is needed.",
 			"serverWithoutTLS": "The server offers no encrypted connection. Only a server on this Mac without a CA file is used without one.",
+			"setNull": "Set NULL",
 			"showData": "Show Data",
 			"sshHostLabel": "SSH Host",
 			"sshOtherTitle": "SSH sign-in for “{name}”",
@@ -1215,9 +1230,13 @@ nonisolated public enum Strings {
 		public static var allowWrites: String { L10n.string("database.allowWrites") }
 		public static var allowWritesInfo: String { L10n.string("database.allowWritesInfo") }
 		public static func allowWritesQuestion(name: some CustomStringConvertible) -> String { L10n.string("database.allowWritesQuestion", ["name": .text(String(describing: name))]) }
+		public static var applyChanges: String { L10n.string("database.applyChanges") }
+		public static func applyChangesDetail(name: some CustomStringConvertible) -> String { L10n.string("database.applyChangesDetail", ["name": .text(String(describing: name))]) }
+		public static var applyChangesQuestion: String { L10n.string("database.applyChangesQuestion") }
 		public static func badCAFile(name: some CustomStringConvertible) -> String { L10n.string("database.badCAFile", ["name": .text(String(describing: name))]) }
 		public static var caFileLabel: String { L10n.string("database.caFileLabel") }
 		public static var cancelled: String { L10n.string("database.cancelled") }
+		public static func cannotEditColumn(name: some CustomStringConvertible) -> String { L10n.string("database.cannotEditColumn", ["name": .text(String(describing: name))]) }
 		public static func certificateRejected(reason: some CustomStringConvertible) -> String { L10n.string("database.certificateRejected", ["reason": .text(String(describing: reason))]) }
 		public static func changedRows(count: Int) -> String { L10n.string("database.changedRows", count: count) }
 		public static var chooseCAFile: String { L10n.string("database.chooseCAFile") }
@@ -1234,6 +1253,8 @@ nonisolated public enum Strings {
 		public static var copyNotSupported: String { L10n.string("database.copyNotSupported") }
 		public static var copyRows: String { L10n.string("database.copyRows") }
 		public static var copyValue: String { L10n.string("database.copyValue") }
+		public static var deleteRows: String { L10n.string("database.deleteRows") }
+		public static var discardChanges: String { L10n.string("database.discardChanges") }
 		public static var disconnect: String { L10n.string("database.disconnect") }
 		public static var editDatabase: String { L10n.string("database.editDatabase") }
 		public static func exportAs(format: some CustomStringConvertible) -> String { L10n.string("database.exportAs", ["format": .text(String(describing: format))]) }
@@ -1242,20 +1263,24 @@ nonisolated public enum Strings {
 		public static var fileLabel: String { L10n.string("database.fileLabel") }
 		public static func firstRows(count: Int) -> String { L10n.string("database.firstRows", count: count) }
 		public static var hostKeyChanged: String { L10n.string("database.hostKeyChanged") }
+		public static var insertRow: String { L10n.string("database.insertRow") }
 		public static var newFile: String { L10n.string("database.newFile") }
 		public static var newQuery: String { L10n.string("database.newQuery") }
 		public static var newSQLiteFile: String { L10n.string("database.newSQLiteFile") }
 		public static var noConnections: String { L10n.string("database.noConnections") }
+		public static var noPrimaryKey: String { L10n.string("database.noPrimaryKey") }
 		public static var noTables: String { L10n.string("database.noTables") }
 		public static var nulCharacter: String { L10n.string("database.nulCharacter") }
 		public static var panelEmpty: String { L10n.string("database.panelEmpty") }
 		public static var passwordNeedsTLS: String { L10n.string("database.passwordNeedsTLS") }
 		public static var passwordRequired: String { L10n.string("database.passwordRequired") }
+		public static var pendingChanges: String { L10n.string("database.pendingChanges") }
 		public static var productionDatabase: String { L10n.string("database.productionDatabase") }
 		public static var productionHint: String { L10n.string("database.productionHint") }
 		public static var protocolError: String { L10n.string("database.protocolError") }
 		public static var rememberSecret: String { L10n.string("database.rememberSecret") }
 		public static var results: String { L10n.string("database.results") }
+		public static func reviewChanges(count: Int) -> String { L10n.string("database.reviewChanges", count: count) }
 		public static var rollBack: String { L10n.string("database.rollBack") }
 		public static var rollBackInfo: String { L10n.string("database.rollBackInfo") }
 		public static var rollBackQuestion: String { L10n.string("database.rollBackQuestion") }
@@ -1266,6 +1291,7 @@ nonisolated public enum Strings {
 		public static var serverNotProven: String { L10n.string("database.serverNotProven") }
 		public static var serverTooOld: String { L10n.string("database.serverTooOld") }
 		public static var serverWithoutTLS: String { L10n.string("database.serverWithoutTLS") }
+		public static var setNull: String { L10n.string("database.setNull") }
 		public static var showData: String { L10n.string("database.showData") }
 		public static var sshHostLabel: String { L10n.string("database.sshHostLabel") }
 		public static func sshOtherTitle(name: some CustomStringConvertible) -> String { L10n.string("database.sshOtherTitle", ["name": .text(String(describing: name))]) }

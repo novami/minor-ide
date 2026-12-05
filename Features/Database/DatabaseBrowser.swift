@@ -229,7 +229,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 				let session = try await project.databases.session(for: target)
 				window.showQueryPanel()
 				project.query.select(target)
-				project.query.run(session.selectAll(from: item.table), on: target)
+				project.query.run(session.selectAll(from: item.table), on: target, editing: item.table)
 			} catch is CancellationError {
 				// The connection changed meanwhile.
 			} catch {
