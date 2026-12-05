@@ -651,6 +651,21 @@
 	"split": {
 		"editor": "エディタ"
 	},
+	"stash": {
+		"apply": "適用",
+		"detail": "ローカルの変更を退避し、ファイルを最新のコミットの状態に戻します。",
+		"drop": "削除",
+		"dropDetail": "ここからは変更を元に戻せません。",
+		"dropQuestion": "このスタッシュを削除しますか?",
+		"failed": "Git で実行できませんでした。",
+		"includeUntracked": "未追跡ファイルを含める",
+		"message": "メッセージ(任意)",
+		"none": "スタッシュはありません。",
+		"pop": "適用して削除",
+		"stash": "スタッシュ",
+		"stashChanges": "変更をスタッシュ",
+		"title": "スタッシュ"
+	},
 	"statusBar": {
 		"cursorCount": {
 			"other": "カーソル{count}個"

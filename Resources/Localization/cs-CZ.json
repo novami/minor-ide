@@ -714,6 +714,21 @@
 	"split": {
 		"editor": "Editor"
 	},
+	"stash": {
+		"apply": "Použít",
+		"detail": "Místní změny se odloží a soubory se vrátí na poslední commit.",
+		"drop": "Smazat",
+		"dropDetail": "Jeho změny odsud nejdou vrátit.",
+		"dropQuestion": "Smazat tento stash?",
+		"failed": "Git to nedokázal.",
+		"includeUntracked": "Včetně nesledovaných souborů",
+		"message": "Zpráva (nepovinná)",
+		"none": "Žádné stashe nejsou.",
+		"pop": "Použít a smazat",
+		"stash": "Odložit",
+		"stashChanges": "Odložit změny",
+		"title": "Stashe"
+	},
 	"statusBar": {
 		"cursorCount": {
 			"few": "{count} kurzory",

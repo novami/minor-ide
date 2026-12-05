@@ -673,6 +673,21 @@
 	"split": {
 		"editor": "Éditeur"
 	},
+	"stash": {
+		"apply": "Appliquer",
+		"detail": "Les changements locaux sont mis de côté et les fichiers reviennent au dernier commit.",
+		"drop": "Supprimer",
+		"dropDetail": "Ses changements ne peuvent pas être récupérés d’ici.",
+		"dropQuestion": "Supprimer ce stash ?",
+		"failed": "Git n’a pas pu le faire.",
+		"includeUntracked": "Inclure les fichiers non suivis",
+		"message": "Message (facultatif)",
+		"none": "Il n’y a aucun stash.",
+		"pop": "Appliquer et supprimer",
+		"stash": "Mettre de côté",
+		"stashChanges": "Mettre les changements de côté",
+		"title": "Stashes"
+	},
 	"statusBar": {
 		"cursorCount": {
 			"one": "{count} curseur",

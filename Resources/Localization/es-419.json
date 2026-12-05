@@ -672,6 +672,21 @@
 	"split": {
 		"editor": "Editor"
 	},
+	"stash": {
+		"apply": "Aplicar",
+		"detail": "Los cambios locales se apartan y los archivos vuelven al último commit.",
+		"drop": "Eliminar",
+		"dropDetail": "Sus cambios no se pueden recuperar desde aquí.",
+		"dropQuestion": "¿Eliminar este stash?",
+		"failed": "Git no pudo hacerlo.",
+		"includeUntracked": "Incluir archivos sin seguimiento",
+		"message": "Mensaje (opcional)",
+		"none": "No hay stashes.",
+		"pop": "Aplicar y eliminar",
+		"stash": "Guardar",
+		"stashChanges": "Guardar cambios en stash",
+		"title": "Stashes"
+	},
 	"statusBar": {
 		"cursorCount": {
 			"one": "{count} cursor",

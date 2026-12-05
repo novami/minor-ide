@@ -999,6 +999,21 @@ nonisolated extension L10n {
 		"split": {
 			"editor": "Editor"
 		},
+		"stash": {
+			"apply": "Apply",
+			"detail": "The local changes are put aside and the files return to the last commit.",
+			"drop": "Drop",
+			"dropDetail": "Its changes cannot be brought back from here.",
+			"dropQuestion": "Drop this stash?",
+			"failed": "Git could not do that.",
+			"includeUntracked": "Include untracked files",
+			"message": "Message (optional)",
+			"none": "There are no stashes.",
+			"pop": "Pop",
+			"stash": "Stash",
+			"stashChanges": "Stash Changes",
+			"title": "Stashes"
+		},
 		"statusBar": {
 			"cursorCount": {
 				"one": "{count} cursor",
@@ -1916,6 +1931,21 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum split {
 		public static var editor: String { L10n.string("split.editor") }
+	}
+	nonisolated public enum stash {
+		public static var apply: String { L10n.string("stash.apply") }
+		public static var detail: String { L10n.string("stash.detail") }
+		public static var drop: String { L10n.string("stash.drop") }
+		public static var dropDetail: String { L10n.string("stash.dropDetail") }
+		public static var dropQuestion: String { L10n.string("stash.dropQuestion") }
+		public static var failed: String { L10n.string("stash.failed") }
+		public static var includeUntracked: String { L10n.string("stash.includeUntracked") }
+		public static var message: String { L10n.string("stash.message") }
+		public static var none: String { L10n.string("stash.none") }
+		public static var pop: String { L10n.string("stash.pop") }
+		public static var stash: String { L10n.string("stash.stash") }
+		public static var stashChanges: String { L10n.string("stash.stashChanges") }
+		public static var title: String { L10n.string("stash.title") }
 	}
 	nonisolated public enum statusBar {
 		public static func cursorCount(count: Int) -> String { L10n.string("statusBar.cursorCount", count: count) }
