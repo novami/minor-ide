@@ -65,12 +65,14 @@ enum WorkspaceEditor {
 /// as a menu at the caret. Rename… (⇧F6) in a sheet with a preview of every change.
 @MainActor
 final class CodeActionController {
-	private weak var editor: EditorView?
+	weak var editor: EditorView?
 	private let endpoint: () -> (server: LanguageServer, uri: String)?
 	private var generation = 0
 	private(set) var renameSheet: RenameSheet?
 	/// Rename answered without a language server (PHP).
 	var local: (() -> LocalRename?)?
+	/// Whether the file is PHP (Extract Variable needs no server).
+	var isPHP: (() -> Bool)?
 	/// Formatting done without a language server (PHP).
 	var formatter: (() -> LocalFormat?)?
 

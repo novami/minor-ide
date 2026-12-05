@@ -441,6 +441,7 @@
 		"duplicateLine": "行を複製",
 		"edit": "編集",
 		"enterFullScreen": "フルスクリーンにする",
+		"extractVariable": "変数に抽出…",
 		"file": "ファイル",
 		"findAndReplace": "検索と置換…",
 		"findUsages": "使用箇所を検索",
@@ -589,6 +590,17 @@
 	},
 	"refactor": {
 		"changesInfo": "開いているファイルはエディタ内で変更され、そこで取り消せます。ほかのファイルはすぐに保存され、古いバージョンはローカル履歴に残ります。",
+		"extractAssignmentTarget": "この式には代入されるため、変数に移動できません。",
+		"extractConditional": "この式は毎回評価されるとは限りません (&&、||、??、?:、match、?->、elseif、case)。移動するとプログラムの動作が変わります。",
+		"extractInString": "文字列の一部ではなく、文字列全体を選択してください。",
+		"extractInvalidName": "変数名として正しくありません。",
+		"extractLoop": "この式はループの繰り返しごとに評価されます。ループの前に移動すると動作が変わります。",
+		"extractName": "新しい変数の名前",
+		"extractNoBlock": "この文は波括弧の中にありません。先に追加してください。",
+		"extractNoExpression": "完全な式をちょうど 1 つ選択してください。",
+		"extractNotExtractable": "この式はここでは変数に移動できません。",
+		"extractSideEffects": "この式は代入、加算、yield、throw を行います。移動すると効果の順序が変わる可能性があります。",
+		"extractTaken": "この名前の変数はこのスコープにすでにあります。",
 		"someFilesFailed": "一部のファイルを変更できませんでした。"
 	},
 	"run": {

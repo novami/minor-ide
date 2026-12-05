@@ -492,6 +492,7 @@
 		"duplicateLine": "Duplikovat řádek",
 		"edit": "Úpravy",
 		"enterFullScreen": "Zapnout režim celé obrazovky",
+		"extractVariable": "Extrahovat proměnnou…",
 		"file": "Soubor",
 		"findAndReplace": "Najít a nahradit…",
 		"findUsages": "Najít použití",
@@ -652,6 +653,17 @@
 	},
 	"refactor": {
 		"changesInfo": "Otevřené soubory se změní v editoru a jde to tam vrátit. Ostatní soubory se hned uloží, jejich staré verze zůstanou v Místní historii.",
+		"extractAssignmentTarget": "Do tohoto výrazu se přiřazuje, nejde ho přesunout do proměnné.",
+		"extractConditional": "Tento výraz se nemusí vyhodnotit pokaždé (&&, ||, ??, ?:, match, ?->, elseif, case). Přesun by změnil chování programu.",
+		"extractInString": "Vyberte celý řetězec, ne jeho část.",
+		"extractInvalidName": "Toto není platný název proměnné.",
+		"extractLoop": "Tento výraz se vyhodnocuje v každém průchodu smyčky. Přesun před smyčku by změnil chování programu.",
+		"extractName": "Název nové proměnné",
+		"extractNoBlock": "Příkaz není ve složených závorkách. Nejdřív je přidejte.",
+		"extractNoExpression": "Vyberte právě jeden úplný výraz.",
+		"extractNotExtractable": "Tento výraz tady nejde přesunout do proměnné.",
+		"extractSideEffects": "Tento výraz přiřazuje, zvyšuje, yielduje nebo vyhazuje výjimku. Přesun by mohl změnit pořadí účinků.",
+		"extractTaken": "Proměnná s tímto názvem už v tomto rozsahu existuje.",
 		"someFilesFailed": "Některé soubory nešlo změnit."
 	},
 	"run": {

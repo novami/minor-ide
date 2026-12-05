@@ -458,6 +458,7 @@
 		"duplicateLine": "Duplicar línea",
 		"edit": "Edición",
 		"enterFullScreen": "Entrar en pantalla completa",
+		"extractVariable": "Extraer variable…",
 		"file": "Archivo",
 		"findAndReplace": "Buscar y reemplazar…",
 		"findUsages": "Buscar usos",
@@ -610,6 +611,17 @@
 	},
 	"refactor": {
 		"changesInfo": "Los archivos abiertos cambian en sus editores y se pueden deshacer allí. Los demás se guardan de inmediato y sus versiones anteriores quedan en el historial local.",
+		"extractAssignmentTarget": "A esta expresión se le asigna un valor, no se puede mover a una variable.",
+		"extractConditional": "Esta expresión puede no ejecutarse siempre (&&, ||, ??, ?:, match, ?->, elseif, case). Moverla cambiaría el comportamiento del programa.",
+		"extractInString": "Selecciona la cadena completa, no una parte.",
+		"extractInvalidName": "Este no es un nombre de variable válido.",
+		"extractLoop": "Esta expresión se ejecuta en cada vuelta de un bucle. Moverla antes del bucle cambiaría el comportamiento del programa.",
+		"extractName": "Nombre de la nueva variable",
+		"extractNoBlock": "La instrucción no está entre llaves. Agrégalas primero.",
+		"extractNoExpression": "Selecciona exactamente una expresión completa.",
+		"extractNotExtractable": "Esta expresión no se puede mover a una variable aquí.",
+		"extractSideEffects": "Esta expresión asigna, incrementa, usa yield o lanza una excepción. Moverla podría cambiar el orden de los efectos.",
+		"extractTaken": "Ya existe una variable con este nombre en este ámbito.",
 		"someFilesFailed": "No se pudieron modificar algunos archivos."
 	},
 	"run": {

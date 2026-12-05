@@ -458,6 +458,7 @@
 		"duplicateLine": "Zeile duplizieren",
 		"edit": "Bearbeiten",
 		"enterFullScreen": "Vollbildmodus aktivieren",
+		"extractVariable": "Variable extrahieren…",
 		"file": "Ablage",
 		"findAndReplace": "Suchen und Ersetzen…",
 		"findUsages": "Verwendungen suchen",
@@ -610,6 +611,17 @@
 	},
 	"refactor": {
 		"changesInfo": "Geöffnete Dateien werden in ihren Editoren geändert und können dort widerrufen werden. Andere Dateien werden sofort gesichert, ihre alten Versionen bleiben im lokalen Verlauf.",
+		"extractAssignmentTarget": "Diesem Ausdruck wird zugewiesen, er lässt sich nicht in eine Variable verschieben.",
+		"extractConditional": "Dieser Ausdruck wird nicht immer ausgewertet (&&, ||, ??, ?:, match, ?->, elseif, case). Das Verschieben würde das Verhalten ändern.",
+		"extractInString": "Wählen Sie die ganze Zeichenkette, nicht einen Teil.",
+		"extractInvalidName": "Das ist kein gültiger Variablenname.",
+		"extractLoop": "Dieser Ausdruck wird bei jedem Schleifendurchlauf ausgewertet. Das Verschieben vor die Schleife würde das Verhalten ändern.",
+		"extractName": "Name der neuen Variable",
+		"extractNoBlock": "Die Anweisung steht nicht in geschweiften Klammern. Fügen Sie diese zuerst hinzu.",
+		"extractNoExpression": "Wählen Sie genau einen vollständigen Ausdruck.",
+		"extractNotExtractable": "Dieser Ausdruck lässt sich hier nicht in eine Variable verschieben.",
+		"extractSideEffects": "Dieser Ausdruck weist zu, erhöht, liefert per yield oder wirft. Das Verschieben könnte die Reihenfolge der Effekte ändern.",
+		"extractTaken": "Eine Variable mit diesem Namen gibt es in diesem Bereich schon.",
 		"someFilesFailed": "Einige Dateien konnten nicht geändert werden."
 	},
 	"run": {
