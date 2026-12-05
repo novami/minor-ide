@@ -624,6 +624,20 @@
 		"openQuickly": "Rychle otevřít",
 		"recentFiles": "Nedávné soubory"
 	},
+	"rebase": {
+		"abort": "Zrušit rebase",
+		"abortDetail": "Větev se vrátí do stavu před rebase.",
+		"abortQuestion": "Zrušit rebase?",
+		"continueRebase": "Pokračovat v rebase",
+		"detail": "Commity této větve se znovu přehrají nad ní jako nové commity. Při konfliktu ho vyřešte a v menu větví zvolte Pokračovat v rebase.",
+		"pushedDetail": "Z měněných commitů je {count} už na vzdáleném repozitáři. Push pak bude odmítnut, protože tato aplikace nikdy nevynucuje. Udělejte ho v terminálu.",
+		"question": "Rebase větve „{current}“ na „{name}“?",
+		"rebase": "Rebase",
+		"rebaseOnto": "Rebase na",
+		"skip": "Přeskočit commit",
+		"skipDetail": "Jeho změny se do přeskládané větve nedostanou.",
+		"skipQuestion": "Přeskočit tento commit?"
+	},
 	"refactor": {
 		"changesInfo": "Otevřené soubory se změní v editoru a jde to tam vrátit. Ostatní soubory se hned uloží, jejich staré verze zůstanou v Místní historii.",
 		"someFilesFailed": "Některé soubory nešlo změnit."

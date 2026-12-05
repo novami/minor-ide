@@ -899,6 +899,20 @@
 		"openQuickly": "Open Quickly",
 		"recentFiles": "Recent Files"
 	},
+	"rebase": {
+		"abort": "Abort Rebase",
+		"abortDetail": "The branch returns to the state before the rebase.",
+		"abortQuestion": "Abort the rebase?",
+		"continueRebase": "Continue Rebase",
+		"detail": "The commits of this branch are replayed on top of it as new commits. With a conflict, resolve it and choose Continue Rebase in the branch menu.",
+		"pushedDetail": "{count} of the commits that change are already on the remote. A push is then refused, because this app never forces one. That has to be done in a terminal.",
+		"question": "Rebase “{current}” onto “{name}”?",
+		"rebase": "Rebase",
+		"rebaseOnto": "Rebase onto",
+		"skip": "Skip Commit",
+		"skipDetail": "Its changes are left out of the rebased branch.",
+		"skipQuestion": "Skip this commit?"
+	},
 	"refactor": {
 		"changesInfo": "Open files change in their editors and can be undone there. Other files are saved at once, their old versions stay in Local History.",
 		"someFilesFailed": "Some files could not be changed."

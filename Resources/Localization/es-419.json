@@ -582,6 +582,20 @@
 		"openQuickly": "Abrir rápidamente",
 		"recentFiles": "Archivos recientes"
 	},
+	"rebase": {
+		"abort": "Cancelar rebase",
+		"abortDetail": "La rama vuelve al estado anterior al rebase.",
+		"abortQuestion": "¿Cancelar el rebase?",
+		"continueRebase": "Continuar rebase",
+		"detail": "Los commits de esta rama se reaplican encima como commits nuevos. Si hay un conflicto, resuélvelo y elige Continuar rebase en el menú de ramas.",
+		"pushedDetail": "{count} de los commits que cambian ya están en el remoto. Después se rechazará el push, porque esta app nunca lo fuerza. Hay que hacerlo en una terminal.",
+		"question": "¿Hacer rebase de «{current}» sobre «{name}»?",
+		"rebase": "Rebase",
+		"rebaseOnto": "Rebase sobre",
+		"skip": "Omitir commit",
+		"skipDetail": "Sus cambios no entrarán en la rama reconstruida.",
+		"skipQuestion": "¿Omitir este commit?"
+	},
 	"refactor": {
 		"changesInfo": "Los archivos abiertos cambian en sus editores y se pueden deshacer allí. Los demás se guardan de inmediato y sus versiones anteriores quedan en el historial local.",
 		"someFilesFailed": "No se pudieron modificar algunos archivos."

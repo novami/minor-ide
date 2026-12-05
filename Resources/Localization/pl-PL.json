@@ -624,6 +624,20 @@
 		"openQuickly": "Otwórz szybko",
 		"recentFiles": "Ostatnie pliki"
 	},
+	"rebase": {
+		"abort": "Przerwij rebase",
+		"abortDetail": "Gałąź wróci do stanu sprzed rebase.",
+		"abortQuestion": "Przerwać rebase?",
+		"continueRebase": "Kontynuuj rebase",
+		"detail": "Commity tej gałęzi zostaną odtworzone na wierzchu jako nowe commity. Przy konflikcie rozwiąż go i wybierz w menu gałęzi Kontynuuj rebase.",
+		"pushedDetail": "{count} zmienianych commitów jest już na zdalnym repozytorium. Push zostanie wtedy odrzucony, bo ta aplikacja nigdy go nie wymusza. Trzeba to zrobić w terminalu.",
+		"question": "Zrobić rebase „{current}” na „{name}”?",
+		"rebase": "Rebase",
+		"rebaseOnto": "Rebase na",
+		"skip": "Pomiń commit",
+		"skipDetail": "Jego zmian nie będzie w przebudowanej gałęzi.",
+		"skipQuestion": "Pominąć ten commit?"
+	},
 	"refactor": {
 		"changesInfo": "Otwarte pliki zmieniają się w swoich edytorach i można tam cofnąć zmiany. Pozostałe pliki są zapisywane od razu, ich stare wersje zostają w Historii lokalnej.",
 		"someFilesFailed": "Nie udało się zmienić niektórych plików."

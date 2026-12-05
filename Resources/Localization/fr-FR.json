@@ -583,6 +583,20 @@
 		"openQuickly": "Ouverture rapide",
 		"recentFiles": "Fichiers récents"
 	},
+	"rebase": {
+		"abort": "Annuler le rebase",
+		"abortDetail": "La branche revient à l’état d’avant le rebase.",
+		"abortQuestion": "Annuler le rebase ?",
+		"continueRebase": "Poursuivre le rebase",
+		"detail": "Les commits de cette branche sont rejoués par-dessus comme de nouveaux commits. En cas de conflit, résolvez-le et choisissez Poursuivre le rebase dans le menu des branches.",
+		"pushedDetail": "{count} des commits modifiés sont déjà sur le dépôt distant. Un push sera alors refusé, car cette application ne force jamais. Il faut le faire dans un terminal.",
+		"question": "Rebaser « {current} » sur « {name} » ?",
+		"rebase": "Rebaser",
+		"rebaseOnto": "Rebaser sur",
+		"skip": "Ignorer le commit",
+		"skipDetail": "Ses changements ne seront pas dans la branche rebasée.",
+		"skipQuestion": "Ignorer ce commit ?"
+	},
 	"refactor": {
 		"changesInfo": "Les fichiers ouverts sont modifiés dans leurs éditeurs, où les modifications peuvent être annulées. Les autres fichiers sont enregistrés immédiatement, leurs anciennes versions restent dans l’historique local.",
 		"someFilesFailed": "Certains fichiers n’ont pas pu être modifiés."

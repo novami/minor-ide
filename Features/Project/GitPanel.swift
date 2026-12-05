@@ -264,11 +264,12 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		let hasConflict = state.changes.contains { $0.kind == .conflicted }
 		// Amend may change only the message, a finished merge may have nothing staged.
 		let hasContent = staged > 0 || amend.state == .on || isMerging || isCherryPicking
-		commitButton.isEnabled = ready && hasMessage && hasContent && !hasConflict
+		commitButton.isEnabled = ready && hasMessage && hasContent && !hasConflict && !isRebasing
 	}
 
 	private var isMerging: Bool { isOpen("MERGE_HEAD") }
 	private var isCherryPicking: Bool { isOpen("CHERRY_PICK_HEAD") }
+	private var isRebasing: Bool { isOpen("rebase-merge") || isOpen("rebase-apply") }
 
 	private func isOpen(_ marker: String) -> Bool {
 		guard let root, let git = GitHead.gitDirectory(for: root) else { return false }
@@ -453,9 +454,10 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		if !branches.remote.isEmpty { menu.addItem(.separator()) }
 		for name in branches.remote { _ = add(name, #selector(pickRemote(_:)), name) }
 		let others = branches.local.filter { $0 != state.branch }
-		if !others.isEmpty, state.branch != nil {
+		if !others.isEmpty, state.branch != nil, !isRebasing {
 			menu.addItem(.separator())
 			for (title, action) in [(Strings.git.merge, #selector(mergeBranch(_:))),
+			                        (Strings.rebase.rebaseOnto, #selector(rebaseBranch(_:))),
 			                        (Strings.git.deleteBranch, #selector(deleteBranch(_:)))] {
 				let submenu = NSMenu()
 				for name in others {
@@ -469,6 +471,13 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		if isMerging {
 			menu.addItem(.separator())
 			_ = add(Strings.git.abortMerge, #selector(abortMerge(_:)))
+		}
+		if isRebasing {
+			menu.addItem(.separator())
+			let noConflicts = !state.changes.contains { $0.kind == .conflicted }
+			_ = add(Strings.rebase.continueRebase, #selector(continueRebase(_:))).isEnabled = noConflicts
+			_ = add(Strings.rebase.skip, #selector(skipRebase(_:)))
+			_ = add(Strings.rebase.abort, #selector(abortRebase(_:)))
 		}
 		if isCherryPicking {
 			menu.addItem(.separator())
@@ -516,6 +525,46 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		}
 	}
 
+	@objc private func rebaseBranch(_ sender: NSMenuItem) {
+		guard let name = sender.representedObject as? String, let current = state.branch, let window = view.window,
+		      project.isTrusted, !busy, !isMerging, !isCherryPicking, let root else { return }
+		let upstream = state.upstream
+		Task {
+			var pushed = 0
+			if let upstream, let git = await ToolsModel.shared.gitTool() {
+				pushed = await Task.detached(priority: .userInitiated) { git.pushedCommitsRewritten(onto: name, upstream: upstream, in: root) }.value
+			}
+			let alert = NSAlert()
+			alert.messageText = Strings.rebase.question(current: current, name: name)
+			alert.informativeText = Strings.rebase.detail + (pushed > 0 ? "\n\n" + Strings.rebase.pushedDetail(count: pushed) : "")
+			alert.addButton(withTitle: Strings.rebase.rebase).hasDestructiveAction = pushed > 0
+			alert.addButton(withTitle: Strings.common.cancel)
+			alert.beginSheetModal(for: window) { [weak self] response in
+				guard response == .alertFirstButtonReturn, let self, saveProject() else { return }
+				perform { $0.rebase(onto: name, in: $1) }
+			}
+		}
+	}
+
+	@objc private func continueRebase(_ sender: Any?) {
+		guard saveProject() else { return }
+		perform { $0.rebase(.continue, in: $1) }
+	}
+
+	@objc private func skipRebase(_ sender: Any?) {
+		confirm(Strings.rebase.skipQuestion, detail: Strings.rebase.skipDetail, button: Strings.rebase.skip, destructive: true) { [weak self] in
+			guard let self, saveProject() else { return }
+			perform { $0.rebase(.skip, in: $1) }
+		}
+	}
+
+	@objc private func abortRebase(_ sender: Any?) {
+		confirm(Strings.rebase.abortQuestion, detail: Strings.rebase.abortDetail, button: Strings.rebase.abort, destructive: true) { [weak self] in
+			guard let self, saveProject() else { return }
+			perform { $0.rebase(.abort, in: $1) }
+		}
+	}
+
 	@objc private func abortCherryPick(_ sender: Any?) {
 		confirm(Strings.cherryPick.abortQuestion, detail: Strings.cherryPick.abortDetail, button: Strings.cherryPick.abort,
 		        destructive: true) { [weak self] in
@@ -527,7 +576,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	/// Git › Cherry-Pick…
 	@objc func showCherryPick(_ sender: Any?) {
 		guard project.isTrusted, isRepository, !busy, let root, let current = state.branch,
-		      !isMerging, !isCherryPicking else { return }
+		      !isMerging, !isCherryPicking, !isRebasing else { return }
 		let others = branches.local.filter { $0 != current }
 		guard !others.isEmpty else { return show(Strings.cherryPick.noBranches, detail: "") }
 		if let cherryPickWindow { return cherryPickWindow.window.makeKeyAndOrderFront(nil) }

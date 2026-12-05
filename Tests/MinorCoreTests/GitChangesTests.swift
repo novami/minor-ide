@@ -209,4 +209,36 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertTrue(try git.missingCommits(from: "other", in: root).get().isEmpty)
 		XCTAssertThrowsError(try git.cherryPick(["--abort"], in: root).get())
 	}
+
+	func testRebaseOntoAnotherBranchAndAbortAConflict() throws {
+		try write("a.txt", "one\n")
+		try git.stage(["a.txt"], in: root).get()
+		try git.commit(message: "first", amend: false, in: root).get()
+		XCTAssertEqual(git.run(["switch", "-q", "-c", "feature"], in: root)?.status, 0)
+		try write("f.txt", "f\n")
+		try git.stage(["f.txt"], in: root).get()
+		try git.commit(message: "feature", amend: false, in: root).get()
+		XCTAssertEqual(git.run(["switch", "-q", "main"], in: root)?.status, 0)
+		try write("m.txt", "m\n")
+		try git.stage(["m.txt"], in: root).get()
+		try git.commit(message: "main", amend: false, in: root).get()
+		XCTAssertEqual(git.run(["switch", "-q", "feature"], in: root)?.status, 0)
+		try git.rebase(onto: "main", in: root).get()
+		XCTAssertNotNil(read("m.txt"))
+		XCTAssertNotNil(read("f.txt"))
+		// A conflict leaves the rebase open until it is aborted.
+		XCTAssertEqual(git.run(["switch", "-q", "main"], in: root)?.status, 0)
+		try write("a.txt", "main\n")
+		try git.stage(["a.txt"], in: root).get()
+		try git.commit(message: "main a", amend: false, in: root).get()
+		XCTAssertEqual(git.run(["switch", "-q", "feature"], in: root)?.status, 0)
+		try write("a.txt", "feature\n")
+		try git.stage(["a.txt"], in: root).get()
+		try git.commit(message: "feature a", amend: false, in: root).get()
+		XCTAssertThrowsError(try git.rebase(onto: "main", in: root).get())
+		XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent(".git/rebase-merge").path))
+		try git.rebase(.abort, in: root).get()
+		XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(".git/rebase-merge").path))
+		XCTAssertEqual(read("a.txt"), "feature\n")
+	}
 }
