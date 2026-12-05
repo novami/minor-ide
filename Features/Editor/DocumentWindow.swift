@@ -621,6 +621,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	@objc func showParameterInfo(_ sender: Any?) { focusedPane.signatureHelp?.invoke() }
 	@objc func showQuickActions(_ sender: Any?) { focusedPane.codeActions?.showActions() }
 	@objc func renameSymbol(_ sender: Any?) { focusedPane.codeActions?.rename() }
+	@objc func extractVariable(_ sender: Any?) { focusedPane.codeActions?.extractVariable() }
 	@objc func formatCode(_ sender: Any?) { focusedPane.codeActions?.format() }
 
 	/// Navigate › Next Problem (F2) / Previous Problem (⇧F2) in the focused file, with its message.
@@ -758,6 +759,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(showParameterInfo(_:)): return focusedPane.signatureHelp?.isAvailable ?? false
 		case #selector(showQuickActions(_:)): return focusedPane.codeActions?.canShowActions ?? false
 		case #selector(renameSymbol(_:)): return focusedPane.codeActions?.canRename ?? false
+		case #selector(extractVariable(_:)): return focusedPane.codeActions?.canExtractVariable ?? false
 		case #selector(formatCode(_:)): return focusedPane.codeActions?.canFormat ?? false
 		case #selector(navigateBack(_:)): return project?.jumps.canGoBack ?? false
 		case #selector(nextProblem(_:)), #selector(previousProblem(_:)): return focusedPane.editor.document.hasDiagnostics

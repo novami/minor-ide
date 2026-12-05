@@ -459,6 +459,7 @@
 		"duplicateLine": "Dupliquer la ligne",
 		"edit": "Édition",
 		"enterFullScreen": "Passer en plein écran",
+		"extractVariable": "Extraire la variable…",
 		"file": "Fichier",
 		"findAndReplace": "Rechercher et remplacer…",
 		"findUsages": "Rechercher les utilisations",
@@ -611,6 +612,17 @@
 	},
 	"refactor": {
 		"changesInfo": "Les fichiers ouverts sont modifiés dans leurs éditeurs, où les modifications peuvent être annulées. Les autres fichiers sont enregistrés immédiatement, leurs anciennes versions restent dans l’historique local.",
+		"extractAssignmentTarget": "Cette expression reçoit une affectation, elle ne peut pas être déplacée dans une variable.",
+		"extractConditional": "Cette expression peut ne pas être évaluée à chaque fois (&&, ||, ??, ?:, match, ?->, elseif, case). La déplacer changerait le comportement du programme.",
+		"extractInString": "Sélectionnez toute la chaîne, pas une partie.",
+		"extractInvalidName": "Ce n'est pas un nom de variable valide.",
+		"extractLoop": "Cette expression est évaluée à chaque tour de boucle. La déplacer avant la boucle changerait le comportement du programme.",
+		"extractName": "Nom de la nouvelle variable",
+		"extractNoBlock": "L'instruction n'est pas entre accolades. Ajoutez-les d'abord.",
+		"extractNoExpression": "Sélectionnez exactement une expression complète.",
+		"extractNotExtractable": "Cette expression ne peut pas être déplacée dans une variable ici.",
+		"extractSideEffects": "Cette expression affecte, incrémente, utilise yield ou lève une exception. La déplacer pourrait changer l'ordre des effets.",
+		"extractTaken": "Une variable portant ce nom existe déjà dans cette portée.",
 		"someFilesFailed": "Certains fichiers n’ont pas pu être modifiés."
 	},
 	"run": {

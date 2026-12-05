@@ -492,6 +492,7 @@
 		"duplicateLine": "Duplikuj wiersz",
 		"edit": "Edycja",
 		"enterFullScreen": "Włącz tryb pełnoekranowy",
+		"extractVariable": "Wyodrębnij zmienną…",
 		"file": "Plik",
 		"findAndReplace": "Znajdź i zamień…",
 		"findUsages": "Znajdź użycia",
@@ -652,6 +653,17 @@
 	},
 	"refactor": {
 		"changesInfo": "Otwarte pliki zmieniają się w swoich edytorach i można tam cofnąć zmiany. Pozostałe pliki są zapisywane od razu, ich stare wersje zostają w Historii lokalnej.",
+		"extractAssignmentTarget": "Do tego wyrażenia coś się przypisuje, nie można go przenieść do zmiennej.",
+		"extractConditional": "To wyrażenie może nie być wykonywane za każdym razem (&&, ||, ??, ?:, match, ?->, elseif, case). Przeniesienie zmieniłoby działanie programu.",
+		"extractInString": "Zaznacz cały ciąg znaków, a nie jego część.",
+		"extractInvalidName": "To nie jest poprawna nazwa zmiennej.",
+		"extractLoop": "To wyrażenie jest obliczane w każdym obiegu pętli. Przeniesienie przed pętlę zmieniłoby działanie programu.",
+		"extractName": "Nazwa nowej zmiennej",
+		"extractNoBlock": "Instrukcja nie jest w nawiasach klamrowych. Najpierw je dodaj.",
+		"extractNoExpression": "Zaznacz dokładnie jedno pełne wyrażenie.",
+		"extractNotExtractable": "Tego wyrażenia nie można tu przenieść do zmiennej.",
+		"extractSideEffects": "To wyrażenie przypisuje, zwiększa, używa yield lub rzuca wyjątek. Przeniesienie mogłoby zmienić kolejność efektów.",
+		"extractTaken": "Zmienna o tej nazwie już istnieje w tym zakresie.",
 		"someFilesFailed": "Nie udało się zmienić niektórych plików."
 	},
 	"run": {

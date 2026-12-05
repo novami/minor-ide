@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Extract Variable: Refactor › Extract Variable (⌥⌘V) moves the selected PHP expression into a new variable assigned before its statement. Expressions that may not run every time, run on every loop pass, are assigned to or have side effects are refused.
+
 - Bookmarks: Navigate › Toggle Bookmark (⌘F3) marks a line of a project file, F3 and ⇧F3 jump to the next or previous one, also into other files, Show Bookmarks lists them in the bottom panel. They follow edits and are kept per project.
 
 - TODO: Navigate › Show TODOs searches the project for TODO, FIXME, HACK and XXX markers in the Search section.

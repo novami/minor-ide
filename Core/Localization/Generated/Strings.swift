@@ -745,6 +745,7 @@ nonisolated extension L10n {
 			"duplicateLine": "Duplicate Line",
 			"edit": "Edit",
 			"enterFullScreen": "Enter Full Screen",
+			"extractVariable": "Extract Variable…",
 			"file": "File",
 			"findAndReplace": "Find and Replace…",
 			"findUsages": "Find Usages",
@@ -931,6 +932,17 @@ nonisolated extension L10n {
 		},
 		"refactor": {
 			"changesInfo": "Open files change in their editors and can be undone there. Other files are saved at once, their old versions stay in Local History.",
+			"extractAssignmentTarget": "This expression is assigned to and cannot be moved into a variable.",
+			"extractConditional": "This expression may not run every time (&&, ||, ??, ?:, match, ?->, elseif, case). Moving it would change what the program does.",
+			"extractInString": "Select the whole string, not a part of it.",
+			"extractInvalidName": "This is not a valid variable name.",
+			"extractLoop": "This expression runs on every pass of a loop. Moving it before the loop would change what the program does.",
+			"extractName": "Name of the new variable",
+			"extractNoBlock": "The statement is not inside braces. Add them first.",
+			"extractNoExpression": "Select exactly one complete expression.",
+			"extractNotExtractable": "This expression cannot be moved into a variable here.",
+			"extractSideEffects": "This expression assigns, increments, yields or throws. Moving it could change the order of effects.",
+			"extractTaken": "A variable with this name already exists in this scope.",
 			"someFilesFailed": "Some files could not be changed."
 		},
 		"run": {
@@ -1728,6 +1740,7 @@ nonisolated public enum Strings {
 		public static var duplicateLine: String { L10n.string("menu.duplicateLine") }
 		public static var edit: String { L10n.string("menu.edit") }
 		public static var enterFullScreen: String { L10n.string("menu.enterFullScreen") }
+		public static var extractVariable: String { L10n.string("menu.extractVariable") }
 		public static var file: String { L10n.string("menu.file") }
 		public static var findAndReplace: String { L10n.string("menu.findAndReplace") }
 		public static var findUsages: String { L10n.string("menu.findUsages") }
@@ -1902,6 +1915,17 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum refactor {
 		public static var changesInfo: String { L10n.string("refactor.changesInfo") }
+		public static var extractAssignmentTarget: String { L10n.string("refactor.extractAssignmentTarget") }
+		public static var extractConditional: String { L10n.string("refactor.extractConditional") }
+		public static var extractInString: String { L10n.string("refactor.extractInString") }
+		public static var extractInvalidName: String { L10n.string("refactor.extractInvalidName") }
+		public static var extractLoop: String { L10n.string("refactor.extractLoop") }
+		public static var extractName: String { L10n.string("refactor.extractName") }
+		public static var extractNoBlock: String { L10n.string("refactor.extractNoBlock") }
+		public static var extractNoExpression: String { L10n.string("refactor.extractNoExpression") }
+		public static var extractNotExtractable: String { L10n.string("refactor.extractNotExtractable") }
+		public static var extractSideEffects: String { L10n.string("refactor.extractSideEffects") }
+		public static var extractTaken: String { L10n.string("refactor.extractTaken") }
 		public static var someFilesFailed: String { L10n.string("refactor.someFilesFailed") }
 	}
 	nonisolated public enum run {
