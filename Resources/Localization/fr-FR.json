@@ -311,6 +311,10 @@
 		"tabs": "Tabulations"
 	},
 	"git": {
+		"abortMergeDetail": "Les fichiers retrouvent leur état d’avant la fusion.",
+		"abortMergeQuestion": "Annuler la fusion ?",
+		"deleteBranchDetail": "Git ne supprime une branche que si ses commits sont fusionnés ailleurs.",
+		"deleteBranchQuestion": "Supprimer la branche « {name} » ?",
 		"discardDetail": "Les fichiers reviennent à leur état du dernier commit. Leurs versions actuelles sont placées dans la Corbeille.",
 		"discardQuestion": "Annuler les modifications de « {name} » ?",
 		"discardSeveralQuestion": {
@@ -319,6 +323,8 @@
 		},
 		"failed": "La commande Git a échoué.",
 		"inCommit": "Inclure {name} dans le commit",
+		"mergeDetail": "Les fichiers en conflit restent ouverts pour être résolus, puis un commit termine la fusion.",
+		"mergeQuestion": "Fusionner « {name} » dans « {current} » ?",
 		"newBranchDetail": "La branche part du commit actuel et emporte les modifications non validées.",
 		"noDiff": "Un fichier binaire ou très volumineux n’a pas de comparaison.",
 		"noRepository": "Ce n’est pas un dépôt Git.",

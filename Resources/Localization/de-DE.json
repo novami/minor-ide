@@ -310,6 +310,10 @@
 		"tabs": "Tabulatoren"
 	},
 	"git": {
+		"abortMergeDetail": "Die Dateien kehren in den Zustand vor der Zusammenführung zurück.",
+		"abortMergeQuestion": "Zusammenführung abbrechen?",
+		"deleteBranchDetail": "Git löscht einen Branch nur, wenn seine Commits anderswo zusammengeführt sind.",
+		"deleteBranchQuestion": "Den Branch „{name}“ löschen?",
 		"discardDetail": "Die Dateien kehren zu ihrem Stand im letzten Commit zurück. Ihre aktuellen Versionen werden in den Papierkorb gelegt.",
 		"discardQuestion": "Die Änderungen an „{name}“ verwerfen?",
 		"discardSeveralQuestion": {
@@ -318,6 +322,8 @@
 		},
 		"failed": "Der Git-Befehl ist fehlgeschlagen.",
 		"inCommit": "{name} in den Commit aufnehmen",
+		"mergeDetail": "Dateien mit Konflikten bleiben zum Lösen offen, die Zusammenführung schließen Sie mit einem Commit ab.",
+		"mergeQuestion": "„{name}“ in „{current}“ zusammenführen?",
 		"newBranchDetail": "Der Branch beginnt beim aktuellen Commit und nimmt die nicht committeten Änderungen mit.",
 		"noDiff": "Eine Binärdatei oder eine sehr große Datei hat keinen Vergleich.",
 		"noRepository": "Kein Git-Repository.",

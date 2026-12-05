@@ -338,6 +338,10 @@
 		"tabs": "Tabulátory"
 	},
 	"git": {
+		"abortMergeDetail": "Soubory se vrátí do stavu před sloučením.",
+		"abortMergeQuestion": "Přerušit sloučení?",
+		"deleteBranchDetail": "Git větev smaže, jen když jsou její commity sloučené jinde.",
+		"deleteBranchQuestion": "Smazat větev „{name}“?",
 		"discardDetail": "Soubory se vrátí do stavu z posledního commitu. Jejich současné verze se přesunou do Koše.",
 		"discardQuestion": "Zahodit změny v souboru „{name}“?",
 		"discardSeveralQuestion": {
@@ -348,6 +352,8 @@
 		},
 		"failed": "Příkaz Gitu selhal.",
 		"inCommit": "Zahrnout {name} do commitu",
+		"mergeDetail": "Soubory s konflikty zůstanou k vyřešení, sloučení dokončíte commitem.",
+		"mergeQuestion": "Sloučit „{name}“ do „{current}“?",
 		"newBranchDetail": "Větev začne na současném commitu a vezme s sebou necommitnuté změny.",
 		"noDiff": "Binární nebo velmi velký soubor nelze porovnat.",
 		"noRepository": "Složka není repozitář Git.",

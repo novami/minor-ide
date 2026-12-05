@@ -446,7 +446,64 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		}
 		if !branches.remote.isEmpty { menu.addItem(.separator()) }
 		for name in branches.remote { _ = add(name, #selector(pickRemote(_:)), name) }
+		let others = branches.local.filter { $0 != state.branch }
+		if !others.isEmpty, state.branch != nil {
+			menu.addItem(.separator())
+			for (title, action) in [(Strings.git.merge, #selector(mergeBranch(_:))),
+			                        (Strings.git.deleteBranch, #selector(deleteBranch(_:)))] {
+				let submenu = NSMenu()
+				for name in others {
+					let item = submenu.addItem(withTitle: name, action: action, keyEquivalent: "")
+					item.target = self
+					item.representedObject = name
+				}
+				menu.addItem(withTitle: title, action: nil, keyEquivalent: "").submenu = submenu
+			}
+		}
+		if isMerging {
+			menu.addItem(.separator())
+			_ = add(Strings.git.abortMerge, #selector(abortMerge(_:)))
+		}
 		branchButton.menu = menu
+	}
+
+	/// Asks first, then runs the command.
+	private func confirm(_ question: String, detail: String, button: String, destructive: Bool = false,
+	                     then command: @escaping () -> Void) {
+		guard let window = view.window, project.isTrusted, !busy else { return }
+		let alert = NSAlert()
+		alert.messageText = question
+		alert.informativeText = detail
+		alert.addButton(withTitle: button).hasDestructiveAction = destructive
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.beginSheetModal(for: window) { response in
+			if response == .alertFirstButtonReturn { command() }
+		}
+	}
+
+	@objc private func mergeBranch(_ sender: NSMenuItem) {
+		guard let name = sender.representedObject as? String, let current = state.branch else { return }
+		confirm(Strings.git.mergeQuestion(name: name, current: current), detail: Strings.git.mergeDetail,
+		        button: Strings.git.merge) { [weak self] in
+			guard let self, saveProject() else { return }
+			perform { $0.merge(name, in: $1) }
+		}
+	}
+
+	@objc private func deleteBranch(_ sender: NSMenuItem) {
+		guard let name = sender.representedObject as? String else { return }
+		confirm(Strings.git.deleteBranchQuestion(name: name), detail: Strings.git.deleteBranchDetail,
+		        button: Strings.git.deleteBranch, destructive: true) { [weak self] in
+			self?.perform { $0.deleteBranch(name, in: $1) }
+		}
+	}
+
+	@objc private func abortMerge(_ sender: Any?) {
+		confirm(Strings.git.abortMergeQuestion, detail: Strings.git.abortMergeDetail, button: Strings.git.abortMerge,
+		        destructive: true) { [weak self] in
+			guard let self, saveProject() else { return }
+			perform { $0.abortMerge(in: $1) }
+		}
 	}
 
 	@objc private func pickLocal(_ sender: NSMenuItem) {

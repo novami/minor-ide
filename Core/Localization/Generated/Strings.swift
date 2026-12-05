@@ -79,6 +79,7 @@ nonisolated extension L10n {
 				"format.lineEndingCR",
 				"format.lineEndingCRLF",
 				"format.lineEndingLF",
+				"git.abortMerge",
 				"git.added",
 				"git.amend",
 				"git.branch",
@@ -89,11 +90,13 @@ nonisolated extension L10n {
 				"git.committing",
 				"git.conflicted",
 				"git.createBranch",
+				"git.deleteBranch",
 				"git.deleted",
 				"git.detached",
 				"git.discard",
 				"git.fetch",
 				"git.fetching",
+				"git.merge",
 				"git.message",
 				"git.modified",
 				"git.newBranch",
@@ -534,6 +537,9 @@ nonisolated extension L10n {
 			"tabs": "Tabs"
 		},
 		"git": {
+			"abortMerge": "Abort Merge",
+			"abortMergeDetail": "The files return to their state before the merge.",
+			"abortMergeQuestion": "Abort the merge?",
 			"added": "Added",
 			"amend": "Amend last commit",
 			"branch": "Branch",
@@ -544,6 +550,9 @@ nonisolated extension L10n {
 			"committing": "Committing…",
 			"conflicted": "Conflict",
 			"createBranch": "Create Branch",
+			"deleteBranch": "Delete Branch",
+			"deleteBranchDetail": "Git deletes a branch only when its commits are merged elsewhere.",
+			"deleteBranchQuestion": "Delete the branch “{name}”?",
 			"deleted": "Deleted",
 			"detached": "Detached HEAD",
 			"discard": "Discard Changes",
@@ -557,6 +566,9 @@ nonisolated extension L10n {
 			"fetch": "Fetch",
 			"fetching": "Fetching…",
 			"inCommit": "Include {name} in the commit",
+			"merge": "Merge",
+			"mergeDetail": "Files with conflicts stay open for you to resolve, then commit to finish the merge.",
+			"mergeQuestion": "Merge “{name}” into “{current}”?",
 			"message": "Commit message",
 			"modified": "Modified",
 			"newBranch": "New Branch",
@@ -1389,6 +1401,9 @@ nonisolated public enum Strings {
 		public static var tabs: String { L10n.string("format.tabs") }
 	}
 	nonisolated public enum git {
+		public static var abortMerge: String { L10n.string("git.abortMerge") }
+		public static var abortMergeDetail: String { L10n.string("git.abortMergeDetail") }
+		public static var abortMergeQuestion: String { L10n.string("git.abortMergeQuestion") }
 		public static var added: String { L10n.string("git.added") }
 		public static var amend: String { L10n.string("git.amend") }
 		public static var branch: String { L10n.string("git.branch") }
@@ -1399,6 +1414,9 @@ nonisolated public enum Strings {
 		public static var committing: String { L10n.string("git.committing") }
 		public static var conflicted: String { L10n.string("git.conflicted") }
 		public static var createBranch: String { L10n.string("git.createBranch") }
+		public static var deleteBranch: String { L10n.string("git.deleteBranch") }
+		public static var deleteBranchDetail: String { L10n.string("git.deleteBranchDetail") }
+		public static func deleteBranchQuestion(name: some CustomStringConvertible) -> String { L10n.string("git.deleteBranchQuestion", ["name": .text(String(describing: name))]) }
 		public static var deleted: String { L10n.string("git.deleted") }
 		public static var detached: String { L10n.string("git.detached") }
 		public static var discard: String { L10n.string("git.discard") }
@@ -1409,6 +1427,9 @@ nonisolated public enum Strings {
 		public static var fetch: String { L10n.string("git.fetch") }
 		public static var fetching: String { L10n.string("git.fetching") }
 		public static func inCommit(name: some CustomStringConvertible) -> String { L10n.string("git.inCommit", ["name": .text(String(describing: name))]) }
+		public static var merge: String { L10n.string("git.merge") }
+		public static var mergeDetail: String { L10n.string("git.mergeDetail") }
+		public static func mergeQuestion(name: some CustomStringConvertible, current: some CustomStringConvertible) -> String { L10n.string("git.mergeQuestion", ["name": .text(String(describing: name)), "current": .text(String(describing: current))]) }
 		public static var message: String { L10n.string("git.message") }
 		public static var modified: String { L10n.string("git.modified") }
 		public static var newBranch: String { L10n.string("git.newBranch") }

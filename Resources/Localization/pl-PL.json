@@ -338,6 +338,10 @@
 		"tabs": "Tabulatory"
 	},
 	"git": {
+		"abortMergeDetail": "Pliki wrócą do stanu sprzed scalania.",
+		"abortMergeQuestion": "Przerwać scalanie?",
+		"deleteBranchDetail": "Git usuwa gałąź tylko wtedy, gdy jej commity zostały scalone gdzie indziej.",
+		"deleteBranchQuestion": "Usunąć gałąź „{name}”?",
 		"discardDetail": "Pliki wrócą do stanu z ostatniego commita. Ich bieżące wersje trafią do Kosza.",
 		"discardQuestion": "Odrzucić zmiany w „{name}”?",
 		"discardSeveralQuestion": {
@@ -348,6 +352,8 @@
 		},
 		"failed": "Polecenie Gita się nie powiodło.",
 		"inCommit": "Dołącz {name} do commita",
+		"mergeDetail": "Pliki z konfliktami pozostają do rozwiązania, a scalanie kończy commit.",
+		"mergeQuestion": "Scalić „{name}” z „{current}”?",
 		"newBranchDetail": "Gałąź zaczyna się w bieżącym commicie i zabiera ze sobą niezatwierdzone zmiany.",
 		"noDiff": "Plik binarny lub bardzo duży nie ma porównania.",
 		"noRepository": "To nie jest repozytorium Git.",

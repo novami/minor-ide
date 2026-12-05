@@ -203,6 +203,21 @@ nonisolated extension GitTool {
 		checked(["switch", "-q", "-c", name], in: root, timeout: 600)
 	}
 
+	/// Deletes a local branch only when its commits are merged elsewhere.
+	public func deleteBranch(_ name: String, in root: URL) -> Result<Data, GitFailure> {
+		checked(["branch", "-d", "--", name], in: root)
+	}
+
+	/// Merges a local branch into the current one. Conflicts stay in the files and the merge
+	/// stays open until it is committed or aborted.
+	public func merge(_ name: String, in root: URL) -> Result<Data, GitFailure> {
+		checked(["merge", "--no-edit", "refs/heads/" + name], in: root, timeout: 600)
+	}
+
+	public func abortMerge(in root: URL) -> Result<Data, GitFailure> {
+		checked(["merge", "--abort"], in: root)
+	}
+
 	public func fetch(in root: URL, cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
 		checked(["fetch", "-q", "--all", "--prune"], in: root, timeout: 600, cancel: cancel)
 	}

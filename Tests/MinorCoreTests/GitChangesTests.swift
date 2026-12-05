@@ -112,6 +112,34 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertThrowsError(try git.createBranch("-f", in: root).get())
 	}
 
+	func testMergeAndDeleteBranch() throws {
+		func commit(_ file: String, _ text: String) throws {
+			try write(file, text)
+			_ = try git.stage([file], in: root).get()
+			_ = try git.commit(message: file, amend: false, in: root).get()
+		}
+		try commit("a.txt", "one\n")
+		_ = try git.createBranch("topic", in: root).get()
+		try commit("b.txt", "topic\n")
+		_ = try git.switchBranch("main", in: root).get()
+		XCTAssertThrowsError(try git.deleteBranch("topic", in: root).get())
+		_ = try git.merge("topic", in: root).get()
+		XCTAssertEqual(read("b.txt"), "topic\n")
+		_ = try git.deleteBranch("topic", in: root).get()
+		XCTAssertEqual(git.branches(in: root).local, ["main"])
+
+		// A conflict stays open until it is aborted.
+		_ = try git.createBranch("one", in: root).get()
+		try commit("a.txt", "from one\n")
+		_ = try git.switchBranch("main", in: root).get()
+		try commit("a.txt", "from main\n")
+		XCTAssertThrowsError(try git.merge("one", in: root).get())
+		XCTAssertEqual(try changes().first?.kind, .conflicted)
+		_ = try git.abortMerge(in: root).get()
+		XCTAssertEqual(read("a.txt"), "from main\n")
+		XCTAssertTrue(try changes().isEmpty)
+	}
+
 	func testConflictAndCommitFailure() throws {
 		let status = GitStatus.parse(Data(("# branch.head (detached)\0"
 			+ "u UU N... 100644 100644 100644 100644 a b c x y.txt\0").utf8))
