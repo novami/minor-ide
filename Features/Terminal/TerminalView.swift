@@ -66,6 +66,7 @@ final class TerminalView: NSView {
 		screen.onReply = { [unowned self] in process?.send($0) }
 		screen.onBell = { NSSound.beep() }
 		screen.onScrollbackGrew = { [unowned self] in scrollbackChanged() }
+		clipsToBounds = true // the background must not cover what is around the terminal
 		setAccessibilityElement(true)
 		setAccessibilityRole(.textArea)
 		setAccessibilityLabel(Strings.panel.terminal.label)

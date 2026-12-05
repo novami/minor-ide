@@ -146,6 +146,11 @@ final class TerminalTests: XCTestCase {
 		XCTAssertEqual(String(decoding: box.lock.withLock { box.bytes }, as: UTF8.self), "hi")
 	}
 
+	/// Without clipping its background covered the panel header above the terminal.
+	func testViewDoesNotDrawOutsideItself() {
+		XCTAssertTrue(TerminalView(frame: NSRect(x: 0, y: 0, width: 200, height: 100)).clipsToBounds)
+	}
+
 	func testOnlyWebAndMailLinksOpen() throws {
 		for address in ["http://a.test", "HTTPS://a.test/x", "mailto:a@a.test"] {
 			XCTAssertTrue(TerminalView.opens(try XCTUnwrap(URL(string: address))))
