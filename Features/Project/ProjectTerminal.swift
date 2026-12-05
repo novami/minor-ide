@@ -176,8 +176,8 @@ final class ProjectTerminal: NSObject {
 			strip.setWidth(0, forSegment: i)
 		}
 		if sessions.indices.contains(current) { strip.selectedSegment = current }
-		// A single shell needs no strip, a command shows its name and state there.
-		stripHeight.constant = sessions.count > 1 || sessions.contains { $0.command != nil } ? 28 : 0
+		// The strip holds the + button, so it stays while there is a terminal.
+		stripHeight.constant = sessions.isEmpty ? 0 : 28
 	}
 
 	private func label(of session: Session, number: Int) -> String {
