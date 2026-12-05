@@ -138,6 +138,8 @@ final class GitChangesTests: XCTestCase {
 		_ = try git.abortMerge(in: root).get()
 		XCTAssertEqual(read("a.txt"), "from main\n")
 		XCTAssertTrue(try changes().isEmpty)
+	}
+
 	func testHistoryAndBlame() throws {
 		func commit(_ text: String, _ message: String) throws {
 			try write("a.txt", text)
