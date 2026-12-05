@@ -5,6 +5,7 @@ All notable changes are listed here. The project has no tagged release yet.
 ## Unreleased
 
 - Database: the rows of a result can be exported as CSV or JSON from the result’s context menu.
+- PHP: `define('NAME', ...)` declares a constant, `instanceof` checks, `assert` and an early `return` or `throw` narrow the type of a variable, and an assignment in a branch, loop or `try` adds its type to the earlier ones instead of replacing them.
 - The Help book has a search index in every language, built into the app by a build phase.
 - Git: merging a branch into the current one, deleting a merged local branch and aborting an open merge, all from the branch menu.
 - Git: the history of the open file with the change of each commit, and blame (who last changed each line), both in the Git menu.

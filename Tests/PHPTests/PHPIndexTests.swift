@@ -6,6 +6,15 @@ final class PHPIndexTests: XCTestCase {
 		PHPSymbolCollector.symbols(in: PHPParser.parse(Array(("<?php " + source).utf8)))
 	}
 
+	func testDefineMakesAConstant() {
+		let source = "namespace App; define('FOO', 1); if (!\\defined('B\\\\C')) { \\define(\"B\\\\C\", 2); } define($x, 3); define('A' . 'B', 4);"
+		let symbols = Self.symbols(source)
+		XCTAssertEqual(symbols.map(\.name), ["FOO", "B\\C"])
+		XCTAssertEqual(symbols.map(\.kind), [.constant, .constant])
+		let bytes = Array(("<?php " + source).utf8)
+		XCTAssertEqual(String(decoding: bytes[Int(symbols[0].nameRange.lowerBound)..<Int(symbols[0].nameRange.upperBound)], as: UTF8.self), "FOO")
+	}
+
 	func testDeclarationsAndMembers() {
 		let symbols = Self.symbols("""
 		namespace App;
