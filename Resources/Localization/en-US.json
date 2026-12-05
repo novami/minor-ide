@@ -995,6 +995,21 @@
 	"split": {
 		"editor": "Editor"
 	},
+	"stash": {
+		"apply": "Apply",
+		"detail": "The local changes are put aside and the files return to the last commit.",
+		"drop": "Drop",
+		"dropDetail": "Its changes cannot be brought back from here.",
+		"dropQuestion": "Drop this stash?",
+		"failed": "Git could not do that.",
+		"includeUntracked": "Include untracked files",
+		"message": "Message (optional)",
+		"none": "There are no stashes.",
+		"pop": "Pop",
+		"stash": "Stash",
+		"stashChanges": "Stash Changes",
+		"title": "Stashes"
+	},
 	"statusBar": {
 		"cursorCount": {
 			"one": "{count} cursor",

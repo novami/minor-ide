@@ -672,6 +672,21 @@
 	"split": {
 		"editor": "Editor"
 	},
+	"stash": {
+		"apply": "Anwenden",
+		"detail": "Die lokalen Änderungen werden zurückgelegt und die Dateien kehren zum letzten Commit zurück.",
+		"drop": "Löschen",
+		"dropDetail": "Seine Änderungen lassen sich von hier aus nicht zurückholen.",
+		"dropQuestion": "Diesen Stash löschen?",
+		"failed": "Git konnte das nicht ausführen.",
+		"includeUntracked": "Nicht verfolgte Dateien einschließen",
+		"message": "Nachricht (optional)",
+		"none": "Es gibt keine Stashes.",
+		"pop": "Anwenden und löschen",
+		"stash": "Zurücklegen",
+		"stashChanges": "Änderungen zurücklegen",
+		"title": "Stashes"
+	},
 	"statusBar": {
 		"cursorCount": {
 			"one": "{count} Cursor",

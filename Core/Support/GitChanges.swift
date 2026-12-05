@@ -117,6 +117,12 @@ nonisolated public struct GitBranches: Equatable, Sendable {
 	}
 }
 
+nonisolated public struct GitStash: Equatable, Sendable {
+	public let ref: String
+	public let message: String
+	public let date: Date
+}
+
 /// A failed Git command with what Git (or a hook) said.
 nonisolated public struct GitFailure: Error, Equatable, Sendable {
 	/// Empty when git could not start or ran out of time.
@@ -225,6 +231,42 @@ nonisolated extension GitTool {
 
 	public func abortMerge(in root: URL) -> Result<Data, GitFailure> {
 		checked(["merge", "--abort"], in: root)
+	}
+
+	// MARK: Stash
+
+	/// Only `stash@{n}` is accepted, nothing a user or a message could turn into an option.
+	public static func isStashRef(_ ref: String) -> Bool {
+		ref.hasPrefix("stash@{") && ref.hasSuffix("}") && Int(ref.dropFirst(7).dropLast()) != nil
+	}
+
+	public func stashList(in root: URL) -> [GitStash] {
+		guard let out = try? checked(["stash", "list", "--format=%gd%x1f%gs%x1f%ct"], in: root).get() else { return [] }
+		return String(decoding: out, as: UTF8.self).split(separator: "\n").compactMap { line in
+			let parts = line.split(separator: "\u{1f}", omittingEmptySubsequences: false)
+			guard parts.count == 3, let time = TimeInterval(parts[2]) else { return nil }
+			return GitStash(ref: String(parts[0]), message: String(parts[1]), date: Date(timeIntervalSince1970: time))
+		}
+	}
+
+	public func stashPush(message: String, includeUntracked: Bool, in root: URL) -> Result<Data, GitFailure> {
+		checked(["stash", "push"] + (includeUntracked ? ["--include-untracked"] : []) + (message.isEmpty ? [] : ["-m", message]),
+		        in: root, timeout: 600)
+	}
+
+	/// The changes of a stash as a patch, with its untracked files when it has any.
+	public func stashPatch(_ ref: String, in root: URL) -> Result<Data, GitFailure> {
+		guard Self.isStashRef(ref) else { return .failure(GitFailure(message: "")) }
+		let full = checked(["stash", "show", "-p", "--include-untracked", ref], in: root)
+		if case .success = full { return full }
+		return checked(["stash", "show", "-p", ref], in: root)
+	}
+
+	public enum StashAction: String, Sendable { case apply, pop, drop }
+
+	public func stash(_ action: StashAction, _ ref: String, in root: URL) -> Result<Data, GitFailure> {
+		guard Self.isStashRef(ref) else { return .failure(GitFailure(message: "")) }
+		return checked(["stash", action.rawValue, ref], in: root, timeout: 600)
 	}
 
 	public func fetch(in root: URL, cancel: CancelToken? = nil) -> Result<Data, GitFailure> {

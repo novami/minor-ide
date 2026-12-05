@@ -516,6 +516,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	@objc func gitPull(_ sender: Any?) { withGitPanel { $0.pull(sender) } }
 	@objc func gitPush(_ sender: Any?) { withGitPanel { $0.push(sender) } }
 	@objc func gitNewBranch(_ sender: Any?) { withGitPanel { $0.newBranch(sender) } }
+	@objc func gitStash(_ sender: Any?) { withGitPanel { $0.stashChanges(sender) } }
+	@objc func gitShowStashes(_ sender: Any?) { withGitPanel { $0.showStashes(sender) } }
 
 	/// Git › History… and Blame…: of the file open in the editor.
 	@objc func showGitHistory(_ sender: Any?) {
@@ -739,7 +741,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(toggleRightPanel(_:)):
 			guard let right = panels?.inspector else { return false }
 			item.title = right.isCollapsed ? Strings.panel.showRightPanel : Strings.panel.hideRightPanel
-		case #selector(gitFetch(_:)), #selector(gitPull(_:)), #selector(gitPush(_:)), #selector(gitNewBranch(_:)):
+		case #selector(gitFetch(_:)), #selector(gitPull(_:)), #selector(gitPush(_:)), #selector(gitNewBranch(_:)), #selector(gitStash(_:)), #selector(gitShowStashes(_:)):
 			return project?.gitHead != nil // set only in a trusted repository
 		case #selector(showDeletedFiles(_:)):
 			return project != nil && FileDocument.history != nil

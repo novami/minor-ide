@@ -172,4 +172,24 @@ final class GitChangesTests: XCTestCase {
 		}
 		XCTAssertFalse(failure.message.isEmpty)
 	}
+
+	func testStashPushListApplyAndDrop() throws {
+		try write("a.txt", "one\n")
+		try git.stage(["a.txt"], in: root).get()
+		try git.commit(message: "first", amend: false, in: root).get()
+		try write("a.txt", "two\n")
+		try write("new.txt", "x\n")
+		try git.stashPush(message: "my work", includeUntracked: true, in: root).get()
+		XCTAssertEqual(read("a.txt"), "one\n")
+		XCTAssertNil(read("new.txt"))
+		let list = git.stashList(in: root)
+		XCTAssertEqual(list.map(\.ref), ["stash@{0}"])
+		XCTAssertTrue(list[0].message.hasSuffix("my work"))
+		XCTAssertTrue(String(decoding: try git.stashPatch("stash@{0}", in: root).get(), as: UTF8.self).contains("+two"))
+		try git.stash(.apply, "stash@{0}", in: root).get()
+		XCTAssertEqual(read("a.txt"), "two\n")
+		XCTAssertFalse(GitTool.isStashRef("--all"))
+		try git.stash(.drop, "stash@{0}", in: root).get()
+		XCTAssertTrue(git.stashList(in: root).isEmpty)
+	}
 }

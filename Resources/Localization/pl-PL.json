@@ -714,6 +714,21 @@
 	"split": {
 		"editor": "Edytor"
 	},
+	"stash": {
+		"apply": "Zastosuj",
+		"detail": "Lokalne zmiany zostaną odłożone, a pliki wrócą do ostatniego commita.",
+		"drop": "Usuń",
+		"dropDetail": "Jego zmian nie da się stąd przywrócić.",
+		"dropQuestion": "Usunąć ten stash?",
+		"failed": "Git nie mógł tego wykonać.",
+		"includeUntracked": "Uwzględnij nieśledzone pliki",
+		"message": "Wiadomość (opcjonalna)",
+		"none": "Nie ma żadnych stashy.",
+		"pop": "Zastosuj i usuń",
+		"stash": "Odłóż",
+		"stashChanges": "Odłóż zmiany",
+		"title": "Stashe"
+	},
 	"statusBar": {
 		"cursorCount": {
 			"one": "{count} kursor",

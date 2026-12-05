@@ -47,6 +47,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private var ownMessage = ""
 	private var compareWindows: [CompareWindow] = []
 	private var conflictWindows: [ConflictWindow] = []
+	private var stashWindow: StashWindow?
 
 	init(project: Project) {
 		self.project = project
@@ -535,6 +536,42 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			guard response == .alertFirstButtonReturn, !name.isEmpty, let self, saveProject() else { return }
 			perform { $0.createBranch(name, in: $1) }
 		}
+	}
+
+	/// Git › Stash Changes…: puts the local changes aside, with a message.
+	@objc func stashChanges(_ sender: Any?) {
+		guard let window = view.window, project.isTrusted, isRepository, !busy else { return }
+		let alert = NSAlert()
+		alert.messageText = Strings.stash.stashChanges
+		alert.informativeText = Strings.stash.detail
+		let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24))
+		field.placeholderString = Strings.stash.message
+		field.setAccessibilityLabel(Strings.stash.message)
+		let untracked = NSButton(checkboxWithTitle: Strings.stash.includeUntracked, target: nil, action: nil)
+		let stack = NSStackView(views: [field, untracked])
+		stack.orientation = .vertical
+		stack.alignment = .leading
+		stack.frame.size = NSSize(width: 300, height: 56)
+		alert.accessoryView = stack
+		alert.addButton(withTitle: Strings.stash.stash)
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.window.initialFirstResponder = field
+		alert.beginSheetModal(for: window) { [weak self] response in
+			guard response == .alertFirstButtonReturn, let self, saveProject() else { return }
+			let message = field.stringValue.trimmingCharacters(in: .whitespaces), all = untracked.state == .on
+			perform { $0.stashPush(message: message, includeUntracked: all, in: $1) }
+		}
+	}
+
+	/// Git › Stashes…
+	@objc func showStashes(_ sender: Any?) {
+		guard project.isTrusted, isRepository, let root else { return }
+		if let stashWindow { return stashWindow.window.makeKeyAndOrderFront(nil) }
+		let stashes = StashWindow(root: root)
+		stashes.prepare = { [weak self] in self?.saveProject() ?? false }
+		stashes.onChange = { [weak self] in self?.refresh() }
+		stashes.onClose = { [weak self] in self?.stashWindow = nil }
+		stashWindow = stashes
 	}
 
 	@objc private func discard(_ sender: Any?) {
