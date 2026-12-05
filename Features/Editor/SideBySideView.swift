@@ -1,7 +1,7 @@
 import AppKit
 
 /// A text column that paints a band behind every changed row.
-private final class BandTextView: NSTextView {
+final class BandTextView: NSTextView {
 	var bands: [NSColor?] = []
 	var lineHeight: CGFloat = 16
 
@@ -20,19 +20,22 @@ private final class BandTextView: NSTextView {
 }
 
 /// The strip between the columns with one arrow per change.
-private final class ChangeGutter: NSView {
+final class ChangeGutter: NSView {
 	var arrows: [(block: Int, y: CGFloat)] = []
 	var scrollY: CGFloat = 0 { didSet { needsDisplay = true } }
 	var lineHeight: CGFloat = 16
 	var onClick: ((Int) -> Void)?
+	var symbol: (Int) -> String = { _ in "arrow.right" }
 	override var isFlipped: Bool { true }
 
 	private func rect(_ y: CGFloat) -> NSRect { NSRect(x: 4, y: y - scrollY, width: 20, height: lineHeight) }
 
 	override func draw(_ dirtyRect: NSRect) {
 		let config = NSImage.SymbolConfiguration(paletteColors: [.secondaryLabelColor])
-		guard let image = NSImage(systemSymbolName: "arrow.right", accessibilityDescription: Strings.compare.revertChange)?.withSymbolConfiguration(config) else { return }
-		for arrow in arrows where rect(arrow.y).intersects(dirtyRect) { image.draw(in: rect(arrow.y).insetBy(dx: 3, dy: 1)) }
+		for arrow in arrows where rect(arrow.y).intersects(dirtyRect) {
+			NSImage(systemSymbolName: symbol(arrow.block), accessibilityDescription: nil)?.withSymbolConfiguration(config)?
+				.draw(in: rect(arrow.y).insetBy(dx: 3, dy: 1))
+		}
 	}
 
 	override func mouseDown(with event: NSEvent) {
@@ -49,8 +52,8 @@ final class SideBySideView: NSView {
 	var canRevert = false
 	var onRevert: ((Int) -> Void)?
 
-	private static let lineHeight: CGFloat = 16
-	private static let inset: CGFloat = 4
+	static let lineHeight: CGFloat = 16
+	static let inset: CGFloat = 4
 	private let left = NSScrollView(), right = NSScrollView()
 	private let leftText: BandTextView, rightText: BandTextView
 	private let gutter = ChangeGutter()
@@ -113,7 +116,7 @@ final class SideBySideView: NSView {
 
 	deinit { NotificationCenter.default.removeObserver(self) }
 
-	private static func makeColumn(_ scroll: NSScrollView) -> BandTextView {
+	static func makeColumn(_ scroll: NSScrollView) -> BandTextView {
 		let view = BandTextView(frame: .zero)
 		view.isEditable = false
 		view.isSelectable = true

@@ -133,6 +133,27 @@
 		"completions": "補完候補",
 		"plainText": "テキスト"
 	},
+	"conflict": {
+		"allResolved": "すべての競合が解決されました。",
+		"cannotSplit": "この競合は左右の列では解決できません。",
+		"cannotSplitDetail": "ファイルがバイナリ、片側で削除済み、または競合マーカーがありません。片側をそのまま残しますか?",
+		"changedMeanwhile": "その間にファイルが変更されました。競合を開き直してください。",
+		"chooseSide": "結果に採用する側を選択",
+		"keepOurs": "自分を残す",
+		"keepTheirs": "相手を残す",
+		"ours": "自分",
+		"resolveAndStage": "解決してステージ",
+		"resolveMenu": "競合を解決",
+		"result": "結果",
+		"takeBothOursFirst": "両方採用(自分が先)",
+		"takeBothTheirsFirst": "両方採用(相手が先)",
+		"takeOurs": "自分を採用",
+		"takeTheirs": "相手を採用",
+		"theirs": "相手",
+		"title": "競合を解決",
+		"undoChoice": "選択を取り消す",
+		"unresolved": "残りの競合: {count}"
+	},
 	"connection": {
 		"availableIn": "利用可能な場所",
 		"fromSSHConfig": "SSH設定から",

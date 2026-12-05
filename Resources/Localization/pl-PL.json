@@ -148,6 +148,27 @@
 		"completions": "Podpowiedzi",
 		"plainText": "Tekst"
 	},
+	"conflict": {
+		"allResolved": "Wszystkie konflikty są rozwiązane.",
+		"cannotSplit": "Tego konfliktu nie można rozwiązać w kolumnach.",
+		"cannotSplitDetail": "Plik jest binarny, usunięty po jednej stronie albo nie ma znaczników konfliktu. Zachować jedną stronę w całości?",
+		"changedMeanwhile": "Plik zmienił się w międzyczasie. Otwórz konflikt ponownie.",
+		"chooseSide": "Wybierz, którą stronę przyjmie wynik",
+		"keepOurs": "Zachowaj moje",
+		"keepTheirs": "Zachowaj ich",
+		"ours": "Moje",
+		"resolveAndStage": "Rozwiąż i dodaj",
+		"resolveMenu": "Rozwiąż konflikt",
+		"result": "Wynik",
+		"takeBothOursFirst": "Weź oba, moje pierwsze",
+		"takeBothTheirsFirst": "Weź oba, ich pierwsze",
+		"takeOurs": "Weź moje",
+		"takeTheirs": "Weź ich",
+		"theirs": "Ich",
+		"title": "Rozwiąż konflikt",
+		"undoChoice": "Cofnij wybór",
+		"unresolved": "Pozostało konfliktów: {count}"
+	},
 	"connection": {
 		"availableIn": "Dostępne w",
 		"fromSSHConfig": "Z konfiguracji SSH",

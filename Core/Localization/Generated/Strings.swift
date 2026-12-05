@@ -307,6 +307,27 @@ nonisolated extension L10n {
 			"type": "Type",
 			"variable": "Variable"
 		},
+		"conflict": {
+			"allResolved": "All conflicts are resolved.",
+			"cannotSplit": "This conflict cannot be resolved side by side.",
+			"cannotSplitDetail": "The file is binary, deleted on one side or has no conflict markers. Keep one side of it whole?",
+			"changedMeanwhile": "The file changed meanwhile. Open the conflict again.",
+			"chooseSide": "Choose which side the result takes",
+			"keepOurs": "Keep Ours",
+			"keepTheirs": "Keep Theirs",
+			"ours": "Ours",
+			"resolveAndStage": "Resolve and Stage",
+			"resolveMenu": "Resolve Conflict",
+			"result": "Result",
+			"takeBothOursFirst": "Take Both, Ours First",
+			"takeBothTheirsFirst": "Take Both, Theirs First",
+			"takeOurs": "Take Ours",
+			"takeTheirs": "Take Theirs",
+			"theirs": "Theirs",
+			"title": "Resolve Conflict",
+			"undoChoice": "Undo Choice",
+			"unresolved": "Conflicts left: {count}"
+		},
 		"connection": {
 			"availableIn": "Available In",
 			"fromSSHConfig": "From SSH configuration",
@@ -1260,6 +1281,27 @@ nonisolated public enum Strings {
 		public static var snippet: String { L10n.string("completion.snippet") }
 		public static var type: String { L10n.string("completion.type") }
 		public static var variable: String { L10n.string("completion.variable") }
+	}
+	nonisolated public enum conflict {
+		public static var allResolved: String { L10n.string("conflict.allResolved") }
+		public static var cannotSplit: String { L10n.string("conflict.cannotSplit") }
+		public static var cannotSplitDetail: String { L10n.string("conflict.cannotSplitDetail") }
+		public static var changedMeanwhile: String { L10n.string("conflict.changedMeanwhile") }
+		public static var chooseSide: String { L10n.string("conflict.chooseSide") }
+		public static var keepOurs: String { L10n.string("conflict.keepOurs") }
+		public static var keepTheirs: String { L10n.string("conflict.keepTheirs") }
+		public static var ours: String { L10n.string("conflict.ours") }
+		public static var resolveAndStage: String { L10n.string("conflict.resolveAndStage") }
+		public static var resolveMenu: String { L10n.string("conflict.resolveMenu") }
+		public static var result: String { L10n.string("conflict.result") }
+		public static var takeBothOursFirst: String { L10n.string("conflict.takeBothOursFirst") }
+		public static var takeBothTheirsFirst: String { L10n.string("conflict.takeBothTheirsFirst") }
+		public static var takeOurs: String { L10n.string("conflict.takeOurs") }
+		public static var takeTheirs: String { L10n.string("conflict.takeTheirs") }
+		public static var theirs: String { L10n.string("conflict.theirs") }
+		public static var title: String { L10n.string("conflict.title") }
+		public static var undoChoice: String { L10n.string("conflict.undoChoice") }
+		public static func unresolved(count: some CustomStringConvertible) -> String { L10n.string("conflict.unresolved", ["count": .text(String(describing: count))]) }
 	}
 	nonisolated public enum connection {
 		public static var availableIn: String { L10n.string("connection.availableIn") }

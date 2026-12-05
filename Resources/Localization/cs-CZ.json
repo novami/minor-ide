@@ -148,6 +148,27 @@
 		"completions": "Návrhy doplnění",
 		"plainText": "Text"
 	},
+	"conflict": {
+		"allResolved": "Všechny konflikty jsou vyřešené.",
+		"cannotSplit": "Tento konflikt nejde řešit ve sloupcích.",
+		"cannotSplitDetail": "Soubor je binární, na jedné straně smazaný nebo nemá značky konfliktu. Ponechat jednu stranu celou?",
+		"changedMeanwhile": "Soubor se mezitím změnil. Otevřete konflikt znovu.",
+		"chooseSide": "Vyberte, kterou stranu výsledek převezme",
+		"keepOurs": "Ponechat moje",
+		"keepTheirs": "Ponechat jejich",
+		"ours": "Moje",
+		"resolveAndStage": "Vyřešit a přidat",
+		"resolveMenu": "Vyřešit konflikt",
+		"result": "Výsledek",
+		"takeBothOursFirst": "Vzít obě, moje první",
+		"takeBothTheirsFirst": "Vzít obě, jejich první",
+		"takeOurs": "Vzít moje",
+		"takeTheirs": "Vzít jejich",
+		"theirs": "Jejich",
+		"title": "Vyřešit konflikt",
+		"undoChoice": "Zrušit volbu",
+		"unresolved": "Zbývá konfliktů: {count}"
+	},
 	"connection": {
 		"availableIn": "Dostupné v",
 		"fromSSHConfig": "Podle konfigurace SSH",

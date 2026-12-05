@@ -46,6 +46,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	/// The message written before Amend replaced it.
 	private var ownMessage = ""
 	private var compareWindows: [CompareWindow] = []
+	private var conflictWindows: [ConflictWindow] = []
 
 	init(project: Project) {
 		self.project = project
@@ -599,6 +600,9 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			item.isEnabled = enabled
 		}
 		let single = changes.count == 1 ? changes[0] : nil
+		if let single, single.kind == .conflicted {
+			add(Strings.conflict.resolveMenu.withEllipsis, #selector(resolveConflictItem(_:)), enabled: !busy)
+		}
 		add(Strings.git.showDiff, #selector(showDiffItem(_:)), enabled: single != nil)
 		add(Strings.git.openFile, #selector(openFileItem(_:)), enabled: single.map { $0.kind != .deleted } ?? false)
 		menu.addItem(.separator())
@@ -610,6 +614,59 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 
 	@objc private func stageItem(_ sender: Any?) { stage(targetChanges.filter { $0.staging != .full }) }
 	@objc private func unstageItem(_ sender: Any?) { unstage(targetChanges.filter { $0.staging != .none }) }
+	@objc private func resolveConflictItem(_ sender: Any?) { targetChanges.first.map(resolveConflict) }
+
+	/// The text of a file for the conflict window, nil for a missing, binary or huge one.
+	private func conflictText(_ url: URL) -> String? {
+		if let open = FileDocument.document(for: url) { return open.text.rope.string }
+		guard let data = BoundedRead.data(url, limit: 8 << 20), !data.prefix(8000).contains(0) else { return nil }
+		return (try? FileDocument.load(url))?.text.rope.string
+	}
+
+	/// Two columns of choices with the result between them, or the whole file from one side
+	/// when it has no markers to work with (binary, deleted by one side).
+	private func resolveConflict(_ change: GitChange) {
+		guard project.isTrusted, !busy, let root, change.kind == .conflicted, save([change]) else { return }
+		let url = root.appendingPathComponent(change.path), path = change.path
+		guard let text = conflictText(url), let segments = MergeConflicts.parse(text.components(separatedBy: "\n")),
+		      segments.contains(where: { if case .conflict = $0 { true } else { false } }) else {
+			let alert = NSAlert()
+			alert.messageText = Strings.conflict.cannotSplit
+			alert.informativeText = Strings.conflict.cannotSplitDetail
+			alert.addButton(withTitle: Strings.conflict.keepOurs)
+			alert.addButton(withTitle: Strings.conflict.keepTheirs)
+			alert.addButton(withTitle: Strings.common.cancel)
+			switch alert.runModal() {
+			case .alertFirstButtonReturn: perform { $0.resolve(path, keeping: .ours, in: $1) }
+			case .alertSecondButtonReturn: perform { $0.resolve(path, keeping: .theirs, in: $1) }
+			default: break
+			}
+			return
+		}
+		let name = (path as NSString).lastPathComponent
+		let conflict = ConflictWindow(name: name, segments: segments) { [weak self] result in
+			guard let self else { return false }
+			// The file must still be the one the choices were made on.
+			guard self.conflictText(url) == text else {
+				let alert = NSAlert()
+				alert.messageText = Strings.conflict.changedMeanwhile
+				alert.runModal()
+				return false
+			}
+			do {
+				try FileDocument.replace(in: url) { [(0..<$0.byteCount, result)] }
+				if let open = FileDocument.document(for: url), !open.autoSave() { throw CocoaError(.fileWriteUnknown) }
+			} catch {
+				NSSound.beep()
+				return false
+			}
+			self.perform { $0.stage([path], in: $1) }
+			return true
+		}
+		conflict.onClose = { [weak self, weak conflict] in self?.conflictWindows.removeAll { $0 === conflict } }
+		conflictWindows.append(conflict)
+	}
+
 	@objc private func showDiffItem(_ sender: Any?) { targetChanges.first.map(showDiff) }
 
 	@objc private func openFileItem(_ sender: Any?) {
@@ -620,7 +677,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	@objc private func rowOpened(_ sender: Any?) {
 		guard let node = table.item(atRow: table.clickedRow) as? GitNode else { return }
 		if let change = node.change {
-			showDiff(change)
+			if change.kind == .conflicted { resolveConflict(change) } else { showDiff(change) }
 		} else if table.isItemExpanded(node) {
 			table.collapseItem(node)
 		} else {
