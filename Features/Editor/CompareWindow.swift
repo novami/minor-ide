@@ -4,8 +4,8 @@ import AppKit
 /// of the changes appear when `onRevert` is given.
 @MainActor
 final class CompareWindow: NSObject, NSWindowDelegate {
-	/// Above this size the comparison is a unified diff, which is cheaper to build.
-	private static let sideBySideLimit = 4 << 20
+	/// Above this size (both texts together) the comparison is a unified diff, which is cheaper to build.
+	private static let sideBySideLimit = 10 << 20
 
 	let window: NSWindow
 	var onClose: (() -> Void)?
