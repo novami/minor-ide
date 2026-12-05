@@ -123,6 +123,9 @@
 	},
 	"compare": {
 		"comparison": "Porovnání",
+		"nextChange": "Další změna",
+		"previousChange": "Předchozí změna",
+		"revertChange": "Vrátit původní řádky",
 		"versionsIdentical": "Verze jsou stejné."
 	},
 	"completion": {

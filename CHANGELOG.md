@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Compare with the file on disk (and the Git diff) shows the two versions side by side, with the changed words marked and arrows between the columns that put the old lines back into the editor. The titlebar jumps to the previous and next change.
+
 ## 0.2.0 - 2026-12-05
 
 - Database: rows of a table opened from the schema can be edited in the grid (cells, new and deleted rows). The statements are shown first and run in one transaction, values are written as hexadecimal text. Needs a primary key and a connection that allows writing.

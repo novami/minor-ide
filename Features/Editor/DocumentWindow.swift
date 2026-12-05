@@ -775,7 +775,12 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		guard let url = doc.url, let disk = doc.diskText() else { return }
 		let name = url.lastPathComponent
 		let compare = CompareWindow(title: name, old: disk, new: doc.text.rope.string,
-		                            oldLabel: Strings.window.onDisk(name: name), newLabel: Strings.common.inEditor(name: name))
+		                            oldLabel: Strings.window.onDisk(name: name), newLabel: Strings.common.inEditor(name: name),
+		                            onRevert: { [weak doc] shown, result in
+			guard let doc, doc.text.rope.string == shown else { return false }
+			doc.replaceText(result)
+			return true
+		})
 		compare.onClose = { [weak self] in self?.compareWindow = nil }
 		compareWindow = compare
 	}

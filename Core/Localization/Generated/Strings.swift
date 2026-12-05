@@ -273,6 +273,9 @@ nonisolated extension L10n {
 		},
 		"compare": {
 			"comparison": "Comparison",
+			"nextChange": "Next Change",
+			"previousChange": "Previous Change",
+			"revertChange": "Put the old lines back",
 			"versionsIdentical": "The versions are identical."
 		},
 		"completion": {
@@ -1200,6 +1203,9 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum compare {
 		public static var comparison: String { L10n.string("compare.comparison") }
+		public static var nextChange: String { L10n.string("compare.nextChange") }
+		public static var previousChange: String { L10n.string("compare.previousChange") }
+		public static var revertChange: String { L10n.string("compare.revertChange") }
 		public static var versionsIdentical: String { L10n.string("compare.versionsIdentical") }
 	}
 	nonisolated public enum completion {

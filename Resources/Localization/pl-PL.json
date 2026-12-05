@@ -123,6 +123,9 @@
 	},
 	"compare": {
 		"comparison": "Porównanie",
+		"nextChange": "Następna zmiana",
+		"previousChange": "Poprzednia zmiana",
+		"revertChange": "Przywróć dawne wiersze",
 		"versionsIdentical": "Wersje są identyczne."
 	},
 	"completion": {

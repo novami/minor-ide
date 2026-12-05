@@ -272,7 +272,7 @@ public final class FileDocument {
 
 	/// Replaces the whole text as one undoable step, keeping carets and scroll positions of
 	/// every editor where they still fit. Needs an editor showing the document.
-	private func replaceText(_ string: String) {
+	func replaceText(_ string: String) {
 		let views = text.views
 		guard string != text.rope.string, let source = views.first else { return }
 		let states = views.map { ($0.selections, $0.visibleRect.origin) }
