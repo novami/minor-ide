@@ -21,6 +21,10 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 - Saved database (also through an SSH tunnel) and server connections, English, Czech, German, Spanish, French, Japanese and Polish UI
 - Update checks from GitHub Releases (Settings › Updates)
 
+## Download
+
+Get the latest `MinorIDE-X.Y.Z.zip` from the [Releases](https://github.com/novami/minor-ide/releases/latest) page, unpack it and drag `MinorIDE.app` to Applications. The app updates itself from the same releases.
+
 ## Requirements
 
 macOS 26 or newer on Apple Silicon (arm64 only), Xcode 26.
