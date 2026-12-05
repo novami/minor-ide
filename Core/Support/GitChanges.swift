@@ -245,6 +245,12 @@ nonisolated extension GitTool {
 		try? checked(["cat-file", "blob", "HEAD:" + path], in: root).get()
 	}
 
+	/// The content of a file in a branch or commit, nil when it has none there.
+	public func contents(path: String, at ref: String, in root: URL) -> Data? {
+		guard !ref.hasPrefix("-") else { return nil }
+		return try? checked(["cat-file", "blob", ref + ":" + path], in: root).get()
+	}
+
 	func checked(_ arguments: [String], in directory: URL, timeout: TimeInterval = 30,
 	             cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
 		guard let output = run(arguments, in: directory, timeout: timeout, cancel: cancel) else {

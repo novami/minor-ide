@@ -113,11 +113,16 @@
 		"version": "Version {version}"
 	},
 	"compare": {
+		"chooseBranch": "Comparer le fichier avec sa version dans :",
+		"compare": "Comparer",
 		"comparison": "Comparaison",
 		"nextChange": "Modification suivante",
+		"notInBranch": "Le fichier n’est pas dans « {branch} », ou il est binaire ou trop volumineux.",
 		"previousChange": "Modification précédente",
 		"revertChange": "Remettre les anciennes lignes",
-		"versionsIdentical": "Les versions sont identiques."
+		"versionsIdentical": "Les versions sont identiques.",
+		"withBranch": "Comparer avec une branche",
+		"withFile": "Comparer avec un fichier"
 	},
 	"completion": {
 		"completions": "Complétions",
@@ -388,7 +393,8 @@
 	"localHistory": {
 		"empty": "Aucune version enregistrée pour l’instant. Une copie du fichier est conservée à chaque enregistrement, pendant 14 jours.",
 		"restoreThisVersion": "Restaurer cette version",
-		"savedVersions": "Versions enregistrées"
+		"savedVersions": "Versions enregistrées",
+		"sideBySide": "Côte à côte"
 	},
 	"menu": {
 		"aboutMinoride": "À propos de MinorIDE",

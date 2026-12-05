@@ -11,6 +11,8 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 	private let table = NSTableView()
 	private let diffView: NSTextView
 	private let restoreButton = NSButton()
+	private let sideBySideButton = NSButton()
+	private var compareWindow: CompareWindow?
 	private let emptyLabel = NSTextField(wrappingLabelWithString: Strings.localHistory.empty)
 
 	private static let dateFormat: DateFormatter = {
@@ -58,11 +60,15 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 		restoreButton.bezelStyle = .push
 		restoreButton.target = self
 		restoreButton.action = #selector(restore(_:))
+		sideBySideButton.title = Strings.localHistory.sideBySide
+		sideBySideButton.bezelStyle = .push
+		sideBySideButton.target = self
+		sideBySideButton.action = #selector(sideBySide(_:))
 		emptyLabel.textColor = .secondaryLabelColor
 		emptyLabel.alignment = .center
 
 		let content = NSView()
-		for view in [split, restoreButton, emptyLabel] as [NSView] {
+		for view in [split, restoreButton, sideBySideButton, emptyLabel] as [NSView] {
 			view.translatesAutoresizingMaskIntoConstraints = false
 			content.addSubview(view)
 		}
@@ -73,6 +79,8 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 			restoreButton.topAnchor.constraint(equalTo: split.bottomAnchor, constant: 12),
 			restoreButton.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
 			restoreButton.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -16),
+			sideBySideButton.trailingAnchor.constraint(equalTo: restoreButton.leadingAnchor, constant: -8),
+			sideBySideButton.centerYAnchor.constraint(equalTo: restoreButton.centerYAnchor),
 			emptyLabel.centerXAnchor.constraint(equalTo: content.centerXAnchor),
 			emptyLabel.centerYAnchor.constraint(equalTo: split.centerYAnchor),
 			emptyLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 420),
@@ -105,6 +113,7 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 
 	private func showSelected() {
 		restoreButton.isEnabled = selected != nil
+		sideBySideButton.isEnabled = selected != nil
 		guard let version = selected, let old = document.text(of: version) else {
 			diffView.string = ""
 			return
@@ -114,6 +123,15 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 			old: old, new: document.text.rope.string,
 			oldLabel: "\(name) (\(Self.dateFormat.string(from: version.date)))", newLabel: Strings.common.inEditor(name: name)))
 		diffView.scrollToBeginningOfDocument(nil)
+	}
+
+	@objc private func sideBySide(_ sender: Any?) {
+		guard let version = selected, let old = document.text(of: version) else { return }
+		let name = document.url?.lastPathComponent ?? ""
+		compareWindow?.window.close()
+		compareWindow = CompareWindow(title: name, old: old, new: document.text.rope.string,
+		                              oldLabel: "\(name) (\(Self.dateFormat.string(from: version.date)))",
+		                              newLabel: Strings.common.inEditor(name: name), onRevert: CompareSources.editorRevert(document))
 	}
 
 	@objc private func restore(_ sender: Any?) {
