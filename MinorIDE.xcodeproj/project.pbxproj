@@ -142,6 +142,7 @@
 				AA0000000000000000000901 /* Sources */,
 				AA0000000000000000000701 /* Frameworks */,
 				AA0000000000000000000A01 /* Resources */,
+				AA0000000000000000000E71 /* Help search index */,
 			);
 			buildRules = (
 			);
@@ -243,6 +244,39 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		AA0000000000000000000E71 /* Help search index */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Help search index";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/cs.lproj/MinorIDE.helpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/cs.lproj/MinorIDE.cshelpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/de.lproj/MinorIDE.helpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/de.lproj/MinorIDE.cshelpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/en.lproj/MinorIDE.helpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/en.lproj/MinorIDE.cshelpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/es.lproj/MinorIDE.helpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/es.lproj/MinorIDE.cshelpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/fr.lproj/MinorIDE.helpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/fr.lproj/MinorIDE.cshelpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/ja.lproj/MinorIDE.helpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/ja.lproj/MinorIDE.cshelpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/pl.lproj/MinorIDE.helpindex",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MinorIDE.help/Contents/Resources/pl.lproj/MinorIDE.cshelpindex",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "book=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/MinorIDE.help/Contents/Resources\"\nfor dir in \"$book\"/*.lproj; do\n\t[ -d \"$dir\" ] || continue\n\thiutil -Cf \"$dir/MinorIDE.helpindex\" \"$dir\" || exit 1\n\thiutil -Caf \"$dir/MinorIDE.cshelpindex\" \"$dir\" || exit 1\ndone\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		AA0000000000000000000901 /* Sources */ = {
