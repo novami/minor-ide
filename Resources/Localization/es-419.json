@@ -402,6 +402,13 @@
 	},
 	"localHistory": {
 		"empty": "Aún no hay versiones guardadas. Se conserva una copia del archivo cada vez que lo guardas, durante 14 días.",
+		"lastSaved": "Último guardado",
+		"nameVersion": "Nombrar versión",
+		"nameVersionDetail": "Una versión con nombre se conserva para siempre. Un nombre vacío la quita.",
+		"nameVersionPrompt": "Nombra esta versión",
+		"noDeletedFiles": "Ningún archivo eliminado de este proyecto tiene una versión guardada (se conservan 14 días).",
+		"restore": "Restaurar",
+		"restoreDeletedFiles": "Restaurar archivos eliminados",
 		"restoreThisVersion": "Restaurar esta versión",
 		"savedVersions": "Versiones guardadas",
 		"sideBySide": "Lado a lado"

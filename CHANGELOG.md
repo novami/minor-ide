@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Local History: a version can be named and is then kept for good. File › Restore Deleted Files… lists the project’s files that are gone from disk but have a saved version (14 days) and restores them.
+
 - File › Compare Folders… lists the files that differ between two folders (changed, only in one of them). A double click on a changed file opens it side by side.
 
 - Compare With File… (File menu) and Compare With Branch… (Git menu) show the editor’s text against another file or the same file in a branch. Local History has a Side by Side button for the selected version.

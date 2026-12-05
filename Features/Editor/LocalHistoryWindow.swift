@@ -12,6 +12,7 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 	private let diffView: NSTextView
 	private let restoreButton = NSButton()
 	private let sideBySideButton = NSButton()
+	private let labelButton = NSButton()
 	private var compareWindow: CompareWindow?
 	private let emptyLabel = NSTextField(wrappingLabelWithString: Strings.localHistory.empty)
 
@@ -64,11 +65,15 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 		sideBySideButton.bezelStyle = .push
 		sideBySideButton.target = self
 		sideBySideButton.action = #selector(sideBySide(_:))
+		labelButton.title = Strings.localHistory.nameVersion.withEllipsis
+		labelButton.bezelStyle = .push
+		labelButton.target = self
+		labelButton.action = #selector(nameVersion(_:))
 		emptyLabel.textColor = .secondaryLabelColor
 		emptyLabel.alignment = .center
 
 		let content = NSView()
-		for view in [split, restoreButton, sideBySideButton, emptyLabel] as [NSView] {
+		for view in [split, restoreButton, sideBySideButton, labelButton, emptyLabel] as [NSView] {
 			view.translatesAutoresizingMaskIntoConstraints = false
 			content.addSubview(view)
 		}
@@ -81,6 +86,8 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 			restoreButton.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -16),
 			sideBySideButton.trailingAnchor.constraint(equalTo: restoreButton.leadingAnchor, constant: -8),
 			sideBySideButton.centerYAnchor.constraint(equalTo: restoreButton.centerYAnchor),
+			labelButton.trailingAnchor.constraint(equalTo: sideBySideButton.leadingAnchor, constant: -8),
+			labelButton.centerYAnchor.constraint(equalTo: restoreButton.centerYAnchor),
 			emptyLabel.centerXAnchor.constraint(equalTo: content.centerXAnchor),
 			emptyLabel.centerYAnchor.constraint(equalTo: split.centerYAnchor),
 			emptyLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 420),
@@ -114,6 +121,7 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 	private func showSelected() {
 		restoreButton.isEnabled = selected != nil
 		sideBySideButton.isEnabled = selected != nil
+		labelButton.isEnabled = selected != nil
 		guard let version = selected, let old = document.text(of: version) else {
 			diffView.string = ""
 			return
@@ -134,6 +142,24 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 		                              newLabel: Strings.common.inEditor(name: name), onRevert: CompareSources.editorRevert(document))
 	}
 
+	@objc private func nameVersion(_ sender: Any?) {
+		guard let version = selected else { return }
+		let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
+		field.stringValue = version.label ?? ""
+		let alert = NSAlert()
+		alert.messageText = Strings.localHistory.nameVersionPrompt
+		alert.informativeText = Strings.localHistory.nameVersionDetail
+		alert.accessoryView = field
+		alert.addButton(withTitle: Strings.common.save)
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.window.initialFirstResponder = field
+		guard alert.runModal() == .alertFirstButtonReturn else { return }
+		let row = table.selectedRow
+		FileDocument.history?.setLabel(field.stringValue, for: version)
+		reload()
+		table.selectRowIndexes([row], byExtendingSelection: false)
+	}
+
 	@objc private func restore(_ sender: Any?) {
 		guard let version = selected else { return }
 		document.restore(version)
@@ -148,13 +174,24 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 
 	func tableViewSelectionDidChange(_ notification: Notification) { showSelected() }
 
+	func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
+		versions[row].label == nil ? 36 : 52
+	}
+
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
 		let version = versions[row]
 		let date = NSTextField(labelWithString: Self.dateFormat.string(from: version.date))
 		let size = NSTextField(labelWithString: ByteCountFormatter.string(fromByteCount: Int64(version.size), countStyle: .file))
 		size.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		size.textColor = .secondaryLabelColor
-		let stack = NSStackView(views: [date, size])
+		var views: [NSView] = [date, size]
+		if let label = version.label {
+			let name = NSTextField(labelWithString: label)
+			name.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
+			name.lineBreakMode = .byTruncatingTail
+			views.insert(name, at: 0)
+		}
+		let stack = NSStackView(views: views)
 		stack.orientation = .vertical
 		stack.alignment = .leading
 		stack.spacing = 1

@@ -436,6 +436,13 @@
 	},
 	"localHistory": {
 		"empty": "Brak zapisanych wersji. Kopia pliku jest zachowywana przy każdym zapisie przez 14 dni.",
+		"lastSaved": "Ostatnio zapisano",
+		"nameVersion": "Nazwij wersję",
+		"nameVersionDetail": "Nazwana wersja jest przechowywana na stałe. Pusta nazwa ją usuwa.",
+		"nameVersionPrompt": "Nazwij tę wersję",
+		"noDeletedFiles": "Żaden usunięty plik tego projektu nie ma zapisanej wersji (przechowywane 14 dni).",
+		"restore": "Przywróć",
+		"restoreDeletedFiles": "Przywróć usunięte pliki",
 		"restoreThisVersion": "Przywróć tę wersję",
 		"savedVersions": "Zapisane wersje",
 		"sideBySide": "Obok siebie"

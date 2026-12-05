@@ -385,6 +385,13 @@
 	},
 	"localHistory": {
 		"empty": "保存されたバージョンはまだありません。ファイルを保存するたびにコピーが14日間保持されます。",
+		"lastSaved": "最終保存",
+		"nameVersion": "版に名前を付ける",
+		"nameVersionDetail": "名前を付けた版は削除されずに残ります。名前を空にすると解除されます。",
+		"nameVersionPrompt": "この版に名前を付ける",
+		"noDeletedFiles": "このプロジェクトの削除済みファイルに保存された版はありません(14日間保持)。",
+		"restore": "復元",
+		"restoreDeletedFiles": "削除したファイルを復元",
 		"restoreThisVersion": "このバージョンを復元",
 		"savedVersions": "保存済みバージョン",
 		"sideBySide": "並べて表示"

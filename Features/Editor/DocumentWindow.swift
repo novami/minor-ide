@@ -741,6 +741,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			item.title = right.isCollapsed ? Strings.panel.showRightPanel : Strings.panel.hideRightPanel
 		case #selector(gitFetch(_:)), #selector(gitPull(_:)), #selector(gitPush(_:)), #selector(gitNewBranch(_:)):
 			return project?.gitHead != nil // set only in a trusted repository
+		case #selector(showDeletedFiles(_:)):
+			return project != nil && FileDocument.history != nil
 		case #selector(compareWithFile(_:)):
 			return document.url != nil
 		case #selector(compareWithBranch(_:)), #selector(showGitHistory(_:)), #selector(showGitBlame(_:)):
@@ -771,6 +773,17 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		history.onClose = { [weak self] in self?.historyWindow = nil }
 		historyWindow = history
 	}
+
+	@objc func showDeletedFiles(_ sender: Any?) {
+		guard let folder = project?.root.url else { return }
+		deletedFilesWindow?.window.close()
+		let deleted = DeletedFilesWindow(folder: folder)
+		deleted.onClose = { [weak self] in self?.deletedFilesWindow = nil }
+		deleted.onRestored = { url in (NSApp.delegate as? AppDelegate)?.open(url) }
+		deletedFilesWindow = deleted
+	}
+
+	private var deletedFilesWindow: DeletedFilesWindow?
 
 	/// Diff of the file on disk against the editor's text, in its own window.
 	func compareWithDisk(_ doc: FileDocument) {

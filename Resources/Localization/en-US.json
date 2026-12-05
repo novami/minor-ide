@@ -685,6 +685,13 @@
 	},
 	"localHistory": {
 		"empty": "No saved versions yet. A copy of the file is kept each time you save it, for 14 days.",
+		"lastSaved": "Last saved",
+		"nameVersion": "Name Version",
+		"nameVersionDetail": "A named version is kept for good. Leave the name empty to remove it.",
+		"nameVersionPrompt": "Name this version",
+		"noDeletedFiles": "No deleted files of this project have a saved version (kept for 14 days).",
+		"restore": "Restore",
+		"restoreDeletedFiles": "Restore Deleted Files",
 		"restoreThisVersion": "Restore This Version",
 		"savedVersions": "Saved Versions",
 		"sideBySide": "Side by Side"
