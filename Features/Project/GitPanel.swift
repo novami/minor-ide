@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 
 /// Git: a section of the bottom panel with the changed files, each checked when it is in the
 /// next commit, the commit message, the branches, and fetch, pull and push. Nothing runs in
@@ -13,7 +14,11 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private var tree: [GitNode] = []
 	private var collapsed = Set<String>()
 	private var rebuilding = false
+	private let listScroll = NSScrollView()
 	private let messageScroll = NSTextView.scrollableTextView()
+	private let diffScroll = NSTextView.scrollableTextView()
+	private lazy var diffView = diffScroll.documentView as? NSTextView ?? NSTextView()
+	private var diffToken = 0
 	private lazy var message = messageScroll.documentView as? NSTextView ?? NSTextView()
 	private let amend = NSButton(checkboxWithTitle: Strings.git.amend, target: nil, action: nil)
 	private let commitButton = NSButton(title: Strings.git.commit, target: nil, action: nil)
@@ -75,11 +80,25 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		let menu = NSMenu()
 		menu.delegate = self
 		table.menu = menu
-		let list = NSScrollView()
+		let list = listScroll
 		list.documentView = table
 		list.hasVerticalScroller = true
+		list.hasHorizontalScroller = true // long names scroll instead of wrapping
+		table.columnAutoresizingStyle = .noColumnAutoresizing
+		list.contentView.postsFrameChangedNotifications = true
+		NotificationCenter.default.addObserver(self, selector: #selector(listResized), name: NSView.frameDidChangeNotification,
+		                                       object: list.contentView)
 		list.autohidesScrollers = true
 		list.drawsBackground = false
+
+		let diff = diffScroll
+		diff.borderType = .bezelBorder
+		diff.hasHorizontalScroller = true
+		diffView.isEditable = false
+		diffView.isHorizontallyResizable = true
+		diffView.textContainer?.widthTracksTextView = false
+		diffView.textContainer?.containerSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+		diffView.setAccessibilityLabel(Strings.compare.comparison)
 
 		let text = messageScroll
 		text.borderType = .bezelBorder
@@ -109,7 +128,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		let header = NSStackView(views: [branchButton, fetchButton, pullButton, pushButton, cancelButton])
 		header.spacing = 6
 
-		for v in [header, status, stageAllButton, list, text, amend, commitButton] as [NSView] {
+		for v in [header, status, stageAllButton, list, text, amend, commitButton, diff] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(v)
 		}
@@ -125,12 +144,16 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			stageAllButton.trailingAnchor.constraint(equalTo: list.trailingAnchor, constant: -8),
 			list.topAnchor.constraint(equalTo: stageAllButton.bottomAnchor, constant: 6),
 			list.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			list.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-			list.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.55),
-			text.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
-			text.leadingAnchor.constraint(equalTo: list.trailingAnchor, constant: 8),
-			text.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+			list.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.42),
+			list.bottomAnchor.constraint(equalTo: text.topAnchor, constant: -6),
+			text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
+			text.trailingAnchor.constraint(equalTo: list.trailingAnchor, constant: -8),
+			text.heightAnchor.constraint(equalToConstant: 40), // two lines
 			text.bottomAnchor.constraint(equalTo: commitButton.topAnchor, constant: -6),
+			diff.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
+			diff.leadingAnchor.constraint(equalTo: list.trailingAnchor, constant: 8),
+			diff.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+			diff.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -6),
 			amend.leadingAnchor.constraint(equalTo: text.leadingAnchor),
 			amend.centerYAnchor.constraint(equalTo: commitButton.centerYAnchor),
 			amend.trailingAnchor.constraint(lessThanOrEqualTo: commitButton.leadingAnchor, constant: -8),
@@ -553,31 +576,61 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		nodes.compactMap(\.change).first.map(showDiff)
 	}
 
-	/// HEAD against the file in the editor or on disk.
+	/// HEAD against the file in the editor or on disk, nil for a binary or huge file.
+	private func diffTexts(_ change: GitChange) async -> (before: String, after: String)? {
+		guard project.isTrusted, let root, !change.path.hasSuffix("/"), !change.isSubmodule else { return nil }
+		let file = root.appendingPathComponent(change.path)
+		let editor = change.kind == .deleted ? nil : FileDocument.document(for: file)?.text.rope.string
+		guard let git = await ToolsModel.shared.gitTool(), project.isTrusted else { return nil }
+		let (old, new) = await Task.detached(priority: .userInitiated) {
+			(git.headContents(path: change.original ?? change.path, in: root), try? Data(contentsOf: file))
+		}.value
+		let limit = 8 << 20
+		func text(_ data: Data?) -> String? {
+			guard let data else { return "" }
+			guard data.count <= limit, !data.prefix(8000).contains(0) else { return nil }
+			return TextFile.load(data).text
+		}
+		guard let before = text(old), let after = editor ?? text(new) else { return nil }
+		return (LineChanges.lines(before).joined(separator: "\n"), LineChanges.lines(after).joined(separator: "\n"))
+	}
+
 	private func showDiff(_ change: GitChange) {
 		guard project.isTrusted, let root, !change.path.hasSuffix("/"), !change.isSubmodule else { return }
 		let file = root.appendingPathComponent(change.path)
-		let editor = change.kind == .deleted ? nil : FileDocument.document(for: file)?.text.rope.string
 		Task {
-			guard let git = await ToolsModel.shared.gitTool(), project.isTrusted else { return }
-			let (old, new) = await Task.detached(priority: .userInitiated) {
-				(git.headContents(path: change.original ?? change.path, in: root), try? Data(contentsOf: file))
-			}.value
-			let limit = 8 << 20
-			func text(_ data: Data?) -> String? {
-				guard let data else { return "" }
-				guard data.count <= limit, !data.prefix(8000).contains(0) else { return nil }
-				return TextFile.load(data).text
-			}
-			guard let before = text(old), let after = editor ?? text(new) else {
-				return show(Strings.git.noDiff, detail: "")
-			}
-			let compare = CompareWindow(title: file.lastPathComponent, old: LineChanges.lines(before).joined(separator: "\n"),
-			                            new: LineChanges.lines(after).joined(separator: "\n"),
+			guard let texts = await diffTexts(change) else { return show(Strings.git.noDiff, detail: "") }
+			let compare = CompareWindow(title: file.lastPathComponent, old: texts.before, new: texts.after,
 			                            oldLabel: Strings.git.committed, newLabel: Strings.git.working)
 			compare.onClose = { [weak owner = self, weak compare] in owner?.compareWindows.removeAll { $0 === compare } }
 			compareWindows.append(compare)
 		}
+	}
+
+	/// The changes of the one selected file, next to the list.
+	private func showInlineDiff() {
+		diffToken += 1
+		let token = diffToken
+		let changes = selectedChanges
+		guard changes.count == 1, let change = changes.first else {
+			diffView.string = ""
+			return
+		}
+		Task {
+			let texts = await diffTexts(change)
+			guard token == diffToken else { return }
+			if let texts {
+				diffView.textStorage?.setAttributedString(CompareWindow.diff(old: texts.before, new: texts.after,
+				                                                             oldLabel: Strings.git.committed, newLabel: Strings.git.working))
+			} else {
+				diffView.string = Strings.git.noDiff
+			}
+			diffView.scrollToBeginningOfDocument(nil)
+		}
+	}
+
+	func outlineViewSelectionDidChange(_ notification: Notification) {
+		if !rebuilding { showInlineDiff() }
 	}
 
 	// MARK: Table
@@ -593,6 +646,58 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			return own + node.children.flatMap(rows)
 		}
 		table.selectRowIndexes(IndexSet(tree.flatMap(rows).filter { $0 >= 0 }), byExtendingSelection: false)
+		fitColumn()
+		showInlineDiff()
+	}
+
+	@objc private func listResized() { fitColumn() }
+
+	/// The column as wide as the longest row, so a long name scrolls sideways.
+	private func fitColumn() {
+		guard let column = table.tableColumns.first else { return }
+		var widest: CGFloat = 0
+		for row in 0..<table.numberOfRows {
+			guard let node = table.item(atRow: row) as? GitNode else { continue }
+			let indent = CGFloat(table.level(forItem: node) + 1) * table.indentationPerLevel
+			widest = max(widest, indent + 8 + 16 + 2 + 16 + 4 + Self.label(node).size().width + 12)
+		}
+		let width = max(widest, listScroll.contentSize.width)
+		if column.width != width { column.width = width }
+	}
+
+	private static let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+
+	/// The name of a row with its note: the number of files of a folder, the old name of a rename.
+	private static func label(_ node: GitNode) -> NSAttributedString {
+		guard let change = node.change else {
+			let text = NSMutableAttributedString(string: node.name, attributes: [.font: small])
+			text.append(NSAttributedString(string: "  \(node.changes.count)",
+			                               attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
+			return text
+		}
+		let color: NSColor = switch change.kind {
+		case .modified: .labelColor
+		default: look(change.kind).2
+		}
+		let text = NSMutableAttributedString(string: node.name, attributes: [.font: small, .foregroundColor: color])
+		if let original = change.original {
+			text.append(NSAttributedString(string: "  ← " + original,
+			                               attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
+		}
+		return text
+	}
+
+	private static var icons: [String: NSImage] = [:]
+
+	/// The Finder icon of the file type, or of a folder.
+	private static func icon(_ node: GitNode) -> NSImage {
+		let ext = node.change == nil ? "/" : (node.name as NSString).pathExtension.lowercased()
+		if let hit = icons[ext] { return hit }
+		let type = ext == "/" ? UTType.folder : (UTType(filenameExtension: ext) ?? .data)
+		let image = (NSWorkspace.shared.icon(for: type).copy() as? NSImage) ?? NSImage()
+		image.size = NSSize(width: 16, height: 16)
+		icons[ext] = image
+		return image
 	}
 
 	private func expand(_ node: GitNode) {
@@ -635,29 +740,16 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		case .full: .on
 		}
 		cell.check.isEnabled = !busy
+		cell.icon.image = Self.icon(node)
+		cell.textField?.attributedStringValue = Self.label(node)
 		guard let change = node.change else {
-			let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-			let text = NSMutableAttributedString(string: node.name, attributes: [.font: small])
-			text.append(NSAttributedString(string: "  \(node.changes.count)",
-			                               attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
-			cell.textField?.attributedStringValue = text
 			cell.check.setAccessibilityLabel(Strings.git.inCommit(name: node.path))
 			cell.textField?.setAccessibilityLabel(node.path)
 			cell.toolTip = node.path
 			return cell
 		}
-		let (letter, kind, color) = Self.look(change.kind)
+		let (_, kind, _) = Self.look(change.kind)
 		cell.check.setAccessibilityLabel(Strings.git.inCommit(name: change.path))
-		let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-		let text = NSMutableAttributedString(string: letter + "  ", attributes: [
-			.font: NSFont.monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .bold), .foregroundColor: color,
-		])
-		text.append(NSAttributedString(string: node.name, attributes: [.font: small]))
-		if let original = change.original {
-			text.append(NSAttributedString(string: "  ← " + original,
-			                               attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
-		}
-		cell.textField?.attributedStringValue = text
 		cell.textField?.setAccessibilityLabel(kind + ", " + change.path)
 		cell.toolTip = kind + ": " + change.path
 		return cell
@@ -739,6 +831,7 @@ final class GitNode {
 /// A check box and the file.
 final class GitChangeCell: NSTableCellView {
 	let check = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+	let icon = NSImageView()
 
 	init(_ id: NSUserInterfaceItemIdentifier) {
 		super.init(frame: .zero)
@@ -746,16 +839,25 @@ final class GitChangeCell: NSTableCellView {
 		check.allowsMixedState = true
 		check.controlSize = .small
 		let text = NSTextField(labelWithString: "")
-		text.lineBreakMode = .byTruncatingTail
+		text.lineBreakMode = .byClipping // the column is as wide as the longest name
+		text.alignment = .left
+		text.setContentHuggingPriority(.defaultLow, for: .horizontal)
+		check.setContentHuggingPriority(.required, for: .horizontal)
+		check.setContentCompressionResistancePriority(.required, for: .horizontal)
+		icon.imageScaling = .scaleProportionallyDown
 		textField = text
-		for v in [check, text] as [NSView] {
+		for v in [check, icon, text] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			addSubview(v)
 		}
 		NSLayoutConstraint.activate([
 			check.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
 			check.centerYAnchor.constraint(equalTo: centerYAnchor),
-			text.leadingAnchor.constraint(equalTo: check.trailingAnchor, constant: 4),
+			icon.leadingAnchor.constraint(equalTo: check.trailingAnchor, constant: 2),
+			icon.centerYAnchor.constraint(equalTo: centerYAnchor),
+			icon.widthAnchor.constraint(equalToConstant: 16),
+			icon.heightAnchor.constraint(equalToConstant: 16),
+			text.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 4),
 			text.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
 			text.centerYAnchor.constraint(equalTo: centerYAnchor),
 		])
