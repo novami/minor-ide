@@ -3,7 +3,7 @@ import AppKit
 /// SQL: a section of the bottom panel that runs statements from the editor against a chosen
 /// connection and lists the result.
 @MainActor
-final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSMenuItemValidation {
+final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSTextFieldDelegate, NSMenuItemValidation {
 	/// The choices of how many rows of a result are read, and the preference holding one.
 	static let rowLimits = [100, 500, 1000, 5000, 10_000]
 	private static let rowLimitKey = "SQLRowLimit"
@@ -19,6 +19,11 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	private var targets: [DatabaseTarget] = []
 	private var selected: DatabaseTarget?
 	private var result = QueryResult()
+	/// The table the result was read from, when its rows can be written back, and the changes
+	/// made in the grid that are not applied yet.
+	private var editing: (table: SchemaTable, columns: [SchemaColumn], sql: String)?
+	private var changes = TableChanges()
+	private let review = NSButton(title: "", target: nil, action: nil)
 	/// The running statement and the session it runs in.
 	private var running: Task<Void, Never>?
 	private var runningSession: (any DatabaseSession)?
@@ -49,7 +54,10 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		stopButton.action = #selector(stop(_:))
 		writes.target = self
 		writes.action = #selector(toggleWrites(_:))
-		for b in [stopButton, writes] { b.controlSize = .small }
+		review.target = self
+		review.action = #selector(reviewChanges(_:))
+		review.isHidden = true
+		for b in [stopButton, writes, review] { b.controlSize = .small }
 		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		status.textColor = .secondaryLabelColor
 		status.isSelectable = true
@@ -70,6 +78,13 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		menu.addItem(withTitle: Strings.database.copyValue, action: #selector(copyValue(_:)), keyEquivalent: "").target = self
 		menu.addItem(withTitle: Strings.database.copyRows, action: #selector(copyRows(_:)), keyEquivalent: "").target = self
 		menu.addItem(.separator())
+		for (title, action) in [(Strings.database.setNull, #selector(setNull(_:))),
+		                        (Strings.database.insertRow, #selector(insertRow(_:))),
+		                        (Strings.database.deleteRows, #selector(deleteRows(_:))),
+		                        (Strings.database.discardChanges, #selector(discardChanges(_:)))] {
+			menu.addItem(withTitle: title, action: action, keyEquivalent: "").target = self
+		}
+		menu.addItem(.separator())
 		for format in ["CSV", "JSON"] {
 			let item = menu.addItem(withTitle: Strings.database.exportAs(format: format).withEllipsis,
 			                        action: #selector(exportResult(_:)), keyEquivalent: "")
@@ -83,7 +98,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		scroll.hasHorizontalScroller = true
 		scroll.autohidesScrollers = true
 
-		let bar = NSStackView(views: [connections, limit, stopButton, writes])
+		let bar = NSStackView(views: [connections, limit, stopButton, writes, review])
 		bar.spacing = 8
 		for v in [bar, status, scroll] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
@@ -156,6 +171,10 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	/// Chooses the connection statements run against. Ignored while one runs.
 	func select(_ target: DatabaseTarget) {
 		guard running == nil else { return }
+		guard changes.isEmpty else {
+			report(Strings.database.pendingChanges, isError: true)
+			return update()
+		}
 		workspace.remembered = target
 		guard selected != target else { return }
 		selected = target
@@ -211,8 +230,13 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	}
 
 	/// `on`: the connection the statement was made for. It does not run against another one.
-	func run(_ sql: String, on expected: DatabaseTarget? = nil) {
+	/// `table`: the rows of the result are those of this table and can be edited.
+	func run(_ sql: String, on expected: DatabaseTarget? = nil, editing table: SchemaTable? = nil) {
 		guard running == nil, expected == nil || expected == selected else { return NSSound.beep() }
+		guard changes.isEmpty else {
+			NSSound.beep()
+			return report(Strings.database.pendingChanges, isError: true)
+		}
 		guard let target = selected else {
 			return report(targets.isEmpty ? Strings.database.noConnections : Strings.database.chooseConnectionFirst)
 		}
@@ -229,7 +253,17 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 				finish()
 				transaction = result.inTransaction ? target : nil
 				show(result)
-				report(Self.summary(result, seconds: (ContinuousClock.now - started) / .seconds(1)))
+				var summary = Self.summary(result, seconds: (ContinuousClock.now - started) / .seconds(1))
+				if let table, !result.columns.isEmpty,
+				   let columns = try? await session.columns(of: table), result.columns == columns.map(\.name) {
+					if TableEdit.isEditable(result: result.columns, columns: columns) {
+						editing = (table, columns, sql)
+					} else {
+						summary += " · " + Strings.database.noPrimaryKey
+					}
+					self.table.reloadData()
+				}
+				report(summary)
 				if result.wrote { workspace.schemaChanged() }
 			} catch is CancellationError {
 				finish()
@@ -280,6 +314,9 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	// MARK: Result
 
 	private func show(_ result: QueryResult) {
+		editing = nil
+		changes = TableChanges()
+		review.isHidden = true
 		self.result = QueryResult()
 		table.reloadData()
 		while let column = table.tableColumns.last { table.removeTableColumn(column) }
@@ -308,11 +345,11 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		}
 	}
 
-	func numberOfRows(in tableView: NSTableView) -> Int { result.rows.count }
+	func numberOfRows(in tableView: NSTableView) -> Int { result.rows.count + changes.inserts.count }
 
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-		guard let tableColumn, let column = Int(tableColumn.identifier.rawValue),
-		      result.rows.indices.contains(row), result.rows[row].indices.contains(column) else { return nil }
+		guard let tableColumn, let column = Int(tableColumn.identifier.rawValue), row < numberOfRows(in: tableView),
+		      column < result.columns.count else { return nil }
 		let id = NSUserInterfaceItemIdentifier("value")
 		let field = tableView.makeView(withIdentifier: id, owner: self) as? NSTextField ?? {
 			let f = NSTextField(labelWithString: "")
@@ -320,25 +357,193 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			f.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
 			f.lineBreakMode = .byTruncatingTail
 			f.usesSingleLineMode = true
+			f.delegate = self
 			return f
 		}()
-		let value = result.rows[row][column]
-		field.stringValue = Self.text(value).replacingOccurrences(of: "\n", with: "↵")
+		let value = cell(row, column)
+		field.stringValue = Self.shown(value)
+		field.isEditable = canEdit(row, column)
 		switch value {
-		case .null, .blob: field.textColor = .tertiaryLabelColor
+		case nil, .null?, .blob?: field.textColor = .tertiaryLabelColor
 		default: field.textColor = .labelColor
 		}
+		if row >= result.rows.count || changes.updates[row]?[column] != nil { field.textColor = .systemGreen }
+		if changes.deletes.contains(row) { field.textColor = .systemRed }
 		switch value {
-		case .integer, .real: field.alignment = .right
+		case .integer?, .real?: field.alignment = .right
 		default: field.alignment = .natural
 		}
 		return field
+	}
+
+	// MARK: Editing
+
+	private static func shown(_ value: DatabaseValue?) -> String {
+		value.map { text($0).replacingOccurrences(of: "\n", with: "↵") } ?? "DEFAULT"
+	}
+
+	/// What the grid shows: the changed value, nil for the default of a new row.
+	private func cell(_ row: Int, _ column: Int) -> DatabaseValue? {
+		if row < result.rows.count { return changes.updates[row]?[column] ?? result.rows[row][column] }
+		let values = changes.inserts[row - result.rows.count]
+		return column < values.count ? values[column] : nil
+	}
+
+	private var isWritable: Bool { selected.map(workspace.isWritable) == true }
+
+	private func canEdit(_ row: Int, _ column: Int) -> Bool {
+		guard editing != nil, isWritable, running == nil, !changes.deletes.contains(row) else { return false }
+		if row >= result.rows.count { return true }
+		let original = result.rows[row][column]
+		if case .text(let text) = original, text.contains("\n") { return false }
+		return TableEdit.isWhole(original)
+	}
+
+	func controlTextDidEndEditing(_ notification: Notification) {
+		guard let field = notification.object as? NSTextField else { return }
+		let row = table.row(for: field), column = table.column(for: field)
+		guard row >= 0, column >= 0, canEdit(row, column), let id = Int(table.tableColumns[column].identifier.rawValue),
+		      field.stringValue != Self.shown(cell(row, id)) else { return }
+		set(.text(field.stringValue), row, id)
+	}
+
+	/// Records `value` for a cell. A value equal to the original is no change.
+	private func set(_ value: DatabaseValue, _ row: Int, _ column: Int) {
+		if row < result.rows.count {
+			let original = result.rows[row][column]
+			let same = value == .null ? original == .null : original != .null && Self.text(original) == Self.text(value)
+			if same {
+				changes.updates[row]?[column] = nil
+				if changes.updates[row]?.isEmpty == true { changes.updates[row] = nil }
+			} else {
+				changes.updates[row, default: [:]][column] = value
+			}
+		} else {
+			let index = row - result.rows.count
+			changes.inserts[index][column] = value
+		}
+		changed()
+	}
+
+	private func changed() {
+		table.reloadData()
+		review.title = Strings.database.reviewChanges(count: changes.count).withEllipsis
+		review.isHidden = changes.isEmpty
+		status.stringValue = changes.isEmpty ? status.stringValue : Strings.database.pendingChanges
+		status.textColor = .secondaryLabelColor
+	}
+
+	/// The cells the menu acts on: the clicked row, or the selected ones when it is one of them.
+	private var targetRows: [Int] {
+		let clicked = table.clickedRow
+		if clicked >= 0, !table.selectedRowIndexes.contains(clicked) { return [clicked] }
+		return Array(table.selectedRowIndexes)
+	}
+
+	@objc private func setNull(_ sender: Any?) {
+		let row = table.clickedRow, column = table.clickedColumn
+		guard row >= 0, column >= 0, let id = Int(table.tableColumns[column].identifier.rawValue), canEdit(row, id) else { return }
+		set(.null, row, id)
+	}
+
+	@objc private func insertRow(_ sender: Any?) {
+		guard editing != nil else { return }
+		changes.inserts.append(Array(repeating: nil, count: result.columns.count))
+		changed()
+		table.scrollRowToVisible(numberOfRows(in: table) - 1)
+	}
+
+	@objc private func deleteRows(_ sender: Any?) {
+		guard editing != nil, isWritable else { return }
+		var removed: [Int] = []
+		for row in targetRows {
+			if row < result.rows.count { changes.deletes.insert(row) } else { removed.append(row - result.rows.count) }
+		}
+		for index in removed.sorted(by: >) { changes.inserts.remove(at: index) }
+		changed()
+	}
+
+	@objc private func discardChanges(_ sender: Any?) {
+		changes = TableChanges()
+		changed()
+		report("")
+	}
+
+	/// Shows the statements the changes make and applies them when the user agrees.
+	@objc private func reviewChanges(_ sender: Any?) {
+		guard let editing, let target = selected, let window = view.window, running == nil else { return }
+		// The changes make their own transaction.
+		guard transaction?.isSame(target) != true else { return report(Strings.database.transactionOpen, isError: true) }
+		let statements: [TableEdit.Statement]
+		do {
+			statements = try TableEdit.statements(for: changes, table: editing.table, columns: editing.columns,
+			                                      rows: result.rows, dialect: dialect)
+		} catch let problem as TableEdit.Problem {
+			return report(Strings.database.cannotEditColumn(name: problem.column), isError: true)
+		} catch {
+			return report(error.localizedDescription, isError: true)
+		}
+		guard !statements.isEmpty else { return }
+		let alert = NSAlert()
+		alert.messageText = Strings.database.applyChangesQuestion
+		alert.informativeText = Strings.database.applyChangesDetail(name: target.connection.name)
+		let text = NSTextView(frame: NSRect(x: 0, y: 0, width: 560, height: 220))
+		text.isEditable = false
+		text.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+		text.string = statements.map(\.sql).joined(separator: "\n")
+		text.setAccessibilityLabel(Strings.database.applyChanges)
+		let scroll = NSScrollView(frame: text.frame)
+		scroll.documentView = text
+		scroll.hasVerticalScroller = true
+		scroll.borderType = .bezelBorder
+		alert.accessoryView = scroll
+		alert.addButton(withTitle: Strings.database.applyChanges).hasDestructiveAction = !changes.deletes.isEmpty
+		alert.addButton(withTitle: Strings.common.cancel)
+		// Neither answer is safe to give by pressing Return without reading.
+		alert.buttons[0].keyEquivalent = ""
+		alert.buttons[1].keyEquivalent = "\r"
+		alert.beginSheetModal(for: window) { [weak self] response in
+			guard response == .alertFirstButtonReturn, let self else { return }
+			apply(statements, editing: editing, on: target)
+		}
+	}
+
+	private func apply(_ statements: [TableEdit.Statement], editing: (table: SchemaTable, columns: [SchemaColumn], sql: String),
+	                   on target: DatabaseTarget) {
+		guard running == nil, selected == target else { return }
+		report(Strings.common.running)
+		running = Task {
+			do {
+				let session = try await workspace.session(for: target)
+				runningSession = session
+				try await TableEdit.apply(statements, on: session)
+				finish()
+				changes = TableChanges()
+				workspace.schemaChanged()
+				run(editing.sql, on: target, editing: editing.table)
+			} catch is CancellationError {
+				finish()
+				report(Strings.database.cancelled)
+			} catch {
+				finish()
+				report(error.localizedDescription, isError: true)
+			}
+		}
+		update()
 	}
 
 	// MARK: Copying
 
 	func validateMenuItem(_ item: NSMenuItem) -> Bool {
 		if item.action == #selector(exportResult(_:)) { return !result.columns.isEmpty }
+		if item.action == #selector(setNull(_:)) {
+			guard table.clickedRow >= 0, table.clickedColumn >= 0,
+			      let id = Int(table.tableColumns[table.clickedColumn].identifier.rawValue) else { return false }
+			return canEdit(table.clickedRow, id)
+		}
+		if item.action == #selector(insertRow(_:)) { return editing != nil && isWritable && running == nil }
+		if item.action == #selector(deleteRows(_:)) { return editing != nil && isWritable && running == nil && !targetRows.isEmpty }
+		if item.action == #selector(discardChanges(_:)) { return !changes.isEmpty }
 		return item.action == #selector(copyValue(_:)) ? table.clickedRow >= 0 && table.clickedColumn >= 0 : table.clickedRow >= 0
 	}
 

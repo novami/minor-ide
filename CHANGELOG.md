@@ -4,6 +4,7 @@ All notable changes are listed here. The project has no tagged release yet.
 
 ## Unreleased
 
+- Database: rows of a table opened from the schema can be edited in the grid (cells, new and deleted rows). The statements are shown first and run in one transaction, values are written as hexadecimal text. Needs a primary key and a connection that allows writing.
 - Database: the rows of a result can be exported as CSV or JSON from the result’s context menu.
 - PHP: `define('NAME', ...)` declares a constant, `instanceof` checks, `assert` and an early `return` or `throw` narrow the type of a variable, and an assignment in a branch, loop or `try` adds its type to the earlier ones instead of replacing them.
 - The Help book has a search index in every language, built into the app by a build phase.
