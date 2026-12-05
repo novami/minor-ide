@@ -43,6 +43,7 @@ enum MainMenu {
 			m.item(Strings.menu.saveAs, #selector(AppDelegate.saveDocumentAs(_:)), "s", [.command, .shift], target: target)
 			m.item(Strings.menu.localHistory.withEllipsis, #selector(DocumentWindow.showLocalHistory(_:)))
 			m.item(Strings.compare.withFile.withEllipsis, #selector(DocumentWindow.compareWithFile(_:)))
+			m.item(Strings.compare.compareFolders.withEllipsis, #selector(AppDelegate.compareFolders(_:)), target: target)
 			m.addItem(.separator())
 			m.item(Strings.toolchains.menu, #selector(DocumentWindow.showToolchains(_:)))
 			m.item(Strings.menu.trustProject, #selector(DocumentWindow.toggleProjectTrust(_:)))

@@ -272,13 +272,24 @@ nonisolated extension L10n {
 			"version": "Version {version}"
 		},
 		"compare": {
+			"changed": "Changed",
 			"chooseBranch": "Compare the file with its version in:",
+			"chooseFirstFolder": "Choose the first folder",
+			"chooseSecondFolder": "Choose the second folder",
 			"compare": "Compare",
+			"compareFolders": "Compare Folders",
+			"comparing": "Comparing…",
 			"comparison": "Comparison",
+			"file": "File",
+			"foldersIdentical": "The folders are identical.",
+			"foldersTruncated": "Only the first {limit} differences are shown.",
 			"nextChange": "Next Change",
 			"notInBranch": "The file is not in “{branch}”, or it is binary or too large.",
+			"onlyInFirst": "Only in the first",
+			"onlyInSecond": "Only in the second",
 			"previousChange": "Previous Change",
 			"revertChange": "Put the old lines back",
+			"status": "Status",
 			"versionsIdentical": "The versions are identical.",
 			"withBranch": "Compare With Branch",
 			"withFile": "Compare With File"
@@ -1208,13 +1219,24 @@ nonisolated public enum Strings {
 		public static func version(version: some CustomStringConvertible) -> String { L10n.string("common.version", ["version": .text(String(describing: version))]) }
 	}
 	nonisolated public enum compare {
+		public static var changed: String { L10n.string("compare.changed") }
 		public static var chooseBranch: String { L10n.string("compare.chooseBranch") }
+		public static var chooseFirstFolder: String { L10n.string("compare.chooseFirstFolder") }
+		public static var chooseSecondFolder: String { L10n.string("compare.chooseSecondFolder") }
 		public static var compare: String { L10n.string("compare.compare") }
+		public static var compareFolders: String { L10n.string("compare.compareFolders") }
+		public static var comparing: String { L10n.string("compare.comparing") }
 		public static var comparison: String { L10n.string("compare.comparison") }
+		public static var file: String { L10n.string("compare.file") }
+		public static var foldersIdentical: String { L10n.string("compare.foldersIdentical") }
+		public static func foldersTruncated(limit: some CustomStringConvertible) -> String { L10n.string("compare.foldersTruncated", ["limit": .text(String(describing: limit))]) }
 		public static var nextChange: String { L10n.string("compare.nextChange") }
 		public static func notInBranch(branch: some CustomStringConvertible) -> String { L10n.string("compare.notInBranch", ["branch": .text(String(describing: branch))]) }
+		public static var onlyInFirst: String { L10n.string("compare.onlyInFirst") }
+		public static var onlyInSecond: String { L10n.string("compare.onlyInSecond") }
 		public static var previousChange: String { L10n.string("compare.previousChange") }
 		public static var revertChange: String { L10n.string("compare.revertChange") }
+		public static var status: String { L10n.string("compare.status") }
 		public static var versionsIdentical: String { L10n.string("compare.versionsIdentical") }
 		public static var withBranch: String { L10n.string("compare.withBranch") }
 		public static var withFile: String { L10n.string("compare.withFile") }
