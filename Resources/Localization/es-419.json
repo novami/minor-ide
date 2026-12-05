@@ -505,6 +505,7 @@
 		"showCompletions": "Mostrar sugerencias",
 		"showDocumentation": "Mostrar documentación",
 		"showOutline": "Mostrar esquema",
+		"showTodos": "Mostrar TODO",
 		"showParameterInfo": "Mostrar información de parámetros",
 		"showProblems": "Mostrar problemas",
 		"showSidebar": "Mostrar barra lateral",

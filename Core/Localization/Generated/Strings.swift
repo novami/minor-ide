@@ -792,6 +792,7 @@ nonisolated extension L10n {
 			"showCompletions": "Show Completions",
 			"showDocumentation": "Show Documentation",
 			"showOutline": "Show Outline",
+			"showTodos": "Show TODOs",
 			"showParameterInfo": "Show Parameter Info",
 			"showProblems": "Show Problems",
 			"showSidebar": "Show Sidebar",
@@ -1770,6 +1771,7 @@ nonisolated public enum Strings {
 		public static var showParameterInfo: String { L10n.string("menu.showParameterInfo") }
 		public static var showProblems: String { L10n.string("menu.showProblems") }
 		public static var showSidebar: String { L10n.string("menu.showSidebar") }
+		public static var showTodos: String { L10n.string("menu.showTodos") }
 		public static var splitSideBySide: String { L10n.string("menu.splitSideBySide") }
 		public static var splitTopBottom: String { L10n.string("menu.splitTopBottom") }
 		public static var trustProject: String { L10n.string("menu.trustProject") }

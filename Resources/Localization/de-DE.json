@@ -505,6 +505,7 @@
 		"showCompletions": "Vervollständigungen anzeigen",
 		"showDocumentation": "Dokumentation anzeigen",
 		"showOutline": "Gliederung anzeigen",
+		"showTodos": "TODOs anzeigen",
 		"showParameterInfo": "Parameterinfo anzeigen",
 		"showProblems": "Probleme anzeigen",
 		"showSidebar": "Seitenleiste einblenden",

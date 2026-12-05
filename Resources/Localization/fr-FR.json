@@ -506,6 +506,7 @@
 		"showCompletions": "Afficher les complétions",
 		"showDocumentation": "Afficher la documentation",
 		"showOutline": "Afficher la structure",
+		"showTodos": "Afficher les TODO",
 		"showParameterInfo": "Afficher les infos sur les paramètres",
 		"showProblems": "Afficher les problèmes",
 		"showSidebar": "Afficher la barre latérale",
