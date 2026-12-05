@@ -4,6 +4,7 @@ All notable changes are listed here. The project has no tagged release yet.
 
 ## Unreleased
 
+- The Help book has a search index in every language, built into the app by a build phase.
 - The terminal is the app's own (`Features/Terminal`), SwiftTerm is no longer a dependency. Text is wrapped again when the width changes and the cursor blinks. Output of a program is read in batches and the reading pauses while the app is behind. Pasted text is stripped of control characters, mouse reporting, bracketed paste, input methods and ⌘+click on web and mail links are supported.
 - German, Spanish, French, Japanese and Polish translations of the app and its Help book.
 - minor-swift-core 0.1.6: the updater installs only an asset from the repository's GitHub release downloads and removes a failed download.
