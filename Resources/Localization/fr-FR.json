@@ -158,6 +158,11 @@
 		"copyValue": "Copier la valeur",
 		"disconnect": "Se déconnecter",
 		"editDatabase": "Modifier la base de données",
+		"exportAs": "Exporter en {format}",
+		"exported": {
+			"one": "{count} ligne exportée.",
+			"other": "{count} lignes exportées."
+		},
 		"fileExists": "« {name} » ou son journal existe déjà. Saisissez un autre nom, ou utilisez Choisir pour une base de données existante.",
 		"fileLabel": "Fichier",
 		"firstRows": {

@@ -157,6 +157,11 @@
 		"copyValue": "Wert kopieren",
 		"disconnect": "Trennen",
 		"editDatabase": "Datenbank bearbeiten",
+		"exportAs": "Als {format} exportieren",
+		"exported": {
+			"one": "{count} Zeile exportiert.",
+			"other": "{count} Zeilen exportiert."
+		},
 		"fileExists": "„{name}“ oder das zugehörige Journal existiert bereits. Geben Sie einen anderen Namen ein oder wählen Sie mit „Auswählen“ eine vorhandene Datenbank.",
 		"fileLabel": "Datei",
 		"firstRows": {

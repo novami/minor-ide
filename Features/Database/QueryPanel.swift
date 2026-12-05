@@ -69,6 +69,13 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		let menu = NSMenu()
 		menu.addItem(withTitle: Strings.database.copyValue, action: #selector(copyValue(_:)), keyEquivalent: "").target = self
 		menu.addItem(withTitle: Strings.database.copyRows, action: #selector(copyRows(_:)), keyEquivalent: "").target = self
+		menu.addItem(.separator())
+		for format in ["CSV", "JSON"] {
+			let item = menu.addItem(withTitle: Strings.database.exportAs(format: format).withEllipsis,
+			                        action: #selector(exportResult(_:)), keyEquivalent: "")
+			item.target = self
+			item.representedObject = format
+		}
 		table.menu = menu
 		let scroll = NSScrollView()
 		scroll.documentView = table
@@ -331,7 +338,29 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	// MARK: Copying
 
 	func validateMenuItem(_ item: NSMenuItem) -> Bool {
-		item.action == #selector(copyValue(_:)) ? table.clickedRow >= 0 && table.clickedColumn >= 0 : table.clickedRow >= 0
+		if item.action == #selector(exportResult(_:)) { return !result.columns.isEmpty }
+		return item.action == #selector(copyValue(_:)) ? table.clickedRow >= 0 && table.clickedColumn >= 0 : table.clickedRow >= 0
+	}
+
+	/// The rows shown, as a file. A result cut at the row limit is exported cut.
+	@objc private func exportResult(_ sender: NSMenuItem) {
+		guard let format = sender.representedObject as? String, !result.columns.isEmpty,
+		      let window = view.window else { return }
+		let isCSV = format == "CSV"
+		let panel = NSSavePanel()
+		panel.allowedContentTypes = [isCSV ? .commaSeparatedText : .json]
+		panel.nameFieldStringValue = "result." + (isCSV ? "csv" : "json")
+		let result = result
+		panel.beginSheetModal(for: window) { [weak self] response in
+			guard response == .OK, let url = panel.url else { return }
+			let text = isCSV ? ResultExport.csv(result) : ResultExport.json(result)
+			do {
+				try Data(text.utf8).write(to: url, options: .atomic)
+				self?.report(Strings.database.exported(count: result.rows.count))
+			} catch {
+				self?.report(error.localizedDescription, isError: true)
+			}
+		}
 	}
 
 	@objc private func copyValue(_ sender: Any?) {

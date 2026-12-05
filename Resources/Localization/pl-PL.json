@@ -169,6 +169,13 @@
 		"copyValue": "Kopiuj wartość",
 		"disconnect": "Rozłącz",
 		"editDatabase": "Edytuj bazę danych",
+		"exportAs": "Eksportuj jako {format}",
+		"exported": {
+			"one": "Wyeksportowano {count} wiersz.",
+			"few": "Wyeksportowano {count} wiersze.",
+			"many": "Wyeksportowano {count} wierszy.",
+			"other": "Wyeksportowano {count} wiersza."
+		},
 		"fileExists": "„{name}” lub jego dziennik już istnieje. Wpisz inną nazwę albo użyj opcji Wybierz dla istniejącej bazy.",
 		"fileLabel": "Plik",
 		"firstRows": {

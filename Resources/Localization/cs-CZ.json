@@ -169,6 +169,13 @@
 		"copyValue": "Kopírovat hodnotu",
 		"disconnect": "Odpojit",
 		"editDatabase": "Upravit databázi",
+		"exportAs": "Exportovat jako {format}",
+		"exported": {
+			"one": "Exportován {count} řádek.",
+			"few": "Exportovány {count} řádky.",
+			"many": "Exportováno {count} řádku.",
+			"other": "Exportováno {count} řádků."
+		},
 		"fileExists": "„{name}“ nebo jeho žurnál už existuje. Zadejte jiný název, nebo existující databázi vyberte tlačítkem Vybrat.",
 		"fileLabel": "Soubor",
 		"firstRows": {
