@@ -122,11 +122,16 @@
 		"version": "Verze {version}"
 	},
 	"compare": {
+		"chooseBranch": "Porovnat soubor s jeho verzí ve větvi:",
+		"compare": "Porovnat",
 		"comparison": "Porovnání",
 		"nextChange": "Další změna",
+		"notInBranch": "Soubor ve větvi „{branch}“ není, nebo je binární či příliš velký.",
 		"previousChange": "Předchozí změna",
 		"revertChange": "Vrátit původní řádky",
-		"versionsIdentical": "Verze jsou stejné."
+		"versionsIdentical": "Verze jsou stejné.",
+		"withBranch": "Porovnat s větví",
+		"withFile": "Porovnat se souborem"
 	},
 	"completion": {
 		"completions": "Návrhy doplnění",
@@ -421,7 +426,8 @@
 	"localHistory": {
 		"empty": "Zatím žádné uložené verze. Při každém uložení se kopie souboru uchová na 14 dní.",
 		"restoreThisVersion": "Obnovit tuto verzi",
-		"savedVersions": "Uložené verze"
+		"savedVersions": "Uložené verze",
+		"sideBySide": "Vedle sebe"
 	},
 	"menu": {
 		"aboutMinoride": "O aplikaci MinorIDE",

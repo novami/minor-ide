@@ -107,11 +107,16 @@
 		"version": "バージョン{version}"
 	},
 	"compare": {
+		"chooseBranch": "次のブランチ内の版と比較:",
+		"compare": "比較",
 		"comparison": "比較",
 		"nextChange": "次の変更",
+		"notInBranch": "ファイルが「{branch}」にないか、バイナリまたは大きすぎます。",
 		"previousChange": "前の変更",
 		"revertChange": "元の行に戻す",
-		"versionsIdentical": "2つのバージョンは同一です。"
+		"versionsIdentical": "2つのバージョンは同一です。",
+		"withBranch": "ブランチと比較",
+		"withFile": "ファイルと比較"
 	},
 	"completion": {
 		"completions": "補完候補",
@@ -370,7 +375,8 @@
 	"localHistory": {
 		"empty": "保存されたバージョンはまだありません。ファイルを保存するたびにコピーが14日間保持されます。",
 		"restoreThisVersion": "このバージョンを復元",
-		"savedVersions": "保存済みバージョン"
+		"savedVersions": "保存済みバージョン",
+		"sideBySide": "並べて表示"
 	},
 	"menu": {
 		"aboutMinoride": "MinorIDEについて",

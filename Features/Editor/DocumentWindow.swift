@@ -741,7 +741,9 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			item.title = right.isCollapsed ? Strings.panel.showRightPanel : Strings.panel.hideRightPanel
 		case #selector(gitFetch(_:)), #selector(gitPull(_:)), #selector(gitPush(_:)), #selector(gitNewBranch(_:)):
 			return project?.gitHead != nil // set only in a trusted repository
-		case #selector(showGitHistory(_:)), #selector(showGitBlame(_:)):
+		case #selector(compareWithFile(_:)):
+			return document.url != nil
+		case #selector(compareWithBranch(_:)), #selector(showGitHistory(_:)), #selector(showGitBlame(_:)):
 			return project?.gitHead != nil && document.url != nil
 		default: return validateRunItem(item.action) ?? validateDebugItem(item.action) ?? true
 		}
@@ -774,14 +776,29 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	func compareWithDisk(_ doc: FileDocument) {
 		guard let url = doc.url, let disk = doc.diskText() else { return }
 		let name = url.lastPathComponent
-		let compare = CompareWindow(title: name, old: disk, new: doc.text.rope.string,
-		                            oldLabel: Strings.window.onDisk(name: name), newLabel: Strings.common.inEditor(name: name),
-		                            onRevert: { [weak doc] shown, result in
-			guard let doc, doc.text.rope.string == shown else { return false }
-			doc.replaceText(result)
-			return true
-		})
+		present(CompareWindow(title: name, old: disk, new: doc.text.rope.string,
+		                      oldLabel: Strings.window.onDisk(name: name), newLabel: Strings.common.inEditor(name: name),
+		                      onRevert: CompareSources.editorRevert(doc)))
+	}
+
+	@objc func compareWithFile(_ sender: Any?) {
+		guard document.url != nil else { return }
+		let panel = NSOpenPanel()
+		panel.canChooseDirectories = false
+		panel.allowsMultipleSelection = false
+		panel.beginSheetModal(for: window) { [weak self] result in
+			guard result == .OK, let self, let url = panel.url, let compare = CompareSources.compare(self.document, withFile: url) else { return }
+			self.present(compare)
+		}
+	}
+
+	@objc func compareWithBranch(_ sender: Any?) {
+		CompareSources.compare(document, withBranchIn: window) { [weak self] in self?.present($0) }
+	}
+
+	private func present(_ compare: CompareWindow) {
 		compare.onClose = { [weak self] in self?.compareWindow = nil }
+		compareWindow?.window.close()
 		compareWindow = compare
 	}
 

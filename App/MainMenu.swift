@@ -42,6 +42,7 @@ enum MainMenu {
 			m.item(Strings.common.save, #selector(AppDelegate.saveDocument(_:)), "s", target: target)
 			m.item(Strings.menu.saveAs, #selector(AppDelegate.saveDocumentAs(_:)), "s", [.command, .shift], target: target)
 			m.item(Strings.menu.localHistory.withEllipsis, #selector(DocumentWindow.showLocalHistory(_:)))
+			m.item(Strings.compare.withFile.withEllipsis, #selector(DocumentWindow.compareWithFile(_:)))
 			m.addItem(.separator())
 			m.item(Strings.toolchains.menu, #selector(DocumentWindow.showToolchains(_:)))
 			m.item(Strings.menu.trustProject, #selector(DocumentWindow.toggleProjectTrust(_:)))
@@ -194,6 +195,7 @@ enum MainMenu {
 			m.addItem(.separator())
 			m.item(Strings.git.history.withEllipsis, #selector(DocumentWindow.showGitHistory(_:)))
 			m.item(Strings.git.blame.withEllipsis, #selector(DocumentWindow.showGitBlame(_:)))
+			m.item(Strings.compare.withBranch.withEllipsis, #selector(DocumentWindow.compareWithBranch(_:)))
 		}
 
 		main.add(submenu: Strings.menu.window) { m in

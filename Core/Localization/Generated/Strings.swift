@@ -272,11 +272,16 @@ nonisolated extension L10n {
 			"version": "Version {version}"
 		},
 		"compare": {
+			"chooseBranch": "Compare the file with its version in:",
+			"compare": "Compare",
 			"comparison": "Comparison",
 			"nextChange": "Next Change",
+			"notInBranch": "The file is not in “{branch}”, or it is binary or too large.",
 			"previousChange": "Previous Change",
 			"revertChange": "Put the old lines back",
-			"versionsIdentical": "The versions are identical."
+			"versionsIdentical": "The versions are identical.",
+			"withBranch": "Compare With Branch",
+			"withFile": "Compare With File"
 		},
 		"completion": {
 			"completions": "Completions",
@@ -674,7 +679,8 @@ nonisolated extension L10n {
 		"localHistory": {
 			"empty": "No saved versions yet. A copy of the file is kept each time you save it, for 14 days.",
 			"restoreThisVersion": "Restore This Version",
-			"savedVersions": "Saved Versions"
+			"savedVersions": "Saved Versions",
+			"sideBySide": "Side by Side"
 		},
 		"menu": {
 			"aboutMinoride": "About MinorIDE",
@@ -1202,11 +1208,16 @@ nonisolated public enum Strings {
 		public static func version(version: some CustomStringConvertible) -> String { L10n.string("common.version", ["version": .text(String(describing: version))]) }
 	}
 	nonisolated public enum compare {
+		public static var chooseBranch: String { L10n.string("compare.chooseBranch") }
+		public static var compare: String { L10n.string("compare.compare") }
 		public static var comparison: String { L10n.string("compare.comparison") }
 		public static var nextChange: String { L10n.string("compare.nextChange") }
+		public static func notInBranch(branch: some CustomStringConvertible) -> String { L10n.string("compare.notInBranch", ["branch": .text(String(describing: branch))]) }
 		public static var previousChange: String { L10n.string("compare.previousChange") }
 		public static var revertChange: String { L10n.string("compare.revertChange") }
 		public static var versionsIdentical: String { L10n.string("compare.versionsIdentical") }
+		public static var withBranch: String { L10n.string("compare.withBranch") }
+		public static var withFile: String { L10n.string("compare.withFile") }
 	}
 	nonisolated public enum completion {
 		public static var completions: String { L10n.string("completion.completions") }
@@ -1560,6 +1571,7 @@ nonisolated public enum Strings {
 		public static var empty: String { L10n.string("localHistory.empty") }
 		public static var restoreThisVersion: String { L10n.string("localHistory.restoreThisVersion") }
 		public static var savedVersions: String { L10n.string("localHistory.savedVersions") }
+		public static var sideBySide: String { L10n.string("localHistory.sideBySide") }
 	}
 	nonisolated public enum menu {
 		public static var aboutMinoride: String { L10n.string("menu.aboutMinoride") }
