@@ -310,6 +310,10 @@
 		"tabs": "Tabuladores"
 	},
 	"git": {
+		"abortMergeDetail": "Los archivos vuelven a su estado anterior a la fusión.",
+		"abortMergeQuestion": "¿Cancelar la fusión?",
+		"deleteBranchDetail": "Git elimina una rama solo si sus commits están fusionados en otra parte.",
+		"deleteBranchQuestion": "¿Eliminar la rama “{name}”?",
 		"discardDetail": "Los archivos vuelven a su estado del último commit. Sus versiones actuales se mueven a la Papelera.",
 		"discardQuestion": "¿Descartar los cambios de “{name}”?",
 		"discardSeveralQuestion": {
@@ -318,6 +322,8 @@
 		},
 		"failed": "Falló el comando de Git.",
 		"inCommit": "Incluir {name} en el commit",
+		"mergeDetail": "Los archivos con conflictos quedan abiertos para resolverlos y la fusión termina con un commit.",
+		"mergeQuestion": "¿Fusionar “{name}” en “{current}”?",
 		"newBranchDetail": "La rama empieza en el commit actual y se lleva consigo los cambios sin confirmar.",
 		"noDiff": "Un archivo binario o muy grande no tiene comparación.",
 		"noRepository": "No es un repositorio de Git.",
