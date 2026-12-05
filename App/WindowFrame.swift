@@ -66,7 +66,7 @@ import AppKit
 	private func note() {
 		// A tab in the background has the group's frame but is not on screen.
 		guard let window, window.isVisible, !fullScreen, !window.styleMask.contains(.fullScreen) else { return }
-		zoomed = window.isZoomed
+		zoomed = window.styleMask.contains(.resizable) && window.isZoomed // a fixed size window reports zoomed
 		if !zoomed { normal = window.frame }
 		save()
 	}

@@ -566,7 +566,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	/// Files dropped on the Dock icon or opened from Finder ("Open With").
 	func application(_ application: NSApplication, open urls: [URL]) {
 		guard !utilityMode else { return }
-		urls.forEach(open)
+		urls.filter(\.isFileURL).forEach(open) // a link or another scheme has no file to open
 	}
 
 	var hasUnsavedDocuments: Bool { documents.contains { $0.documents.contains(where: \.isEdited) } }

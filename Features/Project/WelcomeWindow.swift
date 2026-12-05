@@ -10,15 +10,12 @@ final class WelcomeWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 	private var table: RecentTable?
 	private var emptyLabel: NSTextField?
 	private var recent: [URL] = []
-	private var frameKeeper: WindowFrameKeeper?
 
 	func show() {
 		if window == nil {
 			let window = makeWindow()
-			let keeper = WindowFrameKeeper(window, name: "welcome")
-			if !keeper.restore() { window.center() }
+			window.center() // always in the middle, a fixed size window has nothing to remember
 			self.window = window
-			frameKeeper = keeper
 		}
 		reload()
 		window?.makeKeyAndOrderFront(nil)
