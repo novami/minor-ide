@@ -582,6 +582,20 @@
 		"openQuickly": "Schnell öffnen",
 		"recentFiles": "Zuletzt benutzte Dateien"
 	},
+	"rebase": {
+		"abort": "Rebase abbrechen",
+		"abortDetail": "Der Branch kehrt in den Zustand vor dem Rebase zurück.",
+		"abortQuestion": "Den Rebase abbrechen?",
+		"continueRebase": "Rebase fortsetzen",
+		"detail": "Die Commits dieses Branches werden als neue Commits darüber wiederholt. Bei einem Konflikt lösen Sie ihn und wählen im Branch-Menü Rebase fortsetzen.",
+		"pushedDetail": "{count} der geänderten Commits sind schon auf dem Remote. Ein Push wird dann abgelehnt, weil diese App nie erzwingt. Das muss im Terminal geschehen.",
+		"question": "„{current}“ auf „{name}“ rebasen?",
+		"rebase": "Rebase",
+		"rebaseOnto": "Rebase auf",
+		"skip": "Commit überspringen",
+		"skipDetail": "Seine Änderungen fehlen im neu aufgebauten Branch.",
+		"skipQuestion": "Diesen Commit überspringen?"
+	},
 	"refactor": {
 		"changesInfo": "Geöffnete Dateien werden in ihren Editoren geändert und können dort widerrufen werden. Andere Dateien werden sofort gesichert, ihre alten Versionen bleiben im lokalen Verlauf.",
 		"someFilesFailed": "Einige Dateien konnten nicht geändert werden."

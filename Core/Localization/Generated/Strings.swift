@@ -903,6 +903,20 @@ nonisolated extension L10n {
 			"openQuickly": "Open Quickly",
 			"recentFiles": "Recent Files"
 		},
+		"rebase": {
+			"abort": "Abort Rebase",
+			"abortDetail": "The branch returns to the state before the rebase.",
+			"abortQuestion": "Abort the rebase?",
+			"continueRebase": "Continue Rebase",
+			"detail": "The commits of this branch are replayed on top of it as new commits. With a conflict, resolve it and choose Continue Rebase in the branch menu.",
+			"pushedDetail": "{count} of the commits that change are already on the remote. A push is then refused, because this app never forces one. That has to be done in a terminal.",
+			"question": "Rebase “{current}” onto “{name}”?",
+			"rebase": "Rebase",
+			"rebaseOnto": "Rebase onto",
+			"skip": "Skip Commit",
+			"skipDetail": "Its changes are left out of the rebased branch.",
+			"skipQuestion": "Skip this commit?"
+		},
 		"refactor": {
 			"changesInfo": "Open files change in their editors and can be undone there. Other files are saved at once, their old versions stay in Local History.",
 			"someFilesFailed": "Some files could not be changed."
@@ -1847,6 +1861,20 @@ nonisolated public enum Strings {
 		public static var noRecentFiles: String { L10n.string("quickOpen.noRecentFiles") }
 		public static var openQuickly: String { L10n.string("quickOpen.openQuickly") }
 		public static var recentFiles: String { L10n.string("quickOpen.recentFiles") }
+	}
+	nonisolated public enum rebase {
+		public static var abort: String { L10n.string("rebase.abort") }
+		public static var abortDetail: String { L10n.string("rebase.abortDetail") }
+		public static var abortQuestion: String { L10n.string("rebase.abortQuestion") }
+		public static var continueRebase: String { L10n.string("rebase.continueRebase") }
+		public static var detail: String { L10n.string("rebase.detail") }
+		public static func pushedDetail(count: some CustomStringConvertible) -> String { L10n.string("rebase.pushedDetail", ["count": .text(String(describing: count))]) }
+		public static func question(current: some CustomStringConvertible, name: some CustomStringConvertible) -> String { L10n.string("rebase.question", ["current": .text(String(describing: current)), "name": .text(String(describing: name))]) }
+		public static var rebase: String { L10n.string("rebase.rebase") }
+		public static var rebaseOnto: String { L10n.string("rebase.rebaseOnto") }
+		public static var skip: String { L10n.string("rebase.skip") }
+		public static var skipDetail: String { L10n.string("rebase.skipDetail") }
+		public static var skipQuestion: String { L10n.string("rebase.skipQuestion") }
 	}
 	nonisolated public enum refactor {
 		public static var changesInfo: String { L10n.string("refactor.changesInfo") }

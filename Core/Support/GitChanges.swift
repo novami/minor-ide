@@ -229,6 +229,25 @@ nonisolated extension GitTool {
 		checked(["merge", "--no-edit", "refs/heads/" + name], in: root, timeout: 600)
 	}
 
+	/// Replays the current branch on top of a local branch. Conflicts stop it and leave the
+	/// rebase open.
+	public func rebase(onto name: String, in root: URL) -> Result<Data, GitFailure> {
+		checked(["rebase", "refs/heads/" + name], in: root, timeout: 600)
+	}
+
+	public enum RebaseStep: String, Sendable { case `continue`, skip, abort }
+
+	public func rebase(_ step: RebaseStep, in root: URL) -> Result<Data, GitFailure> {
+		checked(["-c", "core.editor=true", "rebase", "--" + step.rawValue], in: root, timeout: 600)
+	}
+
+	/// How many commits of the remote branch the current one would rewrite by a rebase onto
+	/// `name`: those already pushed.
+	public func pushedCommitsRewritten(onto name: String, upstream: String, in root: URL) -> Int {
+		guard let out = try? checked(["rev-list", "--count", "refs/heads/" + name + "..refs/remotes/" + upstream, "--"], in: root).get() else { return 0 }
+		return Int(String(decoding: out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
+	}
+
 	public func abortMerge(in root: URL) -> Result<Data, GitFailure> {
 		checked(["merge", "--abort"], in: root)
 	}
