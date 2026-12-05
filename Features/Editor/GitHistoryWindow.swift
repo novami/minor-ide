@@ -1,0 +1,173 @@
+import AppKit
+
+/// Git › History…: the commits that changed a file, newest first, with the change of the
+/// selected one. Shown for the file open in the editor.
+@MainActor
+final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate {
+	let window: NSWindow
+	var onClose: (() -> Void)?
+	private let file: URL
+	private var commits: [GitCommit] = []
+	private var git: GitTool?
+	private var root: URL?
+	private var path = ""
+	private var token = 0
+	private let table = NSTableView()
+	private let detail: NSTextView
+	private let emptyLabel = NSTextField(wrappingLabelWithString: Strings.git.noHistory)
+
+	static let dateFormat: DateFormatter = {
+		let f = DateFormatter()
+		f.dateStyle = .medium
+		f.timeStyle = .short
+		return f
+	}()
+
+	init(file: URL) {
+		self.file = file
+		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 980, height: 620),
+		                  styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
+		let scroll = NSTextView.scrollableTextView()
+		detail = scroll.documentView as? NSTextView ?? NSTextView()
+		super.init()
+		detail.isEditable = false
+		detail.textContainerInset = NSSize(width: 6, height: 8)
+		detail.setAccessibilityLabel(Strings.compare.comparison)
+
+		table.addTableColumn(NSTableColumn(identifier: .init("commit")))
+		table.headerView = nil
+		table.style = .sourceList
+		table.rowHeight = 40
+		table.dataSource = self
+		table.delegate = self
+		table.setAccessibilityLabel(Strings.git.history)
+		let list = NSScrollView()
+		list.documentView = table
+		list.hasVerticalScroller = true
+		list.autohidesScrollers = true
+		list.drawsBackground = false
+
+		let split = NSSplitView()
+		split.isVertical = true
+		split.dividerStyle = .thin
+		split.addArrangedSubview(list)
+		split.addArrangedSubview(scroll)
+		split.setHoldingPriority(.defaultHigh, forSubviewAt: 0)
+		list.widthAnchor.constraint(greaterThanOrEqualToConstant: 240).isActive = true
+		emptyLabel.textColor = .secondaryLabelColor
+		emptyLabel.alignment = .center
+		emptyLabel.isHidden = true
+
+		let content = NSView()
+		for view in [split, emptyLabel] as [NSView] {
+			view.translatesAutoresizingMaskIntoConstraints = false
+			content.addSubview(view)
+		}
+		NSLayoutConstraint.activate([
+			split.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+			split.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+			split.topAnchor.constraint(equalTo: content.topAnchor),
+			split.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+			emptyLabel.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+			emptyLabel.centerYAnchor.constraint(equalTo: content.centerYAnchor),
+			emptyLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 420),
+		])
+		window.contentView = content
+		split.setPosition(320, ofDividerAt: 0)
+		window.title = file.lastPathComponent
+		window.subtitle = Strings.git.history
+		window.isReleasedWhenClosed = false
+		window.delegate = self
+		window.center()
+		window.makeKeyAndOrderFront(nil)
+		load()
+	}
+
+	/// The path of `file` inside the repository containing it.
+	nonisolated static func repositoryPath(of file: URL, root: URL) -> String? {
+		let base = root.resolvingSymlinksInPath().path + "/"
+		let full = file.resolvingSymlinksInPath().path
+		return full.hasPrefix(base) ? String(full.dropFirst(base.count)) : nil
+	}
+
+	private func load() {
+		let file = file
+		Task {
+			guard let git = await ToolsModel.shared.gitTool() else { return }
+			let found = await Task.detached(priority: .userInitiated) { () -> (URL, String, [GitCommit])? in
+				guard let root = git.repositoryRoot(of: file.deletingLastPathComponent()),
+				      let path = Self.repositoryPath(of: file, root: root),
+				      case .success(let log) = git.log(path: path, in: root) else { return nil }
+				return (root, path, log)
+			}.value
+			self.git = git
+			(root, path, commits) = found.map { ($0.0, $0.1, $0.2) } ?? (nil, "", [])
+			table.reloadData()
+			emptyLabel.isHidden = !commits.isEmpty
+			table.enclosingScrollView?.isHidden = commits.isEmpty
+			detail.enclosingScrollView?.isHidden = commits.isEmpty
+			if !commits.isEmpty { table.selectRowIndexes([0], byExtendingSelection: false) }
+			window.makeFirstResponder(table)
+		}
+	}
+
+	private func showSelected() {
+		token += 1
+		let current = token
+		guard commits.indices.contains(table.selectedRow), let git, let root else { return detail.string = "" }
+		let hash = commits[table.selectedRow].hash
+		let path = path
+		Task {
+			let text = await Task.detached(priority: .userInitiated) { try? git.show(hash, path: path, in: root).get() }.value
+			guard current == token else { return }
+			detail.textStorage?.setAttributedString(Self.colored(text ?? ""))
+			detail.scrollToBeginningOfDocument(nil)
+		}
+	}
+
+	/// A patch with added lines green, removed ones red and hunk headers dimmed.
+	static func colored(_ patch: String) -> NSAttributedString {
+		let font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+		let text = NSMutableAttributedString()
+		for line in patch.split(separator: "\n", omittingEmptySubsequences: false) {
+			var color = NSColor.labelColor
+			if line.hasPrefix("+"), !line.hasPrefix("+++") { color = .systemGreen }
+			else if line.hasPrefix("-"), !line.hasPrefix("---") { color = .systemRed }
+			else if line.hasPrefix("@@") || line.hasPrefix("diff ") { color = .secondaryLabelColor }
+			text.append(NSAttributedString(string: line + "\n", attributes: [.font: font, .foregroundColor: color]))
+		}
+		return text
+	}
+
+	func windowWillClose(_ notification: Notification) { onClose?() }
+
+	// MARK: Table
+
+	func numberOfRows(in tableView: NSTableView) -> Int { commits.count }
+
+	func tableViewSelectionDidChange(_ notification: Notification) { showSelected() }
+
+	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+		let commit = commits[row]
+		let subject = NSTextField(labelWithString: commit.subject)
+		subject.lineBreakMode = .byTruncatingTail
+		let info = NSTextField(labelWithString: "\(commit.author) · \(Self.dateFormat.string(from: commit.date)) · \(commit.shortHash)")
+		info.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		info.textColor = .secondaryLabelColor
+		info.lineBreakMode = .byTruncatingTail
+		let stack = NSStackView(views: [subject, info])
+		stack.orientation = .vertical
+		stack.alignment = .leading
+		stack.spacing = 1
+		let cell = NSTableCellView()
+		stack.translatesAutoresizingMaskIntoConstraints = false
+		cell.addSubview(stack)
+		NSLayoutConstraint.activate([
+			stack.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 6),
+			stack.trailingAnchor.constraint(lessThanOrEqualTo: cell.trailingAnchor, constant: -6),
+			stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+		])
+		cell.textField = subject
+		return cell
+	}
+}
