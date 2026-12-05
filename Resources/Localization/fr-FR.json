@@ -139,6 +139,27 @@
 		"completions": "Complétions",
 		"plainText": "Texte"
 	},
+	"conflict": {
+		"allResolved": "Tous les conflits sont résolus.",
+		"cannotSplit": "Ce conflit ne peut pas être résolu en colonnes.",
+		"cannotSplitDetail": "Le fichier est binaire, supprimé d’un côté ou sans marqueurs de conflit. Garder un côté entier ?",
+		"changedMeanwhile": "Le fichier a changé entre-temps. Rouvrez le conflit.",
+		"chooseSide": "Choisir le côté que prend le résultat",
+		"keepOurs": "Garder la mienne",
+		"keepTheirs": "Garder la leur",
+		"ours": "Mienne",
+		"resolveAndStage": "Résoudre et indexer",
+		"resolveMenu": "Résoudre le conflit",
+		"result": "Résultat",
+		"takeBothOursFirst": "Prendre les deux, la mienne d’abord",
+		"takeBothTheirsFirst": "Prendre les deux, la leur d’abord",
+		"takeOurs": "Prendre la mienne",
+		"takeTheirs": "Prendre la leur",
+		"theirs": "Leur",
+		"title": "Résoudre le conflit",
+		"undoChoice": "Annuler le choix",
+		"unresolved": "Conflits restants : {count}"
+	},
 	"connection": {
 		"availableIn": "Disponible dans",
 		"fromSSHConfig": "Depuis la configuration SSH",

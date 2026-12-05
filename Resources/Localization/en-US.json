@@ -303,6 +303,27 @@
 		"type": "Type",
 		"variable": "Variable"
 	},
+	"conflict": {
+		"allResolved": "All conflicts are resolved.",
+		"cannotSplit": "This conflict cannot be resolved side by side.",
+		"cannotSplitDetail": "The file is binary, deleted on one side or has no conflict markers. Keep one side of it whole?",
+		"changedMeanwhile": "The file changed meanwhile. Open the conflict again.",
+		"chooseSide": "Choose which side the result takes",
+		"keepOurs": "Keep Ours",
+		"keepTheirs": "Keep Theirs",
+		"ours": "Ours",
+		"resolveAndStage": "Resolve and Stage",
+		"resolveMenu": "Resolve Conflict",
+		"result": "Result",
+		"takeBothOursFirst": "Take Both, Ours First",
+		"takeBothTheirsFirst": "Take Both, Theirs First",
+		"takeOurs": "Take Ours",
+		"takeTheirs": "Take Theirs",
+		"theirs": "Theirs",
+		"title": "Resolve Conflict",
+		"undoChoice": "Undo Choice",
+		"unresolved": "Conflicts left: {count}"
+	},
 	"connection": {
 		"availableIn": "Available In",
 		"fromSSHConfig": "From SSH configuration",

@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Git: a conflicted file opens (double click, or Resolve Conflict… in the context menu) in three columns, ours, the result and theirs. Each conflict takes one side or both, and Resolve and Stage writes the file and adds it. Binary files and files deleted on one side can keep one side whole.
+
 - Local History: a version can be named and is then kept for good. File › Restore Deleted Files… lists the project’s files that are gone from disk but have a saved version (14 days) and restores them.
 
 - File › Compare Folders… lists the files that differ between two folders (changed, only in one of them). A double click on a changed file opens it side by side.

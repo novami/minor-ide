@@ -138,6 +138,27 @@
 		"completions": "Vervollständigungen",
 		"plainText": "Text"
 	},
+	"conflict": {
+		"allResolved": "Alle Konflikte sind gelöst.",
+		"cannotSplit": "Dieser Konflikt lässt sich nicht nebeneinander lösen.",
+		"cannotSplitDetail": "Die Datei ist binär, auf einer Seite gelöscht oder hat keine Konfliktmarkierungen. Eine Seite ganz behalten?",
+		"changedMeanwhile": "Die Datei hat sich inzwischen geändert. Öffnen Sie den Konflikt erneut.",
+		"chooseSide": "Wählen, welche Seite das Ergebnis übernimmt",
+		"keepOurs": "Meine behalten",
+		"keepTheirs": "Ihre behalten",
+		"ours": "Meine",
+		"resolveAndStage": "Lösen und vormerken",
+		"resolveMenu": "Konflikt lösen",
+		"result": "Ergebnis",
+		"takeBothOursFirst": "Beide, meine zuerst",
+		"takeBothTheirsFirst": "Beide, ihre zuerst",
+		"takeOurs": "Meine übernehmen",
+		"takeTheirs": "Ihre übernehmen",
+		"theirs": "Ihre",
+		"title": "Konflikt lösen",
+		"undoChoice": "Auswahl zurücknehmen",
+		"unresolved": "Offene Konflikte: {count}"
+	},
 	"connection": {
 		"availableIn": "Verfügbar in",
 		"fromSSHConfig": "Aus der SSH-Konfiguration",

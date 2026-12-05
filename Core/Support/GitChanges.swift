@@ -142,6 +142,15 @@ nonisolated extension GitTool {
 		checked(["--literal-pathspecs", "add", "-A", "--"] + paths, in: root)
 	}
 
+	public enum Side: Sendable { case ours, theirs }
+
+	/// Resolves a conflicted file by taking one side whole, and adds it.
+	public func resolve(_ path: String, keeping side: Side, in root: URL) -> Result<Data, GitFailure> {
+		let result = checked(["--literal-pathspecs", "checkout", side == .ours ? "--ours" : "--theirs", "--", path], in: root)
+		if case .failure = result { return result }
+		return stage([path], in: root)
+	}
+
 	public func unstage(_ changes: [GitChange], in root: URL) -> Result<Data, GitFailure> {
 		// Both sides of a rename, or the removal of the earlier file would stay staged.
 		let paths = changes.flatMap { [$0.path] + ($0.original.map { [$0] } ?? []) }
