@@ -187,6 +187,18 @@
 		"recoveredInfo": "MinorIDE quit unexpectedly. The recovered text isn’t saved yet: save the files to keep it, or close them without saving.",
 		"showHex": "Show Hex"
 	},
+	"cherryPick": {
+		"abort": "Abort Cherry-Pick",
+		"abortDetail": "The files return to the state before it.",
+		"abortQuestion": "Abort the cherry-pick?",
+		"detail": "Each becomes a new commit here. With a conflict, resolve it and commit, or abort from the branch menu.",
+		"fromBranch": "From branch",
+		"noBranches": "There is no other local branch to take commits from.",
+		"none": "This branch has no commits that are not here yet.",
+		"pick": "Cherry-Pick",
+		"question": "Cherry-pick the chosen commits onto “{branch}”?",
+		"title": "Cherry-Pick"
+	},
 	"clone": {
 		"alreadyExistsFolder": "“{name}” already exists in this folder.",
 		"cancelling": "Cancelling…",

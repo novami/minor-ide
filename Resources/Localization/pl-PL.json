@@ -41,6 +41,18 @@
 		"recoveredInfo": "MinorIDE zakończyło działanie nieoczekiwanie. Odzyskany tekst nie jest jeszcze zapisany: zapisz pliki, aby go zachować, albo zamknij je bez zapisywania.",
 		"showHex": "Pokaż jako hex"
 	},
+	"cherryPick": {
+		"abort": "Przerwij cherry-pick",
+		"abortDetail": "Pliki wrócą do stanu sprzed niego.",
+		"abortQuestion": "Przerwać cherry-pick?",
+		"detail": "Każdy stanie się tu nowym commitem. Przy konflikcie rozwiąż go i zatwierdź albo przerwij z menu gałęzi.",
+		"fromBranch": "Z gałęzi",
+		"noBranches": "Nie ma innej lokalnej gałęzi, z której można brać commity.",
+		"none": "Ta gałąź nie ma commitów, których tu jeszcze nie ma.",
+		"pick": "Przenieś",
+		"question": "Przenieść wybrane commity do „{branch}”?",
+		"title": "Cherry-pick"
+	},
 	"clone": {
 		"alreadyExistsFolder": "„{name}” już istnieje w tym folderze.",
 		"folderName": "Nazwa folderu",

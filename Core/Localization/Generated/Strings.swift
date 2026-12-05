@@ -191,6 +191,18 @@ nonisolated extension L10n {
 			"recoveredInfo": "MinorIDE quit unexpectedly. The recovered text isn’t saved yet: save the files to keep it, or close them without saving.",
 			"showHex": "Show Hex"
 		},
+		"cherryPick": {
+			"abort": "Abort Cherry-Pick",
+			"abortDetail": "The files return to the state before it.",
+			"abortQuestion": "Abort the cherry-pick?",
+			"detail": "Each becomes a new commit here. With a conflict, resolve it and commit, or abort from the branch menu.",
+			"fromBranch": "From branch",
+			"noBranches": "There is no other local branch to take commits from.",
+			"none": "This branch has no commits that are not here yet.",
+			"pick": "Cherry-Pick",
+			"question": "Cherry-pick the chosen commits onto “{branch}”?",
+			"title": "Cherry-Pick"
+		},
 		"clone": {
 			"alreadyExistsFolder": "“{name}” already exists in this folder.",
 			"cancelling": "Cancelling…",
@@ -1189,6 +1201,18 @@ nonisolated public enum Strings {
 		public static func recoveredFiles(count: Int) -> String { L10n.string("app.recoveredFiles", count: count) }
 		public static var recoveredInfo: String { L10n.string("app.recoveredInfo") }
 		public static var showHex: String { L10n.string("app.showHex") }
+	}
+	nonisolated public enum cherryPick {
+		public static var abort: String { L10n.string("cherryPick.abort") }
+		public static var abortDetail: String { L10n.string("cherryPick.abortDetail") }
+		public static var abortQuestion: String { L10n.string("cherryPick.abortQuestion") }
+		public static var detail: String { L10n.string("cherryPick.detail") }
+		public static var fromBranch: String { L10n.string("cherryPick.fromBranch") }
+		public static var noBranches: String { L10n.string("cherryPick.noBranches") }
+		public static var none: String { L10n.string("cherryPick.none") }
+		public static var pick: String { L10n.string("cherryPick.pick") }
+		public static func question(branch: some CustomStringConvertible) -> String { L10n.string("cherryPick.question", ["branch": .text(String(describing: branch))]) }
+		public static var title: String { L10n.string("cherryPick.title") }
 	}
 	nonisolated public enum clone {
 		public static func alreadyExistsFolder(name: some CustomStringConvertible) -> String { L10n.string("clone.alreadyExistsFolder", ["name": .text(String(describing: name))]) }

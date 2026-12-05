@@ -31,6 +31,24 @@ nonisolated extension GitTool {
 		               in: root).map(Self.parseLog)
 	}
 
+	/// The commits of a local branch that the current branch does not have, newest first.
+	/// Merge commits are left out, they cannot be picked without choosing a parent.
+	public func missingCommits(from branch: String, limit: Int = 300, in root: URL) -> Result<[GitCommit], GitFailure> {
+		checked(["log", "-z", "-n", String(limit), "--no-merges", "--format=%H%x1f%an%x1f%at%x1f%s", "HEAD..refs/heads/" + branch],
+		        in: root).map(Self.parseLog)
+	}
+
+	/// Applies commits, oldest first, each as a new commit here. A conflict stops it and
+	/// leaves the cherry-pick open.
+	public func cherryPick(_ hashes: [String], in root: URL) -> Result<Data, GitFailure> {
+		guard !hashes.isEmpty, hashes.allSatisfy({ $0.count == 40 && $0.allSatisfy(\.isHexDigit) }) else { return .failure(GitFailure(message: "")) }
+		return checked(["cherry-pick"] + hashes, in: root, timeout: 600)
+	}
+
+	public func abortCherryPick(in root: URL) -> Result<Data, GitFailure> {
+		checked(["cherry-pick", "--abort"], in: root)
+	}
+
 	static func parseLog(_ data: Data) -> [GitCommit] {
 		String(decoding: data, as: UTF8.self).split(separator: "\0").compactMap { record in
 			let fields = record.split(separator: "\u{1f}", maxSplits: 3, omittingEmptySubsequences: false)

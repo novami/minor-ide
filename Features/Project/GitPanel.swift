@@ -48,6 +48,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private var compareWindows: [CompareWindow] = []
 	private var conflictWindows: [ConflictWindow] = []
 	private var stashWindow: StashWindow?
+	private var cherryPickWindow: CherryPickWindow?
 
 	init(project: Project) {
 		self.project = project
@@ -262,13 +263,16 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		let hasMessage = !message.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 		let hasConflict = state.changes.contains { $0.kind == .conflicted }
 		// Amend may change only the message, a finished merge may have nothing staged.
-		let hasContent = staged > 0 || amend.state == .on || isMerging
+		let hasContent = staged > 0 || amend.state == .on || isMerging || isCherryPicking
 		commitButton.isEnabled = ready && hasMessage && hasContent && !hasConflict
 	}
 
-	private var isMerging: Bool {
+	private var isMerging: Bool { isOpen("MERGE_HEAD") }
+	private var isCherryPicking: Bool { isOpen("CHERRY_PICK_HEAD") }
+
+	private func isOpen(_ marker: String) -> Bool {
 		guard let root, let git = GitHead.gitDirectory(for: root) else { return false }
-		return FileManager.default.fileExists(atPath: git.appendingPathComponent("MERGE_HEAD").path)
+		return FileManager.default.fileExists(atPath: git.appendingPathComponent(marker).path)
 	}
 
 	func textDidChange(_ notification: Notification) { update() }
@@ -466,6 +470,10 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			menu.addItem(.separator())
 			_ = add(Strings.git.abortMerge, #selector(abortMerge(_:)))
 		}
+		if isCherryPicking {
+			menu.addItem(.separator())
+			_ = add(Strings.cherryPick.abort, #selector(abortCherryPick(_:)))
+		}
 		branchButton.menu = menu
 	}
 
@@ -506,6 +514,30 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			guard let self, saveProject() else { return }
 			perform { $0.abortMerge(in: $1) }
 		}
+	}
+
+	@objc private func abortCherryPick(_ sender: Any?) {
+		confirm(Strings.cherryPick.abortQuestion, detail: Strings.cherryPick.abortDetail, button: Strings.cherryPick.abort,
+		        destructive: true) { [weak self] in
+			guard let self, saveProject() else { return }
+			perform { $0.abortCherryPick(in: $1) }
+		}
+	}
+
+	/// Git › Cherry-Pick…
+	@objc func showCherryPick(_ sender: Any?) {
+		guard project.isTrusted, isRepository, !busy, let root, let current = state.branch,
+		      !isMerging, !isCherryPicking else { return }
+		let others = branches.local.filter { $0 != current }
+		guard !others.isEmpty else { return show(Strings.cherryPick.noBranches, detail: "") }
+		if let cherryPickWindow { return cherryPickWindow.window.makeKeyAndOrderFront(nil) }
+		let picker = CherryPickWindow(root: root, current: current, branches: others)
+		picker.onPick = { [weak self] hashes in
+			guard let self, saveProject() else { return }
+			perform { $0.cherryPick(hashes, in: $1) }
+		}
+		picker.onClose = { [weak self] in self?.cherryPickWindow = nil }
+		cherryPickWindow = picker
 	}
 
 	@objc private func pickLocal(_ sender: NSMenuItem) {

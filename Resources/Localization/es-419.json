@@ -37,6 +37,18 @@
 		"recoveredInfo": "MinorIDE se cerró inesperadamente. El texto recuperado aún no está guardado: guarda los archivos para conservarlo o ciérralos sin guardar.",
 		"showHex": "Mostrar hexadecimal"
 	},
+	"cherryPick": {
+		"abort": "Cancelar cherry-pick",
+		"abortDetail": "Los archivos vuelven al estado anterior.",
+		"abortQuestion": "¿Cancelar el cherry-pick?",
+		"detail": "Cada uno se convierte aquí en un commit nuevo. Si hay un conflicto, resuélvelo y haz commit, o cancela desde el menú de ramas.",
+		"fromBranch": "Desde la rama",
+		"noBranches": "No hay otra rama local de la que tomar commits.",
+		"none": "Esta rama no tiene commits que aún no estén aquí.",
+		"pick": "Aplicar",
+		"question": "¿Aplicar los commits elegidos en «{branch}»?",
+		"title": "Cherry-pick"
+	},
 	"clone": {
 		"alreadyExistsFolder": "“{name}” ya existe en esta carpeta.",
 		"cloneFailed": "No se pudo clonar.",
