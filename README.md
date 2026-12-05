@@ -1,6 +1,6 @@
 # MinorIDE
 
-A native IDE for PHP and Go on macOS, written in Swift. Status: in development, no public release yet.
+A native IDE for PHP and Go on macOS, written in Swift. Status: in development, first release 0.1.0 is out.
 
 ## Features (current)
 
@@ -72,7 +72,7 @@ Design decisions:
 
 ## Roadmap
 
-Done: editor, Go with gopls and Delve, PHP (parser, index, diagnostics, PHPStan, formatting), Nette, Latte and NEON, run and tests, Git, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL with SSH tunnels. Next: a signed first release.
+Done: editor, Go with gopls and Delve, PHP (parser, index, diagnostics, PHPStan, formatting), Nette, Latte and NEON, run and tests, Git, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL with SSH tunnels. Next: manual testing of the first release.
 After the first release: Xdebug, Redis, Node.js tooling, more languages.
 
 ## Dependencies
