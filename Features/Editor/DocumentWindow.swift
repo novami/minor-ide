@@ -581,6 +581,15 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		project.findInFiles.focus(query: selection)
 	}
 
+	/// Navigate › Show TODOs: the Search section with the TODO, FIXME, HACK and XXX markers of the project.
+	@objc func showTodos(_ sender: Any?) {
+		guard let project, let bottomPanel, let item = panels?.bottom else { return }
+		attachTerminal()
+		bottomPanel.select(PanelView.searchSection)
+		if item.isCollapsed { togglePanel(item) }
+		project.findInFiles.showTodos()
+	}
+
 	/// The project's terminal (shared by its tabs) moves into the tab in front.
 	private func attachTerminal() {
 		guard let project, let bottomPanel else { return }
@@ -731,7 +740,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(formatCode(_:)): return focusedPane.codeActions?.canFormat ?? false
 		case #selector(navigateBack(_:)): return project?.jumps.canGoBack ?? false
 		case #selector(nextProblem(_:)), #selector(previousProblem(_:)): return focusedPane.editor.document.hasDiagnostics
-		case #selector(showProblems(_:)), #selector(showOutline(_:)): return project != nil
+		case #selector(showProblems(_:)), #selector(showOutline(_:)), #selector(showTodos(_:)): return project != nil
 		case #selector(analyzeProject(_:)):
 			let running = project?.phpstan.isRunning == true
 			item.title = running ? Strings.phpstan.stopAnalysis : Strings.phpstan.analyzeProject

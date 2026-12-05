@@ -788,6 +788,7 @@
 		"showCompletions": "Show Completions",
 		"showDocumentation": "Show Documentation",
 		"showOutline": "Show Outline",
+		"showTodos": "Show TODOs",
 		"showParameterInfo": "Show Parameter Info",
 		"showProblems": "Show Problems",
 		"showSidebar": "Show Sidebar",

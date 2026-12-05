@@ -154,6 +154,19 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		searchNow(nil)
 	}
 
+	/// Navigate › Show TODOs: a project-wide search for TODO, FIXME, HACK and XXX markers.
+	func showTodos() {
+		folder = ""
+		rebuildScopes()
+		maskField.stringValue = ""
+		regexButton.state = .on
+		caseButton.state = .on
+		wordButton.state = .off
+		field.stringValue = #"\b(TODO|FIXME|HACK|XXX)\b"#
+		searchNow(nil)
+		view.window?.makeFirstResponder(outline)
+	}
+
 	/// Puts the focus into the search field. `query` (the editor's selection) replaces its text.
 	func focus(query: String?) {
 		if let query, !query.isEmpty, !query.contains("\n") {

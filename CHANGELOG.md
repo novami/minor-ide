@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- TODO: Navigate › Show TODOs searches the project for TODO, FIXME, HACK and XXX markers in the Search section.
+
 - Outline: Navigate › Show Outline lists the classes, functions, methods and constants of the open PHP or Go file in the bottom panel, with a jump to the declaration.
 
 - Git: Rebase onto in the branch menu replays the current branch on top of another local branch, with a warning when it rewrites commits already on the remote. An open rebase can be continued, skipped or aborted from the same menu.

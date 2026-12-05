@@ -488,6 +488,7 @@
 		"showCompletions": "補完候補を表示",
 		"showDocumentation": "ドキュメントを表示",
 		"showOutline": "アウトラインを表示",
+		"showTodos": "TODOを表示",
 		"showParameterInfo": "パラメータ情報を表示",
 		"showProblems": "問題を表示",
 		"showSidebar": "サイドバーを表示",

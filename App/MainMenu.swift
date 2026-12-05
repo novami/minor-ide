@@ -145,6 +145,7 @@ enum MainMenu {
 			m.item(Strings.menu.previousProblem, #selector(DocumentWindow.previousProblem(_:)), f2, .shift)
 			m.item(Strings.menu.showProblems, #selector(DocumentWindow.showProblems(_:)))
 			m.item(Strings.menu.showOutline, #selector(DocumentWindow.showOutline(_:)))
+			m.item(Strings.menu.showTodos, #selector(DocumentWindow.showTodos(_:)))
 			m.item(Strings.phpstan.analyzeProject, #selector(DocumentWindow.analyzeProject(_:)))
 		}
 
