@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Outline: Navigate › Show Outline lists the classes, functions, methods and constants of the open PHP or Go file in the bottom panel, with a jump to the declaration.
+
 - Git: Rebase onto in the branch menu replays the current branch on top of another local branch, with a warning when it rewrites commits already on the remote. An open rebase can be continued, skipped or aborted from the same menu.
 
 - Git: Cherry-Pick… lists the commits of another local branch that this one does not have and takes the chosen ones over, oldest first. A conflict leaves the cherry-pick open, the branch menu can abort it.

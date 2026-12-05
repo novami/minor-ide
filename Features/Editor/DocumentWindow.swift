@@ -421,7 +421,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		switch bottomPanel?.selected {
 		case PanelView.searchSection: project?.findInFiles.focus(query: nil)
 		case PanelView.languageServersSection, PanelView.usagesSection, PanelView.problemsSection,
-		     PanelView.testsSection, PanelView.querySection: break
+		     PanelView.testsSection, PanelView.querySection, PanelView.outlineSection: break
 		case PanelView.debugSection: project?.debugPanel.focus()
 		case PanelView.gitSection: project?.git.focus()
 		case PanelView.dockerSection: project?.docker.focus()
@@ -595,6 +595,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.setContent(at: PanelView.querySection) { project.query.view }
 		rightPanel?.setContent(at: 0) { project.databaseBrowser.view }
 		bottomPanel.setContent(at: PanelView.languageServersSection) { project.languageServersPanel.view }
+		bottomPanel.setContent(at: PanelView.outlineSection) { project.outline.view }
+		project.outline.show(document)
 	}
 
 	// MARK: Navigation
@@ -626,6 +628,15 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		attachTerminal()
 		bottomPanel.select(PanelView.problemsSection)
 		if item.isCollapsed { togglePanel(item) }
+	}
+
+	/// Navigate › Show Outline: the declarations of the open file in the bottom panel.
+	@objc func showOutline(_ sender: Any?) {
+		guard let bottomPanel, let item = panels?.bottom else { return }
+		attachTerminal()
+		bottomPanel.select(PanelView.outlineSection)
+		if item.isCollapsed { togglePanel(item) }
+		project?.outline.focus()
 	}
 
 	/// Navigate › Analyze Project with PHPStan, or stop the running analysis.
@@ -720,7 +731,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(formatCode(_:)): return focusedPane.codeActions?.canFormat ?? false
 		case #selector(navigateBack(_:)): return project?.jumps.canGoBack ?? false
 		case #selector(nextProblem(_:)), #selector(previousProblem(_:)): return focusedPane.editor.document.hasDiagnostics
-		case #selector(showProblems(_:)): return project != nil
+		case #selector(showProblems(_:)), #selector(showOutline(_:)): return project != nil
 		case #selector(analyzeProject(_:)):
 			let running = project?.phpstan.isRunning == true
 			item.title = running ? Strings.phpstan.stopAnalysis : Strings.phpstan.analyzeProject

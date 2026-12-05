@@ -286,6 +286,7 @@ final class Project {
 	/// Find in Project, shared by the project's tabs like the terminal.
 	private(set) lazy var findInFiles = FindInFiles(project: self)
 	private(set) lazy var usages = UsagesPanel(project: self)
+	private(set) lazy var outline = OutlinePanel()
 	private(set) lazy var problems = ProblemsPanel(project: self)
 	private(set) lazy var testResults = TestsPanel(project: self)
 	private(set) lazy var debugger = Debugger(project: self)

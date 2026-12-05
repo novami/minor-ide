@@ -791,6 +791,7 @@ nonisolated extension L10n {
 			"showAll": "Show All",
 			"showCompletions": "Show Completions",
 			"showDocumentation": "Show Documentation",
+			"showOutline": "Show Outline",
 			"showParameterInfo": "Show Parameter Info",
 			"showProblems": "Show Problems",
 			"showSidebar": "Show Sidebar",
@@ -832,12 +833,15 @@ nonisolated extension L10n {
 			"languageServersEmpty": "The state and log of gopls will appear here.",
 			"noDatabases": "No Databases",
 			"noLanguageServers": "No Language Servers",
+			"noOutline": "No Outline",
 			"noProblems": "No Problems",
 			"noSearch": "No Search",
 			"noServers": "No Servers",
 			"noTerminal": "No Terminal",
 			"noTestResults": "No Test Results",
 			"noUsages": "No Usages",
+			"outline": "Outline",
+			"outlineEmpty": "Declarations of the open PHP or Go file will appear here.",
 			"problems": "Problems",
 			"problemsEmpty": "Errors and warnings of open files will appear here.",
 			"rightPanel": "Right Panel",
@@ -1762,6 +1766,7 @@ nonisolated public enum Strings {
 		public static var showAll: String { L10n.string("menu.showAll") }
 		public static var showCompletions: String { L10n.string("menu.showCompletions") }
 		public static var showDocumentation: String { L10n.string("menu.showDocumentation") }
+		public static var showOutline: String { L10n.string("menu.showOutline") }
 		public static var showParameterInfo: String { L10n.string("menu.showParameterInfo") }
 		public static var showProblems: String { L10n.string("menu.showProblems") }
 		public static var showSidebar: String { L10n.string("menu.showSidebar") }
@@ -1800,12 +1805,15 @@ nonisolated public enum Strings {
 		public static var languageServersEmpty: String { L10n.string("panel.languageServersEmpty") }
 		public static var noDatabases: String { L10n.string("panel.noDatabases") }
 		public static var noLanguageServers: String { L10n.string("panel.noLanguageServers") }
+		public static var noOutline: String { L10n.string("panel.noOutline") }
 		public static var noProblems: String { L10n.string("panel.noProblems") }
 		public static var noSearch: String { L10n.string("panel.noSearch") }
 		public static var noServers: String { L10n.string("panel.noServers") }
 		public static var noTerminal: String { L10n.string("panel.noTerminal") }
 		public static var noTestResults: String { L10n.string("panel.noTestResults") }
 		public static var noUsages: String { L10n.string("panel.noUsages") }
+		public static var outline: String { L10n.string("panel.outline") }
+		public static var outlineEmpty: String { L10n.string("panel.outlineEmpty") }
 		public static var problems: String { L10n.string("panel.problems") }
 		public static var problemsEmpty: String { L10n.string("panel.problemsEmpty") }
 		public static var rightPanel: String { L10n.string("panel.rightPanel") }
