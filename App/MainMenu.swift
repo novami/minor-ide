@@ -195,6 +195,7 @@ enum MainMenu {
 			m.addItem(.separator())
 			m.item(Strings.git.newBranch.withEllipsis, #selector(DocumentWindow.gitNewBranch(_:)))
 			m.addItem(.separator())
+			m.item(Strings.cherryPick.title.withEllipsis, #selector(DocumentWindow.gitCherryPick(_:)))
 			m.item(Strings.stash.stashChanges.withEllipsis, #selector(DocumentWindow.gitStash(_:)))
 			m.item(Strings.stash.title.withEllipsis, #selector(DocumentWindow.gitShowStashes(_:)))
 			m.addItem(.separator())

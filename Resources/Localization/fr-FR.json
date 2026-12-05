@@ -38,6 +38,18 @@
 		"recoveredInfo": "MinorIDE s’est arrêté de façon inattendue. Le texte récupéré n’est pas encore enregistré : enregistrez les fichiers pour le conserver, ou fermez-les sans enregistrer.",
 		"showHex": "Afficher l’hexadécimal"
 	},
+	"cherryPick": {
+		"abort": "Annuler le cherry-pick",
+		"abortDetail": "Les fichiers reviennent à l’état d’avant.",
+		"abortQuestion": "Annuler le cherry-pick ?",
+		"detail": "Chacun devient ici un nouveau commit. En cas de conflit, résolvez-le et validez, ou annulez depuis le menu des branches.",
+		"fromBranch": "Depuis la branche",
+		"noBranches": "Il n’y a pas d’autre branche locale dont prendre des commits.",
+		"none": "Cette branche n’a aucun commit absent d’ici.",
+		"pick": "Appliquer",
+		"question": "Appliquer les commits choisis sur « {branch} » ?",
+		"title": "Cherry-pick"
+	},
 	"clone": {
 		"alreadyExistsFolder": "« {name} » existe déjà dans ce dossier.",
 		"cloneFailed": "Le clonage a échoué.",

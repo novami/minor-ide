@@ -41,6 +41,18 @@
 		"recoveredInfo": "MinorIDE se neočekávaně ukončil. Obnovený text ještě není uložený: soubory uložte, nebo je zavřete bez uložení.",
 		"showHex": "Zobrazit hex"
 	},
+	"cherryPick": {
+		"abort": "Zrušit cherry-pick",
+		"abortDetail": "Soubory se vrátí do stavu před ním.",
+		"abortQuestion": "Zrušit cherry-pick?",
+		"detail": "Každý se zde stane novým commitem. Při konfliktu ho vyřešte a commitněte, nebo zrušte z menu větví.",
+		"fromBranch": "Z větve",
+		"noBranches": "Není jiná místní větev, ze které by šlo commity převzít.",
+		"none": "Tato větev nemá žádné commity, které tu ještě nejsou.",
+		"pick": "Převzít",
+		"question": "Převzít vybrané commity do větve „{branch}“?",
+		"title": "Cherry-pick"
+	},
 	"clone": {
 		"alreadyExistsFolder": "„{name}“ v této složce už existuje.",
 		"cloneFailed": "Klonování selhalo.",

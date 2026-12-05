@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Git: Cherry-Pick… lists the commits of another local branch that this one does not have and takes the chosen ones over, oldest first. A conflict leaves the cherry-pick open, the branch menu can abort it.
+
 - Git: Stash Changes… puts the local changes aside (optionally with untracked files) and Stashes… lists them with their changes, to apply, pop or drop.
 
 - Git: a conflicted file opens (double click, or Resolve Conflict… in the context menu) in three columns, ours, the result and theirs. Each conflict takes one side or both, and Resolve and Stage writes the file and adds it. Binary files and files deleted on one side can keep one side whole.

@@ -192,4 +192,21 @@ final class GitChangesTests: XCTestCase {
 		try git.stash(.drop, "stash@{0}", in: root).get()
 		XCTAssertTrue(git.stashList(in: root).isEmpty)
 	}
+
+	func testCherryPickTakesCommitsMissingHere() throws {
+		try write("a.txt", "one\n")
+		try git.stage(["a.txt"], in: root).get()
+		try git.commit(message: "first", amend: false, in: root).get()
+		XCTAssertEqual(git.run(["switch", "-q", "-c", "other"], in: root)?.status, 0)
+		try write("b.txt", "b\n")
+		try git.stage(["b.txt"], in: root).get()
+		try git.commit(message: "add b", amend: false, in: root).get()
+		XCTAssertEqual(git.run(["switch", "-q", "main"], in: root)?.status, 0)
+		let missing = try git.missingCommits(from: "other", in: root).get()
+		XCTAssertEqual(missing.map(\.subject), ["add b"])
+		try git.cherryPick(missing.map(\.hash), in: root).get()
+		XCTAssertEqual(read("b.txt"), "b\n")
+		XCTAssertTrue(try git.missingCommits(from: "other", in: root).get().isEmpty)
+		XCTAssertThrowsError(try git.cherryPick(["--abort"], in: root).get())
+	}
 }

@@ -37,6 +37,18 @@
 		"recoveredInfo": "MinorIDE wurde unerwartet beendet. Der wiederhergestellte Text ist noch nicht gesichert: Sichern Sie die Dateien, um ihn zu behalten, oder schließen Sie sie ohne Sichern.",
 		"showHex": "Hex anzeigen"
 	},
+	"cherryPick": {
+		"abort": "Cherry-Pick abbrechen",
+		"abortDetail": "Die Dateien kehren in den Zustand davor zurück.",
+		"abortQuestion": "Den Cherry-Pick abbrechen?",
+		"detail": "Jeder wird hier ein neuer Commit. Bei einem Konflikt lösen und committen Sie ihn oder brechen im Branch-Menü ab.",
+		"fromBranch": "Aus Branch",
+		"noBranches": "Es gibt keinen anderen lokalen Branch, aus dem Commits übernommen werden können.",
+		"none": "Dieser Branch hat keine Commits, die hier noch fehlen.",
+		"pick": "Übernehmen",
+		"question": "Die gewählten Commits nach „{branch}“ übernehmen?",
+		"title": "Cherry-Pick"
+	},
 	"clone": {
 		"alreadyExistsFolder": "„{name}“ existiert in diesem Ordner bereits.",
 		"cloneFailed": "Das Klonen ist fehlgeschlagen.",
