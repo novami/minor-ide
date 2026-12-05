@@ -269,6 +269,9 @@
 	},
 	"compare": {
 		"comparison": "Comparison",
+		"nextChange": "Next Change",
+		"previousChange": "Previous Change",
+		"revertChange": "Put the old lines back",
 		"versionsIdentical": "The versions are identical."
 	},
 	"completion": {

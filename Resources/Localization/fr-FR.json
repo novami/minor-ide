@@ -114,6 +114,9 @@
 	},
 	"compare": {
 		"comparison": "Comparaison",
+		"nextChange": "Modification suivante",
+		"previousChange": "Modification précédente",
+		"revertChange": "Remettre les anciennes lignes",
 		"versionsIdentical": "Les versions sont identiques."
 	},
 	"completion": {

@@ -108,6 +108,9 @@
 	},
 	"compare": {
 		"comparison": "比較",
+		"nextChange": "次の変更",
+		"previousChange": "前の変更",
+		"revertChange": "元の行に戻す",
 		"versionsIdentical": "2つのバージョンは同一です。"
 	},
 	"completion": {

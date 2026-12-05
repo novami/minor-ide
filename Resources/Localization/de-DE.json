@@ -113,6 +113,9 @@
 	},
 	"compare": {
 		"comparison": "Vergleich",
+		"nextChange": "Nächste Änderung",
+		"previousChange": "Vorherige Änderung",
+		"revertChange": "Alte Zeilen wiederherstellen",
 		"versionsIdentical": "Die Versionen sind identisch."
 	},
 	"completion": {
