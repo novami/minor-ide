@@ -504,7 +504,11 @@
 		"view": "表示",
 		"welcomeMinoride": "MinorIDEへようこそ",
 		"window": "ウインドウ",
-		"zoom": "拡大／縮小"
+		"zoom": "拡大／縮小",
+		"toggleBookmark": "ブックマークを切り替え",
+		"nextBookmark": "次のブックマーク",
+		"previousBookmark": "前のブックマーク",
+		"showBookmarks": "ブックマークを表示"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -512,12 +516,15 @@
 		}
 	},
 	"panel": {
+		"bookmarks": "ブックマーク",
+		"bookmarksEmpty": "「ブックマークを切り替え」で付けた行がここに表示されます。",
 		"bottomPanel": "下部パネル",
 		"databasesEmpty": "MySQL、MariaDB、PostgreSQL、SQLiteデータベースへの接続がここに表示されます。",
 		"hideBottomPanel": "下部パネルを隠す",
 		"hideRightPanel": "右パネルを隠す",
 		"languageServers": "言語サーバ",
 		"languageServersEmpty": "goplsの状態とログがここに表示されます。",
+		"noBookmarks": "ブックマークなし",
 		"noDatabases": "データベースなし",
 		"noLanguageServers": "言語サーバなし",
 		"noOutline": "アウトラインなし",

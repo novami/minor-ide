@@ -555,7 +555,11 @@
 		"view": "Widok",
 		"welcomeMinoride": "Witaj w MinorIDE",
 		"window": "Okno",
-		"zoom": "Powiększ"
+		"zoom": "Powiększ",
+		"toggleBookmark": "Przełącz zakładkę",
+		"nextBookmark": "Następna zakładka",
+		"previousBookmark": "Poprzednia zakładka",
+		"showBookmarks": "Pokaż zakładki"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -566,12 +570,15 @@
 		}
 	},
 	"panel": {
+		"bookmarks": "Zakładki",
+		"bookmarksEmpty": "Tutaj pojawią się wiersze oznaczone poleceniem Przełącz zakładkę.",
 		"bottomPanel": "Dolny panel",
 		"databasesEmpty": "Tutaj pojawią się połączenia z bazami MySQL, MariaDB, PostgreSQL i SQLite.",
 		"hideBottomPanel": "Ukryj dolny panel",
 		"hideRightPanel": "Ukryj prawy panel",
 		"languageServers": "Serwery języków",
 		"languageServersEmpty": "Tutaj pojawi się stan i dziennik gopls.",
+		"noBookmarks": "Brak zakładek",
 		"noDatabases": "Brak baz danych",
 		"noLanguageServers": "Brak serwerów języków",
 		"noOutline": "Brak konspektu",

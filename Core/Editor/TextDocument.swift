@@ -14,6 +14,10 @@ public final class TextDocument {
 	public var onBreakpointChange: (() -> Void)?
 	var breakpointMarks: [(anchor: AnchorID, condition: String)] = []
 	var executionAnchor: AnchorID?
+	/// Bookmarks held in `anchors` (EditorBookmarks.swift).
+	var bookmarkAnchors: [AnchorID] = []
+	/// Called after the user adds or removes a bookmark. Set where the file takes bookmarks.
+	public var onBookmarkChange: (() -> Void)?
 	/// Problems from the language server or the syntax check, held in `anchors` (EditorDiagnostics.swift).
 	var diagnosticMarks: [DiagnosticMark] = []
 	var diagnosticCache: (version: Int, items: [EditorDiagnostic])?
@@ -175,7 +179,7 @@ public final class TextDocument {
 		scheduleSyntaxCheck(after: .milliseconds(500))
 		if gitBase != nil { scheduleGitDiff(delay: .milliseconds(200)) }
 		// Marks move with their lines.
-		if rope.lineCount != edit.oldLines, !breakpointMarks.isEmpty || executionAnchor != nil {
+		if rope.lineCount != edit.oldLines, !breakpointMarks.isEmpty || executionAnchor != nil || !bookmarkAnchors.isEmpty {
 			for view in editors { view.gutter?.needsDisplay = true }
 		}
 		if !diagnosticMarks.isEmpty, rope.lineCount != edit.oldLines { for view in editors { view.diagnosticStrip?.needsDisplay = true } }

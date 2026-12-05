@@ -522,7 +522,11 @@
 		"view": "Présentation",
 		"welcomeMinoride": "Bienvenue dans MinorIDE",
 		"window": "Fenêtre",
-		"zoom": "Zoom"
+		"zoom": "Zoom",
+		"toggleBookmark": "Activer/désactiver le signet",
+		"nextBookmark": "Signet suivant",
+		"previousBookmark": "Signet précédent",
+		"showBookmarks": "Afficher les signets"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -531,12 +535,15 @@
 		}
 	},
 	"panel": {
+		"bookmarks": "Signets",
+		"bookmarksEmpty": "Les lignes marquées avec « Activer/désactiver le signet » apparaîtront ici.",
 		"bottomPanel": "Panneau du bas",
 		"databasesEmpty": "Les connexions aux bases de données MySQL, MariaDB, PostgreSQL et SQLite apparaîtront ici.",
 		"hideBottomPanel": "Masquer le panneau du bas",
 		"hideRightPanel": "Masquer le panneau de droite",
 		"languageServers": "Serveurs de langage",
 		"languageServersEmpty": "L’état et le journal de gopls apparaîtront ici.",
+		"noBookmarks": "Aucun signet",
 		"noDatabases": "Aucune base de données",
 		"noLanguageServers": "Aucun serveur de langage",
 		"noOutline": "Aucune structure",

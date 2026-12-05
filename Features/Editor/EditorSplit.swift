@@ -178,6 +178,7 @@ extension DocumentWindow {
 		let editor = pane.editor
 		project?.loadGitBase(pane.document)
 		project?.debugger.attach(pane.document)
+		project?.bookmarks.attach(pane.document)
 		project?.inspectPHP(pane.document)
 		project?.languageServers.scheduleSync()
 		editor.setAccessibilityLabel(Strings.split.editor)
