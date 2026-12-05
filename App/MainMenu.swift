@@ -42,6 +42,7 @@ enum MainMenu {
 			m.item(Strings.common.save, #selector(AppDelegate.saveDocument(_:)), "s", target: target)
 			m.item(Strings.menu.saveAs, #selector(AppDelegate.saveDocumentAs(_:)), "s", [.command, .shift], target: target)
 			m.item(Strings.menu.localHistory.withEllipsis, #selector(DocumentWindow.showLocalHistory(_:)))
+			m.item(Strings.localHistory.restoreDeletedFiles.withEllipsis, #selector(DocumentWindow.showDeletedFiles(_:)))
 			m.item(Strings.compare.withFile.withEllipsis, #selector(DocumentWindow.compareWithFile(_:)))
 			m.item(Strings.compare.compareFolders.withEllipsis, #selector(AppDelegate.compareFolders(_:)), target: target)
 			m.addItem(.separator())

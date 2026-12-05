@@ -436,6 +436,13 @@
 	},
 	"localHistory": {
 		"empty": "Zatím žádné uložené verze. Při každém uložení se kopie souboru uchová na 14 dní.",
+		"lastSaved": "Naposledy uloženo",
+		"nameVersion": "Pojmenovat verzi",
+		"nameVersionDetail": "Pojmenovaná verze se uchová natrvalo. Prázdný název ji zruší.",
+		"nameVersionPrompt": "Pojmenujte tuto verzi",
+		"noDeletedFiles": "Žádný smazaný soubor tohoto projektu nemá uloženou verzi (drží se 14 dní).",
+		"restore": "Obnovit",
+		"restoreDeletedFiles": "Obnovit smazané soubory",
 		"restoreThisVersion": "Obnovit tuto verzi",
 		"savedVersions": "Uložené verze",
 		"sideBySide": "Vedle sebe"

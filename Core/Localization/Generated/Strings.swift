@@ -689,6 +689,13 @@ nonisolated extension L10n {
 		},
 		"localHistory": {
 			"empty": "No saved versions yet. A copy of the file is kept each time you save it, for 14 days.",
+			"lastSaved": "Last saved",
+			"nameVersion": "Name Version",
+			"nameVersionDetail": "A named version is kept for good. Leave the name empty to remove it.",
+			"nameVersionPrompt": "Name this version",
+			"noDeletedFiles": "No deleted files of this project have a saved version (kept for 14 days).",
+			"restore": "Restore",
+			"restoreDeletedFiles": "Restore Deleted Files",
 			"restoreThisVersion": "Restore This Version",
 			"savedVersions": "Saved Versions",
 			"sideBySide": "Side by Side"
@@ -1591,6 +1598,13 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum localHistory {
 		public static var empty: String { L10n.string("localHistory.empty") }
+		public static var lastSaved: String { L10n.string("localHistory.lastSaved") }
+		public static var nameVersion: String { L10n.string("localHistory.nameVersion") }
+		public static var nameVersionDetail: String { L10n.string("localHistory.nameVersionDetail") }
+		public static var nameVersionPrompt: String { L10n.string("localHistory.nameVersionPrompt") }
+		public static var noDeletedFiles: String { L10n.string("localHistory.noDeletedFiles") }
+		public static var restore: String { L10n.string("localHistory.restore") }
+		public static var restoreDeletedFiles: String { L10n.string("localHistory.restoreDeletedFiles") }
 		public static var restoreThisVersion: String { L10n.string("localHistory.restoreThisVersion") }
 		public static var savedVersions: String { L10n.string("localHistory.savedVersions") }
 		public static var sideBySide: String { L10n.string("localHistory.sideBySide") }

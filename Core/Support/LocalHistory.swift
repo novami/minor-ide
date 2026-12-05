@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// Copies of files taken when they are saved (File › Local History), kept outside projects
-/// for `keepDays` days. One folder per file path (SHA-256 of the path, the path itself in
+/// for `keepDays` days (named versions for good). One folder per file path (SHA-256 of the path, the path itself in
 /// `path`), one file per version named by its time in milliseconds. Only the user can read
 /// them: saved files may hold secrets.
 nonisolated public struct LocalHistory: Sendable {
@@ -10,9 +10,12 @@ nonisolated public struct LocalHistory: Sendable {
 		public let date: Date
 		public let url: URL
 		public let size: Int
+		/// A name given by the user. Named versions are never removed.
+		public let label: String?
 	}
 
 	public static let keepDays = 14
+	static let maxLabelLength = 200
 	/// Larger files are not copied (the same limit as the simplified editor mode).
 	public static let maxFileSize = 5 * 1024 * 1024
 
@@ -55,8 +58,35 @@ nonisolated public struct LocalHistory: Sendable {
 			guard name.hasSuffix(".snap"), let millis = Int64(name.dropLast(5)) else { return nil }
 			let url = dir.appendingPathComponent(name)
 			let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
-			return Version(date: Date(timeIntervalSince1970: Double(millis) / 1000), url: url, size: size)
+			let label = (try? String(contentsOf: Self.labelURL(url), encoding: .utf8)).flatMap { $0.isEmpty ? nil : $0 }
+			return Version(date: Date(timeIntervalSince1970: Double(millis) / 1000), url: url, size: size, label: label)
 		}.sorted { $0.date > $1.date }
+	}
+
+	private static func labelURL(_ version: URL) -> URL { version.deletingPathExtension().appendingPathExtension("label") }
+
+	/// Names a version (nil or blank removes the name).
+	public func setLabel(_ label: String?, for version: Version) {
+		let text = String((label ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maxLabelLength))
+		let url = Self.labelURL(version.url)
+		if text.isEmpty {
+			try? FileManager.default.removeItem(at: url)
+		} else {
+			FileManager.default.createFile(atPath: url.path, contents: Data(text.utf8), attributes: [.posixPermissions: 0o600])
+		}
+	}
+
+	/// Files under `folder` that have versions but are gone from disk, with their newest
+	/// version, by path.
+	public func deletedFiles(under folder: URL, exists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }) -> [(path: String, newest: Version)] {
+		let prefix = folder.standardizedFileURL.path + "/"
+		var found: [(String, Version)] = []
+		for dir in (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? [] {
+			guard let path = try? String(contentsOf: dir.appendingPathComponent("path"), encoding: .utf8),
+			      path.hasPrefix(prefix), !exists(path), let newest = versions(of: path).first else { continue }
+			found.append((path, newest))
+		}
+		return found.sorted { $0.0 < $1.0 }
 	}
 
 	/// Removes versions older than `keepDays` and folders left without versions.
@@ -66,8 +96,8 @@ nonisolated public struct LocalHistory: Sendable {
 		for dir in (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? [] {
 			guard let path = try? String(contentsOf: dir.appendingPathComponent("path"), encoding: .utf8) else { continue }
 			let all = versions(of: path)
-			for version in all where version.date < limit { try? fm.removeItem(at: version.url) }
-			if all.allSatisfy({ $0.date < limit }) { try? fm.removeItem(at: dir) }
+			for version in all where version.date < limit && version.label == nil { try? fm.removeItem(at: version.url) }
+			if all.allSatisfy({ $0.date < limit && $0.label == nil }) { try? fm.removeItem(at: dir) }
 		}
 	}
 }

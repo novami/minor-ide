@@ -403,6 +403,13 @@
 	},
 	"localHistory": {
 		"empty": "Aucune version enregistrée pour l’instant. Une copie du fichier est conservée à chaque enregistrement, pendant 14 jours.",
+		"lastSaved": "Dernier enregistrement",
+		"nameVersion": "Nommer la version",
+		"nameVersionDetail": "Une version nommée est conservée définitivement. Un nom vide la retire.",
+		"nameVersionPrompt": "Nommer cette version",
+		"noDeletedFiles": "Aucun fichier supprimé de ce projet n’a de version enregistrée (conservée 14 jours).",
+		"restore": "Restaurer",
+		"restoreDeletedFiles": "Restaurer les fichiers supprimés",
 		"restoreThisVersion": "Restaurer cette version",
 		"savedVersions": "Versions enregistrées",
 		"sideBySide": "Côte à côte"

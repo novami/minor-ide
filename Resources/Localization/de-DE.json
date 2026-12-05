@@ -402,6 +402,13 @@
 	},
 	"localHistory": {
 		"empty": "Noch keine gesicherten Versionen. Bei jedem Sichern wird 14 Tage lang eine Kopie der Datei aufbewahrt.",
+		"lastSaved": "Zuletzt gespeichert",
+		"nameVersion": "Version benennen",
+		"nameVersionDetail": "Eine benannte Version bleibt dauerhaft erhalten. Ein leerer Name entfernt sie.",
+		"nameVersionPrompt": "Diese Version benennen",
+		"noDeletedFiles": "Keine gelöschte Datei dieses Projekts hat eine gespeicherte Version (14 Tage lang aufbewahrt).",
+		"restore": "Wiederherstellen",
+		"restoreDeletedFiles": "Gelöschte Dateien wiederherstellen",
 		"restoreThisVersion": "Diese Version wiederherstellen",
 		"savedVersions": "Gesicherte Versionen",
 		"sideBySide": "Nebeneinander"
