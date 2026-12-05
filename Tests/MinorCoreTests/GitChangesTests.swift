@@ -138,6 +138,25 @@ final class GitChangesTests: XCTestCase {
 		_ = try git.abortMerge(in: root).get()
 		XCTAssertEqual(read("a.txt"), "from main\n")
 		XCTAssertTrue(try changes().isEmpty)
+	func testHistoryAndBlame() throws {
+		func commit(_ text: String, _ message: String) throws {
+			try write("a.txt", text)
+			_ = try git.stage(["a.txt"], in: root).get()
+			_ = try git.commit(message: message, amend: false, in: root).get()
+		}
+		try commit("one\n", "first")
+		try commit("one\ntwo\n", "second")
+		try write("a.txt", "one\ntwo\nthree\n")
+		let log = try git.log(path: "a.txt", in: root).get()
+		XCTAssertEqual(log.map(\.subject), ["second", "first"])
+		XCTAssertEqual(log[0].author, "t")
+		XCTAssertTrue(try git.show(log[0].hash, in: root).get().contains("+two"))
+		XCTAssertThrowsError(try git.show("--output=x", in: root).get())
+
+		let blame = try git.blame(path: "a.txt", in: root).get()
+		XCTAssertEqual(blame.map(\.text), ["one", "two", "three"])
+		XCTAssertEqual(blame.prefix(2).map(\.summary), ["first", "second"])
+		XCTAssertEqual(blame.map(\.isCommitted), [true, true, false])
 	}
 
 	func testConflictAndCommitFailure() throws {

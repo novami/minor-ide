@@ -517,6 +517,26 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	@objc func gitPush(_ sender: Any?) { withGitPanel { $0.push(sender) } }
 	@objc func gitNewBranch(_ sender: Any?) { withGitPanel { $0.newBranch(sender) } }
 
+	/// Git › History… and Blame…: of the file open in the editor.
+	@objc func showGitHistory(_ sender: Any?) {
+		guard let url = document.url else { return }
+		gitHistoryWindow?.window.close()
+		let history = GitHistoryWindow(file: url)
+		history.onClose = { [weak self] in self?.gitHistoryWindow = nil }
+		gitHistoryWindow = history
+	}
+
+	@objc func showGitBlame(_ sender: Any?) {
+		guard let url = document.url else { return }
+		gitBlameWindow?.window.close()
+		let blame = GitBlameWindow(file: url)
+		blame.onClose = { [weak self] in self?.gitBlameWindow = nil }
+		gitBlameWindow = blame
+	}
+
+	private var gitHistoryWindow: GitHistoryWindow?
+	private var gitBlameWindow: GitBlameWindow?
+
 	private func withGitPanel(_ command: @escaping (GitPanel) -> Void) {
 		guard let git = project?.git else { return }
 		showGitChanges(nil)
@@ -721,6 +741,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			item.title = right.isCollapsed ? Strings.panel.showRightPanel : Strings.panel.hideRightPanel
 		case #selector(gitFetch(_:)), #selector(gitPull(_:)), #selector(gitPush(_:)), #selector(gitNewBranch(_:)):
 			return project?.gitHead != nil // set only in a trusted repository
+		case #selector(showGitHistory(_:)), #selector(showGitBlame(_:)):
+			return project?.gitHead != nil && document.url != nil
 		default: return validateRunItem(item.action) ?? validateDebugItem(item.action) ?? true
 		}
 		return true

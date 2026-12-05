@@ -82,6 +82,7 @@ nonisolated extension L10n {
 				"git.abortMerge",
 				"git.added",
 				"git.amend",
+				"git.blame",
 				"git.branch",
 				"git.branchName",
 				"git.clean",
@@ -96,6 +97,7 @@ nonisolated extension L10n {
 				"git.discard",
 				"git.fetch",
 				"git.fetching",
+				"git.history",
 				"git.merge",
 				"git.message",
 				"git.modified",
@@ -542,6 +544,11 @@ nonisolated extension L10n {
 			"abortMergeQuestion": "Abort the merge?",
 			"added": "Added",
 			"amend": "Amend last commit",
+			"blame": "Blame",
+			"blameAuthor": "Author",
+			"blameDate": "Date",
+			"blameLine": "Line",
+			"blameText": "Code",
 			"branch": "Branch",
 			"branchName": "Branch name",
 			"clean": "no changes",
@@ -565,6 +572,7 @@ nonisolated extension L10n {
 			"failed": "The Git command failed.",
 			"fetch": "Fetch",
 			"fetching": "Fetching…",
+			"history": "History",
 			"inCommit": "Include {name} in the commit",
 			"merge": "Merge",
 			"mergeDetail": "Files with conflicts stay open for you to resolve, then commit to finish the merge.",
@@ -574,8 +582,10 @@ nonisolated extension L10n {
 			"newBranch": "New Branch",
 			"newBranchDetail": "The branch starts at the current commit and takes the uncommitted changes with it.",
 			"noDiff": "A binary or very large file has no comparison.",
+			"noHistory": "This file has no commits yet.",
 			"noRepository": "Not a Git repository.",
 			"noRepositoryTitle": "No Repository",
+			"notCommitted": "Not committed yet",
 			"openFile": "Open File",
 			"panelEmpty": "Changes of the project’s Git repository appear here.",
 			"publishTo": "Publishes the branch to {remote}",
@@ -1406,6 +1416,11 @@ nonisolated public enum Strings {
 		public static var abortMergeQuestion: String { L10n.string("git.abortMergeQuestion") }
 		public static var added: String { L10n.string("git.added") }
 		public static var amend: String { L10n.string("git.amend") }
+		public static var blame: String { L10n.string("git.blame") }
+		public static var blameAuthor: String { L10n.string("git.blameAuthor") }
+		public static var blameDate: String { L10n.string("git.blameDate") }
+		public static var blameLine: String { L10n.string("git.blameLine") }
+		public static var blameText: String { L10n.string("git.blameText") }
 		public static var branch: String { L10n.string("git.branch") }
 		public static var branchName: String { L10n.string("git.branchName") }
 		public static var clean: String { L10n.string("git.clean") }
@@ -1426,6 +1441,7 @@ nonisolated public enum Strings {
 		public static var failed: String { L10n.string("git.failed") }
 		public static var fetch: String { L10n.string("git.fetch") }
 		public static var fetching: String { L10n.string("git.fetching") }
+		public static var history: String { L10n.string("git.history") }
 		public static func inCommit(name: some CustomStringConvertible) -> String { L10n.string("git.inCommit", ["name": .text(String(describing: name))]) }
 		public static var merge: String { L10n.string("git.merge") }
 		public static var mergeDetail: String { L10n.string("git.mergeDetail") }
@@ -1435,8 +1451,10 @@ nonisolated public enum Strings {
 		public static var newBranch: String { L10n.string("git.newBranch") }
 		public static var newBranchDetail: String { L10n.string("git.newBranchDetail") }
 		public static var noDiff: String { L10n.string("git.noDiff") }
+		public static var noHistory: String { L10n.string("git.noHistory") }
 		public static var noRepository: String { L10n.string("git.noRepository") }
 		public static var noRepositoryTitle: String { L10n.string("git.noRepositoryTitle") }
+		public static var notCommitted: String { L10n.string("git.notCommitted") }
 		public static var openFile: String { L10n.string("git.openFile") }
 		public static var panelEmpty: String { L10n.string("git.panelEmpty") }
 		public static func publishTo(remote: some CustomStringConvertible) -> String { L10n.string("git.publishTo", ["remote": .text(String(describing: remote))]) }
