@@ -806,10 +806,31 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		window.makeFirstResponder(find.editor)
 	}
 
-	@objc func showFind(_ sender: Any?) { showFindBar(replace: false) }
-	@objc func showFindAndReplace(_ sender: Any?) { showFindBar(replace: true) }
-	@objc func findNextMatch(_ sender: Any?) { findAgain(forward: true) }
-	@objc func findPreviousMatch(_ sender: Any?) { findAgain(forward: false) }
+	/// The terminal that has the keyboard focus (or its find field), find commands go to it.
+	private var findingTerminal: TerminalView? {
+		var view = window.firstResponder as? NSView
+		while let v = view {
+			if let terminal = v as? TerminalView { return terminal }
+			view = v.superview
+		}
+		return nil
+	}
+
+	@objc func showFind(_ sender: Any?) {
+		if let terminal = findingTerminal { terminal.showFind() } else { showFindBar(replace: false) }
+	}
+
+	@objc func showFindAndReplace(_ sender: Any?) {
+		if let terminal = findingTerminal { terminal.showFind() } else { showFindBar(replace: true) }
+	}
+
+	@objc func findNextMatch(_ sender: Any?) {
+		if let terminal = findingTerminal { terminal.step(forward: true) } else { findAgain(forward: true) }
+	}
+
+	@objc func findPreviousMatch(_ sender: Any?) {
+		if let terminal = findingTerminal { terminal.step(forward: false) } else { findAgain(forward: false) }
+	}
 
 	private func findAgain(forward: Bool) {
 		if let text = FindPasteboard.read(), !isFindBarShown, text != find.query.text {

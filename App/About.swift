@@ -38,13 +38,6 @@ extension AppDelegate {
 		add(Strings.about.thanksTesters); link(Strings.about.issuesLink, Links.newIssue); add(".\n")
 		add(Strings.about.thanksDevelopers + "\n")
 		add(Strings.about.thanksProjects + "\n")
-		add(Strings.panel.terminal.label + " "); link("SwiftTerm", URL(string: "https://github.com/migueldeicaza/SwiftTerm")!)
-		add(" © Miguel de Icaza · ")
-		if let license = Bundle.main.url(forResource: "SwiftTerm", withExtension: "txt", subdirectory: "Licenses") {
-			link(Strings.about.mitLicense, license)
-		} else {
-			add(Strings.about.mitLicense)
-		}
 		return text
 	}
 }

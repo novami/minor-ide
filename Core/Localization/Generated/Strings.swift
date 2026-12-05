@@ -164,7 +164,6 @@ nonisolated extension L10n {
 			"enjoyingMinoride": "Enjoying MinorIDE?",
 			"issuesLink": "issues on GitHub",
 			"license": "Free and open source under the MIT License.",
-			"mitLicense": "MIT License",
 			"sendBitcoin": "Or send Bitcoin",
 			"sourceCodeGithub": "Source code on GitHub",
 			"sponsorGithub": "Sponsor on GitHub",
@@ -1068,7 +1067,6 @@ nonisolated public enum Strings {
 		public static var enjoyingMinoride: String { L10n.string("about.enjoyingMinoride") }
 		public static var issuesLink: String { L10n.string("about.issuesLink") }
 		public static var license: String { L10n.string("about.license") }
-		public static var mitLicense: String { L10n.string("about.mitLicense") }
 		public static var sendBitcoin: String { L10n.string("about.sendBitcoin") }
 		public static var sourceCodeGithub: String { L10n.string("about.sourceCodeGithub") }
 		public static var sponsorGithub: String { L10n.string("about.sponsorGithub") }

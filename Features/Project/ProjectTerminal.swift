@@ -1,6 +1,5 @@
 import AppKit
 import Carbon
-import SwiftTerm
 
 /// The project's shells in the bottom panel (2b.4), shared by the project's tabs (the tab in
 /// front shows them). Each is a login shell of the user started in the project folder, so
@@ -62,6 +61,8 @@ final class ProjectTerminal: NSObject {
 		close.isBordered = false
 		close.controlSize = .small
 		close.toolTip = Strings.terminal.closeTab
+		// Many tabs shorten their labels instead of pushing the buttons out of sight.
+		strip.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		let bar = NSStackView(views: [strip, add, close, NSView()])
 		bar.spacing = 6
 		bar.edgeInsets = NSEdgeInsets(top: 0, left: 8, bottom: 0, right: 8)
@@ -117,16 +118,15 @@ final class ProjectTerminal: NSObject {
 		}
 		// The program gets the size of the shown terminal.
 		view.layoutSubtreeIfNeeded()
-		term.startProcess(executable: command.executable, args: command.arguments,
-		                  environment: Self.environment(environment), currentDirectory: command.directory.path)
+		term.startProcess(executable: command.executable, args: command.arguments, environment: Self.environment(environment),
+		                  execName: nil, currentDirectory: command.directory.path)
 	}
 
 	private func makeView() -> TerminalView {
 		placeholder?.removeFromSuperview()
 		placeholder = nil
 		let term = TerminalView(frame: content.bounds)
-		term.processDelegate = self
-		term.optionAsMetaKey = false // ⌥ types characters (@, [, ] … on Czech and other layouts)
+		term.delegate = self
 		term.font = EditorView.editorFont
 		term.applyColors()
 		return term
@@ -134,9 +134,9 @@ final class ProjectTerminal: NSObject {
 
 	/// Ends the process of a tab that goes away, with the processes a command started.
 	private func end(_ session: Session) {
-		session.view.processDelegate = nil
+		session.view.delegate = nil
 		guard session.status == nil else { return }
-		let pid = session.view.process.shellPid
+		let pid = session.view.shellPid
 		if session.command != nil, pid > 0 { kill(-pid, SIGTERM) }
 		session.view.terminate()
 		session.onEnd?(nil)
@@ -287,70 +287,20 @@ final class ProjectTerminal: NSObject {
 	}
 }
 
-extension ProjectTerminal: LocalProcessTerminalViewDelegate {
-	nonisolated func sizeChanged(source: LocalProcessTerminalView, newCols: Int, newRows: Int) {}
-	nonisolated func setTerminalTitle(source: LocalProcessTerminalView, title: String) {
-		MainActor.assumeIsolated {
-			guard let i = sessions.firstIndex(where: { $0.view === source }) else { return }
-			sessions[i].title = title.isEmpty ? nil : String(title.prefix(40))
-			updateStrip()
-		}
-	}
-	nonisolated func hostCurrentDirectoryUpdate(source: SwiftTerm.TerminalView, directory: String?) {}
-
-	nonisolated func processFailedToStart(source: SwiftTerm.TerminalView, error: LocalProcessError) {
-		processTerminated(source: source, exitCode: nil)
+extension ProjectTerminal: TerminalViewDelegate {
+	func terminal(_ view: TerminalView, titleChanged title: String) {
+		guard let i = sessions.firstIndex(where: { $0.view === view }) else { return }
+		sessions[i].title = title.isEmpty ? nil : String(title.prefix(40))
+		updateStrip()
 	}
 
-	nonisolated func processTerminated(source: SwiftTerm.TerminalView, exitCode: Int32?) {
-		MainActor.assumeIsolated {
-			guard let i = sessions.firstIndex(where: { $0.view === source }) else { return }
-			guard sessions[i].command != nil else { return remove(at: i) }
-			// nil: ended by a signal, or not started.
-			sessions[i].status = exitCode ?? -1
-			updateStrip()
-			sessions[i].onEnd?(exitCode ?? -1)
-		}
-	}
-}
-
-/// Terminal view in the system's text colors, following light and dark mode. Output of the
-/// programs in it cannot use the clipboard (OSC 52) and opens only web and mail links.
-final class TerminalView: LocalProcessTerminalView {
-
-	private var delegateGuard: TerminalDelegateGuard?
-
-	override init(frame: CGRect) {
-		super.init(frame: frame)
-		delegateGuard = TerminalDelegateGuard(self)
-		terminalDelegate = delegateGuard
-	}
-
-	required init?(coder: NSCoder) { fatalError("not supported") }
-
-	/// Links come from terminal output, which may show other text than the address.
-	static func opens(_ url: URL) -> Bool {
-		["http", "https", "mailto"].contains(url.scheme?.lowercased())
-	}
-
-	func applyColors() {
-		effectiveAppearance.performAsCurrentDrawingAppearance {
-			nativeBackgroundColor = .textBackgroundColor
-			nativeForegroundColor = .textColor
-			caretColor = .controlAccentColor
-		}
-	}
-
-	override func viewDidChangeEffectiveAppearance() {
-		super.viewDidChangeEffectiveAppearance()
-		applyColors()
-	}
-
-	/// The terminal's own scroller stays visible while disabled. Shown only with scrollback.
-	override func viewWillDraw() {
-		super.viewWillDraw()
-		let hidden = !canScroll
-		for case let scroller as NSScroller in subviews where scroller.isHidden != hidden { scroller.isHidden = hidden }
+	func terminal(_ view: TerminalView, exited status: Int32?) {
+		guard let i = sessions.firstIndex(where: { $0.view === view }) else { return }
+		guard sessions[i].command != nil else { return remove(at: i) }
+		// nil: ended by a signal, or not started.
+		sessions[i].status = status ?? -1
+		updateStrip()
+		sessions[i].onEnd?(status ?? -1)
 	}
 }
 
@@ -384,75 +334,5 @@ enum SecureKeyboardEntry {
 		for name in [NSApplication.didUpdateNotification, NSApplication.didResignActiveNotification] {
 			center.addObserver(forName: name, object: nil, queue: .main) { _ in MainActor.assumeIsolated { update() } }
 		}
-	}
-}
-
-/// Stands between SwiftTerm and its own delegate: `LocalProcessTerminalView` reads and
-/// writes the pasteboard for any program that asks and opens links of every scheme, and
-/// those methods cannot be overridden.
-private final class TerminalDelegateGuard: TerminalViewDelegate {
-	private weak var view: LocalProcessTerminalView?
-
-	init(_ view: LocalProcessTerminalView) { self.view = view }
-
-	// Clipboard: neither OSC 52 nor the kitty protocol (OSC 5522) gets anything.
-
-	func clipboardCopy(source: SwiftTerm.TerminalView, content: Data) {}
-	func clipboardRead(source: SwiftTerm.TerminalView) -> Data? { nil }
-	func kittyClipboardCapabilities(source: SwiftTerm.TerminalView) -> KittyClipboardCapabilities { [] }
-	func kittyClipboardAvailableMimeTypes(source: SwiftTerm.TerminalView, location: KittyClipboardLocation) -> [String]? { nil }
-
-	func kittyClipboardRead(source: SwiftTerm.TerminalView, location: KittyClipboardLocation,
-	                        mimeType: String) -> KittyClipboardReadResult? { nil }
-
-	func kittyClipboardWrite(source: SwiftTerm.TerminalView, location: KittyClipboardLocation,
-	                         content: KittyClipboardWriteContent) -> KittyClipboardWriteResult { .unsupported }
-
-	func kittyClipboardRequestPermission(source: SwiftTerm.TerminalView,
-	                                     request: KittyClipboardPermissionRequest) -> KittyClipboardPermissionResult { .deny }
-
-	// Links: the app's rule replaces SwiftTerm's, which would offer other schemes too.
-
-	func requestOpenLink(source: SwiftTerm.TerminalView, request: TerminalLinkRequest) {
-		open(request.link)
-	}
-
-	@available(*, deprecated)
-	func requestOpenLink(source: SwiftTerm.TerminalView, link: String, params: [String: String]) {
-		open(link)
-	}
-
-	private func open(_ link: String) {
-		if let url = URL(string: link), TerminalView.opens(url) { NSWorkspace.shared.open(url) }
-	}
-
-	// The rest goes on to the view.
-
-	func sizeChanged(source: SwiftTerm.TerminalView, newCols: Int, newRows: Int) {
-		view?.sizeChanged(source: source, newCols: newCols, newRows: newRows)
-	}
-
-	func setTerminalTitle(source: SwiftTerm.TerminalView, title: String) {
-		view?.setTerminalTitle(source: source, title: title)
-	}
-
-	func hostCurrentDirectoryUpdate(source: SwiftTerm.TerminalView, directory: String?) {
-		view?.hostCurrentDirectoryUpdate(source: source, directory: directory)
-	}
-
-	func send(source: SwiftTerm.TerminalView, data: ArraySlice<UInt8>) {
-		view?.send(source: source, data: data)
-	}
-
-	func scrolled(source: SwiftTerm.TerminalView, position: Double) {
-		view?.scrolled(source: source, position: position)
-	}
-
-	func rangeChanged(source: SwiftTerm.TerminalView, startY: Int, endY: Int) {
-		view?.rangeChanged(source: source, startY: startY, endY: endY)
-	}
-
-	func bell(source: SwiftTerm.TerminalView, style: BellStyle) {
-		view?.bell(source: source, style: style)
 	}
 }
