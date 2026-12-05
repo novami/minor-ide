@@ -287,6 +287,7 @@ final class Project {
 	private(set) lazy var findInFiles = FindInFiles(project: self)
 	private(set) lazy var usages = UsagesPanel(project: self)
 	private(set) lazy var outline = OutlinePanel()
+	private(set) lazy var bookmarks = Bookmarks(project: self)
 	private(set) lazy var problems = ProblemsPanel(project: self)
 	private(set) lazy var testResults = TestsPanel(project: self)
 	private(set) lazy var debugger = Debugger(project: self)

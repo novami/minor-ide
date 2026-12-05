@@ -122,6 +122,7 @@ public final class GutterView: NSRulerView {
 		ctx.saveGState()
 		ctx.translateBy(x: 0, y: dirtyRect.minY - inEditor.minY)
 		editor.drawBreakpoints(ctx, in: inEditor, width: bounds.width)
+		editor.drawBookmarks(ctx, in: inEditor)
 		editor.drawLineNumbers(ctx, in: inEditor, rightEdge: bounds.width - 15)
 		editor.drawGitChanges(ctx, in: inEditor)
 		editor.drawDiagnosticMarks(ctx, in: inEditor)

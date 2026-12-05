@@ -422,6 +422,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case PanelView.searchSection: project?.findInFiles.focus(query: nil)
 		case PanelView.languageServersSection, PanelView.usagesSection, PanelView.problemsSection,
 		     PanelView.testsSection, PanelView.querySection, PanelView.outlineSection: break
+		case PanelView.bookmarksSection: project?.bookmarks.focus()
 		case PanelView.debugSection: project?.debugPanel.focus()
 		case PanelView.gitSection: project?.git.focus()
 		case PanelView.dockerSection: project?.docker.focus()
@@ -605,6 +606,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		rightPanel?.setContent(at: 0) { project.databaseBrowser.view }
 		bottomPanel.setContent(at: PanelView.languageServersSection) { project.languageServersPanel.view }
 		bottomPanel.setContent(at: PanelView.outlineSection) { project.outline.view }
+		bottomPanel.setContent(at: PanelView.bookmarksSection) { project.bookmarks.view }
 		project.outline.show(document)
 	}
 
@@ -646,6 +648,25 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.select(PanelView.outlineSection)
 		if item.isCollapsed { togglePanel(item) }
 		project?.outline.focus()
+	}
+
+	/// Navigate › Next Bookmark (F3) / Previous Bookmark (⇧F3), on into other files after the last one.
+	@objc func nextBookmark(_ sender: Any?) { goToBookmark(forward: true) }
+	@objc func previousBookmark(_ sender: Any?) { goToBookmark(forward: false) }
+
+	private func goToBookmark(forward: Bool) {
+		guard let bookmarks = project?.bookmarks, let stop = bookmarks.stop(from: focusedPane, forward: forward) else { return NSSound.beep() }
+		recordJump()
+		bookmarks.go(to: stop)
+	}
+
+	/// Navigate › Show Bookmarks: the list in the bottom panel.
+	@objc func showBookmarks(_ sender: Any?) {
+		guard let bottomPanel, let item = panels?.bottom else { return }
+		attachTerminal()
+		bottomPanel.select(PanelView.bookmarksSection)
+		if item.isCollapsed { togglePanel(item) }
+		project?.bookmarks.focus()
 	}
 
 	/// Navigate › Analyze Project with PHPStan, or stop the running analysis.
@@ -740,7 +761,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(formatCode(_:)): return focusedPane.codeActions?.canFormat ?? false
 		case #selector(navigateBack(_:)): return project?.jumps.canGoBack ?? false
 		case #selector(nextProblem(_:)), #selector(previousProblem(_:)): return focusedPane.editor.document.hasDiagnostics
-		case #selector(showProblems(_:)), #selector(showOutline(_:)), #selector(showTodos(_:)): return project != nil
+		case #selector(showProblems(_:)), #selector(showOutline(_:)), #selector(showTodos(_:)), #selector(showBookmarks(_:)),
+		     #selector(nextBookmark(_:)), #selector(previousBookmark(_:)): return project != nil
 		case #selector(analyzeProject(_:)):
 			let running = project?.phpstan.isRunning == true
 			item.title = running ? Strings.phpstan.stopAnalysis : Strings.phpstan.analyzeProject

@@ -804,7 +804,11 @@
 		"view": "View",
 		"welcomeMinoride": "Welcome to MinorIDE",
 		"window": "Window",
-		"zoom": "Zoom"
+		"zoom": "Zoom",
+		"toggleBookmark": "Toggle Bookmark",
+		"nextBookmark": "Next Bookmark",
+		"previousBookmark": "Previous Bookmark",
+		"showBookmarks": "Show Bookmarks"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -822,12 +826,15 @@
 		"unexpectedLineEnd": "Unexpected end of line."
 	},
 	"panel": {
+		"bookmarks": "Bookmarks",
+		"bookmarksEmpty": "Lines marked with Toggle Bookmark will appear here.",
 		"bottomPanel": "Bottom Panel",
 		"databasesEmpty": "Connections to MySQL, MariaDB, PostgreSQL and SQLite databases will appear here.",
 		"hideBottomPanel": "Hide Bottom Panel",
 		"hideRightPanel": "Hide Right Panel",
 		"languageServers": "Language Servers",
 		"languageServersEmpty": "The state and log of gopls will appear here.",
+		"noBookmarks": "No Bookmarks",
 		"noDatabases": "No Databases",
 		"noLanguageServers": "No Language Servers",
 		"noOutline": "No Outline",

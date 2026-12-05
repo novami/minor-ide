@@ -521,7 +521,11 @@
 		"view": "Visualización",
 		"welcomeMinoride": "Te damos la bienvenida a MinorIDE",
 		"window": "Ventana",
-		"zoom": "Zoom"
+		"zoom": "Zoom",
+		"toggleBookmark": "Alternar marcador",
+		"nextBookmark": "Marcador siguiente",
+		"previousBookmark": "Marcador anterior",
+		"showBookmarks": "Mostrar marcadores"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -530,12 +534,15 @@
 		}
 	},
 	"panel": {
+		"bookmarks": "Marcadores",
+		"bookmarksEmpty": "Aquí aparecerán las líneas marcadas con Alternar marcador.",
 		"bottomPanel": "Panel inferior",
 		"databasesEmpty": "Aquí aparecerán las conexiones a bases de datos MySQL, MariaDB, PostgreSQL y SQLite.",
 		"hideBottomPanel": "Ocultar panel inferior",
 		"hideRightPanel": "Ocultar panel derecho",
 		"languageServers": "Servidores de lenguaje",
 		"languageServersEmpty": "Aquí aparecerán el estado y el registro de gopls.",
+		"noBookmarks": "Sin marcadores",
 		"noDatabases": "Sin bases de datos",
 		"noLanguageServers": "Sin servidores de lenguaje",
 		"noOutline": "Sin esquema",

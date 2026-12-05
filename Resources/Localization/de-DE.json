@@ -521,7 +521,11 @@
 		"view": "Darstellung",
 		"welcomeMinoride": "Willkommen bei MinorIDE",
 		"window": "Fenster",
-		"zoom": "Zoomen"
+		"zoom": "Zoomen",
+		"toggleBookmark": "Lesezeichen umschalten",
+		"nextBookmark": "Nächstes Lesezeichen",
+		"previousBookmark": "Vorheriges Lesezeichen",
+		"showBookmarks": "Lesezeichen anzeigen"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -530,12 +534,15 @@
 		}
 	},
 	"panel": {
+		"bookmarks": "Lesezeichen",
+		"bookmarksEmpty": "Mit „Lesezeichen umschalten“ markierte Zeilen erscheinen hier.",
 		"bottomPanel": "Unterer Bereich",
 		"databasesEmpty": "Verbindungen zu MySQL-, MariaDB-, PostgreSQL- und SQLite-Datenbanken erscheinen hier.",
 		"hideBottomPanel": "Unteren Bereich ausblenden",
 		"hideRightPanel": "Rechten Bereich ausblenden",
 		"languageServers": "Language Server",
 		"languageServersEmpty": "Status und Protokoll von gopls erscheinen hier.",
+		"noBookmarks": "Keine Lesezeichen",
 		"noDatabases": "Keine Datenbanken",
 		"noLanguageServers": "Keine Language Server",
 		"noOutline": "Keine Gliederung",

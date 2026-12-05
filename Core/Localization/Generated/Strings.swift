@@ -808,7 +808,11 @@ nonisolated extension L10n {
 			"view": "View",
 			"welcomeMinoride": "Welcome to MinorIDE",
 			"window": "Window",
-			"zoom": "Zoom"
+			"zoom": "Zoom",
+			"toggleBookmark": "Toggle Bookmark",
+			"nextBookmark": "Next Bookmark",
+			"previousBookmark": "Previous Bookmark",
+			"showBookmarks": "Show Bookmarks"
 		},
 		"navigation": {
 			"showAllUsages": {
@@ -826,12 +830,15 @@ nonisolated extension L10n {
 			"unexpectedLineEnd": "Unexpected end of line."
 		},
 		"panel": {
+			"bookmarks": "Bookmarks",
+			"bookmarksEmpty": "Lines marked with Toggle Bookmark will appear here.",
 			"bottomPanel": "Bottom Panel",
 			"databasesEmpty": "Connections to MySQL, MariaDB, PostgreSQL and SQLite databases will appear here.",
 			"hideBottomPanel": "Hide Bottom Panel",
 			"hideRightPanel": "Hide Right Panel",
 			"languageServers": "Language Servers",
 			"languageServersEmpty": "The state and log of gopls will appear here.",
+			"noBookmarks": "No Bookmarks",
 			"noDatabases": "No Databases",
 			"noLanguageServers": "No Language Servers",
 			"noOutline": "No Outline",
@@ -1747,8 +1754,10 @@ nonisolated public enum Strings {
 		public static var navigate: String { L10n.string("menu.navigate") }
 		public static var new: String { L10n.string("menu.new") }
 		public static var newTerminalTab: String { L10n.string("menu.newTerminalTab") }
+		public static var nextBookmark: String { L10n.string("menu.nextBookmark") }
 		public static var nextProblem: String { L10n.string("menu.nextProblem") }
 		public static var openRecent: String { L10n.string("menu.openRecent") }
+		public static var previousBookmark: String { L10n.string("menu.previousBookmark") }
 		public static var previousProblem: String { L10n.string("menu.previousProblem") }
 		public static var quickActions: String { L10n.string("menu.quickActions") }
 		public static var quitAndKeepWindows: String { L10n.string("menu.quitAndKeepWindows") }
@@ -1765,6 +1774,7 @@ nonisolated public enum Strings {
 		public static var services: String { L10n.string("menu.services") }
 		public static var settings: String { L10n.string("menu.settings") }
 		public static var showAll: String { L10n.string("menu.showAll") }
+		public static var showBookmarks: String { L10n.string("menu.showBookmarks") }
 		public static var showCompletions: String { L10n.string("menu.showCompletions") }
 		public static var showDocumentation: String { L10n.string("menu.showDocumentation") }
 		public static var showOutline: String { L10n.string("menu.showOutline") }
@@ -1774,6 +1784,7 @@ nonisolated public enum Strings {
 		public static var showTodos: String { L10n.string("menu.showTodos") }
 		public static var splitSideBySide: String { L10n.string("menu.splitSideBySide") }
 		public static var splitTopBottom: String { L10n.string("menu.splitTopBottom") }
+		public static var toggleBookmark: String { L10n.string("menu.toggleBookmark") }
 		public static var trustProject: String { L10n.string("menu.trustProject") }
 		public static var twoSpaces: String { L10n.string("menu.twoSpaces") }
 		public static var undo: String { L10n.string("menu.undo") }
@@ -1799,12 +1810,15 @@ nonisolated public enum Strings {
 		public static var unexpectedLineEnd: String { L10n.string("neonSyntax.unexpectedLineEnd") }
 	}
 	nonisolated public enum panel {
+		public static var bookmarks: String { L10n.string("panel.bookmarks") }
+		public static var bookmarksEmpty: String { L10n.string("panel.bookmarksEmpty") }
 		public static var bottomPanel: String { L10n.string("panel.bottomPanel") }
 		public static var databasesEmpty: String { L10n.string("panel.databasesEmpty") }
 		public static var hideBottomPanel: String { L10n.string("panel.hideBottomPanel") }
 		public static var hideRightPanel: String { L10n.string("panel.hideRightPanel") }
 		public static var languageServers: String { L10n.string("panel.languageServers") }
 		public static var languageServersEmpty: String { L10n.string("panel.languageServersEmpty") }
+		public static var noBookmarks: String { L10n.string("panel.noBookmarks") }
 		public static var noDatabases: String { L10n.string("panel.noDatabases") }
 		public static var noLanguageServers: String { L10n.string("panel.noLanguageServers") }
 		public static var noOutline: String { L10n.string("panel.noOutline") }

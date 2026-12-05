@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Bookmarks: Navigate › Toggle Bookmark (⌘F3) marks a line of a project file, F3 and ⇧F3 jump to the next or previous one, also into other files, Show Bookmarks lists them in the bottom panel. They follow edits and are kept per project.
+
 - TODO: Navigate › Show TODOs searches the project for TODO, FIXME, HACK and XXX markers in the Search section.
 
 - Outline: Navigate › Show Outline lists the classes, functions, methods and constants of the open PHP or Go file in the bottom panel, with a jump to the declaration.

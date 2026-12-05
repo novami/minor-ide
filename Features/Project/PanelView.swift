@@ -156,7 +156,7 @@ extension PanelView {
 	/// changes, Docker, SQL results and the language servers.
 	static let terminalSection = 0, searchSection = 1, usagesSection = 2, problemsSection = 3, testsSection = 4,
 	           debugSection = 5, gitSection = 6, dockerSection = 7, querySection = 8,
-	           languageServersSection = 9, outlineSection = 10
+	           languageServersSection = 9, outlineSection = 10, bookmarksSection = 11
 
 	static func bottom() -> PanelView {
 		PanelView(sections: [
@@ -193,6 +193,9 @@ extension PanelView {
 			Section(title: Strings.panel.outline, symbol: "list.bullet.indent",
 			        emptyTitle: Strings.panel.noOutline,
 			        emptyText: Strings.panel.outlineEmpty),
+			Section(title: Strings.panel.bookmarks, symbol: "bookmark",
+			        emptyTitle: Strings.panel.noBookmarks,
+			        emptyText: Strings.panel.bookmarksEmpty),
 		], label: Strings.panel.bottomPanel, defaultsKey: "BottomPanelSection", leading: true,
 		   hide: (#selector(DocumentWindow.toggleBottomPanel(_:)), "chevron.down", Strings.panel.hideBottomPanel))
 	}

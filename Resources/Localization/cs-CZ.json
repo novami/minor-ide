@@ -555,7 +555,11 @@
 		"view": "Zobrazení",
 		"welcomeMinoride": "Vítejte v MinorIDE",
 		"window": "Okno",
-		"zoom": "Zvětšit"
+		"zoom": "Zvětšit",
+		"toggleBookmark": "Přepnout záložku",
+		"nextBookmark": "Další záložka",
+		"previousBookmark": "Předchozí záložka",
+		"showBookmarks": "Zobrazit záložky"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -566,12 +570,15 @@
 		}
 	},
 	"panel": {
+		"bookmarks": "Záložky",
+		"bookmarksEmpty": "Zde se zobrazí řádky označené příkazem Přepnout záložku.",
 		"bottomPanel": "Spodní panel",
 		"databasesEmpty": "Tady se zobrazí připojení k databázím MySQL, MariaDB, PostgreSQL a SQLite.",
 		"hideBottomPanel": "Skrýt spodní panel",
 		"hideRightPanel": "Skrýt pravý panel",
 		"languageServers": "Jazykové servery",
 		"languageServersEmpty": "Zde se zobrazí stav a log gopls.",
+		"noBookmarks": "Žádné záložky",
 		"noDatabases": "Žádné databáze",
 		"noLanguageServers": "Žádné jazykové servery",
 		"noOutline": "Žádná osnova",
