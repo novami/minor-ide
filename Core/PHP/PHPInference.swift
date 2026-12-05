@@ -1,5 +1,7 @@
 /// What an expression evaluates to, as far as declared types, doc comments and the assignments
-/// before it tell. The flow of the code is not followed: the last definition written wins.
+/// before it tell. The flow is followed roughly: an assignment that always runs replaces the ones
+/// before it, one in a branch, loop or `try` adds to them, and an `instanceof` check narrows the
+/// type inside the branch it guards.
 nonisolated extension PHPDefinition {
 	/// Longest chain of variables and calls followed.
 	private static let maxDepth = 64
@@ -69,18 +71,25 @@ nonisolated extension PHPDefinition {
 	/// `within` nodes of the chain.
 	private mutating func variableType(_ name: String, before use: Int, within: Int, depth: Int) -> PHPType {
 		guard depth < Self.maxDepth else { return PHPType() }
+		prepareFlow()
 		let level = chain.prefix(within).lastIndex { Self.functionKinds.contains(tree.nodes[$0].kind) }
 		let owner = level.map { chain[$0] } ?? 0
-		if let found = lastDefinition(of: name, in: owner, before: use) {
+		let usePath = path(ofToken: use)
+		if let classes = narrowed(name, path: usePath, owner: owner) { return PHPType(classes: classes) }
+		var result = PHPType()
+		var defined = false
+		for found in reachingDefinitions(of: name, in: owner, before: use, path: usePath) {
+			defined = true
 			switch found.definition {
 			case .written(let type):
-				return type.resolved(in: scope, owner: enclosingType())
+				result.add(type.resolved(in: scope, owner: enclosingType()))
 			case .value(let node):
-				return self.type(of: node, before: found.token, depth: depth + 1)
+				result.add(self.type(of: node, before: found.token, depth: depth + 1))
 			case .element(let node):
-				return PHPType(classes: self.type(of: node, before: found.token, depth: depth + 1).elements)
+				result.add(PHPType(classes: self.type(of: node, before: found.token, depth: depth + 1).elements))
 			}
 		}
+		if defined { return result }
 		// Closures take outer variables by `use`, arrow functions see them all.
 		guard let level else { return PHPType() }
 		let sees = tree.nodes[owner].kind == .arrowFunction || tree.child(owner, .closureUse).map { clause in
@@ -99,12 +108,14 @@ nonisolated extension PHPDefinition {
 		case element(Int)
 	}
 
-	/// The definition of `$name` written last before `use` in the body of `owner`.
-	private func lastDefinition(of name: String, in owner: Int, before use: Int) -> (token: Int, definition: Definition)? {
+	/// The definitions of `$name` before `use` in the body of `owner` that may be the one in
+	/// effect, the latest first: down to the first that always runs. `path` leads to `use`.
+	private func reachingDefinitions(of name: String, in owner: Int, before use: Int,
+	                                 path usePath: [Int]) -> [(token: Int, definition: Definition)] {
 		let variable = "$" + name
-		var best: (token: Int, definition: Definition)?
-		func offer(_ token: Int, _ definition: Definition) {
-			if token >= (best?.token ?? -1) { best = (token, definition) }
+		var all: [(token: Int, definition: Definition, node: Int)] = []
+		func offer(_ token: Int, _ definition: Definition, _ node: Int) {
+			all.append((token, definition, node))
 		}
 		var stack = tree.children(of: owner)
 		var skipped: [Range<Int>] = []
@@ -123,25 +134,25 @@ nonisolated extension PHPDefinition {
 				for parameter in children where tree.child(parameter, .variable).map({ tree.text(of: $0) }) == variable {
 					var type = tree.writtenType(of: parameter)
 					if let documented { type = type.refined(by: documented) }
-					offer(Int(tree.nodes[parameter].firstToken), .written(type))
+					offer(Int(tree.nodes[parameter].firstToken), .written(type), parameter)
 				}
 				continue
 			case .assignment where end <= use && children.count == 2 && tree.text(of: children[0]) == variable
 				&& ["=", "??="].contains(operatorText(after: children[0])):
 				if let documented = tree.documentation(of: node)?.variable(name, unnamed: true) {
-					offer(first, .written(documented))
+					offer(first, .written(documented), node)
 				} else {
-					offer(first, .value(children[1]))
+					offer(first, .value(children[1]), node)
 				}
 			case .foreachStatement where children.count > 2:
 				// `as $value` or `as $key => $value`.
 				let value = operatorText(after: children[1]) == "=>" && children.count > 3 ? children[2] : children[1]
 				if tree.text(of: value).drop(while: { $0 == "&" }) == variable {
-					offer(Int(tree.nodes[value].firstToken), .element(children[0]))
+					offer(Int(tree.nodes[value].firstToken), .element(children[0]), value)
 				}
 			case .catchClause:
 				if tree.child(node, .variable).map({ tree.text(of: $0) }) == variable {
-					offer(first, .written(tree.writtenType(of: node)))
+					offer(first, .written(tree.writtenType(of: node)), node)
 				}
 			default: break
 			}
@@ -149,13 +160,199 @@ nonisolated extension PHPDefinition {
 		}
 		// `@var Type $name` also stands on its own.
 		let start = Int(tree.nodes[owner].firstToken)
-		for token in max(start, best?.token ?? start)..<max(start, min(use, tree.tokens.count))
+		for token in max(start, all.map(\.token).max() ?? start)..<max(start, min(use, tree.tokens.count))
 		where tree.tokens[token].kind == .docComment && !skipped.contains(where: { $0.contains(token) }) {
 			if let documented = PHPDocComment(tree.text(of: tree.tokens[token])).variable(name, unnamed: false) {
-				offer(token, .written(documented))
+				offer(token, .written(documented), -1)
 			}
 		}
-		return best
+		var reaching: [(token: Int, definition: Definition)] = []
+		for found in all.sorted(by: { $0.token > $1.token }) {
+			let relation = flow(of: found.node, to: usePath)
+			if relation == .exclusive { continue }
+			reaching.append((found.token, found.definition))
+			if relation == .always { break }
+		}
+		return reaching
+	}
+
+	// MARK: Flow
+
+	private enum Relation { case always, sometimes, exclusive }
+
+	/// Parent of every node, built on first use.
+	private mutating func prepareFlow() {
+		guard parents.isEmpty else { return }
+		parents = Array(repeating: -1, count: tree.nodes.count)
+		for node in tree.nodes.indices {
+			var child = Int(tree.nodes[node].firstChild)
+			while tree.nodes.indices.contains(child) {
+				parents[child] = Int32(node)
+				child = Int(tree.nodes[child].nextSibling)
+			}
+		}
+	}
+
+	/// The nodes from the root down to the deepest one covering `token`.
+	private func path(ofToken token: Int) -> [Int] {
+		var path = [0]
+		while let next = tree.children(of: path[path.count - 1]).first(where: {
+			Int(tree.nodes[$0].firstToken) <= token && token < Int(tree.nodes[$0].endToken)
+		}) {
+			path.append(next)
+		}
+		return path
+	}
+
+	private func path(ofNode node: Int) -> [Int] {
+		var path: [Int] = []
+		var current = node
+		while current >= 0, path.count < 10_000 {
+			path.append(current)
+			current = Int(parents[current])
+		}
+		return path.reversed()
+	}
+
+	/// Whether an assignment in `node` happens whenever the code at `usePath` runs.
+	private func flow(of node: Int, to usePath: [Int]) -> Relation {
+		guard node >= 0 else { return .always }
+		let definition = path(ofNode: node)
+		var shared = 0
+		while shared < definition.count, shared < usePath.count, definition[shared] == usePath[shared] { shared += 1 }
+		// Both ends within one node: the code in between is not a branch to the other.
+		if shared == definition.count || shared == usePath.count { return .always }
+		let parent = definition[shared - 1]
+		let (a, b) = (definition[shared], usePath[shared])
+		let kind = tree.nodes[parent].kind
+		if kind == .ifStatement || kind == .ternary {
+			let siblings = tree.children(of: parent)
+			func group(_ child: Int) -> Int {
+				guard let position = siblings.firstIndex(of: child), position > 0 else { return -1 }
+				let clause = tree.nodes[child].kind
+				return clause == .elseIfClause || clause == .elseClause || kind == .ternary ? position : 0
+			}
+			if group(a) >= 0, group(b) >= 0, group(a) != group(b) { return .exclusive }
+		}
+		for index in shared..<definition.count where isConditional(parent: definition[index - 1], child: definition[index]) {
+			return .sometimes
+		}
+		return .always
+	}
+
+	/// Whether `child` of `parent` may be skipped.
+	private func isConditional(parent: Int, child: Int) -> Bool {
+		let siblings = tree.children(of: parent)
+		let isFirst = siblings.first == child
+		switch tree.nodes[parent].kind {
+		case .ifStatement, .whileStatement, .forStatement, .ternary: return !isFirst
+		case .elseIfClause: return !isFirst
+		case .elseClause, .foreachStatement, .switchStatement, .caseClause, .defaultClause, .tryStatement,
+		     .catchClause, .finallyClause, .matchArm:
+			return !(tree.nodes[parent].kind == .foreachStatement && isFirst)
+		case .binary:
+			return !isFirst && ["&&", "||", "and", "or", "??"].contains(operatorText(after: siblings[0]).lowercased())
+		default: return false
+		}
+	}
+
+	// MARK: Narrowing
+
+	/// The classes `$name` is known to be at `path`, from `instanceof` checks around it. Nil when there are none.
+	private mutating func narrowed(_ name: String, path: [Int], owner: Int) -> [String]? {
+		guard let start = path.firstIndex(of: owner) else { return nil }
+		var i = path.count - 1
+		while i > start {
+			let child = path[i], parent = path[i - 1]
+			i -= 1
+			let siblings = tree.children(of: parent)
+			guard let position = siblings.firstIndex(of: child) else { continue }
+			var found: [String]?
+			switch tree.nodes[parent].kind {
+			case .ifStatement where position > 0:
+				let clause = tree.nodes[child].kind
+				found = narrows(siblings[0], name, positive: clause != .elseIfClause && clause != .elseClause)
+			case .elseIfClause where position > 0, .whileStatement where position > 0:
+				found = narrows(siblings[0], name, positive: true)
+			case .ternary where siblings.count > 2 && position > 0:
+				found = narrows(siblings[0], name, positive: position == 1)
+			case .binary where position > 0:
+				let op = operatorText(after: siblings[0]).lowercased()
+				guard ["&&", "and", "||", "or"].contains(op) else { break }
+				for earlier in siblings[..<position] {
+					found = narrows(earlier, name, positive: op == "&&" || op == "and")
+					if found != nil { break }
+				}
+			case .block, .file:
+				// A check that leaves the block when it fails holds for what follows.
+				for earlier in siblings[..<position].reversed() {
+					if let condition = leavingCondition(earlier) ?? assertion(earlier) {
+						found = narrows(condition.node, name, positive: condition.positive)
+						if found != nil { break }
+					}
+				}
+			default: break
+			}
+			if let found { return found }
+		}
+		return nil
+	}
+
+	/// The classes `$name` is when the condition `node` is true or false. Nil when it does not say.
+	private mutating func narrows(_ node: Int, _ name: String, positive: Bool) -> [String]? {
+		let children = tree.children(of: node)
+		switch tree.nodes[node].kind {
+		case .parenthesized:
+			return children.first.flatMap { narrows($0, name, positive: positive) }
+		case .unary where tree.text(of: node).hasPrefix("!"):
+			return children.first.flatMap { narrows($0, name, positive: !positive) }
+		case .binary where children.count > 1:
+			switch operatorText(after: children[0]).lowercased() {
+			case "instanceof":
+				guard positive, tree.text(of: children[0]) == "$" + name, tree.nodes[children[1]].kind == .name else { return nil }
+				return classNames(tree.text(of: children[1]))
+			case "&&", "and":
+				guard positive else { return nil }
+				for child in children { if let result = narrows(child, name, positive: true) { return result } }
+				return nil
+			case "||", "or":
+				if !positive {
+					for child in children { if let result = narrows(child, name, positive: false) { return result } }
+					return nil
+				}
+				// `$x instanceof A || $x instanceof B`: one of them.
+				var all: [String] = []
+				for child in children {
+					guard let result = narrows(child, name, positive: true) else { return nil }
+					all += result
+				}
+				return all
+			default: return nil
+			}
+		default: return nil
+		}
+	}
+
+	/// The condition of `if (...) return;`, a statement that has no other branch and ends the block.
+	private func leavingCondition(_ node: Int) -> (node: Int, positive: Bool)? {
+		guard tree.nodes[node].kind == .ifStatement else { return nil }
+		let children = tree.children(of: node)
+		guard children.count == 2, let body = children.last else { return nil }
+		let statements = tree.nodes[body].kind == .block ? tree.children(of: body) : [body]
+		guard let last = statements.last else { return nil }
+		let ends: Set<PHPNodeKind> = [.returnStatement, .breakStatement, .continueStatement]
+		let throwing = tree.nodes[last].kind == .expressionStatement
+			&& tree.children(of: last).first.map { tree.nodes[$0].kind == .throwExpression } == true
+		return ends.contains(tree.nodes[last].kind) || throwing ? (children[0], false) : nil
+	}
+
+	/// `assert($x instanceof A);`
+	private func assertion(_ node: Int) -> (node: Int, positive: Bool)? {
+		guard tree.nodes[node].kind == .expressionStatement, let call = tree.children(of: node).first,
+		      tree.nodes[call].kind == .call, let callee = tree.children(of: call).first,
+		      tree.text(of: callee).lowercased() == "assert", let list = tree.child(call, .argumentList),
+		      let condition = tree.children(of: list).first else { return nil }
+		return (condition, true)
 	}
 
 	/// The first token after a node, trivia aside.

@@ -68,6 +68,34 @@ final class PHPInferenceTests: XCTestCase {
 		XCTAssertEqual(members("$x->^; $x = new Item;"), [])
 	}
 
+	func testInstanceofNarrowsTheType() {
+		let crate = Set(box + ["open"])
+		func narrowed(_ code: String) -> Set<String> { Set(members(code)) }
+		XCTAssertEqual(narrowed("function f(Box $b) { if ($b instanceof Crate) { $b->^ } }"), crate)
+		XCTAssertEqual(narrowed("function f(Box $b) { if ($b instanceof Crate) {} $b->^ }"), Set(box))
+		XCTAssertEqual(narrowed("function f($x) { if ($x instanceof Item && true) { $x->^ } }"), Set(item))
+		XCTAssertEqual(narrowed("function f($x) { if ($x instanceof Item || $x instanceof Crate) { $x->^ } }"), Set(item + ["open"] + box))
+		XCTAssertEqual(narrowed("function f($x) { return $x instanceof Item ? $x->^ : null; }"), Set(item))
+		XCTAssertEqual(narrowed("function f($x) { if ($x instanceof Item) { } else { $x = new Crate; $x->^ } }"), crate)
+		XCTAssertEqual(narrowed("function f(Box $b) { if (!($b instanceof Crate)) { return; } $b->^ }"), crate)
+		XCTAssertEqual(narrowed("function f(Box $b) { if (!$b instanceof Crate) { throw new \\Exception; } $b->^ }"), crate)
+		XCTAssertEqual(narrowed("function f(Box $b) { assert($b instanceof Crate); $b->^ }"), crate)
+		XCTAssertEqual(narrowed("function f(Box $b) { if ($b instanceof Crate) { $c = $b; } $c->^ }"), crate)
+	}
+
+	func testFlowOfAssignments() {
+		let both = Set(box + item)
+		func typed(_ code: String) -> Set<String> { Set(members(code)) }
+		XCTAssertEqual(typed("$x = new Item; if ($c) { $x = new Box(new Item); } $x->^"), both)
+		XCTAssertEqual(typed("if ($c) { $x = new Item; } else { $x = new Box(new Item); } $x->^"), both)
+		XCTAssertEqual(typed("$x = new Box(new Item); if ($c) { $x = new Item; $x->^ }"), Set(item))
+		XCTAssertEqual(typed("if ($c) { $x = new Box(new Item); } else { $x = new Item; $x->^ }"), Set(item))
+		XCTAssertEqual(typed("$x = new Box(new Item); $x = new Item; $x->^"), Set(item))
+		XCTAssertEqual(typed("$x = new Item; try { $x = new Box(new Item); } catch (\\Throwable $e) {} $x->^"), both)
+		XCTAssertEqual(typed("$x = new Item; foreach ($list as $y) { $x = new Box(new Item); } $x->^"), both)
+		XCTAssertEqual(typed("$x = new Item; $c && $x = new Box(new Item); $x->^"), both)
+	}
+
 	func testDocumentedMember() {
 		let index = PHPIndex()
 		index.update("lib.php", source: Array(library.utf8))

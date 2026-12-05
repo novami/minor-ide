@@ -36,10 +36,31 @@ nonisolated public struct PHPSymbolCollector {
 					guard let name = child(element, .name) else { continue }
 					symbols.append(symbol(.constant, scope.qualified(tree.text(of: name)), name: name, node: element))
 				}
+			case .call:
+				if let constant = definedConstant(index) { symbols.append(constant) }
 			default: break
 			}
 			stack.append(contentsOf: tree.children(of: index).reversed())
 		}
+	}
+
+	/// The constant made by `define('NAME', value)` with a plain string for its name.
+	private func definedConstant(_ call: Int) -> PHPSymbol? {
+		let children = tree.children(of: call)
+		guard let callee = children.first, tree.nodes[callee].kind == .name,
+		      tree.text(of: callee).drop(while: { $0 == "\\" }).lowercased() == "define",
+		      let list = tree.child(call, .argumentList), let first = tree.children(of: list).first,
+		      tree.nodes[first].kind == .literal else { return nil }
+		let text = tree.text(of: first)
+		guard text.count > 2, let quote = text.first, quote == "'" || quote == "\"", text.last == quote else { return nil }
+		// A namespace separator is written twice in a string.
+		let name = String(text.dropFirst().dropLast()).replacingOccurrences(of: "\\\\", with: "\\")
+			.drop(while: { $0 == "\\" })
+		guard !name.isEmpty, !name.contains(where: { $0 == "$" || $0 == "\n" }) else { return nil }
+		var constant = symbol(.constant, String(name), name: first, node: call)
+		// The name without its quotes.
+		constant.nameRange = (constant.nameRange.lowerBound + 1)..<(constant.nameRange.upperBound - 1)
+		return constant
 	}
 
 	// MARK: Types and members

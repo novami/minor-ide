@@ -18,6 +18,8 @@ nonisolated public struct PHPDefinition {
 	var bound: [String: [PHPIndex.Declaration]] = [:]
 	/// Expressions that may still be typed. Bounds code whose types branch again and again.
 	var budget = 500
+	/// The parent of every node, filled in when the flow of variables is followed.
+	var parents: [Int32] = []
 
 	/// Declarations of the name at the byte `offset` of `source`. Empty when unknown.
 	public static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
