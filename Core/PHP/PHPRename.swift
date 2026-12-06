@@ -294,6 +294,12 @@ nonisolated struct Hierarchy {
 		return result
 	}
 
+	/// Whether the named type is one of `classes` (lowercase) or has one of them among its parents, interfaces and traits.
+	func derives(_ name: String, from classes: Set<String>) -> Bool {
+		let entries = byName[name.lowercased()] ?? index.declarations(of: name, in: .type).map { ($0.path, $0.symbol) }
+		return entries.contains { entry in closure(of: entry).contains { classes.contains($0.symbol.name.lowercased()) } }
+	}
+
 	/// Whether a type of the project extends, implements or uses the named one.
 	func hasSubclass(_ name: String) -> Bool {
 		let wanted = PHPDefinition.short(name).lowercased()
