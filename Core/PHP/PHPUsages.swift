@@ -14,7 +14,7 @@ nonisolated public struct PHPUsages {
 		let start: Int32
 	}
 
-	fileprivate static let named: Set<PHPTokenKind> = [.ident, .name, .variable]
+	static let named: Set<PHPTokenKind> = [.ident, .name, .variable]
 
 	/// Usages of the name at the byte `offset` of `source`, declarations included, in the
 	/// order of the paths. Empty when the name is unknown. `read` gives a file's current text.

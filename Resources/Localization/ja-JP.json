@@ -510,7 +510,8 @@
 		"toggleBookmark": "ブックマークを切り替え",
 		"nextBookmark": "次のブックマーク",
 		"previousBookmark": "前のブックマーク",
-		"showBookmarks": "ブックマークを表示"
+		"showBookmarks": "ブックマークを表示",
+		"moveClass": "クラスを移動…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -612,6 +613,23 @@
 		"extractNotExtractable": "この式はここでは変数に移動できません。",
 		"extractSideEffects": "この式は代入、加算、yield、throw を行います。移動すると効果の順序が変わる可能性があります。",
 		"extractTaken": "この名前の変数はこのスコープにすでにあります。",
+		"moveClassButton": "移動",
+		"moveClassField": "新しい名前空間",
+		"moveClassFileMoves": "ファイルは「{path}」に移動します。",
+		"moveClassFileStays": "フォルダが新しい名前空間と対応していないため、ファイルはそのままです。",
+		"moveClassHint": "新しい名前空間を入力してください。グローバルは \\ です。",
+		"moveClassInvalidNamespace": "有効な名前空間ではありません。",
+		"moveClassMentions": {
+			"other": "文字列、コメント、docタグにある古い名前の言及があと{count}件、変更されません。"
+		},
+		"moveClassNoFolder": "その名前空間に対応する Composer の PSR-4 フォルダがありません。",
+		"moveClassNotAlone": "クラスの移動には、この型だけを宣言し、波括弧なしの名前空間宣言が1つで、新しい use 文を追加できるファイルが必要です。",
+		"moveClassOutsideProject": "この型はプロジェクトの外で宣言されています。",
+		"moveClassSameNamespace": "この型はすでにこの名前空間にあります。",
+		"moveClassTaken": "その名前空間には同じ名前の型がすでにあります。",
+		"moveClassTargetExists": "新しい場所にはすでにファイルがあります。",
+		"moveClassTitle": "「{name}」を移動",
+		"moveClassUnknown": "このプロジェクトのクラス、インターフェース、トレイト、列挙型にカーソルを置いてください。",
 		"someFilesFailed": "一部のファイルを変更できませんでした。"
 	},
 	"run": {

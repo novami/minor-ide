@@ -242,6 +242,10 @@ extension DocumentWindow {
 				guard let self, let doc else { return nil }
 				return project?.phpRename(for: doc)
 			}
+			codeActions.localMove = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpMoveClass(for: doc)
+			}
 			codeActions.isPHP = { [weak doc = pane.document] in
 				doc?.url.map { PHPAutoload.isPHP($0.lastPathComponent) } ?? false
 			}

@@ -218,7 +218,7 @@ nonisolated public struct PHPRename: Sendable {
 		}
 	}
 
-	private static func isIdentifier(_ text: String) -> Bool {
+	static func isIdentifier(_ text: String) -> Bool {
 		func isStart(_ byte: UInt8) -> Bool {
 			byte == UInt8(ascii: "_") || byte >= 0x80 || (UInt8(ascii: "a")...UInt8(ascii: "z")).contains(byte | 0x20)
 		}
@@ -231,7 +231,7 @@ nonisolated public struct PHPRename: Sendable {
 	]
 
 	/// Not usable as the name of a type, function or constant.
-	private static let keywords: Set<String> = Set("""
+	static let keywords: Set<String> = Set("""
 	abstract and array as break callable case catch class clone const continue declare default die do echo else elseif
 	empty enddeclare endfor endforeach endif endswitch endwhile enum eval exit extends final finally fn for foreach
 	function global goto if implements include include_once instanceof insteadof interface isset list match namespace new
@@ -239,7 +239,7 @@ nonisolated public struct PHPRename: Sendable {
 	while xor yield __halt_compiler
 	""".split(whereSeparator: \.isWhitespace).map(String.init))
 
-	private static let typeNames: Set<String> = [
+	static let typeNames: Set<String> = [
 		"bool", "false", "float", "int", "iterable", "mixed", "never", "null", "object", "parent", "self", "string",
 		"true", "void",
 	]

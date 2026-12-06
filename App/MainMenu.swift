@@ -161,6 +161,7 @@ enum MainMenu {
 			m.item(Strings.codeActions.rename.withEllipsis, #selector(DocumentWindow.renameSymbol(_:)), functionKeyString(NSF6FunctionKey), .shift)
 			m.item(Strings.menu.extractMethod, #selector(DocumentWindow.extractMethod(_:)), "m", [.command, .option])
 			m.item(Strings.menu.extractVariable, #selector(DocumentWindow.extractVariable(_:)), "v", [.command, .option])
+			m.item(Strings.menu.moveClass, #selector(DocumentWindow.moveClass(_:)))
 		}
 
 		main.add(submenu: Strings.run.menu) { m in

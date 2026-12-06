@@ -561,7 +561,8 @@
 		"toggleBookmark": "Přepnout záložku",
 		"nextBookmark": "Další záložka",
 		"previousBookmark": "Předchozí záložka",
-		"showBookmarks": "Zobrazit záložky"
+		"showBookmarks": "Zobrazit záložky",
+		"moveClass": "Přesunout třídu…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -675,6 +676,26 @@
 		"extractNotExtractable": "Tento výraz tady nejde přesunout do proměnné.",
 		"extractSideEffects": "Tento výraz přiřazuje, zvyšuje, yielduje nebo vyhazuje výjimku. Přesun by mohl změnit pořadí účinků.",
 		"extractTaken": "Proměnná s tímto názvem už v tomto rozsahu existuje.",
+		"moveClassButton": "Přesunout",
+		"moveClassField": "Nový jmenný prostor",
+		"moveClassFileMoves": "Soubor se přesune do „{path}“.",
+		"moveClassFileStays": "Soubor zůstane na místě, protože jeho složka neodpovídá novému jmennému prostoru.",
+		"moveClassHint": "Napište nový jmenný prostor, nebo \\ pro globální.",
+		"moveClassInvalidNamespace": "Toto není platný jmenný prostor.",
+		"moveClassMentions": {
+			"one": "Ještě {count} zmínka o starém názvu v řetězci, komentáři nebo doc tagu zůstane beze změny.",
+			"few": "Ještě {count} zmínky o starém názvu v řetězcích, komentářích nebo doc tazích zůstanou beze změny.",
+			"many": "Ještě {count} zmínky o starém názvu v řetězcích, komentářích nebo doc tazích zůstane beze změny.",
+			"other": "Ještě {count} zmínek o starém názvu v řetězcích, komentářích nebo doc tazích zůstane beze změny."
+		},
+		"moveClassNoFolder": "Composer nemá pro tento jmenný prostor složku PSR-4.",
+		"moveClassNotAlone": "Přesunout třídu jde u souboru, který deklaruje jen tento typ, má jeden jmenný prostor bez složených závorek a místo pro nové příkazy use.",
+		"moveClassOutsideProject": "Tento typ je deklarován mimo projekt.",
+		"moveClassSameNamespace": "Typ už v tomto jmenném prostoru je.",
+		"moveClassTaken": "Typ s tímto názvem už v tom jmenném prostoru existuje.",
+		"moveClassTargetExists": "Na novém místě už soubor existuje.",
+		"moveClassTitle": "Přesunout „{name}“",
+		"moveClassUnknown": "Umístěte kurzor na třídu, rozhraní, trait nebo enum tohoto projektu.",
 		"someFilesFailed": "Některé soubory nešlo změnit."
 	},
 	"run": {

@@ -814,7 +814,8 @@ nonisolated extension L10n {
 			"toggleBookmark": "Toggle Bookmark",
 			"nextBookmark": "Next Bookmark",
 			"previousBookmark": "Previous Bookmark",
-			"showBookmarks": "Show Bookmarks"
+			"showBookmarks": "Show Bookmarks",
+			"moveClass": "Move Class…"
 		},
 		"navigation": {
 			"showAllUsages": {
@@ -954,6 +955,24 @@ nonisolated extension L10n {
 			"extractNotExtractable": "This expression cannot be moved into a variable here.",
 			"extractSideEffects": "This expression assigns, increments, yields or throws. Moving it could change the order of effects.",
 			"extractTaken": "A variable with this name already exists in this scope.",
+			"moveClassButton": "Move",
+			"moveClassField": "New namespace",
+			"moveClassFileMoves": "The file moves to “{path}”.",
+			"moveClassFileStays": "The file stays where it is, because its folder does not spell the new namespace.",
+			"moveClassHint": "Type the new namespace, or \\ for the global one.",
+			"moveClassInvalidNamespace": "This is not a valid namespace.",
+			"moveClassMentions": {
+				"one": "{count} more mention of the old name in a string, comment or doc tag stays unchanged.",
+				"other": "{count} more mentions of the old name in strings, comments or doc tags stay unchanged."
+			},
+			"moveClassNoFolder": "Composer has no PSR-4 folder for that namespace.",
+			"moveClassNotAlone": "Move Class needs a file that declares only this type, has one namespace statement without braces and has room for new use statements.",
+			"moveClassOutsideProject": "This type is declared outside the project.",
+			"moveClassSameNamespace": "The type is already in this namespace.",
+			"moveClassTaken": "A type with this name already exists in that namespace.",
+			"moveClassTargetExists": "A file already exists at the new location.",
+			"moveClassTitle": "Move “{name}”",
+			"moveClassUnknown": "Place the caret on a class, interface, trait or enum of this project.",
 			"someFilesFailed": "Some files could not be changed."
 		},
 		"run": {
@@ -1774,6 +1793,7 @@ nonisolated public enum Strings {
 		public static var localHistory: String { L10n.string("menu.localHistory") }
 		public static var minimize: String { L10n.string("menu.minimize") }
 		public static var minorideHelp: String { L10n.string("menu.minorideHelp") }
+		public static var moveClass: String { L10n.string("menu.moveClass") }
 		public static var moveLineDown: String { L10n.string("menu.moveLineDown") }
 		public static var moveLineUp: String { L10n.string("menu.moveLineUp") }
 		public static var navigate: String { L10n.string("menu.navigate") }
@@ -1948,6 +1968,21 @@ nonisolated public enum Strings {
 		public static var extractNotExtractable: String { L10n.string("refactor.extractNotExtractable") }
 		public static var extractSideEffects: String { L10n.string("refactor.extractSideEffects") }
 		public static var extractTaken: String { L10n.string("refactor.extractTaken") }
+		public static var moveClassButton: String { L10n.string("refactor.moveClassButton") }
+		public static var moveClassField: String { L10n.string("refactor.moveClassField") }
+		public static func moveClassFileMoves(path: some CustomStringConvertible) -> String { L10n.string("refactor.moveClassFileMoves", ["path": .text(String(describing: path))]) }
+		public static var moveClassFileStays: String { L10n.string("refactor.moveClassFileStays") }
+		public static var moveClassHint: String { L10n.string("refactor.moveClassHint") }
+		public static var moveClassInvalidNamespace: String { L10n.string("refactor.moveClassInvalidNamespace") }
+		public static func moveClassMentions(count: Int) -> String { L10n.string("refactor.moveClassMentions", count: count) }
+		public static var moveClassNoFolder: String { L10n.string("refactor.moveClassNoFolder") }
+		public static var moveClassNotAlone: String { L10n.string("refactor.moveClassNotAlone") }
+		public static var moveClassOutsideProject: String { L10n.string("refactor.moveClassOutsideProject") }
+		public static var moveClassSameNamespace: String { L10n.string("refactor.moveClassSameNamespace") }
+		public static var moveClassTaken: String { L10n.string("refactor.moveClassTaken") }
+		public static var moveClassTargetExists: String { L10n.string("refactor.moveClassTargetExists") }
+		public static func moveClassTitle(name: some CustomStringConvertible) -> String { L10n.string("refactor.moveClassTitle", ["name": .text(String(describing: name))]) }
+		public static var moveClassUnknown: String { L10n.string("refactor.moveClassUnknown") }
 		public static var someFilesFailed: String { L10n.string("refactor.someFilesFailed") }
 	}
 	nonisolated public enum run {

@@ -527,7 +527,8 @@
 		"toggleBookmark": "Lesezeichen umschalten",
 		"nextBookmark": "Nächstes Lesezeichen",
 		"previousBookmark": "Vorheriges Lesezeichen",
-		"showBookmarks": "Lesezeichen anzeigen"
+		"showBookmarks": "Lesezeichen anzeigen",
+		"moveClass": "Klasse verschieben…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -633,6 +634,24 @@
 		"extractNotExtractable": "Dieser Ausdruck lässt sich hier nicht in eine Variable verschieben.",
 		"extractSideEffects": "Dieser Ausdruck weist zu, erhöht, liefert per yield oder wirft. Das Verschieben könnte die Reihenfolge der Effekte ändern.",
 		"extractTaken": "Eine Variable mit diesem Namen gibt es in diesem Bereich schon.",
+		"moveClassButton": "Verschieben",
+		"moveClassField": "Neuer Namespace",
+		"moveClassFileMoves": "Die Datei wird nach „{path}“ verschoben.",
+		"moveClassFileStays": "Die Datei bleibt, wo sie ist, weil ihr Ordner den neuen Namespace nicht abbildet.",
+		"moveClassHint": "Neuen Namespace eingeben oder \\ für den globalen.",
+		"moveClassInvalidNamespace": "Das ist kein gültiger Namespace.",
+		"moveClassMentions": {
+			"one": "Noch {count} Erwähnung des alten Namens in einem String, Kommentar oder Doc-Tag bleibt unverändert.",
+			"other": "Noch {count} Erwähnungen des alten Namens in Strings, Kommentaren oder Doc-Tags bleiben unverändert."
+		},
+		"moveClassNoFolder": "Composer hat für diesen Namespace keinen PSR-4-Ordner.",
+		"moveClassNotAlone": "Klasse verschieben braucht eine Datei, die nur diesen Typ deklariert, genau einen Namespace ohne geschweifte Klammern hat und Platz für neue use-Anweisungen bietet.",
+		"moveClassOutsideProject": "Dieser Typ ist außerhalb des Projekts deklariert.",
+		"moveClassSameNamespace": "Der Typ liegt bereits in diesem Namespace.",
+		"moveClassTaken": "Ein Typ mit diesem Namen existiert in diesem Namespace bereits.",
+		"moveClassTargetExists": "Am neuen Ort existiert bereits eine Datei.",
+		"moveClassTitle": "„{name}“ verschieben",
+		"moveClassUnknown": "Setzen Sie den Cursor auf eine Klasse, ein Interface, einen Trait oder ein Enum dieses Projekts.",
 		"someFilesFailed": "Einige Dateien konnten nicht geändert werden."
 	},
 	"run": {

@@ -527,7 +527,8 @@
 		"toggleBookmark": "Alternar marcador",
 		"nextBookmark": "Marcador siguiente",
 		"previousBookmark": "Marcador anterior",
-		"showBookmarks": "Mostrar marcadores"
+		"showBookmarks": "Mostrar marcadores",
+		"moveClass": "Mover clase…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -633,6 +634,24 @@
 		"extractNotExtractable": "Esta expresión no se puede mover a una variable aquí.",
 		"extractSideEffects": "Esta expresión asigna, incrementa, usa yield o lanza una excepción. Moverla podría cambiar el orden de los efectos.",
 		"extractTaken": "Ya existe una variable con este nombre en este ámbito.",
+		"moveClassButton": "Mover",
+		"moveClassField": "Nuevo espacio de nombres",
+		"moveClassFileMoves": "El archivo se moverá a “{path}”.",
+		"moveClassFileStays": "El archivo se queda donde está, porque su carpeta no refleja el nuevo espacio de nombres.",
+		"moveClassHint": "Escribe el nuevo espacio de nombres, o \\ para el global.",
+		"moveClassInvalidNamespace": "Este no es un espacio de nombres válido.",
+		"moveClassMentions": {
+			"one": "{count} mención más del nombre anterior en una cadena, comentario o etiqueta de documentación no se modifica.",
+			"other": "{count} menciones más del nombre anterior en cadenas, comentarios o etiquetas de documentación no se modifican."
+		},
+		"moveClassNoFolder": "Composer no tiene una carpeta PSR-4 para ese espacio de nombres.",
+		"moveClassNotAlone": "Mover clase necesita un archivo que declare solo este tipo, con una sola declaración de espacio de nombres sin llaves y con lugar para nuevas instrucciones use.",
+		"moveClassOutsideProject": "Este tipo está declarado fuera del proyecto.",
+		"moveClassSameNamespace": "El tipo ya está en este espacio de nombres.",
+		"moveClassTaken": "Ya existe un tipo con este nombre en ese espacio de nombres.",
+		"moveClassTargetExists": "Ya existe un archivo en la nueva ubicación.",
+		"moveClassTitle": "Mover “{name}”",
+		"moveClassUnknown": "Coloca el cursor sobre una clase, interfaz, trait o enum de este proyecto.",
 		"someFilesFailed": "No se pudieron modificar algunos archivos."
 	},
 	"run": {

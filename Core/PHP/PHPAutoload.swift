@@ -11,6 +11,14 @@ nonisolated public struct PHPAutoload: Equatable, Sendable {
 	public private(set) var hasPackages = false
 	public private(set) var folders: Set<String> = []
 	public private(set) var files: Set<String> = []
+	/// PSR-4 rules of the project itself, the longest prefix first. The prefix has no
+	/// trailing `\`, the folder is relative to the project and empty for the project folder.
+	public private(set) var psr4: [Rule] = []
+
+	public struct Rule: Equatable, Sendable {
+		public let prefix: String
+		public let folder: String
+	}
 
 	public var installedManifest: String { vendor + "/composer/installed.json" }
 
@@ -66,6 +74,16 @@ nonisolated public struct PHPAutoload: Equatable, Sendable {
 	private mutating func add(_ section: Any?, base: String) {
 		guard let section = section as? [String: Any] else { return }
 		var entries: [String] = []
+		if base.isEmpty, let rules = section["psr-4"] as? [String: Any] {
+			for (prefix, value) in rules {
+				for entry in value as? [String] ?? (value as? String).map({ [$0] }) ?? [] {
+					guard let folder = Self.join(base, entry) else { continue }
+					let trimmed = prefix.hasSuffix("\\") ? String(prefix.dropLast()) : prefix
+					psr4.append(Rule(prefix: trimmed, folder: folder))
+				}
+			}
+			psr4.sort { ($0.prefix.count, $1.prefix) > ($1.prefix.count, $0.prefix) }
+		}
 		for key in ["psr-4", "psr-0"] {
 			for value in (section[key] as? [String: Any] ?? [:]).values {
 				entries += value as? [String] ?? (value as? String).map { [$0] } ?? []
