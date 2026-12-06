@@ -220,6 +220,9 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 
 	var isRunning: Bool { running != nil }
 
+	/// The connection the statements run against.
+	var chosen: DatabaseTarget? { selected }
+
 	/// How statements of the editor are split for the chosen connection.
 	var dialect: SQLStatements.Dialect {
 		switch selected?.connection.kind {
