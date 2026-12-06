@@ -4,6 +4,10 @@ All notable changes are listed here.
 
 ## Unreleased
 
+## 0.4.1 - 2026-12-06
+
+- Fixed: Git commits that were already cherry-picked are no longer listed as missing on the current branch. The releases 0.3.0 and 0.4.0 were never published because of the test for this.
+
 ## 0.4.0 - 2026-12-06
 
 - Updates are installed automatically (the app restarts), but only when there are no unsaved documents. An app that runs from a temporary read-only copy now says how to fix it instead of opening GitHub.

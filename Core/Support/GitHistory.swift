@@ -31,10 +31,12 @@ nonisolated extension GitTool {
 		               in: root).map(Self.parseLog)
 	}
 
-	/// The commits of a local branch that the current branch does not have, newest first.
-	/// Merge commits are left out, they cannot be picked without choosing a parent.
+	/// The commits of a local branch that the current branch does not have, newest first. A commit that was
+	/// picked already (same change, another hash) is not listed. Merge commits are left out, they cannot be
+	/// picked without choosing a parent.
 	public func missingCommits(from branch: String, limit: Int = 300, in root: URL) -> Result<[GitCommit], GitFailure> {
-		checked(["log", "-z", "-n", String(limit), "--no-merges", "--format=%H%x1f%an%x1f%at%x1f%s", "HEAD..refs/heads/" + branch],
+		checked(["log", "-z", "-n", String(limit), "--no-merges", "--cherry-pick", "--right-only",
+		         "--format=%H%x1f%an%x1f%at%x1f%s", "HEAD...refs/heads/" + branch],
 		        in: root).map(Self.parseLog)
 	}
 
