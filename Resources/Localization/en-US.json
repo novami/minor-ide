@@ -958,6 +958,8 @@
 			"other": "{count} calls on a type that is not known were changed, because no other method is called like this. Check them in the preview."
 		},
 		"changeSignatureCheck": "Check these places by hand: {places}",
+		"changeSignatureComments": "A comment stands between the items of a list or a call. Move it and try again.",
+		"changeSignaturePropertyOrder": "The promoted parameters changed their order, so the properties of the class do too.",
 		"changeSignatureDiffers": "Overriding methods declare other parameters. Make them equal first.",
 		"changeSignatureField": "Parameters",
 		"changeSignatureHasSubclasses": "Subclasses inherit this constructor. Change it by hand.",

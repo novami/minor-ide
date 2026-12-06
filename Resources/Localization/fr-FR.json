@@ -642,6 +642,8 @@
 			"other": "{count} appels sur un type inconnu ont été modifiés, car aucune autre méthode ne porte ce nom. Vérifiez-les dans l’aperçu."
 		},
 		"changeSignatureCheck": "Vérifiez ces endroits à la main : {places}",
+		"changeSignatureComments": "Un commentaire se trouve entre les éléments d’une liste ou d’un appel. Déplacez-le et réessayez.",
+		"changeSignaturePropertyOrder": "Les paramètres promus ont changé d’ordre, donc les propriétés de la classe aussi.",
 		"changeSignatureDiffers": "Les méthodes qui la redéfinissent déclarent d’autres paramètres. Alignez-les d’abord.",
 		"changeSignatureField": "Paramètres",
 		"changeSignatureHasSubclasses": "Des sous-classes héritent de ce constructeur. Modifiez-le à la main.",

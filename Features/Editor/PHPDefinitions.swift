@@ -422,6 +422,7 @@ nonisolated private struct PHPQuery: Sendable {
 			return .init(uri: url(of: file).absoluteString, version: nil, edits: list, expected: nil, expectedTexts: plan.replaced)
 		}
 		var remarks: [String] = []
+		if plan.reordersProperties { remarks.append(Strings.refactor.changeSignaturePropertyOrder) }
 		if prepared.change.byName > 0 { remarks.append(Strings.refactor.changeSignatureByName(count: prepared.change.byName)) }
 		if prepared.change.uncertain > 0 { remarks.append(Strings.codeActions.uncertainPlaces(count: prepared.change.uncertain)) }
 		if !prepared.change.checks.isEmpty {
@@ -463,6 +464,7 @@ private extension PHPChangeSignature.Refusal {
 		case .unsupportedCalls(let count): Strings.refactor.changeSignatureUnsupportedCalls(count: count)
 		case .missingArgument: Strings.refactor.changeSignatureMissingArgument
 		case .sideEffects: Strings.refactor.changeSignatureSideEffects
+		case .comments: Strings.refactor.changeSignatureComments
 		case .needsQualified: Strings.refactor.changeSignatureNeedsQualified
 		}
 	}

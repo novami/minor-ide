@@ -177,4 +177,14 @@ final class PHPChangeSignatureTests: XCTestCase {
 		])
 		XCTAssertEqual(arity["u.php"], "<?php\nfunction t($x) { $x->run(3); $x->run(4, 3); }\n")
 	}
+
+	func testNeonCallsAndComments() throws {
+		let neon = try changed("<?php\nnamespace App;\nclass Foo { function __cons^truct($a, $b) {} }\n", to: "$b, $a", [
+			"c.neon": "services:\n\t- App\\Foo(1, 'x')\n\tother: App\\Foo(b: 'y', a: 2)\n",
+		])
+		XCTAssertEqual(neon["c.neon"], "services:\n\t- App\\Foo('x', 1)\n\tother: App\\Foo(b: 'y', a: 2)\n")
+		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a, /* why */ $b) {}\n", to: "$b, $a")) {
+			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .comments, "\($0)")
+		}
+	}
 }

@@ -641,6 +641,8 @@
 			"other": "Se cambiaron {count} llamadas sobre un tipo desconocido, porque ningún otro método se llama así. Revísalas en la vista previa."
 		},
 		"changeSignatureCheck": "Revisa estos lugares a mano: {places}",
+		"changeSignatureComments": "Hay un comentario entre los elementos de una lista o una llamada. Muévelo e inténtalo de nuevo.",
+		"changeSignaturePropertyOrder": "Los parámetros promovidos cambiaron de orden, y con ellos las propiedades de la clase.",
 		"changeSignatureDiffers": "Los métodos que lo sobrescriben declaran otros parámetros. Iguálalos primero.",
 		"changeSignatureField": "Parámetros",
 		"changeSignatureHasSubclasses": "Las subclases heredan este constructor. Cámbialo a mano.",
