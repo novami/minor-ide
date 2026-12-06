@@ -528,7 +528,8 @@
 		"toggleBookmark": "Activer/désactiver le signet",
 		"nextBookmark": "Signet suivant",
 		"previousBookmark": "Signet précédent",
-		"showBookmarks": "Afficher les signets"
+		"showBookmarks": "Afficher les signets",
+		"moveClass": "Déplacer la classe…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -634,6 +635,24 @@
 		"extractNotExtractable": "Cette expression ne peut pas être déplacée dans une variable ici.",
 		"extractSideEffects": "Cette expression affecte, incrémente, utilise yield ou lève une exception. La déplacer pourrait changer l'ordre des effets.",
 		"extractTaken": "Une variable portant ce nom existe déjà dans cette portée.",
+		"moveClassButton": "Déplacer",
+		"moveClassField": "Nouvel espace de noms",
+		"moveClassFileMoves": "Le fichier sera déplacé vers « {path} ».",
+		"moveClassFileStays": "Le fichier reste où il est, car son dossier ne reflète pas le nouvel espace de noms.",
+		"moveClassHint": "Saisissez le nouvel espace de noms, ou \\ pour l’espace global.",
+		"moveClassInvalidNamespace": "Ce n’est pas un espace de noms valide.",
+		"moveClassMentions": {
+			"one": "{count} autre mention de l’ancien nom dans une chaîne, un commentaire ou une balise de documentation reste inchangée.",
+			"other": "{count} autres mentions de l’ancien nom dans des chaînes, commentaires ou balises de documentation restent inchangées."
+		},
+		"moveClassNoFolder": "Composer n’a pas de dossier PSR-4 pour cet espace de noms.",
+		"moveClassNotAlone": "Déplacer la classe exige un fichier qui ne déclare que ce type, avec un seul espace de noms sans accolades et de la place pour de nouvelles instructions use.",
+		"moveClassOutsideProject": "Ce type est déclaré en dehors du projet.",
+		"moveClassSameNamespace": "Le type se trouve déjà dans cet espace de noms.",
+		"moveClassTaken": "Un type de ce nom existe déjà dans cet espace de noms.",
+		"moveClassTargetExists": "Un fichier existe déjà au nouvel emplacement.",
+		"moveClassTitle": "Déplacer « {name} »",
+		"moveClassUnknown": "Placez le curseur sur une classe, une interface, un trait ou une énumération de ce projet.",
 		"someFilesFailed": "Certains fichiers n’ont pas pu être modifiés."
 	},
 	"run": {

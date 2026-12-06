@@ -9,6 +9,8 @@ typealias LocalUsages = @MainActor (Int, Rope) async -> [NavigationTarget]
 /// A name about to be renamed, and the changes for each new name.
 struct PreparedRename {
 	let name: String
+	/// Other words for the sheet, as when moving a class.
+	var style: RenameSheet.Style?
 	let edit: @MainActor (String) async throws -> WorkspaceEdit?
 }
 
@@ -107,6 +109,37 @@ extension Project {
 					}.value
 				}
 			} catch let refusal as PHPRename.Refusal {
+				throw RPCError(code: 0, message: refusal.message)
+			}
+		}
+	}
+
+	/// Move Class of the type at a byte offset of a PHP file of this project.
+	/// The field of the sheet holds the namespace.
+	func phpMoveClass(for doc: FileDocument) -> LocalRename? {
+		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
+		return { offset, rope in
+			let query = context.query()
+			let files = await withCheckedContinuation { done in
+				context.indexer.referencingFiles { done.resume(returning: $0) }
+			}.filter(context.paths.resolvesInside) // a link out of the project is never written
+			do {
+				let prepared = try await Task.detached(priority: .userInitiated) {
+					try query.moveClass(at: offset, in: rope, files: files)
+				}.value
+				let style = RenameSheet.Style(
+					title: Strings.refactor.moveClassTitle(name: prepared.move.name), label: Strings.refactor.moveClassField,
+					hint: Strings.refactor.moveClassHint, button: Strings.refactor.moveClassButton, field: prepared.move.namespace)
+				return PreparedRename(name: prepared.move.name, style: style) { namespace in
+					try await Task.detached(priority: .userInitiated) {
+						do {
+							return try query.edit(prepared, to: namespace)
+						} catch let refusal as PHPMoveClass.Refusal {
+							throw RPCError(code: 0, message: refusal.message)
+						}
+					}.value
+				}
+			} catch let refusal as PHPMoveClass.Refusal {
 				throw RPCError(code: 0, message: refusal.message)
 			}
 		}
@@ -286,6 +319,48 @@ nonisolated private struct PHPQuery: Sendable {
 		return WorkspaceEdit(files: files, moves: moves, remarks: remarks)
 	}
 
+	func moveClass(at offset: Int, in rope: Rope, files: [String]) throws -> (move: PHPMoveClass, texts: [String: Rope]) {
+		var ropes = open
+		ropes[path] = rope
+		func text(of file: String) -> Rope? {
+			if let known = ropes[file] { return known }
+			let url = url(of: file)
+			guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= PHPIndexer.maxFileSize,
+			      let data = try? Data(contentsOf: url) else { return nil }
+			let loaded = Rope(bytes: [UInt8](TextFile.load(data).text.utf8))
+			ropes[file] = loaded
+			return loaded
+		}
+		let move = try PHPMoveClass.prepare(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index,
+		                                    autoload: PHPAutoload(root: paths.root), files: files) { file in
+			text(of: file).map { $0.bytes(in: 0..<$0.byteCount) }
+		}
+		return (move, ropes.filter { move.paths.contains($0.key) })
+	}
+
+	func edit(_ prepared: (move: PHPMoveClass, texts: [String: Rope]), to namespace: String) throws -> WorkspaceEdit {
+		let plan = try prepared.move.plan(to: namespace)
+		let files = plan.edits.sorted { $0.key < $1.key }.compactMap { file, edits -> WorkspaceEdit.FileEdit? in
+			guard let text = prepared.texts[file] else { return nil }
+			let list = edits.map {
+				TextEdit(range: text.lspRange(Int($0.range.lowerBound)..<Int($0.range.upperBound), encoding: .utf16), newText: $0.text)
+			}
+			// Insertions replace nothing.
+			return .init(uri: url(of: file).absoluteString, version: nil, edits: list, expected: nil,
+			             expectedTexts: plan.replaced.union([""]))
+		}
+		var remarks: [String] = []
+		if let target = plan.moves[prepared.move.path] {
+			remarks.append(Strings.refactor.moveClassFileMoves(path: target))
+		} else {
+			remarks.append(Strings.refactor.moveClassFileStays)
+		}
+		if prepared.move.uncertain > 0 { remarks.append(Strings.codeActions.uncertainPlaces(count: prepared.move.uncertain)) }
+		if plan.unchanged > 0 { remarks.append(Strings.refactor.moveClassMentions(count: plan.unchanged)) }
+		let moves = plan.moves.map { WorkspaceEdit.Move(from: url(of: $0.key), to: url(of: $0.value)) }
+		return WorkspaceEdit(files: files, moves: moves, remarks: remarks)
+	}
+
 	func proposals(at offset: Int, in rope: Rope) -> PHPProposals {
 		let propose = path.hasSuffix(".latte") ? LatteCode.proposals : PHPCompletion.proposals
 		return propose(offset, rope.bytes(in: 0..<rope.byteCount), path, index) { file in
@@ -302,6 +377,21 @@ nonisolated private struct PHPQuery: Sendable {
 	static func indexPath(_ url: URL, in paths: PathIndex) -> String {
 		let absolute = url.standardizedFileURL.path
 		return paths.relative(absolute) ?? absolute
+	}
+}
+
+private extension PHPMoveClass.Refusal {
+	nonisolated var message: String {
+		switch self {
+		case .unknown: Strings.refactor.moveClassUnknown
+		case .outsideProject: Strings.refactor.moveClassOutsideProject
+		case .notAlone: Strings.refactor.moveClassNotAlone
+		case .invalidNamespace: Strings.refactor.moveClassInvalidNamespace
+		case .sameNamespace: Strings.refactor.moveClassSameNamespace
+		case .taken: Strings.refactor.moveClassTaken
+		case .noFolder: Strings.refactor.moveClassNoFolder
+		case .targetExists: Strings.refactor.moveClassTargetExists
+		}
 	}
 }
 

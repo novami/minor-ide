@@ -36,6 +36,11 @@ nonisolated struct PHPNameScope {
 		namespace.isEmpty ? name : namespace + "\\" + name
 	}
 
+	/// Whether `alias` is imported here (`use` of that kind, or `use function` / `use const`).
+	func hasImport(_ alias: String, in space: PHPIndex.Space) -> Bool {
+		imports[space]?[space == .constant ? alias : alias.lowercased()] != nil
+	}
+
 	/// The fully qualified name of a class referenced here.
 	func resolveClass(_ name: String) -> String {
 		if name.hasPrefix("\\") { return Self.plain(name) }

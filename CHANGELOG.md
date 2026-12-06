@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Move Class: Refactor › Move Class… changes the namespace of a PHP class, interface, trait or enum and moves its file to the matching Composer PSR-4 folder. Imports, fully qualified names and NEON files are rewritten, files in the old namespace get a `use`, and the moved file keeps the meaning of its own names. Strings, comments and doc tags are not changed, their number is shown. The file must declare only that type.
+
 - Extract Variable: Refactor › Extract Variable (⌥⌘V) moves the selected PHP expression into a new variable assigned before its statement. Expressions that may not run every time, run on every loop pass, are assigned to or have side effects are refused.
 
 - Bookmarks: Navigate › Toggle Bookmark (⌘F3) marks a line of a project file, F3 and ⇧F3 jump to the next or previous one, also into other files, Show Bookmarks lists them in the bottom panel. They follow edits and are kept per project.

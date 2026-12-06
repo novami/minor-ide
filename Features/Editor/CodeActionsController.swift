@@ -16,10 +16,13 @@ enum WorkspaceEditor {
 		}
 		// Without versions the text itself tells whether the places are still right.
 		for f in edit.files {
-			guard let url = f.url, let expected = f.expected?.lowercased() else { continue }
+			guard let url = f.url, f.expected != nil || f.expectedTexts != nil else { continue }
 			let rope = (try? FileDocument.load(url))?.text.rope
 			let matches = rope.flatMap { rope in
-				rope.replacements(f.edits, encoding: encoding)?.allSatisfy { rope.string(in: $0.0).lowercased() == expected }
+				rope.replacements(f.edits, encoding: encoding)?.allSatisfy {
+					let text = rope.string(in: $0.0).lowercased()
+					return f.expectedTexts?.contains(text) ?? (text == f.expected?.lowercased())
+				}
 			}
 			if matches != true { return Strings.codeActions.fileChangedNamed(name: url.lastPathComponent) }
 		}
@@ -44,6 +47,8 @@ enum WorkspaceEditor {
 		// Only when every file has its new text.
 		if failed.isEmpty {
 			for move in edit.moves {
+				// A new namespace may need a new folder.
+				try? FileManager.default.createDirectory(at: move.to.deletingLastPathComponent(), withIntermediateDirectories: true)
 				guard rename(move.from.path, move.to.path) == 0 else {
 					failed.append(move.from.lastPathComponent)
 					continue
@@ -83,6 +88,9 @@ final class CodeActionController {
 
 	var canShowActions: Bool { endpoint()?.server.supportsCodeActions ?? false }
 	var canRename: Bool { local?() != nil || endpoint()?.server.supportsRename == true }
+	/// Move Class of a PHP type, answered without a language server.
+	var localMove: (() -> LocalRename?)?
+	var canMoveClass: Bool { isPHP?() == true && localMove?() != nil }
 
 	// MARK: Quick actions
 
@@ -242,6 +250,11 @@ final class CodeActionController {
 
 	// MARK: Rename
 
+	func moveClass() {
+		guard canMoveClass, let local = localMove?() else { return NSSound.beep() }
+		rename(with: local)
+	}
+
 	func rename() {
 		if let local = local?() { return rename(with: local) }
 		guard let editor, let end = endpoint(), end.server.supportsRename, renameSheet == nil else { return NSSound.beep() }
@@ -279,7 +292,7 @@ final class CodeActionController {
 				let prepared = try await local(caret, rope)
 				guard let self, gen == generation, let editor = self.editor, let window = editor.window,
 				      editor.document.version == version else { return }
-				showRename(prepared.name, version: version, encoding: .utf16, in: window, compute: prepared.edit)
+				showRename(prepared.name, version: version, encoding: .utf16, in: window, style: prepared.style, compute: prepared.edit)
 			} catch {
 				guard let self, gen == generation else { return }
 				WorkspaceEditor.report(Self.message(error), in: self.editor?.window)
@@ -288,9 +301,10 @@ final class CodeActionController {
 	}
 
 	private func showRename(_ name: String, version: Int, encoding: PositionEncoding, in window: NSWindow,
+	                        style: RenameSheet.Style? = nil,
 	                        compute: @escaping @MainActor (String) async throws -> WorkspaceEdit?) {
 		let root = (window.delegate as? DocumentWindow)?.project?.url
-		let sheet = RenameSheet(name: name, root: root, compute: compute)
+		let sheet = RenameSheet(name: name, root: root, style: style, compute: compute)
 		sheet.encoding = encoding
 		sheet.onApply = { [weak self] edit in
 			guard let editor = self?.editor else { return false }
@@ -326,6 +340,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	private let renameButton = NSButton()
 	private let remarks = NSTextField(wrappingLabelWithString: "")
 	private let original: String
+	private let hint: String
 	private let root: URL?
 	private let compute: @MainActor (String) async throws -> WorkspaceEdit?
 	var encoding: PositionEncoding = .utf16
@@ -335,21 +350,32 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	private var edit: WorkspaceEdit?
 	private var task: Task<Void, Never>?
 
-	init(name: String, root: URL?, compute: @escaping @MainActor (String) async throws -> WorkspaceEdit?) {
-		original = name
+	/// Other words for another use of the sheet.
+	struct Style {
+		let title: String
+		let label: String
+		let hint: String
+		let button: String
+		/// What the field holds at first.
+		let field: String
+	}
+
+	init(name: String, root: URL?, style: Style? = nil, compute: @escaping @MainActor (String) async throws -> WorkspaceEdit?) {
+		original = style?.field ?? name
+		hint = style?.hint ?? Strings.codeActions.typeNewName
 		self.root = root
 		self.compute = compute
 		panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 600, height: 380), styleMask: [.titled, .resizable], backing: .buffered, defer: true)
 		super.init()
 		panel.minSize = NSSize(width: 440, height: 280)
-		let title = NSTextField(labelWithString: Strings.codeActions.renameSymbol(name: name))
+		let title = NSTextField(labelWithString: style?.title ?? Strings.codeActions.renameSymbol(name: name))
 		title.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
 		title.lineBreakMode = .byTruncatingMiddle
-		field.stringValue = name
+		field.stringValue = style?.field ?? name
 		field.font = .monospacedSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
 		field.delegate = self
-		field.setAccessibilityLabel(Strings.codeActions.newName)
-		let grid = NSGridView(views: [[NSTextField(labelWithString: Strings.common.newName.label), field]])
+		field.setAccessibilityLabel(style?.label ?? Strings.codeActions.newName)
+		let grid = NSGridView(views: [[NSTextField(labelWithString: style?.label ?? Strings.common.newName.label), field]])
 		grid.rowAlignment = .firstBaseline
 
 		let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("Change"))
@@ -375,7 +401,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		note.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		note.setContentCompressionResistancePriority(.required, for: .vertical)
 
-		renameButton.title = Strings.codeActions.rename
+		renameButton.title = style?.button ?? Strings.codeActions.rename
 		renameButton.bezelStyle = .rounded
 		renameButton.keyEquivalent = "\r"
 		renameButton.target = self
@@ -406,7 +432,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		window.beginSheet(panel)
 		panel.makeFirstResponder(field)
 		field.currentEditor()?.selectAll(nil)
-		status.stringValue = Strings.codeActions.typeNewName
+		status.stringValue = hint
 	}
 
 	// MARK: Preview
@@ -432,7 +458,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		remarks.isHidden = true
 		let name = field.stringValue.trimmingCharacters(in: .whitespaces)
 		guard !name.isEmpty, name != original else {
-			show([], status: Strings.codeActions.typeNewName)
+			show([], status: hint)
 			return
 		}
 		status.stringValue = Strings.codeActions.lookingForChanges

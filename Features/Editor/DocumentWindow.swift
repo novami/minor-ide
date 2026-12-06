@@ -622,6 +622,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	@objc func showQuickActions(_ sender: Any?) { focusedPane.codeActions?.showActions() }
 	@objc func renameSymbol(_ sender: Any?) { focusedPane.codeActions?.rename() }
 	@objc func extractMethod(_ sender: Any?) { focusedPane.codeActions?.extractMethod() }
+	@objc func moveClass(_ sender: Any?) { focusedPane.codeActions?.moveClass() }
 	@objc func extractVariable(_ sender: Any?) { focusedPane.codeActions?.extractVariable() }
 	@objc func formatCode(_ sender: Any?) { focusedPane.codeActions?.format() }
 
@@ -761,6 +762,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(showQuickActions(_:)): return focusedPane.codeActions?.canShowActions ?? false
 		case #selector(renameSymbol(_:)): return focusedPane.codeActions?.canRename ?? false
 		case #selector(extractMethod(_:)): return focusedPane.codeActions?.canExtractMethod ?? false
+		case #selector(moveClass(_:)): return focusedPane.codeActions?.canMoveClass ?? false
 		case #selector(extractVariable(_:)): return focusedPane.codeActions?.canExtractVariable ?? false
 		case #selector(formatCode(_:)): return focusedPane.codeActions?.canFormat ?? false
 		case #selector(navigateBack(_:)): return project?.jumps.canGoBack ?? false

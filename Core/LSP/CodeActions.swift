@@ -9,6 +9,8 @@ nonisolated public struct WorkspaceEdit: Sendable {
 		public var edits: [TextEdit]
 		/// What every edit replaces, ignoring case (nil: not checked).
 		public var expected: String?
+		/// Alternatively, each text the edits replace may be any of these (lowercase).
+		public var expectedTexts: Set<String>?
 
 		public var url: URL? {
 			guard let url = URL(string: uri), url.isFileURL else { return nil }

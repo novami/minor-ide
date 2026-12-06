@@ -561,7 +561,8 @@
 		"toggleBookmark": "Przełącz zakładkę",
 		"nextBookmark": "Następna zakładka",
 		"previousBookmark": "Poprzednia zakładka",
-		"showBookmarks": "Pokaż zakładki"
+		"showBookmarks": "Pokaż zakładki",
+		"moveClass": "Przenieś klasę…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -675,6 +676,26 @@
 		"extractNotExtractable": "Tego wyrażenia nie można tu przenieść do zmiennej.",
 		"extractSideEffects": "To wyrażenie przypisuje, zwiększa, używa yield lub rzuca wyjątek. Przeniesienie mogłoby zmienić kolejność efektów.",
 		"extractTaken": "Zmienna o tej nazwie już istnieje w tym zakresie.",
+		"moveClassButton": "Przenieś",
+		"moveClassField": "Nowa przestrzeń nazw",
+		"moveClassFileMoves": "Plik zostanie przeniesiony do „{path}”.",
+		"moveClassFileStays": "Plik zostaje na miejscu, bo jego folder nie odpowiada nowej przestrzeni nazw.",
+		"moveClassHint": "Wpisz nową przestrzeń nazw albo \\ dla globalnej.",
+		"moveClassInvalidNamespace": "To nie jest prawidłowa przestrzeń nazw.",
+		"moveClassMentions": {
+			"one": "Jeszcze {count} wzmianka o starej nazwie w ciągu znaków, komentarzu lub tagu dokumentacji pozostaje bez zmian.",
+			"few": "Jeszcze {count} wzmianki o starej nazwie w ciągach znaków, komentarzach lub tagach dokumentacji pozostają bez zmian.",
+			"many": "Jeszcze {count} wzmianek o starej nazwie w ciągach znaków, komentarzach lub tagach dokumentacji pozostaje bez zmian.",
+			"other": "Jeszcze {count} wzmianki o starej nazwie w ciągach znaków, komentarzach lub tagach dokumentacji pozostają bez zmian."
+		},
+		"moveClassNoFolder": "Composer nie ma folderu PSR-4 dla tej przestrzeni nazw.",
+		"moveClassNotAlone": "Przeniesienie klasy wymaga pliku, który deklaruje tylko ten typ, ma jedną przestrzeń nazw bez nawiasów klamrowych i miejsce na nowe instrukcje use.",
+		"moveClassOutsideProject": "Ten typ jest zadeklarowany poza projektem.",
+		"moveClassSameNamespace": "Typ jest już w tej przestrzeni nazw.",
+		"moveClassTaken": "Typ o tej nazwie już istnieje w tej przestrzeni nazw.",
+		"moveClassTargetExists": "W nowym miejscu już istnieje plik.",
+		"moveClassTitle": "Przenieś „{name}”",
+		"moveClassUnknown": "Ustaw kursor na klasie, interfejsie, trait lub enum tego projektu.",
 		"someFilesFailed": "Nie udało się zmienić niektórych plików."
 	},
 	"run": {
