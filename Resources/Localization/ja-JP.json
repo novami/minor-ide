@@ -619,6 +619,8 @@
 			"other": "型が不明な呼び出し {count} 件を変更しました。同じ名前のメソッドが他にないためです。プレビューで確認してください。"
 		},
 		"changeSignatureCheck": "次の場所は手作業で確認してください: {places}",
+		"changeSignatureComments": "リストまたは呼び出しの項目の間にコメントがあります。移動してからやり直してください。",
+		"changeSignaturePropertyOrder": "昇格したパラメータの順序が変わったため、クラスのプロパティの順序も変わります。",
 		"changeSignatureDiffers": "オーバーライドするメソッドのパラメータが異なります。先にそろえてください。",
 		"changeSignatureField": "パラメータ",
 		"changeSignatureHasSubclasses": "サブクラスがこのコンストラクタを継承しています。手作業で変更してください。",

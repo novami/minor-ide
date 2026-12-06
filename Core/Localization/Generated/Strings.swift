@@ -962,6 +962,8 @@ nonisolated extension L10n {
 				"other": "{count} calls on a type that is not known were changed, because no other method is called like this. Check them in the preview."
 			},
 			"changeSignatureCheck": "Check these places by hand: {places}",
+			"changeSignatureComments": "A comment stands between the items of a list or a call. Move it and try again.",
+			"changeSignaturePropertyOrder": "The promoted parameters changed their order, so the properties of the class do too.",
 			"changeSignatureDiffers": "Overriding methods declare other parameters. Make them equal first.",
 			"changeSignatureField": "Parameters",
 			"changeSignatureHasSubclasses": "Subclasses inherit this constructor. Change it by hand.",
@@ -1975,6 +1977,7 @@ nonisolated public enum Strings {
 		public static var changeSignatureButton: String { L10n.string("refactor.changeSignatureButton") }
 		public static func changeSignatureByName(count: Int) -> String { L10n.string("refactor.changeSignatureByName", count: count) }
 		public static func changeSignatureCheck(places: some CustomStringConvertible) -> String { L10n.string("refactor.changeSignatureCheck", ["places": .text(String(describing: places))]) }
+		public static var changeSignatureComments: String { L10n.string("refactor.changeSignatureComments") }
 		public static var changeSignatureDiffers: String { L10n.string("refactor.changeSignatureDiffers") }
 		public static var changeSignatureField: String { L10n.string("refactor.changeSignatureField") }
 		public static var changeSignatureHasSubclasses: String { L10n.string("refactor.changeSignatureHasSubclasses") }
@@ -1985,6 +1988,7 @@ nonisolated public enum Strings {
 		public static func changeSignatureNeedsDefault(name: some CustomStringConvertible) -> String { L10n.string("refactor.changeSignatureNeedsDefault", ["name": .text(String(describing: name))]) }
 		public static var changeSignatureNeedsQualified: String { L10n.string("refactor.changeSignatureNeedsQualified") }
 		public static var changeSignatureOutsideProject: String { L10n.string("refactor.changeSignatureOutsideProject") }
+		public static var changeSignaturePropertyOrder: String { L10n.string("refactor.changeSignaturePropertyOrder") }
 		public static var changeSignatureSideEffects: String { L10n.string("refactor.changeSignatureSideEffects") }
 		public static func changeSignatureTitle(name: some CustomStringConvertible) -> String { L10n.string("refactor.changeSignatureTitle", ["name": .text(String(describing: name))]) }
 		public static var changeSignatureUnknown: String { L10n.string("refactor.changeSignatureUnknown") }

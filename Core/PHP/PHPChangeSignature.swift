@@ -24,6 +24,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		case hasSubclasses
 		/// Calls with unpacked arguments, a named one for a removed parameter, or too many arguments.
 		case unsupportedCalls(Int)
+		/// A comment between the items of a list that would be lost.
+		case comments
 		/// A type or default value with names the other places cannot see.
 		case needsQualified
 		/// An argument that does something would be dropped or run in another order.
@@ -42,6 +44,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		public let edits: [String: [Edit]]
 		/// What the edits replace, lowercase (to check the files did not change).
 		public let replaced: Set<String>
+		/// Promoted parameters changed their order, so their properties do too.
+		public let reordersProperties: Bool
 	}
 
 	public struct Parameter: Equatable, Sendable {
@@ -88,6 +92,10 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		var doc: (range: Range<Int32>, text: String)?
 		/// A call found by its name only.
 		var guessed = false
+		/// Written in a NEON file.
+		var neon = false
+		/// A comment stands between its items.
+		var hasComments = false
 	}
 
 	public let name: String
@@ -265,10 +273,23 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			}
 			if !places.isEmpty { sites[file] = Array(places.values) }
 		}
-		for file in files where !code.contains(file) && !templates.contains(file) {
+		// The classes whose members the NEON files may call, and the class whose constructor they may call.
+		let named = isConstructor ? wanted : nil
+		let method = isConstructor || first.symbol.kind != .method ? nil : wanted
+		var classes: Set<String> = []
+		for target in targets {
+			let symbols = finder.parsed[target.path] ?? index.symbols(in: target.path)
+			for type in symbols where type.members.contains(where: { $0.nameRange.lowerBound == target.start }) {
+				classes.insert(type.name.lowercased())
+			}
+		}
+		for file in files where PHPReading.isNEON(file) {
 			guard let text = read(file), PHPUsages.contains(text, Array(wanted.utf8)) else { continue }
-			uncertain += 1
-			if checks.count < 8 { checks.append(file) }
+			let neon = Self.neonSites(in: text, constructor: named, method: method, classes: classes)
+			if !neon.sites.isEmpty { sites[file] = neon.sites }
+			let bare = method.map { NEONNames(source: text).calls(of: $0) } ?? 0
+			uncertain += neon.unclear + bare
+			if neon.unclear + bare > 0, checks.count < 8 { checks.append(file) }
 		}
 		guard let parameters = primary ?? declared.first else { throw Refusal.unknown }
 		// Declarations of the family may differ in types and defaults, not in the variables.
@@ -311,7 +332,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		for parameter in old where !kept.contains(parameter.name) {
 			if parameter.promoted || used.contains(parameter.name) { throw Refusal.inUse(parameter.name) }
 		}
-		if new.map(\.text) == old.map(\.text) { return Plan(edits: [:], replaced: []) }
+		if new.map(\.text) == old.map(\.text) { return Plan(edits: [:], replaced: [], reordersProperties: false) }
 		// Unpacked arguments stay right only when the old parameters keep their places.
 		if opaque > 0, !new.map(\.name).starts(with: old.map(\.name)) { throw Refusal.unsupportedCalls(opaque) }
 
@@ -335,6 +356,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 						let same = old.first { $0.name == parameter.name }?.text == parameter.text
 						return same ? site.parameters?.first { $0.name == parameter.name }?.text ?? parameter.text : parameter.text
 					}
+					if site.hasComments { throw Refusal.comments }
 					done.append((site, Self.layout(parts, replacing: site.text)))
 					if let doc = site.doc, let text = Self.doc(doc.text, old: old, new: new), text != doc.text {
 						replaced.insert(doc.text.lowercased())
@@ -343,13 +365,14 @@ nonisolated public struct PHPChangeSignature: Sendable {
 					continue
 				}
 				if site.guessed, !Self.fits(arguments, old) { continue }
-				let plain = try Self.arguments(arguments, old: old, new: new, oldIndex: oldIndex, readsArguments: readsArguments)
+				let plain = try Self.arguments(arguments, old: old, new: new, oldIndex: oldIndex, readsArguments: readsArguments, neon: site.neon)
 				if plain == arguments.map(\.written) { continue }
+				if site.hasComments { throw Refusal.comments }
 				let base = Int(site.inner.lowerBound)
 				let inside = done.filter { site.inner.lowerBound <= $0.site.inner.lowerBound && $0.site.inner.upperBound <= site.inner.upperBound }
 				let moved = inside.map { (range: (Int($0.site.inner.lowerBound) - base)..<(Int($0.site.inner.upperBound) - base), text: $0.text) }
 				let parts = try Self.arguments(arguments.map { $0.applying(moved) }, old: old, new: new, oldIndex: oldIndex,
-				                               readsArguments: readsArguments)
+				                               readsArguments: readsArguments, neon: site.neon)
 				done.removeAll { done in inside.contains { $0.site.inner == done.site.inner } }
 				done.append((site, Self.layout(parts, replacing: site.text)))
 			}
@@ -358,8 +381,11 @@ nonisolated public struct PHPChangeSignature: Sendable {
 				edits[file, default: []].append(Edit(range: site.inner, text: text))
 			}
 		}
-		return Plan(edits: edits, replaced: replaced)
+		let promoted = { (list: [Parameter]) in list.filter { $0.promoted && oldIndex[$0.name] != nil }.map(\.name) }
+		return Plan(edits: edits, replaced: replaced, reordersProperties: promoted(old) != promoted(new))
 	}
+
+	private static let neonValue = #"^(-?[0-9][0-9._]*|'[^']*'|"[^"]*"|true|false|null|\[\]|[A-Za-z_\\]+::[A-Za-z_]+)$"#
 
 	/// Whether a call with these arguments can be a call of the function.
 	private static func fits(_ arguments: [Argument], _ old: [Parameter]) -> Bool {
@@ -378,7 +404,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 
 	/// The arguments of a call for the new parameters. Named ones stay named.
 	private static func arguments(_ arguments: [Argument], old: [Parameter], new: [Parameter],
-	                              oldIndex: [String: Int], readsArguments: Bool) throws -> [String] {
+	                              oldIndex: [String: Int], readsArguments: Bool, neon: Bool) throws -> [String] {
 		let positional = arguments.filter { $0.name == nil }
 		// Arguments beyond the parameters are dead unless the body reads them all.
 		let extras = arguments.dropFirst(old.count)
@@ -418,6 +444,10 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		while let last = slots.last, !last.given, last.skippable { slots.removeLast() }
 		// A default written into a call is read where the call is.
 		if slots.contains(where: { !$0.given && Self.hasNames($0.text) }) { throw Refusal.needsQualified }
+		// NEON reads plain values only.
+		if neon, slots.contains(where: { !$0.given && $0.text.range(of: Self.neonValue, options: .regularExpression) == nil }) {
+			throw Refusal.unsupportedCalls(1)
+		}
 		var result: [String] = []
 		// After the first named argument, or the first one left out, the rest is named too.
 		let start = slots.contains { $0.label } ? slots.firstIndex { $0.label || (!$0.given && $0.skippable) } : nil
@@ -470,6 +500,77 @@ nonisolated public struct PHPChangeSignature: Sendable {
 
 	private static func normalized(_ text: String) -> String {
 		text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+	}
+
+	/// The calls of a NEON file written as `Class(…)` or `Class::method(…)`. `unclear` counts the ones left alone.
+	static func neonSites(in source: [UInt8], constructor: String?, method: String?,
+	                      classes: Set<String>) -> (sites: [Site], unclear: Int) {
+		let tokens = NEONParser.tokens(of: source)
+		var sites: [Site] = []
+		var unclear = 0
+		let opening = Set("([{".utf8), closing = Set(")]}".utf8)
+		for reference in NEONNames(source: source).references where !reference.inParameters && !reference.quoted {
+			let lowered = reference.type.lowercased()
+			let hit = constructor != nil ? reference.member == nil && classes.contains(lowered)
+				: method.map { reference.member?.lowercased() == $0 && classes.contains(lowered) } ?? false
+			guard hit, let at = tokens.firstIndex(where: {
+				$0.range.lowerBound <= reference.range.lowerBound && reference.range.upperBound <= $0.range.upperBound
+			}), at + 1 < tokens.count, tokens[at + 1].kind == .char(UInt8(ascii: "(")),
+			tokens[at + 1].range.lowerBound == tokens[at].range.upperBound else { continue }
+			var depth = 0
+			var close: Int?
+			var cuts: [Range<Int>] = []
+			var start = tokens[at + 1].range.upperBound
+			for k in (at + 1)..<tokens.count {
+				if case .char(let c) = tokens[k].kind {
+					if opening.contains(c) { depth += 1 }
+					if closing.contains(c) { depth -= 1 }
+					if c == UInt8(ascii: ","), depth == 1 {
+						cuts.append(start..<tokens[k].range.lowerBound)
+						start = tokens[k].range.upperBound
+					}
+					if depth == 0 { close = k; break }
+				} else if tokens[k].kind == .newline, depth == 1 {
+					cuts.append(start..<tokens[k].range.lowerBound)
+					start = tokens[k].range.upperBound
+				}
+			}
+			guard let close else {
+				unclear += 1
+				continue
+			}
+			let inner = tokens[at + 1].range.upperBound..<tokens[close].range.lowerBound
+			// A comment would be lost.
+			guard !source[inner].contains(UInt8(ascii: "#")) else {
+				unclear += 1
+				continue
+			}
+			cuts.append(start..<inner.upperBound)
+			var arguments: [Argument] = []
+			for cut in cuts {
+				var range = cut
+				while range.lowerBound < range.upperBound, source[range.lowerBound] == 32 || source[range.lowerBound] == 9
+					|| source[range.lowerBound] == 10 || source[range.lowerBound] == 13 { range = (range.lowerBound + 1)..<range.upperBound }
+				while range.lowerBound < range.upperBound, [32, 9, 10, 13].contains(source[range.upperBound - 1]) {
+					range = range.lowerBound..<(range.upperBound - 1)
+				}
+				guard !range.isEmpty else { continue }
+				var text = String(decoding: source[range], as: UTF8.self)
+				var name: String?
+				var offset = range.lowerBound - inner.lowerBound
+				if let label = text.range(of: #"^[A-Za-z_][A-Za-z0-9_]*:\s+"#, options: .regularExpression) {
+					name = "$" + String(text[..<label.upperBound].prefix { $0 != ":" })
+					offset += text.utf8.distance(from: text.startIndex, to: label.upperBound)
+					text = String(text[label.upperBound...])
+				}
+				arguments.append(Argument(text: text, offset: offset..<(range.upperBound - inner.lowerBound), name: name, impure: false))
+			}
+			var site = Site(inner: Int32(inner.lowerBound)..<Int32(inner.upperBound),
+			                text: String(decoding: source[inner], as: UTF8.self), arguments: arguments)
+			site.neon = true
+			sites.append(site)
+		}
+		return (sites, unclear)
 	}
 
 	/// `parts` in the layout of the `text` they replace: one per line when it was.
@@ -554,7 +655,12 @@ nonisolated private extension PHPSyntaxTree {
 		else { return nil }
 		let inner = open.end..<close.start
 		let text = String(decoding: source[Int(inner.lowerBound)..<Int(inner.upperBound)], as: UTF8.self)
-		return .init(inner: inner, text: text, arguments: arguments)
+		var site = PHPChangeSignature.Site(inner: inner, text: text, arguments: arguments)
+		let covered = children(of: list).map { nodes[$0].firstToken..<nodes[$0].endToken }
+		site.hasComments = (Int(node.firstToken) + 1..<Int(node.endToken) - 1).contains { at in
+			(tokens[at].kind == .comment || tokens[at].kind == .docComment) && !covered.contains { $0.contains(Int32(at)) }
+		}
+		return site
 	}
 
 	/// The arguments, nil when one is unpacked or a first-class callable.

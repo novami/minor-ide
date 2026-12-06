@@ -641,6 +641,8 @@
 			"other": "{count} Aufrufe auf einem unbekannten Typ wurden geändert, weil keine andere Methode so heißt. Prüfen Sie sie in der Vorschau."
 		},
 		"changeSignatureCheck": "Prüfen Sie diese Stellen von Hand: {places}",
+		"changeSignatureComments": "Zwischen den Einträgen einer Liste oder eines Aufrufs steht ein Kommentar. Verschieben Sie ihn und versuchen Sie es erneut.",
+		"changeSignaturePropertyOrder": "Die beförderten Parameter haben ihre Reihenfolge geändert, damit auch die Eigenschaften der Klasse.",
 		"changeSignatureDiffers": "Überschreibende Methoden deklarieren andere Parameter. Gleichen Sie sie zuerst an.",
 		"changeSignatureField": "Parameter",
 		"changeSignatureHasSubclasses": "Unterklassen erben diesen Konstruktor. Ändern Sie ihn von Hand.",

@@ -685,6 +685,8 @@
 			"other": "Zmieniono {count} wywołania na nieznanym typie, bo żadna inna metoda tak się nie nazywa. Sprawdź je w podglądzie."
 		},
 		"changeSignatureCheck": "Sprawdź te miejsca ręcznie: {places}",
+		"changeSignatureComments": "Między elementami listy lub wywołania jest komentarz. Przenieś go i spróbuj ponownie.",
+		"changeSignaturePropertyOrder": "Parametry promowane zmieniły kolejność, więc zmieniła się też kolejność właściwości klasy.",
 		"changeSignatureDiffers": "Metody nadpisujące deklarują inne parametry. Najpierw je ujednolić.",
 		"changeSignatureField": "Parametry",
 		"changeSignatureHasSubclasses": "Podklasy dziedziczą ten konstruktor. Zmień go ręcznie.",
