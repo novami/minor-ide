@@ -168,8 +168,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		}
 
 		var sites: [String: [Site]] = [:]
-		// A `__call` that only throws, as in `Nette\SmartObject`, forwards nothing.
-		let magic = index.declaresForwardingCall()
+		// A `__call` that only throws forwards nothing. The one of `Nette\SmartObject` also reaches `on…` properties.
+		let magic = index.declaresForwardingCall(allowingSmartObject: !wanted.hasPrefix("on"))
 		let unique = !isConstructor && first.symbol.kind == .method && !magic
 			&& !index.declaresMethod(named: wanted, besides: targets)
 		var byName = 0
@@ -286,10 +286,11 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		}
 		for file in files where PHPReading.isNEON(file) {
 			guard let text = read(file), PHPUsages.contains(text, Array(wanted.utf8)) else { continue }
-			let neon = Self.neonSites(in: text, constructor: named, method: method, classes: classes) {
+			let neon = Self.neonSites(in: text, constructor: named, method: method, classes: classes, unique: unique) {
 				classes.contains($0) || family.derives($0, from: classes)
 			}
 			if !neon.sites.isEmpty { sites[file] = neon.sites }
+			byName += neon.guessed
 			let bare = max(0, (method.map { NEONNames(source: text).calls(of: $0) } ?? 0) - neon.resolved)
 			uncertain += neon.unclear + bare
 			if neon.unclear + bare > 0, checks.count < 8 { checks.append(file) }
@@ -557,64 +558,103 @@ nonisolated public struct PHPChangeSignature: Sendable {
 	}
 
 	/// The class a service of a NEON file has, from the `factory`, `create`, `class` or `type` beside `setup`.
-	private static func neonOwner(of line: Int, _ lines: [(indent: Int, tokens: Range<Int>)], _ tokens: [NEONParser.Token],
+	/// `key` is the token of `setup`.
+	private static func neonOwner(of key: Int, _ lines: [(indent: Int, tokens: Range<Int>)], _ tokens: [NEONParser.Token],
 	                              in source: [UInt8]) -> String? {
-		let indent = lines[line].indent
-		var siblings: [Int] = []
-		var up = line
+		func owner(at name: Int) -> String? {
+			guard name + 2 < tokens.count, case .char(let colon) = tokens[name + 1].kind, colon == UInt8(ascii: ":"),
+			      ["factory", "create", "class", "type"].contains(String(decoding: source[tokens[name].range], as: UTF8.self)),
+			      tokens[name + 2].kind == .literal else { return nil }
+			var written = String(decoding: source[tokens[name + 2].range], as: UTF8.self)
+			// `@name` is a service, `@Class\Name` a type.
+			if written.hasPrefix("@") {
+				written.removeFirst()
+				if !written.contains("\\") { return nil }
+			}
+			if written.hasPrefix("\\") { written.removeFirst() }
+			return written.contains("::") ? nil : written.lowercased()
+		}
+		// Written in one line as `{factory: Class, setup: [...]}`: the keys of the same brackets.
+		var depth = 0
+		var at = key - 1
+		while at >= 0, tokens[at].kind != .newline {
+			if case .char(let c) = tokens[at].kind {
+				if ")]}".utf8.contains(c) { depth += 1 }
+				if "([{".utf8.contains(c) {
+					if depth == 0 { break }
+					depth -= 1
+				}
+				if depth == 0, c == UInt8(ascii: ","), at + 1 < tokens.count, let found = owner(at: at + 1) { return found }
+			}
+			at -= 1
+		}
+		if at >= 0, tokens[at].kind != .newline, let found = (at + 1..<tokens.count).lazy.compactMap({ owner(at: $0) }).first { return found }
+		// Written in lines: the keys of the same indentation.
+		guard let number = lines.firstIndex(where: { $0.tokens.contains(key) }) else { return nil }
+		let indent = lines[number].indent
+		var up = number
 		while up > 0, lines[up - 1].indent >= indent { up -= 1 }
-		var down = line
+		var down = number
 		while down + 1 < lines.count, lines[down + 1].indent >= indent { down += 1 }
-		for at in up...down where lines[at].indent == indent { siblings.append(at) }
-		for at in siblings {
-			let range = lines[at].tokens
-			guard range.count > 2, case .char(let colon) = tokens[range.lowerBound + 1].kind, colon == UInt8(ascii: ":"),
-			      ["factory", "create", "class", "type"].contains(String(decoding: source[tokens[range.lowerBound].range], as: UTF8.self)),
-			      tokens[range.lowerBound + 2].kind == .literal
-			else { continue }
-			var name = String(decoding: source[tokens[range.lowerBound + 2].range], as: UTF8.self)
-			if name.hasPrefix("@") { name.removeFirst() }
-			if name.hasPrefix("\\") { name.removeFirst() }
-			return name.contains("::") ? nil : name.lowercased()
+		for line in lines[up...down] where line.indent == indent {
+			if let found = owner(at: line.tokens.lowerBound) { return found }
 		}
 		return nil
 	}
 
-	/// Calls written as `setup: - name(…)`. They belong to the class of their service.
-	private static func neonSetup(_ tokens: [NEONParser.Token], in source: [UInt8], method: String,
-	                              derives: (String) -> Bool) -> (sites: [Site], unclear: Int, resolved: Int) {
+	/// Calls written as `setup: - name(…)`. They belong to the class of their service. Without a known
+	/// class they are the calls of the method when nothing else has its name (`guessed`).
+	private static func neonSetup(_ tokens: [NEONParser.Token], in source: [UInt8], method: String, unique: Bool,
+	                              derives: (String) -> Bool) -> (sites: [Site], unclear: Int, resolved: Int, guessed: Int) {
 		var lines: [(indent: Int, tokens: Range<Int>)] = []
 		var start = 0
+		func add(_ end: Int) {
+			guard end > start else { return }
+			var range = start..<end
+			var indent = tokens[start].indent?.count ?? 0
+			// `- key: value` is a mapping indented by the bullet.
+			if tokens[start].kind == .char(UInt8(ascii: "-")), range.count > 1 {
+				indent += tokens[start + 1].range.lowerBound - tokens[start].range.lowerBound
+				range = (start + 1)..<end
+			}
+			lines.append((indent, range))
+		}
 		for (at, token) in tokens.enumerated() where token.kind == .newline {
-			if at > start { lines.append((tokens[start].indent?.count ?? 0, start..<at)) }
+			add(at)
 			start = at + 1
 		}
-		if start < tokens.count { lines.append((tokens[start].indent?.count ?? 0, start..<tokens.count)) }
-		var result: (sites: [Site], unclear: Int, resolved: Int) = ([], 0, 0)
+		add(tokens.count)
+		var result: (sites: [Site], unclear: Int, resolved: Int, guessed: Int) = ([], 0, 0, 0)
 		for (number, line) in lines.enumerated() {
-			let range = line.tokens
-			guard range.count >= 2, case .char(let colon) = tokens[range.lowerBound + 1].kind, colon == UInt8(ascii: ":"),
-			      String(decoding: source[tokens[range.lowerBound].range], as: UTF8.self) == "setup" else { continue }
-			// The setup is the rest of the line and the deeper lines after it.
-			var region = Array(range.dropFirst(2))
-			var next = number + 1
-			while next < lines.count, lines[next].indent > line.indent {
-				region += Array(lines[next].tokens)
-				next += 1
-			}
-			let owner = neonOwner(of: number, lines, tokens, in: source)
-			for at in region where tokens[at].kind == .literal && at + 1 < tokens.count {
-				guard String(decoding: source[tokens[at].range], as: UTF8.self).lowercased() == method,
-				      tokens[at + 1].kind == .char(UInt8(ascii: "(")), tokens[at + 1].range.lowerBound == tokens[at].range.upperBound,
-				      at > 0, case .char(let before) = tokens[at - 1].kind, [UInt8(ascii: "-"), UInt8(ascii: "["), UInt8(ascii: ",")].contains(before)
-				else { continue }
-				guard let owner else {
-					result.unclear += 1
-					continue
+			// The key may also stand inside braces of the line.
+			for key in line.tokens where tokens[key].kind == .literal && key + 1 < tokens.count
+				&& tokens[key + 1].kind == .char(UInt8(ascii: ":"))
+				&& String(decoding: source[tokens[key].range], as: UTF8.self) == "setup" {
+				var region = Array((key + 2)..<line.tokens.upperBound)
+				var next = number + 1
+				while next < lines.count, lines[next].indent > line.indent {
+					region += Array(lines[next].tokens)
+					next += 1
 				}
-				result.resolved += 1
-				guard derives(owner) else { continue }
-				if let site = neonCall(tokens, at: at, in: source) { result.sites.append(site) } else { result.unclear += 1 }
+				let owner = neonOwner(of: key, lines, tokens, in: source)
+				for at in region where tokens[at].kind == .literal && at + 1 < tokens.count {
+					guard String(decoding: source[tokens[at].range], as: UTF8.self).lowercased() == method,
+					      tokens[at + 1].kind == .char(UInt8(ascii: "(")), tokens[at + 1].range.lowerBound == tokens[at].range.upperBound,
+					      at > 0, case .char(let before) = tokens[at - 1].kind,
+					      [UInt8(ascii: "-"), UInt8(ascii: "["), UInt8(ascii: ",")].contains(before)
+					else { continue }
+					if let owner {
+						result.resolved += 1
+						guard derives(owner) else { continue }
+					} else if unique {
+						result.resolved += 1
+						result.guessed += 1
+					} else {
+						result.unclear += 1
+						continue
+					}
+					if let site = neonCall(tokens, at: at, in: source) { result.sites.append(site) } else { result.unclear += 1 }
+				}
 			}
 		}
 		return result
@@ -622,12 +662,13 @@ nonisolated public struct PHPChangeSignature: Sendable {
 
 	/// The calls of a NEON file written as `Class(…)` or `Class::method(…)`. `unclear` counts the ones left alone.
 	static func neonSites(in source: [UInt8], constructor: String?, method: String?,
-	                      classes: Set<String>,
-	                      derives: (String) -> Bool) -> (sites: [Site], unclear: Int, resolved: Int) {
+	                      classes: Set<String>, unique: Bool,
+	                      derives: (String) -> Bool) -> (sites: [Site], unclear: Int, resolved: Int, guessed: Int) {
 		let tokens = NEONParser.tokens(of: source)
 		var sites: [Site] = []
 		var unclear = 0
 		var resolved = 0
+		var guessed = 0
 		for reference in NEONNames(source: source).references where !reference.inParameters && !reference.quoted {
 			let lowered = reference.type.lowercased()
 			let hit = constructor != nil ? reference.member == nil && classes.contains(lowered)
@@ -643,12 +684,13 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			sites.append(site)
 		}
 		if let method {
-			let setup = neonSetup(tokens, in: source, method: method, derives: derives)
+			let setup = neonSetup(tokens, in: source, method: method, unique: unique, derives: derives)
+			guessed += setup.guessed
 			sites += setup.sites
 			unclear += setup.unclear
 			resolved += setup.resolved
 		}
-		return (sites, unclear, resolved)
+		return (sites, unclear, resolved, guessed)
 	}
 
 	/// `parts` in the layout of the `text` they replace: one per line when it was.
