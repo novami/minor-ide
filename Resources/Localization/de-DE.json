@@ -424,6 +424,7 @@
 		"menu": "SQL-Verlauf",
 		"none": "Noch keine Anweisungen.",
 		"open": "In neuer Abfrage öffnen",
+		"privacy": "Anweisungen werden auf diesem Mac als reiner Text gespeichert, samt den enthaltenen Daten. Produktionsverbindungen werden nicht aufgezeichnet.",
 		"search": "Suchen",
 		"statement": "Anweisung",
 		"time": "Zeit"
