@@ -88,7 +88,7 @@ nonisolated public struct PHPExtractVariable: Sendable {
 
 	// MARK: Tree
 
-	private struct Walk {
+	struct Walk {
 		let tree: PHPSyntaxTree
 		let parents: [Int]
 
@@ -128,7 +128,7 @@ nonisolated public struct PHPExtractVariable: Sendable {
 				.min { depth($0) < depth($1) }
 		}
 
-		private func depth(_ index: Int) -> Int {
+		func depth(_ index: Int) -> Int {
 			var n = 0, at = index
 			while parents[at] >= 0 { n += 1; at = parents[at] }
 			return n
