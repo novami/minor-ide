@@ -4,6 +4,7 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- SQL: files complete tables after FROM and JOIN, the columns of a table or alias after a dot, and else the columns of the statement, tables and keywords. Names come from the chosen connection once it is open, without it only keywords are offered.
 - Git: the context menu of a changed file has Include Parts in Commit…, a window with the hunks of the file to include in the commit or remove from it one at a time.
 
 ## 0.3.0 - 2026-12-06
