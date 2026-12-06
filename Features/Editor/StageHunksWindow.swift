@@ -8,6 +8,8 @@ final class StageHunksWindow: NSObject, NSWindowDelegate {
 	var onClose: (() -> Void)?
 	/// Called after the index changed.
 	var onChange: (() -> Void)?
+	/// Called before the diff is read, false when the file in the editor could not be saved.
+	var prepare: (() -> Bool)?
 	private let root: URL
 	private let path: String
 	private let mode = NSSegmentedControl(labels: [Strings.hunks.notIncluded, Strings.hunks.included],
@@ -73,7 +75,7 @@ final class StageHunksWindow: NSObject, NSWindowDelegate {
 
 	func windowWillClose(_ notification: Notification) { onClose?() }
 
-	func windowDidBecomeKey(_ notification: Notification) { if !busy { reload() } }
+	func windowDidBecomeKey(_ notification: Notification) { if !busy, prepare?() ?? true { reload() } }
 
 	@objc private func modeChanged(_ sender: Any?) { reload() }
 
@@ -138,7 +140,7 @@ final class StageHunksWindow: NSObject, NSWindowDelegate {
 	}
 
 	@objc private func apply(_ sender: NSButton) {
-		guard !busy, current.hunks.indices.contains(sender.tag) else { return }
+		guard !busy, current.hunks.indices.contains(sender.tag), prepare?() ?? true else { return }
 		busy = true
 		let (root, hunks, hunk, staged) = (root, current, current.hunks[sender.tag], staged)
 		Task {

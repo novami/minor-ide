@@ -739,6 +739,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		guard project.isTrusted, let root, let change = targetChanges.first, save([change]) else { return }
 		if let open = hunkWindows[change.path] { return open.window.makeKeyAndOrderFront(nil) }
 		let hunks = StageHunksWindow(root: root, path: change.path)
+		hunks.prepare = { [weak self] in self?.save([change]) ?? false }
 		hunks.onChange = { [weak self] in self?.refresh() }
 		hunks.onClose = { [weak self] in self?.hunkWindows[change.path] = nil }
 		hunkWindows[change.path] = hunks
