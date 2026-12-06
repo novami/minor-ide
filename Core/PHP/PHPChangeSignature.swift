@@ -557,15 +557,18 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		return site
 	}
 
-	/// The class a service of a NEON file has, from the `factory`, `create`, `class` or `type` beside `setup`.
-	/// `key` is the token of `setup`.
+	/// The class a service of a NEON file has, from the `factory`, `create`, `class` or `type` beside `setup`,
+	/// from the service it `extends` or from the class a `decorator` is for. `key` is the token of `setup`.
 	private static func neonOwner(of key: Int, _ lines: [(indent: Int, tokens: Range<Int>)], _ tokens: [NEONParser.Token],
 	                              in source: [UInt8]) -> String? {
+		func text(_ at: Int) -> String { String(decoding: source[tokens[at].range], as: UTF8.self) }
+		func isKey(_ at: Int, _ names: [String]) -> Bool {
+			at + 2 < tokens.count && tokens[at + 1].kind == .char(UInt8(ascii: ":")) && names.contains(text(at))
+				&& tokens[at + 2].kind == .literal
+		}
 		func owner(at name: Int) -> String? {
-			guard name + 2 < tokens.count, case .char(let colon) = tokens[name + 1].kind, colon == UInt8(ascii: ":"),
-			      ["factory", "create", "class", "type"].contains(String(decoding: source[tokens[name].range], as: UTF8.self)),
-			      tokens[name + 2].kind == .literal else { return nil }
-			var written = String(decoding: source[tokens[name + 2].range], as: UTF8.self)
+			guard isKey(name, ["factory", "create", "class", "type"]) else { return nil }
+			var written = text(name + 2)
 			// `@name` is a service, `@Class\Name` a type.
 			if written.hasPrefix("@") {
 				written.removeFirst()
@@ -573,6 +576,37 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			}
 			if written.hasPrefix("\\") { written.removeFirst() }
 			return written.contains("::") ? nil : written.lowercased()
+		}
+		/// The lines around `number` that are as deep as it is.
+		func neighbours(_ number: Int) -> [Int] {
+			let indent = lines[number].indent
+			var up = number
+			while up > 0, lines[up - 1].indent >= indent { up -= 1 }
+			var down = number
+			while down + 1 < lines.count, lines[down + 1].indent >= indent { down += 1 }
+			return (up...down).filter { lines[$0].indent == indent }.map { lines[$0].tokens.lowerBound }
+		}
+		func ownerOf(keys: [Int], depth: Int) -> String? {
+			for name in keys {
+				if let found = owner(at: name) { return found }
+				if depth < 5, isKey(name, ["extends"]), let found = service(named: text(name + 2), depth: depth + 1) { return found }
+			}
+			return nil
+		}
+		/// The class of the service of this name, written as `name: Class(…)` or with keys below.
+		func service(named name: String, depth: Int) -> String? {
+			guard let at = lines.firstIndex(where: {
+				$0.tokens.count >= 2 && tokens[$0.tokens.lowerBound].kind == .literal && text($0.tokens.lowerBound) == name
+					&& tokens[$0.tokens.lowerBound + 1].kind == .char(UInt8(ascii: ":"))
+			}) else { return nil }
+			let line = lines[at]
+			if line.tokens.count > 2, tokens[line.tokens.lowerBound + 2].kind == .literal {
+				let written = text(line.tokens.lowerBound + 2)
+				return written.contains("\\") && !written.hasPrefix("@") && !written.contains("::")
+					? written.drop { $0 == "\\" }.lowercased() : nil
+			}
+			guard at + 1 < lines.count, lines[at + 1].indent > line.indent else { return nil }
+			return ownerOf(keys: neighbours(at + 1), depth: depth)
 		}
 		// Written in one line as `{factory: Class, setup: [...]}`: the keys of the same brackets.
 		var depth = 0
@@ -591,15 +625,16 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		if at >= 0, tokens[at].kind != .newline, let found = (at + 1..<tokens.count).lazy.compactMap({ owner(at: $0) }).first { return found }
 		// Written in lines: the keys of the same indentation.
 		guard let number = lines.firstIndex(where: { $0.tokens.contains(key) }) else { return nil }
-		let indent = lines[number].indent
-		var up = number
-		while up > 0, lines[up - 1].indent >= indent { up -= 1 }
-		var down = number
-		while down + 1 < lines.count, lines[down + 1].indent >= indent { down += 1 }
-		for line in lines[up...down] where line.indent == indent {
-			if let found = owner(at: line.tokens.lowerBound) { return found }
-		}
-		return nil
+		if let found = ownerOf(keys: neighbours(number), depth: 0) { return found }
+		// A decorator is named by the class it is for.
+		var top = number
+		while top > 0, lines[top].indent > 0 { top -= 1 }
+		guard text(lines[top].tokens.lowerBound) == "decorator",
+		      let parent = (0..<number).last(where: { lines[$0].indent < lines[number].indent }),
+		      tokens[lines[parent].tokens.lowerBound].kind == .literal,
+		      lines[parent].tokens.count > 1, tokens[lines[parent].tokens.lowerBound + 1].kind == .char(UInt8(ascii: ":"))
+		else { return nil }
+		return text(lines[parent].tokens.lowerBound).drop { $0 == "\\" }.lowercased()
 	}
 
 	/// Calls written as `setup: - name(…)`. They belong to the class of their service. Without a known
