@@ -168,7 +168,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		}
 
 		var sites: [String: [Site]] = [:]
-		let magic = code.contains { index.symbols(in: $0).contains { $0.members.contains { ["__call", "__callstatic"].contains($0.name.lowercased()) } } }
+		// A `__call` that only throws, as in `Nette\SmartObject`, forwards nothing.
+		let magic = index.declaresForwardingCall()
 		let unique = !isConstructor && first.symbol.kind == .method && !magic
 			&& !index.declaresMethod(named: wanted, besides: targets)
 		var byName = 0
@@ -285,9 +286,11 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		}
 		for file in files where PHPReading.isNEON(file) {
 			guard let text = read(file), PHPUsages.contains(text, Array(wanted.utf8)) else { continue }
-			let neon = Self.neonSites(in: text, constructor: named, method: method, classes: classes)
+			let neon = Self.neonSites(in: text, constructor: named, method: method, classes: classes) {
+				classes.contains($0) || family.derives($0, from: classes)
+			}
 			if !neon.sites.isEmpty { sites[file] = neon.sites }
-			let bare = method.map { NEONNames(source: text).calls(of: $0) } ?? 0
+			let bare = max(0, (method.map { NEONNames(source: text).calls(of: $0) } ?? 0) - neon.resolved)
 			uncertain += neon.unclear + bare
 			if neon.unclear + bare > 0, checks.count < 8 { checks.append(file) }
 		}
@@ -502,13 +505,129 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
 	}
 
+	/// The arguments of the call written at token `at` (the name) of a NEON file, nil when they cannot be told.
+	private static func neonCall(_ tokens: [NEONParser.Token], at: Int, in source: [UInt8]) -> Site? {
+		let opening = Set("([{".utf8), closing = Set(")]}".utf8)
+		var depth = 0
+		var close: Int?
+		var cuts: [Range<Int>] = []
+		var start = tokens[at + 1].range.upperBound
+		for k in (at + 1)..<tokens.count {
+			if case .char(let c) = tokens[k].kind {
+				if opening.contains(c) { depth += 1 }
+				if closing.contains(c) { depth -= 1 }
+				if c == UInt8(ascii: ","), depth == 1 {
+					cuts.append(start..<tokens[k].range.lowerBound)
+					start = tokens[k].range.upperBound
+				}
+				if depth == 0 { close = k; break }
+			} else if tokens[k].kind == .newline, depth == 1 {
+				cuts.append(start..<tokens[k].range.lowerBound)
+				start = tokens[k].range.upperBound
+			}
+		}
+		guard let close else { return nil }
+		let inner = tokens[at + 1].range.upperBound..<tokens[close].range.lowerBound
+		// A comment would be lost.
+		guard !source[inner].contains(UInt8(ascii: "#")) else { return nil }
+		cuts.append(start..<inner.upperBound)
+		var arguments: [Argument] = []
+		for cut in cuts {
+			var range = cut
+			while range.lowerBound < range.upperBound, source[range.lowerBound] == 32 || source[range.lowerBound] == 9
+				|| source[range.lowerBound] == 10 || source[range.lowerBound] == 13 { range = (range.lowerBound + 1)..<range.upperBound }
+			while range.lowerBound < range.upperBound, [32, 9, 10, 13].contains(source[range.upperBound - 1]) {
+				range = range.lowerBound..<(range.upperBound - 1)
+			}
+			guard !range.isEmpty else { continue }
+			var text = String(decoding: source[range], as: UTF8.self)
+			var name: String?
+			var offset = range.lowerBound - inner.lowerBound
+			if let label = text.range(of: #"^[A-Za-z_][A-Za-z0-9_]*:\s+"#, options: .regularExpression) {
+				name = "$" + String(text[..<label.upperBound].prefix { $0 != ":" })
+				offset += text.utf8.distance(from: text.startIndex, to: label.upperBound)
+				text = String(text[label.upperBound...])
+			}
+			arguments.append(Argument(text: text, offset: offset..<(range.upperBound - inner.lowerBound), name: name, impure: false))
+		}
+		var site = Site(inner: Int32(inner.lowerBound)..<Int32(inner.upperBound),
+		                text: String(decoding: source[inner], as: UTF8.self), arguments: arguments)
+		site.neon = true
+		return site
+	}
+
+	/// The class a service of a NEON file has, from the `factory`, `create`, `class` or `type` beside `setup`.
+	private static func neonOwner(of line: Int, _ lines: [(indent: Int, tokens: Range<Int>)], _ tokens: [NEONParser.Token],
+	                              in source: [UInt8]) -> String? {
+		let indent = lines[line].indent
+		var siblings: [Int] = []
+		var up = line
+		while up > 0, lines[up - 1].indent >= indent { up -= 1 }
+		var down = line
+		while down + 1 < lines.count, lines[down + 1].indent >= indent { down += 1 }
+		for at in up...down where lines[at].indent == indent { siblings.append(at) }
+		for at in siblings {
+			let range = lines[at].tokens
+			guard range.count > 2, case .char(let colon) = tokens[range.lowerBound + 1].kind, colon == UInt8(ascii: ":"),
+			      ["factory", "create", "class", "type"].contains(String(decoding: source[tokens[range.lowerBound].range], as: UTF8.self)),
+			      tokens[range.lowerBound + 2].kind == .literal
+			else { continue }
+			var name = String(decoding: source[tokens[range.lowerBound + 2].range], as: UTF8.self)
+			if name.hasPrefix("@") { name.removeFirst() }
+			if name.hasPrefix("\\") { name.removeFirst() }
+			return name.contains("::") ? nil : name.lowercased()
+		}
+		return nil
+	}
+
+	/// Calls written as `setup: - name(…)`. They belong to the class of their service.
+	private static func neonSetup(_ tokens: [NEONParser.Token], in source: [UInt8], method: String,
+	                              derives: (String) -> Bool) -> (sites: [Site], unclear: Int, resolved: Int) {
+		var lines: [(indent: Int, tokens: Range<Int>)] = []
+		var start = 0
+		for (at, token) in tokens.enumerated() where token.kind == .newline {
+			if at > start { lines.append((tokens[start].indent?.count ?? 0, start..<at)) }
+			start = at + 1
+		}
+		if start < tokens.count { lines.append((tokens[start].indent?.count ?? 0, start..<tokens.count)) }
+		var result: (sites: [Site], unclear: Int, resolved: Int) = ([], 0, 0)
+		for (number, line) in lines.enumerated() {
+			let range = line.tokens
+			guard range.count >= 2, case .char(let colon) = tokens[range.lowerBound + 1].kind, colon == UInt8(ascii: ":"),
+			      String(decoding: source[tokens[range.lowerBound].range], as: UTF8.self) == "setup" else { continue }
+			// The setup is the rest of the line and the deeper lines after it.
+			var region = Array(range.dropFirst(2))
+			var next = number + 1
+			while next < lines.count, lines[next].indent > line.indent {
+				region += Array(lines[next].tokens)
+				next += 1
+			}
+			let owner = neonOwner(of: number, lines, tokens, in: source)
+			for at in region where tokens[at].kind == .literal && at + 1 < tokens.count {
+				guard String(decoding: source[tokens[at].range], as: UTF8.self).lowercased() == method,
+				      tokens[at + 1].kind == .char(UInt8(ascii: "(")), tokens[at + 1].range.lowerBound == tokens[at].range.upperBound,
+				      at > 0, case .char(let before) = tokens[at - 1].kind, [UInt8(ascii: "-"), UInt8(ascii: "["), UInt8(ascii: ",")].contains(before)
+				else { continue }
+				guard let owner else {
+					result.unclear += 1
+					continue
+				}
+				result.resolved += 1
+				guard derives(owner) else { continue }
+				if let site = neonCall(tokens, at: at, in: source) { result.sites.append(site) } else { result.unclear += 1 }
+			}
+		}
+		return result
+	}
+
 	/// The calls of a NEON file written as `Class(…)` or `Class::method(…)`. `unclear` counts the ones left alone.
 	static func neonSites(in source: [UInt8], constructor: String?, method: String?,
-	                      classes: Set<String>) -> (sites: [Site], unclear: Int) {
+	                      classes: Set<String>,
+	                      derives: (String) -> Bool) -> (sites: [Site], unclear: Int, resolved: Int) {
 		let tokens = NEONParser.tokens(of: source)
 		var sites: [Site] = []
 		var unclear = 0
-		let opening = Set("([{".utf8), closing = Set(")]}".utf8)
+		var resolved = 0
 		for reference in NEONNames(source: source).references where !reference.inParameters && !reference.quoted {
 			let lowered = reference.type.lowercased()
 			let hit = constructor != nil ? reference.member == nil && classes.contains(lowered)
@@ -517,60 +636,19 @@ nonisolated public struct PHPChangeSignature: Sendable {
 				$0.range.lowerBound <= reference.range.lowerBound && reference.range.upperBound <= $0.range.upperBound
 			}), at + 1 < tokens.count, tokens[at + 1].kind == .char(UInt8(ascii: "(")),
 			tokens[at + 1].range.lowerBound == tokens[at].range.upperBound else { continue }
-			var depth = 0
-			var close: Int?
-			var cuts: [Range<Int>] = []
-			var start = tokens[at + 1].range.upperBound
-			for k in (at + 1)..<tokens.count {
-				if case .char(let c) = tokens[k].kind {
-					if opening.contains(c) { depth += 1 }
-					if closing.contains(c) { depth -= 1 }
-					if c == UInt8(ascii: ","), depth == 1 {
-						cuts.append(start..<tokens[k].range.lowerBound)
-						start = tokens[k].range.upperBound
-					}
-					if depth == 0 { close = k; break }
-				} else if tokens[k].kind == .newline, depth == 1 {
-					cuts.append(start..<tokens[k].range.lowerBound)
-					start = tokens[k].range.upperBound
-				}
-			}
-			guard let close else {
+			guard let site = neonCall(tokens, at: at, in: source) else {
 				unclear += 1
 				continue
 			}
-			let inner = tokens[at + 1].range.upperBound..<tokens[close].range.lowerBound
-			// A comment would be lost.
-			guard !source[inner].contains(UInt8(ascii: "#")) else {
-				unclear += 1
-				continue
-			}
-			cuts.append(start..<inner.upperBound)
-			var arguments: [Argument] = []
-			for cut in cuts {
-				var range = cut
-				while range.lowerBound < range.upperBound, source[range.lowerBound] == 32 || source[range.lowerBound] == 9
-					|| source[range.lowerBound] == 10 || source[range.lowerBound] == 13 { range = (range.lowerBound + 1)..<range.upperBound }
-				while range.lowerBound < range.upperBound, [32, 9, 10, 13].contains(source[range.upperBound - 1]) {
-					range = range.lowerBound..<(range.upperBound - 1)
-				}
-				guard !range.isEmpty else { continue }
-				var text = String(decoding: source[range], as: UTF8.self)
-				var name: String?
-				var offset = range.lowerBound - inner.lowerBound
-				if let label = text.range(of: #"^[A-Za-z_][A-Za-z0-9_]*:\s+"#, options: .regularExpression) {
-					name = "$" + String(text[..<label.upperBound].prefix { $0 != ":" })
-					offset += text.utf8.distance(from: text.startIndex, to: label.upperBound)
-					text = String(text[label.upperBound...])
-				}
-				arguments.append(Argument(text: text, offset: offset..<(range.upperBound - inner.lowerBound), name: name, impure: false))
-			}
-			var site = Site(inner: Int32(inner.lowerBound)..<Int32(inner.upperBound),
-			                text: String(decoding: source[inner], as: UTF8.self), arguments: arguments)
-			site.neon = true
 			sites.append(site)
 		}
-		return (sites, unclear)
+		if let method {
+			let setup = neonSetup(tokens, in: source, method: method, derives: derives)
+			sites += setup.sites
+			unclear += setup.unclear
+			resolved += setup.resolved
+		}
+		return (sites, unclear, resolved)
 	}
 
 	/// `parts` in the layout of the `text` they replace: one per line when it was.

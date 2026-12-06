@@ -74,6 +74,19 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 		}
 	}
 
+	/// Whether a class of the index has a `__call` or `__callStatic` that may pass the call on.
+	/// The one of `Nette\SmartObject` does not: it only fails or reaches an `on…` property.
+	func declaresForwardingCall() -> Bool {
+		lock.withLock {
+			files.values.contains { symbols in
+				symbols.contains { type in
+					type.name.lowercased() != "nette\\smartobject"
+						&& type.members.contains { ["__call", "__callstatic"].contains($0.name.lowercased()) }
+				}
+			}
+		}
+	}
+
 	public func symbols(in path: String) -> [PHPSymbol] {
 		lock.withLock { files[path] ?? [] }
 	}
