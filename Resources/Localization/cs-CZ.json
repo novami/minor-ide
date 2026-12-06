@@ -450,6 +450,18 @@
 		"hexView": "Hexadecimální náhled",
 		"truncated": "Zobrazen je první 1 MB z {size, bytes}."
 	},
+	"history": {
+		"clear": "Vymazat historii",
+		"clearDetail": "Uložené příkazy se odstraní a nelze je vrátit.",
+		"clearQuestion": "Vymazat historii SQL?",
+		"connection": "Připojení",
+		"menu": "Historie SQL",
+		"none": "Zatím žádné příkazy.",
+		"open": "Otevřít v novém dotazu",
+		"search": "Hledat",
+		"statement": "Příkaz",
+		"time": "Čas"
+	},
 	"hover": {
 		"description": "Popis",
 		"documentation": "Dokumentace",

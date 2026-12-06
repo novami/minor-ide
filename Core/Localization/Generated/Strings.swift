@@ -688,6 +688,18 @@ nonisolated extension L10n {
 			"hexView": "Hex View",
 			"truncated": "Showing the first 1 MB of {size, bytes}."
 		},
+		"history": {
+			"clear": "Clear History",
+			"clearDetail": "The saved statements are removed and cannot be brought back.",
+			"clearQuestion": "Clear the SQL history?",
+			"connection": "Connection",
+			"menu": "SQL History",
+			"none": "No statements yet.",
+			"open": "Open in New Query",
+			"search": "Search",
+			"statement": "Statement",
+			"time": "Time"
+		},
 		"hover": {
 			"description": "Description",
 			"documentation": "Documentation",
@@ -1739,6 +1751,18 @@ nonisolated public enum Strings {
 	nonisolated public enum hex {
 		public static var hexView: String { L10n.string("hex.hexView") }
 		public static func truncated(size: some BinaryInteger) -> String { L10n.string("hex.truncated", ["size": .integer(Int(size))]) }
+	}
+	nonisolated public enum history {
+		public static var clear: String { L10n.string("history.clear") }
+		public static var clearDetail: String { L10n.string("history.clearDetail") }
+		public static var clearQuestion: String { L10n.string("history.clearQuestion") }
+		public static var connection: String { L10n.string("history.connection") }
+		public static var menu: String { L10n.string("history.menu") }
+		public static var none: String { L10n.string("history.none") }
+		public static var `open`: String { L10n.string("history.open") }
+		public static var search: String { L10n.string("history.search") }
+		public static var statement: String { L10n.string("history.statement") }
+		public static var time: String { L10n.string("history.time") }
 	}
 	nonisolated public enum hover {
 		public static var description: String { L10n.string("hover.description") }

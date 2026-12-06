@@ -243,6 +243,8 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		guard let target = selected else {
 			return report(targets.isEmpty ? Strings.database.noConnections : Strings.database.chooseConnectionFirst)
 		}
+		// The rows read to edit a table are not statements of the user.
+		if table == nil { workspace.record(sql, on: target) }
 		show(QueryResult())
 		report(Strings.common.running)
 		let started = ContinuousClock.now
