@@ -202,6 +202,8 @@ final class GitChangesTests: XCTestCase {
 		try git.stage(["b.txt"], in: root).get()
 		try git.commit(message: "add b", amend: false, in: root).get()
 		XCTAssertEqual(git.run(["switch", "-q", "main"], in: root)?.status, 0)
+		// A new second gives the picked copy another hash, as in real use.
+		Thread.sleep(forTimeInterval: 1.1)
 		let missing = try git.missingCommits(from: "other", in: root).get()
 		XCTAssertEqual(missing.map(\.subject), ["add b"])
 		try git.cherryPick(missing.map(\.hash), in: root).get()
