@@ -106,4 +106,37 @@ final class PHPChangeSignatureTests: XCTestCase {
 		""")
 		XCTAssertEqual(result["B.php"], "<?php\nclass B extends A { function run($c = 1, ?string $b = null) {} }\n")
 	}
+
+	func testUnpackedCallsExtraArgumentsAndLongParamTags() throws {
+		// Appending keeps unpacked and first-class calls right.
+		let appended = try changed("<?php\nfunction f^oo($a) {}\nfoo(...$x);\n$f = foo(...);\nfoo(1);\n", to: "$a, $b = 2")
+		XCTAssertEqual(appended["main.php"], "<?php\nfunction foo($a, $b = 2) {}\nfoo(...$x);\n$f = foo(...);\nfoo(1);\n")
+		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a, $b) {}\nfoo(...$x);\n", to: "$b, $a")) {
+			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .unsupportedCalls(1), "\($0)")
+		}
+		// Arguments no parameter takes are dropped with the parameter's neighbours.
+		let extra = try changed("<?php\nfunction f^oo($a, $b) {}\nfoo(1, 2, 3);\n", to: "$b, $a")
+		XCTAssertEqual(extra["main.php"], "<?php\nfunction foo($b, $a) {}\nfoo(2, 1);\n")
+		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a) { return func_get_args(); }\nfoo(1, 2);\n", to: "$a, $b = 1")) {
+			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .unsupportedCalls(1), "\($0)")
+		}
+		let docs = try changed("""
+		<?php
+		/**
+		 * @param int $a First
+		 *   and more
+		 * @param int $b Second
+		 */
+		function f^oo($a, $b) {}
+		""", to: "$b, $a")
+		XCTAssertEqual(docs["main.php"], """
+		<?php
+		/**
+		 * @param int $b Second
+		 * @param int $a First
+		 *   and more
+		 */
+		function foo($b, $a) {}
+		""")
+	}
 }
