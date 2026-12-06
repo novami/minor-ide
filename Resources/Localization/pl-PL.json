@@ -450,6 +450,18 @@
 		"hexView": "Widok hex",
 		"truncated": "Wyświetlono pierwszy 1 MB z {size, bytes}."
 	},
+	"history": {
+		"clear": "Wyczyść historię",
+		"clearDetail": "Zapisane polecenia zostaną usunięte i nie można ich przywrócić.",
+		"clearQuestion": "Wyczyścić historię SQL?",
+		"connection": "Połączenie",
+		"menu": "Historia SQL",
+		"none": "Brak poleceń.",
+		"open": "Otwórz w nowym zapytaniu",
+		"search": "Szukaj",
+		"statement": "Polecenie",
+		"time": "Czas"
+	},
 	"hover": {
 		"description": "Opis",
 		"documentation": "Dokumentacja",

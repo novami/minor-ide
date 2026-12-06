@@ -121,6 +121,15 @@ final class DatabaseWorkspace {
 		pending.removeAll { matches($0.target) }
 	}
 
+	/// The statements run in this project.
+	var history: SQLHistory { SQLHistory(project: project.url) }
+
+	/// Not kept for a production connection, whose data the statements may name.
+	func record(_ sql: String, on target: DatabaseTarget) {
+		guard !target.connection.production else { return }
+		history.add(sql, connection: target.connection.name)
+	}
+
 	/// The open session of `target`, connecting first when needed.
 	func session(for target: DatabaseTarget) async throws -> any DatabaseSession {
 		if let entry = open.first(where: { $0.target == target }) {

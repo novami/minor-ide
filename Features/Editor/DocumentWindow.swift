@@ -452,6 +452,19 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		(NSApp.delegate as? AppDelegate)?.newQuery(in: project)
 	}
 
+	/// Database › SQL History…
+	@objc func showSQLHistory(_ sender: Any?) {
+		guard let project else { return }
+		if let open = project.historyWindow { return open.window.makeKeyAndOrderFront(nil) }
+		let history = SQLHistoryWindow(history: project.databases.history)
+		history.onOpen = { [weak project] sql in
+			guard let project else { return }
+			(NSApp.delegate as? AppDelegate)?.newQuery(in: project, text: sql)
+		}
+		history.onClose = { [weak project] in project?.historyWindow = nil }
+		project.historyWindow = history
+	}
+
 	/// Database › Run SQL Statement: the selection, else the statement at the cursor.
 	@objc func runSQLStatement(_ sender: Any?) {
 		guard let project, document.text.language?.name == SyntaxLanguage.sql.name else { return }
@@ -782,7 +795,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(openQuickly(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)), #selector(showDocker(_:)):
 			return project != nil
 		case #selector(showToolchains(_:)): return project?.isTrusted == true
-		case #selector(newSQLQuery(_:)): return project != nil
+		case #selector(newSQLQuery(_:)), #selector(showSQLHistory(_:)): return project != nil
 		case #selector(runSQLStatement(_:)):
 			return project != nil && document.text.language?.name == SyntaxLanguage.sql.name
 		case #selector(stopSQLQuery(_:)): return project?.madeQuery?.isRunning == true
