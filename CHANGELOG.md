@@ -4,6 +4,7 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- SQL: files complete tables after FROM and JOIN, the columns of a table or alias after a dot, and else the columns of the statement, tables and keywords. Names come from the chosen connection once it is open, without it only keywords are offered.
 - SQL: Database › SQL History… lists the statements run in the project (the last 200, newest first) to search, copy or open in a new query. Statements of production connections and the rows read to edit a table are not kept.
 
 ## 0.3.0 - 2026-12-06

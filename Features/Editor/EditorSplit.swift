@@ -190,8 +190,9 @@ extension DocumentWindow {
 			}
 			completion.local = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
-				return project?.phpCompletion(for: doc)
+				return project?.phpCompletion(for: doc) ?? project?.sqlCompletion(for: doc)
 			}
+			completion.localDotTriggers = { [weak doc = pane.document] in doc?.text.language?.name == SyntaxLanguage.sql.name }
 			pane.completion = completion
 			let signatureHelp = SignatureHelpController(editor: editor) { [weak services, weak doc = pane.document] in
 				guard let services, let doc else { return nil }

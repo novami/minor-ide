@@ -14,6 +14,8 @@ final class CompletionController {
 	private let endpoint: () -> (server: LanguageServer, uri: String)?
 	/// Proposals from the app's own index, for files without a server that completes.
 	var local: (() -> LocalCompletion?)?
+	/// A dot starts the list of the local source (names after `schema.` in SQL).
+	var localDotTriggers: (() -> Bool)?
 
 	private enum Source {
 		case server(LanguageServer, uri: String, CompletionSupport)
@@ -164,6 +166,7 @@ final class CompletionController {
 		if case .server(_, _, let support) = source { return support.triggerCharacters.contains(c) }
 		guard let editor, editor.caret > 0 else { return false }
 		if c == UInt8(ascii: "$") { return true }
+		if c == UInt8(ascii: ".") { return localDotTriggers?() == true }
 		// Only the last character of `->` and `::`.
 		guard editor.caret > 1 else { return false }
 		let before = editor.rope.byte(at: editor.caret - 2)

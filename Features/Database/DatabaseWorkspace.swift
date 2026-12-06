@@ -130,6 +130,11 @@ final class DatabaseWorkspace {
 		history.add(sql, connection: target.connection.name)
 	}
 
+	/// The session of `target` when it is open already, never connecting.
+	func openSession(for target: DatabaseTarget) -> (any DatabaseSession)? {
+		open.first { $0.target == target && $0.isOpen }?.session
+	}
+
 	/// The open session of `target`, connecting first when needed.
 	func session(for target: DatabaseTarget) async throws -> any DatabaseSession {
 		if let entry = open.first(where: { $0.target == target }) {
