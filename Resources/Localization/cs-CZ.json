@@ -688,13 +688,14 @@
 		"changeSignatureNeedsDefault": "{name} je nový, proto potřebuje výchozí hodnotu, kterou stávající volání mohou vynechat.",
 		"changeSignatureOutsideProject": "Tato funkce je deklarována mimo projekt.",
 		"changeSignatureTitle": "Změnit „{name}“",
+		"changeSignatureSideEffects": "Argument, který něco volá nebo přiřazuje, by se zahodil nebo vyhodnotil v jiném pořadí. Tato volání změňte ručně.",
 		"changeSignatureUnknown": "Umístěte kurzor na funkci, metodu nebo konstruktor tohoto projektu.",
 		"changeSignatureUnsupported": "Magické metody a variadické parametry nejde změnit.",
 		"changeSignatureUnsupportedCalls": {
-			"one": "{count} volání používá pojmenované nebo rozbalené argumenty či jich má příliš mnoho a nejde změnit.",
-			"few": "{count} volání používají pojmenované nebo rozbalené argumenty či jich mají příliš mnoho a nejdou změnit.",
-			"many": "{count} volání používá pojmenované nebo rozbalené argumenty či jich má příliš mnoho a nejde změnit.",
-			"other": "{count} volání používá pojmenované nebo rozbalené argumenty či jich má příliš mnoho a nejde změnit."
+			"one": "{count} volání používá rozbalené argumenty, příliš mnoho argumentů nebo neznámý název a nejde změnit.",
+			"few": "{count} volání používají rozbalené argumenty, příliš mnoho argumentů nebo neznámý název a nejdou změnit.",
+			"many": "{count} volání používá rozbalené argumenty, příliš mnoho argumentů nebo neznámý název a nejde změnit.",
+			"other": "{count} volání používá rozbalené argumenty, příliš mnoho argumentů nebo neznámý název a nejde změnit."
 		},
 		"moveClassButton": "Přesunout",
 		"moveClassField": "Nový jmenný prostor",
