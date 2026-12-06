@@ -626,6 +626,7 @@
 		"changeSignatureInUse": "{name} は本体で使われているため、ここでは削除も追加もできません。",
 		"changeSignatureInvalidList": "有効なパラメータのリストではありません。",
 		"changeSignatureMissingArgument": "デフォルト値のないパラメータを省略している呼び出しがあります。",
+		"changeSignatureNeedsQualified": "型またはデフォルト値の名前は、他のファイルでは別の意味になります。先頭に \\ を付けて書いてください（例: \\Foo）。",
 		"changeSignatureNeedsDefault": "{name} は新しいため、既存の呼び出しが省略できるデフォルト値が必要です。",
 		"changeSignatureOutsideProject": "この関数はプロジェクトの外で宣言されています。",
 		"changeSignatureTitle": "「{name}」を変更",

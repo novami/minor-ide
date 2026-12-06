@@ -965,6 +965,7 @@
 		"changeSignatureInUse": "{name} is used in the body, so it cannot be removed or added here.",
 		"changeSignatureInvalidList": "This is not a valid list of parameters.",
 		"changeSignatureMissingArgument": "A call leaves out a parameter that has no default value.",
+		"changeSignatureNeedsQualified": "A type or default value uses names that other files read differently. Write them with a leading \\, for example \\Foo.",
 		"changeSignatureNeedsDefault": "{name} is new, so it needs a default value that existing calls can leave out.",
 		"changeSignatureOutsideProject": "This function is declared outside the project.",
 		"changeSignatureTitle": "Change “{name}”",

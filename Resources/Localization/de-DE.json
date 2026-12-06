@@ -648,6 +648,7 @@
 		"changeSignatureInUse": "{name} wird im Rumpf verwendet und kann hier nicht entfernt oder hinzugefügt werden.",
 		"changeSignatureInvalidList": "Das ist keine gültige Parameterliste.",
 		"changeSignatureMissingArgument": "Ein Aufruf lässt einen Parameter ohne Standardwert weg.",
+		"changeSignatureNeedsQualified": "Ein Typ oder Standardwert verwendet Namen, die andere Dateien anders lesen. Schreiben Sie sie mit einem führenden \\, zum Beispiel \\Foo.",
 		"changeSignatureNeedsDefault": "{name} ist neu und braucht einen Standardwert, den bestehende Aufrufe weglassen können.",
 		"changeSignatureOutsideProject": "Diese Funktion ist außerhalb des Projekts deklariert.",
 		"changeSignatureTitle": "„{name}“ ändern",

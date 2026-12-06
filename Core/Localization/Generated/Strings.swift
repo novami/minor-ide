@@ -969,6 +969,7 @@ nonisolated extension L10n {
 			"changeSignatureInUse": "{name} is used in the body, so it cannot be removed or added here.",
 			"changeSignatureInvalidList": "This is not a valid list of parameters.",
 			"changeSignatureMissingArgument": "A call leaves out a parameter that has no default value.",
+			"changeSignatureNeedsQualified": "A type or default value uses names that other files read differently. Write them with a leading \\, for example \\Foo.",
 			"changeSignatureNeedsDefault": "{name} is new, so it needs a default value that existing calls can leave out.",
 			"changeSignatureOutsideProject": "This function is declared outside the project.",
 			"changeSignatureTitle": "Change “{name}”",
@@ -1982,6 +1983,7 @@ nonisolated public enum Strings {
 		public static var changeSignatureInvalidList: String { L10n.string("refactor.changeSignatureInvalidList") }
 		public static var changeSignatureMissingArgument: String { L10n.string("refactor.changeSignatureMissingArgument") }
 		public static func changeSignatureNeedsDefault(name: some CustomStringConvertible) -> String { L10n.string("refactor.changeSignatureNeedsDefault", ["name": .text(String(describing: name))]) }
+		public static var changeSignatureNeedsQualified: String { L10n.string("refactor.changeSignatureNeedsQualified") }
 		public static var changeSignatureOutsideProject: String { L10n.string("refactor.changeSignatureOutsideProject") }
 		public static var changeSignatureSideEffects: String { L10n.string("refactor.changeSignatureSideEffects") }
 		public static func changeSignatureTitle(name: some CustomStringConvertible) -> String { L10n.string("refactor.changeSignatureTitle", ["name": .text(String(describing: name))]) }

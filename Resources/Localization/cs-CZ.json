@@ -692,6 +692,7 @@
 		"changeSignatureInUse": "{name} se používá v těle, takže ho tu nejde odebrat ani přidat.",
 		"changeSignatureInvalidList": "Toto není platný seznam parametrů.",
 		"changeSignatureMissingArgument": "Některé volání vynechává parametr bez výchozí hodnoty.",
+		"changeSignatureNeedsQualified": "Typ nebo výchozí hodnota používá názvy, které jiné soubory čtou jinak. Zapište je s úvodním \\, například \\Foo.",
 		"changeSignatureNeedsDefault": "{name} je nový, proto potřebuje výchozí hodnotu, kterou stávající volání mohou vynechat.",
 		"changeSignatureOutsideProject": "Tato funkce je deklarována mimo projekt.",
 		"changeSignatureTitle": "Změnit „{name}“",

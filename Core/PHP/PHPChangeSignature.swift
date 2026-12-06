@@ -24,6 +24,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		case hasSubclasses
 		/// Calls with unpacked arguments, a named one for a removed parameter, or too many arguments.
 		case unsupportedCalls(Int)
+		/// A type or default value with names the other places cannot see.
+		case needsQualified
 		/// An argument that does something would be dropped or run in another order.
 		case sideEffects
 		/// A call without an argument for a parameter that has no default.
@@ -55,10 +57,23 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		/// As written, with the label of a named argument.
 		var written: String { name.map { $0.dropFirst() + ": " + text } ?? text }
 		let text: String
+		/// Where the expression is, from the bracket on.
+		var offset: Range<Int> = 0..<0
 		/// The parameter of a named argument, with `$`.
 		let name: String?
 		/// It calls, assigns or creates something, so it must run once and in order.
 		let impure: Bool
+
+		/// The argument with edits made inside its expression, which are ranges from the bracket on.
+		func applying(_ edits: [(range: Range<Int>, text: String)]) -> Argument {
+			var bytes = Array(text.utf8)
+			for edit in edits.sorted(by: { $0.range.lowerBound > $1.range.lowerBound })
+			where edit.range.lowerBound >= offset.lowerBound && edit.range.upperBound <= offset.upperBound {
+				bytes.replaceSubrange((edit.range.lowerBound - offset.lowerBound)..<(edit.range.upperBound - offset.lowerBound),
+				                      with: Array(edit.text.utf8))
+			}
+			return Argument(text: String(decoding: bytes, as: UTF8.self), offset: offset, name: name, impure: impure)
+		}
 	}
 
 	/// What lies between the brackets of a declaration or of a call.
@@ -71,6 +86,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		var parameters: [Parameter]?
 		/// The doc comment of a declaration.
 		var doc: (range: Range<Int32>, text: String)?
+		/// A call found by its name only.
+		var guessed = false
 	}
 
 	public let name: String
@@ -143,7 +160,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		}
 
 		var sites: [String: [Site]] = [:]
-		let unique = !isConstructor && first.symbol.kind == .method
+		let magic = code.contains { index.symbols(in: $0).contains { $0.members.contains { ["__call", "__callstatic"].contains($0.name.lowercased()) } } }
+		let unique = !isConstructor && first.symbol.kind == .method && !magic
 			&& !index.declaresMethod(named: wanted, besides: targets)
 		var byName = 0
 		var checks: [String] = []
@@ -226,13 +244,25 @@ nonisolated public struct PHPChangeSignature: Sendable {
 						}
 						site = Site(inner: inner, text: site.text, arguments: site.arguments)
 					}
-					if guessed.contains(usage.range) { byName += 1 }
+					if guessed.contains(usage.range) {
+						byName += 1
+						site.guessed = true
+					}
 					places[list] = site
 				} else {
 					opaque += 1
 				}
 			}
 			if isConstructor, !declarations.isEmpty { uncertain += tree.dynamicNew }
+			// A name in a string may be a callable.
+			if !isConstructor {
+				for token in tree.tokens where token.kind == .string {
+					let written = tree.text(of: token).dropFirst().dropLast().lowercased()
+					guard written == wanted || written.hasSuffix("::" + wanted) else { continue }
+					uncertain += 1
+					note(token.start..<token.end)
+				}
+			}
 			if !places.isEmpty { sites[file] = Array(places.values) }
 		}
 		for file in files where !code.contains(file) && !templates.contains(file) {
@@ -285,30 +315,65 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		// Unpacked arguments stay right only when the old parameters keep their places.
 		if opaque > 0, !new.map(\.name).starts(with: old.map(\.name)) { throw Refusal.unsupportedCalls(opaque) }
 
+		// Names written into other files are read there.
+		let files = Set(sites.filter { $0.value.contains { $0.arguments == nil } }.keys)
+		if files.count > 1 {
+			for parameter in new where oldIndex[parameter.name].map({ old[$0].text != parameter.text }) ?? true {
+				if Self.hasNames(parameter.text) { throw Refusal.needsQualified }
+			}
+		}
+
 		var edits: [String: [Edit]] = [:]
 		var replaced: Set<String> = []
 		for (file, places) in sites {
-			for site in places {
-				replaced.insert(site.text.lowercased())
-				let parts: [String]
-				if let arguments = site.arguments {
-					parts = try Self.arguments(arguments, old: old, new: new, oldIndex: oldIndex, readsArguments: readsArguments)
-					if parts == arguments.map(\.written) { continue }
-				} else {
+			// What each place becomes. A call inside another call is part of the outer one.
+			var done: [(site: Site, text: String)] = []
+			for site in places.sorted(by: { $0.inner.count < $1.inner.count }) {
+				guard let arguments = site.arguments else {
 					// A declaration keeps its own type for a parameter the text did not change.
-					parts = new.map { parameter in
+					let parts = new.map { parameter in
 						let same = old.first { $0.name == parameter.name }?.text == parameter.text
 						return same ? site.parameters?.first { $0.name == parameter.name }?.text ?? parameter.text : parameter.text
 					}
+					done.append((site, Self.layout(parts, replacing: site.text)))
 					if let doc = site.doc, let text = Self.doc(doc.text, old: old, new: new), text != doc.text {
 						replaced.insert(doc.text.lowercased())
 						edits[file, default: []].append(Edit(range: doc.range, text: text))
 					}
+					continue
 				}
-				edits[file, default: []].append(Edit(range: site.inner, text: Self.layout(parts, replacing: site.text)))
+				if site.guessed, !Self.fits(arguments, old) { continue }
+				let plain = try Self.arguments(arguments, old: old, new: new, oldIndex: oldIndex, readsArguments: readsArguments)
+				if plain == arguments.map(\.written) { continue }
+				let base = Int(site.inner.lowerBound)
+				let inside = done.filter { site.inner.lowerBound <= $0.site.inner.lowerBound && $0.site.inner.upperBound <= site.inner.upperBound }
+				let moved = inside.map { (range: (Int($0.site.inner.lowerBound) - base)..<(Int($0.site.inner.upperBound) - base), text: $0.text) }
+				let parts = try Self.arguments(arguments.map { $0.applying(moved) }, old: old, new: new, oldIndex: oldIndex,
+				                               readsArguments: readsArguments)
+				done.removeAll { done in inside.contains { $0.site.inner == done.site.inner } }
+				done.append((site, Self.layout(parts, replacing: site.text)))
+			}
+			for (site, text) in done {
+				replaced.insert(site.text.lowercased())
+				edits[file, default: []].append(Edit(range: site.inner, text: text))
 			}
 		}
 		return Plan(edits: edits, replaced: replaced)
+	}
+
+	/// Whether a call with these arguments can be a call of the function.
+	private static func fits(_ arguments: [Argument], _ old: [Parameter]) -> Bool {
+		arguments.contains { $0.name != nil } || (arguments.count >= old.filter { $0.defaultText == nil }.count && arguments.count <= old.count)
+	}
+
+	/// Whether the text names a type, constant or class that another file may not see by this name.
+	static func hasNames(_ text: String) -> Bool {
+		let tree = PHPParser.parse(Array("<?php \(text);".utf8))
+		let plain: Set<String> = ["true", "false", "null", "int", "string", "bool", "float", "array", "mixed", "iterable", "callable",
+		                          "object", "void", "never", "public", "protected", "private", "readonly"]
+		return tree.tokens.contains {
+			($0.kind == .ident || $0.kind == .name) && !plain.contains(tree.text(of: $0).lowercased()) && !tree.text(of: $0).hasPrefix("\\")
+		}
 	}
 
 	/// The arguments of a call for the new parameters. Named ones stay named.
@@ -351,6 +416,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		let order = slots.compactMap { slot in slot.from.flatMap { arguments[$0].impure ? $0 : nil } }
 		if order != order.sorted() { throw Refusal.sideEffects }
 		while let last = slots.last, !last.given, last.skippable { slots.removeLast() }
+		// A default written into a call is read where the call is.
+		if slots.contains(where: { !$0.given && Self.hasNames($0.text) }) { throw Refusal.needsQualified }
 		var result: [String] = []
 		// After the first named argument, or the first one left out, the rest is named too.
 		let start = slots.contains { $0.label } ? slots.firstIndex { $0.label || (!$0.given && $0.skippable) } : nil
@@ -493,14 +560,19 @@ nonisolated private extension PHPSyntaxTree {
 	/// The arguments, nil when one is unpacked or a first-class callable.
 	func arguments(of list: Int) -> [PHPChangeSignature.Argument]? {
 		var result: [PHPChangeSignature.Argument] = []
+		let open = Int(tokens[Int(nodes[list].firstToken)].end)
+		func offset(_ node: Int) -> Range<Int> {
+			Int(tokens[Int(nodes[node].firstToken)].start) - open..<Int(tokens[Int(nodes[node].endToken) - 1].end) - open
+		}
 		for part in children(of: list) {
 			guard nodes[part].kind == .argument else {
-				result.append(.init(text: text(of: part), name: nil, impure: isImpure(part)))
+				result.append(.init(text: text(of: part), offset: offset(part), name: nil, impure: isImpure(part)))
 				continue
 			}
 			let inner = children(of: part)
 			guard !nodes[part].modifiers.contains(.variadic), inner.count == 2 else { return nil }
-			result.append(.init(text: text(of: inner[1]), name: "$" + text(of: inner[0]), impure: isImpure(inner[1])))
+			result.append(.init(text: text(of: inner[1]), offset: offset(inner[1]), name: "$" + text(of: inner[0]),
+			                    impure: isImpure(inner[1])))
 		}
 		return result
 	}
