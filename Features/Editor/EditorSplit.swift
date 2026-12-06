@@ -245,6 +245,10 @@ extension DocumentWindow {
 			codeActions.isPHP = { [weak doc = pane.document] in
 				doc?.url.map { PHPAutoload.isPHP($0.lastPathComponent) } ?? false
 			}
+			codeActions.index = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpIndex(for: doc)
+			}
 			codeActions.formatter = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
 				return project?.phpFormatter(for: doc)

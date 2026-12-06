@@ -37,7 +37,8 @@ nonisolated public struct PHPExtractMethod: Sendable {
 	private let newline: String
 	private let braceOnNewLine: Bool
 
-	public static func prepare(source: [UInt8], selection: Range<Int>) throws -> PHPExtractMethod {
+	/// `index` tells which functions in other files take parameters by reference.
+	public static func prepare(source: [UInt8], selection: Range<Int>, index: PHPIndex? = nil) throws -> PHPExtractMethod {
 		var from = selection.lowerBound, to = selection.upperBound
 		guard from >= 0, to <= source.count, from < to else { throw Refusal.noStatements }
 		while from < to, isSpace(source[from]) { from += 1 }
@@ -74,6 +75,17 @@ nonisolated public struct PHPExtractMethod: Sendable {
 		}
 
 		var references: [String: Set<Int>] = [:]
+		if let index {
+			var called = Set<String>()
+			for at in Int(tree.nodes[statements[0]].firstToken)..<Int(tree.nodes[statements[statements.count - 1]].endToken)
+			where tree.tokens[at].kind == .ident || tree.tokens[at].kind == .name {
+				var next = at + 1
+				while next < tree.tokens.count, tree.tokens[next].isTrivia { next += 1 }
+				guard next < tree.tokens.count, tree.tokens[next].kind == .op, tree.text(of: tree.tokens[next]) == "(" else { continue }
+				called.insert(shortName(tree.text(of: tree.tokens[at])))
+			}
+			references = index.referenceParameters(named: called)
+		}
 		for index in tree.nodes.indices where [.function, .method].contains(tree.nodes[index].kind) {
 			guard let list = tree.child(index, .parameterList) else { continue }
 			for (position, parameter) in tree.children(of: list, .parameter).enumerated()
@@ -185,6 +197,10 @@ nonisolated public struct PHPExtractMethod: Sendable {
 	}
 
 	private static func isSpace(_ byte: UInt8) -> Bool { byte == 32 || byte == 9 || byte == 10 || byte == 13 }
+
+	private static func shortName(_ name: String) -> String {
+		name.lowercased().split(separator: "\\").last.map(String.init) ?? name.lowercased()
+	}
 
 	private static func methodName(_ index: Int, _ tree: PHPSyntaxTree) -> String {
 		tree.child(index, .name).map { tree.text(of: $0) } ?? ""
@@ -362,13 +378,12 @@ nonisolated public struct PHPExtractMethod: Sendable {
 				let kids = tree.children(of: index)
 				var callee = ""
 				if node.kind == .call {
-					callee = kids.first.map { tree.text(of: $0).lowercased() } ?? ""
-					if callee.hasPrefix("\\") { callee.removeFirst() }
+					callee = kids.first.map { PHPExtractMethod.shortName(tree.text(of: $0)) } ?? ""
 					if Self.scopeFunctions.contains(callee) { throw Refusal.scopeAccess }
 				} else if let list = kids.first(where: { tree.nodes[$0].kind == .argumentList }) {
 					var at = Int(tree.nodes[list].firstToken) - 1
 					while at >= 0, tree.tokens[at].isTrivia { at -= 1 }
-					if at >= 0 { callee = tree.text(of: tree.tokens[at]).lowercased() }
+					if at >= 0 { callee = PHPExtractMethod.shortName(tree.text(of: tree.tokens[at])) }
 				}
 				let everything = node.kind == .call && Self.byReferenceFunctions.contains(callee)
 				let positions = references[callee] ?? []

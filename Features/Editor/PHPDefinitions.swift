@@ -162,6 +162,10 @@ extension Project {
 		doc.text.scheduleSyntaxCheck()
 	}
 
+	func phpIndex(for doc: FileDocument) -> PHPIndex? {
+		phpContext(for: doc)?.indexer.index
+	}
+
 	private func phpContext(for doc: FileDocument, includingNEON: Bool = false, includingLatte: Bool = false) -> PHPContext? {
 		guard let indexer = php, let url = doc.url,
 		      PHPAutoload.isPHP(url.lastPathComponent) || includingNEON && PHPReading.isNEON(url.lastPathComponent)

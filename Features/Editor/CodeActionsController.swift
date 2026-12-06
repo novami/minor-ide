@@ -73,6 +73,8 @@ final class CodeActionController {
 	var local: (() -> LocalRename?)?
 	/// Whether the file is PHP (Extract Variable needs no server).
 	var isPHP: (() -> Bool)?
+	/// The project's PHP index, for what a refactoring needs to know about other files.
+	var index: (() -> PHPIndex?)?
 	/// Formatting done without a language server (PHP).
 	var formatter: (() -> LocalFormat?)?
 

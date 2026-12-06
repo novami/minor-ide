@@ -75,6 +75,28 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 		}
 	}
 
+	/// Positions of the by-reference parameters of every function and method whose short name is in
+	/// `names` (lowercase). Several declarations of one name are merged, so the answer may be too wide.
+	public func referenceParameters(named names: Set<String>) -> [String: Set<Int>] {
+		guard !names.isEmpty else { return [:] }
+		return lock.withLock {
+			var result: [String: Set<Int>] = [:]
+			func add(_ symbol: PHPSymbol) {
+				guard !symbol.referenceParameters.isEmpty else { return }
+				let full = symbol.name.lowercased()
+				let short = full.split(separator: "\\").last.map(String.init) ?? full
+				if names.contains(short) { result[short, default: []].formUnion(symbol.referenceParameters) }
+			}
+			for symbols in files.values {
+				for symbol in symbols {
+					add(symbol)
+					for member in symbol.members where member.kind == .method { add(member) }
+				}
+			}
+			return result
+		}
+	}
+
 	/// Whether anything is declared inside the namespace.
 	func hasNamespace(_ name: String) -> Bool {
 		let prefix = name.lowercased() + "\\"

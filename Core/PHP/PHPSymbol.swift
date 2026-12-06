@@ -20,4 +20,6 @@ nonisolated public struct PHPSymbol: Equatable, Sendable {
 	public var members: [PHPSymbol] = []
 	/// Of the value of a property or enum case, or what a function or method returns.
 	public var type = PHPType()
+	/// Positions of the parameters taken by reference, for functions and methods.
+	public var referenceParameters: [Int] = []
 }

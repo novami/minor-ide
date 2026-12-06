@@ -29,6 +29,7 @@ nonisolated public struct PHPSymbolCollector {
 				if let name = child(index, .name) {
 					var function = symbol(.function, scope.qualified(tree.text(of: name)), name: name, node: index)
 					function.type = returnType(of: index, owner: nil)
+					function.referenceParameters = referenceParameters(of: index)
 					symbols.append(function)
 				}
 			case .constDeclaration:
@@ -114,11 +115,19 @@ nonisolated public struct PHPSymbolCollector {
 		}
 	}
 
+	private func referenceParameters(of function: Int) -> [Int] {
+		guard let list = child(function, .parameterList) else { return [] }
+		return tree.children(of: list, .parameter).enumerated().compactMap {
+			tree.nodes[$1].modifiers.contains(.byReference) ? $0 : nil
+		}
+	}
+
 	/// A method, plus the properties promoted from constructor parameters.
 	private func addMethod(_ index: Int, to type: inout PHPSymbol) {
 		guard let name = child(index, .name) else { return }
 		var method = symbol(.method, tree.text(of: name), name: name, node: index)
 		method.type = returnType(of: index, owner: type)
+		method.referenceParameters = referenceParameters(of: index)
 		type.members.append(method)
 		guard method.name.lowercased() == "__construct", let list = child(index, .parameterList) else { return }
 		let promoting: PHPModifiers = [.public, .protected, .private, .readonly, .final, .publicSet, .protectedSet, .privateSet]

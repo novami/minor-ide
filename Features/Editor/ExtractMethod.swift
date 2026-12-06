@@ -27,10 +27,11 @@ extension CodeActionController {
 		guard canExtractMethod, let editor, let window = editor.window else { return NSSound.beep() }
 		let rope = editor.rope, version = editor.document.version
 		let selection = editor.selections.primary.range
+		let index = self.index?()
 		Task { [weak self] in
 			let source = rope.bytes(in: 0..<rope.byteCount)
 			let prepared = await Task.detached(priority: .userInitiated) {
-				Result { try PHPExtractMethod.prepare(source: source, selection: selection) }
+				Result { try PHPExtractMethod.prepare(source: source, selection: selection, index: index) }
 			}.value
 			guard let self, let editor = self.editor, editor.document.version == version else { return }
 			switch prepared {
