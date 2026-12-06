@@ -458,6 +458,7 @@
 		"menu": "Historie SQL",
 		"none": "Zatím žádné příkazy.",
 		"open": "Otevřít v novém dotazu",
+		"privacy": "Příkazy se na tomto Macu ukládají jako prostý text, včetně dat, která obsahují. Produkční připojení se nezaznamenávají.",
 		"search": "Hledat",
 		"statement": "Příkaz",
 		"time": "Čas"

@@ -692,6 +692,7 @@
 		"menu": "SQL History",
 		"none": "No statements yet.",
 		"open": "Open in New Query",
+		"privacy": "Statements are saved on this Mac as plain text, with any data they contain. Production connections are not recorded.",
 		"search": "Search",
 		"statement": "Statement",
 		"time": "Time"

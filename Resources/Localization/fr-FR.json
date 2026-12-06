@@ -425,6 +425,7 @@
 		"menu": "Historique SQL",
 		"none": "Aucune requête pour l’instant.",
 		"open": "Ouvrir dans une nouvelle requête",
+		"privacy": "Les requêtes sont enregistrées sur ce Mac en texte brut, avec les données qu’elles contiennent. Les connexions de production ne sont pas enregistrées.",
 		"search": "Rechercher",
 		"statement": "Requête",
 		"time": "Heure"
