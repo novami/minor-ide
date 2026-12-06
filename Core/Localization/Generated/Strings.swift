@@ -957,6 +957,11 @@ nonisolated extension L10n {
 			"extractSideEffects": "This expression assigns, increments, yields or throws. Moving it could change the order of effects.",
 			"extractTaken": "A variable with this name already exists in this scope.",
 			"changeSignatureButton": "Change",
+			"changeSignatureByName": {
+				"one": "{count} call on a type that is not known was changed, because no other method is called like this. Check it in the preview.",
+				"other": "{count} calls on a type that is not known were changed, because no other method is called like this. Check them in the preview."
+			},
+			"changeSignatureCheck": "Check these places by hand: {places}",
 			"changeSignatureDiffers": "Overriding methods declare other parameters. Make them equal first.",
 			"changeSignatureField": "Parameters",
 			"changeSignatureHasSubclasses": "Subclasses inherit this constructor. Change it by hand.",
@@ -1967,6 +1972,8 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum refactor {
 		public static var changeSignatureButton: String { L10n.string("refactor.changeSignatureButton") }
+		public static func changeSignatureByName(count: Int) -> String { L10n.string("refactor.changeSignatureByName", count: count) }
+		public static func changeSignatureCheck(places: some CustomStringConvertible) -> String { L10n.string("refactor.changeSignatureCheck", ["places": .text(String(describing: places))]) }
 		public static var changeSignatureDiffers: String { L10n.string("refactor.changeSignatureDiffers") }
 		public static var changeSignatureField: String { L10n.string("refactor.changeSignatureField") }
 		public static var changeSignatureHasSubclasses: String { L10n.string("refactor.changeSignatureHasSubclasses") }

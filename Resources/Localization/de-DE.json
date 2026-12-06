@@ -636,6 +636,11 @@
 		"extractSideEffects": "Dieser Ausdruck weist zu, erhöht, liefert per yield oder wirft. Das Verschieben könnte die Reihenfolge der Effekte ändern.",
 		"extractTaken": "Eine Variable mit diesem Namen gibt es in diesem Bereich schon.",
 		"changeSignatureButton": "Ändern",
+		"changeSignatureByName": {
+			"one": "{count} Aufruf auf einem unbekannten Typ wurde geändert, weil keine andere Methode so heißt. Prüfen Sie ihn in der Vorschau.",
+			"other": "{count} Aufrufe auf einem unbekannten Typ wurden geändert, weil keine andere Methode so heißt. Prüfen Sie sie in der Vorschau."
+		},
+		"changeSignatureCheck": "Prüfen Sie diese Stellen von Hand: {places}",
 		"changeSignatureDiffers": "Überschreibende Methoden deklarieren andere Parameter. Gleichen Sie sie zuerst an.",
 		"changeSignatureField": "Parameter",
 		"changeSignatureHasSubclasses": "Unterklassen erben diesen Konstruktor. Ändern Sie ihn von Hand.",

@@ -422,7 +422,11 @@ nonisolated private struct PHPQuery: Sendable {
 			return .init(uri: url(of: file).absoluteString, version: nil, edits: list, expected: nil, expectedTexts: plan.replaced)
 		}
 		var remarks: [String] = []
+		if prepared.change.byName > 0 { remarks.append(Strings.refactor.changeSignatureByName(count: prepared.change.byName)) }
 		if prepared.change.uncertain > 0 { remarks.append(Strings.codeActions.uncertainPlaces(count: prepared.change.uncertain)) }
+		if !prepared.change.checks.isEmpty {
+			remarks.append(Strings.refactor.changeSignatureCheck(places: prepared.change.checks.joined(separator: ", ")))
+		}
 		return WorkspaceEdit(files: files, moves: [], remarks: remarks)
 	}
 

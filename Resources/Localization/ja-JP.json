@@ -615,6 +615,10 @@
 		"extractSideEffects": "この式は代入、加算、yield、throw を行います。移動すると効果の順序が変わる可能性があります。",
 		"extractTaken": "この名前の変数はこのスコープにすでにあります。",
 		"changeSignatureButton": "変更",
+		"changeSignatureByName": {
+			"other": "型が不明な呼び出し {count} 件を変更しました。同じ名前のメソッドが他にないためです。プレビューで確認してください。"
+		},
+		"changeSignatureCheck": "次の場所は手作業で確認してください: {places}",
 		"changeSignatureDiffers": "オーバーライドするメソッドのパラメータが異なります。先にそろえてください。",
 		"changeSignatureField": "パラメータ",
 		"changeSignatureHasSubclasses": "サブクラスがこのコンストラクタを継承しています。手作業で変更してください。",

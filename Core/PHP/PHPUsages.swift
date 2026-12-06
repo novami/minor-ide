@@ -76,6 +76,8 @@ nonisolated extension PHPDefinition {
 		var mixed: [PHPUsages.Usage] = []
 		/// Accesses of the wanted kind whose target is unknown.
 		var unknown = 0
+		/// Where those accesses name the member.
+		var unknownNames: [Range<Int32>] = []
 	}
 
 	/// A local variable and the node whose body it lives in.
@@ -126,7 +128,10 @@ nonisolated extension PHPDefinition {
 			budget = 500
 			let found = resolve(token: i)
 			if found.isEmpty {
-				if isAccess(of: access) { result.unknown += 1 }
+				if isAccess(of: access) {
+					result.unknown += 1
+					result.unknownNames.append(last.range)
+				}
 				continue
 			}
 			let wantedOnes = found.count { targets.contains(.init(path: $0.path, start: $0.symbol.nameRange.lowerBound)) }

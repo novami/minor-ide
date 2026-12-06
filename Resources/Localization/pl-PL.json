@@ -678,6 +678,13 @@
 		"extractSideEffects": "To wyrażenie przypisuje, zwiększa, używa yield lub rzuca wyjątek. Przeniesienie mogłoby zmienić kolejność efektów.",
 		"extractTaken": "Zmienna o tej nazwie już istnieje w tym zakresie.",
 		"changeSignatureButton": "Zmień",
+		"changeSignatureByName": {
+			"one": "Zmieniono {count} wywołanie na nieznanym typie, bo żadna inna metoda tak się nie nazywa. Sprawdź je w podglądzie.",
+			"few": "Zmieniono {count} wywołania na nieznanym typie, bo żadna inna metoda tak się nie nazywa. Sprawdź je w podglądzie.",
+			"many": "Zmieniono {count} wywołań na nieznanym typie, bo żadna inna metoda tak się nie nazywa. Sprawdź je w podglądzie.",
+			"other": "Zmieniono {count} wywołania na nieznanym typie, bo żadna inna metoda tak się nie nazywa. Sprawdź je w podglądzie."
+		},
+		"changeSignatureCheck": "Sprawdź te miejsca ręcznie: {places}",
 		"changeSignatureDiffers": "Metody nadpisujące deklarują inne parametry. Najpierw je ujednolić.",
 		"changeSignatureField": "Parametry",
 		"changeSignatureHasSubclasses": "Podklasy dziedziczą ten konstruktor. Zmień go ręcznie.",

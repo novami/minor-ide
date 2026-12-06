@@ -678,6 +678,13 @@
 		"extractSideEffects": "Tento výraz přiřazuje, zvyšuje, yielduje nebo vyhazuje výjimku. Přesun by mohl změnit pořadí účinků.",
 		"extractTaken": "Proměnná s tímto názvem už v tomto rozsahu existuje.",
 		"changeSignatureButton": "Změnit",
+		"changeSignatureByName": {
+			"one": "{count} volání na neznámém typu se změnilo, protože se tak žádná jiná metoda nejmenuje. Zkontrolujte ho v náhledu.",
+			"few": "{count} volání na neznámém typu se změnila, protože se tak žádná jiná metoda nejmenuje. Zkontrolujte je v náhledu.",
+			"many": "{count} volání na neznámém typu se změnilo, protože se tak žádná jiná metoda nejmenuje. Zkontrolujte je v náhledu.",
+			"other": "{count} volání na neznámém typu se změnilo, protože se tak žádná jiná metoda nejmenuje. Zkontrolujte je v náhledu."
+		},
+		"changeSignatureCheck": "Tato místa zkontrolujte ručně: {places}",
 		"changeSignatureDiffers": "Přepisující metody deklarují jiné parametry. Nejdřív je sjednoťte.",
 		"changeSignatureField": "Parametry",
 		"changeSignatureHasSubclasses": "Tento konstruktor dědí potomci. Změňte ho ručně.",

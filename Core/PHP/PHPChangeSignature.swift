@@ -79,6 +79,10 @@ nonisolated public struct PHPChangeSignature: Sendable {
 	public var list: String { parameters.map(\.text).joined(separator: ", ") }
 	/// Places that may or may not mean the function. They stay as they are.
 	public let uncertain: Int
+	/// Calls on a type nobody knows that were changed, because no other method is called like this.
+	public let byName: Int
+	/// Some of the places that stay, as `file:line`.
+	public let checks: [String]
 	/// By file.
 	let sites: [String: [Site]]
 	/// Variables written in the bodies.
@@ -139,6 +143,11 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		}
 
 		var sites: [String: [Site]] = [:]
+		let unique = !isConstructor && first.symbol.kind == .method
+			&& !index.declaresMethod(named: wanted, besides: targets)
+		var byName = 0
+		var checks: [String] = []
+		let templates = files.filter { PHPReading.isLatte($0) }
 		var used: Set<String> = []
 		var uncertain = 0
 		var opaque = 0
@@ -147,7 +156,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		var declared: [[Parameter]] = []
 		var primary: [Parameter]?
 		let primaryStart = isConstructor ? targets.first?.start : first.symbol.nameRange.lowerBound
-		for file in code.sorted() {
+		for file in (code + templates).sorted() {
 			guard let text = file == path ? source : read(file) else { continue }
 			let view = PHPReading(file, text, index: index)
 			let tree = file == path ? finder.tree : PHPParser.parse(view.source)
@@ -175,11 +184,19 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			}
 			let calls = isConstructor ? classTargets : targets
 			let matches = other.matches(of: calls, named: [wanted], access: isConstructor ? [] : [.methodCall, .staticCall])
-			uncertain += matches.unknown + (isConstructor ? 0 : matches.mixed.count)
+			func note(_ range: Range<Int32>) {
+				guard checks.count < 8, let at = view.latte.map({ $0.original(range)?.lowerBound }) ?? range.lowerBound,
+				      Int(at) <= text.count else { return }
+				checks.append("\(file):\(text[..<Int(at)].count { $0 == 10 } + 1)")
+			}
+			uncertain += (unique ? 0 : matches.unknown) + (isConstructor ? 0 : matches.mixed.count)
+			if !unique { matches.unknownNames.forEach(note) }
+			if !isConstructor { matches.mixed.forEach { note($0.range) } }
+			let guessed = Set(unique ? matches.unknownNames : [])
 			let lists = tree.argumentLists
 			let ends = tree.tokenEnds
 			let imports = tree.importedRanges
-			for usage in matches.sure + (isConstructor ? matches.mixed : []) {
+			for usage in matches.sure + (isConstructor ? matches.mixed : []) + guessed.map({ PHPUsages.Usage(path: file, range: $0) }) {
 				guard let token = ends[usage.range.upperBound], !imports.contains(where: { $0.contains(Int32(token)) })
 				else { continue }
 				let next = tree.significant(after: token)
@@ -189,14 +206,27 @@ nonisolated public struct PHPChangeSignature: Sendable {
 				}
 				guard let open = next, let list = lists[open] else {
 					// Declarations are handled above, other mentions of a class are not calls.
-					if !isConstructor, !tree.isDeclarationName(token) { uncertain += 1 }
+					if !isConstructor, !tree.isDeclarationName(token) {
+						uncertain += 1
+						note(usage.range)
+					}
 					continue
 				}
 				if matches.mixed.contains(where: { $0.range == usage.range }) {
 					uncertain += 1
 					continue
 				}
-				if let arguments = tree.arguments(of: list), let site = tree.site(of: list, arguments: arguments) {
+				if let arguments = tree.arguments(of: list), var site = tree.site(of: list, arguments: arguments) {
+					// A call in a template is edited where the template spells it.
+					if let latte = view.latte {
+						guard let inner = latte.original(site.inner), Int(inner.upperBound) <= text.count,
+						      Array(text[Int(inner.lowerBound)..<Int(inner.upperBound)]) == Array(site.text.utf8) else {
+							uncertain += 1
+							continue
+						}
+						site = Site(inner: inner, text: site.text, arguments: site.arguments)
+					}
+					if guessed.contains(usage.range) { byName += 1 }
 					places[list] = site
 				} else {
 					opaque += 1
@@ -205,14 +235,16 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			if isConstructor, !declarations.isEmpty { uncertain += tree.dynamicNew }
 			if !places.isEmpty { sites[file] = Array(places.values) }
 		}
-		for file in files where !code.contains(file) {
+		for file in files where !code.contains(file) && !templates.contains(file) {
 			guard let text = read(file), PHPUsages.contains(text, Array(wanted.utf8)) else { continue }
 			uncertain += 1
+			if checks.count < 8 { checks.append(file) }
 		}
 		guard let parameters = primary ?? declared.first else { throw Refusal.unknown }
 		// Declarations of the family may differ in types and defaults, not in the variables.
 		if declared.contains(where: { $0.map(\.name) != parameters.map(\.name) }) { throw Refusal.differs }
 		return PHPChangeSignature(name: PHPDefinition.short(first.symbol.name), parameters: parameters, uncertain: uncertain,
+		                          byName: byName, checks: checks,
 		                          sites: sites, used: used, opaque: opaque, readsArguments: readsArguments)
 	}
 
