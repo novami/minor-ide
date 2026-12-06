@@ -437,6 +437,15 @@
 		"parameterInfo": "Parameterinfo",
 		"warning": "Warnung"
 	},
+	"hunks": {
+		"failed": "Git konnte das nicht ausführen.",
+		"include": "Aufnehmen",
+		"included": "Aufgenommen",
+		"menu": "Teile in Commit aufnehmen",
+		"none": "Diese Datei hat keine Textänderungen, die sich in Teile aufteilen lassen.",
+		"notIncluded": "Nicht aufgenommen",
+		"remove": "Entfernen"
+	},
 	"languageServers": {
 		"install": "Installieren",
 		"installGopls": "gopls installieren?",

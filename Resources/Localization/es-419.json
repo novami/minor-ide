@@ -437,6 +437,15 @@
 		"parameterInfo": "Información de parámetros",
 		"warning": "Advertencia"
 	},
+	"hunks": {
+		"failed": "Git no pudo hacerlo.",
+		"include": "Incluir",
+		"included": "Incluido",
+		"menu": "Incluir partes en el commit",
+		"none": "Este archivo no tiene cambios de texto que se puedan dividir en partes.",
+		"notIncluded": "No incluido",
+		"remove": "Quitar"
+	},
 	"languageServers": {
 		"install": "Instalar",
 		"installGopls": "¿Instalar gopls?",

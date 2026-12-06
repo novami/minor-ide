@@ -36,6 +36,32 @@ final class GitChangesTests: XCTestCase {
 		try git.discard(change, in: root, trash: { try FileManager.default.removeItem(at: $0) }).get()
 	}
 
+	func testStageAndUnstageOneHunk() throws {
+		let base = (1...30).map { "line \($0)" }
+		try write("h.txt", base.joined(separator: "\n") + "\n")
+		_ = try git.stage(["h.txt"], in: root).get()
+		_ = try git.commit(message: "base", amend: false, in: root).get()
+		var edited = base
+		edited[1] = "first"
+		edited[27] = "last"
+		try write("h.txt", edited.joined(separator: "\n") + "\n")
+
+		let open = try git.hunks(of: "h.txt", staged: false, in: root).get()
+		XCTAssertEqual(open.hunks.count, 2)
+		_ = try git.apply(open.hunks[1], of: open, staged: false, in: root).get()
+		var half = base
+		half[27] = "last"
+		XCTAssertEqual(git.contents(path: "h.txt", at: "", in: root), Data((half.joined(separator: "\n") + "\n").utf8))
+		XCTAssertEqual(read("h.txt"), edited.joined(separator: "\n") + "\n")
+
+		let staged = try git.hunks(of: "h.txt", staged: true, in: root).get()
+		XCTAssertEqual(staged.hunks.count, 1)
+		_ = try git.apply(staged.hunks[0], of: staged, staged: true, in: root).get()
+		XCTAssertEqual(git.contents(path: "h.txt", at: "", in: root), git.headContents(path: "h.txt", in: root))
+		// A hunk the index no longer matches fails instead of staging something else.
+		if case .success = git.apply(open.hunks[1], of: open, staged: true, in: root) { XCTFail("unstaged a missing hunk") }
+	}
+
 	func testStageUnstageAndCommit() throws {
 		try write("a b*.txt", "one\n")
 		XCTAssertEqual(try changes(), [GitChange(path: "a b*.txt", original: nil, kind: .untracked, staging: .none,

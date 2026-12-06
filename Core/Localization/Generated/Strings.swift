@@ -709,6 +709,15 @@ nonisolated extension L10n {
 			"parameterInfo": "Parameter Info",
 			"warning": "Warning"
 		},
+		"hunks": {
+			"failed": "Git could not do that.",
+			"include": "Include",
+			"included": "Included",
+			"menu": "Include Parts in Commit",
+			"none": "This file has no text changes that can be split into parts.",
+			"notIncluded": "Not included",
+			"remove": "Remove"
+		},
 		"languageServers": {
 			"install": "Install",
 			"installGopls": "Install gopls?",
@@ -1772,6 +1781,15 @@ nonisolated public enum Strings {
 		public static var information: String { L10n.string("hover.information") }
 		public static var parameterInfo: String { L10n.string("hover.parameterInfo") }
 		public static var warning: String { L10n.string("hover.warning") }
+	}
+	nonisolated public enum hunks {
+		public static var failed: String { L10n.string("hunks.failed") }
+		public static var include: String { L10n.string("hunks.include") }
+		public static var included: String { L10n.string("hunks.included") }
+		public static var menu: String { L10n.string("hunks.menu") }
+		public static var none: String { L10n.string("hunks.none") }
+		public static var notIncluded: String { L10n.string("hunks.notIncluded") }
+		public static var remove: String { L10n.string("hunks.remove") }
 	}
 	nonisolated public enum languageServers {
 		public static var install: String { L10n.string("languageServers.install") }
