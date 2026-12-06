@@ -300,6 +300,8 @@ final class Project {
 	/// Database connections, their browser in the right panel and the SQL results.
 	private(set) lazy var databases = DatabaseWorkspace(project: self)
 	private(set) lazy var databaseBrowser = DatabaseBrowser(project: self)
+	/// What the SQL editors complete from.
+	let sqlSchema = SQLSchemaCache()
 	var query: QueryPanel { made(&madeQuery) { QueryPanel(workspace: databases) } }
 	private(set) var madeQuery: QueryPanel?
 	/// Back and Forward of the project's windows.
