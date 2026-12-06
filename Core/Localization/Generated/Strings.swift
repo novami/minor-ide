@@ -745,6 +745,7 @@ nonisolated extension L10n {
 			"duplicateLine": "Duplicate Line",
 			"edit": "Edit",
 			"enterFullScreen": "Enter Full Screen",
+			"extractMethod": "Extract Method…",
 			"extractVariable": "Extract Variable…",
 			"file": "File",
 			"findAndReplace": "Find and Replace…",
@@ -937,6 +938,16 @@ nonisolated extension L10n {
 			"extractInString": "Select the whole string, not a part of it.",
 			"extractInvalidName": "This is not a valid variable name.",
 			"extractLoop": "This expression runs on every pass of a loop. Moving it before the loop would change what the program does.",
+			"extractMethodControlFlow": "The selection contains return (other than the last statement), break, continue, yield or goto that a new method cannot keep.",
+			"extractMethodInClosure": "The selection is inside a closure. Extract Method works on methods and functions.",
+			"extractMethodInvalidName": "This is not a valid method name.",
+			"extractMethodName": "Name of the new method",
+			"extractMethodNoStatements": "Select one or more complete statements.",
+			"extractMethodNotExtractable": "This code cannot be moved into a method here.",
+			"extractMethodNotInFunction": "The selection is not inside a method or function.",
+			"extractMethodReference": "The selection changes a variable by reference, which a new method cannot do.",
+			"extractMethodScope": "The selection uses global, static, unset, compact, extract, include or variable variables, which a new method cannot reproduce.",
+			"extractMethodTaken": "A method or function with this name already exists.",
 			"extractName": "Name of the new variable",
 			"extractNoBlock": "The statement is not inside braces. Add them first.",
 			"extractNoExpression": "Select exactly one complete expression.",
@@ -1740,6 +1751,7 @@ nonisolated public enum Strings {
 		public static var duplicateLine: String { L10n.string("menu.duplicateLine") }
 		public static var edit: String { L10n.string("menu.edit") }
 		public static var enterFullScreen: String { L10n.string("menu.enterFullScreen") }
+		public static var extractMethod: String { L10n.string("menu.extractMethod") }
 		public static var extractVariable: String { L10n.string("menu.extractVariable") }
 		public static var file: String { L10n.string("menu.file") }
 		public static var findAndReplace: String { L10n.string("menu.findAndReplace") }
@@ -1920,6 +1932,16 @@ nonisolated public enum Strings {
 		public static var extractInString: String { L10n.string("refactor.extractInString") }
 		public static var extractInvalidName: String { L10n.string("refactor.extractInvalidName") }
 		public static var extractLoop: String { L10n.string("refactor.extractLoop") }
+		public static var extractMethodControlFlow: String { L10n.string("refactor.extractMethodControlFlow") }
+		public static var extractMethodInClosure: String { L10n.string("refactor.extractMethodInClosure") }
+		public static var extractMethodInvalidName: String { L10n.string("refactor.extractMethodInvalidName") }
+		public static var extractMethodName: String { L10n.string("refactor.extractMethodName") }
+		public static var extractMethodNoStatements: String { L10n.string("refactor.extractMethodNoStatements") }
+		public static var extractMethodNotExtractable: String { L10n.string("refactor.extractMethodNotExtractable") }
+		public static var extractMethodNotInFunction: String { L10n.string("refactor.extractMethodNotInFunction") }
+		public static var extractMethodReference: String { L10n.string("refactor.extractMethodReference") }
+		public static var extractMethodScope: String { L10n.string("refactor.extractMethodScope") }
+		public static var extractMethodTaken: String { L10n.string("refactor.extractMethodTaken") }
 		public static var extractName: String { L10n.string("refactor.extractName") }
 		public static var extractNoBlock: String { L10n.string("refactor.extractNoBlock") }
 		public static var extractNoExpression: String { L10n.string("refactor.extractNoExpression") }
