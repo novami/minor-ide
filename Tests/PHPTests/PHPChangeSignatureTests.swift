@@ -60,11 +60,50 @@ final class PHPChangeSignatureTests: XCTestCase {
 		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a) { return $a; }\n", to: "")) {
 			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .inUse("$a"), "\($0)")
 		}
-		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a) {}\nfoo(a: 1);\n", to: "")) {
+		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a, $b) {}\nfoo(1, ...$x);\n", to: "$b, $a")) {
 			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .unsupportedCalls(1), "\($0)")
+		}
+		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a, $b) {}\nfoo(g(), 2);\n", to: "$b")) {
+			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .sideEffects, "\($0)")
+		}
+		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a, $b) {}\nfoo(g(), h());\n", to: "$b, $a")) {
+			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .sideEffects, "\($0)")
 		}
 		XCTAssertThrowsError(try changed("<?php\nclass A { function __cons^truct($a) {} }\nclass B extends A {}\n", to: "")) {
 			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .hasSubclasses, "\($0)")
 		}
+	}
+
+	func testNamedArgumentsDocCommentAndOverrideTypes() throws {
+		let result = try changed("""
+		<?php
+		class A {
+			/**
+			 * Runs.
+			 *
+			 * @param int $a First
+			 * @param string $b Second
+			 * @return void
+			 */
+			function ru^n(int $a, string $b = 'x', $c = 1) {}
+		}
+		(new A)->run(1, c: 3);
+		(new A)->run(b: 'y', a: 2);
+		""", to: "$c = 1, string $b = 'x'", ["B.php": "<?php\nclass B extends A { function run(float $a, ?string $b = null, $c = 1) {} }\n"])
+		XCTAssertEqual(result["main.php"], """
+		<?php
+		class A {
+			/**
+			 * Runs.
+			 *
+			 * @param string $b Second
+			 * @return void
+			 */
+			function run($c = 1, string $b = 'x') {}
+		}
+		(new A)->run(c: 3);
+		(new A)->run(b: 'y');
+		""")
+		XCTAssertEqual(result["B.php"], "<?php\nclass B extends A { function run($c = 1, ?string $b = null) {} }\n")
 	}
 }

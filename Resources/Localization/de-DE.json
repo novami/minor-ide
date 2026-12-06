@@ -646,11 +646,12 @@
 		"changeSignatureNeedsDefault": "{name} ist neu und braucht einen Standardwert, den bestehende Aufrufe weglassen können.",
 		"changeSignatureOutsideProject": "Diese Funktion ist außerhalb des Projekts deklariert.",
 		"changeSignatureTitle": "„{name}“ ändern",
+		"changeSignatureSideEffects": "Ein Argument, das etwas aufruft oder zuweist, würde entfallen oder in anderer Reihenfolge ausgeführt. Ändern Sie diese Aufrufe von Hand.",
 		"changeSignatureUnknown": "Setzen Sie den Cursor auf eine Funktion, Methode oder einen Konstruktor dieses Projekts.",
 		"changeSignatureUnsupported": "Magische Methoden und variadische Parameter lassen sich nicht ändern.",
 		"changeSignatureUnsupportedCalls": {
-			"one": "{count} Aufruf verwendet benannte oder entpackte Argumente oder zu viele Argumente und lässt sich nicht ändern.",
-			"other": "{count} Aufrufe verwenden benannte oder entpackte Argumente oder zu viele Argumente und lassen sich nicht ändern."
+			"one": "{count} Aufruf verwendet entpackte Argumente, zu viele Argumente oder einen unbekannten Namen und lässt sich nicht ändern.",
+			"other": "{count} Aufrufe verwenden entpackte Argumente, zu viele Argumente oder einen unbekannten Namen und lassen sich nicht ändern."
 		},
 		"moveClassButton": "Verschieben",
 		"moveClassField": "Neuer Namespace",

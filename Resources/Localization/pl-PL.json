@@ -688,13 +688,14 @@
 		"changeSignatureNeedsDefault": "{name} jest nowy, więc potrzebuje wartości domyślnej, którą istniejące wywołania mogą pominąć.",
 		"changeSignatureOutsideProject": "Ta funkcja jest zadeklarowana poza projektem.",
 		"changeSignatureTitle": "Zmień „{name}”",
+		"changeSignatureSideEffects": "Argument, który coś wywołuje lub przypisuje, zostałby pominięty albo wykonany w innej kolejności. Zmień te wywołania ręcznie.",
 		"changeSignatureUnknown": "Ustaw kursor na funkcji, metodzie lub konstruktorze tego projektu.",
 		"changeSignatureUnsupported": "Metod magicznych i parametrów wariadycznych nie można zmieniać.",
 		"changeSignatureUnsupportedCalls": {
-			"one": "{count} wywołanie używa argumentów nazwanych lub rozpakowanych albo ma ich za dużo i nie można go zmienić.",
-			"few": "{count} wywołania używają argumentów nazwanych lub rozpakowanych albo mają ich za dużo i nie można ich zmienić.",
-			"many": "{count} wywołań używa argumentów nazwanych lub rozpakowanych albo ma ich za dużo i nie można ich zmienić.",
-			"other": "{count} wywołania używa argumentów nazwanych lub rozpakowanych albo ma ich za dużo i nie można ich zmienić."
+			"one": "{count} wywołanie używa argumentów rozpakowanych, zbyt wielu argumentów lub nieznanej nazwy i nie można go zmienić.",
+			"few": "{count} wywołania używają argumentów rozpakowanych, zbyt wielu argumentów lub nieznanej nazwy i nie można ich zmienić.",
+			"many": "{count} wywołań używa argumentów rozpakowanych, zbyt wielu argumentów lub nieznanej nazwy i nie można ich zmienić.",
+			"other": "{count} wywołania używa argumentów rozpakowanych, zbyt wielu argumentów lub nieznanej nazwy i nie można ich zmienić."
 		},
 		"moveClassButton": "Przenieś",
 		"moveClassField": "Nowa przestrzeń nazw",

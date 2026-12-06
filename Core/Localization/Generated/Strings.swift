@@ -967,11 +967,12 @@ nonisolated extension L10n {
 			"changeSignatureNeedsDefault": "{name} is new, so it needs a default value that existing calls can leave out.",
 			"changeSignatureOutsideProject": "This function is declared outside the project.",
 			"changeSignatureTitle": "Change “{name}”",
+			"changeSignatureSideEffects": "An argument that calls or assigns something would be dropped or run in another order. Change those calls by hand.",
 			"changeSignatureUnknown": "Place the caret on a function, method or constructor of this project.",
 			"changeSignatureUnsupported": "Magic methods and variadic parameters cannot be changed.",
 			"changeSignatureUnsupportedCalls": {
-				"one": "{count} call uses named or unpacked arguments, or too many arguments, and cannot be changed.",
-				"other": "{count} calls use named or unpacked arguments, or too many arguments, and cannot be changed."
+				"one": "{count} call uses unpacked arguments, too many arguments or an unknown name and cannot be changed.",
+				"other": "{count} calls use unpacked arguments, too many arguments or an unknown name and cannot be changed."
 			},
 			"moveClassButton": "Move",
 			"moveClassField": "New namespace",
@@ -1975,6 +1976,7 @@ nonisolated public enum Strings {
 		public static var changeSignatureMissingArgument: String { L10n.string("refactor.changeSignatureMissingArgument") }
 		public static func changeSignatureNeedsDefault(name: some CustomStringConvertible) -> String { L10n.string("refactor.changeSignatureNeedsDefault", ["name": .text(String(describing: name))]) }
 		public static var changeSignatureOutsideProject: String { L10n.string("refactor.changeSignatureOutsideProject") }
+		public static var changeSignatureSideEffects: String { L10n.string("refactor.changeSignatureSideEffects") }
 		public static func changeSignatureTitle(name: some CustomStringConvertible) -> String { L10n.string("refactor.changeSignatureTitle", ["name": .text(String(describing: name))]) }
 		public static var changeSignatureUnknown: String { L10n.string("refactor.changeSignatureUnknown") }
 		public static var changeSignatureUnsupported: String { L10n.string("refactor.changeSignatureUnsupported") }
