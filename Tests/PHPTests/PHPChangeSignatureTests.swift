@@ -168,7 +168,7 @@ final class PHPChangeSignatureTests: XCTestCase {
 			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .needsQualified, "\($0)")
 		}
 		let magic = try changed("<?php\nclass A { function ru^n($a, $b) {} }\n", to: "$b, $a", [
-			"m.php": "<?php\nclass M { function __call($n, $a) {} }\n",
+			"m.php": "<?php\nclass M { function __call($n, $a) { return $this->{'x' . $n}($a); } }\n",
 			"u.php": "<?php\nfunction t($x) { $x->run(3, 4); }\n",
 		])
 		XCTAssertNil(magic["u.php"])
@@ -218,5 +218,23 @@ final class PHPChangeSignatureTests: XCTestCase {
 			"c.neon": "services:\n\tbase:\n\t\tfactory: App\\Foo\n\tchild:\n\t\textends: base\n\t\tsetup:\n\t\t\t- run(1, 2)\n\tother:\n\t\tfactory: App\\Bar\n\t\tsetup:\n\t\t\t- run(7, 8)\ndecorator:\n\tApp\\Foo:\n\t\tsetup:\n\t\t\t- run(3, 4)\n\tApp\\Bar:\n\t\tsetup:\n\t\t\t- run(5, 6)\n",
 		])
 		XCTAssertEqual(result["c.neon"], "services:\n\tbase:\n\t\tfactory: App\\Foo\n\tchild:\n\t\textends: base\n\t\tsetup:\n\t\t\t- run(2, 1)\n\tother:\n\t\tfactory: App\\Bar\n\t\tsetup:\n\t\t\t- run(7, 8)\ndecorator:\n\tApp\\Foo:\n\t\tsetup:\n\t\t\t- run(4, 3)\n\tApp\\Bar:\n\t\tsetup:\n\t\t\t- run(5, 6)\n")
+	}
+
+	func testForwardingCallAndFactoryOwners() throws {
+		let u = "<?php\nfunction t($x) { $x->run(3, 4); }\n"
+		let forwards = try changed("<?php\nclass A { function ru^n($a, $b) {} }\n", to: "$b, $a", [
+			"m.php": "<?php\nclass P { function __call($name, $args) { return call_user_func_array([$this->inner, $name], $args); } }\n",
+			"u.php": u,
+		])
+		XCTAssertEqual(forwards["u.php"], "<?php\nfunction t($x) { $x->run(4, 3); }\n")
+		let renames = try changed("<?php\nclass A { function ru^n($a, $b) {} }\n", to: "$b, $a", [
+			"m.php": "<?php\nclass P { function __call($name, $args) { return $this->{'do' . $name}($args); } }\n",
+			"u.php": u,
+		])
+		XCTAssertNil(renames["u.php"])
+		let result = try changed("<?php\nnamespace App;\nclass Foo { function ru^n($a, $b) {} }\nclass Bar { function run($a, $b) {} }\nclass Maker { function create(): Foo {} }\ninterface IFactory { function create(): Foo; }\n", to: "$b, $a", [
+			"c.neon": "services:\n\tmaker: App\\Maker\n\ta:\n\t\tfactory: @maker::create\n\t\tsetup:\n\t\t\t- run(1, 2)\n\tb:\n\t\tfactory: App\\IFactory\n\t\tsetup:\n\t\t\t- run(3, 4)\n\tc:\n\t\tfactory: App\\Bar\n\t\tsetup:\n\t\t\t- run(5, 6)\n",
+		])
+		XCTAssertEqual(result["c.neon"], "services:\n\tmaker: App\\Maker\n\ta:\n\t\tfactory: @maker::create\n\t\tsetup:\n\t\t\t- run(2, 1)\n\tb:\n\t\tfactory: App\\IFactory\n\t\tsetup:\n\t\t\t- run(4, 3)\n\tc:\n\t\tfactory: App\\Bar\n\t\tsetup:\n\t\t\t- run(5, 6)\n")
 	}
 }
