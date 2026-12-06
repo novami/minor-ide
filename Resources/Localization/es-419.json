@@ -424,6 +424,7 @@
 		"menu": "Historial de SQL",
 		"none": "Aún no hay sentencias.",
 		"open": "Abrir en una consulta nueva",
+		"privacy": "Las sentencias se guardan en este Mac como texto sin cifrar, con los datos que contengan. Las conexiones de producción no se registran.",
 		"search": "Buscar",
 		"statement": "Sentencia",
 		"time": "Hora"

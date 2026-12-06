@@ -16,6 +16,7 @@ final class SQLHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 	private let detail: NSTextView
 	private let buttons = [NSButton(), NSButton(), NSButton()]
 	private let emptyLabel = NSTextField(wrappingLabelWithString: Strings.history.none)
+	private let note = NSTextField(wrappingLabelWithString: Strings.history.privacy)
 
 	private static let dateFormat: DateFormatter = {
 		let f = DateFormatter()
@@ -72,7 +73,9 @@ final class SQLHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 		}
 		let bar = NSStackView(views: buttons)
 		let content = NSView()
-		for view in [search, split, bar, emptyLabel] as [NSView] {
+		note.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		note.textColor = .secondaryLabelColor
+		for view in [search, split, bar, note, emptyLabel] as [NSView] {
 			view.translatesAutoresizingMaskIntoConstraints = false
 			content.addSubview(view)
 		}
@@ -83,7 +86,10 @@ final class SQLHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 			split.topAnchor.constraint(equalTo: search.bottomAnchor, constant: 10),
 			split.leadingAnchor.constraint(equalTo: content.leadingAnchor),
 			split.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-			bar.topAnchor.constraint(equalTo: split.bottomAnchor, constant: 12),
+			note.topAnchor.constraint(equalTo: split.bottomAnchor, constant: 10),
+			note.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 12),
+			note.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -12),
+			bar.topAnchor.constraint(equalTo: note.bottomAnchor, constant: 10),
 			bar.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
 			bar.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -16),
 			emptyLabel.centerXAnchor.constraint(equalTo: list.centerXAnchor),

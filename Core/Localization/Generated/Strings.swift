@@ -696,6 +696,7 @@ nonisolated extension L10n {
 			"menu": "SQL History",
 			"none": "No statements yet.",
 			"open": "Open in New Query",
+			"privacy": "Statements are saved on this Mac as plain text, with any data they contain. Production connections are not recorded.",
 			"search": "Search",
 			"statement": "Statement",
 			"time": "Time"
@@ -1760,6 +1761,7 @@ nonisolated public enum Strings {
 		public static var menu: String { L10n.string("history.menu") }
 		public static var none: String { L10n.string("history.none") }
 		public static var `open`: String { L10n.string("history.open") }
+		public static var privacy: String { L10n.string("history.privacy") }
 		public static var search: String { L10n.string("history.search") }
 		public static var statement: String { L10n.string("history.statement") }
 		public static var time: String { L10n.string("history.time") }
