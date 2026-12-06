@@ -294,6 +294,27 @@ nonisolated struct Hierarchy {
 		return result
 	}
 
+	/// The class a method of the named type returns, lowercase, nil when it is not one class.
+	/// The type itself when the method is declared to return `static` or `self`.
+	func returnClass(of method: String, in name: String) -> String? {
+		let entries = byName[name.lowercased()] ?? index.declarations(of: name, in: .type).map { ($0.path, $0.symbol) }
+		for entry in entries {
+			for type in closure(of: entry) {
+				guard let found = type.symbol.members.first(where: { $0.kind == .method && $0.name.lowercased() == method }) else { continue }
+				let classes = found.type.classes
+				if classes.count == 1, classes[0] != "static" { return classes[0].lowercased() }
+				return classes.count == 1 || classes.isEmpty ? name.lowercased() : nil
+			}
+		}
+		return nil
+	}
+
+	/// Whether the named type is an interface.
+	func isInterface(_ name: String) -> Bool {
+		(byName[name.lowercased()] ?? index.declarations(of: name, in: .type).map { ($0.path, $0.symbol) })
+			.contains { $0.symbol.kind == .interfaceType }
+	}
+
 	/// Whether the named type is one of `classes` (lowercase) or has one of them among its parents, interfaces and traits.
 	func derives(_ name: String, from classes: Set<String>) -> Bool {
 		let entries = byName[name.lowercased()] ?? index.declarations(of: name, in: .type).map { ($0.path, $0.symbol) }

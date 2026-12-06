@@ -168,8 +168,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		}
 
 		var sites: [String: [Site]] = [:]
-		// A `__call` that only throws forwards nothing. The one of `Nette\SmartObject` also reaches `on…` properties.
-		let magic = index.declaresForwardingCall(allowingSmartObject: !wanted.hasPrefix("on"))
+		// A `__call` that throws or passes the name and the arguments on keeps the meaning of a call by name. The one of `Nette\SmartObject` also reaches `on…` properties.
+		let magic = Self.hasOpaqueMagicCall(index: index, allowingSmartObject: !wanted.hasPrefix("on"), read: read)
 		let unique = !isConstructor && first.symbol.kind == .method && !magic
 			&& !index.declaresMethod(named: wanted, besides: targets)
 		var byName = 0
@@ -286,9 +286,10 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		}
 		for file in files where PHPReading.isNEON(file) {
 			guard let text = read(file), PHPUsages.contains(text, Array(wanted.utf8)) else { continue }
-			let neon = Self.neonSites(in: text, constructor: named, method: method, classes: classes, unique: unique) {
-				classes.contains($0) || family.derives($0, from: classes)
-			}
+			let neon = Self.neonSites(
+				in: text, constructor: named, method: method, classes: classes, unique: unique,
+				returns: { family.returnClass(of: $1, in: $0) }, isInterface: { family.isInterface($0) },
+				derives: { classes.contains($0) || family.derives($0, from: classes) })
 			if !neon.sites.isEmpty { sites[file] = neon.sites }
 			byName += neon.guessed
 			let bare = max(0, (method.map { NEONNames(source: text).calls(of: $0) } ?? 0) - neon.resolved)
@@ -560,7 +561,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 	/// The class a service of a NEON file has, from the `factory`, `create`, `class` or `type` beside `setup`,
 	/// from the service it `extends` or from the class a `decorator` is for. `key` is the token of `setup`.
 	private static func neonOwner(of key: Int, _ lines: [(indent: Int, tokens: Range<Int>)], _ tokens: [NEONParser.Token],
-	                              in source: [UInt8]) -> String? {
+	                              in source: [UInt8], returns: (String, String) -> String?,
+	                              isInterface: (String) -> Bool) -> String? {
 		func text(_ at: Int) -> String { String(decoding: source[tokens[at].range], as: UTF8.self) }
 		func isKey(_ at: Int, _ names: [String]) -> Bool {
 			at + 2 < tokens.count && tokens[at + 1].kind == .char(UInt8(ascii: ":")) && names.contains(text(at))
@@ -569,14 +571,19 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		func owner(at name: Int) -> String? {
 			guard isKey(name, ["factory", "create", "class", "type"]) else { return nil }
 			var written = text(name + 2)
-			// `@name` is a service, `@Class\Name` a type.
-			if written.hasPrefix("@") {
-				written.removeFirst()
-				if !written.contains("\\") { return nil }
-			}
+			// `@name` is a service, `@Class\Name` a type, `Class::method` makes what the method returns.
+			let service = written.hasPrefix("@") && !written.contains("\\")
+			if written.hasPrefix("@") { written.removeFirst() }
 			if written.hasPrefix("\\") { written.removeFirst() }
-			return written.contains("::") ? nil : written.lowercased()
+			let parts = written.components(separatedBy: "::")
+			guard parts.count <= 2 else { return nil }
+			let type = service ? serviceClass(parts[0]) : parts[0].lowercased()
+			guard let type else { return nil }
+			if parts.count == 2 { return returns(type, parts[1].lowercased()) }
+			// An interface of a factory makes what its `create` returns.
+			return isInterface(type) ? returns(type, "create") ?? type : type
 		}
+		func serviceClass(_ name: String) -> String? { service(named: name, depth: 1) }
 		/// The lines around `number` that are as deep as it is.
 		func neighbours(_ number: Int) -> [Int] {
 			let indent = lines[number].indent
@@ -622,7 +629,11 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			}
 			at -= 1
 		}
-		if at >= 0, tokens[at].kind != .newline, let found = (at + 1..<tokens.count).lazy.compactMap({ owner(at: $0) }).first { return found }
+		if at >= 0, tokens[at].kind != .newline {
+			for candidate in at + 1..<tokens.count where tokens[candidate].kind != .newline {
+				if let found = owner(at: candidate) { return found }
+			}
+		}
 		// Written in lines: the keys of the same indentation.
 		guard let number = lines.firstIndex(where: { $0.tokens.contains(key) }) else { return nil }
 		if let found = ownerOf(keys: neighbours(number), depth: 0) { return found }
@@ -640,6 +651,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 	/// Calls written as `setup: - name(…)`. They belong to the class of their service. Without a known
 	/// class they are the calls of the method when nothing else has its name (`guessed`).
 	private static func neonSetup(_ tokens: [NEONParser.Token], in source: [UInt8], method: String, unique: Bool,
+	                              returns: (String, String) -> String?, isInterface: (String) -> Bool,
 	                              derives: (String) -> Bool) -> (sites: [Site], unclear: Int, resolved: Int, guessed: Int) {
 		var lines: [(indent: Int, tokens: Range<Int>)] = []
 		var start = 0
@@ -671,7 +683,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 					region += Array(lines[next].tokens)
 					next += 1
 				}
-				let owner = neonOwner(of: key, lines, tokens, in: source)
+				let owner = neonOwner(of: key, lines, tokens, in: source, returns: returns, isInterface: isInterface)
 				for at in region where tokens[at].kind == .literal && at + 1 < tokens.count {
 					guard String(decoding: source[tokens[at].range], as: UTF8.self).lowercased() == method,
 					      tokens[at + 1].kind == .char(UInt8(ascii: "(")), tokens[at + 1].range.lowerBound == tokens[at].range.upperBound,
@@ -697,7 +709,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 
 	/// The calls of a NEON file written as `Class(…)` or `Class::method(…)`. `unclear` counts the ones left alone.
 	static func neonSites(in source: [UInt8], constructor: String?, method: String?,
-	                      classes: Set<String>, unique: Bool,
+	                      classes: Set<String>, unique: Bool, returns: (String, String) -> String?, isInterface: (String) -> Bool,
 	                      derives: (String) -> Bool) -> (sites: [Site], unclear: Int, resolved: Int, guessed: Int) {
 		let tokens = NEONParser.tokens(of: source)
 		var sites: [Site] = []
@@ -719,13 +731,48 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			sites.append(site)
 		}
 		if let method {
-			let setup = neonSetup(tokens, in: source, method: method, unique: unique, derives: derives)
+			let setup = neonSetup(tokens, in: source, method: method, unique: unique, returns: returns, isInterface: isInterface,
+			                      derives: derives)
 			guessed += setup.guessed
 			sites += setup.sites
 			unclear += setup.unclear
 			resolved += setup.resolved
 		}
 		return (sites, unclear, resolved, guessed)
+	}
+
+	/// Whether a `__call` of the index does something with the name or the arguments besides passing them on.
+	private static func hasOpaqueMagicCall(index: PHPIndex, allowingSmartObject: Bool, read: (String) -> [UInt8]?) -> Bool {
+		index.magicCalls().contains { entry in
+			if entry.type.name.lowercased() == "nette\\smartobject" { return !allowingSmartObject }
+			return !passesOn(entry.member, in: entry.path, read: read)
+		}
+	}
+
+	/// A `__call` that only uses its name as the method to call (`->$name(`, `[$object, $name]`) or in an error,
+	/// and passes the arguments on or ignores both.
+	private static func passesOn(_ member: PHPSymbol, in path: String, read: (String) -> [UInt8]?) -> Bool {
+		guard let source = read(path), Int(member.range.upperBound) <= source.count else { return false }
+		let declaration = source[Int(member.range.lowerBound)..<Int(member.range.upperBound)]
+		let tree = PHPParser.parse(Array("<?php class X {\n".utf8) + declaration + Array("\n}".utf8))
+		guard let method = tree.nodes.indices.first(where: { tree.nodes[$0].kind == .method }),
+		      let list = tree.child(method, .parameterList) else { return false }
+		let parameters = tree.children(of: list, .parameter).compactMap { tree.child($0, .variable) }.map { tree.text(of: $0) }
+		guard parameters.count >= 2 else { return parameters.isEmpty }
+		var usesName = false, usesArguments = false
+		let arrow: Set<UInt8> = [PHPOp.arrow, PHPOp.nullsafe, PHPOp.doubleColon]
+		for at in Int(tree.nodes[list].endToken)..<Int(tree.nodes[method].endToken) where tree.tokens[at].kind == .variable {
+			let written = tree.text(of: tree.tokens[at])
+			if written == parameters[1] { usesArguments = true }
+			guard written == parameters[0] else { continue }
+			usesName = true
+			let before = tree.significant(before: at).map { tree.tokens[$0] }
+			let after = tree.significant(after: at).map { tree.tokens[$0] }
+			let isCall = before.map { $0.kind == .op && arrow.contains($0.op) } == true && after?.op == UInt8(ascii: "(")
+			let isCallable = before?.op == UInt8(ascii: ",") && after?.op == UInt8(ascii: "]")
+			if !isCall, !isCallable, !tree.isInThrow(at) { return false }
+		}
+		return usesName || !usesArguments
 	}
 
 	/// `parts` in the layout of the `text` they replace: one per line when it was.
@@ -742,6 +789,14 @@ nonisolated public struct PHPChangeSignature: Sendable {
 }
 
 nonisolated private extension PHPSyntaxTree {
+	/// Whether the statement of the token starts with `throw`.
+	func isInThrow(_ token: Int) -> Bool {
+		var at = token - 1
+		let ends = [UInt8(ascii: ";"), UInt8(ascii: "{"), UInt8(ascii: "}")]
+		while at >= 0, !(tokens[at].kind == .op && ends.contains(tokens[at].op)) { at -= 1 }
+		return significant(after: at).map { isWord($0, "throw") } ?? false
+	}
+
 	/// The next token that is not whitespace or a comment.
 	func significant(after token: Int) -> Int? {
 		tokens.indices.dropFirst(token + 1).first { !tokens[$0].isTrivia }
