@@ -83,6 +83,10 @@ nonisolated public struct PHPChangeSignature: Sendable {
 	let sites: [String: [Site]]
 	/// Variables written in the bodies.
 	private let used: Set<String>
+	/// Calls whose arguments are unpacked or left out (`f(...)`), which only stay right when parameters are appended.
+	private let opaque: Int
+	/// A body reads all its arguments, also the ones it does not declare.
+	private let readsArguments: Bool
 
 	/// The files that change.
 	public var paths: Set<String> { Set(sites.keys) }
@@ -137,7 +141,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		var sites: [String: [Site]] = [:]
 		var used: Set<String> = []
 		var uncertain = 0
-		var unsupported = 0
+		var opaque = 0
+		var readsArguments = false
 		var parsed = finder.parsed
 		var declared: [[Parameter]] = []
 		var primary: [Parameter]?
@@ -165,6 +170,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 				site.doc = tree.doc(before: node)
 				places[list] = site
 				used.formUnion(tree.variables(in: node, except: list))
+				readsArguments = readsArguments || tree.readsArguments(in: node)
 				skip.insert(Int(tree.nodes[list].firstToken))
 			}
 			let calls = isConstructor ? classTargets : targets
@@ -193,7 +199,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 				if let arguments = tree.arguments(of: list), let site = tree.site(of: list, arguments: arguments) {
 					places[list] = site
 				} else {
-					unsupported += 1
+					opaque += 1
 				}
 			}
 			if isConstructor, !declarations.isEmpty { uncertain += tree.dynamicNew }
@@ -203,12 +209,11 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			guard let text = read(file), PHPUsages.contains(text, Array(wanted.utf8)) else { continue }
 			uncertain += 1
 		}
-		if unsupported > 0 { throw Refusal.unsupportedCalls(unsupported) }
 		guard let parameters = primary ?? declared.first else { throw Refusal.unknown }
 		// Declarations of the family may differ in types and defaults, not in the variables.
 		if declared.contains(where: { $0.map(\.name) != parameters.map(\.name) }) { throw Refusal.differs }
 		return PHPChangeSignature(name: PHPDefinition.short(first.symbol.name), parameters: parameters, uncertain: uncertain,
-		                          sites: sites, used: used)
+		                          sites: sites, used: used, opaque: opaque, readsArguments: readsArguments)
 	}
 
 	/// The parameters written in `list`, nil when it is not a list.
@@ -245,6 +250,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			if parameter.promoted || used.contains(parameter.name) { throw Refusal.inUse(parameter.name) }
 		}
 		if new.map(\.text) == old.map(\.text) { return Plan(edits: [:], replaced: []) }
+		// Unpacked arguments stay right only when the old parameters keep their places.
+		if opaque > 0, !new.map(\.name).starts(with: old.map(\.name)) { throw Refusal.unsupportedCalls(opaque) }
 
 		var edits: [String: [Edit]] = [:]
 		var replaced: Set<String> = []
@@ -253,7 +260,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 				replaced.insert(site.text.lowercased())
 				let parts: [String]
 				if let arguments = site.arguments {
-					parts = try Self.arguments(arguments, old: old, new: new, oldIndex: oldIndex)
+					parts = try Self.arguments(arguments, old: old, new: new, oldIndex: oldIndex, readsArguments: readsArguments)
 					if parts == arguments.map(\.written) { continue }
 				} else {
 					// A declaration keeps its own type for a parameter the text did not change.
@@ -274,9 +281,12 @@ nonisolated public struct PHPChangeSignature: Sendable {
 
 	/// The arguments of a call for the new parameters. Named ones stay named.
 	private static func arguments(_ arguments: [Argument], old: [Parameter], new: [Parameter],
-	                              oldIndex: [String: Int]) throws -> [String] {
+	                              oldIndex: [String: Int], readsArguments: Bool) throws -> [String] {
 		let positional = arguments.filter { $0.name == nil }
-		if arguments.count > old.count { throw Refusal.unsupportedCalls(1) }
+		// Arguments beyond the parameters are dead unless the body reads them all.
+		let extras = arguments.dropFirst(old.count)
+		if !extras.isEmpty, readsArguments { throw Refusal.unsupportedCalls(1) }
+		if extras.contains(where: \.impure) { throw Refusal.sideEffects }
 		var named: [String: Int] = [:]
 		for (at, argument) in arguments.enumerated() {
 			guard let label = argument.name else { continue }
@@ -288,7 +298,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			guard let at = oldIndex[name] else { return nil }
 			return named[name] ?? (at < positional.count ? at : nil)
 		}
-		for (at, argument) in arguments.enumerated() {
+		for (at, argument) in arguments.enumerated() where at < old.count {
 			let name = argument.name ?? old[at].name
 			if !kept.contains(name), argument.impure { throw Refusal.sideEffects }
 		}
@@ -323,25 +333,40 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		return result
 	}
 
-	/// The doc comment with its `@param` lines for the new parameters, nil when it cannot be told.
+	/// The doc comment with its `@param` blocks for the new parameters, nil when it cannot be told.
+	/// A block is the tag and the lines that continue it.
 	private static func doc(_ text: String, old: [Parameter], new: [Parameter]) -> String? {
-		var lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+		let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
 		guard lines.count > 1 else { return nil }
 		func body(_ line: String) -> String { line.trimmingCharacters(in: CharacterSet(charactersIn: " \t*/")) }
-		var found: [(at: Int, name: String)] = []
+		var found: [(range: Range<Int>, name: String)] = []
 		for (at, line) in lines.enumerated() where body(line).hasPrefix("@param") {
 			guard let range = line.range(of: #"\$[A-Za-z_][A-Za-z0-9_]*"#, options: .regularExpression) else { return nil }
-			// A description over several lines moves with its tag only when it is one line.
-			if at + 1 < lines.count, let next = Optional(body(lines[at + 1])), !next.isEmpty, !next.hasPrefix("@") { return nil }
-			found.append((at, String(line[range])))
+			var end = at + 1
+			while end < lines.count - 1, !body(lines[end]).isEmpty, !body(lines[end]).hasPrefix("@") { end += 1 }
+			// The closing line belongs to no block.
+			if end == lines.count - 1, !body(lines[end]).isEmpty || !lines[end].contains("*/") { return nil }
+			found.append((at..<end, String(line[range])))
 		}
 		let names = new.map(\.name)
 		let order = names.compactMap { name in found.first { $0.name == name } }
 		let kept = found.filter { names.contains($0.name) }
-		let original = lines
-		for (slot, entry) in zip(kept, order) { lines[slot.at] = original[entry.at] }
-		let removed = Set(found.filter { !names.contains($0.name) }.map(\.at))
-		return lines.enumerated().filter { !removed.contains($0.offset) }.map(\.element).joined(separator: "\n")
+		var result: [String] = []
+		var next = 0
+		var at = 0
+		while at < lines.count {
+			if let block = found.first(where: { $0.range.lowerBound == at }) {
+				if names.contains(block.name) {
+					result += lines[order[next].range]
+					next += 1
+				}
+				at = block.range.upperBound
+			} else {
+				result.append(lines[at])
+				at += 1
+			}
+		}
+		return kept.isEmpty && found.isEmpty ? nil : result.joined(separator: "\n")
 	}
 
 	private static func normalized(_ text: String) -> String {
@@ -446,6 +471,14 @@ nonisolated private extension PHPSyntaxTree {
 			result.append(.init(text: text(of: inner[1]), name: "$" + text(of: inner[0]), impure: isImpure(inner[1])))
 		}
 		return result
+	}
+
+	/// Whether the declaration asks for all its arguments, the ones it does not declare too.
+	func readsArguments(in node: Int) -> Bool {
+		let first = Int(nodes[node].firstToken), last = Int(nodes[node].endToken)
+		return tokens[first..<last].contains {
+			$0.kind == .ident && ["func_get_args", "func_get_arg", "func_num_args"].contains(text(of: $0).lowercased())
+		}
 	}
 
 	/// Whether the expression calls, creates, assigns, steps or throws.
