@@ -199,4 +199,17 @@ final class PHPChangeSignatureTests: XCTestCase {
 		])
 		XCTAssertEqual(smart["u.php"], "<?php\nfunction t($x) { $x->run(4, 3); }\n")
 	}
+
+	func testNeonSetupInlineBulletAndUnknownOwner() throws {
+		let result = try changed("<?php\nnamespace App;\nclass Foo { function ru^n($a, $b) {} }\n", to: "$b, $a", [
+			"c.neon": "services:\n\t- factory: App\\Foo\n\t  setup:\n\t\t- run(1, 2)\n\tx: {factory: App\\Foo, setup: [run(3, 4)]}\n\ty:\n\t\tsetup:\n\t\t\t- run(5, 6)\n",
+		])
+		XCTAssertEqual(result["c.neon"], "services:\n\t- factory: App\\Foo\n\t  setup:\n\t\t- run(2, 1)\n\tx: {factory: App\\Foo, setup: [run(4, 3)]}\n\ty:\n\t\tsetup:\n\t\t\t- run(6, 5)\n")
+		// SmartObject reaches `on…` properties, so such names are not guessed.
+		let on = try changed("<?php\nclass A { function onS^ave($a, $b) {} }\n", to: "$b, $a", [
+			"m.php": "<?php\nnamespace Nette;\ntrait SmartObject { function __call($n, $a) {} }\n",
+			"u.php": "<?php\nfunction t($x) { $x->onSave(3, 4); }\n",
+		])
+		XCTAssertNil(on["u.php"])
+	}
 }
