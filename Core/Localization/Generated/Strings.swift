@@ -815,7 +815,8 @@ nonisolated extension L10n {
 			"nextBookmark": "Next Bookmark",
 			"previousBookmark": "Previous Bookmark",
 			"showBookmarks": "Show Bookmarks",
-			"moveClass": "Move Class…"
+			"moveClass": "Move Class…",
+			"changeSignature": "Change Signature…"
 		},
 		"navigation": {
 			"showAllUsages": {
@@ -955,6 +956,23 @@ nonisolated extension L10n {
 			"extractNotExtractable": "This expression cannot be moved into a variable here.",
 			"extractSideEffects": "This expression assigns, increments, yields or throws. Moving it could change the order of effects.",
 			"extractTaken": "A variable with this name already exists in this scope.",
+			"changeSignatureButton": "Change",
+			"changeSignatureDiffers": "Overriding methods declare other parameters. Make them equal first.",
+			"changeSignatureField": "Parameters",
+			"changeSignatureHasSubclasses": "Subclasses inherit this constructor. Change it by hand.",
+			"changeSignatureHint": "Edit the list. A parameter keeps its arguments while it keeps its variable. New parameters need a default value.",
+			"changeSignatureInUse": "{name} is used in the body, so it cannot be removed or added here.",
+			"changeSignatureInvalidList": "This is not a valid list of parameters.",
+			"changeSignatureMissingArgument": "A call leaves out a parameter that has no default value.",
+			"changeSignatureNeedsDefault": "{name} is new, so it needs a default value that existing calls can leave out.",
+			"changeSignatureOutsideProject": "This function is declared outside the project.",
+			"changeSignatureTitle": "Change “{name}”",
+			"changeSignatureUnknown": "Place the caret on a function, method or constructor of this project.",
+			"changeSignatureUnsupported": "Magic methods and variadic parameters cannot be changed.",
+			"changeSignatureUnsupportedCalls": {
+				"one": "{count} call uses named or unpacked arguments, or too many arguments, and cannot be changed.",
+				"other": "{count} calls use named or unpacked arguments, or too many arguments, and cannot be changed."
+			},
 			"moveClassButton": "Move",
 			"moveClassField": "New namespace",
 			"moveClassFileMoves": "The file moves to “{path}”.",
@@ -1762,6 +1780,7 @@ nonisolated public enum Strings {
 		public static var aboutMinoride: String { L10n.string("menu.aboutMinoride") }
 		public static var back: String { L10n.string("menu.back") }
 		public static var bringAllToFront: String { L10n.string("menu.bringAllToFront") }
+		public static var changeSignature: String { L10n.string("menu.changeSignature") }
 		public static var clearMenu: String { L10n.string("menu.clearMenu") }
 		public static var close: String { L10n.string("menu.close") }
 		public static var closeEditorSplit: String { L10n.string("menu.closeEditorSplit") }
@@ -1946,6 +1965,20 @@ nonisolated public enum Strings {
 		public static var skipQuestion: String { L10n.string("rebase.skipQuestion") }
 	}
 	nonisolated public enum refactor {
+		public static var changeSignatureButton: String { L10n.string("refactor.changeSignatureButton") }
+		public static var changeSignatureDiffers: String { L10n.string("refactor.changeSignatureDiffers") }
+		public static var changeSignatureField: String { L10n.string("refactor.changeSignatureField") }
+		public static var changeSignatureHasSubclasses: String { L10n.string("refactor.changeSignatureHasSubclasses") }
+		public static var changeSignatureHint: String { L10n.string("refactor.changeSignatureHint") }
+		public static func changeSignatureInUse(name: some CustomStringConvertible) -> String { L10n.string("refactor.changeSignatureInUse", ["name": .text(String(describing: name))]) }
+		public static var changeSignatureInvalidList: String { L10n.string("refactor.changeSignatureInvalidList") }
+		public static var changeSignatureMissingArgument: String { L10n.string("refactor.changeSignatureMissingArgument") }
+		public static func changeSignatureNeedsDefault(name: some CustomStringConvertible) -> String { L10n.string("refactor.changeSignatureNeedsDefault", ["name": .text(String(describing: name))]) }
+		public static var changeSignatureOutsideProject: String { L10n.string("refactor.changeSignatureOutsideProject") }
+		public static func changeSignatureTitle(name: some CustomStringConvertible) -> String { L10n.string("refactor.changeSignatureTitle", ["name": .text(String(describing: name))]) }
+		public static var changeSignatureUnknown: String { L10n.string("refactor.changeSignatureUnknown") }
+		public static var changeSignatureUnsupported: String { L10n.string("refactor.changeSignatureUnsupported") }
+		public static func changeSignatureUnsupportedCalls(count: Int) -> String { L10n.string("refactor.changeSignatureUnsupportedCalls", count: count) }
 		public static var changesInfo: String { L10n.string("refactor.changesInfo") }
 		public static var extractAssignmentTarget: String { L10n.string("refactor.extractAssignmentTarget") }
 		public static var extractConditional: String { L10n.string("refactor.extractConditional") }

@@ -1,0 +1,401 @@
+/// Changes the parameters of a function, method or constructor and every call that certainly
+/// means it. The parameters are given as the text of the list. A parameter is the same one
+/// when it keeps its variable, so a rename is not a change of signature (use Rename).
+/// Calls with named, unpacked or first-class arguments are refused, dynamic calls stay as they are.
+nonisolated public struct PHPChangeSignature: Sendable {
+	public enum Refusal: Error, Equatable {
+		/// No function, method or constructor here.
+		case unknown
+		/// Declared by PHP, a package or a file outside the project.
+		case outsideProject
+		/// Magic methods and variadic parameters.
+		case unsupported
+		/// The text is not a list of parameters.
+		case invalidList
+		/// A new parameter that calls cannot leave out.
+		case needsDefault(String)
+		/// The body uses a variable that would be removed or added.
+		case inUse(String)
+		/// Overriding methods declare other parameters.
+		case differs
+		/// A constructor that subclasses inherit.
+		case hasSubclasses
+		/// Calls with named or unpacked arguments, or more arguments than parameters.
+		case unsupportedCalls(Int)
+		/// A call without an argument for a parameter that has no default.
+		case missingArgument
+	}
+
+	public struct Edit: Equatable, Sendable {
+		public let range: Range<Int32>
+		public let text: String
+	}
+
+	public struct Plan: Equatable, Sendable {
+		/// By file, in no order.
+		public let edits: [String: [Edit]]
+		/// What the edits replace, lowercase (to check the files did not change).
+		public let replaced: Set<String>
+	}
+
+	public struct Parameter: Equatable, Sendable {
+		/// With `$`.
+		public let name: String
+		public let text: String
+		public let defaultText: String?
+		let promoted: Bool
+		let variadic: Bool
+	}
+
+	/// What lies between the brackets of a declaration or of a call.
+	struct Site: Sendable {
+		let inner: Range<Int32>
+		let text: String
+		/// The arguments of a call, nil for a declaration.
+		let arguments: [String]?
+	}
+
+	public let name: String
+	public let parameters: [Parameter]
+	/// The parameters as one line.
+	public var list: String { parameters.map(\.text).joined(separator: ", ") }
+	/// Places that may or may not mean the function. They stay as they are.
+	public let uncertain: Int
+	/// By file.
+	let sites: [String: [Site]]
+	/// Variables written in the bodies.
+	private let used: Set<String>
+
+	/// The files that change.
+	public var paths: Set<String> { Set(sites.keys) }
+
+	public static func prepare(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
+	                           files: [String], read: @escaping (String) -> [UInt8]?) throws -> PHPChangeSignature {
+		let reading = PHPReading(path, source, index: index)
+		guard reading.isPHP else { throw Refusal.unknown }
+		var finder = PHPDefinition(index: index, path: path, unsaved: read, tree: PHPParser.parse(reading.source))
+		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
+		var found = finder.find(at: offset)
+		if found.isEmpty { found = finder.header(at: offset, path: path) }
+		guard let first = found.first else { throw Refusal.unknown }
+		let own = Set(files)
+		guard found.allSatisfy({ own.contains($0.path) }) else { throw Refusal.outsideProject }
+		let code = files.filter { !PHPReading.isNEON($0) && !PHPReading.isLatte($0) }
+		let family = Hierarchy(files: code, index: index, read: read)
+
+		// What is declared, and what names its calls.
+		var targets = Set(found.map { PHPUsages.Target(path: $0.path, start: $0.symbol.nameRange.lowerBound) })
+		var wanted = PHPDefinition.short(first.symbol.name).lowercased()
+		var isConstructor = false
+		var classTargets: Set<PHPUsages.Target> = []
+		switch first.symbol.kind {
+		case .function:
+			break
+		case .method:
+			if wanted.hasPrefix("__"), wanted != "__construct" { throw Refusal.unsupported }
+			if wanted == "__construct" {
+				guard let owner = finder.owner(of: first) else { throw Refusal.unknown }
+				isConstructor = true
+				wanted = PHPDefinition.short(owner.symbol.name).lowercased()
+				classTargets = [.init(path: owner.path, start: owner.symbol.nameRange.lowerBound)]
+				if family.hasSubclass(owner.symbol.name) { throw Refusal.hasSubclasses }
+			} else {
+				let isPrivate = found.allSatisfy { $0.symbol.modifiers.contains(.private) }
+				_ = try family.expand(&targets, kind: .method, name: PHPDefinition.short(first.symbol.name), own: own,
+				                      inherited: !isPrivate)
+			}
+		case .classType:
+			guard let constructor = first.symbol.members.first(where: { $0.name.lowercased() == "__construct" }) else {
+				throw Refusal.unknown
+			}
+			isConstructor = true
+			classTargets = [.init(path: first.path, start: first.symbol.nameRange.lowerBound)]
+			targets = [.init(path: first.path, start: constructor.nameRange.lowerBound)]
+			if family.hasSubclass(first.symbol.name) { throw Refusal.hasSubclasses }
+		default:
+			throw Refusal.unknown
+		}
+
+		var sites: [String: [Site]] = [:]
+		var used: Set<String> = []
+		var uncertain = 0
+		var unsupported = 0
+		var parsed = finder.parsed
+		var declared: [[Parameter]] = []
+		for file in code.sorted() {
+			guard let text = file == path ? source : read(file) else { continue }
+			let view = PHPReading(file, text, index: index)
+			let tree = file == path ? finder.tree : PHPParser.parse(view.source)
+			var other = PHPDefinition(index: index, path: file, unsaved: read, tree: tree)
+			other.parsed = parsed
+			other.parsed[file] = PHPSymbolCollector.symbols(in: tree)
+			parsed = other.parsed
+			let declarations = tree.declarations(of: targets, in: file)
+			guard !declarations.isEmpty || PHPUsages.contains(text, Array(wanted.utf8)) else { continue }
+			var places: [Int: Site] = [:]
+			var skip: Set<Int> = []
+			for node in declarations {
+				guard let list = tree.child(node, .parameterList), let site = tree.site(of: list, arguments: nil),
+				      let parameters = Self.parameters(of: site.text) else { throw Refusal.unsupported }
+				if parameters.contains(where: \.variadic) { throw Refusal.unsupported }
+				declared.append(parameters)
+				places[list] = site
+				used.formUnion(tree.variables(in: node, except: list))
+				skip.insert(Int(tree.nodes[list].firstToken))
+			}
+			let calls = isConstructor ? classTargets : targets
+			let matches = other.matches(of: calls, named: [wanted], access: isConstructor ? [] : [.methodCall, .staticCall])
+			uncertain += matches.unknown + (isConstructor ? 0 : matches.mixed.count)
+			let lists = tree.argumentLists
+			let ends = tree.tokenEnds
+			let imports = tree.importedRanges
+			for usage in matches.sure + (isConstructor ? matches.mixed : []) {
+				guard let token = ends[usage.range.upperBound], !imports.contains(where: { $0.contains(Int32(token)) })
+				else { continue }
+				let next = tree.significant(after: token)
+				if let next, skip.contains(Int(next)) { continue }
+				if isConstructor {
+					guard let before = tree.significant(before: token), tree.isWord(before, "new") else { continue }
+				}
+				guard let open = next, let list = lists[open] else {
+					// Declarations are handled above, other mentions of a class are not calls.
+					if !isConstructor, !tree.isDeclarationName(token) { uncertain += 1 }
+					continue
+				}
+				if matches.mixed.contains(where: { $0.range == usage.range }) {
+					uncertain += 1
+					continue
+				}
+				if let arguments = tree.arguments(of: list), let site = tree.site(of: list, arguments: arguments) {
+					places[list] = site
+				} else {
+					unsupported += 1
+				}
+			}
+			if isConstructor, !declarations.isEmpty { uncertain += tree.dynamicNew }
+			if !places.isEmpty { sites[file] = Array(places.values) }
+		}
+		for file in files where !code.contains(file) {
+			guard let text = read(file), PHPUsages.contains(text, Array(wanted.utf8)) else { continue }
+			uncertain += 1
+		}
+		if unsupported > 0 { throw Refusal.unsupportedCalls(unsupported) }
+		guard let parameters = declared.first else { throw Refusal.unknown }
+		// Every declaration of the family is rewritten with the same list.
+		if declared.contains(where: { $0.map(\.text) != parameters.map(\.text) }) { throw Refusal.differs }
+		return PHPChangeSignature(name: PHPDefinition.short(first.symbol.name), parameters: parameters, uncertain: uncertain,
+		                          sites: sites, used: used)
+	}
+
+	/// The parameters written in `list`, nil when it is not a list.
+	static func parameters(of list: String) -> [Parameter]? {
+		let tree = PHPParser.parse(Array("<?php function f(\(list)\n) {}".utf8))
+		guard tree.diagnostics.isEmpty, let function = tree.child(0, .function),
+		      let parameters = tree.child(function, .parameterList) else { return nil }
+		var result: [Parameter] = []
+		for node in tree.children(of: parameters, .parameter) {
+			guard let variable = tree.child(node, .variable) else { return nil }
+			let parts = tree.children(of: node)
+			let value = parts.drop { $0 != variable }.dropFirst().first { tree.nodes[$0].kind != .propertyHook }
+			let modifiers = tree.nodes[node].modifiers
+			result.append(Parameter(name: tree.text(of: variable), text: tree.text(of: node),
+			                        defaultText: value.map { tree.text(of: $0) },
+			                        promoted: !modifiers.isDisjoint(with: [.public, .protected, .private, .readonly]),
+			                        variadic: modifiers.contains(.variadic)))
+		}
+		return result
+	}
+
+	/// The changes for the parameters in `list`. Throws when it cannot be used.
+	public func plan(to list: String) throws -> Plan {
+		guard let new = Self.parameters(of: list), Set(new.map(\.name)).count == new.count else { throw Refusal.invalidList }
+		if new.contains(where: \.variadic) { throw Refusal.unsupported }
+		let old = parameters
+		let oldIndex = Dictionary(uniqueKeysWithValues: old.enumerated().map { ($1.name, $0) })
+		for parameter in new where oldIndex[parameter.name] == nil {
+			guard parameter.defaultText != nil else { throw Refusal.needsDefault(parameter.name) }
+			if used.contains(parameter.name) { throw Refusal.inUse(parameter.name) }
+		}
+		let kept = Set(new.map(\.name))
+		for parameter in old where !kept.contains(parameter.name) {
+			if parameter.promoted || used.contains(parameter.name) { throw Refusal.inUse(parameter.name) }
+		}
+		if new.map(\.text) == old.map(\.text) { return Plan(edits: [:], replaced: []) }
+
+		var edits: [String: [Edit]] = [:]
+		var replaced: Set<String> = []
+		for (file, places) in sites {
+			for site in places {
+				replaced.insert(site.text.lowercased())
+				let parts: [String]
+				if let arguments = site.arguments {
+					parts = try Self.arguments(arguments, old: old, new: new, oldIndex: oldIndex)
+					if parts == arguments { continue }
+				} else {
+					parts = new.map(\.text)
+				}
+				edits[file, default: []].append(Edit(range: site.inner, text: Self.layout(parts, replacing: site.text)))
+			}
+		}
+		return Plan(edits: edits, replaced: replaced)
+	}
+
+	/// The arguments of a call for the new parameters.
+	private static func arguments(_ arguments: [String], old: [Parameter], new: [Parameter],
+	                              oldIndex: [String: Int]) throws -> [String] {
+		if arguments.count > old.count { throw Refusal.unsupportedCalls(1) }
+		// What may be left out at the end, because the parameter has the same default.
+		var slots: [(text: String, trailing: Bool)] = []
+		for parameter in new {
+			guard let at = oldIndex[parameter.name] else {
+				slots.append((parameter.defaultText ?? "", true))
+				continue
+			}
+			if at < arguments.count {
+				slots.append((arguments[at], false))
+			} else {
+				guard let value = old[at].defaultText else { throw Refusal.missingArgument }
+				slots.append((value, normalized(value) == parameter.defaultText.map(normalized)))
+			}
+		}
+		while let last = slots.last, last.trailing { slots.removeLast() }
+		return slots.map(\.text)
+	}
+
+	private static func normalized(_ text: String) -> String {
+		text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+	}
+
+	/// `parts` in the layout of the `text` they replace: one per line when it was.
+	static func layout(_ parts: [String], replacing text: String) -> String {
+		let isBlank: (Character) -> Bool = { $0 == " " || $0 == "\t" || $0 == "\n" || $0 == "\r" }
+		guard !parts.isEmpty else { return "" }
+		guard text.prefix(while: isBlank).contains("\n") else { return parts.joined(separator: ", ") }
+		let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+		let indent = lines.count > 1 ? String(lines[1].prefix { $0 == " " || $0 == "\t" }) : ""
+		let closing = lines.last.map { $0.allSatisfy(isBlank) ? "\n" + $0.filter { $0 == " " || $0 == "\t" } : "" } ?? ""
+		let comma = text.last(where: { !isBlank($0) }) == "," ? "," : ""
+		return "\n" + indent + parts.joined(separator: ",\n" + indent) + comma + closing
+	}
+}
+
+nonisolated private extension PHPSyntaxTree {
+	/// The next token that is not whitespace or a comment.
+	func significant(after token: Int) -> Int? {
+		tokens.indices.dropFirst(token + 1).first { !tokens[$0].isTrivia }
+	}
+
+	func significant(before token: Int) -> Int? {
+		tokens.indices.prefix(token).last { !tokens[$0].isTrivia }
+	}
+
+	func isWord(_ token: Int, _ word: String) -> Bool {
+		tokens[token].kind == .ident && text(of: tokens[token]).lowercased() == word
+	}
+
+	/// Token index of every token by where it ends.
+	var tokenEnds: [Int32: Int] {
+		var result: [Int32: Int] = [:]
+		for (i, token) in tokens.enumerated() where PHPUsages.named.contains(token.kind) { result[token.end] = i }
+		return result
+	}
+
+	/// Argument lists by the token of their opening bracket.
+	var argumentLists: [Int: Int] {
+		var result: [Int: Int] = [:]
+		for node in nodes.indices where nodes[node].kind == .argumentList { result[Int(nodes[node].firstToken)] = node }
+		return result
+	}
+
+	/// Token ranges of `use` declarations.
+	var importedRanges: [Range<Int32>] {
+		nodes.filter { $0.kind == .useDeclaration }.map { $0.firstToken..<$0.endToken }
+	}
+
+	/// Whether the token is the name in a declaration of a function, method, class or constant.
+	func isDeclarationName(_ token: Int) -> Bool {
+		guard let before = significant(before: token), tokens[before].kind == .ident else { return false }
+		return ["function", "class", "interface", "trait", "enum", "const"].contains(text(of: tokens[before]).lowercased())
+	}
+
+	/// The function and method nodes that declare one of `targets` in `file`.
+	func declarations(of targets: Set<PHPUsages.Target>, in file: String) -> [Int] {
+		nodes.indices.filter { node in
+			guard nodes[node].kind == .function || nodes[node].kind == .method,
+			      let list = child(node, .parameterList), let name = significant(before: Int(nodes[list].firstToken))
+			else { return false }
+			return targets.contains(.init(path: file, start: tokens[name].start))
+		}
+	}
+
+	/// `new self(` and `new static(`, which are not followed.
+	var dynamicNew: Int {
+		var count = 0
+		for i in tokens.indices where isWord(i, "new") {
+			guard let word = significant(after: i), isWord(word, "self") || isWord(word, "static"),
+			      let open = significant(after: word), tokens[open].kind == .op, tokens[open].op == UInt8(ascii: "(")
+			else { continue }
+			count += 1
+		}
+		return count
+	}
+
+	/// The text between the brackets of an argument or parameter list.
+	func site(of list: Int, arguments: [String]?) -> PHPChangeSignature.Site? {
+		let node = nodes[list]
+		let open = tokens[Int(node.firstToken)], close = tokens[Int(node.endToken) - 1]
+		guard node.endToken - node.firstToken >= 2, open.op == UInt8(ascii: "("), close.op == UInt8(ascii: ")")
+		else { return nil }
+		let inner = open.end..<close.start
+		let text = String(decoding: source[Int(inner.lowerBound)..<Int(inner.upperBound)], as: UTF8.self)
+		return .init(inner: inner, text: text, arguments: arguments)
+	}
+
+	/// The arguments, nil when one is named, unpacked or a first-class callable.
+	func arguments(of list: Int) -> [String]? {
+		let parts = children(of: list)
+		guard !parts.contains(where: { nodes[$0].kind == .argument }) else { return nil }
+		return parts.map { text(of: $0) }
+	}
+
+	/// Variables written in `node` outside of `list`.
+	func variables(in node: Int, except list: Int) -> Set<String> {
+		var result: Set<String> = []
+		var stack = children(of: node).filter { $0 != list }
+		while let next = stack.popLast() {
+			if nodes[next].kind == .variable { result.insert(text(of: next)) }
+			stack.append(contentsOf: children(of: next))
+		}
+		return result
+	}
+}
+
+nonisolated private extension PHPDefinition {
+	/// The function or method whose name or parameters are at `offset`.
+	func header(at offset: Int, path: String) -> [PHPIndex.Declaration] {
+		var best: (name: Int, size: Int32)?
+		for node in tree.nodes.indices where tree.nodes[node].kind == .function || tree.nodes[node].kind == .method {
+			guard let list = tree.child(node, .parameterList), let name = tree.significant(before: Int(tree.nodes[list].firstToken))
+			else { continue }
+			let start = Int(tree.tokens[name].start)
+			let end = Int(tree.tokens[Int(tree.nodes[list].endToken) - 1].end)
+			guard start <= offset, offset <= end else { continue }
+			if Int32(end - start) < best?.size ?? .max { best = (name, Int32(end - start)) }
+		}
+		guard let best else { return [] }
+		let start = tree.tokens[best.name].start
+		return members(of: PHPSymbolCollector.symbols(in: tree)).filter { $0.nameRange.lowerBound == start }
+			.map { .init(path: path, symbol: $0) }
+	}
+
+	private func members(of symbols: [PHPSymbol]) -> [PHPSymbol] {
+		symbols.flatMap { [$0] + $0.members }.filter { $0.kind == .function || $0.kind == .method }
+	}
+
+	/// The type that declares a member.
+	func owner(of member: PHPIndex.Declaration) -> PHPIndex.Declaration? {
+		let symbols = path == member.path ? parsed[path] : index.symbols(in: member.path)
+		return (symbols ?? []).first { $0.members.contains { $0.nameRange == member.symbol.nameRange } }
+			.map { .init(path: member.path, symbol: $0) }
+	}
+}

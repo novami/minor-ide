@@ -1,0 +1,70 @@
+import XCTest
+@testable import MinorIDE
+
+final class PHPChangeSignatureTests: XCTestCase {
+	/// The files after changing the function at `^` in `main.php` to take `list`.
+	private func changed(_ main: String, to list: String, _ others: [String: String] = [:]) throws -> [String: String] {
+		var bytes = Array(main.utf8)
+		let offset = try XCTUnwrap(bytes.firstIndex(of: UInt8(ascii: "^")))
+		bytes.remove(at: offset)
+		var all = others.mapValues { Array($0.utf8) }
+		all["main.php"] = bytes
+		let index = PHPIndex()
+		for (path, source) in all { index.update(path, source: source) }
+		let change = try PHPChangeSignature.prepare(at: offset, source: bytes, path: "main.php", index: index,
+		                                            files: Array(all.keys)) { all[$0] }
+		let plan = try change.plan(to: list)
+		var texts: [String: String] = [:]
+		for (path, edits) in plan.edits {
+			var text = all[path] ?? []
+			for edit in edits.sorted(by: { $0.range.lowerBound > $1.range.lowerBound }) {
+				text.replaceSubrange(Int(edit.range.lowerBound)..<Int(edit.range.upperBound), with: Array(edit.text.utf8))
+			}
+			texts[path] = String(decoding: text, as: UTF8.self)
+		}
+		return texts
+	}
+
+	func testReorderRemoveAndAddInFunctionAndCalls() throws {
+		let result = try changed("<?php\nfunction f^oo(int $a, string $b, $c = 1) {}\nfoo(1, 'x', 2);\nfoo(1, 'y');\n",
+		                         to: "string $b, int $a, $d = null")
+		XCTAssertEqual(result["main.php"],
+		               "<?php\nfunction foo(string $b, int $a, $d = null) {}\nfoo('x', 1);\nfoo('y', 1);\n")
+	}
+
+	func testMethodWithOverrideAndCallers() throws {
+		let result = try changed("<?php\ninterface I { function ru^n(int $a, int $b); }\n", to: "int $b",
+		                         ["B.php": "<?php\nclass B implements I { function run(int $a, int $b) {} }\n",
+		                          "use.php": "<?php\nfunction t(B $x) { $x->run(1, 2); }\n"])
+		XCTAssertEqual(result["main.php"], "<?php\ninterface I { function run(int $b); }\n")
+		XCTAssertEqual(result["B.php"], "<?php\nclass B implements I { function run(int $b) {} }\n")
+		XCTAssertEqual(result["use.php"], "<?php\nfunction t(B $x) { $x->run(2); }\n")
+	}
+
+	func testConstructorCalls() throws {
+		let result = try changed("<?php\nclass A { function __cons^truct(public int $a, public int $b = 2) {} }\nnew A(1, 3);\n",
+		                         to: "public int $b = 2, public int $a = 0")
+		XCTAssertEqual(result["main.php"],
+		               "<?php\nclass A { function __construct(public int $b = 2, public int $a = 0) {} }\nnew A(3, 1);\n")
+	}
+
+	func testKeepsMultilineList() throws {
+		let result = try changed("<?php\nfunction f^oo(\n\t$a,\n\t$b,\n) {}\n", to: "$b, $a")
+		XCTAssertEqual(result["main.php"], "<?php\nfunction foo(\n\t$b,\n\t$a,\n) {}\n")
+	}
+
+	func testRefusals() throws {
+		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a) {}\n", to: "$a, $x")) {
+			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .needsDefault("$x"), "\($0)")
+		}
+		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a) { return $a; }\n", to: "")) {
+			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .inUse("$a"), "\($0)")
+		}
+		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a) {}\nfoo(a: 1);\n", to: "")) {
+			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .unsupportedCalls(1), "\($0)")
+		}
+		XCTAssertThrowsError(try changed("<?php\nclass A { function __cons^truct($a) {} }\nclass B extends A {}\n", to: "")) {
+			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .hasSubclasses, "\($0)")
+		}
+	}
+}

@@ -246,7 +246,7 @@ nonisolated public struct PHPRename: Sendable {
 }
 
 /// The types of the project with what they inherit, for renaming members.
-nonisolated private struct Hierarchy {
+nonisolated struct Hierarchy {
 	private typealias TypeEntry = (path: String, symbol: PHPSymbol)
 
 	private var own: [TypeEntry] = []
@@ -292,6 +292,15 @@ nonisolated private struct Hierarchy {
 			}
 		}
 		return result
+	}
+
+	/// Whether a type of the project extends, implements or uses the named one.
+	func hasSubclass(_ name: String) -> Bool {
+		let wanted = PHPDefinition.short(name).lowercased()
+		return own.contains { type in
+			PHPDefinition.short(type.symbol.name).lowercased() != wanted
+				&& closure(of: type).dropFirst().contains { PHPDefinition.short($0.symbol.name).lowercased() == wanted }
+		}
 	}
 
 	/// Adds the declarations that override or are overridden by `targets` (when `inherited`)

@@ -145,6 +145,38 @@ extension Project {
 		}
 	}
 
+	/// Change Signature of the function, method or constructor at a byte offset of a PHP file.
+	/// The field of the sheet holds the parameters.
+	func phpChangeSignature(for doc: FileDocument) -> LocalRename? {
+		guard let context = phpContext(for: doc) else { return nil }
+		return { offset, rope in
+			let query = context.query()
+			let files = await withCheckedContinuation { done in
+				context.indexer.referencingFiles { done.resume(returning: $0) }
+			}.filter(context.paths.resolvesInside) // a link out of the project is never written
+			do {
+				let prepared = try await Task.detached(priority: .userInitiated) {
+					try query.changeSignature(at: offset, in: rope, files: files)
+				}.value
+				let style = RenameSheet.Style(
+					title: Strings.refactor.changeSignatureTitle(name: prepared.change.name), label: Strings.refactor.changeSignatureField,
+					hint: Strings.refactor.changeSignatureHint, button: Strings.refactor.changeSignatureButton,
+					field: prepared.change.list, allowsEmpty: true)
+				return PreparedRename(name: prepared.change.name, style: style) { list in
+					try await Task.detached(priority: .userInitiated) {
+						do {
+							return try query.edit(prepared, to: list)
+						} catch let refusal as PHPChangeSignature.Refusal {
+							throw RPCError(code: 0, message: refusal.message)
+						}
+					}.value
+				}
+			} catch let refusal as PHPChangeSignature.Refusal {
+				throw RPCError(code: 0, message: refusal.message)
+			}
+		}
+	}
+
 	/// Documentation of a name in a PHP file or Latte template of this project.
 	func phpHover(for doc: FileDocument) -> LocalHover? {
 		guard let context = phpContext(for: doc, includingLatte: true) else { return nil }
@@ -361,6 +393,39 @@ nonisolated private struct PHPQuery: Sendable {
 		return WorkspaceEdit(files: files, moves: moves, remarks: remarks)
 	}
 
+	func changeSignature(at offset: Int, in rope: Rope, files: [String]) throws -> (change: PHPChangeSignature, texts: [String: Rope]) {
+		var ropes = open
+		ropes[path] = rope
+		func text(of file: String) -> Rope? {
+			if let known = ropes[file] { return known }
+			let url = url(of: file)
+			guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= PHPIndexer.maxFileSize,
+			      let data = try? Data(contentsOf: url) else { return nil }
+			let loaded = Rope(bytes: [UInt8](TextFile.load(data).text.utf8))
+			ropes[file] = loaded
+			return loaded
+		}
+		let change = try PHPChangeSignature.prepare(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index,
+		                                            files: files) { file in
+			text(of: file).map { $0.bytes(in: 0..<$0.byteCount) }
+		}
+		return (change, ropes.filter { change.paths.contains($0.key) })
+	}
+
+	func edit(_ prepared: (change: PHPChangeSignature, texts: [String: Rope]), to list: String) throws -> WorkspaceEdit {
+		let plan = try prepared.change.plan(to: list)
+		let files = plan.edits.sorted { $0.key < $1.key }.compactMap { file, edits -> WorkspaceEdit.FileEdit? in
+			guard let text = prepared.texts[file] else { return nil }
+			let list = edits.map {
+				TextEdit(range: text.lspRange(Int($0.range.lowerBound)..<Int($0.range.upperBound), encoding: .utf16), newText: $0.text)
+			}
+			return .init(uri: url(of: file).absoluteString, version: nil, edits: list, expected: nil, expectedTexts: plan.replaced)
+		}
+		var remarks: [String] = []
+		if prepared.change.uncertain > 0 { remarks.append(Strings.codeActions.uncertainPlaces(count: prepared.change.uncertain)) }
+		return WorkspaceEdit(files: files, moves: [], remarks: remarks)
+	}
+
 	func proposals(at offset: Int, in rope: Rope) -> PHPProposals {
 		let propose = path.hasSuffix(".latte") ? LatteCode.proposals : PHPCompletion.proposals
 		return propose(offset, rope.bytes(in: 0..<rope.byteCount), path, index) { file in
@@ -377,6 +442,23 @@ nonisolated private struct PHPQuery: Sendable {
 	static func indexPath(_ url: URL, in paths: PathIndex) -> String {
 		let absolute = url.standardizedFileURL.path
 		return paths.relative(absolute) ?? absolute
+	}
+}
+
+private extension PHPChangeSignature.Refusal {
+	nonisolated var message: String {
+		switch self {
+		case .unknown: Strings.refactor.changeSignatureUnknown
+		case .outsideProject: Strings.refactor.changeSignatureOutsideProject
+		case .unsupported: Strings.refactor.changeSignatureUnsupported
+		case .invalidList: Strings.refactor.changeSignatureInvalidList
+		case .needsDefault(let name): Strings.refactor.changeSignatureNeedsDefault(name: name)
+		case .inUse(let name): Strings.refactor.changeSignatureInUse(name: name)
+		case .differs: Strings.refactor.changeSignatureDiffers
+		case .hasSubclasses: Strings.refactor.changeSignatureHasSubclasses
+		case .unsupportedCalls(let count): Strings.refactor.changeSignatureUnsupportedCalls(count: count)
+		case .missingArgument: Strings.refactor.changeSignatureMissingArgument
+		}
 	}
 }
 

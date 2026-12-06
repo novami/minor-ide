@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Change Signature: Refactor › Change Signature… edits the parameter list of a PHP function, method or constructor as text and rewrites the declaration, the overriding methods and every call that certainly means it. A parameter keeps its arguments while it keeps its variable, new ones need a default value, removed ones must be unused in the body. Calls with named or unpacked arguments, magic methods, variadic parameters and constructors with subclasses are refused. Calls through unknown types are counted. Doc comments are not changed.
+
 - Move Class: Refactor › Move Class… changes the namespace of a PHP class, interface, trait or enum and moves its file to the matching Composer PSR-4 folder. Imports, fully qualified names and NEON files are rewritten, files in the old namespace get a `use`, and the moved file keeps the meaning of its own names. Strings, comments and doc tags are not changed, their number is shown. The file must declare only that type.
 
 - Extract Variable: Refactor › Extract Variable (⌥⌘V) moves the selected PHP expression into a new variable assigned before its statement. Expressions that may not run every time, run on every loop pass, are assigned to or have side effects are refused.

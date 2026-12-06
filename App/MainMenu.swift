@@ -162,6 +162,7 @@ enum MainMenu {
 			m.item(Strings.menu.extractMethod, #selector(DocumentWindow.extractMethod(_:)), "m", [.command, .option])
 			m.item(Strings.menu.extractVariable, #selector(DocumentWindow.extractVariable(_:)), "v", [.command, .option])
 			m.item(Strings.menu.moveClass, #selector(DocumentWindow.moveClass(_:)))
+			m.item(Strings.menu.changeSignature, #selector(DocumentWindow.changeSignature(_:)))
 		}
 
 		main.add(submenu: Strings.run.menu) { m in
