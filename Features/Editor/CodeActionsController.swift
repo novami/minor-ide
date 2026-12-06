@@ -91,6 +91,9 @@ final class CodeActionController {
 	/// Move Class of a PHP type, answered without a language server.
 	var localMove: (() -> LocalRename?)?
 	var canMoveClass: Bool { isPHP?() == true && localMove?() != nil }
+	/// Change Signature of a PHP function, answered without a language server.
+	var localSignature: (() -> LocalRename?)?
+	var canChangeSignature: Bool { isPHP?() == true && localSignature?() != nil }
 
 	// MARK: Quick actions
 
@@ -255,6 +258,11 @@ final class CodeActionController {
 		rename(with: local)
 	}
 
+	func changeSignature() {
+		guard canChangeSignature, let local = localSignature?() else { return NSSound.beep() }
+		rename(with: local)
+	}
+
 	func rename() {
 		if let local = local?() { return rename(with: local) }
 		guard let editor, let end = endpoint(), end.server.supportsRename, renameSheet == nil else { return NSSound.beep() }
@@ -340,6 +348,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	private let renameButton = NSButton()
 	private let remarks = NSTextField(wrappingLabelWithString: "")
 	private let original: String
+	private let allowsEmpty: Bool
 	private let hint: String
 	private let root: URL?
 	private let compute: @MainActor (String) async throws -> WorkspaceEdit?
@@ -358,10 +367,13 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		let button: String
 		/// What the field holds at first.
 		let field: String
+		/// Whether an empty field is a valid answer.
+		var allowsEmpty = false
 	}
 
 	init(name: String, root: URL?, style: Style? = nil, compute: @escaping @MainActor (String) async throws -> WorkspaceEdit?) {
 		original = style?.field ?? name
+		allowsEmpty = style?.allowsEmpty ?? false
 		hint = style?.hint ?? Strings.codeActions.typeNewName
 		self.root = root
 		self.compute = compute
@@ -457,7 +469,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		renameButton.isEnabled = false
 		remarks.isHidden = true
 		let name = field.stringValue.trimmingCharacters(in: .whitespaces)
-		guard !name.isEmpty, name != original else {
+		guard allowsEmpty || !name.isEmpty, name != original else {
 			show([], status: hint)
 			return
 		}

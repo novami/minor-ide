@@ -562,7 +562,8 @@
 		"nextBookmark": "Następna zakładka",
 		"previousBookmark": "Poprzednia zakładka",
 		"showBookmarks": "Pokaż zakładki",
-		"moveClass": "Przenieś klasę…"
+		"moveClass": "Przenieś klasę…",
+		"changeSignature": "Zmień sygnaturę…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -676,6 +677,25 @@
 		"extractNotExtractable": "Tego wyrażenia nie można tu przenieść do zmiennej.",
 		"extractSideEffects": "To wyrażenie przypisuje, zwiększa, używa yield lub rzuca wyjątek. Przeniesienie mogłoby zmienić kolejność efektów.",
 		"extractTaken": "Zmienna o tej nazwie już istnieje w tym zakresie.",
+		"changeSignatureButton": "Zmień",
+		"changeSignatureDiffers": "Metody nadpisujące deklarują inne parametry. Najpierw je ujednolić.",
+		"changeSignatureField": "Parametry",
+		"changeSignatureHasSubclasses": "Podklasy dziedziczą ten konstruktor. Zmień go ręcznie.",
+		"changeSignatureHint": "Edytuj listę. Parametr zachowuje argumenty, dopóki zachowuje zmienną. Nowe parametry wymagają wartości domyślnej.",
+		"changeSignatureInUse": "{name} jest używany w treści, więc nie można go tu usunąć ani dodać.",
+		"changeSignatureInvalidList": "To nie jest prawidłowa lista parametrów.",
+		"changeSignatureMissingArgument": "Któreś wywołanie pomija parametr bez wartości domyślnej.",
+		"changeSignatureNeedsDefault": "{name} jest nowy, więc potrzebuje wartości domyślnej, którą istniejące wywołania mogą pominąć.",
+		"changeSignatureOutsideProject": "Ta funkcja jest zadeklarowana poza projektem.",
+		"changeSignatureTitle": "Zmień „{name}”",
+		"changeSignatureUnknown": "Ustaw kursor na funkcji, metodzie lub konstruktorze tego projektu.",
+		"changeSignatureUnsupported": "Metod magicznych i parametrów wariadycznych nie można zmieniać.",
+		"changeSignatureUnsupportedCalls": {
+			"one": "{count} wywołanie używa argumentów nazwanych lub rozpakowanych albo ma ich za dużo i nie można go zmienić.",
+			"few": "{count} wywołania używają argumentów nazwanych lub rozpakowanych albo mają ich za dużo i nie można ich zmienić.",
+			"many": "{count} wywołań używa argumentów nazwanych lub rozpakowanych albo ma ich za dużo i nie można ich zmienić.",
+			"other": "{count} wywołania używa argumentów nazwanych lub rozpakowanych albo ma ich za dużo i nie można ich zmienić."
+		},
 		"moveClassButton": "Przenieś",
 		"moveClassField": "Nowa przestrzeń nazw",
 		"moveClassFileMoves": "Plik zostanie przeniesiony do „{path}”.",

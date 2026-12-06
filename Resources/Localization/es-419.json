@@ -528,7 +528,8 @@
 		"nextBookmark": "Marcador siguiente",
 		"previousBookmark": "Marcador anterior",
 		"showBookmarks": "Mostrar marcadores",
-		"moveClass": "Mover clase…"
+		"moveClass": "Mover clase…",
+		"changeSignature": "Cambiar firma…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -634,6 +635,23 @@
 		"extractNotExtractable": "Esta expresión no se puede mover a una variable aquí.",
 		"extractSideEffects": "Esta expresión asigna, incrementa, usa yield o lanza una excepción. Moverla podría cambiar el orden de los efectos.",
 		"extractTaken": "Ya existe una variable con este nombre en este ámbito.",
+		"changeSignatureButton": "Cambiar",
+		"changeSignatureDiffers": "Los métodos que lo sobrescriben declaran otros parámetros. Iguálalos primero.",
+		"changeSignatureField": "Parámetros",
+		"changeSignatureHasSubclasses": "Las subclases heredan este constructor. Cámbialo a mano.",
+		"changeSignatureHint": "Edita la lista. Un parámetro conserva sus argumentos mientras conserve su variable. Los parámetros nuevos necesitan un valor predeterminado.",
+		"changeSignatureInUse": "{name} se usa en el cuerpo, así que no se puede quitar ni agregar aquí.",
+		"changeSignatureInvalidList": "Esta no es una lista de parámetros válida.",
+		"changeSignatureMissingArgument": "Una llamada omite un parámetro que no tiene valor predeterminado.",
+		"changeSignatureNeedsDefault": "{name} es nuevo, así que necesita un valor predeterminado que las llamadas existentes puedan omitir.",
+		"changeSignatureOutsideProject": "Esta función está declarada fuera del proyecto.",
+		"changeSignatureTitle": "Cambiar «{name}»",
+		"changeSignatureUnknown": "Coloca el cursor sobre una función, método o constructor de este proyecto.",
+		"changeSignatureUnsupported": "No se pueden cambiar los métodos mágicos ni los parámetros variádicos.",
+		"changeSignatureUnsupportedCalls": {
+			"one": "{count} llamada usa argumentos con nombre o desempaquetados, o demasiados argumentos, y no se puede cambiar.",
+			"other": "{count} llamadas usan argumentos con nombre o desempaquetados, o demasiados argumentos, y no se pueden cambiar."
+		},
 		"moveClassButton": "Mover",
 		"moveClassField": "Nuevo espacio de nombres",
 		"moveClassFileMoves": "El archivo se moverá a “{path}”.",

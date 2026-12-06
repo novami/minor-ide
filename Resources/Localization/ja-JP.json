@@ -511,7 +511,8 @@
 		"nextBookmark": "次のブックマーク",
 		"previousBookmark": "前のブックマーク",
 		"showBookmarks": "ブックマークを表示",
-		"moveClass": "クラスを移動…"
+		"moveClass": "クラスを移動…",
+		"changeSignature": "シグネチャを変更…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -613,6 +614,22 @@
 		"extractNotExtractable": "この式はここでは変数に移動できません。",
 		"extractSideEffects": "この式は代入、加算、yield、throw を行います。移動すると効果の順序が変わる可能性があります。",
 		"extractTaken": "この名前の変数はこのスコープにすでにあります。",
+		"changeSignatureButton": "変更",
+		"changeSignatureDiffers": "オーバーライドするメソッドのパラメータが異なります。先にそろえてください。",
+		"changeSignatureField": "パラメータ",
+		"changeSignatureHasSubclasses": "サブクラスがこのコンストラクタを継承しています。手作業で変更してください。",
+		"changeSignatureHint": "リストを編集してください。変数が同じパラメータは引数を保ちます。新しいパラメータにはデフォルト値が必要です。",
+		"changeSignatureInUse": "{name} は本体で使われているため、ここでは削除も追加もできません。",
+		"changeSignatureInvalidList": "有効なパラメータのリストではありません。",
+		"changeSignatureMissingArgument": "デフォルト値のないパラメータを省略している呼び出しがあります。",
+		"changeSignatureNeedsDefault": "{name} は新しいため、既存の呼び出しが省略できるデフォルト値が必要です。",
+		"changeSignatureOutsideProject": "この関数はプロジェクトの外で宣言されています。",
+		"changeSignatureTitle": "「{name}」を変更",
+		"changeSignatureUnknown": "このプロジェクトの関数、メソッド、コンストラクタにカーソルを置いてください。",
+		"changeSignatureUnsupported": "マジックメソッドと可変長パラメータは変更できません。",
+		"changeSignatureUnsupportedCalls": {
+			"other": "名前付き引数、展開引数、または多すぎる引数を使う呼び出しが {count} 件あり、変更できません。"
+		},
 		"moveClassButton": "移動",
 		"moveClassField": "新しい名前空間",
 		"moveClassFileMoves": "ファイルは「{path}」に移動します。",

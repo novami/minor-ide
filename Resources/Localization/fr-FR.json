@@ -529,7 +529,8 @@
 		"nextBookmark": "Signet suivant",
 		"previousBookmark": "Signet précédent",
 		"showBookmarks": "Afficher les signets",
-		"moveClass": "Déplacer la classe…"
+		"moveClass": "Déplacer la classe…",
+		"changeSignature": "Modifier la signature…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -635,6 +636,23 @@
 		"extractNotExtractable": "Cette expression ne peut pas être déplacée dans une variable ici.",
 		"extractSideEffects": "Cette expression affecte, incrémente, utilise yield ou lève une exception. La déplacer pourrait changer l'ordre des effets.",
 		"extractTaken": "Une variable portant ce nom existe déjà dans cette portée.",
+		"changeSignatureButton": "Modifier",
+		"changeSignatureDiffers": "Les méthodes qui la redéfinissent déclarent d’autres paramètres. Alignez-les d’abord.",
+		"changeSignatureField": "Paramètres",
+		"changeSignatureHasSubclasses": "Des sous-classes héritent de ce constructeur. Modifiez-le à la main.",
+		"changeSignatureHint": "Modifiez la liste. Un paramètre garde ses arguments tant qu’il garde sa variable. Les nouveaux paramètres ont besoin d’une valeur par défaut.",
+		"changeSignatureInUse": "{name} est utilisé dans le corps, il ne peut donc pas être retiré ni ajouté ici.",
+		"changeSignatureInvalidList": "Ce n’est pas une liste de paramètres valide.",
+		"changeSignatureMissingArgument": "Un appel omet un paramètre sans valeur par défaut.",
+		"changeSignatureNeedsDefault": "{name} est nouveau, il lui faut donc une valeur par défaut que les appels existants peuvent omettre.",
+		"changeSignatureOutsideProject": "Cette fonction est déclarée en dehors du projet.",
+		"changeSignatureTitle": "Modifier « {name} »",
+		"changeSignatureUnknown": "Placez le curseur sur une fonction, une méthode ou un constructeur de ce projet.",
+		"changeSignatureUnsupported": "Les méthodes magiques et les paramètres variadiques ne peuvent pas être modifiés.",
+		"changeSignatureUnsupportedCalls": {
+			"one": "{count} appel utilise des arguments nommés ou dépaquetés, ou trop d’arguments, et ne peut pas être modifié.",
+			"other": "{count} appels utilisent des arguments nommés ou dépaquetés, ou trop d’arguments, et ne peuvent pas être modifiés."
+		},
 		"moveClassButton": "Déplacer",
 		"moveClassField": "Nouvel espace de noms",
 		"moveClassFileMoves": "Le fichier sera déplacé vers « {path} ».",

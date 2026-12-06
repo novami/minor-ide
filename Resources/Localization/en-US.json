@@ -811,7 +811,8 @@
 		"nextBookmark": "Next Bookmark",
 		"previousBookmark": "Previous Bookmark",
 		"showBookmarks": "Show Bookmarks",
-		"moveClass": "Move Class…"
+		"moveClass": "Move Class…",
+		"changeSignature": "Change Signature…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -951,6 +952,23 @@
 		"extractNotExtractable": "This expression cannot be moved into a variable here.",
 		"extractSideEffects": "This expression assigns, increments, yields or throws. Moving it could change the order of effects.",
 		"extractTaken": "A variable with this name already exists in this scope.",
+		"changeSignatureButton": "Change",
+		"changeSignatureDiffers": "Overriding methods declare other parameters. Make them equal first.",
+		"changeSignatureField": "Parameters",
+		"changeSignatureHasSubclasses": "Subclasses inherit this constructor. Change it by hand.",
+		"changeSignatureHint": "Edit the list. A parameter keeps its arguments while it keeps its variable. New parameters need a default value.",
+		"changeSignatureInUse": "{name} is used in the body, so it cannot be removed or added here.",
+		"changeSignatureInvalidList": "This is not a valid list of parameters.",
+		"changeSignatureMissingArgument": "A call leaves out a parameter that has no default value.",
+		"changeSignatureNeedsDefault": "{name} is new, so it needs a default value that existing calls can leave out.",
+		"changeSignatureOutsideProject": "This function is declared outside the project.",
+		"changeSignatureTitle": "Change “{name}”",
+		"changeSignatureUnknown": "Place the caret on a function, method or constructor of this project.",
+		"changeSignatureUnsupported": "Magic methods and variadic parameters cannot be changed.",
+		"changeSignatureUnsupportedCalls": {
+			"one": "{count} call uses named or unpacked arguments, or too many arguments, and cannot be changed.",
+			"other": "{count} calls use named or unpacked arguments, or too many arguments, and cannot be changed."
+		},
 		"moveClassButton": "Move",
 		"moveClassField": "New namespace",
 		"moveClassFileMoves": "The file moves to “{path}”.",

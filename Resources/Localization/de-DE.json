@@ -528,7 +528,8 @@
 		"nextBookmark": "Nächstes Lesezeichen",
 		"previousBookmark": "Vorheriges Lesezeichen",
 		"showBookmarks": "Lesezeichen anzeigen",
-		"moveClass": "Klasse verschieben…"
+		"moveClass": "Klasse verschieben…",
+		"changeSignature": "Signatur ändern…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -634,6 +635,23 @@
 		"extractNotExtractable": "Dieser Ausdruck lässt sich hier nicht in eine Variable verschieben.",
 		"extractSideEffects": "Dieser Ausdruck weist zu, erhöht, liefert per yield oder wirft. Das Verschieben könnte die Reihenfolge der Effekte ändern.",
 		"extractTaken": "Eine Variable mit diesem Namen gibt es in diesem Bereich schon.",
+		"changeSignatureButton": "Ändern",
+		"changeSignatureDiffers": "Überschreibende Methoden deklarieren andere Parameter. Gleichen Sie sie zuerst an.",
+		"changeSignatureField": "Parameter",
+		"changeSignatureHasSubclasses": "Unterklassen erben diesen Konstruktor. Ändern Sie ihn von Hand.",
+		"changeSignatureHint": "Bearbeiten Sie die Liste. Ein Parameter behält seine Argumente, solange er seine Variable behält. Neue Parameter brauchen einen Standardwert.",
+		"changeSignatureInUse": "{name} wird im Rumpf verwendet und kann hier nicht entfernt oder hinzugefügt werden.",
+		"changeSignatureInvalidList": "Das ist keine gültige Parameterliste.",
+		"changeSignatureMissingArgument": "Ein Aufruf lässt einen Parameter ohne Standardwert weg.",
+		"changeSignatureNeedsDefault": "{name} ist neu und braucht einen Standardwert, den bestehende Aufrufe weglassen können.",
+		"changeSignatureOutsideProject": "Diese Funktion ist außerhalb des Projekts deklariert.",
+		"changeSignatureTitle": "„{name}“ ändern",
+		"changeSignatureUnknown": "Setzen Sie den Cursor auf eine Funktion, Methode oder einen Konstruktor dieses Projekts.",
+		"changeSignatureUnsupported": "Magische Methoden und variadische Parameter lassen sich nicht ändern.",
+		"changeSignatureUnsupportedCalls": {
+			"one": "{count} Aufruf verwendet benannte oder entpackte Argumente oder zu viele Argumente und lässt sich nicht ändern.",
+			"other": "{count} Aufrufe verwenden benannte oder entpackte Argumente oder zu viele Argumente und lassen sich nicht ändern."
+		},
 		"moveClassButton": "Verschieben",
 		"moveClassField": "Neuer Namespace",
 		"moveClassFileMoves": "Die Datei wird nach „{path}“ verschoben.",

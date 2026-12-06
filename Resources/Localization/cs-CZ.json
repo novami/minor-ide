@@ -562,7 +562,8 @@
 		"nextBookmark": "Další záložka",
 		"previousBookmark": "Předchozí záložka",
 		"showBookmarks": "Zobrazit záložky",
-		"moveClass": "Přesunout třídu…"
+		"moveClass": "Přesunout třídu…",
+		"changeSignature": "Změnit signaturu…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -676,6 +677,25 @@
 		"extractNotExtractable": "Tento výraz tady nejde přesunout do proměnné.",
 		"extractSideEffects": "Tento výraz přiřazuje, zvyšuje, yielduje nebo vyhazuje výjimku. Přesun by mohl změnit pořadí účinků.",
 		"extractTaken": "Proměnná s tímto názvem už v tomto rozsahu existuje.",
+		"changeSignatureButton": "Změnit",
+		"changeSignatureDiffers": "Přepisující metody deklarují jiné parametry. Nejdřív je sjednoťte.",
+		"changeSignatureField": "Parametry",
+		"changeSignatureHasSubclasses": "Tento konstruktor dědí potomci. Změňte ho ručně.",
+		"changeSignatureHint": "Upravte seznam. Parametr si drží argumenty, dokud si drží proměnnou. Nové parametry potřebují výchozí hodnotu.",
+		"changeSignatureInUse": "{name} se používá v těle, takže ho tu nejde odebrat ani přidat.",
+		"changeSignatureInvalidList": "Toto není platný seznam parametrů.",
+		"changeSignatureMissingArgument": "Některé volání vynechává parametr bez výchozí hodnoty.",
+		"changeSignatureNeedsDefault": "{name} je nový, proto potřebuje výchozí hodnotu, kterou stávající volání mohou vynechat.",
+		"changeSignatureOutsideProject": "Tato funkce je deklarována mimo projekt.",
+		"changeSignatureTitle": "Změnit „{name}“",
+		"changeSignatureUnknown": "Umístěte kurzor na funkci, metodu nebo konstruktor tohoto projektu.",
+		"changeSignatureUnsupported": "Magické metody a variadické parametry nejde změnit.",
+		"changeSignatureUnsupportedCalls": {
+			"one": "{count} volání používá pojmenované nebo rozbalené argumenty či jich má příliš mnoho a nejde změnit.",
+			"few": "{count} volání používají pojmenované nebo rozbalené argumenty či jich mají příliš mnoho a nejdou změnit.",
+			"many": "{count} volání používá pojmenované nebo rozbalené argumenty či jich má příliš mnoho a nejde změnit.",
+			"other": "{count} volání používá pojmenované nebo rozbalené argumenty či jich má příliš mnoho a nejde změnit."
+		},
 		"moveClassButton": "Přesunout",
 		"moveClassField": "Nový jmenný prostor",
 		"moveClassFileMoves": "Soubor se přesune do „{path}“.",
