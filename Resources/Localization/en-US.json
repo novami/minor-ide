@@ -693,6 +693,15 @@
 		"parameterInfo": "Parameter Info",
 		"warning": "Warning"
 	},
+	"hunks": {
+		"failed": "Git could not do that.",
+		"include": "Include",
+		"included": "Included",
+		"menu": "Include Parts in Commit",
+		"none": "This file has no text changes that can be split into parts.",
+		"notIncluded": "Not included",
+		"remove": "Remove"
+	},
 	"languageServers": {
 		"install": "Install",
 		"installGopls": "Install gopls?",

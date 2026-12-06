@@ -459,6 +459,15 @@
 		"parameterInfo": "Informace o parametrech",
 		"warning": "Varování"
 	},
+	"hunks": {
+		"failed": "Git to nedokázal.",
+		"include": "Zahrnout",
+		"included": "Zahrnuto",
+		"menu": "Zahrnout části do commitu",
+		"none": "Tento soubor nemá textové změny, které by šlo rozdělit na části.",
+		"notIncluded": "Nezahrnuto",
+		"remove": "Odebrat"
+	},
 	"languageServers": {
 		"install": "Nainstalovat",
 		"installGopls": "Nainstalovat gopls?",

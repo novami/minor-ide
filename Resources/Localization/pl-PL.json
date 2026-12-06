@@ -459,6 +459,15 @@
 		"parameterInfo": "Informacje o parametrach",
 		"warning": "Ostrzeżenie"
 	},
+	"hunks": {
+		"failed": "Git nie mógł tego wykonać.",
+		"include": "Uwzględnij",
+		"included": "Uwzględnione",
+		"menu": "Uwzględnij części w commicie",
+		"none": "Ten plik nie ma zmian tekstu, które można podzielić na części.",
+		"notIncluded": "Nieuwzględnione",
+		"remove": "Usuń"
+	},
 	"languageServers": {
 		"install": "Zainstaluj",
 		"installGopls": "Zainstalować gopls?",

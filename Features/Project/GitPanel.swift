@@ -48,6 +48,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private var compareWindows: [CompareWindow] = []
 	private var conflictWindows: [ConflictWindow] = []
 	private var stashWindow: StashWindow?
+	private var hunkWindows: [String: StageHunksWindow] = [:]
 	private var cherryPickWindow: CherryPickWindow?
 
 	init(project: Project) {
@@ -726,12 +727,22 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		menu.addItem(.separator())
 		add(Strings.git.stage, #selector(stageItem(_:)), enabled: !busy && changes.contains { $0.staging != .full })
 		add(Strings.git.unstage, #selector(unstageItem(_:)), enabled: !busy && changes.contains { $0.staging != .none })
+		add(Strings.hunks.menu.withEllipsis, #selector(hunksItem(_:)),
+		    enabled: !busy && single.map { $0.kind != .conflicted && $0.kind != .untracked && !$0.isSubmodule && !$0.path.hasSuffix("/") } == true)
 		menu.addItem(.separator())
 		add(Strings.git.discard.withEllipsis, #selector(discard(_:)), enabled: !busy && changes.contains(where: \.canDiscard))
 	}
 
 	@objc private func stageItem(_ sender: Any?) { stage(targetChanges.filter { $0.staging != .full }) }
 	@objc private func unstageItem(_ sender: Any?) { unstage(targetChanges.filter { $0.staging != .none }) }
+	@objc private func hunksItem(_ sender: Any?) {
+		guard project.isTrusted, let root, let change = targetChanges.first, save([change]) else { return }
+		if let open = hunkWindows[change.path] { return open.window.makeKeyAndOrderFront(nil) }
+		let hunks = StageHunksWindow(root: root, path: change.path)
+		hunks.onChange = { [weak self] in self?.refresh() }
+		hunks.onClose = { [weak self] in self?.hunkWindows[change.path] = nil }
+		hunkWindows[change.path] = hunks
+	}
 	@objc private func resolveConflictItem(_ sender: Any?) { targetChanges.first.map(resolveConflict) }
 
 	/// The text of a file for the conflict window, nil for a missing, binary or huge one.
