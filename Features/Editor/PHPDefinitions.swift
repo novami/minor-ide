@@ -458,6 +458,7 @@ private extension PHPChangeSignature.Refusal {
 		case .hasSubclasses: Strings.refactor.changeSignatureHasSubclasses
 		case .unsupportedCalls(let count): Strings.refactor.changeSignatureUnsupportedCalls(count: count)
 		case .missingArgument: Strings.refactor.changeSignatureMissingArgument
+		case .sideEffects: Strings.refactor.changeSignatureSideEffects
 		}
 	}
 }

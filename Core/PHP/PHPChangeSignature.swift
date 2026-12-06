@@ -1,7 +1,9 @@
+import Foundation
+
 /// Changes the parameters of a function, method or constructor and every call that certainly
 /// means it. The parameters are given as the text of the list. A parameter is the same one
 /// when it keeps its variable, so a rename is not a change of signature (use Rename).
-/// Calls with named, unpacked or first-class arguments are refused, dynamic calls stay as they are.
+/// Calls with unpacked or first-class arguments are refused, dynamic calls stay as they are.
 nonisolated public struct PHPChangeSignature: Sendable {
 	public enum Refusal: Error, Equatable {
 		/// No function, method or constructor here.
@@ -20,8 +22,10 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		case differs
 		/// A constructor that subclasses inherit.
 		case hasSubclasses
-		/// Calls with named or unpacked arguments, or more arguments than parameters.
+		/// Calls with unpacked arguments, a named one for a removed parameter, or too many arguments.
 		case unsupportedCalls(Int)
+		/// An argument that does something would be dropped or run in another order.
+		case sideEffects
 		/// A call without an argument for a parameter that has no default.
 		case missingArgument
 	}
@@ -47,12 +51,26 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		let variadic: Bool
 	}
 
+	public struct Argument: Equatable, Sendable {
+		/// As written, with the label of a named argument.
+		var written: String { name.map { $0.dropFirst() + ": " + text } ?? text }
+		let text: String
+		/// The parameter of a named argument, with `$`.
+		let name: String?
+		/// It calls, assigns or creates something, so it must run once and in order.
+		let impure: Bool
+	}
+
 	/// What lies between the brackets of a declaration or of a call.
 	struct Site: Sendable {
 		let inner: Range<Int32>
 		let text: String
 		/// The arguments of a call, nil for a declaration.
-		let arguments: [String]?
+		let arguments: [Argument]?
+		/// The parameters of a declaration.
+		var parameters: [Parameter]?
+		/// The doc comment of a declaration.
+		var doc: (range: Range<Int32>, text: String)?
 	}
 
 	public let name: String
@@ -122,6 +140,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		var unsupported = 0
 		var parsed = finder.parsed
 		var declared: [[Parameter]] = []
+		var primary: [Parameter]?
+		let primaryStart = isConstructor ? targets.first?.start : first.symbol.nameRange.lowerBound
 		for file in code.sorted() {
 			guard let text = file == path ? source : read(file) else { continue }
 			let view = PHPReading(file, text, index: index)
@@ -135,10 +155,14 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			var places: [Int: Site] = [:]
 			var skip: Set<Int> = []
 			for node in declarations {
-				guard let list = tree.child(node, .parameterList), let site = tree.site(of: list, arguments: nil),
+				guard let list = tree.child(node, .parameterList), var site = tree.site(of: list, arguments: nil),
 				      let parameters = Self.parameters(of: site.text) else { throw Refusal.unsupported }
 				if parameters.contains(where: \.variadic) { throw Refusal.unsupported }
 				declared.append(parameters)
+				if file == found.first?.path || isConstructor, let name = tree.significant(before: Int(tree.nodes[list].firstToken)),
+				   tree.tokens[name].start == primaryStart { primary = parameters }
+				site.parameters = parameters
+				site.doc = tree.doc(before: node)
 				places[list] = site
 				used.formUnion(tree.variables(in: node, except: list))
 				skip.insert(Int(tree.nodes[list].firstToken))
@@ -180,9 +204,9 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			uncertain += 1
 		}
 		if unsupported > 0 { throw Refusal.unsupportedCalls(unsupported) }
-		guard let parameters = declared.first else { throw Refusal.unknown }
-		// Every declaration of the family is rewritten with the same list.
-		if declared.contains(where: { $0.map(\.text) != parameters.map(\.text) }) { throw Refusal.differs }
+		guard let parameters = primary ?? declared.first else { throw Refusal.unknown }
+		// Declarations of the family may differ in types and defaults, not in the variables.
+		if declared.contains(where: { $0.map(\.name) != parameters.map(\.name) }) { throw Refusal.differs }
 		return PHPChangeSignature(name: PHPDefinition.short(first.symbol.name), parameters: parameters, uncertain: uncertain,
 		                          sites: sites, used: used)
 	}
@@ -230,9 +254,17 @@ nonisolated public struct PHPChangeSignature: Sendable {
 				let parts: [String]
 				if let arguments = site.arguments {
 					parts = try Self.arguments(arguments, old: old, new: new, oldIndex: oldIndex)
-					if parts == arguments { continue }
+					if parts == arguments.map(\.written) { continue }
 				} else {
-					parts = new.map(\.text)
+					// A declaration keeps its own type for a parameter the text did not change.
+					parts = new.map { parameter in
+						let same = old.first { $0.name == parameter.name }?.text == parameter.text
+						return same ? site.parameters?.first { $0.name == parameter.name }?.text ?? parameter.text : parameter.text
+					}
+					if let doc = site.doc, let text = Self.doc(doc.text, old: old, new: new), text != doc.text {
+						replaced.insert(doc.text.lowercased())
+						edits[file, default: []].append(Edit(range: doc.range, text: text))
+					}
 				}
 				edits[file, default: []].append(Edit(range: site.inner, text: Self.layout(parts, replacing: site.text)))
 			}
@@ -240,26 +272,76 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		return Plan(edits: edits, replaced: replaced)
 	}
 
-	/// The arguments of a call for the new parameters.
-	private static func arguments(_ arguments: [String], old: [Parameter], new: [Parameter],
+	/// The arguments of a call for the new parameters. Named ones stay named.
+	private static func arguments(_ arguments: [Argument], old: [Parameter], new: [Parameter],
 	                              oldIndex: [String: Int]) throws -> [String] {
+		let positional = arguments.filter { $0.name == nil }
 		if arguments.count > old.count { throw Refusal.unsupportedCalls(1) }
-		// What may be left out at the end, because the parameter has the same default.
-		var slots: [(text: String, trailing: Bool)] = []
+		var named: [String: Int] = [:]
+		for (at, argument) in arguments.enumerated() {
+			guard let label = argument.name else { continue }
+			guard oldIndex[label] != nil, named.updateValue(at, forKey: label) == nil else { throw Refusal.unsupportedCalls(1) }
+		}
+		let kept = Set(new.map(\.name))
+		// Where each parameter gets its argument from.
+		func source(_ name: String) -> Int? {
+			guard let at = oldIndex[name] else { return nil }
+			return named[name] ?? (at < positional.count ? at : nil)
+		}
+		for (at, argument) in arguments.enumerated() {
+			let name = argument.name ?? old[at].name
+			if !kept.contains(name), argument.impure { throw Refusal.sideEffects }
+		}
+		var slots: [(text: String, given: Bool, label: Bool, skippable: Bool, from: Int?)] = []
 		for parameter in new {
 			guard let at = oldIndex[parameter.name] else {
-				slots.append((parameter.defaultText ?? "", true))
+				slots.append((parameter.defaultText ?? "", false, false, true, nil))
 				continue
 			}
-			if at < arguments.count {
-				slots.append((arguments[at], false))
+			if let from = source(parameter.name) {
+				slots.append((arguments[from].text, true, arguments[from].name != nil, false, from))
 			} else {
 				guard let value = old[at].defaultText else { throw Refusal.missingArgument }
-				slots.append((value, normalized(value) == parameter.defaultText.map(normalized)))
+				slots.append((value, false, false, normalized(value) == parameter.defaultText.map(normalized), nil))
 			}
 		}
-		while let last = slots.last, last.trailing { slots.removeLast() }
-		return slots.map(\.text)
+		// Arguments that run must keep their order.
+		let order = slots.compactMap { slot in slot.from.flatMap { arguments[$0].impure ? $0 : nil } }
+		if order != order.sorted() { throw Refusal.sideEffects }
+		while let last = slots.last, !last.given, last.skippable { slots.removeLast() }
+		var result: [String] = []
+		// After the first named argument, or the first one left out, the rest is named too.
+		let start = slots.contains { $0.label } ? slots.firstIndex { $0.label || (!$0.given && $0.skippable) } : nil
+		for (at, (slot, parameter)) in zip(slots, new).enumerated() {
+			if let start, at >= start {
+				if !slot.given, slot.skippable { continue }
+				result.append(parameter.name.dropFirst() + ": " + slot.text)
+			} else {
+				result.append(slot.text)
+			}
+		}
+		return result
+	}
+
+	/// The doc comment with its `@param` lines for the new parameters, nil when it cannot be told.
+	private static func doc(_ text: String, old: [Parameter], new: [Parameter]) -> String? {
+		var lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+		guard lines.count > 1 else { return nil }
+		func body(_ line: String) -> String { line.trimmingCharacters(in: CharacterSet(charactersIn: " \t*/")) }
+		var found: [(at: Int, name: String)] = []
+		for (at, line) in lines.enumerated() where body(line).hasPrefix("@param") {
+			guard let range = line.range(of: #"\$[A-Za-z_][A-Za-z0-9_]*"#, options: .regularExpression) else { return nil }
+			// A description over several lines moves with its tag only when it is one line.
+			if at + 1 < lines.count, let next = Optional(body(lines[at + 1])), !next.isEmpty, !next.hasPrefix("@") { return nil }
+			found.append((at, String(line[range])))
+		}
+		let names = new.map(\.name)
+		let order = names.compactMap { name in found.first { $0.name == name } }
+		let kept = found.filter { names.contains($0.name) }
+		let original = lines
+		for (slot, entry) in zip(kept, order) { lines[slot.at] = original[entry.at] }
+		let removed = Set(found.filter { !names.contains($0.name) }.map(\.at))
+		return lines.enumerated().filter { !removed.contains($0.offset) }.map(\.element).joined(separator: "\n")
 	}
 
 	private static func normalized(_ text: String) -> String {
@@ -341,7 +423,7 @@ nonisolated private extension PHPSyntaxTree {
 	}
 
 	/// The text between the brackets of an argument or parameter list.
-	func site(of list: Int, arguments: [String]?) -> PHPChangeSignature.Site? {
+	func site(of list: Int, arguments: [PHPChangeSignature.Argument]?) -> PHPChangeSignature.Site? {
 		let node = nodes[list]
 		let open = tokens[Int(node.firstToken)], close = tokens[Int(node.endToken) - 1]
 		guard node.endToken - node.firstToken >= 2, open.op == UInt8(ascii: "("), close.op == UInt8(ascii: ")")
@@ -351,11 +433,44 @@ nonisolated private extension PHPSyntaxTree {
 		return .init(inner: inner, text: text, arguments: arguments)
 	}
 
-	/// The arguments, nil when one is named, unpacked or a first-class callable.
-	func arguments(of list: Int) -> [String]? {
-		let parts = children(of: list)
-		guard !parts.contains(where: { nodes[$0].kind == .argument }) else { return nil }
-		return parts.map { text(of: $0) }
+	/// The arguments, nil when one is unpacked or a first-class callable.
+	func arguments(of list: Int) -> [PHPChangeSignature.Argument]? {
+		var result: [PHPChangeSignature.Argument] = []
+		for part in children(of: list) {
+			guard nodes[part].kind == .argument else {
+				result.append(.init(text: text(of: part), name: nil, impure: isImpure(part)))
+				continue
+			}
+			let inner = children(of: part)
+			guard !nodes[part].modifiers.contains(.variadic), inner.count == 2 else { return nil }
+			result.append(.init(text: text(of: inner[1]), name: "$" + text(of: inner[0]), impure: isImpure(inner[1])))
+		}
+		return result
+	}
+
+	/// Whether the expression calls, creates, assigns, steps or throws.
+	func isImpure(_ node: Int) -> Bool {
+		var stack = [node]
+		let kinds: Set<PHPNodeKind> = [.call, .methodCall, .staticCall, .newExpression, .assignment, .postfix, .yieldExpression,
+		                               .throwExpression, .cloneExpression, .anonymousClass]
+		while let next = stack.popLast() {
+			if kinds.contains(nodes[next].kind) { return true }
+			if nodes[next].kind == .unary {
+				let first = tokens[Int(nodes[next].firstToken)]
+				if first.kind == .op, text(of: first) == "++" || text(of: first) == "--" { return true }
+			}
+			if nodes[next].kind != .closure, nodes[next].kind != .arrowFunction { stack.append(contentsOf: children(of: next)) }
+		}
+		return false
+	}
+
+	/// The doc comment right before a declaration.
+	func doc(before node: Int) -> (range: Range<Int32>, text: String)? {
+		var at = Int(nodes[node].firstToken) - 1
+		while at >= 0, tokens[at].kind == .whitespace { at -= 1 }
+		guard at >= 0, tokens[at].kind == .docComment else { return nil }
+		let range = tokens[at].start..<tokens[at].end
+		return (range, text(of: tokens[at]))
 	}
 
 	/// Variables written in `node` outside of `list`.

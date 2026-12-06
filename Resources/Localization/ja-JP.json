@@ -625,10 +625,11 @@
 		"changeSignatureNeedsDefault": "{name} は新しいため、既存の呼び出しが省略できるデフォルト値が必要です。",
 		"changeSignatureOutsideProject": "この関数はプロジェクトの外で宣言されています。",
 		"changeSignatureTitle": "「{name}」を変更",
+		"changeSignatureSideEffects": "何かを呼び出したり代入したりする引数が削除されたり、実行順が変わったりします。それらの呼び出しは手作業で変更してください。",
 		"changeSignatureUnknown": "このプロジェクトの関数、メソッド、コンストラクタにカーソルを置いてください。",
 		"changeSignatureUnsupported": "マジックメソッドと可変長パラメータは変更できません。",
 		"changeSignatureUnsupportedCalls": {
-			"other": "名前付き引数、展開引数、または多すぎる引数を使う呼び出しが {count} 件あり、変更できません。"
+			"other": "展開引数、多すぎる引数、または不明な名前を使う呼び出しが {count} 件あり、変更できません。"
 		},
 		"moveClassButton": "移動",
 		"moveClassField": "新しい名前空間",

@@ -647,11 +647,12 @@
 		"changeSignatureNeedsDefault": "{name} est nouveau, il lui faut donc une valeur par défaut que les appels existants peuvent omettre.",
 		"changeSignatureOutsideProject": "Cette fonction est déclarée en dehors du projet.",
 		"changeSignatureTitle": "Modifier « {name} »",
+		"changeSignatureSideEffects": "Un argument qui appelle ou affecte quelque chose serait supprimé ou exécuté dans un autre ordre. Modifiez ces appels à la main.",
 		"changeSignatureUnknown": "Placez le curseur sur une fonction, une méthode ou un constructeur de ce projet.",
 		"changeSignatureUnsupported": "Les méthodes magiques et les paramètres variadiques ne peuvent pas être modifiés.",
 		"changeSignatureUnsupportedCalls": {
-			"one": "{count} appel utilise des arguments nommés ou dépaquetés, ou trop d’arguments, et ne peut pas être modifié.",
-			"other": "{count} appels utilisent des arguments nommés ou dépaquetés, ou trop d’arguments, et ne peuvent pas être modifiés."
+			"one": "{count} appel utilise des arguments dépaquetés, trop d’arguments ou un nom inconnu et ne peut pas être modifié.",
+			"other": "{count} appels utilisent des arguments dépaquetés, trop d’arguments ou un nom inconnu et ne peuvent pas être modifiés."
 		},
 		"moveClassButton": "Déplacer",
 		"moveClassField": "Nouvel espace de noms",
