@@ -212,4 +212,11 @@ final class PHPChangeSignatureTests: XCTestCase {
 		])
 		XCTAssertNil(on["u.php"])
 	}
+
+	func testNeonDecoratorAndExtends() throws {
+		let result = try changed("<?php\nnamespace App;\nclass Foo { function ru^n($a, $b) {} }\nclass Bar { function run($a, $b) {} }\n", to: "$b, $a", [
+			"c.neon": "services:\n\tbase:\n\t\tfactory: App\\Foo\n\tchild:\n\t\textends: base\n\t\tsetup:\n\t\t\t- run(1, 2)\n\tother:\n\t\tfactory: App\\Bar\n\t\tsetup:\n\t\t\t- run(7, 8)\ndecorator:\n\tApp\\Foo:\n\t\tsetup:\n\t\t\t- run(3, 4)\n\tApp\\Bar:\n\t\tsetup:\n\t\t\t- run(5, 6)\n",
+		])
+		XCTAssertEqual(result["c.neon"], "services:\n\tbase:\n\t\tfactory: App\\Foo\n\tchild:\n\t\textends: base\n\t\tsetup:\n\t\t\t- run(2, 1)\n\tother:\n\t\tfactory: App\\Bar\n\t\tsetup:\n\t\t\t- run(7, 8)\ndecorator:\n\tApp\\Foo:\n\t\tsetup:\n\t\t\t- run(4, 3)\n\tApp\\Bar:\n\t\tsetup:\n\t\t\t- run(5, 6)\n")
+	}
 }
