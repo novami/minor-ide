@@ -61,6 +61,19 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 		}
 	}
 
+	/// Whether a method of this name (lowercase) is declared anywhere but at `targets`.
+	func declaresMethod(named name: String, besides targets: Set<PHPUsages.Target>) -> Bool {
+		lock.withLock {
+			files.contains { path, symbols in
+				symbols.contains { type in
+					type.members.contains {
+						$0.kind == .method && $0.name.lowercased() == name && !targets.contains(.init(path: path, start: $0.nameRange.lowerBound))
+					}
+				}
+			}
+		}
+	}
+
 	public func symbols(in path: String) -> [PHPSymbol] {
 		lock.withLock { files[path] ?? [] }
 	}

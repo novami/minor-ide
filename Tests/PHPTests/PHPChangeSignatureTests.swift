@@ -139,4 +139,21 @@ final class PHPChangeSignatureTests: XCTestCase {
 		function foo($b, $a) {}
 		""")
 	}
+
+	func testTemplatesAndCallsOnUnknownTypes() throws {
+		let result = try changed("<?php\nclass A { function ru^n($a, $b) {} }\n", to: "$b, $a", [
+			"t.latte": "{varType A $a}\n{$a->run(1, 2)}\n",
+			"u.php": "<?php\nfunction t($x) { $x->run(3, 4); }\n",
+		])
+		XCTAssertEqual(result["t.latte"], "{varType A $a}\n{$a->run(2, 1)}\n")
+		XCTAssertEqual(result["u.php"], "<?php\nfunction t($x) { $x->run(4, 3); }\n")
+	}
+
+	func testCallsOnUnknownTypesStayWhenAnotherMethodHasTheName() throws {
+		let result = try changed("<?php\nclass A { function ru^n($a, $b) {} }\n", to: "$b, $a", [
+			"o.php": "<?php\nclass O { function run() {} }\n",
+			"u.php": "<?php\nfunction t($x) { $x->run(3, 4); }\n",
+		])
+		XCTAssertNil(result["u.php"])
+	}
 }

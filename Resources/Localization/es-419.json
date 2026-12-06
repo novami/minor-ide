@@ -636,6 +636,11 @@
 		"extractSideEffects": "Esta expresión asigna, incrementa, usa yield o lanza una excepción. Moverla podría cambiar el orden de los efectos.",
 		"extractTaken": "Ya existe una variable con este nombre en este ámbito.",
 		"changeSignatureButton": "Cambiar",
+		"changeSignatureByName": {
+			"one": "Se cambió {count} llamada sobre un tipo desconocido, porque ningún otro método se llama así. Revísala en la vista previa.",
+			"other": "Se cambiaron {count} llamadas sobre un tipo desconocido, porque ningún otro método se llama así. Revísalas en la vista previa."
+		},
+		"changeSignatureCheck": "Revisa estos lugares a mano: {places}",
 		"changeSignatureDiffers": "Los métodos que lo sobrescriben declaran otros parámetros. Iguálalos primero.",
 		"changeSignatureField": "Parámetros",
 		"changeSignatureHasSubclasses": "Las subclases heredan este constructor. Cámbialo a mano.",

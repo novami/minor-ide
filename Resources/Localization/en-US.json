@@ -953,6 +953,11 @@
 		"extractSideEffects": "This expression assigns, increments, yields or throws. Moving it could change the order of effects.",
 		"extractTaken": "A variable with this name already exists in this scope.",
 		"changeSignatureButton": "Change",
+		"changeSignatureByName": {
+			"one": "{count} call on a type that is not known was changed, because no other method is called like this. Check it in the preview.",
+			"other": "{count} calls on a type that is not known were changed, because no other method is called like this. Check them in the preview."
+		},
+		"changeSignatureCheck": "Check these places by hand: {places}",
 		"changeSignatureDiffers": "Overriding methods declare other parameters. Make them equal first.",
 		"changeSignatureField": "Parameters",
 		"changeSignatureHasSubclasses": "Subclasses inherit this constructor. Change it by hand.",
