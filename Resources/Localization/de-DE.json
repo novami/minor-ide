@@ -416,6 +416,18 @@
 		"hexView": "Hex-Ansicht",
 		"truncated": "Angezeigt werden die ersten 1 MB von {size, bytes}."
 	},
+	"history": {
+		"clear": "Verlauf löschen",
+		"clearDetail": "Die gespeicherten Anweisungen werden entfernt und können nicht wiederhergestellt werden.",
+		"clearQuestion": "SQL-Verlauf löschen?",
+		"connection": "Verbindung",
+		"menu": "SQL-Verlauf",
+		"none": "Noch keine Anweisungen.",
+		"open": "In neuer Abfrage öffnen",
+		"search": "Suchen",
+		"statement": "Anweisung",
+		"time": "Zeit"
+	},
 	"hover": {
 		"description": "Beschreibung",
 		"documentation": "Dokumentation",

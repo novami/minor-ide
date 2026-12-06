@@ -684,6 +684,18 @@
 		"hexView": "Hex View",
 		"truncated": "Showing the first 1 MB of {size, bytes}."
 	},
+	"history": {
+		"clear": "Clear History",
+		"clearDetail": "The saved statements are removed and cannot be brought back.",
+		"clearQuestion": "Clear the SQL history?",
+		"connection": "Connection",
+		"menu": "SQL History",
+		"none": "No statements yet.",
+		"open": "Open in New Query",
+		"search": "Search",
+		"statement": "Statement",
+		"time": "Time"
+	},
 	"hover": {
 		"description": "Description",
 		"documentation": "Documentation",

@@ -416,6 +416,18 @@
 		"hexView": "Vista hexadecimal",
 		"truncated": "Se muestra el primer MB de {size, bytes}."
 	},
+	"history": {
+		"clear": "Borrar historial",
+		"clearDetail": "Las sentencias guardadas se eliminan y no se pueden recuperar.",
+		"clearQuestion": "¿Borrar el historial de SQL?",
+		"connection": "Conexión",
+		"menu": "Historial de SQL",
+		"none": "Aún no hay sentencias.",
+		"open": "Abrir en una consulta nueva",
+		"search": "Buscar",
+		"statement": "Sentencia",
+		"time": "Hora"
+	},
 	"hover": {
 		"description": "Descripción",
 		"documentation": "Documentación",

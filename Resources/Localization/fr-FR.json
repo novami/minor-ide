@@ -417,6 +417,18 @@
 		"hexView": "Vue hexadécimale",
 		"truncated": "Affichage du premier 1 Mo de {size, bytes}."
 	},
+	"history": {
+		"clear": "Effacer l’historique",
+		"clearDetail": "Les requêtes enregistrées sont supprimées et ne peuvent pas être récupérées.",
+		"clearQuestion": "Effacer l’historique SQL ?",
+		"connection": "Connexion",
+		"menu": "Historique SQL",
+		"none": "Aucune requête pour l’instant.",
+		"open": "Ouvrir dans une nouvelle requête",
+		"search": "Rechercher",
+		"statement": "Requête",
+		"time": "Heure"
+	},
 	"hover": {
 		"description": "Description",
 		"documentation": "Documentation",

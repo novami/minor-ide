@@ -399,6 +399,18 @@
 		"hexView": "16進ビュー",
 		"truncated": "{size, bytes}のうち先頭の1 MBを表示しています。"
 	},
+	"history": {
+		"clear": "履歴を消去",
+		"clearDetail": "保存された文は削除され、元に戻せません。",
+		"clearQuestion": "SQL の履歴を消去しますか？",
+		"connection": "接続",
+		"menu": "SQL の履歴",
+		"none": "まだ文がありません。",
+		"open": "新しいクエリで開く",
+		"search": "検索",
+		"statement": "文",
+		"time": "時刻"
+	},
 	"hover": {
 		"description": "説明",
 		"documentation": "ドキュメント",

@@ -301,8 +301,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	}
 
 	/// An untitled SQL file in a new tab of the project.
-	func newQuery(in project: Project) {
-		let file = FileDocument()
+	func newQuery(in project: Project, text: String = "") {
+		let file = FileDocument(text: text)
 		file.text.language = .sql
 		addTab(DocumentWindow(document: file, project: project), in: project)
 	}
