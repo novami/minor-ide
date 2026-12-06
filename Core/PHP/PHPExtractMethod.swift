@@ -73,7 +73,15 @@ nonisolated public struct PHPExtractMethod: Sendable {
 			throw Refusal.notExtractable
 		}
 
-		var scan = Scan(tree: tree, walk: walk, block: block)
+		var references: [String: Set<Int>] = [:]
+		for index in tree.nodes.indices where [.function, .method].contains(tree.nodes[index].kind) {
+			guard let list = tree.child(index, .parameterList) else { continue }
+			for (position, parameter) in tree.children(of: list, .parameter).enumerated()
+			where tree.nodes[parameter].modifiers.contains(.byReference) {
+				references[methodName(index, tree).lowercased(), default: []].insert(position)
+			}
+		}
+		var scan = Scan(tree: tree, walk: walk, block: block, references: references)
 		for statement in statements { try scan.visit(statement) }
 		// The only `return` allowed ends the selection and returns a value.
 		let tail = tree.nodes[statements[statements.count - 1]].kind == .returnStatement
@@ -199,6 +207,8 @@ nonisolated public struct PHPExtractMethod: Sendable {
 		let tree: PHPSyntaxTree
 		let walk: PHPExtractVariable.Walk
 		let block: Int
+		/// Names of functions and methods declared in the file with the positions of their `&` parameters.
+		let references: [String: Set<Int>]
 		var uses: [String: Use] = [:]
 		var returns = 0
 
@@ -348,15 +358,24 @@ nonisolated public struct PHPExtractMethod: Sendable {
 				for kid in tree.children(of: index) {
 					if tree.nodes[kid].kind == .variable { write(name(kid), compound: false, definite: false) } else { try visit(kid) }
 				}
-			case .call:
+			case .call, .methodCall, .staticCall:
 				let kids = tree.children(of: index)
-				var callee = kids.first.map { tree.text(of: $0).lowercased() } ?? ""
-				if callee.hasPrefix("\\") { callee.removeFirst() }
-				if Self.scopeFunctions.contains(callee) { throw Refusal.scopeAccess }
-				let changes = Self.byReferenceFunctions.contains(callee)
+				var callee = ""
+				if node.kind == .call {
+					callee = kids.first.map { tree.text(of: $0).lowercased() } ?? ""
+					if callee.hasPrefix("\\") { callee.removeFirst() }
+					if Self.scopeFunctions.contains(callee) { throw Refusal.scopeAccess }
+				} else if let list = kids.first(where: { tree.nodes[$0].kind == .argumentList }) {
+					var at = Int(tree.nodes[list].firstToken) - 1
+					while at >= 0, tree.tokens[at].isTrivia { at -= 1 }
+					if at >= 0 { callee = tree.text(of: tree.tokens[at]).lowercased() }
+				}
+				let everything = node.kind == .call && Self.byReferenceFunctions.contains(callee)
+				let positions = references[callee] ?? []
 				for kid in kids {
-					if changes, tree.nodes[kid].kind == .argumentList {
-						for argument in tree.children(of: kid) where tree.nodes[argument].kind == .variable {
+					if tree.nodes[kid].kind == .argumentList {
+						for (position, argument) in tree.children(of: kid).enumerated()
+						where tree.nodes[argument].kind == .variable && (everything || positions.contains(position)) {
 							write(name(argument), compound: true, definite: false)
 						}
 					}

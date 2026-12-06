@@ -60,4 +60,9 @@ final class PHPExtractMethodTests: XCTestCase {
 		XCTAssertEqual(refusal("<?php\nfunction f() {\n\t^$x = 1;~\n\t$g = function () { $y = 1; };\n}\n"), nil)
 		XCTAssertEqual(refusal("<?php\nfunction f() {\n\t^$x = compact('a');~\n}\n"), .scopeAccess)
 	}
+
+	func testPassesByReferenceToFunctionsDeclaredInTheFile() throws {
+		let out = try extract("<?php\nfunction add(array &$list, $v) { $list[] = $v; }\nfunction f($items) {\n\t^add($items, 1);~\n\treturn $items;\n}\n")
+		XCTAssertTrue(out.contains("$items = run($items);"), out)
+	}
 }
