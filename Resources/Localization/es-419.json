@@ -648,6 +648,7 @@
 		"changeSignatureInUse": "{name} se usa en el cuerpo, así que no se puede quitar ni agregar aquí.",
 		"changeSignatureInvalidList": "Esta no es una lista de parámetros válida.",
 		"changeSignatureMissingArgument": "Una llamada omite un parámetro que no tiene valor predeterminado.",
+		"changeSignatureNeedsQualified": "Un tipo o valor predeterminado usa nombres que otros archivos leen de otra forma. Escríbelos con una \\ inicial, por ejemplo \\Foo.",
 		"changeSignatureNeedsDefault": "{name} es nuevo, así que necesita un valor predeterminado que las llamadas existentes puedan omitir.",
 		"changeSignatureOutsideProject": "Esta función está declarada fuera del proyecto.",
 		"changeSignatureTitle": "Cambiar «{name}»",

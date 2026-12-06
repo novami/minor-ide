@@ -156,4 +156,25 @@ final class PHPChangeSignatureTests: XCTestCase {
 		])
 		XCTAssertNil(result["u.php"])
 	}
+
+	func testNestedCallsStringsAndQualifiedNames() throws {
+		let nested = try changed("<?php\nfunction f^oo($a, $b) {}\nfoo(foo(1, 2), 3);\n", to: "$b, $a")
+		XCTAssertEqual(nested["main.php"], "<?php\nfunction foo($b, $a) {}\nfoo(3, foo(2, 1));\n")
+		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a, $b = M::X) {}\nfoo(1);\n", to: "$b = M::X, $a")) {
+			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .needsQualified, "\($0)")
+		}
+		XCTAssertThrowsError(try changed("<?php\nclass A { function ru^n($a) {} }\n", to: "$a, ?Foo $b = null",
+		                                 ["B.php": "<?php\nclass B extends A { function run($a) {} }\n"])) {
+			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .needsQualified, "\($0)")
+		}
+		let magic = try changed("<?php\nclass A { function ru^n($a, $b) {} }\n", to: "$b, $a", [
+			"m.php": "<?php\nclass M { function __call($n, $a) {} }\n",
+			"u.php": "<?php\nfunction t($x) { $x->run(3, 4); }\n",
+		])
+		XCTAssertNil(magic["u.php"])
+		let arity = try changed("<?php\nclass A { function ru^n($a, $b) {} }\n", to: "$b, $a", [
+			"u.php": "<?php\nfunction t($x) { $x->run(3); $x->run(3, 4); }\n",
+		])
+		XCTAssertEqual(arity["u.php"], "<?php\nfunction t($x) { $x->run(3); $x->run(4, 3); }\n")
+	}
 }

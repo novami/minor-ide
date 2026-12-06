@@ -692,6 +692,7 @@
 		"changeSignatureInUse": "{name} jest używany w treści, więc nie można go tu usunąć ani dodać.",
 		"changeSignatureInvalidList": "To nie jest prawidłowa lista parametrów.",
 		"changeSignatureMissingArgument": "Któreś wywołanie pomija parametr bez wartości domyślnej.",
+		"changeSignatureNeedsQualified": "Typ lub wartość domyślna używa nazw, które inne pliki czytają inaczej. Zapisz je z początkowym \\, na przykład \\Foo.",
 		"changeSignatureNeedsDefault": "{name} jest nowy, więc potrzebuje wartości domyślnej, którą istniejące wywołania mogą pominąć.",
 		"changeSignatureOutsideProject": "Ta funkcja jest zadeklarowana poza projektem.",
 		"changeSignatureTitle": "Zmień „{name}”",

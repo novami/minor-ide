@@ -463,6 +463,7 @@ private extension PHPChangeSignature.Refusal {
 		case .unsupportedCalls(let count): Strings.refactor.changeSignatureUnsupportedCalls(count: count)
 		case .missingArgument: Strings.refactor.changeSignatureMissingArgument
 		case .sideEffects: Strings.refactor.changeSignatureSideEffects
+		case .needsQualified: Strings.refactor.changeSignatureNeedsQualified
 		}
 	}
 }

@@ -649,6 +649,7 @@
 		"changeSignatureInUse": "{name} est utilisé dans le corps, il ne peut donc pas être retiré ni ajouté ici.",
 		"changeSignatureInvalidList": "Ce n’est pas une liste de paramètres valide.",
 		"changeSignatureMissingArgument": "Un appel omet un paramètre sans valeur par défaut.",
+		"changeSignatureNeedsQualified": "Un type ou une valeur par défaut utilise des noms que d’autres fichiers lisent autrement. Écrivez-les avec un \\ initial, par exemple \\Foo.",
 		"changeSignatureNeedsDefault": "{name} est nouveau, il lui faut donc une valeur par défaut que les appels existants peuvent omettre.",
 		"changeSignatureOutsideProject": "Cette fonction est déclarée en dehors du projet.",
 		"changeSignatureTitle": "Modifier « {name} »",
