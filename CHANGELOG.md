@@ -4,7 +4,7 @@ All notable changes are listed here.
 
 ## Unreleased
 
-- Updates moved from their own tab to the bottom of General, the same section as in the other Minor apps (automatic updates switch, current version, last check, check-and-update button).
+- The Updates tab is the same in every Minor app (automatic updates switch, current version, last check, check-and-update button).
 
 ## 0.4.1 - 2026-12-06
 

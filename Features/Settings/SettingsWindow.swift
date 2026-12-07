@@ -31,6 +31,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 		add(GeneralSettingsView(store: store), Strings.settings.general, "gearshape")
 		add(FormatSettingsView(store: store), Strings.settings.formatting, "text.alignleft")
 		add(ToolsSettingsView(model: ToolsModel.shared), Strings.settings.tools, "hammer")
+		add(UpdatesSettingsView(), Strings.updates.title, "arrow.triangle.2.circlepath")
 		tabs.title = tabs.tabViewItems.first?.label
 		let window = NSWindow(contentViewController: tabs) // its title follows tabs.title
 		window.styleMask = [.titled, .closable]
@@ -207,6 +208,18 @@ struct GeneralSettingsView: View {
 			}
 			.disabled(store.unreadable)
 			SettingsFileSection(store: store)
+		}
+		.formStyle(.grouped)
+		.frame(width: 520)
+		.fixedSize(horizontal: false, vertical: true)
+	}
+}
+
+/// Where the settings live, and a warning when the file cannot be read.
+/// The Updates tab, the same in every Minor app.
+struct UpdatesSettingsView: View {
+	var body: some View {
+		Form {
 			UpdatesSection(updater: AppUpdates.updater, labels: .init(
 				title: Strings.updates.title,
 				automatic: Strings.updates.automatic,
@@ -219,12 +232,9 @@ struct GeneralSettingsView: View {
 			))
 		}
 		.formStyle(.grouped)
-		.frame(width: 520)
-		.fixedSize(horizontal: false, vertical: true)
 	}
 }
 
-/// Where the settings live, and a warning when the file cannot be read.
 struct SettingsFileSection: View {
 	let store: SettingsStore
 
