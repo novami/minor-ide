@@ -77,7 +77,11 @@ public final class FileDocument {
 	public static func load(_ url: URL) throws -> FileDocument {
 		if let open = document(for: url) { return open }
 		// A link to a device or a FIFO would read for good.
-		guard BoundedRead.isRegularFile(url) else { throw CocoaError(.fileReadUnsupportedScheme, userInfo: [NSFilePathErrorKey: url.path]) }
+		guard BoundedRead.isRegularFile(url) else {
+			// A missing file keeps its own error (Data(contentsOf:) reports it).
+			if !FileManager.default.fileExists(atPath: url.path) { throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: url.path]) }
+			throw CocoaError(.fileReadUnsupportedScheme, userInfo: [NSFilePathErrorKey: url.path])
+		}
 		let data = try Data(contentsOf: url)
 		let loaded = TextFile.load(data, keepLines: data.count <= TextFile.readOnlyBytes)
 		let resolved = resolve(path: url.path, detected: loaded.detected)
@@ -386,7 +390,7 @@ public final class FileDocument {
 		try TextFile.write(data, to: url)
 		try? Self.history?.record(data, for: key)
 		// Saved content becomes the new baseline for "trim modified lines".
-		originalLines = Set(string.split(separator: "\n", omittingEmptySubsequences: false))
+		originalLines = TextFile.linesWithTrailingWhitespace(string)
 		if url.standardizedFileURL != self.url?.standardizedFileURL {
 			self.url = url
 			register()

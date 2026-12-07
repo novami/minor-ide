@@ -74,8 +74,25 @@ nonisolated public enum TextFile {
 		detected.lineEnding = normalized.dominant
 		detected.mixedLineEndings = normalized.mixed
 		text = normalized.text
-		let lines = keepLines ? Set(text.split(separator: "\n", omittingEmptySubsequences: false)) : []
+		let lines = keepLines ? linesWithTrailingWhitespace(text) : []
 		return LoadedText(text: text, charset: charset, detected: detected, originalLines: lines, isLossy: decoded == nil)
+	}
+
+	/// The lines that end in a space or a tab: only they are changed by trimming, so only they
+	/// need remembering to keep them as they were.
+	public static func linesWithTrailingWhitespace(_ text: String) -> Set<Substring> {
+		var text = text
+		var found = Set<Substring>()
+		text.withUTF8 { bytes in
+			var start = 0
+			for i in 0...bytes.count where i == bytes.count || bytes[i] == 0x0A {
+				if i > start, bytes[i - 1] == 0x20 || bytes[i - 1] == 0x09 {
+					found.insert(Substring(String(decoding: bytes[start..<i], as: UTF8.self)))
+				}
+				start = i + 1
+			}
+		}
+		return found
 	}
 
 	/// The first character of `text` that `charset` cannot store (saving would write "?"),
@@ -91,9 +108,9 @@ nonisolated public enum TextFile {
 		var lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
 		switch settings.trimTrailingWhitespace {
 		case .none: break
-		case .all: lines = lines.map(trimmingTrailing)
+		case .all: lines = lines.map { endsInBlank($0) ? trimmingTrailing($0) : $0 }
 		case .modifiedLines:
-			lines = lines.map { originalLines.contains(Substring($0)) ? $0 : trimmingTrailing($0) }
+			lines = lines.map { endsInBlank($0) && !originalLines.contains(Substring($0)) ? trimmingTrailing($0) : $0 }
 		}
 		var out = lines.joined(separator: "\n")
 		if settings.insertFinalNewline, !out.isEmpty, !out.hasSuffix("\n") { out += "\n" }
@@ -144,6 +161,10 @@ nonisolated public enum TextFile {
 			try? fm.removeItem(at: temp)
 			throw error
 		}
+	}
+
+	private static func endsInBlank(_ line: String) -> Bool {
+		line.utf8.last == 0x20 || line.utf8.last == 0x09
 	}
 
 	static func trimmingTrailing(_ line: String) -> String {
