@@ -910,6 +910,8 @@
 		"lookUp": "Buscar “{word}”",
 		"onDisk": "{name} (en el disco)",
 		"reload": "Volver a cargar",
+		"renameProject": "Renombrar proyecto",
+		"renameProjectInfo": "El nombre se muestra en el título de la ventana y de la pestaña.",
 		"replaceUnsavedQuestion": "“{name}” está abierto con cambios sin guardar. ¿Quieres reemplazarlo?",
 		"restrictProject": "Restringir proyecto",
 		"restrictedModeBanner": "Modo restringido: MinorIDE no ejecuta Git, herramientas ni comandos de este proyecto.",

@@ -1261,6 +1261,8 @@
 		"lookUp": "Look Up “{word}”",
 		"onDisk": "{name} (on disk)",
 		"reload": "Reload",
+		"renameProject": "Rename Project",
+		"renameProjectInfo": "The name is shown in the window and tab title.",
 		"replaceUnsavedQuestion": "“{name}” is open with unsaved changes. Do you want to replace it?",
 		"restrictProject": "Restrict Project",
 		"restrictedModeBanner": "Restricted Mode: MinorIDE doesn’t run Git, tools or commands from this project.",

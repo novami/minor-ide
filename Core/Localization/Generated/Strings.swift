@@ -1265,6 +1265,8 @@ nonisolated extension L10n {
 			"lookUp": "Look Up “{word}”",
 			"onDisk": "{name} (on disk)",
 			"reload": "Reload",
+			"renameProject": "Rename Project",
+			"renameProjectInfo": "The name is shown in the window and tab title.",
 			"replaceUnsavedQuestion": "“{name}” is open with unsaved changes. Do you want to replace it?",
 			"restrictProject": "Restrict Project",
 			"restrictedModeBanner": "Restricted Mode: MinorIDE doesn’t run Git, tools or commands from this project.",
@@ -2300,6 +2302,8 @@ nonisolated public enum Strings {
 		public static func lookUp(word: some CustomStringConvertible) -> String { L10n.string("window.lookUp", ["word": .text(String(describing: word))]) }
 		public static func onDisk(name: some CustomStringConvertible) -> String { L10n.string("window.onDisk", ["name": .text(String(describing: name))]) }
 		public static var reload: String { L10n.string("window.reload") }
+		public static var renameProject: String { L10n.string("window.renameProject") }
+		public static var renameProjectInfo: String { L10n.string("window.renameProjectInfo") }
 		public static func replaceUnsavedQuestion(name: some CustomStringConvertible) -> String { L10n.string("window.replaceUnsavedQuestion", ["name": .text(String(describing: name))]) }
 		public static var restrictProject: String { L10n.string("window.restrictProject") }
 		public static var restrictedModeBanner: String { L10n.string("window.restrictedModeBanner") }
