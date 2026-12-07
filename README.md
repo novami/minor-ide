@@ -87,7 +87,7 @@ Everything else uses Apple system frameworks. PHP and Go tools (PHPStan, DressCo
 
 ## Releases
 
-A tag `X.Y.Z` runs `release.yml`: lint, tests, build, Developer ID signing, notarization and a GitHub Release with
+A tag `X.Y.Z` runs `release.yml`: a check that the tests of the commit passed on `main`, build, Developer ID signing, notarization and a GitHub Release with
 `MinorIDE-X.Y.Z.zip`. **A release fails until these repository secrets exist:** `DEVELOPER_ID_P12`,
 `DEVELOPER_ID_P12_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`. Set `DEVELOPMENT_TEAM` in
 `Config/App.xcconfig` first.

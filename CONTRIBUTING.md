@@ -4,7 +4,7 @@ MinorIDE is a native macOS IDE for PHP and Go, written in Swift for Apple Silico
 
 ## Workflow
 
-- `xcodebuild test -scheme MinorIDE -destination 'platform=macOS,arch=arm64'` runs the XCTest suite; `swiftlint lint --strict` must be clean (CI enforces both).
+- `xcodebuild test -scheme MinorIDE -destination 'platform=macOS,arch=arm64'` runs the XCTest suite; `swiftlint lint --strict` must be clean. Run both before every push: CI lints pull requests, but runs the tests of own branches only after the merge to `main` (pull requests from forks are tested). A release needs passed tests of its commit.
 - Small commits, each with a test for the main path. Every PHP capability starts with a marker test. Every fixed parser bug gets a fixture.
 - Releases: a tag `X.Y.Z` runs `release.yml` (see [README.md](README.md#releases)).
 
