@@ -842,22 +842,13 @@
 		"versionNeeds": "{version}（{minimum}が必要）"
 	},
 	"updates": {
-		"automaticCheck": "アップデートを自動的に確認",
-		"availableVersion": "利用可能なバージョン",
-		"checkNow": "今すぐ確認",
+		"automatic": "自動アップデート",
+		"checkNow": "今すぐ確認してアップデート",
 		"currentVersion": "現在のバージョン",
-		"installNow": "インストールして再起動",
-		"releaseNotes": "リリースノート",
-		"saveFirst": "先にファイルを保存してください",
-		"saveFirstInfo": "編集したファイルを保存するか閉じてから、アップデートをインストールしてください。",
-		"statusAvailable": "新しいバージョンが利用可能です。",
-		"statusChecking": "確認中…",
-		"statusDownloading": "ダウンロード中…",
-		"statusFailed": "アップデートの確認に失敗しました。",
-		"statusIdle": "まだ確認していません。",
-		"statusNotConfigured": "このビルドではアップデートが設定されていません（アップデートフィードまたは署名鍵がありません）。",
-		"statusUpToDate": "MinorIDEは最新です。",
-		"tab": "アップデート",
+		"lastCheck": "最終確認",
+		"never": "未確認",
+		"postponed": "アプリを再起動できるようになり次第、アップデートをインストールします。",
+		"title": "アップデート",
 		"unsignedBuild": "署名されていないビルドではアップデートは無効です。"
 	},
 	"usages": {

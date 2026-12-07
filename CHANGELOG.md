@@ -2,7 +2,9 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.4.2 - 2026-12-07
+
+- The Updates tab is the same in every Minor app (automatic updates switch, current version, last check, check-and-update button).
 
 ## 0.4.1 - 2026-12-06
 

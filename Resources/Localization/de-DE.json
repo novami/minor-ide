@@ -868,22 +868,13 @@
 		"versionNeeds": "{version} (erforderlich: {minimum})"
 	},
 	"updates": {
-		"automaticCheck": "Automatisch nach Updates suchen",
-		"availableVersion": "Verfügbare Version",
-		"checkNow": "Jetzt suchen",
+		"automatic": "Automatische Updates",
+		"checkNow": "Jetzt prüfen und aktualisieren",
 		"currentVersion": "Aktuelle Version",
-		"installNow": "Installieren und neu starten",
-		"releaseNotes": "Versionshinweise",
-		"saveFirst": "Sichern Sie zuerst Ihre Dateien",
-		"saveFirstInfo": "Sichern oder schließen Sie die bearbeiteten Dateien und installieren Sie dann das Update.",
-		"statusAvailable": "Eine neue Version ist verfügbar.",
-		"statusChecking": "Es wird gesucht…",
-		"statusDownloading": "Wird geladen…",
-		"statusFailed": "Die Suche nach Updates ist fehlgeschlagen.",
-		"statusIdle": "Noch nicht gesucht.",
-		"statusNotConfigured": "Updates sind in diesem Build nicht eingerichtet (kein Update-Feed und kein Signaturschlüssel).",
-		"statusUpToDate": "MinorIDE ist auf dem neuesten Stand.",
-		"tab": "Updates",
+		"lastCheck": "Letzte Prüfung",
+		"never": "Noch nie",
+		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
+		"title": "Updates",
 		"unsignedBuild": "Updates sind für nicht signierte Builds deaktiviert."
 	},
 	"usages": {
