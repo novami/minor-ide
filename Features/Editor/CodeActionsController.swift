@@ -515,7 +515,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 				guard let url = f.url else { continue }
 				let rope: Rope
 				if let r = open[url] { rope = r } else {
-					guard let data = try? Data(contentsOf: url) else { continue }
+					guard let data = BoundedRead.data(url, limit: PHPIndexer.maxFileSize) else { continue }
 					rope = Rope(bytes: [UInt8](data))
 				}
 				guard let list = rope.replacements(f.edits, encoding: encoding) else { continue }
