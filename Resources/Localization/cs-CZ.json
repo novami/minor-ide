@@ -920,22 +920,13 @@
 		"versionNeeds": "{version} (potřeba {minimum})"
 	},
 	"updates": {
-		"automaticCheck": "Automaticky kontrolovat aktualizace",
-		"availableVersion": "Dostupná verze",
-		"checkNow": "Zkontrolovat nyní",
+		"automatic": "Automatické aktualizace",
+		"checkNow": "Zkontrolovat a případně aktualizovat nyní",
 		"currentVersion": "Aktuální verze",
-		"installNow": "Nainstalovat a restartovat",
-		"releaseNotes": "Poznámky k vydání",
-		"saveFirst": "Nejdřív uložte soubory",
-		"saveFirstInfo": "Uložte nebo zavřete upravené soubory a pak aktualizaci nainstalujte.",
-		"statusAvailable": "Je dostupná nová verze.",
-		"statusChecking": "Kontroluji…",
-		"statusDownloading": "Stahuji…",
-		"statusFailed": "Kontrola aktualizací selhala.",
-		"statusIdle": "Zatím nekontrolováno.",
-		"statusNotConfigured": "V tomto sestavení nejsou aktualizace nastavené (chybí zdroj aktualizací nebo klíč podpisu).",
-		"statusUpToDate": "MinorIDE je aktuální.",
-		"tab": "Aktualizace",
+		"lastCheck": "Poslední kontrola",
+		"never": "Dosud nikdy",
+		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
+		"title": "Aktualizace",
 		"unsignedBuild": "Aktualizace jsou u nepodepsaných sestavení vypnuté."
 	},
 	"usages": {

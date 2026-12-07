@@ -1219,22 +1219,13 @@
 		"versionNeeds": "{version} (needs {minimum})"
 	},
 	"updates": {
-		"automaticCheck": "Check for updates automatically",
-		"availableVersion": "Available version",
-		"checkNow": "Check Now",
+		"automatic": "Automatic updates",
+		"checkNow": "Check and update now",
 		"currentVersion": "Current version",
-		"installNow": "Install and Restart",
-		"releaseNotes": "Release notes",
-		"saveFirst": "Save your files first",
-		"saveFirstInfo": "Save or close the edited files, then install the update.",
-		"statusAvailable": "A new version is available.",
-		"statusChecking": "Checking…",
-		"statusDownloading": "Downloading…",
-		"statusFailed": "The update check failed.",
-		"statusIdle": "Not checked yet.",
-		"statusNotConfigured": "Updates are not set up in this build (no update feed or signing key).",
-		"statusUpToDate": "MinorIDE is up to date.",
-		"tab": "Updates",
+		"lastCheck": "Last check",
+		"never": "Never",
+		"postponed": "The update will be installed as soon as the app can restart.",
+		"title": "Updates",
 		"unsignedBuild": "Updates are disabled for unsigned builds."
 	},
 	"usages": {

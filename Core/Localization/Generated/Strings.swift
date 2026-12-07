@@ -1223,22 +1223,13 @@ nonisolated extension L10n {
 			"versionNeeds": "{version} (needs {minimum})"
 		},
 		"updates": {
-			"automaticCheck": "Check for updates automatically",
-			"availableVersion": "Available version",
-			"checkNow": "Check Now",
+			"automatic": "Automatic updates",
+			"checkNow": "Check and update now",
 			"currentVersion": "Current version",
-			"installNow": "Install and Restart",
-			"releaseNotes": "Release notes",
-			"saveFirst": "Save your files first",
-			"saveFirstInfo": "Save or close the edited files, then install the update.",
-			"statusAvailable": "A new version is available.",
-			"statusChecking": "Checking…",
-			"statusDownloading": "Downloading…",
-			"statusFailed": "The update check failed.",
-			"statusIdle": "Not checked yet.",
-			"statusNotConfigured": "Updates are not set up in this build (no update feed or signing key).",
-			"statusUpToDate": "MinorIDE is up to date.",
-			"tab": "Updates",
+			"lastCheck": "Last check",
+			"never": "Never",
+			"postponed": "The update will be installed as soon as the app can restart.",
+			"title": "Updates",
 			"unsignedBuild": "Updates are disabled for unsigned builds."
 		},
 		"usages": {
@@ -2267,22 +2258,13 @@ nonisolated public enum Strings {
 		public static func versionNeeds(version: some CustomStringConvertible, minimum: some CustomStringConvertible) -> String { L10n.string("tools.versionNeeds", ["version": .text(String(describing: version)), "minimum": .text(String(describing: minimum))]) }
 	}
 	nonisolated public enum updates {
-		public static var automaticCheck: String { L10n.string("updates.automaticCheck") }
-		public static var availableVersion: String { L10n.string("updates.availableVersion") }
+		public static var automatic: String { L10n.string("updates.automatic") }
 		public static var checkNow: String { L10n.string("updates.checkNow") }
 		public static var currentVersion: String { L10n.string("updates.currentVersion") }
-		public static var installNow: String { L10n.string("updates.installNow") }
-		public static var releaseNotes: String { L10n.string("updates.releaseNotes") }
-		public static var saveFirst: String { L10n.string("updates.saveFirst") }
-		public static var saveFirstInfo: String { L10n.string("updates.saveFirstInfo") }
-		public static var statusAvailable: String { L10n.string("updates.statusAvailable") }
-		public static var statusChecking: String { L10n.string("updates.statusChecking") }
-		public static var statusDownloading: String { L10n.string("updates.statusDownloading") }
-		public static var statusFailed: String { L10n.string("updates.statusFailed") }
-		public static var statusIdle: String { L10n.string("updates.statusIdle") }
-		public static var statusNotConfigured: String { L10n.string("updates.statusNotConfigured") }
-		public static var statusUpToDate: String { L10n.string("updates.statusUpToDate") }
-		public static var tab: String { L10n.string("updates.tab") }
+		public static var lastCheck: String { L10n.string("updates.lastCheck") }
+		public static var never: String { L10n.string("updates.never") }
+		public static var postponed: String { L10n.string("updates.postponed") }
+		public static var title: String { L10n.string("updates.title") }
 		public static var unsignedBuild: String { L10n.string("updates.unsignedBuild") }
 	}
 	nonisolated public enum usages {
