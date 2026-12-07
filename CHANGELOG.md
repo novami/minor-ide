@@ -2,6 +2,14 @@
 
 All notable changes are listed here.
 
+## 0.4.3 - 2026-12-07
+
+- A project can be renamed with the pencil button in the toolbar. A folder opened without a file is named after the folder instead of Untitled.
+- Update downloads show their progress.
+- Large files open faster and search results are grouped faster.
+- Fixed: the app no longer alerts about missing files at launch (files deleted since the last session, Xcode launch arguments).
+- Security: definitions, navigation, code actions and reload read project files with a size and type limit, like the rest of the app.
+
 ## 0.4.2 - 2026-12-07
 
 - The Updates tab is the same in every Minor app (automatic updates switch, current version, last check, check-and-update button).
