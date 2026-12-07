@@ -233,7 +233,7 @@ nonisolated public struct PHPTokenizer {
 
 	/// Takes the whole string, or only its opening when something inside interpolates.
 	mutating func string(_ delimiter: Delimiter, body: Int, whole: PHPTokenKind) -> PHPTokenKind {
-		let (p, stop) = scanText(delimiter, from: body)
+		let (_, stop) = scanText(delimiter, from: body)
 		switch stop {
 		case .delimiter(let end): pos = end
 		case .end:

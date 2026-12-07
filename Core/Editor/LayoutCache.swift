@@ -82,8 +82,8 @@ struct LayoutCache {
 }
 
 /// CTLine is immutable and safe to release on any thread. Nothing touches evicted layouts again.
-private final class Evicted: @unchecked Sendable {
+private nonisolated final class Evicted: @unchecked Sendable {
 	private var layouts: [LineLayout?]?
 	init(_ layouts: [LineLayout?]) { self.layouts = layouts }
-	func release() { layouts = nil }
+	nonisolated func release() { layouts = nil }
 }

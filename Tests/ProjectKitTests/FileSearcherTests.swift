@@ -33,6 +33,14 @@ final class FileSearcherTests: XCTestCase {
 		XCTAssertEqual(r[1].lines[0].text, "Foo")
 	}
 
+	func testManyMatchesAcrossLines() async throws {
+		let root = try project(["a.txt": "ab ab\n\nxx\nab\r\nab ab ab"])
+		let r = try await run(root, FileSearchOptions(query: "ab")).0
+		XCTAssertEqual(r[0].lines.map(\.line), [0, 3, 4])
+		XCTAssertEqual(r[0].lines.map(\.ranges), [[0..<2, 3..<5], [0..<2], [0..<2, 3..<5, 6..<8]])
+		XCTAssertEqual(r[0].lines[1].text, "ab")
+	}
+
 	func testScopes() async throws {
 		let root = try project(["a.php": "foo", "src/b.php": "foo", "src/c.js": "foo", "tests/d.php": "foo"])
 		var o = FileSearchOptions(query: "foo")

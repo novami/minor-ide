@@ -78,20 +78,24 @@ nonisolated public enum FileSearcher {
 		struct Open { var line: Int, column: Int, text: [UInt8], ranges: [Range<Int>] }
 		var out: [Open] = []
 		var line = 0, lineStart = 0, scanned = 0
-		let nl = UInt8(ascii: "\n")
+		var lineEnd = -1 // of the current line, found when a match needs it
+		func newline(_ from: Int, _ to: Int) -> Int? {
+			guard from < to, let base = b.baseAddress, let hit = memchr(base + from, 0x0A, to - from) else { return nil }
+			return base.distance(to: UnsafePointer(hit.assumingMemoryBound(to: UInt8.self)))
+		}
 		for f in found {
-			while scanned < f.lowerBound, let i = (scanned..<f.lowerBound).first(where: { b[$0] == nl }) {
+			while scanned < f.lowerBound, let i = newline(scanned, f.lowerBound) {
 				line += 1
 				lineStart = i + 1
 				scanned = lineStart
+				lineEnd = -1
 			}
 			scanned = max(scanned, f.lowerBound)
-			var lineEnd = lineStart
-			while lineEnd < b.count, b[lineEnd] != nl { lineEnd += 1 }
+			if lineEnd < 0 { lineEnd = newline(lineStart, b.count) ?? b.count }
 			let start = f.lowerBound - lineStart, stop = min(f.upperBound, lineEnd) - lineStart // a match across lines is cut
-			if var last = out.last, last.line == line {
-				let s = start - last.column, e = stop - last.column
-				if s >= 0, e <= last.text.count, s <= e { last.ranges.append(s..<e); out[out.count - 1] = last }
+			if let last = out.indices.last, out[last].line == line {
+				let s = start - out[last].column, e = stop - out[last].column
+				if s >= 0, e <= out[last].text.count, s <= e { out[last].ranges.append(s..<e) }
 				continue
 			}
 			var text = Array(b[lineStart..<lineEnd])
