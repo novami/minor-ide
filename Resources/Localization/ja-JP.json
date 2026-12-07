@@ -883,6 +883,8 @@
 		"lookUp": "「{word}」を調べる",
 		"onDisk": "{name}（ディスク上）",
 		"reload": "再読み込み",
+		"renameProject": "プロジェクト名を変更",
+		"renameProjectInfo": "名前はウインドウとタブのタイトルに表示されます。",
 		"replaceUnsavedQuestion": "「{name}」は未保存の変更がある状態で開いています。置き換えますか？",
 		"restrictProject": "プロジェクトを制限",
 		"restrictedModeBanner": "制限モード: MinorIDEはこのプロジェクトのGit、ツール、コマンドを実行しません。",

@@ -197,7 +197,21 @@ final class Project {
 		for handler in onGitHeadChange { handler() }
 	}
 
-	var name: String { root.name }
+	/// The folder name unless the user renamed the project. Kept in UserDefaults, not in the project.
+	var name: String { Self.customNames[url.path] ?? root.name }
+
+	private static let customNamesKey = "projectNames"
+	private static var customNames: [String: String] {
+		UserDefaults.standard.dictionary(forKey: customNamesKey) as? [String: String] ?? [:]
+	}
+
+	/// An empty name goes back to the folder name.
+	func rename(_ newName: String) {
+		var names = Self.customNames
+		let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+		names[url.path] = trimmed.isEmpty || trimmed == root.name ? nil : trimmed
+		UserDefaults.standard.set(names, forKey: Self.customNamesKey)
+	}
 	var url: URL { root.url }
 
 	func contains(_ file: URL) -> Bool {

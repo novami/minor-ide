@@ -964,6 +964,8 @@
 		"lookUp": "Wyszukaj „{word}”",
 		"onDisk": "{name} (na dysku)",
 		"reload": "Wczytaj ponownie",
+		"renameProject": "Zmień nazwę projektu",
+		"renameProjectInfo": "Nazwa jest widoczna w tytule okna i karty.",
 		"replaceUnsavedQuestion": "„{name}” jest otwarty z niezapisanymi zmianami. Czy chcesz go zastąpić?",
 		"restrictProject": "Ogranicz projekt",
 		"restrictedModeBanner": "Tryb ograniczony: MinorIDE nie uruchamia Gita, narzędzi ani poleceń z tego projektu.",

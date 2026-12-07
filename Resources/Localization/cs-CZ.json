@@ -964,6 +964,8 @@
 		"lookUp": "Vyhledat „{word}“",
 		"onDisk": "{name} (na disku)",
 		"reload": "Přenačíst",
+		"renameProject": "Přejmenovat projekt",
+		"renameProjectInfo": "Název se zobrazí v titulku okna a karty.",
 		"replaceUnsavedQuestion": "Soubor „{name}“ je otevřený s neuloženými změnami. Chcete ho nahradit?",
 		"restrictProject": "Omezit projekt",
 		"restrictedModeBanner": "Omezený režim: MinorIDE nespouští Git, nástroje ani příkazy z tohoto projektu.",

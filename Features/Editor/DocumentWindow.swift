@@ -1055,10 +1055,28 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		}
 	}
 
+	@objc func renameProject(_ sender: Any?) {
+		guard let project else { return }
+		let alert = NSAlert()
+		alert.messageText = Strings.window.renameProject
+		alert.informativeText = Strings.window.renameProjectInfo
+		let field = NSTextField(string: project.name)
+		field.frame = NSRect(x: 0, y: 0, width: 260, height: 24)
+		alert.accessoryView = field
+		alert.addButton(withTitle: Strings.common.ok)
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.window.initialFirstResponder = field
+		alert.beginSheetModal(for: window) { [weak self] response in
+			guard response == .alertFirstButtonReturn, let self else { return }
+			project.rename(field.stringValue)
+			self.updateTitle()
+		}
+	}
+
 	/// Title and tab follow the focused pane's file. Its format is in the status bar.
 	func updateTitle() {
 		let doc = document
-		let name = doc.url?.lastPathComponent ?? Strings.window.untitled
+		let name = doc.url?.lastPathComponent ?? project?.name ?? Strings.window.untitled
 		window.title = name
 		statusBar.update()
 		window.representedURL = doc.url
@@ -1141,10 +1159,11 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 extension DocumentWindow {
 	static let findItem = NSToolbarItem.Identifier("find")
 	static let rightPanelItem = NSToolbarItem.Identifier("rightPanel")
+	static let renameProjectItem = NSToolbarItem.Identifier("renameProject")
 
 	func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 		project == nil ? [.flexibleSpace, Self.findItem]
-			: [.toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, Self.findItem,
+			: [.toggleSidebar, .sidebarTrackingSeparator, Self.renameProjectItem, .flexibleSpace, Self.findItem,
 			   .inspectorTrackingSeparator, .flexibleSpace, Self.rightPanelItem]
 	}
 
@@ -1164,6 +1183,16 @@ extension DocumentWindow {
 			item.label = Strings.panel.rightPanel
 			item.view = button
 			updatePanelButtons()
+			return item
+		}
+		if id == Self.renameProjectItem {
+			let item = NSToolbarItem(itemIdentifier: id)
+			item.label = Strings.window.renameProject
+			item.toolTip = Strings.window.renameProject
+			item.image = NSImage(systemSymbolName: "pencil", accessibilityDescription: Strings.window.renameProject)
+			item.action = #selector(renameProject(_:))
+			item.target = self
+			item.isBordered = true
 			return item
 		}
 		guard id == Self.findItem else { return nil }

@@ -910,6 +910,8 @@
 		"lookUp": "„{word}“ nachschlagen",
 		"onDisk": "{name} (auf dem Datenträger)",
 		"reload": "Neu laden",
+		"renameProject": "Projekt umbenennen",
+		"renameProjectInfo": "Der Name erscheint im Fenster- und Tabtitel.",
 		"replaceUnsavedQuestion": "„{name}“ ist mit nicht gesicherten Änderungen geöffnet. Möchten Sie die Datei ersetzen?",
 		"restrictProject": "Projekt einschränken",
 		"restrictedModeBanner": "Eingeschränkter Modus: MinorIDE führt Git, Werkzeuge oder Befehle aus diesem Projekt nicht aus.",
