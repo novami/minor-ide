@@ -460,9 +460,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	private func restore(_ session: Session) {
 		for window in session.windows {
 			if let project = window.project { openProject(URL(fileURLWithPath: project)) }
-			if let file = window.file { open(URL(fileURLWithPath: file)) }
+			// A file deleted since the last run is skipped without an alert at launch.
+			if let file = window.file, FileManager.default.fileExists(atPath: file) { open(URL(fileURLWithPath: file)) }
 		}
-		if let front = session.front { open(URL(fileURLWithPath: front)) }
+		if let front = session.front, FileManager.default.fileExists(atPath: front) { open(URL(fileURLWithPath: front)) }
 	}
 
 	/// Window › Welcome to MinorIDE. Also at launch with nothing to open.
@@ -583,7 +584,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	/// Files dropped on the Dock icon or opened from Finder ("Open With").
 	func application(_ application: NSApplication, open urls: [URL]) {
 		guard !utilityMode else { return }
-		urls.filter(\.isFileURL).forEach(open) // a link or another scheme has no file to open
+		// A link or another scheme has no file to open. Xcode passes `-NSDocumentRevisionsDebugMode YES`,
+		// which AppKit reads as two files that do not exist.
+		urls.filter { $0.isFileURL && FileManager.default.fileExists(atPath: $0.path) }.forEach(open)
 	}
 
 	var hasUnsavedDocuments: Bool { documents.contains { $0.documents.contains(where: \.isEdited) } }
