@@ -14,7 +14,7 @@ public final class FileDocument {
 	/// Posted (object: the old document, `replacementKey`: the new one) when a document is
 	/// saved over the path of another open one. Editors of the old one switch to the new one.
 	public static let didReplace = Notification.Name("FileDocumentDidReplace")
-	public static let replacementKey = "replacement"
+	nonisolated public static let replacementKey = "replacement"
 
 	/// Posted (object: the document) after the text was written to its file.
 	public static let didSave = Notification.Name("FileDocumentDidSave")
