@@ -421,6 +421,15 @@
 		"parameterInfo": "パラメータ情報",
 		"warning": "警告"
 	},
+	"hunks": {
+		"failed": "Git で実行できませんでした。",
+		"include": "含める",
+		"included": "含まれています",
+		"menu": "コミットに一部を含める",
+		"none": "このファイルには、部分に分けられるテキストの変更がありません。",
+		"notIncluded": "含まれていません",
+		"remove": "外す"
+	},
 	"languageServers": {
 		"install": "インストール",
 		"installGopls": "goplsをインストールしますか？",

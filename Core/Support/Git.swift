@@ -20,9 +20,10 @@ nonisolated public struct GitTool: Sendable {
 	/// Runs git in `directory` and waits (call off the main thread). `onStderr` gets error
 	/// output as it comes (clone progress). nil when git could not start or timed out.
 	public func run(_ arguments: [String], in directory: URL, timeout: TimeInterval = 30,
-	                onStderr: (@Sendable (Data) -> Void)? = nil, cancel: CancelToken? = nil) -> ToolProcess.Output? {
-		ToolProcess.run(path, arguments, environment: environment, directory: directory, timeout: timeout,
-		                cancel: cancel, onError: onStderr)
+	                onStderr: (@Sendable (Data) -> Void)? = nil, input: Data? = nil,
+	                cancel: CancelToken? = nil) -> ToolProcess.Output? {
+		ToolProcess.run(path, arguments, environment: environment, directory: directory, input: input,
+		                timeout: timeout, cancel: cancel, onError: onStderr)
 	}
 
 	/// The committed content of `file` at HEAD, nil when it is untracked, outside a repository

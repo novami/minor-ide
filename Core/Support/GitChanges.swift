@@ -321,9 +321,9 @@ nonisolated extension GitTool {
 		return try? checked(["cat-file", "blob", ref + ":" + path], in: root).get()
 	}
 
-	func checked(_ arguments: [String], in directory: URL, timeout: TimeInterval = 30,
+	func checked(_ arguments: [String], in directory: URL, timeout: TimeInterval = 30, input: Data? = nil,
 	             cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
-		guard let output = run(arguments, in: directory, timeout: timeout, cancel: cancel) else {
+		guard let output = run(arguments, in: directory, timeout: timeout, input: input, cancel: cancel) else {
 			return .failure(GitFailure(message: ""))
 		}
 		guard output.status == 0 else {
