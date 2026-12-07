@@ -130,6 +130,11 @@ final class FormatTests: XCTestCase {
 		XCTAssertTrue(cp1250.charset == .windows1250 && cp1250.text == "Příliš")
 	}
 
+	func testRemembersOnlyLinesWithTrailingBlanks() {
+		XCTAssertEqual(TextFile.linesWithTrailingWhitespace("a \n\nb\nc\t\n \nd  "), [" ", "a ", "c\t", "d  "])
+		XCTAssertTrue(TextFile.linesWithTrailingWhitespace("").isEmpty)
+	}
+
 	func testSaveAppliesSettings() {
 		var s = FormatSettings()
 		s.lineEnding = .crlf
