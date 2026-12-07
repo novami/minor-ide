@@ -249,13 +249,13 @@ public final class FileDocument {
 
 	/// The file on disk decoded with this document's charset as the fallback.
 	public func diskText() -> String? {
-		guard let url, let data = try? Data(contentsOf: url) else { return nil }
+		guard let url, BoundedRead.isRegularFile(url), let data = try? Data(contentsOf: url) else { return nil }
 		return TextFile.load(data, fallback: format.charset).text
 	}
 
 	/// Replaces the text with the file on disk as one undoable step.
 	public func reload() {
-		guard let url, let data = try? Data(contentsOf: url) else { return }
+		guard let url, BoundedRead.isRegularFile(url), let data = try? Data(contentsOf: url) else { return }
 		let loaded = TextFile.load(data, fallback: format.charset, keepLines: data.count <= TextFile.readOnlyBytes)
 		text.isReadOnly = false // the file itself changed: let the reload through
 		replaceText(loaded.text)
@@ -380,7 +380,7 @@ public final class FileDocument {
 		let data = TextFile.save(string, settings: format, originalLines: originalLines)
 		let key = Self.key(url)
 		// The first save also keeps the version that was on disk before.
-		if let history = Self.history, history.versions(of: key).isEmpty, let old = try? Data(contentsOf: url) {
+		if let history = Self.history, history.versions(of: key).isEmpty, BoundedRead.isRegularFile(url), let old = try? Data(contentsOf: url) {
 			try? history.record(old, for: key, date: FileStamp(url)?.date ?? Date())
 		}
 		try TextFile.write(data, to: url)

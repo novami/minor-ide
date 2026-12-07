@@ -38,7 +38,7 @@ extension Project {
 				ropes[query.path] = rope
 				return query.definitions(at: offset, in: rope).compactMap { declaration in
 					let file = query.url(of: declaration.path)
-					if ropes[declaration.path] == nil, let data = try? Data(contentsOf: file) {
+					if ropes[declaration.path] == nil, let data = BoundedRead.data(file, limit: PHPIndexer.maxFileSize) {
 						ropes[declaration.path] = Rope(bytes: [UInt8](data))
 					}
 					let range = Int(declaration.symbol.nameRange.lowerBound)..<Int(declaration.symbol.nameRange.upperBound)
@@ -186,7 +186,7 @@ extension Project {
 				PHPHover.markup(for: query.definitions(at: offset, in: rope)) { path in
 					if path == query.path { return rope.bytes(in: 0..<rope.byteCount) }
 					if let open = query.open[path] { return open.bytes(in: 0..<open.byteCount) }
-					return (try? Data(contentsOf: query.url(of: path))).map { [UInt8]($0) }
+					return BoundedRead.data(query.url(of: path), limit: PHPIndexer.maxFileSize).map { [UInt8]($0) }
 				}
 			}.value
 		}
@@ -275,8 +275,7 @@ nonisolated private struct PHPQuery: Sendable {
 		func text(of file: String) -> Rope? {
 			if let known = ropes[file] { return known }
 			let url = url(of: file)
-			guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= PHPIndexer.maxFileSize,
-			      let data = try? Data(contentsOf: url) else { return nil }
+			guard let data = BoundedRead.data(url, limit: PHPIndexer.maxFileSize) else { return nil }
 			return Rope(bytes: [UInt8](data))
 		}
 		let navigation = LatteNavigation(files: Set(files + [path]), index: index) { file in
@@ -295,8 +294,7 @@ nonisolated private struct PHPQuery: Sendable {
 		func text(of file: String) -> Rope? {
 			if let known = ropes[file] { return known }
 			let url = url(of: file)
-			guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= PHPIndexer.maxFileSize,
-			      let data = try? Data(contentsOf: url) else { return nil }
+			guard let data = BoundedRead.data(url, limit: PHPIndexer.maxFileSize) else { return nil }
 			return Rope(bytes: [UInt8](data))
 		}
 		let found = PHPUsages.find(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index,
@@ -319,8 +317,7 @@ nonisolated private struct PHPQuery: Sendable {
 		func text(of file: String) -> Rope? {
 			if let known = ropes[file] { return known }
 			let url = url(of: file)
-			guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= PHPIndexer.maxFileSize,
-			      let data = try? Data(contentsOf: url) else { return nil }
+			guard let data = BoundedRead.data(url, limit: PHPIndexer.maxFileSize) else { return nil }
 			let loaded = Rope(bytes: [UInt8](TextFile.load(data).text.utf8))
 			ropes[file] = loaded
 			return loaded
@@ -357,8 +354,7 @@ nonisolated private struct PHPQuery: Sendable {
 		func text(of file: String) -> Rope? {
 			if let known = ropes[file] { return known }
 			let url = url(of: file)
-			guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= PHPIndexer.maxFileSize,
-			      let data = try? Data(contentsOf: url) else { return nil }
+			guard let data = BoundedRead.data(url, limit: PHPIndexer.maxFileSize) else { return nil }
 			let loaded = Rope(bytes: [UInt8](TextFile.load(data).text.utf8))
 			ropes[file] = loaded
 			return loaded
@@ -399,8 +395,7 @@ nonisolated private struct PHPQuery: Sendable {
 		func text(of file: String) -> Rope? {
 			if let known = ropes[file] { return known }
 			let url = url(of: file)
-			guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= PHPIndexer.maxFileSize,
-			      let data = try? Data(contentsOf: url) else { return nil }
+			guard let data = BoundedRead.data(url, limit: PHPIndexer.maxFileSize) else { return nil }
 			let loaded = Rope(bytes: [UInt8](TextFile.load(data).text.utf8))
 			ropes[file] = loaded
 			return loaded

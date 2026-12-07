@@ -24,7 +24,7 @@ nonisolated struct NavigationTarget: Sendable {
 				if let known = ropes[url] {
 					rope = known
 				} else {
-					guard let data = try? Data(contentsOf: url) else { continue }
+					guard let data = BoundedRead.data(url, limit: PHPIndexer.maxFileSize) else { continue }
 					rope = Rope(bytes: [UInt8](data))
 					ropes[url] = rope
 				}
