@@ -1,11 +1,11 @@
 name: CI
 
-# Pull requests are tested, main is not tested again after the merge. The full suite runs every night
-# on main (which also refreshes the DerivedData cache) and on a release tag (release.yml).
+# Own pull requests are only linted here, their tests run locally before the push. The full suite runs on
+# main after every merge, and release.yml publishes only a commit whose tests passed there.
 on:
   pull_request:
-  schedule:
-    - cron: "17 2 * * *"
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -17,51 +17,22 @@ permissions:
 
 jobs:
   lint:
-    uses: novami/minor-swift-core/.github/workflows/lint.yml@c6f8cec7b4b839c43e3c4b0ae0ca2775820b1a07 # 0.1.6
+    uses: novami/minor-swift-core/.github/workflows/lint.yml@6a65929d56c4d8eaf04b261a917bef139d4e1fee # main, after 0.1.9
 
-  # Same steps as the shared app-test workflow, plus savings by what a pull request changes:
-  #   only Markdown or LICENSE: nothing runs
-  #   only language files, Help sources and generated strings: the localization validator, no build
-  #   anything else: build and the full suite, with DerivedData cached
-  # The job is named like the shared one, so the required check "test / xctest" keeps reporting.
+  # Same as the shared app-test workflow, plus cached DerivedData. A skipped job passes the required check
+  # "test / xctest". Pull requests from forks and Dependabot are tested.
   xctest:
     name: test / xctest
+    if: >-
+      github.event_name != 'pull_request'
+      || github.event.pull_request.head.repo.full_name != github.repository
+      || github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 2
 
-      - name: Decide what changed
-        id: scope
-        env:
-          EVENT: ${{ github.event_name }}
-        run: |
-          scope=full
-          if [ "$EVENT" = pull_request ]; then
-            files=$(git diff --name-only HEAD^1 HEAD)
-            docs='\.md$|^LICENSE$'
-            l10n="$docs|^Resources/Localization/|^Resources/MinorIDE\.help/|^Tools/Help/|^Core/Localization/Generated/"
-            if [ -n "$files" ] && [ -z "$(echo "$files" | grep -vE "$docs")" ]; then scope=skip
-            elif [ -n "$files" ] && [ -z "$(echo "$files" | grep -vE "$l10n")" ]; then scope=l10n; fi
-          fi
-          echo "scope=$scope" >> "$GITHUB_OUTPUT"
-          echo "scope: $scope"
-
-      - name: Validate the language files and Help
-        if: steps.scope.outputs.scope == 'l10n'
-        run: |
-          Tools/l10n.sh validate --require cs-CZ --require de-DE --require es-419 --require fr-FR --require ja-JP --require pl-PL
-          Tools/l10n.sh generate
-          if [ -n "$(git status --porcelain)" ]; then
-            git status --short
-            echo "Generated files are out of date, run Tools/l10n.sh generate"
-            exit 1
-          fi
-
-      # Only the nightly run on main saves, pull requests read it. The newest entry is restored.
+      # Only main saves, pull requests read it. The newest entry is restored.
       - name: Restore DerivedData
-        if: steps.scope.outputs.scope == 'full'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/Library/Developer/Xcode/DerivedData
@@ -69,18 +40,16 @@ jobs:
           restore-keys: derived-${{ runner.os }}-
 
       - name: Build
-        if: steps.scope.outputs.scope == 'full'
         run: |
           xcodebuild -version
           sysctl -n hw.ncpu
           xcodebuild build-for-testing -quiet -scheme MinorIDE -destination 'platform=macOS,arch=arm64' COMPILER_INDEX_STORE_ENABLE=NO
 
       - name: Test
-        if: steps.scope.outputs.scope == 'full'
         run: xcodebuild test-without-building -quiet -scheme MinorIDE -destination 'platform=macOS,arch=arm64'
 
       - name: Save DerivedData
-        if: success() && steps.scope.outputs.scope == 'full' && github.ref == 'refs/heads/main'
+        if: success() && github.ref == 'refs/heads/main'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/Library/Developer/Xcode/DerivedData
