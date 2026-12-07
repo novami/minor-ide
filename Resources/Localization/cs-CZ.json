@@ -923,9 +923,12 @@
 		"automatic": "Automatické aktualizace",
 		"checkNow": "Zkontrolovat a případně aktualizovat nyní",
 		"currentVersion": "Aktuální verze",
+		"downloading": "Stahuji aktualizaci…",
+		"installing": "Staženo. Instaluji a restartuji aplikaci…",
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
+		"restartNeeded": "Aktualizace je nainstalovaná. Ukonči aplikaci, znovu se otevře sama.",
 		"title": "Aktualizace",
 		"unsignedBuild": "Aktualizace jsou u nepodepsaných sestavení vypnuté."
 	},

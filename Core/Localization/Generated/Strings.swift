@@ -1226,9 +1226,12 @@ nonisolated extension L10n {
 			"automatic": "Automatic updates",
 			"checkNow": "Check and update now",
 			"currentVersion": "Current version",
+			"downloading": "Downloading the update…",
+			"installing": "Downloaded. Installing and restarting the app…",
 			"lastCheck": "Last check",
 			"never": "Never",
 			"postponed": "The update will be installed as soon as the app can restart.",
+			"restartNeeded": "The update is installed. Quit the app to finish, it will reopen by itself.",
 			"title": "Updates",
 			"unsignedBuild": "Updates are disabled for unsigned builds."
 		},
@@ -2261,9 +2264,12 @@ nonisolated public enum Strings {
 		public static var automatic: String { L10n.string("updates.automatic") }
 		public static var checkNow: String { L10n.string("updates.checkNow") }
 		public static var currentVersion: String { L10n.string("updates.currentVersion") }
+		public static var downloading: String { L10n.string("updates.downloading") }
+		public static var installing: String { L10n.string("updates.installing") }
 		public static var lastCheck: String { L10n.string("updates.lastCheck") }
 		public static var never: String { L10n.string("updates.never") }
 		public static var postponed: String { L10n.string("updates.postponed") }
+		public static var restartNeeded: String { L10n.string("updates.restartNeeded") }
 		public static var title: String { L10n.string("updates.title") }
 		public static var unsignedBuild: String { L10n.string("updates.unsignedBuild") }
 	}

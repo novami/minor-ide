@@ -871,9 +871,12 @@
 		"automatic": "Actualizaciones automáticas",
 		"checkNow": "Comprobar y actualizar ahora",
 		"currentVersion": "Versión actual",
+		"downloading": "Descargando la actualización…",
+		"installing": "Descargada. Instalando y reiniciando la app…",
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
+		"restartNeeded": "La actualización está instalada. Cierra la app y se abrirá sola de nuevo.",
 		"title": "Actualizaciones",
 		"unsignedBuild": "Las actualizaciones están desactivadas en las compilaciones sin firmar."
 	},

@@ -228,6 +228,9 @@ struct UpdatesSettingsView: View {
 				never: Strings.updates.never,
 				checkNow: Strings.updates.checkNow,
 				postponed: Strings.updates.postponed,
+				downloading: Strings.updates.downloading,
+				installing: Strings.updates.installing,
+				restartNeeded: Strings.updates.restartNeeded,
 				reason: { $0 == "Updates are disabled for unsigned builds" ? Strings.updates.unsignedBuild : $0 }
 			))
 		}
