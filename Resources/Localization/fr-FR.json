@@ -872,9 +872,12 @@
 		"automatic": "Mises à jour automatiques",
 		"checkNow": "Vérifier et mettre à jour maintenant",
 		"currentVersion": "Version actuelle",
+		"downloading": "Téléchargement de la mise à jour…",
+		"installing": "Téléchargée. Installation et redémarrage de l'app…",
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
+		"restartNeeded": "La mise à jour est installée. Quittez l'app, elle se rouvrira toute seule.",
 		"title": "Mises à jour",
 		"unsignedBuild": "Les mises à jour sont désactivées pour les builds non signés."
 	},

@@ -1222,9 +1222,12 @@
 		"automatic": "Automatic updates",
 		"checkNow": "Check and update now",
 		"currentVersion": "Current version",
+		"downloading": "Downloading the update…",
+		"installing": "Downloaded. Installing and restarting the app…",
 		"lastCheck": "Last check",
 		"never": "Never",
 		"postponed": "The update will be installed as soon as the app can restart.",
+		"restartNeeded": "The update is installed. Quit the app to finish, it will reopen by itself.",
 		"title": "Updates",
 		"unsignedBuild": "Updates are disabled for unsigned builds."
 	},

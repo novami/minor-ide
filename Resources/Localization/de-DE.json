@@ -871,9 +871,12 @@
 		"automatic": "Automatische Updates",
 		"checkNow": "Jetzt prüfen und aktualisieren",
 		"currentVersion": "Aktuelle Version",
+		"downloading": "Update wird geladen…",
+		"installing": "Geladen. Update wird installiert, die App startet neu…",
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
+		"restartNeeded": "Das Update ist installiert. Beende die App, sie öffnet sich von selbst wieder.",
 		"title": "Updates",
 		"unsignedBuild": "Updates sind für nicht signierte Builds deaktiviert."
 	},
