@@ -228,6 +228,64 @@ nonisolated public final class MySQLSession: DatabaseSession {
 		}
 	}
 
+	/// The schema of `table` for information_schema, the current database when it names none.
+	private static func schemaSQL(_ table: SchemaTable) -> String {
+		table.schema.map(literal) ?? "DATABASE()"
+	}
+
+	private static func literal(_ text: String) -> String {
+		"'" + text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "''") + "'"
+	}
+
+	public func indexes(of table: SchemaTable) async throws -> [SchemaObject] {
+		let sql = """
+		SELECT INDEX_NAME, NON_UNIQUE, GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX SEPARATOR ', ')
+		FROM information_schema.STATISTICS
+		WHERE TABLE_SCHEMA = \(Self.schemaSQL(table)) AND TABLE_NAME = \(Self.literal(table.name))
+		GROUP BY INDEX_NAME, NON_UNIQUE ORDER BY INDEX_NAME <> 'PRIMARY', INDEX_NAME
+		"""
+		return try await queue.perform {
+			try await self.read(sql).map { row in
+				let unique = Self.string(row[1]) == "0"
+				let columns = Self.string(row[2])
+				return SchemaObject(name: Self.string(row[0]), detail: (unique ? "UNIQUE  " : "") + columns)
+			}
+		}
+	}
+
+	public func foreignKeys(of table: SchemaTable) async throws -> [SchemaObject] {
+		let sql = """
+		SELECT CONSTRAINT_NAME, GROUP_CONCAT(COLUMN_NAME ORDER BY ORDINAL_POSITION SEPARATOR ', '),
+			REFERENCED_TABLE_SCHEMA, REFERENCED_TABLE_NAME,
+			GROUP_CONCAT(REFERENCED_COLUMN_NAME ORDER BY ORDINAL_POSITION SEPARATOR ', ')
+		FROM information_schema.KEY_COLUMN_USAGE
+		WHERE TABLE_SCHEMA = \(Self.schemaSQL(table)) AND TABLE_NAME = \(Self.literal(table.name))
+			AND REFERENCED_TABLE_NAME IS NOT NULL
+		GROUP BY CONSTRAINT_NAME, REFERENCED_TABLE_SCHEMA, REFERENCED_TABLE_NAME ORDER BY CONSTRAINT_NAME
+		"""
+		return try await queue.perform {
+			try await self.read(sql).map { row in
+				let target = (row[2] == .null || row[2] == .text(table.schema ?? "") ? "" : Self.string(row[2]) + ".")
+					+ Self.string(row[3])
+				return SchemaObject(name: Self.string(row[0]),
+				                    detail: Self.string(row[1]) + " → " + target + " (" + Self.string(row[4]) + ")")
+			}
+		}
+	}
+
+	public func triggers(of table: SchemaTable) async throws -> [SchemaObject] {
+		let sql = """
+		SELECT TRIGGER_NAME, ACTION_TIMING, EVENT_MANIPULATION FROM information_schema.TRIGGERS
+		WHERE EVENT_OBJECT_SCHEMA = \(Self.schemaSQL(table)) AND EVENT_OBJECT_TABLE = \(Self.literal(table.name))
+		ORDER BY TRIGGER_NAME
+		"""
+		return try await queue.perform {
+			try await self.read(sql).map { row in
+				SchemaObject(name: Self.string(row[0]), detail: Self.string(row[1]) + " " + Self.string(row[2]))
+			}
+		}
+	}
+
 	private static func identifier(_ table: SchemaTable) -> String {
 		[table.schema, table.name].compactMap { $0 }
 			.map { "`" + $0.replacingOccurrences(of: "`", with: "``") + "`" }

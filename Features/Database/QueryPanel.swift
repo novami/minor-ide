@@ -67,6 +67,9 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		table.style = .plain
 		table.rowSizeStyle = .small
 		table.usesAlternatingRowBackgroundColors = true
+		// Lines between the columns and rows, and a frame around the result.
+		table.gridStyleMask = [.solidVerticalGridLineMask, .solidHorizontalGridLineMask]
+		table.gridColor = .separatorColor
 		table.allowsMultipleSelection = true
 		table.columnAutoresizingStyle = .noColumnAutoresizing
 		table.allowsColumnReordering = false
@@ -97,6 +100,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		scroll.hasVerticalScroller = true
 		scroll.hasHorizontalScroller = true
 		scroll.autohidesScrollers = true
+		scroll.borderType = .lineBorder
 
 		let bar = NSStackView(views: [connections, limit, stopButton, writes, review])
 		bar.spacing = 8

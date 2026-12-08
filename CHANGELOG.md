@@ -2,6 +2,12 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- The database panel groups tables and views. A table lists its columns, indexes, foreign keys and triggers. Long names scroll sideways instead of wrapping, rows are larger and more spaced.
+- The Test Connection result has a green check or a red cross.
+- Query results have grid lines between columns and a frame. The dividers of the window are easier to see. File names in the project sidebar are larger with tighter rows.
+
 ## 0.4.5 - 2026-12-08
 
 - Fixed: an app that macOS runs from a temporary read-only copy (the quarantine mark was not removed) can now update. Settings › Updates offers to remove the quarantine mark and restart.

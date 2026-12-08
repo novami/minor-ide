@@ -197,6 +197,7 @@
 		"chooseConnectionFirst": "接続を選択してから、もう一度ステートメントを実行してください。",
 		"chooseSQLiteFile": "SQLiteデータベースファイルを選択してください。",
 		"chooseTunnelKey": "SSHトンネル用の秘密鍵を選択してください。",
+		"columnsGroup": "列",
 		"connect": "接続",
 		"connection": "接続",
 		"connectionFailed": "サーバに接続できませんでした。{reason}",
@@ -219,7 +220,9 @@
 		"firstRows": {
 			"other": "先頭{count}行"
 		},
+		"foreignKeysGroup": "外部キー",
 		"hostKeyChanged": "SSHサーバの鍵が変更されたため、接続を拒否しました。意図した変更の場合は、known_hostsから古い鍵を削除してください。",
+		"indexesGroup": "インデックス",
 		"insertRow": "行を挿入",
 		"newFile": "新規…",
 		"newQuery": "新規SQLクエリ",
@@ -261,16 +264,19 @@
 		"stop": "停止",
 		"stopQuery": "SQLクエリを停止",
 		"systemAuthorities": "システム証明書",
+		"tablesGroup": "テーブル",
 		"testConnection": "接続をテスト",
 		"testSucceeded": "接続に成功しました。",
 		"tlsHint": "localhostでCAファイルを指定しない場合を除き、証明書は常に検証されます。",
 		"transactionOpen": "トランザクション中",
+		"triggersGroup": "トリガー",
 		"trustAndConnect": "信頼して接続",
 		"trustHostInfo": "信頼する前に、サーバの管理者とフィンガープリントを確認してください。",
 		"trustHostQuestion": "「{name}」のSSHサーバを信頼しますか？",
 		"tunnelFailed": "SSHトンネルに失敗しました。{reason}",
 		"unsupportedAuthentication": "認証方式「{plugin}」には対応していません。",
 		"useSSHTunnel": "SSHトンネル経由で接続",
+		"viewsGroup": "ビュー",
 		"writeTransactionRefused": "書き込みは許可されていません。書き込み用に開いたトランザクションはロールバックされました。"
 	},
 	"debug": {
