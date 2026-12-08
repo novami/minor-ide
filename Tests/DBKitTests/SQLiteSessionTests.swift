@@ -49,6 +49,24 @@ final class SQLiteSessionTests: XCTestCase {
 		XCTAssertTrue(begun.inTransaction)
 	}
 
+	func testReadsIndexesForeignKeysAndTriggers() async throws {
+		let session = try await SQLiteSession.open(path: path, writable: true)
+		defer { session.close() }
+		_ = try await session.run("""
+		CREATE TABLE p (id INTEGER PRIMARY KEY);
+		CREATE TABLE c (id INTEGER PRIMARY KEY, p_id INTEGER REFERENCES p(id), a TEXT, b TEXT);
+		CREATE UNIQUE INDEX c_ab ON c (a, b);
+		CREATE TRIGGER c_log AFTER INSERT ON c BEGIN SELECT 1; END;
+		""", limit: 1)
+		let table = SchemaTable(name: "c")
+		let indexes = try await session.indexes(of: table)
+		XCTAssertEqual(indexes.first { $0.name == "c_ab" }?.detail, "UNIQUE  a, b")
+		let keys = try await session.foreignKeys(of: table)
+		XCTAssertEqual(keys, [SchemaObject(name: "p_id", detail: "→ p (id)")])
+		let triggers = try await session.triggers(of: table)
+		XCTAssertEqual(triggers, [SchemaObject(name: "c_log", detail: "AFTER INSERT")])
+	}
+
 	func testReadOnlySessionCannotWrite() async throws {
 		let session = try await SQLiteSession.open(path: path, writable: false)
 		defer { session.close() }

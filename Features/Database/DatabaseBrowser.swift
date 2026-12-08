@@ -4,17 +4,47 @@ import AppKit
 /// and columns of the opened one.
 @MainActor
 final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, NSMenuDelegate {
+	/// "Tables" or "Views" with what is in it.
+	private final class GroupItem {
+		let isViews: Bool
+		let tables: [TableItem]
+		init(isViews: Bool, tables: [TableItem]) {
+			self.isViews = isViews
+			self.tables = tables
+		}
+	}
+
 	private final class TableItem {
 		let table: SchemaTable
-		/// Nil until read.
-		var columns: [ColumnItem]?
+		/// Columns, indexes, foreign keys and triggers, nil until read.
+		var sections: [SectionItem]?
 		var loading = false
 		init(_ table: SchemaTable) { self.table = table }
+	}
+
+	private final class SectionItem {
+		enum Kind { case columns, indexes, foreignKeys, triggers }
+		let kind: Kind
+		let children: [Any]
+		init(_ kind: Kind, _ children: [Any]) {
+			self.kind = kind
+			self.children = children
+		}
 	}
 
 	private final class ColumnItem {
 		let column: SchemaColumn
 		init(_ column: SchemaColumn) { self.column = column }
+	}
+
+	/// An index, foreign key or trigger.
+	private final class ObjectItem {
+		let object: SchemaObject
+		let symbol: String
+		init(_ object: SchemaObject, symbol: String) {
+			self.object = object
+			self.symbol = symbol
+		}
 	}
 
 	let view = NSSplitView()
@@ -23,8 +53,10 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	private let title = NSTextField(labelWithString: "")
 	private let message = NSTextField(wrappingLabelWithString: "")
 	private let outline = ResultsOutline()
+	private let scroll = NSScrollView()
 	private var opened: DatabaseTarget?
-	private var items: [TableItem] = []
+	private var groups: [GroupItem] = []
+	private var tables: [TableItem] { groups.flatMap(\.tables) }
 	/// Raised by every load, so a slow earlier one is dropped.
 	private var loads = 0
 	private var observer: NSObjectProtocol?
@@ -66,7 +98,11 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		outline.outlineTableColumn = column
 		outline.headerView = nil
 		outline.style = .plain
-		outline.rowSizeStyle = .small
+		outline.rowSizeStyle = .custom
+		outline.rowHeight = 22
+		outline.intercellSpacing = NSSize(width: 3, height: 4)
+		outline.columnAutoresizingStyle = .noColumnAutoresizing
+		outline.indentationPerLevel = 16
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self
@@ -76,9 +112,12 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		let menu = NSMenu()
 		menu.delegate = self
 		outline.menu = menu
-		let scroll = NSScrollView()
 		scroll.documentView = outline
 		scroll.hasVerticalScroller = true
+		scroll.hasHorizontalScroller = true
+		scroll.postsFrameChangedNotifications = true
+		NotificationCenter.default.addObserver(self, selector: #selector(panelResized(_:)),
+		                                       name: NSView.frameDidChangeNotification, object: scroll)
 		scroll.autohidesScrollers = true
 		scroll.drawsBackground = false
 		for v in [bar, message, scroll] as [NSView] {
@@ -117,11 +156,11 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	// MARK: Connection
 
 	/// Connects and lists the tables, false when the connection is no longer saved.
-	private func open(_ row: SavedRow) -> Bool {
+	func open(_ row: SavedRow) -> Bool {
 		let workspace = project.databases
 		guard let target = workspace.targets.first(where: { $0.id == row.id && $0.scope == row.scope }) else { return false }
 		opened = target
-		items = []
+		groups = []
 		outline.reloadData()
 		if schema.isHidden {
 			schema.isHidden = false
@@ -138,7 +177,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		guard let current = project.databases.targets.first(where: { $0.isSame(opened) }) else { return disconnect(nil) }
 		guard current != opened else { return }
 		self.opened = current
-		items = []
+		groups = []
 		outline.reloadData()
 		reload()
 	}
@@ -150,37 +189,64 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		let load = loads
 		title.stringValue = target.connection.name
 		title.textColor = target.connection.production ? .systemRed : .labelColor
-		if items.isEmpty { show(Strings.common.connecting) }
+		if groups.isEmpty { show(Strings.common.connecting) }
 		Task {
 			do {
 				let tables = try await project.databases.session(for: target).tables()
 				guard load == loads, opened == target else { return }
-				let expanded = Set(items.filter { outline.isItemExpanded($0) }.map(\.table.displayName))
-				items = tables.map(TableItem.init)
+				let expanded = Set(self.tables.filter { outline.isItemExpanded($0) }.map(\.table.displayName))
+				let collapsedGroups = Set(groups.filter { !outline.isItemExpanded($0) }.map(\.isViews))
+				let known = Set(groups.map(\.isViews))
+				groups = [false, true].compactMap { isViews in
+					let members = tables.filter { $0.isView == isViews }.map(TableItem.init)
+					return members.isEmpty ? nil : GroupItem(isViews: isViews, tables: members)
+				}
 				outline.reloadData()
-				for item in items where expanded.contains(item.table.displayName) { outline.expandItem(item) }
+				for group in groups {
+					// A group opens at first sight and keeps what the user chose afterwards.
+					if !known.contains(group.isViews) || !collapsedGroups.contains(group.isViews) { outline.expandItem(group) }
+					for item in group.tables where expanded.contains(item.table.displayName) { outline.expandItem(item) }
+				}
+				updateWidth()
 				show(tables.isEmpty ? Strings.database.noTables : "")
 			} catch is CancellationError {
 				// Closed or interrupted. Refresh reads again.
 				if load == loads { show("") }
 			} catch {
 				guard load == loads else { return }
-				items = []
+				groups = []
 				outline.reloadData()
 				show(error.localizedDescription, isError: true)
 			}
 		}
 	}
 
-	private func loadColumns(_ item: TableItem) {
-		guard let target = opened, item.columns == nil, !item.loading else { return }
+	private func loadSections(_ item: TableItem) {
+		guard let target = opened, item.sections == nil, !item.loading else { return }
 		item.loading = true
 		Task {
 			defer { item.loading = false }
 			do {
-				let columns = try await project.databases.session(for: target).columns(of: item.table)
-				item.columns = columns.map(ColumnItem.init)
+				let session = try await project.databases.session(for: target)
+				let table = item.table
+				let columns = try await session.columns(of: table).map(ColumnItem.init)
+				var sections = [SectionItem(.columns, columns)]
+				// What the user may not read is left out instead of failing the whole table.
+				if !table.isView {
+					async let indexes = try? session.indexes(of: table)
+					async let keys = try? session.foreignKeys(of: table)
+					async let triggers = try? session.triggers(of: table)
+					let extra: [(SectionItem.Kind, String, [SchemaObject]?)] = await [
+						(.indexes, "list.number", indexes), (.foreignKeys, "link", keys), (.triggers, "bolt", triggers),
+					]
+					for (kind, symbol, objects) in extra where !(objects ?? []).isEmpty {
+						sections.append(SectionItem(kind, (objects ?? []).map { ObjectItem($0, symbol: symbol) }))
+					}
+				}
+				item.sections = sections
 				outline.reloadItem(item, reloadChildren: true)
+				for section in sections where section.kind == .columns { outline.expandItem(section) }
+				updateWidth()
 			} catch is CancellationError {
 				outline.collapseItem(item)
 			} catch {
@@ -198,7 +264,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	// MARK: Actions
 
 	@objc private func refresh(_ sender: Any?) {
-		items.forEach { $0.columns = nil }
+		tables.forEach { $0.sections = nil }
 		reload()
 	}
 
@@ -206,7 +272,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		if let opened { project.databases.disconnect(opened) }
 		opened = nil
 		loads += 1
-		items = []
+		groups = []
 		outline.reloadData()
 		schema.isHidden = true
 	}
@@ -240,6 +306,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	@objc private func copyName(_ sender: Any?) {
 		let name = (clicked as? TableItem)?.table.displayName ?? (clicked as? ColumnItem)?.column.name
+			?? (clicked as? ObjectItem)?.object.name
 		guard let name else { return }
 		NSPasteboard.general.clearContents()
 		NSPasteboard.general.setString(name, forType: .string)
@@ -256,44 +323,86 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	// MARK: Outline
 
+	private static let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+
 	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
-		guard let item else { return items.count }
-		return (item as? TableItem)?.columns?.count ?? 0
+		children(of: item).count
 	}
 
 	func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
-		if let columns = (item as? TableItem)?.columns { return columns[index] }
-		return items[index]
+		children(of: item)[index]
 	}
 
-	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool { item is TableItem }
+	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
+		item is GroupItem || item is TableItem || item is SectionItem
+	}
+
+	private func children(of item: Any?) -> [Any] {
+		switch item {
+		case nil: groups
+		case let group as GroupItem: group.tables
+		case let table as TableItem: table.sections ?? []
+		case let section as SectionItem: section.children
+		default: []
+		}
+	}
 
 	func outlineViewItemWillExpand(_ notification: Notification) {
-		if let item = notification.userInfo?["NSObject"] as? TableItem { loadColumns(item) }
+		if let item = notification.userInfo?["NSObject"] as? TableItem { loadSections(item) }
+	}
+
+	func outlineViewItemDidExpand(_ notification: Notification) { updateWidth() }
+	func outlineViewItemDidCollapse(_ notification: Notification) { updateWidth() }
+
+	/// The text and symbol of a row.
+	private func content(of item: Any) -> (text: NSAttributedString, symbol: String)? {
+		let font = Self.font
+		let secondary: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.secondaryLabelColor]
+		func detailed(_ name: String, _ detail: String) -> NSAttributedString {
+			let text = NSMutableAttributedString(string: name, attributes: [.font: font])
+			if !detail.isEmpty { text.append(NSAttributedString(string: "  " + detail, attributes: secondary)) }
+			return text
+		}
+		switch item {
+		case let group as GroupItem:
+			let title = group.isViews ? Strings.database.viewsGroup : Strings.database.tablesGroup
+			let text = NSMutableAttributedString(string: title, attributes: [.font: NSFont.systemFont(ofSize: font.pointSize, weight: .semibold)])
+			text.append(NSAttributedString(string: "  \(group.tables.count)", attributes: secondary))
+			return (text, group.isViews ? "eye" : "tablecells")
+		case let item as TableItem:
+			return (NSAttributedString(string: item.table.displayName, attributes: [.font: font]), item.table.isView ? "eye" : "tablecells")
+		case let section as SectionItem:
+			let (title, symbol): (String, String) = switch section.kind {
+			case .columns: (Strings.database.columnsGroup, "list.bullet")
+			case .indexes: (Strings.database.indexesGroup, "list.number")
+			case .foreignKeys: (Strings.database.foreignKeysGroup, "link")
+			case .triggers: (Strings.database.triggersGroup, "bolt")
+			}
+			let text = NSMutableAttributedString(string: title, attributes: [.font: font])
+			text.append(NSAttributedString(string: "  \(section.children.count)", attributes: secondary))
+			return (text, symbol)
+		case let item as ColumnItem:
+			let column = item.column
+			var detail = column.type
+			if column.notNull { detail += " NOT NULL" }
+			return (detailed(column.name, detail), column.primaryKey ? "key" : "circle.fill")
+		case let item as ObjectItem:
+			return (detailed(item.object.name, item.object.detail), item.symbol)
+		default:
+			return nil
+		}
 	}
 
 	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
-		let text: NSMutableAttributedString
-		let symbol: String
-		let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-		if let item = item as? TableItem {
-			text = NSMutableAttributedString(string: item.table.displayName, attributes: [.font: font])
-			symbol = item.table.isView ? "eye" : "tablecells"
-		} else if let column = (item as? ColumnItem)?.column {
-			text = NSMutableAttributedString(string: column.name, attributes: [.font: font])
-			var detail = column.type
-			if column.notNull { detail += " NOT NULL" }
-			text.append(NSAttributedString(string: "  " + detail, attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
-			symbol = column.primaryKey ? "key" : "circle.fill"
-		} else {
-			return nil
-		}
+		guard let (text, symbol) = content(of: item) else { return nil }
 		let image = NSImageView(image: NSImage.symbol(symbol, nil))
-		image.symbolConfiguration = .init(pointSize: symbol == "circle.fill" ? 5 : 11, weight: .regular)
+		image.symbolConfiguration = .init(pointSize: symbol == "circle.fill" ? 5 : 12, weight: .regular)
 		image.contentTintColor = .secondaryLabelColor
-		image.widthAnchor.constraint(equalToConstant: 16).isActive = true
+		image.widthAnchor.constraint(equalToConstant: 18).isActive = true
+		// Long names are never wrapped or cut, the list scrolls sideways instead.
 		let label = NSTextField(labelWithAttributedString: text)
-		label.lineBreakMode = .byTruncatingTail
+		label.lineBreakMode = .byClipping
+		label.usesSingleLineMode = true
 		label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		let stack = NSStackView(views: [image, label])
 		stack.spacing = 4
@@ -303,10 +412,25 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		cell.addSubview(stack)
 		NSLayoutConstraint.activate([
 			stack.leadingAnchor.constraint(equalTo: cell.leadingAnchor),
-			stack.trailingAnchor.constraint(lessThanOrEqualTo: cell.trailingAnchor),
 			stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
 		])
 		cell.toolTip = text.string
 		return cell
 	}
+
+	/// Makes the column as wide as the longest visible row, or as the panel when that is wider.
+	private func updateWidth() {
+		var widest: CGFloat = 0
+		for row in 0..<outline.numberOfRows {
+			guard let item = outline.item(atRow: row), let text = content(of: item)?.text else { continue }
+			let indent = CGFloat(outline.level(forItem: item) + 1) * outline.indentationPerLevel
+			widest = max(widest, indent + 18 + 4 + ceil(text.size().width) + 24)
+		}
+		let column = outline.tableColumns[0]
+		let width = max(widest, scroll.contentSize.width)
+		column.minWidth = width
+		column.width = width
+	}
+
+	@objc private func panelResized(_ note: Notification) { updateWidth() }
 }

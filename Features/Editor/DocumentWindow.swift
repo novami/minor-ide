@@ -78,6 +78,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			let sidebar = ProjectSidebar(project: project)
 			self.sidebar = sidebar
 			let split = NSSplitViewController()
+			split.splitView = VisibleDividerSplitView()
 			let side = NSViewController()
 			side.view = sidebar
 			let main = NSViewController()
@@ -87,6 +88,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			sideItem.canCollapse = true
 			// Editor above the bottom panel (terminal).
 			let center = NSSplitViewController()
+			center.splitView = VisibleDividerSplitView()
 			center.splitView.isVertical = false
 			center.splitView.dividerStyle = .thin
 			let editorItem = NSSplitViewItem(viewController: main)
@@ -1204,5 +1206,15 @@ extension DocumentWindow {
 		item.target = self
 		item.isBordered = true
 		return item
+	}
+}
+
+/// A split view whose dividers are easier to see than the system's faint line.
+final class VisibleDividerSplitView: NSSplitView {
+	override var dividerColor: NSColor {
+		NSColor(name: nil) { appearance in
+			appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+				? NSColor(white: 1, alpha: 0.28) : NSColor(white: 0, alpha: 0.3)
+		}
 	}
 }

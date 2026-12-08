@@ -265,6 +265,59 @@ nonisolated public final class PostgresSession: DatabaseSession {
 		}
 	}
 
+	public func indexes(of table: SchemaTable) async throws -> [SchemaObject] {
+		try await catalog("""
+			SELECT i.relname, ix.indisunique, ix.indisprimary,
+				(SELECT string_agg(pg_catalog.pg_get_indexdef(ix.indexrelid, k, true), ', ' ORDER BY k)
+				 FROM generate_series(1, ix.indnkeyatts::int) k)
+			FROM pg_catalog.pg_index ix
+			JOIN pg_catalog.pg_class t ON t.oid = ix.indrelid
+			JOIN pg_catalog.pg_class i ON i.oid = ix.indexrelid
+			JOIN pg_catalog.pg_namespace n ON n.oid = t.relnamespace
+			WHERE n.nspname = $1 AND t.relname = $2 ORDER BY NOT ix.indisprimary, i.relname
+			""", table) { row in
+			var parts: [String] = []
+			if Self.string(row[2]) == "t" { parts.append("PRIMARY KEY") } else if Self.string(row[1]) == "t" { parts.append("UNIQUE") }
+			parts.append(Self.string(row[3]))
+			return SchemaObject(name: Self.string(row[0]), detail: parts.joined(separator: "  "))
+		}
+	}
+
+	public func foreignKeys(of table: SchemaTable) async throws -> [SchemaObject] {
+		try await catalog("""
+			SELECT c.conname, pg_catalog.pg_get_constraintdef(c.oid)
+			FROM pg_catalog.pg_constraint c
+			JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
+			JOIN pg_catalog.pg_namespace n ON n.oid = t.relnamespace
+			WHERE c.contype = 'f' AND n.nspname = $1 AND t.relname = $2 ORDER BY c.conname
+			""", table) { row in
+			let definition = Self.string(row[1]).replacingOccurrences(of: "FOREIGN KEY ", with: "")
+				.replacingOccurrences(of: " REFERENCES ", with: " → ")
+			return SchemaObject(name: Self.string(row[0]), detail: definition)
+		}
+	}
+
+	public func triggers(of table: SchemaTable) async throws -> [SchemaObject] {
+		try await catalog("""
+			SELECT g.tgname, pg_catalog.pg_get_triggerdef(g.oid)
+			FROM pg_catalog.pg_trigger g
+			JOIN pg_catalog.pg_class t ON t.oid = g.tgrelid
+			JOIN pg_catalog.pg_namespace n ON n.oid = t.relnamespace
+			WHERE NOT g.tgisinternal AND n.nspname = $1 AND t.relname = $2 ORDER BY g.tgname
+			""", table) { row in
+			SchemaObject(name: Self.string(row[0]), detail: SchemaObject.triggerEvent(in: Self.string(row[1])))
+		}
+	}
+
+	private func catalog(_ sql: String, _ table: SchemaTable, _ map: @escaping @Sendable ([DatabaseValue]) -> SchemaObject)
+		async throws -> [SchemaObject] {
+		try await queue.perform {
+			try await self.leaveTransaction()
+			let rows = try await self.execute(sql, parameters: [table.schema ?? "public", table.name], limit: .max).rows
+			return rows.map(map)
+		}
+	}
+
 	private static func string(_ value: DatabaseValue) -> String {
 		if case .text(let text) = value { text } else { "" }
 	}

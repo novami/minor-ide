@@ -58,6 +58,26 @@ nonisolated public struct SchemaColumn: Sendable, Equatable {
 	public let primaryKey: Bool
 }
 
+/// An index, foreign key or trigger of a table: its name and a short description (columns, target, event).
+nonisolated public struct SchemaObject: Sendable, Equatable {
+	public let name: String
+	public let detail: String
+
+	public init(name: String, detail: String) {
+		self.name = name
+		self.detail = detail
+	}
+
+	/// "BEFORE INSERT OR UPDATE" and the like from the SQL of a trigger, read up to its `ON table`.
+	public static func triggerEvent(in definition: String) -> String {
+		let upper = definition.uppercased()
+		let header = upper.range(of: " ON ").map { String(upper[..<$0.lowerBound]) } ?? upper
+		guard let timing = ["BEFORE", "AFTER", "INSTEAD OF"].first(where: { header.contains(" \($0) ") }) else { return "" }
+		let events = ["INSERT", "UPDATE", "DELETE", "TRUNCATE"].filter { header.contains(" \($0)") }
+		return timing + " " + events.joined(separator: " OR ")
+	}
+}
+
 nonisolated public struct DatabaseError: LocalizedError, Equatable {
 	public let message: String
 
@@ -74,6 +94,9 @@ nonisolated public protocol DatabaseSession: AnyObject, Sendable {
 	var isOpen: Bool { get }
 	func tables() async throws -> [SchemaTable]
 	func columns(of table: SchemaTable) async throws -> [SchemaColumn]
+	func indexes(of table: SchemaTable) async throws -> [SchemaObject]
+	func foreignKeys(of table: SchemaTable) async throws -> [SchemaObject]
+	func triggers(of table: SchemaTable) async throws -> [SchemaObject]
 	/// Runs one or more statements. The rows are those of the last one returning any, at most
 	/// `limit`. Throws `CancellationError` after `cancel()`.
 	func run(_ sql: String, limit: Int) async throws -> QueryResult

@@ -91,6 +91,7 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 	private let testButton = NSButton(title: Strings.database.testConnection, target: nil, action: nil)
 	private let spinner = NSProgressIndicator()
 	private let status = NSTextField(wrappingLabelWithString: "")
+	private let statusIcon = NSImageView()
 	private var testing: Task<Void, Never>?
 	private var statusView: NSView?
 	/// The password as loaded from the Keychain (nil while loading), an unchanged one is not written again.
@@ -235,9 +236,10 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		status.preferredMaxLayoutWidth = 380
 		status.isSelectable = true
-		let statusRow = NSStackView(views: [spinner, status])
+		statusIcon.isHidden = true
+		let statusRow = NSStackView(views: [spinner, statusIcon, status])
 		statusRow.spacing = 6
-		statusRow.alignment = .firstBaseline
+		statusRow.alignment = .centerY
 		statusRow.isHidden = true
 		statusView = statusRow
 
@@ -351,6 +353,13 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		status.stringValue = message?.text ?? ""
 		status.textColor = message?.ok == false ? .systemRed : .secondaryLabelColor
 		status.isHidden = message == nil
+		statusIcon.isHidden = message == nil
+		if let message {
+			let symbol = message.ok ? "checkmark.circle.fill" : "xmark.circle.fill"
+			statusIcon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+			statusIcon.symbolConfiguration = .init(pointSize: 14, weight: .regular)
+			statusIcon.contentTintColor = message.ok ? .systemGreen : .systemRed
+		}
 		if busy { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
 		statusView?.isHidden = message == nil && !busy
 	}

@@ -119,6 +119,44 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 		}
 	}
 
+	public func indexes(of table: SchemaTable) async throws -> [SchemaObject] {
+		let sql = """
+		SELECT il.name, il."unique", il.origin, (SELECT group_concat(ii.name, ', ') FROM pragma_index_info(il.name) ii)
+		FROM pragma_index_list(?1) il ORDER BY il.seq
+		"""
+		return try await perform { db in
+			try self.query(db, sql, bind: table.name) {
+				var parts = [Self.string($0, 3)]
+				if sqlite3_column_int($0, 1) != 0 { parts.insert("UNIQUE", at: 0) }
+				if Self.string($0, 2) == "pk" { parts.insert("PRIMARY KEY", at: 0) }
+				return SchemaObject(name: Self.string($0, 0), detail: parts.filter { !$0.isEmpty }.joined(separator: "  "))
+			}
+		}
+	}
+
+	public func foreignKeys(of table: SchemaTable) async throws -> [SchemaObject] {
+		let sql = "SELECT id, \"table\", \"from\", \"to\" FROM pragma_foreign_key_list(?1) ORDER BY id, seq"
+		let rows = try await perform { db in
+			try self.query(db, sql, bind: table.name) {
+				(Int(sqlite3_column_int($0, 0)), Self.string($0, 1), Self.string($0, 2), Self.string($0, 3))
+			}
+		}
+		return Dictionary(grouping: rows, by: \.0).sorted { $0.key < $1.key }.map { _, group in
+			let from = group.map(\.2).joined(separator: ", ")
+			let to = group.map(\.3).filter { !$0.isEmpty }.joined(separator: ", ")
+			return SchemaObject(name: from, detail: "→ " + group[0].1 + (to.isEmpty ? "" : " (" + to + ")"))
+		}
+	}
+
+	public func triggers(of table: SchemaTable) async throws -> [SchemaObject] {
+		let sql = "SELECT name, sql FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = ?1 ORDER BY name COLLATE NOCASE"
+		return try await perform { db in
+			try self.query(db, sql, bind: table.name) {
+				SchemaObject(name: Self.string($0, 0), detail: SchemaObject.triggerEvent(in: Self.string($0, 1)))
+			}
+		}
+	}
+
 	private func query<T>(_ db: OpaquePointer, _ sql: String, bind: String? = nil, row: (OpaquePointer) -> T) throws -> [T] {
 		var statement: OpaquePointer?
 		defer { sqlite3_finalize(statement) }

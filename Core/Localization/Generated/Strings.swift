@@ -372,6 +372,7 @@ nonisolated extension L10n {
 			"chooseConnectionFirst": "Choose a connection, then run the statement again.",
 			"chooseSQLiteFile": "Choose the SQLite database file.",
 			"chooseTunnelKey": "Choose the private key for the SSH tunnel.",
+			"columnsGroup": "Columns",
 			"connect": "Connect",
 			"connection": "Connection",
 			"connectionFailed": "Could not connect to the server. {reason}",
@@ -397,7 +398,9 @@ nonisolated extension L10n {
 				"one": "First {count} row",
 				"other": "First {count} rows"
 			},
+			"foreignKeysGroup": "Foreign Keys",
 			"hostKeyChanged": "The SSH server’s key has changed, so the connection was refused. If that is expected, remove the old key from known_hosts.",
+			"indexesGroup": "Indexes",
 			"insertRow": "Insert Row",
 			"newFile": "New…",
 			"newQuery": "New SQL Query",
@@ -443,16 +446,19 @@ nonisolated extension L10n {
 			"stop": "Stop",
 			"stopQuery": "Stop SQL Query",
 			"systemAuthorities": "System certificates",
+			"tablesGroup": "Tables",
 			"testConnection": "Test Connection",
 			"testSucceeded": "Connected successfully.",
 			"tlsHint": "Certificates are always verified, except for localhost without a CA file.",
 			"transactionOpen": "transaction open",
+			"triggersGroup": "Triggers",
 			"trustAndConnect": "Trust and Connect",
 			"trustHostInfo": "Check the fingerprint with the administrator of the server before trusting it.",
 			"trustHostQuestion": "Trust the SSH server of “{name}”?",
 			"tunnelFailed": "The SSH tunnel failed. {reason}",
 			"unsupportedAuthentication": "The authentication method “{plugin}” is not supported.",
 			"useSSHTunnel": "Connect through an SSH tunnel",
+			"viewsGroup": "Views",
 			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back."
 		},
 		"debug": {
@@ -1489,6 +1495,7 @@ nonisolated public enum Strings {
 		public static var chooseConnectionFirst: String { L10n.string("database.chooseConnectionFirst") }
 		public static var chooseSQLiteFile: String { L10n.string("database.chooseSQLiteFile") }
 		public static var chooseTunnelKey: String { L10n.string("database.chooseTunnelKey") }
+		public static var columnsGroup: String { L10n.string("database.columnsGroup") }
 		public static var connect: String { L10n.string("database.connect") }
 		public static var connection: String { L10n.string("database.connection") }
 		public static func connectionFailed(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionFailed", ["reason": .text(String(describing: reason))]) }
@@ -1508,7 +1515,9 @@ nonisolated public enum Strings {
 		public static func fileExists(name: some CustomStringConvertible) -> String { L10n.string("database.fileExists", ["name": .text(String(describing: name))]) }
 		public static var fileLabel: String { L10n.string("database.fileLabel") }
 		public static func firstRows(count: Int) -> String { L10n.string("database.firstRows", count: count) }
+		public static var foreignKeysGroup: String { L10n.string("database.foreignKeysGroup") }
 		public static var hostKeyChanged: String { L10n.string("database.hostKeyChanged") }
+		public static var indexesGroup: String { L10n.string("database.indexesGroup") }
 		public static var insertRow: String { L10n.string("database.insertRow") }
 		public static var newFile: String { L10n.string("database.newFile") }
 		public static var newQuery: String { L10n.string("database.newQuery") }
@@ -1548,16 +1557,19 @@ nonisolated public enum Strings {
 		public static var stop: String { L10n.string("database.stop") }
 		public static var stopQuery: String { L10n.string("database.stopQuery") }
 		public static var systemAuthorities: String { L10n.string("database.systemAuthorities") }
+		public static var tablesGroup: String { L10n.string("database.tablesGroup") }
 		public static var testConnection: String { L10n.string("database.testConnection") }
 		public static var testSucceeded: String { L10n.string("database.testSucceeded") }
 		public static var tlsHint: String { L10n.string("database.tlsHint") }
 		public static var transactionOpen: String { L10n.string("database.transactionOpen") }
+		public static var triggersGroup: String { L10n.string("database.triggersGroup") }
 		public static var trustAndConnect: String { L10n.string("database.trustAndConnect") }
 		public static var trustHostInfo: String { L10n.string("database.trustHostInfo") }
 		public static func trustHostQuestion(name: some CustomStringConvertible) -> String { L10n.string("database.trustHostQuestion", ["name": .text(String(describing: name))]) }
 		public static func tunnelFailed(reason: some CustomStringConvertible) -> String { L10n.string("database.tunnelFailed", ["reason": .text(String(describing: reason))]) }
 		public static func unsupportedAuthentication(plugin: some CustomStringConvertible) -> String { L10n.string("database.unsupportedAuthentication", ["plugin": .text(String(describing: plugin))]) }
 		public static var useSSHTunnel: String { L10n.string("database.useSSHTunnel") }
+		public static var viewsGroup: String { L10n.string("database.viewsGroup") }
 		public static var writeTransactionRefused: String { L10n.string("database.writeTransactionRefused") }
 	}
 	nonisolated public enum debug {
