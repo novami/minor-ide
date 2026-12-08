@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// SQL: a section of the bottom panel that runs statements from the editor against a chosen
 /// connection and lists the result.
@@ -65,11 +66,11 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
 		table.style = .plain
-		table.rowSizeStyle = .small
+		MinorMetrics.dataGrid.apply(to: table)
 		table.usesAlternatingRowBackgroundColors = true
 		// Lines between the columns and rows, and a frame around the result.
 		table.gridStyleMask = [.solidVerticalGridLineMask, .solidHorizontalGridLineMask]
-		table.gridColor = .separatorColor
+		table.gridColor = MinorStyle.gridLine
 		table.allowsMultipleSelection = true
 		table.columnAutoresizingStyle = .noColumnAutoresizing
 		table.allowsColumnReordering = false
@@ -329,7 +330,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		self.result = QueryResult()
 		table.reloadData()
 		while let column = table.tableColumns.last { table.removeTableColumn(column) }
-		let font = NSFont.monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+		let font = MinorMetrics.dataGrid.font
 		let digit = ("0" as NSString).size(withAttributes: [.font: font]).width
 		for (i, name) in result.columns.enumerated() {
 			let column = NSTableColumn(identifier: .init(String(i)))
@@ -363,7 +364,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		let field = tableView.makeView(withIdentifier: id, owner: self) as? NSTextField ?? {
 			let f = NSTextField(labelWithString: "")
 			f.identifier = id
-			f.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+			f.font = MinorMetrics.dataGrid.font
 			f.lineBreakMode = .byTruncatingTail
 			f.usesSingleLineMode = true
 			f.delegate = self
@@ -498,7 +499,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		alert.informativeText = Strings.database.applyChangesDetail(name: target.connection.name)
 		let text = NSTextView(frame: NSRect(x: 0, y: 0, width: 560, height: 220))
 		text.isEditable = false
-		text.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+		text.font = MinorMetrics.dataGrid.font
 		text.string = statements.map(\.sql).joined(separator: "\n")
 		text.setAccessibilityLabel(Strings.database.applyChanges)
 		let scroll = NSScrollView(frame: text.frame)

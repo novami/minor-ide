@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 import SwiftUI
 
 /// One editor window (a tab of a project window): one or two panes (split), each showing
@@ -1211,10 +1212,5 @@ extension DocumentWindow {
 
 /// A split view whose dividers are easier to see than the system's faint line.
 final class VisibleDividerSplitView: NSSplitView {
-	override var dividerColor: NSColor {
-		NSColor(name: nil) { appearance in
-			appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-				? NSColor(white: 1, alpha: 0.28) : NSColor(white: 0, alpha: 0.3)
-		}
-	}
+	override var dividerColor: NSColor { MinorStyle.divider }
 }

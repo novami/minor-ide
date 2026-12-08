@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 extension Notification.Name {
 	/// Posted on the main thread after a saved database was added, changed or deleted.
@@ -355,10 +356,9 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		status.isHidden = message == nil
 		statusIcon.isHidden = message == nil
 		if let message {
-			let symbol = message.ok ? "checkmark.circle.fill" : "xmark.circle.fill"
-			statusIcon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-			statusIcon.symbolConfiguration = .init(pointSize: 14, weight: .regular)
-			statusIcon.contentTintColor = message.ok ? .systemGreen : .systemRed
+			let icon = MinorStyle.resultIcon(ok: message.ok)
+			statusIcon.image = icon.image
+			statusIcon.contentTintColor = icon.tint
 		}
 		if busy { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
 		statusView?.isHidden = message == nil && !busy
