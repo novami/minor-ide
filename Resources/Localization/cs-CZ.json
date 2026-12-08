@@ -931,8 +931,10 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
+		"removeQuarantine": "Odstranit karanténu a restartovat",
 		"restartNeeded": "Aktualizace je nainstalovaná. Ukonči aplikaci, znovu se otevře sama.",
 		"title": "Aktualizace",
+		"translocated": "Aplikace běží z dočasné kopie jen pro čtení a nemůže se sama aktualizovat. Pomůže odstranění karanténní značky aplikace.",
 		"unsignedBuild": "Aktualizace jsou u nepodepsaných sestavení vypnuté."
 	},
 	"usages": {

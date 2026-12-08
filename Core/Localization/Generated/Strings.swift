@@ -1234,8 +1234,10 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"postponed": "The update will be installed as soon as the app can restart.",
+			"removeQuarantine": "Remove quarantine and restart",
 			"restartNeeded": "The update is installed. Quit the app to finish, it will reopen by itself.",
 			"title": "Updates",
+			"translocated": "The app runs from a temporary read-only copy and cannot update itself. Removing the quarantine mark of the app fixes it.",
 			"unsignedBuild": "Updates are disabled for unsigned builds."
 		},
 		"usages": {
@@ -2277,8 +2279,10 @@ nonisolated public enum Strings {
 		public static var lastCheck: String { L10n.string("updates.lastCheck") }
 		public static var never: String { L10n.string("updates.never") }
 		public static var postponed: String { L10n.string("updates.postponed") }
+		public static var removeQuarantine: String { L10n.string("updates.removeQuarantine") }
 		public static var restartNeeded: String { L10n.string("updates.restartNeeded") }
 		public static var title: String { L10n.string("updates.title") }
+		public static var translocated: String { L10n.string("updates.translocated") }
 		public static var unsignedBuild: String { L10n.string("updates.unsignedBuild") }
 	}
 	nonisolated public enum usages {

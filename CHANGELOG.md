@@ -2,6 +2,10 @@
 
 All notable changes are listed here.
 
+## 0.4.5 - 2026-12-08
+
+- Fixed: an app that macOS runs from a temporary read-only copy (the quarantine mark was not removed) can now update. Settings › Updates offers to remove the quarantine mark and restart.
+
 ## 0.4.4 - 2026-12-08
 
 - The database form has a Test Connection button that connects with the entered details without saving.

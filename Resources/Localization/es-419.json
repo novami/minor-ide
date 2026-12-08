@@ -879,8 +879,10 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
+		"removeQuarantine": "Quitar la cuarentena y reiniciar",
 		"restartNeeded": "La actualización está instalada. Cierra la app y se abrirá sola de nuevo.",
 		"title": "Actualizaciones",
+		"translocated": "La app se ejecuta desde una copia temporal de solo lectura y no puede actualizarse sola. Quitar la marca de cuarentena lo soluciona.",
 		"unsignedBuild": "Las actualizaciones están desactivadas en las compilaciones sin firmar."
 	},
 	"usages": {
