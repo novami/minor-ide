@@ -1233,6 +1233,7 @@ nonisolated extension L10n {
 		},
 		"updates": {
 			"automatic": "Automatic updates",
+			"checkFailed": "The last check failed.",
 			"checkNow": "Check and update now",
 			"currentVersion": "Current version",
 			"downloading": "Downloading the update…",
@@ -2284,6 +2285,7 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum updates {
 		public static var automatic: String { L10n.string("updates.automatic") }
+		public static var checkFailed: String { L10n.string("updates.checkFailed") }
 		public static var checkNow: String { L10n.string("updates.checkNow") }
 		public static var currentVersion: String { L10n.string("updates.currentVersion") }
 		public static var downloading: String { L10n.string("updates.downloading") }

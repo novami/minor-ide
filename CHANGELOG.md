@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Settings › Updates: the last check time is also updated when the check fails, and the reason is shown in red.
+
 - The database panel groups tables and views. A table lists its columns, indexes, foreign keys and triggers. Long names scroll sideways instead of wrapping, rows are larger and more spaced.
 - The Test Connection result has a green check or a red cross.
 - Query results have grid lines between columns and a frame. The dividers of the window are easier to see. Sizes of the file tree, the database tree and result grids come from the shared MinorUI package.

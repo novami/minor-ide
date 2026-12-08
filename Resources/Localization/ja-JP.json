@@ -852,6 +852,7 @@
 	},
 	"updates": {
 		"automatic": "自動アップデート",
+		"checkFailed": "前回の確認に失敗しました。",
 		"checkNow": "今すぐ確認してアップデート",
 		"currentVersion": "現在のバージョン",
 		"downloading": "アップデートをダウンロード中…",
