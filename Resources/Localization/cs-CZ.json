@@ -930,6 +930,7 @@
 	},
 	"updates": {
 		"automatic": "Automatické aktualizace",
+		"checkFailed": "Poslední kontrola se nezdařila.",
 		"checkNow": "Zkontrolovat a případně aktualizovat nyní",
 		"currentVersion": "Aktuální verze",
 		"downloading": "Stahuji aktualizaci…",

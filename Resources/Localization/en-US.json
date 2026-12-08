@@ -1229,6 +1229,7 @@
 	},
 	"updates": {
 		"automatic": "Automatic updates",
+		"checkFailed": "The last check failed.",
 		"checkNow": "Check and update now",
 		"currentVersion": "Current version",
 		"downloading": "Downloading the update…",

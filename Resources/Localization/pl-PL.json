@@ -930,6 +930,7 @@
 	},
 	"updates": {
 		"automatic": "Automatyczne aktualizacje",
+		"checkFailed": "Ostatnie sprawdzenie nie powiodło się.",
 		"checkNow": "Sprawdź i zaktualizuj teraz",
 		"currentVersion": "Bieżąca wersja",
 		"downloading": "Pobieranie aktualizacji…",

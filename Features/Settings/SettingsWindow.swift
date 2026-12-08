@@ -225,6 +225,7 @@ struct UpdatesSettingsView: View {
 				automatic: Strings.updates.automatic,
 				currentVersion: Strings.updates.currentVersion,
 				lastCheck: Strings.updates.lastCheck,
+				checkFailed: Strings.updates.checkFailed,
 				never: Strings.updates.never,
 				checkNow: Strings.updates.checkNow,
 				postponed: Strings.updates.postponed,

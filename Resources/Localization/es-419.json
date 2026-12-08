@@ -878,6 +878,7 @@
 	},
 	"updates": {
 		"automatic": "Actualizaciones automáticas",
+		"checkFailed": "La última comprobación falló.",
 		"checkNow": "Comprobar y actualizar ahora",
 		"currentVersion": "Versión actual",
 		"downloading": "Descargando la actualización…",
