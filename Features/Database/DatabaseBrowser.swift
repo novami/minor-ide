@@ -99,7 +99,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		outline.headerView = nil
 		outline.style = .plain
 		outline.rowSizeStyle = .custom
-		outline.rowHeight = 22
+		outline.rowHeight = 20
 		outline.intercellSpacing = NSSize(width: 3, height: 4)
 		outline.columnAutoresizingStyle = .noColumnAutoresizing
 		outline.indentationPerLevel = 16
@@ -323,7 +323,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	// MARK: Outline
 
-	private static let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+	private static let font = NSFont.systemFont(ofSize: 12)
 
 	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
 		children(of: item).count

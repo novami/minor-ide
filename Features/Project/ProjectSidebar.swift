@@ -22,9 +22,9 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 		outline.outlineTableColumn = column
 		outline.headerView = nil
 		outline.style = .sourceList
-		// Larger names and tighter rows than the default of a source list.
+		// Tighter rows than the default of a source list.
 		outline.rowSizeStyle = .custom
-		outline.rowHeight = 22
+		outline.rowHeight = 20
 		outline.intercellSpacing = NSSize(width: 3, height: 0)
 		outline.dataSource = self
 		outline.delegate = self
@@ -143,7 +143,7 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 		cell.textField?.stringValue = node.name
 		let symbol = node === project.root ? "folder.fill" : node.isDirectory ? "folder" : "doc"
 		cell.imageView?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-		let size = NSFont.systemFontSize + 1
+		let size = NSFont.systemFontSize
 		cell.textField?.font = node === project.root ? .systemFont(ofSize: size, weight: .semibold) : .systemFont(ofSize: size)
 		cell.toolTip = node === project.root ? project.url.path : nil
 		cell.imageView?.contentTintColor = node.isDirectory ? .controlAccentColor : .secondaryLabelColor
