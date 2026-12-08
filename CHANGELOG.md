@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.4.6 - 2026-12-08
 
 - Settings › Updates: the last check time is also updated when the check fails, and the reason is shown in red.
 
