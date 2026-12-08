@@ -879,8 +879,10 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
+		"removeQuarantine": "Quarantäne entfernen und neu starten",
 		"restartNeeded": "Das Update ist installiert. Beende die App, sie öffnet sich von selbst wieder.",
 		"title": "Updates",
+		"translocated": "Die App läuft von einer temporären, schreibgeschützten Kopie und kann sich nicht selbst aktualisieren. Das Entfernen der Quarantänemarkierung behebt das.",
 		"unsignedBuild": "Updates sind für nicht signierte Builds deaktiviert."
 	},
 	"usages": {

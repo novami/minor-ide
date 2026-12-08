@@ -231,6 +231,8 @@ struct UpdatesSettingsView: View {
 				downloading: Strings.updates.downloading,
 				installing: Strings.updates.installing,
 				restartNeeded: Strings.updates.restartNeeded,
+				translocated: Strings.updates.translocated,
+				removeQuarantine: Strings.updates.removeQuarantine,
 				reason: { $0 == "Updates are disabled for unsigned builds" ? Strings.updates.unsignedBuild : $0 }
 			))
 		}

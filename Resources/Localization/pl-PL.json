@@ -931,8 +931,10 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
+		"removeQuarantine": "Usuń kwarantannę i uruchom ponownie",
 		"restartNeeded": "Aktualizacja jest zainstalowana. Zamknij aplikację, otworzy się sama ponownie.",
 		"title": "Aktualizacje",
+		"translocated": "Aplikacja działa z tymczasowej kopii tylko do odczytu i nie może sama się zaktualizować. Pomaga usunięcie znacznika kwarantanny.",
 		"unsignedBuild": "Aktualizacje są wyłączone dla niepodpisanych kompilacji."
 	},
 	"usages": {

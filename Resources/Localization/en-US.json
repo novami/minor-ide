@@ -1230,8 +1230,10 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"postponed": "The update will be installed as soon as the app can restart.",
+		"removeQuarantine": "Remove quarantine and restart",
 		"restartNeeded": "The update is installed. Quit the app to finish, it will reopen by itself.",
 		"title": "Updates",
+		"translocated": "The app runs from a temporary read-only copy and cannot update itself. Removing the quarantine mark of the app fixes it.",
 		"unsignedBuild": "Updates are disabled for unsigned builds."
 	},
 	"usages": {
