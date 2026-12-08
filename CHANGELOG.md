@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.4.4 - 2026-12-08
 
 - The database form has a Test Connection button that connects with the entered details without saving.
 - Fixed: the fields of the database and server forms no longer shrink when text is typed. A refused connection says that the server refused it instead of a system error.
