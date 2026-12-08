@@ -375,6 +375,7 @@ nonisolated extension L10n {
 			"connect": "Connect",
 			"connection": "Connection",
 			"connectionFailed": "Could not connect to the server. {reason}",
+			"connectionRefused": "Connection refused by {host}:{port}. Is the database server running?",
 			"connectionLost": "The connection to the server was lost. {reason}",
 			"connectionTimedOut": "The server did not answer in time.",
 			"copyName": "Copy Name",
@@ -442,6 +443,8 @@ nonisolated extension L10n {
 			"stop": "Stop",
 			"stopQuery": "Stop SQL Query",
 			"systemAuthorities": "System certificates",
+			"testConnection": "Test Connection",
+			"testSucceeded": "Connected successfully.",
 			"tlsHint": "Certificates are always verified, except for localhost without a CA file.",
 			"transactionOpen": "transaction open",
 			"trustAndConnect": "Trust and Connect",
@@ -1488,6 +1491,7 @@ nonisolated public enum Strings {
 		public static var connection: String { L10n.string("database.connection") }
 		public static func connectionFailed(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionFailed", ["reason": .text(String(describing: reason))]) }
 		public static func connectionLost(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionLost", ["reason": .text(String(describing: reason))]) }
+		public static func connectionRefused(host: some CustomStringConvertible, port: some CustomStringConvertible) -> String { L10n.string("database.connectionRefused", ["host": .text(String(describing: host)), "port": .text(String(describing: port))]) }
 		public static var connectionTimedOut: String { L10n.string("database.connectionTimedOut") }
 		public static var copyName: String { L10n.string("database.copyName") }
 		public static var copyNotSupported: String { L10n.string("database.copyNotSupported") }
@@ -1542,6 +1546,8 @@ nonisolated public enum Strings {
 		public static var stop: String { L10n.string("database.stop") }
 		public static var stopQuery: String { L10n.string("database.stopQuery") }
 		public static var systemAuthorities: String { L10n.string("database.systemAuthorities") }
+		public static var testConnection: String { L10n.string("database.testConnection") }
+		public static var testSucceeded: String { L10n.string("database.testSucceeded") }
 		public static var tlsHint: String { L10n.string("database.tlsHint") }
 		public static var transactionOpen: String { L10n.string("database.transactionOpen") }
 		public static var trustAndConnect: String { L10n.string("database.trustAndConnect") }

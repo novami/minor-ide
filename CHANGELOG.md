@@ -2,6 +2,11 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- The database form has a Test Connection button that connects with the entered details without saving.
+- Fixed: the fields of the database and server forms no longer shrink when text is typed. A refused connection says that the server refused it instead of a system error.
+
 ## 0.4.3 - 2026-12-07
 
 - A project can be renamed with the pencil button in the toolbar. A folder opened without a file is named after the folder instead of Untitled.

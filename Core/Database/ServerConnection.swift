@@ -138,7 +138,12 @@ nonisolated final class ServerSocket: @unchecked Sendable {
 					switch state {
 					case .ready: finish(.success(()))
 					case .waiting(let error), .failed(let error):
-						finish(.failure(DatabaseError(Strings.database.connectionFailed(reason: error.localizedDescription))))
+						if case .posix(.ECONNREFUSED) = error, options.socket == nil {
+							// Refused is waiting for the server to come up, not worth retrying here.
+							finish(.failure(DatabaseError(Strings.database.connectionRefused(host: options.host, port: options.port))))
+						} else {
+							finish(.failure(DatabaseError(Strings.database.connectionFailed(reason: error.localizedDescription))))
+						}
 					case .cancelled: finish(.failure(CancellationError()))
 					default: break
 					}
