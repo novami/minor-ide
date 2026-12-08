@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// The project's files as a source list. A click on a file opens it. Folders load lazily.
 @MainActor
@@ -22,10 +23,7 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 		outline.outlineTableColumn = column
 		outline.headerView = nil
 		outline.style = .sourceList
-		// Tighter rows than the default of a source list.
-		outline.rowSizeStyle = .custom
-		outline.rowHeight = 20
-		outline.intercellSpacing = NSSize(width: 3, height: 0)
+		MinorMetrics.fileTree.apply(to: outline)
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self
@@ -143,8 +141,7 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 		cell.textField?.stringValue = node.name
 		let symbol = node === project.root ? "folder.fill" : node.isDirectory ? "folder" : "doc"
 		cell.imageView?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-		let size = NSFont.systemFontSize
-		cell.textField?.font = node === project.root ? .systemFont(ofSize: size, weight: .semibold) : .systemFont(ofSize: size)
+		cell.textField?.font = node === project.root ? MinorMetrics.fileTree.boldFont : MinorMetrics.fileTree.font
 		cell.toolTip = node === project.root ? project.url.path : nil
 		cell.imageView?.contentTintColor = node.isDirectory ? .controlAccentColor : .secondaryLabelColor
 		return cell

@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// The Database section of the right panel: the saved connections and, below them, the tables
 /// and columns of the opened one.
@@ -98,9 +99,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		outline.outlineTableColumn = column
 		outline.headerView = nil
 		outline.style = .plain
-		outline.rowSizeStyle = .custom
-		outline.rowHeight = 20
-		outline.intercellSpacing = NSSize(width: 3, height: 4)
+		MinorMetrics.objectTree.apply(to: outline)
 		outline.columnAutoresizingStyle = .noColumnAutoresizing
 		outline.indentationPerLevel = 16
 		outline.dataSource = self
@@ -323,7 +322,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	// MARK: Outline
 
-	private static let font = NSFont.systemFont(ofSize: 12)
+	private static let font = MinorMetrics.objectTree.font
 
 	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
 		children(of: item).count
@@ -366,7 +365,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		switch item {
 		case let group as GroupItem:
 			let title = group.isViews ? Strings.database.viewsGroup : Strings.database.tablesGroup
-			let text = NSMutableAttributedString(string: title, attributes: [.font: NSFont.systemFont(ofSize: font.pointSize, weight: .semibold)])
+			let text = NSMutableAttributedString(string: title, attributes: [.font: MinorMetrics.objectTree.boldFont])
 			text.append(NSAttributedString(string: "  \(group.tables.count)", attributes: secondary))
 			return (text, group.isViews ? "eye" : "tablecells")
 		case let item as TableItem:
