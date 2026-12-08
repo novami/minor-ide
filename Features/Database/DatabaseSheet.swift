@@ -88,6 +88,11 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 	private let sshKey = NSTextField()
 	private let production = NSButton(checkboxWithTitle: Strings.database.productionDatabase, target: nil, action: nil)
 	private let saveButton: NSButton
+	private let testButton = NSButton(title: Strings.database.testConnection, target: nil, action: nil)
+	private let spinner = NSProgressIndicator()
+	private let status = NSTextField(wrappingLabelWithString: "")
+	private var testing: Task<Void, Never>?
+	private var statusView: NSView?
 	/// The password as loaded from the Keychain (nil while loading), an unchanged one is not written again.
 	private var loadedPassword: String?
 	private var networkRows: [NSGridRow] = []
@@ -210,6 +215,8 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		grid.column(at: 0).xPlacement = .trailing
 		grid.rowAlignment = .firstBaseline
 		grid.column(at: 1).width = 300
+		// The fields fill the column, a typed text must not shrink them.
+		grid.column(at: 1).xPlacement = .fill
 		sshRow.topPadding = 4
 
 		let cancel = NSButton(title: Strings.common.cancel, target: self, action: #selector(cancel(_:)))
@@ -217,11 +224,25 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		saveButton.target = self
 		saveButton.action = #selector(save(_:))
 		saveButton.keyEquivalent = "\r"
-		let buttons = NSStackView(views: [cancel, saveButton])
+		testButton.target = self
+		testButton.action = #selector(test(_:))
+		let buttons = NSStackView(views: [testButton, cancel, saveButton])
 		buttons.spacing = 12
+		buttons.setCustomSpacing(24, after: testButton)
+		spinner.style = .spinning
+		spinner.controlSize = .small
+		spinner.isDisplayedWhenStopped = false
+		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		status.preferredMaxLayoutWidth = 380
+		status.isSelectable = true
+		let statusRow = NSStackView(views: [spinner, status])
+		statusRow.spacing = 6
+		statusRow.alignment = .firstBaseline
+		statusRow.isHidden = true
+		statusView = statusRow
 
 		let content = NSView()
-		for v in [grid, buttons] as [NSView] {
+		for v in [grid, statusRow, buttons] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			content.addSubview(v)
 		}
@@ -229,7 +250,10 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 			grid.topAnchor.constraint(equalTo: content.topAnchor, constant: 20),
 			grid.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
 			grid.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
-			buttons.topAnchor.constraint(equalTo: grid.bottomAnchor, constant: 20),
+			statusRow.topAnchor.constraint(equalTo: grid.bottomAnchor, constant: 12),
+			statusRow.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
+			statusRow.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -20),
+			buttons.topAnchor.constraint(equalTo: statusRow.bottomAnchor, constant: 12),
 			buttons.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
 			buttons.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
 		])
@@ -291,6 +315,44 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		for row in sshRows { row.isHidden = !c.kind.isNetwork || useSSH.state == .off }
 		port.placeholderString = c.kind.defaultPort.map(String.init)
 		saveButton.isEnabled = c.isComplete
+		testButton.isEnabled = c.isComplete && testing == nil
+	}
+
+	/// Connects with the entered details without saving anything.
+	@objc private func test(_ sender: Any?) {
+		let c = read()
+		guard c.isComplete, testing == nil else { return }
+		// The saved password is used while the field is untouched and the Keychain has not answered yet.
+		let typed = password.stringValue
+		let pass: String? = isNew || !typed.isEmpty || loadedPassword != nil ? typed : nil
+		show(nil, busy: true)
+		let target = DatabaseTarget(scope: scope.scope, connection: c)
+		testing = Task {
+			let message: (String, Bool)
+			do {
+				if c.kind == .sqlite {
+					let session = try await SQLiteSession.open(path: (c.file as NSString).expandingTildeInPath, writable: false)
+					session.close()
+				} else {
+					try await DatabaseWorkspace.test(target, password: pass)
+				}
+				message = (Strings.database.testSucceeded, true)
+			} catch {
+				message = (error.localizedDescription, false)
+			}
+			testing = nil
+			show(message, busy: false)
+			update()
+		}
+		update()
+	}
+
+	private func show(_ message: (text: String, ok: Bool)?, busy: Bool) {
+		status.stringValue = message?.text ?? ""
+		status.textColor = message?.ok == false ? .systemRed : .secondaryLabelColor
+		status.isHidden = message == nil
+		if busy { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
+		statusView?.isHidden = message == nil && !busy
 	}
 
 	@objc private func changed(_ sender: Any?) { update() }
@@ -385,6 +447,7 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 	}
 
 	private func close() {
+		testing?.cancel()
 		panel.sheetParent?.endSheet(panel)
 	}
 }

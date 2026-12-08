@@ -163,7 +163,7 @@ final class DatabaseWorkspace {
 		entry.task = Task {
 			defer { pending.removeAll { $0 === entry } }
 			let writable = isWritable(target)
-			let opened = try await connect(target, writable: writable)
+			let opened = try await Self.connect(target, writable: writable)
 			// The connection may have changed in the meantime.
 			guard !Task.isCancelled, targets.contains(target), isWritable(target) == writable else {
 				opened.close()
@@ -175,19 +175,26 @@ final class DatabaseWorkspace {
 		return entry
 	}
 
-	private func connect(_ target: DatabaseTarget, writable: Bool) async throws -> Open {
+	/// Connects and closes again, to check the entered details. `password` nil takes the saved one.
+	/// Nothing is remembered, the connection may not be saved yet.
+	static func test(_ target: DatabaseTarget, password: String?) async throws {
+		try await connect(target, writable: false, password: password, remember: false).close()
+	}
+
+	private static func connect(_ target: DatabaseTarget, writable: Bool, password: String? = nil,
+	                            remember: Bool = true) async throws -> Open {
 		let connection = target.connection
 		if connection.kind == .sqlite {
 			let path = (connection.file as NSString).expandingTildeInPath
 			return Open(target: target, session: try await SQLiteSession.open(path: path, writable: writable), tunnel: nil)
 		}
-		let password = await Databases.password(connection, in: target.scope) ?? ""
+		let password = if let password { password } else { await Databases.password(connection, in: target.scope) ?? "" }
 		var options = ServerOptions(host: connection.host, port: connection.effectivePort ?? 0, user: connection.user,
 		                            password: password, database: connection.database, caFile: connection.caFile)
 		// A tunnel is never skipped in favour of a direct connection.
 		var tunnel: SSHForward?
 		if let ssh = connection.ssh {
-			tunnel = try await openTunnel(ssh, for: target, to: options)
+			tunnel = try await openTunnel(ssh, for: target, to: options, remember: remember)
 			options.socket = tunnel?.socketPath
 		}
 		do {
@@ -206,8 +213,8 @@ final class DatabaseWorkspace {
 		}
 	}
 
-	private func openTunnel(_ ssh: DatabaseConnection.SSHTunnel, for target: DatabaseTarget,
-	                        to server: ServerOptions) async throws -> SSHForward {
+	private static func openTunnel(_ ssh: DatabaseConnection.SSHTunnel, for target: DatabaseTarget,
+	                               to server: ServerOptions, remember: Bool) async throws -> SSHForward {
 		let (_, environment) = await ToolsModel.shared.processEnvironment()
 		let saved = await Databases.tunnelSecrets(target.connection, in: target.scope)
 		let name = target.connection.name
@@ -215,7 +222,7 @@ final class DatabaseWorkspace {
 		                                       secrets: saved) { prompt in
 			await SSHPromptAlert.ask(prompt, connection: name)
 		}
-		if tunnel.secrets != saved {
+		if remember, tunnel.secrets != saved {
 			// The tunnel works even when the Keychain refuses. The next one asks again.
 			try? await Databases.storeTunnelSecrets(tunnel.secrets, target.connection, in: target.scope)
 		}

@@ -154,6 +154,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		grid.column(at: 0).xPlacement = .trailing
 		grid.rowAlignment = .firstBaseline
 		grid.column(at: 1).width = 300
+		grid.column(at: 1).xPlacement = .fill
 
 		let cancel = NSButton(title: Strings.common.cancel, target: self, action: #selector(cancel(_:)))
 		cancel.keyEquivalent = "\u{1b}"
