@@ -149,7 +149,11 @@ final class StageHunksWindow: NSObject, NSWindowDelegate {
 
 	@objc private func split(_ sender: NSButton) {
 		guard !busy else { return }
+		let offset = scroll.contentView.bounds.origin
 		show(current.splitting(at: sender.tag))
+		// The parts take the place of the hunk, the list stays where it was.
+		list.layoutSubtreeIfNeeded()
+		scroll.contentView.scroll(to: offset)
 	}
 
 	@objc private func apply(_ sender: NSButton) {

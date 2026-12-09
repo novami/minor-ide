@@ -465,6 +465,7 @@
 		"actionPick": "Conservar (pick)",
 		"actionReword": "Cambiar mensaje (reword)",
 		"actionSquash": "Combinar (squash)",
+		"changed": "Los commits cambiaron desde que se mostró la lista. Abre la ventana de nuevo.",
 		"commits": "Últimos commits:",
 		"detached": "Primero cambia a una rama. Con HEAD separado no se puede aquí.",
 		"detail": "Los commits se reproducen en este orden, de arriba abajo. Mientras el rebase no termine, se puede abortar desde el menú de ramas, y el estado anterior sigue accesible mediante ORIG_HEAD y el reflog.",

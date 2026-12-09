@@ -737,6 +737,7 @@ nonisolated extension L10n {
 			"actionPick": "Pick",
 			"actionReword": "Reword",
 			"actionSquash": "Squash",
+			"changed": "The commits changed since the list was shown. Open the window again.",
 			"commits": "Last commits:",
 			"detached": "Check out a branch first. A detached HEAD cannot be rebased here.",
 			"detail": "The commits are replayed in this order, from the top. Until the rebase is finished it can be aborted from the branch menu, and the previous state stays reachable through ORIG_HEAD and the reflog.",
@@ -1848,6 +1849,7 @@ nonisolated public enum Strings {
 		public static var actionPick: String { L10n.string("interactiveRebase.actionPick") }
 		public static var actionReword: String { L10n.string("interactiveRebase.actionReword") }
 		public static var actionSquash: String { L10n.string("interactiveRebase.actionSquash") }
+		public static var changed: String { L10n.string("interactiveRebase.changed") }
 		public static var commits: String { L10n.string("interactiveRebase.commits") }
 		public static var detached: String { L10n.string("interactiveRebase.detached") }
 		public static var detail: String { L10n.string("interactiveRebase.detail") }

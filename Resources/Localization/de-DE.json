@@ -465,6 +465,7 @@
 		"actionPick": "Übernehmen (pick)",
 		"actionReword": "Nachricht ändern (reword)",
 		"actionSquash": "Zusammenführen (squash)",
+		"changed": "Die Commits haben sich seit der Anzeige der Liste geändert. Öffnen Sie das Fenster erneut.",
 		"commits": "Letzte Commits:",
 		"detached": "Wechseln Sie zuerst auf einen Branch. Mit losgelöstem HEAD geht das hier nicht.",
 		"detail": "Die Commits werden in dieser Reihenfolge von oben abgespielt. Bis der Rebase fertig ist, lässt er sich im Branch-Menü abbrechen, und der vorherige Stand bleibt über ORIG_HEAD und das Reflog erreichbar.",

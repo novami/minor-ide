@@ -499,6 +499,7 @@
 		"actionPick": "Zachowaj (pick)",
 		"actionReword": "Zmień komunikat (reword)",
 		"actionSquash": "Scal (squash)",
+		"changed": "Commity zmieniły się od wyświetlenia listy. Otwórz okno ponownie.",
 		"commits": "Ostatnie commity:",
 		"detached": "Najpierw przełącz się na gałąź. Przy odłączonym HEAD nie da się tego tu zrobić.",
 		"detail": "Commity są odtwarzane w tej kolejności, od góry. Dopóki rebase się nie zakończy, można go przerwać z menu gałęzi, a poprzedni stan pozostaje dostępny przez ORIG_HEAD i reflog.",

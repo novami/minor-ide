@@ -499,6 +499,7 @@
 		"actionPick": "Ponechat (pick)",
 		"actionReword": "Změnit zprávu (reword)",
 		"actionSquash": "Sloučit (squash)",
+		"changed": "Commity se od zobrazení seznamu změnily. Otevřete okno znovu.",
 		"commits": "Poslední commity:",
 		"detached": "Nejdřív přepněte na větev. S odpojeným HEAD tu rebase nejde.",
 		"detail": "Commity se přehrají v tomto pořadí, shora. Dokud rebase neskončí, jde ho zrušit v menu větví a původní stav zůstává dostupný přes ORIG_HEAD a reflog.",

@@ -134,7 +134,9 @@ nonisolated extension GitTool {
 		if let problem = plan.problem { return .failure(GitFailure(message: "\(problem)")) }
 		// The plan has to be of the commits Git would replay, in any order.
 		guard case .success(let commits) = rebaseCommits(since: base, in: root),
-		      commits.map(\.hash).sorted() == plan.entries.map(\.hash).sorted() else { return .failure(GitFailure(message: "")) }
+		      commits.map(\.hash).sorted() == plan.entries.map(\.hash).sorted() else {
+			return .failure(GitFailure(message: Strings.interactiveRebase.changed))
+		}
 		guard let folder = TemporaryFiles.makeFolder() else { return .failure(GitFailure(message: "")) }
 		defer { try? FileManager.default.removeItem(atPath: folder) }
 		let todo = folder + "/todo", editor = folder + "/editor"

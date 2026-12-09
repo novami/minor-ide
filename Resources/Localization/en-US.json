@@ -733,6 +733,7 @@
 		"actionPick": "Pick",
 		"actionReword": "Reword",
 		"actionSquash": "Squash",
+		"changed": "The commits changed since the list was shown. Open the window again.",
 		"commits": "Last commits:",
 		"detached": "Check out a branch first. A detached HEAD cannot be rebased here.",
 		"detail": "The commits are replayed in this order, from the top. Until the rebase is finished it can be aborted from the branch menu, and the previous state stays reachable through ORIG_HEAD and the reflog.",

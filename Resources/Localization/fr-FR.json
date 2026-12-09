@@ -466,6 +466,7 @@
 		"actionPick": "Garder (pick)",
 		"actionReword": "Modifier le message (reword)",
 		"actionSquash": "Fusionner (squash)",
+		"changed": "Les commits ont changé depuis l’affichage de la liste. Rouvrez la fenêtre.",
 		"commits": "Derniers commits :",
 		"detached": "Passez d’abord sur une branche. Avec un HEAD détaché, ce n’est pas possible ici.",
 		"detail": "Les commits sont rejoués dans cet ordre, du haut vers le bas. Tant que le rebase n’est pas terminé, il peut être abandonné depuis le menu des branches, et l’état précédent reste accessible via ORIG_HEAD et le reflog.",

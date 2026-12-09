@@ -79,7 +79,7 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 		split.setPosition(320, ofDividerAt: 0)
 		if wholeRepository { emptyLabel.stringValue = Strings.git.noRepositoryHistory }
 		window.title = wholeRepository ? Strings.git.repositoryHistory : file.lastPathComponent
-		window.subtitle = wholeRepository ? file.deletingLastPathComponent().lastPathComponent : Strings.git.history
+		window.subtitle = wholeRepository ? "" : Strings.git.history
 		window.isReleasedWhenClosed = false
 		window.delegate = self
 		window.center()
@@ -106,6 +106,7 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 			}.value
 			self.git = git
 			(root, path, commits) = found.map { ($0.0, $0.1, $0.2) } ?? (nil, nil, [])
+			if wholeRepository, let root { window.subtitle = root.lastPathComponent }
 			table.reloadData()
 			emptyLabel.isHidden = !commits.isEmpty
 			table.enclosingScrollView?.isHidden = commits.isEmpty
