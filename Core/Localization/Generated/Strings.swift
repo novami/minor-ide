@@ -914,8 +914,11 @@ nonisolated extension L10n {
 			"expectedVariable": "Expected a variable.",
 			"timeLimit": "The file takes too long to check. Later errors are not shown.",
 			"tooDeep": "The code is nested too deeply to check.",
+			"unknownAction": "No action or template for the link “{name}”.",
 			"unknownClass": "Unknown class “{name}”.",
 			"unknownFunction": "Unknown function “{name}”.",
+			"unknownPresenter": "Unknown presenter “{name}”.",
+			"unknownSignal": "No signal handler for the link “{name}”.",
 			"unusedImport": "Unused import “{name}”."
 		},
 		"phpstan": {
@@ -1993,8 +1996,11 @@ nonisolated public enum Strings {
 		public static var expectedVariable: String { L10n.string("phpSyntax.expectedVariable") }
 		public static var timeLimit: String { L10n.string("phpSyntax.timeLimit") }
 		public static var tooDeep: String { L10n.string("phpSyntax.tooDeep") }
+		public static func unknownAction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownAction", ["name": .text(String(describing: name))]) }
 		public static func unknownClass(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownClass", ["name": .text(String(describing: name))]) }
 		public static func unknownFunction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownFunction", ["name": .text(String(describing: name))]) }
+		public static func unknownPresenter(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownPresenter", ["name": .text(String(describing: name))]) }
+		public static func unknownSignal(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownSignal", ["name": .text(String(describing: name))]) }
 		public static func unusedImport(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedImport", ["name": .text(String(describing: name))]) }
 	}
 	nonisolated public enum phpstan {

@@ -54,12 +54,16 @@ extension TextDocument {
 				return
 			}
 			if self?.language?.name == LatteSyntaxCheck.source {
+				let inspect = self?.latteInspection
+				let source = rope.bytes(in: 0..<rope.byteCount)
 				let problem = await Task.detached(priority: .utility) {
-					LatteTemplate(source: rope.bytes(in: 0..<rope.byteCount)).problem
+					LatteTemplate(source: source).problem
 				}.value
+				let inspections = problem == nil ? await inspect?(source) ?? [] : []
 				// Edited meanwhile: checked again later.
 				guard !Task.isCancelled, let self, self.version == version else { return }
-				report(problem.map { [LatteSyntaxCheck.diagnostic($0)] } ?? [])
+				report((problem.map { [LatteSyntaxCheck.diagnostic($0)] } ?? [])
+					+ Array(inspections.prefix(PHPSyntaxCheck.limit)).map { $0.diagnostic(source: LatteSyntaxCheck.source) })
 				return
 			}
 			let inspect = self?.phpInspection
@@ -198,6 +202,9 @@ private extension PHPInspection {
 		case .unusedImport: Strings.phpSyntax.unusedImport(name: name)
 		case .unknownClass: Strings.phpSyntax.unknownClass(name: name)
 		case .unknownFunction: Strings.phpSyntax.unknownFunction(name: name)
+		case .unknownPresenter: Strings.phpSyntax.unknownPresenter(name: name)
+		case .unknownAction: Strings.phpSyntax.unknownAction(name: name)
+		case .unknownSignal: Strings.phpSyntax.unknownSignal(name: name)
 		}
 		let unused = kind == .unusedImport
 		// PHPStan's identifiers, so that it does not list the same name twice.
@@ -205,6 +212,7 @@ private extension PHPInspection {
 		case .unusedImport: nil
 		case .unknownClass: "class.notFound"
 		case .unknownFunction: "function.notFound"
+		case .unknownPresenter, .unknownAction, .unknownSignal: nil
 		}
 		return EditorDiagnostic(range: range, severity: unused ? .information : .warning, message: message,
 		                        source: source, code: code, unnecessary: unused)

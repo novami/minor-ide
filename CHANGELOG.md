@@ -2,6 +2,10 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- Latte: links (`n:href`, `{link}`, `{plink}`) to an unknown presenter, to an action with neither a method nor a template, or to a signal without a `handle` method are marked as warnings. Layouts, variables and components are not judged.
+
 ## 0.4.8 - 2026-12-09
 
 - Fixed: the project window layout (sidebar, editor, right panel, bottom panel) was stacked vertically since 0.4.6. Saved divider positions are reset.

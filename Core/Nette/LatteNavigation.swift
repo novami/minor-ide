@@ -136,6 +136,17 @@ nonisolated struct LatteNavigation {
 	/// without that the types themselves.
 	private func members(_ prefixes: [String], _ name: String, of types: [PHPIndex.Declaration],
 	                     otherwise: (path: String, action: String?)?) -> [Target] {
+		let found = methods(prefixes, name, of: types)
+		if !found.isEmpty { return found }
+		if let otherwise, let action = otherwise.action {
+			let templates = templates(of: otherwise.path, action: action)
+			if !templates.isEmpty { return templates.map { Target($0) } }
+		}
+		return types.map { Target($0.path, Self.range($0.symbol)) }
+	}
+
+	/// The methods called `prefix` + `name` of the first type that has any, looking at its traits and parents.
+	private func methods(_ prefixes: [String], _ name: String, of types: [PHPIndex.Declaration]) -> [Target] {
 		let wanted = Set(prefixes.map { ($0 + name).lowercased() })
 		var queue = types, seen: Set<String> = [], next = 0
 		var found: [Target] = []
@@ -150,12 +161,7 @@ nonisolated struct LatteNavigation {
 				queue += index.declarations(of: parent, in: .type)
 			}
 		}
-		if !found.isEmpty { return found }
-		if let otherwise, let action = otherwise.action {
-			let templates = templates(of: otherwise.path, action: action)
-			if !templates.isEmpty { return templates.map { Target($0) } }
-		}
-		return types.map { Target($0.path, Self.range($0.symbol)) }
+		return found
 	}
 
 	/// Presenter classes called `name`, a relative link prefers the nearest ones.
@@ -186,6 +192,65 @@ nonisolated struct LatteNavigation {
 
 	private static func range(_ symbol: PHPSymbol) -> Range<Int> {
 		Int(symbol.nameRange.lowerBound)..<Int(symbol.nameRange.upperBound)
+	}
+
+	// MARK: Broken links
+
+	/// The links of the template that lead to no presenter, action or signal. A link is judged only
+	/// when it is written out: variables, components and templates that belong to no presenter are not.
+	/// The index has to be complete, or the names of classes it lacks are reported.
+	func brokenLinks(source: [UInt8], path: String) -> [PHPInspection] {
+		let template = LatteTemplate(source: source)
+		var links = template.attributes.filter { $0.name == "href" }.map { Self.words(source[$0.value]) }
+		for tag in template.tags where !tag.closing && ["link", "plink", "ifCurrent"].contains(tag.name) {
+			links.append(Self.words(source[tag.arguments]))
+		}
+		return links.compactMap { broken($0, from: path) }.sorted { $0.range.lowerBound < $1.range.lowerBound }
+	}
+
+	private func broken(_ words: [Word], from path: String) -> PHPInspection? {
+		guard let word = words.first else { return nil }
+		var text = word.text
+		var start = word.start
+		if text.hasPrefix("//") {
+			text.removeFirst(2)
+			start += 2
+		}
+		text = String(text.prefix { $0 != "#" && $0 != "?" })
+		guard !text.isEmpty, !text.contains("$"), !text.contains("-"), !text.contains("{") else { return nil }
+		let isSignal = text.hasSuffix("!")
+		if isSignal { text.removeLast() }
+		let absolute = text.hasPrefix(":")
+		var parts = text.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
+		if absolute { parts.removeFirst() }
+		guard var action = parts.popLast() else { return nil }
+		let range = start..<start + text.utf8.count + (isSignal ? 1 : 0)
+		let prefixes = isSignal ? ["handle"] : ["action", "render"]
+		if parts.isEmpty {
+			guard !action.isEmpty, action != "this" else { return nil }
+			// A layout belongs to every presenter, so its links are not judged.
+			let owners = owners(of: path).filter { $0.action != nil || $0.path.hasSuffix("Control.php") }
+			let declarations = owners.flatMap { types(in: $0.path) }
+			// A control has signals only.
+			guard !owners.isEmpty, !declarations.isEmpty,
+			      isSignal || owners.allSatisfy({ $0.path.hasSuffix("Presenter.php") }) else { return nil }
+			return exists(action, prefixes, in: declarations, signal: isSignal) ? nil
+				: PHPInspection(kind: isSignal ? .unknownSignal : .unknownAction, name: text, range: range)
+		}
+		if action.isEmpty { action = "default" }
+		let presenter = parts.removeLast()
+		let found = presenters(named: presenter, modules: parts, from: path, absolute: absolute)
+		guard !found.isEmpty else {
+			return PHPInspection(kind: .unknownPresenter, name: (parts + [presenter]).joined(separator: ":"), range: range)
+		}
+		return exists(action, prefixes, in: found, signal: isSignal) ? nil
+			: PHPInspection(kind: isSignal ? .unknownSignal : .unknownAction, name: text, range: range)
+	}
+
+	/// A signal needs its `handle` method, an action its method or at least a template.
+	private func exists(_ name: String, _ prefixes: [String], in types: [PHPIndex.Declaration], signal: Bool) -> Bool {
+		!methods(prefixes, name, of: types).isEmpty
+			|| !signal && types.contains { !templates(of: $0.path, action: name).isEmpty }
 	}
 
 	// MARK: Presenters and templates
