@@ -109,6 +109,18 @@ nonisolated extension GitTool {
 		return .success(Self.parseLog(log))
 	}
 
+	/// How many of the commits after `base` are already on the remote branch `upstream` (`origin/main`).
+	public func pushedCommits(since base: String, upstream: String, in root: URL) -> Int {
+		guard GitRebaseTodo.isHash(base) else { return 0 }
+		func count(_ arguments: [String]) -> Int? {
+			guard let out = try? checked(["rev-list", "--count"] + arguments + ["--"], in: root).get() else { return nil }
+			return Int(String(decoding: out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines))
+		}
+		guard let all = count([base + "..HEAD"]),
+		      let local = count(["^" + base, "^refs/remotes/" + upstream, "HEAD"]) else { return 0 }
+		return max(0, all - local)
+	}
+
 	/// The whole message of a commit.
 	public func message(of hash: String, in root: URL) -> String? {
 		guard GitRebaseTodo.isHash(hash),

@@ -108,6 +108,16 @@ final class GitRebaseTests: XCTestCase {
 		XCTAssertEqual(git.rebaseCommits(since: String(repeating: "a", count: 40), in: root).failure, .notAncestor)
 	}
 
+	func testPushedCommitsInRange() throws {
+		let (base, _) = try history()
+		let commits = try git.rebaseCommits(since: base, in: root).get()
+		// The remote has a and b.
+		_ = try git.checked(["update-ref", "refs/remotes/origin/main", commits[0].hash], in: root).get()
+		XCTAssertEqual(git.pushedCommits(since: base, upstream: "origin/main", in: root), 1)
+		XCTAssertEqual(git.pushedCommits(since: base, upstream: "origin/none", in: root), 0)
+		XCTAssertEqual(git.pushedCommits(since: "main", upstream: "origin/main", in: root), 0)
+	}
+
 	func testMergeCommitIsRefused() throws {
 		let base = try commit("a")
 		_ = git.run(["checkout", "-q", "-b", "side"], in: root)

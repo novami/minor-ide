@@ -731,6 +731,29 @@ nonisolated extension L10n {
 			"remove": "Remove",
 			"split": "Split"
 		},
+		"interactiveRebase": {
+			"actionDrop": "Drop",
+			"actionFixup": "Fixup",
+			"actionPick": "Pick",
+			"actionReword": "Reword",
+			"actionSquash": "Squash",
+			"commits": "Last commits:",
+			"detached": "Check out a branch first. A detached HEAD cannot be rebased here.",
+			"detail": "The commits are replayed in this order, from the top. Until the rebase is finished it can be aborted from the branch menu, and the previous state stays reachable through ORIG_HEAD and the reflog.",
+			"emptyMessage": "A reworded commit needs a message.",
+			"hasMerges": "These commits include a merge commit, which an interactive rebase would drop. Choose fewer commits.",
+			"inProgress": "Finish or abort the rebase in progress first.",
+			"moveDown": "Move Down",
+			"moveUp": "Move Up",
+			"newMessage": "New message",
+			"none": "There are no commits to rearrange here.",
+			"nothingToSquashInto": "The first commit has none before it to be squashed into.",
+			"pushedDetail": "{count} of these commits are already on the remote. A push is then refused, because this app never forces one. That has to be done in a terminal.",
+			"question": "Rewrite these commits?",
+			"start": "Start Rebase",
+			"title": "Interactive Rebase",
+			"tooMany": "At most {count} commits can be rearranged at once."
+		},
 		"languageServers": {
 			"install": "Install",
 			"installGopls": "Install gopls?",
@@ -1818,6 +1841,29 @@ nonisolated public enum Strings {
 		public static var notIncluded: String { L10n.string("hunks.notIncluded") }
 		public static var remove: String { L10n.string("hunks.remove") }
 		public static var split: String { L10n.string("hunks.split") }
+	}
+	nonisolated public enum interactiveRebase {
+		public static var actionDrop: String { L10n.string("interactiveRebase.actionDrop") }
+		public static var actionFixup: String { L10n.string("interactiveRebase.actionFixup") }
+		public static var actionPick: String { L10n.string("interactiveRebase.actionPick") }
+		public static var actionReword: String { L10n.string("interactiveRebase.actionReword") }
+		public static var actionSquash: String { L10n.string("interactiveRebase.actionSquash") }
+		public static var commits: String { L10n.string("interactiveRebase.commits") }
+		public static var detached: String { L10n.string("interactiveRebase.detached") }
+		public static var detail: String { L10n.string("interactiveRebase.detail") }
+		public static var emptyMessage: String { L10n.string("interactiveRebase.emptyMessage") }
+		public static var hasMerges: String { L10n.string("interactiveRebase.hasMerges") }
+		public static var inProgress: String { L10n.string("interactiveRebase.inProgress") }
+		public static var moveDown: String { L10n.string("interactiveRebase.moveDown") }
+		public static var moveUp: String { L10n.string("interactiveRebase.moveUp") }
+		public static var newMessage: String { L10n.string("interactiveRebase.newMessage") }
+		public static var none: String { L10n.string("interactiveRebase.none") }
+		public static var nothingToSquashInto: String { L10n.string("interactiveRebase.nothingToSquashInto") }
+		public static func pushedDetail(count: some CustomStringConvertible) -> String { L10n.string("interactiveRebase.pushedDetail", ["count": .text(String(describing: count))]) }
+		public static var question: String { L10n.string("interactiveRebase.question") }
+		public static var start: String { L10n.string("interactiveRebase.start") }
+		public static var title: String { L10n.string("interactiveRebase.title") }
+		public static func tooMany(count: some CustomStringConvertible) -> String { L10n.string("interactiveRebase.tooMany", ["count": .text(String(describing: count))]) }
 	}
 	nonisolated public enum languageServers {
 		public static var install: String { L10n.string("languageServers.install") }
