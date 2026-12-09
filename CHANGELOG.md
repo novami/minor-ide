@@ -2,6 +2,10 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- Fixed: the project window layout (sidebar, editor, right panel, bottom panel) was stacked vertically since 0.4.6. Saved divider positions are reset.
+
 ## 0.4.7 - 2026-12-09
 
 - The automatic update check runs every hour instead of every 24 hours.
