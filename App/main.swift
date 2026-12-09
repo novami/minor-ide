@@ -92,7 +92,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 			return
 		}
 		guard let file = loadText(url) else { return }
-		let project = projects.first { $0.contains(url) } ?? origin
+		// The innermost project wins when projects are nested.
+		let project = projects.filter { $0.contains(url) }.max { $0.url.path.count < $1.url.path.count } ?? origin
 		if let project, !project.contains(url) { project.languageServers.adopt(url) }
 		let doc = DocumentWindow(document: file, project: project)
 		if let project { addTab(doc, in: project) } else { add(doc) }
