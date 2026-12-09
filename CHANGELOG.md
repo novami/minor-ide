@@ -6,6 +6,7 @@ All notable changes are listed here.
 
 - Latte: links (`n:href`, `{link}`, `{plink}`) to an unknown presenter, to an action with neither a method nor a template, or to a signal without a `handle` method are marked as warnings. Layouts, variables and components are not judged.
 - Git › Repository History… lists all the commits of the repository with the change of the selected one.
+- Include Parts in Commit: a hunk with several groups of changes can be split into smaller parts, each staged on its own.
 
 ## 0.4.8 - 2026-12-09
 

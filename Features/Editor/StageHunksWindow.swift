@@ -111,7 +111,15 @@ final class StageHunksWindow: NSObject, NSWindowDelegate {
 		button.tag = index
 		button.controlSize = .small
 		button.bezelStyle = .push
-		let header = NSStackView(views: [title, button])
+		var views: [NSView] = [title, button]
+		if GitHunks.split(hunk).count > 1 {
+			let split = NSButton(title: Strings.hunks.split, target: self, action: #selector(split(_:)))
+			split.tag = index
+			split.controlSize = .small
+			split.bezelStyle = .push
+			views.append(split)
+		}
+		let header = NSStackView(views: views)
 		header.spacing = 12
 		let body = NSTextField(labelWithAttributedString: Self.text(hunk))
 		body.isSelectable = true
@@ -137,6 +145,11 @@ final class StageHunksWindow: NSObject, NSWindowDelegate {
 			text.append(NSAttributedString(string: line + "\n", attributes: attrs))
 		}
 		return text
+	}
+
+	@objc private func split(_ sender: NSButton) {
+		guard !busy else { return }
+		show(current.splitting(at: sender.tag))
 	}
 
 	@objc private func apply(_ sender: NSButton) {

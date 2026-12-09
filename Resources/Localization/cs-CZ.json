@@ -490,7 +490,8 @@
 		"menu": "Zahrnout části do commitu",
 		"none": "Tento soubor nemá textové změny, které by šlo rozdělit na části.",
 		"notIncluded": "Nezahrnuto",
-		"remove": "Odebrat"
+		"remove": "Odebrat",
+		"split": "Rozdělit"
 	},
 	"languageServers": {
 		"install": "Nainstalovat",

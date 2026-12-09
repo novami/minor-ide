@@ -724,7 +724,8 @@
 		"menu": "Include Parts in Commit",
 		"none": "This file has no text changes that can be split into parts.",
 		"notIncluded": "Not included",
-		"remove": "Remove"
+		"remove": "Remove",
+		"split": "Split"
 	},
 	"languageServers": {
 		"install": "Install",

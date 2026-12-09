@@ -456,7 +456,8 @@
 		"menu": "Teile in Commit aufnehmen",
 		"none": "Diese Datei hat keine Textänderungen, die sich in Teile aufteilen lassen.",
 		"notIncluded": "Nicht aufgenommen",
-		"remove": "Entfernen"
+		"remove": "Entfernen",
+		"split": "Teilen"
 	},
 	"languageServers": {
 		"install": "Installieren",

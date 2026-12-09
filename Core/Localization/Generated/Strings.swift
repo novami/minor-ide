@@ -728,7 +728,8 @@ nonisolated extension L10n {
 			"menu": "Include Parts in Commit",
 			"none": "This file has no text changes that can be split into parts.",
 			"notIncluded": "Not included",
-			"remove": "Remove"
+			"remove": "Remove",
+			"split": "Split"
 		},
 		"languageServers": {
 			"install": "Install",
@@ -1816,6 +1817,7 @@ nonisolated public enum Strings {
 		public static var none: String { L10n.string("hunks.none") }
 		public static var notIncluded: String { L10n.string("hunks.notIncluded") }
 		public static var remove: String { L10n.string("hunks.remove") }
+		public static var split: String { L10n.string("hunks.split") }
 	}
 	nonisolated public enum languageServers {
 		public static var install: String { L10n.string("languageServers.install") }

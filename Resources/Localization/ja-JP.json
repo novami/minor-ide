@@ -439,7 +439,8 @@
 		"menu": "コミットに一部を含める",
 		"none": "このファイルには、部分に分けられるテキストの変更がありません。",
 		"notIncluded": "含まれていません",
-		"remove": "外す"
+		"remove": "外す",
+		"split": "分割"
 	},
 	"languageServers": {
 		"install": "インストール",

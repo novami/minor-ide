@@ -456,7 +456,8 @@
 		"menu": "Incluir partes en el commit",
 		"none": "Este archivo no tiene cambios de texto que se puedan dividir en partes.",
 		"notIncluded": "No incluido",
-		"remove": "Quitar"
+		"remove": "Quitar",
+		"split": "Dividir"
 	},
 	"languageServers": {
 		"install": "Instalar",

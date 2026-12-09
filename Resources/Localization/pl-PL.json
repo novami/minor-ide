@@ -490,7 +490,8 @@
 		"menu": "Uwzględnij części w commicie",
 		"none": "Ten plik nie ma zmian tekstu, które można podzielić na części.",
 		"notIncluded": "Nieuwzględnione",
-		"remove": "Usuń"
+		"remove": "Usuń",
+		"split": "Podziel"
 	},
 	"languageServers": {
 		"install": "Zainstaluj",
