@@ -394,6 +394,8 @@
 		"noDiff": "バイナリファイルや非常に大きなファイルは比較できません。",
 		"noHistory": "このファイルにはまだコミットがありません。",
 		"noRepository": "Gitリポジトリではありません。",
+		"noRepositoryHistory": "このリポジトリにはまだコミットがありません。",
+		"repositoryHistory": "リポジトリの履歴",
 		"notCommitted": "未コミット",
 		"openFile": "ファイルを開く",
 		"panelEmpty": "プロジェクトのGitリポジトリの変更がここに表示されます。",

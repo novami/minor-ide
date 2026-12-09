@@ -445,6 +445,8 @@
 		"noDiff": "Plik binarny lub bardzo duży nie ma porównania.",
 		"noHistory": "Ten plik nie ma jeszcze commitów.",
 		"noRepository": "To nie jest repozytorium Git.",
+		"noRepositoryHistory": "To repozytorium nie ma jeszcze commitów.",
+		"repositoryHistory": "Historia repozytorium",
 		"notCommitted": "Niezatwierdzone",
 		"openFile": "Otwórz plik",
 		"panelEmpty": "Tutaj pojawią się zmiany w repozytorium Git projektu.",

@@ -1,16 +1,18 @@
 import AppKit
 
 /// Git › History…: the commits that changed a file, newest first, with the change of the
-/// selected one. Shown for the file open in the editor.
+/// selected one. Shown for the file open in the editor. Git › Repository History… lists all
+/// the commits of the repository the file is in.
 @MainActor
 final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate {
 	let window: NSWindow
 	var onClose: (() -> Void)?
 	private let file: URL
+	private let wholeRepository: Bool
 	private var commits: [GitCommit] = []
 	private var git: GitTool?
 	private var root: URL?
-	private var path = ""
+	private var path: String?
 	private var token = 0
 	private let table = NSTableView()
 	private let detail: NSTextView
@@ -23,8 +25,9 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 		return f
 	}()
 
-	init(file: URL) {
+	init(file: URL, wholeRepository: Bool = false) {
 		self.file = file
+		self.wholeRepository = wholeRepository
 		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 980, height: 620),
 		                  styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
 		let scroll = NSTextView.scrollableTextView()
@@ -74,8 +77,9 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 		])
 		window.contentView = content
 		split.setPosition(320, ofDividerAt: 0)
-		window.title = file.lastPathComponent
-		window.subtitle = Strings.git.history
+		if wholeRepository { emptyLabel.stringValue = Strings.git.noRepositoryHistory }
+		window.title = wholeRepository ? Strings.git.repositoryHistory : file.lastPathComponent
+		window.subtitle = wholeRepository ? file.deletingLastPathComponent().lastPathComponent : Strings.git.history
 		window.isReleasedWhenClosed = false
 		window.delegate = self
 		window.center()
@@ -91,17 +95,17 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 	}
 
 	private func load() {
-		let file = file
+		let file = file, wholeRepository = wholeRepository
 		Task {
 			guard let git = await ToolsModel.shared.gitTool() else { return }
-			let found = await Task.detached(priority: .userInitiated) { () -> (URL, String, [GitCommit])? in
-				guard let root = git.repositoryRoot(of: file.deletingLastPathComponent()),
-				      let path = Self.repositoryPath(of: file, root: root),
-				      case .success(let log) = git.log(path: path, in: root) else { return nil }
+			let found = await Task.detached(priority: .userInitiated) { () -> (URL, String?, [GitCommit])? in
+				guard let root = git.repositoryRoot(of: file.deletingLastPathComponent()) else { return nil }
+				let path = wholeRepository ? nil : Self.repositoryPath(of: file, root: root)
+				guard wholeRepository || path != nil, case .success(let log) = git.log(path: path, in: root) else { return nil }
 				return (root, path, log)
 			}.value
 			self.git = git
-			(root, path, commits) = found.map { ($0.0, $0.1, $0.2) } ?? (nil, "", [])
+			(root, path, commits) = found.map { ($0.0, $0.1, $0.2) } ?? (nil, nil, [])
 			table.reloadData()
 			emptyLabel.isHidden = !commits.isEmpty
 			table.enclosingScrollView?.isHidden = commits.isEmpty

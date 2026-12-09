@@ -445,6 +445,8 @@
 		"noDiff": "Binární nebo velmi velký soubor nelze porovnat.",
 		"noHistory": "Tento soubor zatím nemá žádné commity.",
 		"noRepository": "Složka není repozitář Git.",
+		"noRepositoryHistory": "Tento repozitář zatím nemá žádné commity.",
+		"repositoryHistory": "Historie repozitáře",
 		"notCommitted": "Necommitnuto",
 		"openFile": "Otevřít soubor",
 		"panelEmpty": "Zde se zobrazí změny v repozitáři Git projektu.",

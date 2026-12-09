@@ -665,6 +665,7 @@ nonisolated extension L10n {
 			"noDiff": "A binary or very large file has no comparison.",
 			"noHistory": "This file has no commits yet.",
 			"noRepository": "Not a Git repository.",
+			"noRepositoryHistory": "This repository has no commits yet.",
 			"noRepositoryTitle": "No Repository",
 			"notCommitted": "Not committed yet",
 			"openFile": "Open File",
@@ -675,6 +676,7 @@ nonisolated extension L10n {
 			"push": "Push",
 			"pushing": "Pushing…",
 			"renamed": "Renamed",
+			"repositoryHistory": "Repository History",
 			"restricted": "Git does not run in Restricted Mode.",
 			"showChanges": "Show Changes",
 			"showDiff": "Compare with Last Commit",
@@ -1750,6 +1752,7 @@ nonisolated public enum Strings {
 		public static var noDiff: String { L10n.string("git.noDiff") }
 		public static var noHistory: String { L10n.string("git.noHistory") }
 		public static var noRepository: String { L10n.string("git.noRepository") }
+		public static var noRepositoryHistory: String { L10n.string("git.noRepositoryHistory") }
 		public static var noRepositoryTitle: String { L10n.string("git.noRepositoryTitle") }
 		public static var notCommitted: String { L10n.string("git.notCommitted") }
 		public static var openFile: String { L10n.string("git.openFile") }
@@ -1760,6 +1763,7 @@ nonisolated public enum Strings {
 		public static var push: String { L10n.string("git.push") }
 		public static var pushing: String { L10n.string("git.pushing") }
 		public static var renamed: String { L10n.string("git.renamed") }
+		public static var repositoryHistory: String { L10n.string("git.repositoryHistory") }
 		public static var restricted: String { L10n.string("git.restricted") }
 		public static var showChanges: String { L10n.string("git.showChanges") }
 		public static var showDiff: String { L10n.string("git.showDiff") }

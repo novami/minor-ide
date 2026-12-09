@@ -215,6 +215,7 @@ enum MainMenu {
 			m.item(Strings.stash.title.withEllipsis, #selector(DocumentWindow.gitShowStashes(_:)))
 			m.addItem(.separator())
 			m.item(Strings.git.history.withEllipsis, #selector(DocumentWindow.showGitHistory(_:)))
+			m.item(Strings.git.repositoryHistory.withEllipsis, #selector(DocumentWindow.showRepositoryHistory(_:)))
 			m.item(Strings.git.blame.withEllipsis, #selector(DocumentWindow.showGitBlame(_:)))
 			m.item(Strings.compare.withBranch.withEllipsis, #selector(DocumentWindow.compareWithBranch(_:)))
 		}

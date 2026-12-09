@@ -411,6 +411,8 @@
 		"noDiff": "Un archivo binario o muy grande no tiene comparación.",
 		"noHistory": "Este archivo aún no tiene commits.",
 		"noRepository": "No es un repositorio de Git.",
+		"noRepositoryHistory": "Este repositorio aún no tiene commits.",
+		"repositoryHistory": "Historial del repositorio",
 		"notCommitted": "Sin commit",
 		"openFile": "Abrir archivo",
 		"panelEmpty": "Aquí aparecerán los cambios del repositorio de Git del proyecto.",

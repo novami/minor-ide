@@ -547,6 +547,14 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		gitHistoryWindow = history
 	}
 
+	@objc func showRepositoryHistory(_ sender: Any?) {
+		guard let url = document.url else { return }
+		gitHistoryWindow?.window.close()
+		let history = GitHistoryWindow(file: url, wholeRepository: true)
+		history.onClose = { [weak self] in self?.gitHistoryWindow = nil }
+		gitHistoryWindow = history
+	}
+
 	@objc func showGitBlame(_ sender: Any?) {
 		guard let url = document.url else { return }
 		gitBlameWindow?.window.close()
@@ -815,7 +823,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			return project != nil && FileDocument.history != nil
 		case #selector(compareWithFile(_:)):
 			return document.url != nil
-		case #selector(compareWithBranch(_:)), #selector(showGitHistory(_:)), #selector(showGitBlame(_:)):
+		case #selector(compareWithBranch(_:)), #selector(showGitHistory(_:)), #selector(showRepositoryHistory(_:)), #selector(showGitBlame(_:)):
 			return project?.gitHead != nil && document.url != nil
 		default: return validateRunItem(item.action) ?? validateDebugItem(item.action) ?? true
 		}
