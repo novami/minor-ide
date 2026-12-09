@@ -2,6 +2,12 @@
 
 All notable changes are listed here.
 
+## 0.4.7 - 2026-12-09
+
+- The automatic update check runs every hour instead of every 24 hours.
+- Fixed: a file is opened in the nested project that contains it, not in the outer one.
+- File reads are hardened against truncation and special files, saves are flushed, stash refs and terminal titles are checked more strictly.
+
 ## 0.4.6 - 2026-12-08
 
 - Settings › Updates: the last check time is also updated when the check fails, and the reason is shown in red.
