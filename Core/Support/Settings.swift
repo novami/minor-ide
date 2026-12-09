@@ -54,7 +54,8 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 	}
 
 	public static func load(_ url: URL) -> SettingsFile? {
-		guard let data = try? Data(contentsOf: url) else { return nil }
+		// A project's file may be hostile: only a regular file of a sensible size.
+		guard let data = BoundedRead.data(url) else { return nil }
 		return try? SettingsFile(json: data)
 	}
 

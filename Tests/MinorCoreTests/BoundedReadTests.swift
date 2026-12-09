@@ -26,4 +26,17 @@ final class BoundedReadTests: XCTestCase {
 		XCTAssertEqual(mkfifo(fifo.path, 0o600), 0)
 		XCTAssertNil(BoundedRead.data(fifo))
 	}
+
+	/// A project's settings file that is a FIFO or a link to a device is ignored, not waited for.
+	func testProjectSettingsFileOfAnotherTypeIsIgnored() throws {
+		let dir = FileManager.default.temporaryDirectory.appendingPathComponent("bounded-\(UUID().uuidString)")
+		try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+		defer { try? FileManager.default.removeItem(at: dir) }
+		let fifo = dir.appendingPathComponent("settings.json")
+		XCTAssertEqual(mkfifo(fifo.path, 0o600), 0)
+		XCTAssertNil(SettingsFile.load(fifo))
+		let link = dir.appendingPathComponent("zero.json")
+		try FileManager.default.createSymbolicLink(atPath: link.path, withDestinationPath: "/dev/zero")
+		XCTAssertNil(SettingsFile.load(link))
+	}
 }

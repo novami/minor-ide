@@ -332,13 +332,21 @@ struct TerminalParser {
 
 	// MARK: Strings
 
+	/// No control characters and no bidirectional overrides, which could disguise the title.
+	private static func isTitleScalar(_ scalar: Unicode.Scalar) -> Bool {
+		switch scalar.value {
+		case 0..<0x20, 0x7F...0x9F, 0x200E...0x200F, 0x202A...0x202E, 0x2066...0x2069: false
+		default: true
+		}
+	}
+
 	private func endString(_ screen: TerminalScreen) {
 		// Only the window title is used (OSC 0 and 2). Clipboard, links and the rest are ignored.
 		guard let sep = string.firstIndex(of: 0x3B) ?? (string.isEmpty ? nil : string.endIndex),
 		      let kind = Int(String(decoding: string[..<sep], as: UTF8.self)), kind == 0 || kind == 2 else { return }
 		let text = sep < string.endIndex ? String(decoding: string[(sep + 1)...], as: UTF8.self) : ""
 		var title = String.UnicodeScalarView()
-		title.append(contentsOf: text.unicodeScalars.lazy.filter { $0.value >= 0x20 && $0.value != 0x7F }.prefix(256))
+		title.append(contentsOf: text.unicodeScalars.lazy.filter(Self.isTitleScalar).prefix(256))
 		screen.onTitle?(String(title))
 	}
 }

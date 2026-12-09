@@ -141,7 +141,11 @@ nonisolated public enum TextFile {
 			throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: temp.path])
 		}
 		do {
-			try data.write(to: temp)
+			// Flushed before the rename, else a crash or power loss could leave the new name with no content.
+			let handle = try FileHandle(forWritingTo: temp)
+			defer { try? handle.close() }
+			try handle.write(contentsOf: data)
+			try handle.synchronize()
 			// Permissions, owner, ACL and extended attributes of the old file. A different owner
 			// cannot be set without privileges, then everything else is copied and the user owns the file.
 			if copyfile(target.path, temp.path, nil, copyfile_flags_t(COPYFILE_METADATA)) != 0 {

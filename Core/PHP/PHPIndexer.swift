@@ -168,7 +168,8 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		}
 		let stamp = Stamp(seconds: info.st_mtimespec.tv_sec, nanoseconds: info.st_mtimespec.tv_nsec, size: info.st_size)
 		guard stamps[path] != stamp, stamps[path] != nil || stamps.count < Self.maxFiles else { return }
-		guard let data = FileManager.default.contents(atPath: file) else { return forget(path) }
+		// Not `FileManager.contents`: a file swapped for a FIFO since the `stat` above would block the queue for good.
+		guard let data = BoundedRead.data(URL(fileURLWithPath: file), limit: Self.maxFileSize) else { return forget(path) }
 		stamps[path] = stamp
 		index.update(path, source: [UInt8](data))
 		changedIndex = true

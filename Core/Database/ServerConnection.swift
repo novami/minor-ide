@@ -81,7 +81,7 @@ nonisolated struct ServerTLS {
 	/// The certificates of a PEM or DER file.
 	private static func certificates(_ path: String) throws -> Anchors {
 		let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
-		let data = try Data(contentsOf: url)
+		guard let data = BoundedRead.data(url, limit: 8 << 20) else { throw DatabaseError(Strings.database.badCAFile(name: url.lastPathComponent)) }
 		let text = String(decoding: data, as: UTF8.self)
 		var blocks = text.components(separatedBy: "-----BEGIN CERTIFICATE-----").dropFirst().compactMap {
 			$0.components(separatedBy: "-----END CERTIFICATE-----").first

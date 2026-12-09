@@ -63,8 +63,8 @@ nonisolated public enum FileSearcher {
 
 	/// The matches of one file grouped by line, and their count, nil without matches.
 	static func searchFile(_ url: URL, rel: String, _ matcher: Matcher, limit: Int) -> (FileSearchResult, Int)? {
-		guard limit > 0, let v = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), v.isRegularFile == true,
-		      (v.fileSize ?? 0) <= maxFileSize, let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return nil }
+		// Read, not mapped: a file another process truncates meanwhile (checkout, build) would crash the app.
+		guard limit > 0, let data = BoundedRead.data(url, limit: maxFileSize) else { return nil }
 		return data.withUnsafeBytes { raw -> (FileSearchResult, Int)? in
 			let bytes = raw.bindMemory(to: UInt8.self)
 			if memchr(bytes.baseAddress, 0, min(bytes.count, 8000)) != nil { return nil } // binary
