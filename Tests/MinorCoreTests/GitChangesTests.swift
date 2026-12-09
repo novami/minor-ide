@@ -215,6 +215,8 @@ final class GitChangesTests: XCTestCase {
 		try git.stash(.apply, "stash@{0}", in: root).get()
 		XCTAssertEqual(read("a.txt"), "two\n")
 		XCTAssertFalse(GitTool.isStashRef("--all"))
+		XCTAssertFalse(GitTool.isStashRef("stash@{-1}"))
+		XCTAssertTrue(GitTool.isStashRef("stash@{12}"))
 		try git.stash(.drop, "stash@{0}", in: root).get()
 		XCTAssertTrue(git.stashList(in: root).isEmpty)
 	}

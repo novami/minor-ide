@@ -61,6 +61,16 @@ final class TerminalTests: XCTestCase {
 		XCTAssertEqual(row(s, 0), "")
 	}
 
+	/// A title keeps no control characters and no bidirectional override.
+	func testTitleDropsOverrides() {
+		let s = TerminalScreen(cols: 10, rows: 4)
+		var title: String?
+		s.onTitle = { title = $0 }
+		var parser = TerminalParser()
+		parser.feed(Array("\u{1B}]2;a\u{202E}b\u{85}c\u{07}".utf8), into: s)
+		XCTAssertEqual(title, "abc")
+	}
+
 	/// Narrowing and widening again loses nothing, and the cursor stays after the text.
 	func testResizeRewrapsLines() {
 		let s = screen("0123456789ABCDEFGHIJ0123456789\r\nnext", cols: 20, rows: 5)

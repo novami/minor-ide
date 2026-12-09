@@ -13,9 +13,17 @@ final class HexWindow: NSObject, NSWindowDelegate {
 		let text = scroll.documentView as? NSTextView ?? NSTextView()
 		text.isEditable = false
 		text.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
-		let data = (try? Data(contentsOf: url, options: .alwaysMapped)) ?? Data()
-		var dump = HexDump.format(data)
-		if data.count > 1 << 20 { dump += "\n" + Strings.hex.truncated(size: data.count) }
+		// Only the shown part is read: a mapped file that shrinks meanwhile would crash the app.
+		let limit = 1 << 20
+		var data = Data()
+		var size = 0
+		if BoundedRead.isRegularFile(url), let handle = try? FileHandle(forReadingFrom: url) {
+			data = (try? handle.read(upToCount: limit + 1)) ?? Data()
+			size = Int((try? handle.seekToEnd()) ?? UInt64(data.count))
+			try? handle.close()
+		}
+		var dump = HexDump.format(data, limit: limit)
+		if size > limit { dump += "\n" + Strings.hex.truncated(size: size) }
 		text.string = dump
 		text.setAccessibilityLabel(Strings.hex.hexView)
 		window.contentView = scroll

@@ -256,7 +256,9 @@ nonisolated extension GitTool {
 
 	/// Only `stash@{n}` is accepted, nothing a user or a message could turn into an option.
 	public static func isStashRef(_ ref: String) -> Bool {
-		ref.hasPrefix("stash@{") && ref.hasSuffix("}") && Int(ref.dropFirst(7).dropLast()) != nil
+		guard ref.hasPrefix("stash@{"), ref.hasSuffix("}") else { return false }
+		let index = ref.dropFirst(7).dropLast()
+		return !index.isEmpty && index.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x39 } // `Int` would take "-1" and "+1
 	}
 
 	public func stashList(in root: URL) -> [GitStash] {
