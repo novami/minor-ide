@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.4.8 - 2026-12-09
 
 - Fixed: the project window layout (sidebar, editor, right panel, bottom panel) was stacked vertically since 0.4.6. Saved divider positions are reset.
 
