@@ -80,6 +80,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			self.sidebar = sidebar
 			let split = NSSplitViewController()
 			split.splitView = VisibleDividerSplitView()
+			split.splitView.isVertical = true // a custom split view defaults to stacked panes
 			let side = NSViewController()
 			side.view = sidebar
 			let main = NSViewController()
@@ -116,7 +117,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			split.addSplitViewItem(sideItem)
 			split.addSplitViewItem(NSSplitViewItem(viewController: center))
 			split.addSplitViewItem(inspectorItem)
-			split.splitView.autosaveName = "ProjectSidebar"
+			split.splitView.autosaveName = "ProjectLayout" // new key: 0.4.6 and 0.4.7 saved stacked frames under the old one
 			panels = (sideItem, inspectorItem, bottomItem)
 			panelSplitViews = [split.splitView, center.splitView]
 			window.contentViewController = split
