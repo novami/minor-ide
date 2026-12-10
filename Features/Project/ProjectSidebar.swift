@@ -139,11 +139,9 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 			return c
 		}()
 		cell.textField?.stringValue = node.name
-		let symbol = node === project.root ? "folder.fill" : node.isDirectory ? "folder" : "doc"
-		cell.imageView?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+		if let image = cell.imageView { FileIcon.show(node.name, isDirectory: node.isDirectory, in: image) }
 		cell.textField?.font = node === project.root ? MinorMetrics.fileTree.boldFont : MinorMetrics.fileTree.font
 		cell.toolTip = node === project.root ? project.url.path : nil
-		cell.imageView?.contentTintColor = node.isDirectory ? .controlAccentColor : .secondaryLabelColor
 		return cell
 	}
 

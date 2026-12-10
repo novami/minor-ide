@@ -1,5 +1,4 @@
 import AppKit
-import UniformTypeIdentifiers
 
 /// Git: a section of the bottom panel with the changed files, each checked when it is in the
 /// next commit, the commit message, the branches, and fetch, pull and push. Nothing runs in
@@ -946,19 +945,6 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		return text
 	}
 
-	private static var icons: [String: NSImage] = [:]
-
-	/// The Finder icon of the file type, or of a folder.
-	private static func icon(_ node: GitNode) -> NSImage {
-		let ext = node.change == nil ? "/" : (node.name as NSString).pathExtension.lowercased()
-		if let hit = icons[ext] { return hit }
-		let type = ext == "/" ? UTType.folder : (UTType(filenameExtension: ext) ?? .data)
-		let image = (NSWorkspace.shared.icon(for: type).copy() as? NSImage) ?? NSImage()
-		image.size = NSSize(width: 16, height: 16)
-		icons[ext] = image
-		return image
-	}
-
 	private func expand(_ node: GitNode) {
 		guard !node.children.isEmpty, !collapsed.contains(node.path) else { return }
 		table.expandItem(node)
@@ -999,7 +985,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		case .full: .on
 		}
 		cell.check.isEnabled = !busy
-		cell.icon.image = Self.icon(node)
+		FileIcon.show(node.name, isDirectory: node.change == nil, in: cell.icon)
 		cell.textField?.attributedStringValue = Self.label(node)
 		guard let change = node.change else {
 			cell.check.setAccessibilityLabel(Strings.git.inCommit(name: node.path))

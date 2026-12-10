@@ -285,7 +285,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? FindInFiles.cell(id, icon: true)
 		let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
 		if let f = item as? FileItem {
-			cell.imageView?.image = NSWorkspace.shared.icon(forFile: f.url.path)
+			if let image = cell.imageView { FileIcon.show(f.url.lastPathComponent, in: image) }
 			let text = NSMutableAttributedString(string: f.url.lastPathComponent, attributes: [.font: NSFont.boldSystemFont(ofSize: NSFont.smallSystemFontSize)])
 			let folder = (f.path as NSString).deletingLastPathComponent
 			let rest = (folder.isEmpty ? "" : "  " + folder) + "  " + String(f.problems.count)

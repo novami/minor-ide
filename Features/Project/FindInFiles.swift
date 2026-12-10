@@ -542,7 +542,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? Self.cell(id, icon: item is FileItem)
 		if let f = item as? FileItem {
 			let url = project.url.appendingPathComponent(f.result.path)
-			cell.imageView?.image = NSWorkspace.shared.icon(forFile: url.path)
+			if let image = cell.imageView { FileIcon.show(url.lastPathComponent, in: image) }
 			let text = NSMutableAttributedString(string: url.lastPathComponent, attributes: [.font: NSFont.boldSystemFont(ofSize: NSFont.smallSystemFontSize)])
 			let folder = (f.result.path as NSString).deletingLastPathComponent
 			let rest = (folder.isEmpty ? "" : "  " + folder) + "  " + String(f.result.matchCount)
