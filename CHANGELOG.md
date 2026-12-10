@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.4.10 - 2026-12-10
 
 - Diffs show line numbers, mark the changed words of a line and give only the name of a file instead of its technical header.
 - The Git panel can show the changes of a file side by side.
