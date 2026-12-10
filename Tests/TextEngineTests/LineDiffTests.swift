@@ -15,18 +15,41 @@ final class LineDiffTests: XCTestCase {
 
 	func testRandomEditsRoundTrip() {
 		var rng = SystemRandomNumberGenerator()
-		for _ in 0..<200 {
+		for _ in 0..<2000 {
 			let a = (0..<Int.random(in: 0...15, using: &rng)).map { _ in String(Int.random(in: 0...4, using: &rng)) }
 			let b = (0..<Int.random(in: 0...15, using: &rng)).map { _ in String(Int.random(in: 0...4, using: &rng)) }
 			var rebuilt: [String] = []
-			var oldCovered = 0
+			var oldCovered = 0, edits = 0
 			for r in LineDiff.diff(a, b) {
 				XCTAssertEqual(r.old.lowerBound, oldCovered)
+				XCTAssertEqual(r.new.lowerBound, rebuilt.count)
 				oldCovered = r.old.upperBound
 				if r.kind != .delete { rebuilt += r.kind == .equal ? Array(a[r.old]) : Array(b[r.new]) }
+				if r.kind != .equal { edits += r.old.count + r.new.count }
 			}
 			XCTAssertTrue(rebuilt == b && oldCovered == a.count)
+			XCTAssertEqual(edits, a.count + b.count - 2 * longestCommon(a, b), "\(a) \(b)")
 		}
+	}
+
+	private func longestCommon(_ a: [String], _ b: [String]) -> Int {
+		var row = [Int](repeating: 0, count: b.count + 1)
+		for x in a {
+			var diagonal = 0
+			for (j, y) in b.enumerated() {
+				let above = row[j + 1]
+				row[j + 1] = x == y ? diagonal + 1 : max(above, row[j])
+				diagonal = above
+			}
+		}
+		return row[b.count]
+	}
+
+	func testEditLimitReplacesEverything() {
+		let a = ["same", "a", "b", "c"], b = ["same", "x", "y", "z"]
+		XCTAssertEqual(LineDiff.diff(a, b, maxEdits: 6).map(\.kind), [.equal, .delete, .insert])
+		XCTAssertEqual(LineDiff.diff(a, b, maxEdits: 5).map(\.kind), [.delete, .insert])
+		XCTAssertEqual(LineDiff.diff([], b, maxEdits: 3).map(\.kind), [.insert])
 	}
 
 	func testUnifiedHunkWithContext() {
