@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Database › SQL History: the statements run in the project, to search, copy or open in a
 /// new query.
@@ -48,6 +49,7 @@ final class SQLHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 			column.width = width
 			table.addTableColumn(column)
 		}
+		MinorMetrics.list.apply(to: table)
 		table.dataSource = self
 		table.delegate = self
 		table.doubleAction = #selector(open(_:))
@@ -145,6 +147,7 @@ final class SQLHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 		default: text = Self.dateFormat.string(from: entry.date)
 		}
 		let field = NSTextField(labelWithString: text)
+		field.font = MinorMetrics.list.font
 		field.lineBreakMode = .byTruncatingTail
 		return field
 	}

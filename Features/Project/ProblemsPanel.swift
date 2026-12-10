@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Problems: a section of the bottom panel with the errors, warnings and notes of
 /// the language server and the PHP syntax check by file. Problems of open files follow their
@@ -72,8 +73,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		outline.outlineTableColumn = column
 		outline.headerView = nil
 		outline.style = .plain
-		outline.rowSizeStyle = .small
-		outline.rowHeight = 20
+		MinorMetrics.list.apply(to: outline)
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self
@@ -283,13 +283,13 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
 		let id = NSUserInterfaceItemIdentifier(item is FileItem ? "FileRow" : "ProblemRow")
 		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? FindInFiles.cell(id, icon: true)
-		let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+		let font = MinorMetrics.list.font
 		if let f = item as? FileItem {
 			if let image = cell.imageView { FileIcon.show(f.url.lastPathComponent, in: image) }
-			let text = NSMutableAttributedString(string: f.url.lastPathComponent, attributes: [.font: NSFont.boldSystemFont(ofSize: NSFont.smallSystemFontSize)])
+			let text = NSMutableAttributedString(string: f.url.lastPathComponent, attributes: [.font: MinorMetrics.list.boldFont])
 			let folder = (f.path as NSString).deletingLastPathComponent
 			let rest = (folder.isEmpty ? "" : "  " + folder) + "  " + String(f.problems.count)
-			text.append(NSAttributedString(string: rest, attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
+			text.append(NSAttributedString(string: rest, attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
 			cell.textField?.attributedStringValue = text
 			cell.toolTip = nil
 			cell.setAccessibilityLabel(f.path)
@@ -299,10 +299,10 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 			cell.imageView?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)?
 				.withSymbolConfiguration(.init(paletteColors: [color]))
 			let message = p.message.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? p.message
-			let text = NSMutableAttributedString(string: message, attributes: [.font: small])
+			let text = NSMutableAttributedString(string: message, attributes: [.font: font])
 			var detail = "  " + Strings.problems.lineColumn(line: p.line, column: p.column)
 			if let source = p.source, !source.isEmpty { detail = "  " + source + detail }
-			text.append(NSAttributedString(string: detail, attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
+			text.append(NSAttributedString(string: detail, attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
 			cell.textField?.attributedStringValue = text
 			cell.toolTip = p.message
 			cell.setAccessibilityLabel(label + ", " + p.message + ", " + Strings.problems.lineColumn(line: p.line, column: p.column))

@@ -62,7 +62,8 @@ final class SQLiteSessionTests: XCTestCase {
 		let indexes = try await session.indexes(of: table)
 		XCTAssertEqual(indexes.first { $0.name == "c_ab" }?.detail, "UNIQUE  a, b")
 		let keys = try await session.foreignKeys(of: table)
-		XCTAssertEqual(keys, [SchemaObject(name: "p_id", detail: "→ p (id)")])
+		XCTAssertEqual(keys, [SchemaObject(name: "p_id", detail: "→ p (id)", columns: ["p_id"])])
+		XCTAssertEqual(SchemaObject.keyColumns(in: "FOREIGN KEY (a, \"B\") REFERENCES t(x, y)"), ["a", "B"])
 		let triggers = try await session.triggers(of: table)
 		XCTAssertEqual(triggers, [SchemaObject(name: "c_log", detail: "AFTER INSERT")])
 	}

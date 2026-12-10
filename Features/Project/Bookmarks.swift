@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// The bookmarks of a project (files by path, 0-based lines), kept in the app's preferences
 /// like breakpoints: nothing is written into the project.
@@ -151,8 +152,7 @@ final class Bookmarks: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate 
 		outline.outlineTableColumn = column
 		outline.headerView = nil
 		outline.style = .plain
-		outline.rowSizeStyle = .small
-		outline.rowHeight = 20
+		MinorMetrics.list.apply(to: outline)
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self

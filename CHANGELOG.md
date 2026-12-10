@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- All lists have the same row height and font size, the project tree has slightly taller rows.
+- The database tree shows Indexes, Foreign Keys and Triggers of a table also when there are none, and marks the columns of a foreign key.
 - Files have an icon by their type in the project tree, the Git panel, search results, problems, usages and Open Quickly.
 - Git history of a file and of the repository is no longer limited to 300 commits, older ones load when the list is scrolled to its end.
 - Fixed: comparing two very different large files could take gigabytes of memory.

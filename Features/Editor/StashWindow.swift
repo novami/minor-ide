@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Git › Stashes…: the stashes of the repository with the change of each, to apply, pop
 /// or drop.
@@ -40,7 +41,7 @@ final class StashWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTa
 		table.addTableColumn(NSTableColumn(identifier: .init("stash")))
 		table.headerView = nil
 		table.style = .sourceList
-		table.rowHeight = 40
+		MinorMetrics.twoLineList.apply(to: table)
 		table.dataSource = self
 		table.delegate = self
 		table.setAccessibilityLabel(Strings.stash.title)
@@ -159,9 +160,10 @@ final class StashWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTa
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
 		let stash = stashes[row]
 		let message = NSTextField(labelWithString: stash.message)
+		message.font = MinorMetrics.twoLineList.font
 		message.lineBreakMode = .byTruncatingTail
 		let info = NSTextField(labelWithString: "\(stash.ref)  \(Self.dateFormat.string(from: stash.date))")
-		info.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		info.font = MinorMetrics.detailFont
 		info.textColor = .secondaryLabelColor
 		let stack = NSStackView(views: [message, info])
 		stack.orientation = .vertical

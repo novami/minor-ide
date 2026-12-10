@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Docker: a section of the bottom panel with the services of the project's Compose
 /// application, and the containers and images of the engine. Compose commands, logs and
@@ -76,8 +77,7 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 		table.addTableColumn(NSTableColumn(identifier: .init("service")))
 		table.headerView = nil
 		table.style = .plain
-		table.rowSizeStyle = .small
-		table.rowHeight = 20
+		MinorMetrics.list.apply(to: table)
 		table.allowsMultipleSelection = true
 		table.dataSource = self
 		table.delegate = self
@@ -663,10 +663,10 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 		}
 		cell.imageView?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
 			.withSymbolConfiguration(.init(paletteColors: [color]))
-		let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-		let text = NSMutableAttributedString(string: name, attributes: [.font: small])
+		let font = MinorMetrics.list.font
+		let text = NSMutableAttributedString(string: name, attributes: [.font: font])
 		text.append(NSAttributedString(string: "  " + details.filter { !$0.isEmpty }.joined(separator: "  "),
-		                               attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
+		                               attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
 		cell.textField?.attributedStringValue = text
 		cell.toolTip = text.string
 		cell.setAccessibilityLabel(text.string)
