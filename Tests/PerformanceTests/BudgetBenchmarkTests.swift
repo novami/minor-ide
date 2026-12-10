@@ -10,7 +10,8 @@ import XCTest
 ///       -only-testing:MinorIDETests/BudgetBenchmarkTests -parallel-testing-enabled NO
 ///
 /// The weekly Benchmarks workflow runs them with `MINORIDE_BENCHMARK_SLACK`, which multiplies
-/// the time budgets for the slower shared runner. It catches only large regressions.
+/// the time budgets and checks the median, because the shared runner is slow and stalls at
+/// random. It catches only large regressions.
 ///
 /// Idle memory is read from a second instance of the application with a home folder of its
 /// own, because the test host is not an idle application.
@@ -62,7 +63,7 @@ final class BudgetBenchmarkTests: XCTestCase {
 		let budget = budget * slack
 		print(String(format: "BENCHMARK %@: median %.3f ms, p%.0f %.3f ms, budget %.0f ms (%d samples)",
 		             name, median, percentile * 100, value, budget, sorted.count))
-		XCTAssertLessThan(value, budget, name, file: file, line: line)
+		XCTAssertLessThan(slack > 1 ? median : value, budget, name, file: file, line: line)
 	}
 
 	private func seconds(_ body: () throws -> Void) rethrows -> Double {
