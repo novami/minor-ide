@@ -9,7 +9,11 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 	var onClose: (() -> Void)?
 	private let file: URL
 	private let wholeRepository: Bool
-	private var commits: [GitCommit] = []
+	private(set) var commits: [GitCommit] = []
+	/// How many commits one step reads. Scrolling to the end of the list reads the next step.
+	private let pageSize: Int
+	private var hasMore = false
+	private var loadingMore = false
 	private var git: GitTool?
 	private var root: URL?
 	private var path: String?
@@ -25,7 +29,8 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 		return f
 	}()
 
-	init(file: URL, wholeRepository: Bool = false) {
+	init(file: URL, wholeRepository: Bool = false, pageSize: Int = 300) {
+		self.pageSize = pageSize
 		self.file = file
 		self.wholeRepository = wholeRepository
 		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 980, height: 620),
@@ -95,17 +100,18 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 	}
 
 	private func load() {
-		let file = file, wholeRepository = wholeRepository
+		let file = file, wholeRepository = wholeRepository, limit = pageSize
 		Task {
 			guard let git = await ToolsModel.shared.gitTool() else { return }
 			let found = await Task.detached(priority: .userInitiated) { () -> (URL, String?, [GitCommit])? in
 				guard let root = git.repositoryRoot(of: file.deletingLastPathComponent()) else { return nil }
 				let path = wholeRepository ? nil : Self.repositoryPath(of: file, root: root)
-				guard wholeRepository || path != nil, case .success(let log) = git.log(path: path, in: root) else { return nil }
+				guard wholeRepository || path != nil, case .success(let log) = git.log(path: path, limit: limit + 1, in: root) else { return nil }
 				return (root, path, log)
 			}.value
 			self.git = git
-			(root, path, commits) = found.map { ($0.0, $0.1, $0.2) } ?? (nil, nil, [])
+			(root, path, commits) = found.map { ($0.0, $0.1, Array($0.2.prefix(limit))) } ?? (nil, nil, [])
+			hasMore = (found?.2.count ?? 0) > limit
 			if wholeRepository, let root { window.subtitle = root.lastPathComponent }
 			table.reloadData()
 			emptyLabel.isHidden = !commits.isEmpty
@@ -113,6 +119,34 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 			detail.enclosingScrollView?.isHidden = commits.isEmpty
 			if !commits.isEmpty { table.selectRowIndexes([0], byExtendingSelection: false) }
 			window.makeFirstResponder(table)
+		}
+	}
+
+	/// Reads the log again with a higher limit. `--skip` is not reliable together with `--follow`.
+	private func loadMore() {
+		guard hasMore, !loadingMore, let git, let root else { return }
+		loadingMore = true
+		let path = path, limit = commits.count + pageSize
+		Task {
+			let log = await Task.detached(priority: .userInitiated) { try? git.log(path: path, limit: limit + 1, in: root).get() }.value
+			loadingMore = false
+			guard let log else { return hasMore = false }
+			hasMore = log.count > limit
+			show(Array(log.prefix(limit)))
+		}
+	}
+
+	/// Replaces the list and keeps the selected commit.
+	private func show(_ log: [GitCommit]) {
+		if log.starts(with: commits) {
+			let added = commits.count..<log.count
+			commits = log
+			table.insertRows(at: IndexSet(integersIn: added))
+		} else { // the branch changed meanwhile
+			let selected = commits.indices.contains(table.selectedRow) ? commits[table.selectedRow].hash : nil
+			commits = log
+			table.reloadData()
+			if let row = commits.firstIndex(where: { $0.hash == selected }) { table.selectRowIndexes([row], byExtendingSelection: false) }
 		}
 	}
 
@@ -151,6 +185,10 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 	func numberOfRows(in tableView: NSTableView) -> Int { commits.count }
 
 	func tableViewSelectionDidChange(_ notification: Notification) { showSelected() }
+
+	func tableView(_ tableView: NSTableView, didAdd rowView: NSTableRowView, forRow row: Int) {
+		if row == commits.count - 1 { loadMore() }
+	}
 
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
 		let commit = commits[row]
