@@ -5,7 +5,7 @@ import AppKit
 @MainActor
 final class CompareWindow: NSObject, NSWindowDelegate {
 	/// Above this size the comparison is a unified diff, which is cheaper to build.
-	private static let sideBySideLimit = 4 << 20
+	static let sideBySideLimit = 4 << 20
 
 	let window: NSWindow
 	var onClose: (() -> Void)?
@@ -87,19 +87,27 @@ final class CompareWindow: NSObject, NSWindowDelegate {
 
 	/// Unified line diff, removed lines red and added lines green.
 	static func diff(old: String, new: String, oldLabel: String, newLabel: String) -> NSAttributedString {
-		let text = NSMutableAttributedString()
+		var shown = [DiffText.Line(text: "\(oldLabel) → \(newLabel)", kind: .note)]
 		let lines = LineDiff.unified(old.components(separatedBy: "\n"), new.components(separatedBy: "\n"))
-		text.append(DiffText.line("--- \(oldLabel)\n+++ \(newLabel)", .note))
-		if lines.isEmpty { text.append(DiffText.line(Strings.compare.versionsIdentical, .plain)) }
+		if lines.isEmpty { shown.append(DiffText.Line(text: Strings.compare.versionsIdentical, kind: .plain)) }
+		var oldLine: Int?, newLine: Int?
 		for (prefix, line) in lines {
-			let kind: DiffText.Kind = switch prefix {
-			case "@": .hunk
-			case "-": .removed
-			case "+": .added
-			default: .plain
+			switch prefix {
+			case "@":
+				(oldLine, newLine) = DiffText.starts(line[...])
+				shown.append(DiffText.Line(text: line, kind: .hunk))
+			case "-":
+				shown.append(DiffText.Line(text: "-" + line, kind: .removed, old: oldLine))
+				oldLine? += 1
+			case "+":
+				shown.append(DiffText.Line(text: "+" + line, kind: .added, new: newLine))
+				newLine? += 1
+			default:
+				shown.append(DiffText.Line(text: " " + line, kind: .plain, old: oldLine, new: newLine))
+				oldLine? += 1
+				newLine? += 1
 			}
-			text.append(DiffText.line((prefix == "@" ? "" : String(prefix)) + line, kind))
 		}
-		return text
+		return DiffText.render(shown)
 	}
 }

@@ -1,45 +1,48 @@
 import AppKit
 
-/// Bar under the editor (plan: UX › Stavový řádek): Git branch and cursor position on the left. Language,
-/// line endings, indentation and encoding (each a menu that changes it) and Restricted
-/// Mode on the right. Shows the focused pane's file.
+/// Bar under the editor (plan: UX › Stavový řádek): Restricted Mode, Git branch, problems and cursor
+/// position on the left, each a button. Language, line endings, indentation and encoding (each a menu
+/// that changes it) on the right. Shows the focused pane's file.
 @MainActor
 final class StatusBar: NSView {
 	weak var owner: DocumentWindow?
-	private let position = NSTextField(labelWithString: "")
+	private let position = StatusBar.button()
 	private let language = NSTextField(labelWithString: "")
 	private let readOnly = NSTextField(labelWithString: Strings.statusBar.readOnly)
 	private let lineEnding = StatusBar.popUp(Strings.settings.lineEndings.titleCased)
 	private let indentation = StatusBar.popUp(Strings.format.indentation)
 	private let encoding = StatusBar.popUp(Strings.format.encoding)
-	private let restricted = NSButton()
+	private let restricted = StatusBar.button()
 	/// gopls progress, start, crash or a missing install (hidden while it runs idle).
 	private let languageServer = NSButton()
 	/// Shows or hides the bottom panel (project windows only). Lit while it is shown.
 	private let bottomPanel = NSButton()
 	/// Checked-out Git branch (trusted project in a repository only).
-	private let branchIcon = NSImageView()
-	private let branch = NSTextField(labelWithString: "")
-	private lazy var branchView = NSStackView(views: [branchIcon, branch])
+	private let branch = StatusBar.button()
+	/// Errors and warnings of the project, hidden when there are none.
+	private let problems = StatusBar.button()
 	private var updatePending = false
 
 	init() {
 		super.init(frame: .zero)
 		let separator = NSBox()
 		separator.boxType = .separator
-		for label in [position, language, readOnly, branch] {
+		for label in [language, readOnly] {
 			label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 			label.textColor = .secondaryLabelColor
 			label.lineBreakMode = .byTruncatingTail
 		}
 		position.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+		position.toolTip = Strings.menu.goToLine
+		position.target = self
+		position.action = #selector(goToLine(_:))
+		problems.toolTip = Strings.menu.showProblems
+		problems.target = self
+		problems.action = #selector(showProblems(_:))
+		problems.isHidden = true
 		restricted.title = Strings.statusBar.restrictedMode
 		restricted.image = NSImage(systemSymbolName: "shield.lefthalf.filled", accessibilityDescription: nil)
-		restricted.imagePosition = .imageLeading
-		restricted.isBordered = false
-		restricted.controlSize = .small
-		restricted.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-		restricted.contentTintColor = .secondaryLabelColor
+		restricted.contentTintColor = .systemOrange
 		restricted.target = self
 		restricted.action = #selector(trustProject(_:))
 		restricted.toolTip = Strings.statusBar.restrictedModeHint
@@ -53,13 +56,10 @@ final class StatusBar: NSView {
 		bottomPanel.isHidden = true
 		setBottomPanelShown(false)
 
-		branchIcon.image = NSImage(systemSymbolName: "arrow.triangle.branch", accessibilityDescription: nil)
-		branchIcon.symbolConfiguration = .init(pointSize: NSFont.smallSystemFontSize, weight: .regular)
-		branchIcon.contentTintColor = .secondaryLabelColor
-		branchView.spacing = 3
-		branchView.isHidden = true
-		branchView.setAccessibilityElement(true)
-		branchView.setAccessibilityRole(.staticText)
+		branch.image = NSImage(systemSymbolName: "arrow.triangle.branch", accessibilityDescription: nil)
+		branch.target = self
+		branch.action = #selector(showBranches(_:))
+		branch.isHidden = true
 		branch.setContentCompressionResistancePriority(.defaultLow + 1, for: .horizontal)
 
 		languageServer.isBordered = false
@@ -72,14 +72,14 @@ final class StatusBar: NSView {
 		languageServer.action = #selector(languageServerClicked(_:))
 		languageServer.isHidden = true
 
-		let right = NSStackView(views: [languageServer, restricted, readOnly, language, lineEnding, indentation, encoding])
+		let right = NSStackView(views: [languageServer, readOnly, language, lineEnding, indentation, encoding])
 		right.spacing = 10
 		right.setHuggingPriority(.required, for: .horizontal)
 		// Takes the free width, so the file's format stays at the right edge.
 		let space = NSView()
 		space.setContentHuggingPriority(.init(1), for: .horizontal)
 		space.setContentCompressionResistancePriority(.init(1), for: .horizontal)
-		let row = NSStackView(views: [bottomPanel, branchView, position, space, right])
+		let row = NSStackView(views: [bottomPanel, restricted, branch, problems, position, space, right])
 		row.distribution = .fill
 		row.spacing = 12
 		row.edgeInsets = NSEdgeInsets(top: 0, left: 10, bottom: 0, right: 6)
@@ -108,10 +108,48 @@ final class StatusBar: NSView {
 
 	/// What the bar shows, for snapshot runs.
 	var summary: String {
-		[branchView.isHidden ? "" : branch.stringValue, position.stringValue, languageServer.isHidden ? "" : languageServer.title, restricted.isHidden ? "" : restricted.title, readOnly.isHidden ? "" : readOnly.stringValue, language.stringValue,
+		[restricted.isHidden ? "" : restricted.title, branch.isHidden ? "" : branch.title, position.title,
+		 languageServer.isHidden ? "" : languageServer.title, readOnly.isHidden ? "" : readOnly.stringValue, language.stringValue,
 		 lineEnding.titleOfSelectedItem ?? lineEnding.itemTitle(at: 0), indentation.itemTitle(at: 0), encoding.itemTitle(at: 0)]
 			.filter { !$0.isEmpty }.joined(separator: " | ")
 	}
+
+	/// A borderless button that looks like the labels of the bar.
+	private static func button() -> NSButton {
+		let button = NSButton()
+		button.title = ""
+		button.isBordered = false
+		button.controlSize = .small
+		button.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		button.imagePosition = .imageLeading
+		button.contentTintColor = .secondaryLabelColor
+		button.lineBreakMode = .byTruncatingTail
+		return button
+	}
+
+	func setProblems(errors: Int, warnings: Int) {
+		problems.isHidden = errors + warnings == 0
+		let title = NSMutableAttributedString()
+		for (count, severity) in [(errors, EditorDiagnostic.Severity.error), (warnings, .warning)] where count > 0 {
+			let color = EditorDiagnostic(range: 0..<0, severity: severity, message: "").color
+			let icon = NSTextAttachment()
+			icon.image = NSImage(systemSymbolName: HoverController.severitySymbol(severity).0, accessibilityDescription: nil)?
+				.withSymbolConfiguration(.init(pointSize: NSFont.smallSystemFontSize, weight: .regular).applying(.init(paletteColors: [color])))
+			if title.length > 0 { title.append(NSAttributedString(string: "  ")) }
+			title.append(NSAttributedString(attachment: icon))
+			title.append(NSAttributedString(string: " \(count)"))
+		}
+		title.addAttributes([.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize), .foregroundColor: NSColor.secondaryLabelColor],
+		                    range: NSRange(location: 0, length: title.length))
+		problems.attributedTitle = title
+		problems.setAccessibilityLabel([errors > 0 ? Strings.problems.errorCount(count: errors) : "",
+		                                warnings > 0 ? Strings.problems.warningCount(count: warnings) : ""]
+			.filter { !$0.isEmpty }.joined(separator: ", "))
+	}
+
+	@objc private func goToLine(_ sender: Any?) { owner?.goToLine(sender) }
+	@objc private func showProblems(_ sender: Any?) { owner?.showProblems(sender) }
+	@objc private func showBranches(_ sender: NSButton) { owner?.showBranches(from: sender) }
 
 	/// A borderless pull-down: its first item is the title showing the current value.
 	private static func popUp(_ name: String) -> NSPopUpButton {
@@ -139,7 +177,7 @@ final class StatusBar: NSView {
 	private func updatePosition() {
 		guard let owner else { return }
 		let text = Self.position(owner.focusedPane.editor)
-		if position.stringValue != text { position.stringValue = text }
+		if position.title != text { position.title = text }
 	}
 
 	func update() {
@@ -226,18 +264,18 @@ final class StatusBar: NSView {
 	/// Shows the project's checked-out branch (hidden without one).
 	func updateGitHead() {
 		guard let head = owner?.project?.gitHead else {
-			branchView.isHidden = true
+			branch.isHidden = true
 			return
 		}
-		branch.stringValue = head.label
-		branchView.isHidden = false
+		branch.title = head.label
+		branch.isHidden = false
 		switch head {
 		case .branch(let name):
-			branchView.toolTip = Strings.statusBar.gitBranch(branch: name)
-			branchView.setAccessibilityLabel(Strings.statusBar.gitBranch(branch: name))
+			branch.toolTip = Strings.statusBar.gitBranch(branch: name)
+			branch.setAccessibilityLabel(Strings.statusBar.gitBranch(branch: name))
 		case .detached(let hash):
-			branchView.toolTip = Strings.statusBar.detachedHead(commit: hash)
-			branchView.setAccessibilityLabel(Strings.statusBar.detachedHead(commit: head.label))
+			branch.toolTip = Strings.statusBar.detachedHead(commit: hash)
+			branch.setAccessibilityLabel(Strings.statusBar.detachedHead(commit: head.label))
 		}
 	}
 
