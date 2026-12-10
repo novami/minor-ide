@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Window › Welcome to MinorIDE (⇧⌘1), shown at launch with nothing to open: actions on the
 /// left, recent projects and files on the right. Opening anything closes it.
@@ -136,7 +137,7 @@ final class WelcomeWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 		table.addTableColumn(column)
 		table.headerView = nil
 		table.style = .sourceList
-		table.rowHeight = 44
+		MinorMetrics.twoLineList.apply(to: table)
 		table.backgroundColor = .clear
 		table.dataSource = self
 		table.delegate = self

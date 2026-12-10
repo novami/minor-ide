@@ -293,7 +293,8 @@ nonisolated public final class PostgresSession: DatabaseSession {
 			""", table) { row in
 			let definition = Self.string(row[1]).replacingOccurrences(of: "FOREIGN KEY ", with: "")
 				.replacingOccurrences(of: " REFERENCES ", with: " → ")
-			return SchemaObject(name: Self.string(row[0]), detail: definition)
+			return SchemaObject(name: Self.string(row[0]), detail: definition,
+			                    columns: SchemaObject.keyColumns(in: Self.string(row[1])))
 		}
 	}
 

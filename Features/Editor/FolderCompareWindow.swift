@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// File › Compare Folders…: the files that differ between two folders. A double click on a
 /// changed file opens it side by side.
@@ -27,6 +28,7 @@ final class FolderCompareWindow: NSObject, NSWindowDelegate, NSTableViewDataSour
 			column.width = width
 			table.addTableColumn(column)
 		}
+		MinorMetrics.list.apply(to: table)
 		table.dataSource = self
 		table.delegate = self
 		table.target = self
@@ -77,6 +79,7 @@ final class FolderCompareWindow: NSObject, NSWindowDelegate, NSTableViewDataSour
 			text = item.path
 		}
 		let field = NSTextField(labelWithString: text)
+		field.font = MinorMetrics.list.font
 		field.lineBreakMode = .byTruncatingMiddle
 		return field
 	}

@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Debug: a section of the bottom panel with the controls of the session, the frames of the
 /// stopped program, their variables and what the program writes.
@@ -94,8 +95,7 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		variables.setAccessibilityLabel(Strings.debug.variables)
 		for table in [frames, variables] as [NSTableView] {
 			table.style = .plain
-			table.rowSizeStyle = .small
-			table.rowHeight = 20
+			MinorMetrics.list.apply(to: table)
 		}
 		variables.onDelete = { [weak self] in self?.removeWatch(nil) }
 		let menu = NSMenu()
@@ -300,8 +300,7 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		let isName = tableColumn?.identifier.rawValue == "name"
 		let view = cell(isName ? item.variable.name : item.variable.value, in: outlineView)
 		// Watches are set apart from the variables.
-		(view as? NSTextField)?.font = .systemFont(ofSize: NSFont.smallSystemFontSize,
-		                                            weight: isName && item.watch != nil ? .bold : .regular)
+		(view as? NSTextField)?.font = isName && item.watch != nil ? MinorMetrics.list.boldFont : MinorMetrics.list.font
 		return view
 	}
 
@@ -311,7 +310,7 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			let field = NSTextField(labelWithString: "")
 			field.identifier = id
 			field.lineBreakMode = .byTruncatingTail
-			field.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+			field.font = MinorMetrics.list.font
 			return field
 		}()
 		// A value may hold line breaks.

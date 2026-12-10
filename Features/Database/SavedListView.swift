@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Where a saved item lives: for all projects, or in the project's `.minoride/local.json`.
 enum SavedScope: Equatable, Sendable {
@@ -87,7 +88,7 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 		table.addTableColumn(column)
 		table.headerView = nil
 		table.style = .inset
-		table.rowHeight = 36
+		MinorMetrics.twoLineList.apply(to: table)
 		table.dataSource = self
 		table.delegate = self
 		table.target = self
@@ -230,12 +231,13 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 		let icon = NSImageView(image: NSImage.symbol(c.symbol, nil))
 		icon.contentTintColor = c.production ? .systemRed : .secondaryLabelColor
 		let name = NSTextField(labelWithString: c.name)
+		name.font = MinorMetrics.twoLineList.font
 		name.lineBreakMode = .byTruncatingTail
 		var detail = c.detail
 		if c.scope != .global { detail = Strings.savedList.thisProject + " · " + detail }
 		if c.production { detail = Strings.savedList.production + " · " + detail }
 		let summary = NSTextField(labelWithString: detail)
-		summary.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		summary.font = MinorMetrics.detailFont
 		summary.textColor = c.production ? .systemRed : .secondaryLabelColor
 		summary.lineBreakMode = .byTruncatingMiddle
 		let text = NSStackView(views: [name, summary])
@@ -253,7 +255,7 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 			row.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 2),
 			row.trailingAnchor.constraint(lessThanOrEqualTo: cell.trailingAnchor),
 			row.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-			icon.widthAnchor.constraint(equalToConstant: 18),
+			icon.widthAnchor.constraint(equalToConstant: MinorMetrics.iconSize),
 		])
 		text.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		cell.setAccessibilityLabel(c.name + ", " + detail)

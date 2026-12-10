@@ -62,10 +62,21 @@ nonisolated public struct SchemaColumn: Sendable, Equatable {
 nonisolated public struct SchemaObject: Sendable, Equatable {
 	public let name: String
 	public let detail: String
+	/// The columns of a foreign key in its own table.
+	public let columns: [String]
 
-	public init(name: String, detail: String) {
+	public init(name: String, detail: String, columns: [String] = []) {
 		self.name = name
 		self.detail = detail
+		self.columns = columns
+	}
+
+	/// The columns in the first parentheses of "FOREIGN KEY (a, "B") REFERENCES …".
+	public static func keyColumns(in definition: String) -> [String] {
+		guard let open = definition.firstIndex(of: "("), let close = definition[open...].firstIndex(of: ")") else { return [] }
+		return definition[definition.index(after: open)..<close].split(separator: ",").map {
+			$0.trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+		}
 	}
 
 	/// "BEFORE INSERT OR UPDATE" and the like from the SQL of a trigger, read up to its `ON table`.

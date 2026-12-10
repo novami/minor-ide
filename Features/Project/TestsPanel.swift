@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Tests: a section of the bottom panel with the failed tests of the last test run, by
 /// command. Selecting one shows its line, Return or a double click also moves the focus there.
@@ -46,8 +47,7 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 		outline.outlineTableColumn = column
 		outline.headerView = nil
 		outline.style = .plain
-		outline.rowSizeStyle = .small
-		outline.rowHeight = 20
+		MinorMetrics.list.apply(to: outline)
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self
@@ -206,12 +206,12 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
 		let id = NSUserInterfaceItemIdentifier(item is RunItem ? "RunRow" : "FailureRow")
 		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? FindInFiles.cell(id, icon: true)
-		let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-		let secondary: [NSAttributedString.Key: Any] = [.font: small, .foregroundColor: NSColor.secondaryLabelColor]
+		let font = MinorMetrics.list.font
+		let secondary: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.secondaryLabelColor]
 		if let run = item as? RunItem {
 			cell.imageView?.image = NSImage(systemSymbolName: "checklist", accessibilityDescription: nil)
 			let text = NSMutableAttributedString(string: run.title,
-			                                     attributes: [.font: NSFont.boldSystemFont(ofSize: NSFont.smallSystemFontSize)])
+			                                     attributes: [.font: MinorMetrics.list.boldFont])
 			let count = run.failures.count { $0.failure != nil }
 			if count > 0 { text.append(NSAttributedString(string: "  " + String(count), attributes: secondary)) }
 			cell.textField?.attributedStringValue = text
@@ -225,7 +225,7 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 			let failure = item.failure
 			let name = failure?.name ?? Strings.testResults.runFailed
 			let message = failure?.message.split(separator: "\n").first.map(String.init) ?? ""
-			let text = NSMutableAttributedString(string: name, attributes: [.font: small])
+			let text = NSMutableAttributedString(string: name, attributes: [.font: font])
 			var detail = message.isEmpty ? "" : "  " + message
 			var place = ""
 			if let file = failure?.file, let line = failure?.line { place = file.lastPathComponent + ":" + String(line) }

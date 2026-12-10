@@ -28,6 +28,8 @@ The Help book is generated from one source, never edit `Resources/MinorIDE.help/
 
 Follow the [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/): the standard menu bar and shortcuts (never override system ones), sheets instead of modal dialogs, a Settings window (⌘,) that applies changes immediately, system colors and dark mode, VoiceOver and full keyboard control. Background work never blocks the UI. Errors say what happened and what to do. Destructive actions have a preview and confirmation.
 
+Lists and tables take their sizes and fonts from `MinorMetrics` (package `MinorUI`): `list` for rows of one line, `twoLineList` for rows with a second line, `dataGrid` for results. Only lists that follow the editor font (blame, completion) set their own.
+
 ## Performance
 
 Changes to the editing path must stay within budget (M2 reference hardware): key press to commit p99 < 8 ms, relex of a line < 1 ms, open a 10 MB file < 300 ms, PHP parse of a common file < 2 ms, open by name < 50 ms, idle memory < 50 MB. `BudgetBenchmarkTests` checks them in a Release build (the command is in the file). Language intelligence, databases and Docker start lazily. Lists are virtualized, UI updates from background work are coalesced.

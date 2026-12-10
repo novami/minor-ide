@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// File › Restore Deleted Files…: files of the project that are gone from disk but still
 /// have a local history, restored from their newest version.
@@ -35,6 +36,7 @@ final class DeletedFilesWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 			column.width = width
 			table.addTableColumn(column)
 		}
+		MinorMetrics.list.apply(to: table)
 		table.dataSource = self
 		table.delegate = self
 		table.allowsMultipleSelection = true
@@ -93,6 +95,7 @@ final class DeletedFilesWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 			text = Self.dateFormat.string(from: file.newest.date)
 		}
 		let field = NSTextField(labelWithString: text)
+		field.font = MinorMetrics.list.font
 		field.lineBreakMode = .byTruncatingMiddle
 		return field
 	}

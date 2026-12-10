@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Outline: a section of the bottom panel with the declarations of the PHP or Go file in the
 /// tab in front. Selecting a row shows it in the editor, Return or a double click also moves
@@ -77,8 +78,7 @@ final class OutlinePanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelega
 		outline.outlineTableColumn = column
 		outline.headerView = nil
 		outline.style = .plain
-		outline.rowSizeStyle = .small
-		outline.rowHeight = 20
+		MinorMetrics.list.apply(to: outline)
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self

@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Applies a `WorkspaceEdit`: open files change in their editors (one undo step each),
 /// others are written at once like Replace in Files (previous versions in Local History).
@@ -394,7 +395,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		table.addTableColumn(column)
 		table.headerView = nil
 		table.usesAutomaticRowHeights = false
-		table.rowHeight = 20
+		MinorMetrics.list.apply(to: table)
 		table.style = .plain
 		table.dataSource = self
 		table.delegate = self
@@ -545,10 +546,9 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 			return cell
 		}()
 		let r = rows[row]
-		let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-		let mono = NSFont.monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+		let font = MinorMetrics.list.font, mono = MinorMetrics.list.codeFont
 		let place = NavigationController.path(r.url, root: root) + ":" + String(r.line.line + 1) + "  "
-		let text = NSMutableAttributedString(string: place, attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor])
+		let text = NSMutableAttributedString(string: place, attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor])
 		// Marks are byte ranges of the line.
 		let bytes = Array(r.line.text.utf8)
 		var at = 0
@@ -559,7 +559,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 			leading = false
 			text.append(NSAttributedString(string: before, attributes: [.font: mono, .foregroundColor: NSColor.labelColor]))
 			text.append(NSAttributedString(string: String(decoding: bytes[mark], as: UTF8.self), attributes: [
-				.font: NSFont.monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .bold),
+				.font: NSFont.monospacedSystemFont(ofSize: MinorMetrics.list.fontSize, weight: .bold),
 				.foregroundColor: NSColor.labelColor,
 				.backgroundColor: NSColor.findHighlightColor.withAlphaComponent(0.35),
 			]))

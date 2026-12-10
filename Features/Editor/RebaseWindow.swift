@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Git › Interactive Rebase…: the last commits of the branch, to reorder and to pick, reword,
 /// squash, fixup or drop, then replay.
@@ -56,7 +57,7 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 		table.addTableColumn(NSTableColumn(identifier: .init("commit")))
 		table.headerView = nil
 		table.style = .sourceList
-		table.rowHeight = 34
+		MinorMetrics.twoLineList.apply(to: table)
 		table.dataSource = self
 		table.delegate = self
 		table.setAccessibilityLabel(Strings.interactiveRebase.title)
@@ -306,11 +307,12 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 		// The same width in every row, wide enough for the longest translation.
 		popup.widthAnchor.constraint(equalToConstant: 230).isActive = true
 		let subject = NSTextField(labelWithString: entry.subject)
+		subject.font = MinorMetrics.twoLineList.font
 		subject.lineBreakMode = .byTruncatingTail
 		subject.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		if entry.action == .drop { subject.textColor = .secondaryLabelColor }
 		let hash = NSTextField(labelWithString: String(entry.hash.prefix(8)))
-		hash.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+		hash.font = MinorMetrics.list.codeFont
 		hash.textColor = .secondaryLabelColor
 		let stack = NSStackView(views: [popup, hash, subject])
 		stack.spacing = 8
