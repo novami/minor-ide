@@ -9,11 +9,15 @@ import XCTest
 ///       -destination 'platform=macOS,arch=arm64' ENABLE_TESTABILITY=YES \
 ///       -only-testing:MinorIDETests/BudgetBenchmarkTests -parallel-testing-enabled NO
 ///
+/// The weekly Benchmarks workflow runs them with `MINORIDE_BENCHMARK_SLACK`, which multiplies
+/// the time budgets for the slower shared runner. It catches only large regressions.
+///
 /// Idle memory is read from a second instance of the application with a home folder of its
 /// own, because the test host is not an idle application.
 @MainActor
 final class BudgetBenchmarkTests: XCTestCase {
 	private var folder: URL!
+	private let slack = ProcessInfo.processInfo.environment["MINORIDE_BENCHMARK_SLACK"].flatMap(Double.init) ?? 1
 	/// Stays open: closing the last window would quit the test host.
 	private static let keeper: NSWindow = {
 		let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 100, height: 100), styleMask: [.titled], backing: .buffered, defer: false)
@@ -55,6 +59,7 @@ final class BudgetBenchmarkTests: XCTestCase {
 		guard !sorted.isEmpty else { return XCTFail("\(name): nothing measured", file: file, line: line) }
 		let value = sorted[min(sorted.count - 1, Int(Double(sorted.count) * percentile))] * 1000
 		let median = sorted[sorted.count / 2] * 1000
+		let budget = budget * slack
 		print(String(format: "BENCHMARK %@: median %.3f ms, p%.0f %.3f ms, budget %.0f ms (%d samples)",
 		             name, median, percentile * 100, value, budget, sorted.count))
 		XCTAssertLessThan(value, budget, name, file: file, line: line)
