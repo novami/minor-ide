@@ -2,12 +2,13 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.4.9 - 2026-12-10
 
 - Latte: links (`n:href`, `{link}`, `{plink}`) to an unknown presenter, to an action with neither a method nor a template, or to a signal without a `handle` method are marked as warnings. Layouts, variables and components are not judged.
 - Git › Repository History… lists all the commits of the repository with the change of the selected one.
 - Include Parts in Commit: a hunk with several groups of changes can be split into smaller parts, each staged on its own.
 - Git › Interactive Rebase… rearranges the last commits of the branch: reorder them and pick, reword, squash, fixup or drop each one. A history with merge commits is refused, rewriting pushed commits is warned about, a conflict is handled by the same Continue, Skip and Abort of the branch menu. The old state stays reachable through ORIG_HEAD and the reflog.
+- Fixed: Include Parts in Commit showed a short list at the bottom of its window.
 
 ## 0.4.8 - 2026-12-09
 
