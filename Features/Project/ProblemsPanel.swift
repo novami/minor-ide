@@ -42,6 +42,9 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	}
 
 	private var files: [FileItem] = []
+	/// Told the number of errors and warnings after every change (the status bar).
+	var onCounts: [(_ errors: Int, _ warnings: Int) -> Void] = []
+	private(set) var counts = (errors: 0, warnings: 0)
 	private var observers: [any NSObjectProtocol] = []
 	private var reloadPending = false
 
@@ -176,6 +179,8 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		let all = files.flatMap(\.problems)
 		let errors = all.count { $0.severity == .error }, warnings = all.count { $0.severity == .warning }
 		let notes = all.count - errors - warnings
+		counts = (errors, warnings)
+		for tell in onCounts { tell(errors, warnings) }
 		let old = status.stringValue
 		if all.isEmpty {
 			var running = false

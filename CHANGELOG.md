@@ -4,6 +4,10 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Diffs show line numbers, mark the changed words of a line and give only the name of a file instead of its technical header.
+- The Git panel can show the changes of a file side by side.
+- Navigate › Go to Line… (⌘L).
+- In the status bar a click on the branch opens the branch menu, a click on the cursor position jumps to a line, errors and warnings are counted and open the Problems section, and Restricted Mode is on the left in orange.
 - Diffs mark added and removed lines with a green or red row across the whole width, the same in the Git panel, history, stash, rebase, cherry-pick and comparisons.
 - Fixed: a list in a commit message was colored as removed lines.
 - Fixed: the language, line endings, indentation and encoding in the status bar are aligned to the right.

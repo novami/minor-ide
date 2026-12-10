@@ -139,6 +139,7 @@ enum MainMenu {
 			m.item(Strings.menu.jumpToTypeDefinition, #selector(DocumentWindow.jumpToTypeDefinition(_:)), "b", [.command, .shift])
 			m.item(Strings.menu.findUsages, #selector(DocumentWindow.findUsages(_:)), functionKeyString(NSF7FunctionKey), .option)
 			m.item(Strings.menu.goToCounterpart, #selector(DocumentWindow.jumpToCounterpart(_:)), "p", [.command, .control])
+			m.item(Strings.menu.goToLine.withEllipsis, #selector(DocumentWindow.goToLine(_:)), "l")
 			m.addItem(.separator())
 			let f2 = functionKeyString(NSF2FunctionKey)
 			m.item(Strings.menu.nextProblem, #selector(DocumentWindow.nextProblem(_:)), f2, [])

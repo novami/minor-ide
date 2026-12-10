@@ -301,6 +301,7 @@ nonisolated extension L10n {
 			"onlyInSecond": "Only in the second",
 			"previousChange": "Previous Change",
 			"revertChange": "Put the old lines back",
+			"sideBySide": "Side by Side",
 			"status": "Status",
 			"versionsIdentical": "The versions are identical.",
 			"withBranch": "Compare With Branch",
@@ -815,6 +816,7 @@ nonisolated extension L10n {
 			"forward": "Forward",
 			"fourSpaces": "4 Spaces",
 			"goToCounterpart": "Go to Template or Presenter",
+			"goToLine": "Go to Line",
 			"help": "Help",
 			"hideMinoride": "Hide MinorIDE",
 			"hideOthers": "Hide Others",
@@ -1458,6 +1460,7 @@ nonisolated public enum Strings {
 		public static var onlyInSecond: String { L10n.string("compare.onlyInSecond") }
 		public static var previousChange: String { L10n.string("compare.previousChange") }
 		public static var revertChange: String { L10n.string("compare.revertChange") }
+		public static var sideBySide: String { L10n.string("compare.sideBySide") }
 		public static var status: String { L10n.string("compare.status") }
 		public static var versionsIdentical: String { L10n.string("compare.versionsIdentical") }
 		public static var withBranch: String { L10n.string("compare.withBranch") }
@@ -1928,6 +1931,7 @@ nonisolated public enum Strings {
 		public static var forward: String { L10n.string("menu.forward") }
 		public static var fourSpaces: String { L10n.string("menu.fourSpaces") }
 		public static var goToCounterpart: String { L10n.string("menu.goToCounterpart") }
+		public static var goToLine: String { L10n.string("menu.goToLine") }
 		public static var help: String { L10n.string("menu.help") }
 		public static var hideMinoride: String { L10n.string("menu.hideMinoride") }
 		public static var hideOthers: String { L10n.string("menu.hideOthers") }

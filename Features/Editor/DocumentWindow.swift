@@ -175,6 +175,10 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		project?.onGitHeadChange.append { [weak self] in self?.statusBar.updateGitHead() }
 		project?.languageServers.onUpdate.append { [weak self] in self?.statusBar.updateLanguageServer() }
 		statusBar.updateLanguageServer()
+		if let problems = project?.problems {
+			problems.onCounts.append { [weak self] in self?.statusBar.setProblems(errors: $0, warnings: $1) }
+			statusBar.setProblems(errors: problems.counts.errors, warnings: problems.counts.warnings)
+		}
 		updateTrustBanner()
 	}
 
@@ -661,6 +665,46 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		let pane = focusedPane
 		guard let d = pane.editor.goToDiagnostic(forward: forward) else { return }
 		pane.hover?.showProblems(at: d)
+	}
+
+	/// Navigate › Go to Line (⌘L): "42" or "42:7".
+	@objc func goToLine(_ sender: Any?) {
+		let editor = focusedPane.editor
+		let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 220, height: 24))
+		field.stringValue = String(editor.rope.line(containing: editor.selections.primary.head) + 1)
+		field.setAccessibilityLabel(Strings.menu.goToLine)
+		let alert = NSAlert()
+		alert.messageText = Strings.menu.goToLine
+		alert.accessoryView = field
+		alert.addButton(withTitle: Strings.menu.goToLine)
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.window.initialFirstResponder = field
+		alert.beginSheetModal(for: window) { [weak self] response in
+			guard response == .alertFirstButtonReturn, let self,
+			      let offset = Self.offset(of: field.stringValue, in: editor.rope) else { return }
+			recordJump()
+			editor.reveal(offset..<offset)
+			window.makeFirstResponder(editor)
+		}
+	}
+
+	/// The byte offset of "line" or "line:column" (both from 1), kept inside the text.
+	static func offset(of target: String, in rope: Rope) -> Int? {
+		let parts = target.split(separator: ":").map { Int($0.trimmingCharacters(in: .whitespaces)) }
+		guard let first = parts.first, let line = first else { return nil }
+		let index = min(max(line, 1), rope.lineCount) - 1
+		let start = rope.offset(ofLine: index)
+		let end = index + 1 < rope.lineCount ? rope.offset(ofLine: index + 1) - 1 : rope.byteCount
+		let column = parts.count > 1 ? max(parts[1] ?? 1, 1) - 1 : 0
+		let units = min(rope.utf16Offset(ofByte: start) + min(column, rope.byteCount), rope.utf16Offset(ofByte: end))
+		return rope.byteOffset(ofUTF16: units)
+	}
+
+	/// The branch button of the status bar: the menu of the Git panel.
+	func showBranches(from anchor: NSView) {
+		guard let project, project.isTrusted else { return }
+		showGitChanges(nil)
+		project.git.popUpBranches(from: anchor)
 	}
 
 	/// Navigate › Show Problems: the Problems section of the bottom panel.

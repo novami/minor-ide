@@ -4,25 +4,52 @@ import XCTest
 
 @MainActor
 final class DiffTextTests: XCTestCase {
-	/// A list in the message and the file names are not changes, a removed SQL comment is.
-	func testOnlyLinesOfAHunkAreChanges() {
-		let patch = """
-		- a list in the message
-		diff --git a/q.sql b/q.sql
-		--- a/q.sql
-		+++ b/q.sql
-		@@ -1 +1 @@
-		--- old comment
-		+SELECT 1;
-		"""
-		let text = DiffText.patch(patch)
-		var colored: [String] = []
+	private let patch = """
+	- a list in the message
+	diff --git a/q.sql b/q.sql
+	index 1111111..2222222 100644
+	--- a/q.sql
+	+++ b/q.sql
+	@@ -4,2 +4,2 @@
+	--- old comment
+	+SELECT name FROM t;
+	 end
+	"""
+
+	/// Each shown line with its row color and numbers.
+	private func lines(_ text: NSAttributedString) -> [String] {
+		var result: [String] = []
 		text.string.enumerateSubstrings(in: text.string.startIndex..., options: .byLines) { line, range, _, _ in
-			let color = text.attribute(.diffRow, at: NSRange(range, in: text.string).location, effectiveRange: nil) as? NSColor
-			if color == NSColor.systemRed.withAlphaComponent(0.18) { colored.append("removed " + (line ?? "")) }
-			if color == NSColor.systemGreen.withAlphaComponent(0.18) { colored.append("added " + (line ?? "")) }
+			let at = NSRange(range, in: text.string).location
+			guard at < text.length else { return }
+			let color = text.attribute(.diffRow, at: at, effectiveRange: nil) as? NSColor
+			let mark = color == NSColor.systemRed.withAlphaComponent(0.18) ? "removed" :
+				color == NSColor.systemGreen.withAlphaComponent(0.18) ? "added" : "-"
+			let numbers = (text.attribute(.diffNumbers, at: at, effectiveRange: nil) as? String)?
+				.split(separator: " ").joined(separator: "/") ?? ""
+			result.append("\(mark) \(numbers)|\(line ?? "")")
 		}
-		XCTAssertEqual(colored, ["removed --- old comment", "added +SELECT 1;"])
+		return result
+	}
+
+	/// The technical header is gone, only lines of a hunk are changes and have numbers.
+	func testPatch() {
+		XCTAssertEqual(lines(DiffText.patch(patch)), [
+			"- |- a list in the message",
+			"- |q.sql",
+			"- |@@ -4,2 +4,2 @@",
+			"removed 4|--- old comment",
+			"added 4|+SELECT name FROM t;",
+			"- 5/5| end",
+		])
+		XCTAssertEqual(DiffText.fileName("diff --git a/old.txt b/new.txt"), "old.txt → new.txt")
+	}
+
+	func testChangedWordIsMarked() {
+		let text = DiffText.patch("@@ -1 +1 @@\n-let total = sum(items)\n+let total = count(items)")
+		let word = (text.string as NSString).range(of: "count")
+		XCTAssertNotNil(text.attribute(.backgroundColor, at: word.location, effectiveRange: nil))
+		XCTAssertNil(text.attribute(.backgroundColor, at: word.location - 4, effectiveRange: nil))
 	}
 
 	func testScrollableViewPaintsRows() {

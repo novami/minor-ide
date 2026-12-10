@@ -18,6 +18,13 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private let messageScroll = NSTextView.scrollableTextView()
 	private let diffScroll = DiffTextView.scrollableTextView()
 	private lazy var diffView = diffScroll.documentView as? NSTextView ?? NSTextView()
+	/// Made with the first diff, creating it earlier costs megabytes of memory.
+	private var diffMode: NSButton?
+	private static let sideBySideKey = "gitDiffSideBySide"
+	/// Made the first time the changes are shown side by side.
+	private var sideBySide: SideBySideView?
+	/// Runs once the next refresh has finished.
+	private var afterRefresh: (() -> Void)?
 	private var diffToken = 0
 	private lazy var message = messageScroll.documentView as? NSTextView ?? NSTextView()
 	private let amend = NSButton(checkboxWithTitle: Strings.git.amend, target: nil, action: nil)
@@ -153,7 +160,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			text.trailingAnchor.constraint(equalTo: list.trailingAnchor, constant: -8),
 			text.heightAnchor.constraint(equalToConstant: 40), // two lines
 			text.bottomAnchor.constraint(equalTo: commitButton.topAnchor, constant: -6),
-			diff.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
+			diff.topAnchor.constraint(equalTo: view.topAnchor, constant: 28), // below the side by side check box
 			diff.leadingAnchor.constraint(equalTo: list.trailingAnchor, constant: 8),
 			diff.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
 			diff.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -6),
@@ -163,6 +170,22 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			commitButton.trailingAnchor.constraint(equalTo: text.trailingAnchor),
 			commitButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -6),
 		])
+	}
+
+	/// The check box above the diff.
+	private func addDiffMode() {
+		guard diffMode == nil else { return }
+		let button = NSButton(checkboxWithTitle: Strings.compare.sideBySide, target: self, action: #selector(diffModeChanged(_:)))
+		button.controlSize = .small
+		button.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		button.state = UserDefaults.standard.bool(forKey: Self.sideBySideKey) ? .on : .off
+		button.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(button)
+		NSLayoutConstraint.activate([
+			button.topAnchor.constraint(equalTo: view.topAnchor, constant: 7),
+			button.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+		])
+		diffMode = button
 	}
 
 	/// Puts the keyboard focus on the commit message.
@@ -218,6 +241,10 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 				reloadTree(selecting: selected)
 				updateBranchMenu()
 				update()
+			}
+			if !refreshAgain, let after = afterRefresh {
+				afterRefresh = nil
+				DispatchQueue.main.async(execute: after)
 			}
 			if refreshAgain {
 				refreshAgain = false
@@ -432,6 +459,17 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		guard let name = project.saveEditedFiles() else { return true }
 		show(Strings.run.saveFirst(name: name), detail: "")
 		return false
+	}
+
+	/// The branch menu at another place, with the branches read anew.
+	func popUpBranches(from anchor: NSView) {
+		afterRefresh = { [weak self, weak anchor] in
+			guard let self, let anchor, anchor.window != nil, branchButton.isEnabled,
+			      let menu = branchButton.menu?.copy() as? NSMenu else { return }
+			menu.removeItem(at: 0) // the title of the pull-down
+			menu.popUp(positioning: nil, at: .zero, in: anchor)
+		}
+		refresh()
 	}
 
 	/// The pull-down's first item is its title, then the branches, the current one checked.
@@ -871,11 +909,16 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		let changes = selectedChanges
 		guard changes.count == 1, let change = changes.first else {
 			diffView.string = ""
+			showSideBySide(nil)
 			return
 		}
+		addDiffMode()
 		Task {
 			let texts = await diffTexts(change)
 			guard token == diffToken else { return }
+			let fits = texts.map { $0.before.utf8.count + $0.after.utf8.count <= CompareWindow.sideBySideLimit } ?? false
+			if UserDefaults.standard.bool(forKey: Self.sideBySideKey), fits, let texts { return showSideBySide(texts) }
+			showSideBySide(nil)
 			if let texts {
 				diffView.textStorage?.setAttributedString(CompareWindow.diff(old: texts.before, new: texts.after,
 				                                                             oldLabel: Strings.git.committed, newLabel: Strings.git.working))
@@ -884,6 +927,34 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			}
 			diffView.scrollToBeginningOfDocument(nil)
 		}
+	}
+
+	/// Shows the two texts next to each other in place of the unified diff, which nil brings back.
+	private func showSideBySide(_ texts: (before: String, after: String)?) {
+		diffScroll.isHidden = texts != nil
+		sideBySide?.isHidden = texts == nil
+		guard let texts else { return }
+		let shown = sideBySide ?? {
+			let made = SideBySideView(oldLabel: Strings.git.committed, newLabel: Strings.git.working)
+			made.translatesAutoresizingMaskIntoConstraints = false
+			view.addSubview(made)
+			NSLayoutConstraint.activate([
+				made.topAnchor.constraint(equalTo: diffScroll.topAnchor),
+				made.leadingAnchor.constraint(equalTo: diffScroll.leadingAnchor),
+				made.trailingAnchor.constraint(equalTo: diffScroll.trailingAnchor),
+				made.bottomAnchor.constraint(equalTo: diffScroll.bottomAnchor),
+			])
+			sideBySide = made
+			return made
+		}()
+		shown.isHidden = false
+		shown.show(old: texts.before, new: texts.after)
+		shown.scrollOrigin = .zero
+	}
+
+	@objc private func diffModeChanged(_ sender: NSButton) {
+		UserDefaults.standard.set(sender.state == .on, forKey: Self.sideBySideKey)
+		showInlineDiff()
 	}
 
 	func outlineViewSelectionDidChange(_ notification: Notification) {
