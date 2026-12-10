@@ -97,7 +97,7 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 		split.addArrangedSubview(list)
 		split.addArrangedSubview(right)
 		split.setHoldingPriority(.defaultHigh, forSubviewAt: 0)
-		list.widthAnchor.constraint(greaterThanOrEqualToConstant: 360).isActive = true
+		list.widthAnchor.constraint(greaterThanOrEqualToConstant: 460).isActive = true
 
 		upButton.title = Strings.interactiveRebase.moveUp
 		upButton.target = self
@@ -115,6 +115,8 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 		let bottom = NSStackView(views: [upButton, downButton, notice, startButton])
 		bottom.spacing = 10
 		notice.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+		// Takes the free room, so Start stays at the right edge.
+		notice.setContentHuggingPriority(.init(1), for: .horizontal)
 
 		let content = NSView()
 		for view in [top, split, bottom] as [NSView] {
@@ -301,8 +303,11 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 		popup.action = #selector(actionChanged(_:))
 		popup.controlSize = .small
 		popup.setAccessibilityLabel(entry.subject)
+		// The same width in every row, wide enough for the longest translation.
+		popup.widthAnchor.constraint(equalToConstant: 230).isActive = true
 		let subject = NSTextField(labelWithString: entry.subject)
 		subject.lineBreakMode = .byTruncatingTail
+		subject.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		if entry.action == .drop { subject.textColor = .secondaryLabelColor }
 		let hash = NSTextField(labelWithString: String(entry.hash.prefix(8)))
 		hash.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)

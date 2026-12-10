@@ -14,7 +14,7 @@ final class StageHunksWindow: NSObject, NSWindowDelegate {
 	private let path: String
 	private let mode = NSSegmentedControl(labels: [Strings.hunks.notIncluded, Strings.hunks.included],
 	                                      trackingMode: .selectOne, target: nil, action: nil)
-	private let list = NSStackView()
+	private let list = TopStackView()
 	private let scroll = NSScrollView()
 	private let emptyLabel = NSTextField(wrappingLabelWithString: Strings.hunks.none)
 	private var current = GitHunks(preamble: Data(), hunks: [])
@@ -175,4 +175,9 @@ final class StageHunksWindow: NSObject, NSWindowDelegate {
 			reload()
 		}
 	}
+}
+
+/// A stack that starts at the top of its scroll view, also when it is shorter than that.
+private final class TopStackView: NSStackView {
+	override var isFlipped: Bool { true }
 }
