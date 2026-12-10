@@ -30,4 +30,4 @@ Follow the [Apple HIG](https://developer.apple.com/design/human-interface-guidel
 
 ## Performance
 
-Changes to the editing path must stay within budget (M2 reference hardware): key press to commit p99 < 8 ms, relex of a line < 1 ms, open a 10 MB file < 300 ms, PHP parse of a common file < 2 ms, open by name < 50 ms, idle memory < 100 MB. `BudgetBenchmarkTests` checks them in a Release build (the command is in the file), and a weekly workflow runs it with looser time budgets to catch large regressions. Language intelligence, databases and Docker start lazily. Lists are virtualized, UI updates from background work are coalesced.
+Changes to the editing path must stay within budget (M2 reference hardware): key press to commit p99 < 8 ms, relex of a line < 1 ms, open a 10 MB file < 300 ms, PHP parse of a common file < 2 ms, open by name < 50 ms, idle memory < 50 MB. `BudgetBenchmarkTests` checks them in a Release build (the command is in the file). Language intelligence, databases and Docker start lazily. Lists are virtualized, UI updates from background work are coalesced.
