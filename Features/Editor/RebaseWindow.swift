@@ -33,7 +33,7 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 		self.upstream = upstream
 		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 980, height: 660),
 		                  styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-		let scroll = NSTextView.scrollableTextView()
+		let scroll = DiffTextView.scrollableTextView()
 		detail = scroll.documentView as? NSTextView ?? NSTextView()
 		super.init()
 		window.title = Strings.interactiveRebase.title
@@ -224,7 +224,7 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 			guard let git = await ToolsModel.shared.gitTool() else { return }
 			let text = await Task.detached(priority: .userInitiated) { try? git.show(hash, in: root).get() }.value
 			guard table.selectedRow == row, entries.indices.contains(row), entries[row].hash == hash else { return }
-			detail.textStorage?.setAttributedString(GitHistoryWindow.colored(text ?? ""))
+			detail.textStorage?.setAttributedString(DiffText.patch(text ?? ""))
 			detail.scrollToBeginningOfDocument(nil)
 		}
 	}

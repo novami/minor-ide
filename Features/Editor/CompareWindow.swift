@@ -25,7 +25,7 @@ final class CompareWindow: NSObject, NSWindowDelegate {
 		                  styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
 		if old.utf8.count + new.utf8.count > Self.sideBySideLimit {
 			view = nil
-			let scroll = NSTextView.scrollableTextView()
+			let scroll = DiffTextView.scrollableTextView()
 			let text = scroll.documentView as? NSTextView ?? NSTextView()
 			text.isEditable = false
 			text.textStorage?.setAttributedString(Self.diff(old: old, new: new, oldLabel: oldLabel, newLabel: newLabel))
@@ -87,22 +87,18 @@ final class CompareWindow: NSObject, NSWindowDelegate {
 
 	/// Unified line diff, removed lines red and added lines green.
 	static func diff(old: String, new: String, oldLabel: String, newLabel: String) -> NSAttributedString {
-		let font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
 		let text = NSMutableAttributedString()
 		let lines = LineDiff.unified(old.components(separatedBy: "\n"), new.components(separatedBy: "\n"))
-		text.append(NSAttributedString(string: "--- \(oldLabel)\n+++ \(newLabel)\n", attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
-		if lines.isEmpty {
-			text.append(NSAttributedString(string: Strings.compare.versionsIdentical, attributes: [.font: font, .foregroundColor: NSColor.labelColor]))
-		}
+		text.append(DiffText.line("--- \(oldLabel)\n+++ \(newLabel)", .note))
+		if lines.isEmpty { text.append(DiffText.line(Strings.compare.versionsIdentical, .plain)) }
 		for (prefix, line) in lines {
-			var attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
-			switch prefix {
-			case "@": attrs[.foregroundColor] = NSColor.secondaryLabelColor
-			case "-": attrs[.backgroundColor] = NSColor.systemRed.withAlphaComponent(0.18)
-			case "+": attrs[.backgroundColor] = NSColor.systemGreen.withAlphaComponent(0.18)
-			default: break
+			let kind: DiffText.Kind = switch prefix {
+			case "@": .hunk
+			case "-": .removed
+			case "+": .added
+			default: .plain
 			}
-			text.append(NSAttributedString(string: (prefix == "@" ? "" : String(prefix)) + line + "\n", attributes: attrs))
+			text.append(DiffText.line((prefix == "@" ? "" : String(prefix)) + line, kind))
 		}
 		return text
 	}

@@ -35,7 +35,7 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 		self.wholeRepository = wholeRepository
 		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 980, height: 620),
 		                  styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-		let scroll = NSTextView.scrollableTextView()
+		let scroll = DiffTextView.scrollableTextView()
 		detail = scroll.documentView as? NSTextView ?? NSTextView()
 		super.init()
 		detail.isEditable = false
@@ -159,23 +159,9 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 		Task {
 			let text = await Task.detached(priority: .userInitiated) { try? git.show(hash, path: path, in: root).get() }.value
 			guard current == token else { return }
-			detail.textStorage?.setAttributedString(Self.colored(text ?? ""))
+			detail.textStorage?.setAttributedString(DiffText.patch(text ?? ""))
 			detail.scrollToBeginningOfDocument(nil)
 		}
-	}
-
-	/// A patch with added lines green, removed ones red and hunk headers dimmed.
-	static func colored(_ patch: String) -> NSAttributedString {
-		let font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
-		let text = NSMutableAttributedString()
-		for line in patch.split(separator: "\n", omittingEmptySubsequences: false) {
-			var color = NSColor.labelColor
-			if line.hasPrefix("+"), !line.hasPrefix("+++") { color = .systemGreen }
-			else if line.hasPrefix("-"), !line.hasPrefix("---") { color = .systemRed }
-			else if line.hasPrefix("@@") || line.hasPrefix("diff ") { color = .secondaryLabelColor }
-			text.append(NSAttributedString(string: line + "\n", attributes: [.font: font, .foregroundColor: color]))
-		}
-		return text
 	}
 
 	func windowWillClose(_ notification: Notification) { onClose?() }

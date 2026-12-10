@@ -4,6 +4,9 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Diffs mark added and removed lines with a green or red row across the whole width, the same in the Git panel, history, stash, rebase, cherry-pick and comparisons.
+- Fixed: a list in a commit message was colored as removed lines.
+- Fixed: the language, line endings, indentation and encoding in the status bar are aligned to the right.
 - Files have an icon by their type in the project tree, the Git panel, search results, problems, usages and Open Quickly.
 - Git history of a file and of the repository is no longer limited to 300 commits, older ones load when the list is scrolled to its end.
 - Fixed: comparing two very different large files could take gigabytes of memory.

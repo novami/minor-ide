@@ -28,7 +28,7 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 		self.document = document
 		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 980, height: 620),
 		                  styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-		let scroll = NSTextView.scrollableTextView()
+		let scroll = DiffTextView.scrollableTextView()
 		diffView = scroll.documentView as? NSTextView ?? NSTextView()
 		super.init()
 		diffView.isEditable = false
