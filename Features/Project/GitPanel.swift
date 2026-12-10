@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Git: a section of the bottom panel with the changed files, each checked when it is in the
 /// next commit, the commit message, the branches, and fetch, pull and push. Nothing runs in
@@ -68,11 +69,9 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		let column = NSTableColumn(identifier: .init("change"))
 		table.addTableColumn(column)
 		table.outlineTableColumn = column
-		table.indentationPerLevel = 14
 		table.headerView = nil
 		table.style = .plain
-		table.rowSizeStyle = .small
-		table.rowHeight = 20
+		MinorMetrics.list.apply(to: table)
 		table.allowsMultipleSelection = true
 		table.dataSource = self
 		table.delegate = self
@@ -917,30 +916,30 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		for row in 0..<table.numberOfRows {
 			guard let node = table.item(atRow: row) as? GitNode else { continue }
 			let indent = CGFloat(table.level(forItem: node) + 1) * table.indentationPerLevel
-			widest = max(widest, indent + 8 + 16 + 2 + 16 + 4 + Self.label(node).size().width + 12)
+			widest = max(widest, indent + 8 + 16 + 2 + MinorMetrics.iconSize + 4 + Self.label(node).size().width + 12)
 		}
 		let width = max(widest, listScroll.contentSize.width)
 		if column.width != width { column.width = width }
 	}
 
-	private static let small = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+	private static let font = MinorMetrics.list.font
 
 	/// The name of a row with its note: the number of files of a folder, the old name of a rename.
 	private static func label(_ node: GitNode) -> NSAttributedString {
 		guard let change = node.change else {
-			let text = NSMutableAttributedString(string: node.name, attributes: [.font: small])
+			let text = NSMutableAttributedString(string: node.name, attributes: [.font: font])
 			text.append(NSAttributedString(string: "  \(node.changes.count)",
-			                               attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
+			                               attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
 			return text
 		}
 		let color: NSColor = switch change.kind {
 		case .modified: .labelColor
 		default: look(change.kind).2
 		}
-		let text = NSMutableAttributedString(string: node.name, attributes: [.font: small, .foregroundColor: color])
+		let text = NSMutableAttributedString(string: node.name, attributes: [.font: font, .foregroundColor: color])
 		if let original = change.original {
 			text.append(NSAttributedString(string: "  ← " + original,
-			                               attributes: [.font: small, .foregroundColor: NSColor.secondaryLabelColor]))
+			                               attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
 		}
 		return text
 	}
@@ -1100,8 +1099,8 @@ final class GitChangeCell: NSTableCellView {
 			check.centerYAnchor.constraint(equalTo: centerYAnchor),
 			icon.leadingAnchor.constraint(equalTo: check.trailingAnchor, constant: 2),
 			icon.centerYAnchor.constraint(equalTo: centerYAnchor),
-			icon.widthAnchor.constraint(equalToConstant: 16),
-			icon.heightAnchor.constraint(equalToConstant: 16),
+			icon.widthAnchor.constraint(equalToConstant: MinorMetrics.iconSize),
+			icon.heightAnchor.constraint(equalToConstant: MinorMetrics.iconSize),
 			text.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 4),
 			text.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
 			text.centerYAnchor.constraint(equalTo: centerYAnchor),

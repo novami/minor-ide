@@ -35,7 +35,11 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	private final class ColumnItem {
 		let column: SchemaColumn
-		init(_ column: SchemaColumn) { self.column = column }
+		let foreignKey: Bool
+		init(_ column: SchemaColumn, foreignKey: Bool) {
+			self.column = column
+			self.foreignKey = foreignKey
+		}
 	}
 
 	/// An index, foreign key or trigger.
@@ -99,9 +103,8 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		outline.outlineTableColumn = column
 		outline.headerView = nil
 		outline.style = .plain
-		MinorMetrics.objectTree.apply(to: outline)
+		MinorMetrics.list.apply(to: outline)
 		outline.columnAutoresizingStyle = .noColumnAutoresizing
-		outline.indentationPerLevel = 16
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self
@@ -228,8 +231,9 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 			do {
 				let session = try await project.databases.session(for: target)
 				let table = item.table
-				let columns = try await session.columns(of: table).map(ColumnItem.init)
-				var sections = [SectionItem(.columns, columns)]
+				let columns = try await session.columns(of: table)
+				var extras: [SectionItem] = []
+				var foreignColumns: Set<String> = []
 				// What the user may not read is left out instead of failing the whole table.
 				if !table.isView {
 					async let indexes = try? session.indexes(of: table)
@@ -238,10 +242,13 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 					let extra: [(SectionItem.Kind, String, [SchemaObject]?)] = await [
 						(.indexes, "list.number", indexes), (.foreignKeys, "link", keys), (.triggers, "bolt", triggers),
 					]
-					for (kind, symbol, objects) in extra where !(objects ?? []).isEmpty {
-						sections.append(SectionItem(kind, (objects ?? []).map { ObjectItem($0, symbol: symbol) }))
+					for (kind, symbol, objects) in extra {
+						guard let objects else { continue }
+						extras.append(SectionItem(kind, objects.map { ObjectItem($0, symbol: symbol) }))
+						if kind == .foreignKeys { foreignColumns = Set(objects.flatMap(\.columns)) }
 					}
 				}
+				let sections = [SectionItem(.columns, columns.map { ColumnItem($0, foreignKey: foreignColumns.contains($0.name)) })] + extras
 				item.sections = sections
 				outline.reloadItem(item, reloadChildren: true)
 				for section in sections where section.kind == .columns { outline.expandItem(section) }
@@ -322,7 +329,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	// MARK: Outline
 
-	private static let font = MinorMetrics.objectTree.font
+	private static let font = MinorMetrics.list.font
 
 	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
 		children(of: item).count
@@ -333,7 +340,8 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	}
 
 	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
-		item is GroupItem || item is TableItem || item is SectionItem
+		if let section = item as? SectionItem { return !section.children.isEmpty }
+		return item is GroupItem || item is TableItem
 	}
 
 	private func children(of item: Any?) -> [Any] {
@@ -365,7 +373,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		switch item {
 		case let group as GroupItem:
 			let title = group.isViews ? Strings.database.viewsGroup : Strings.database.tablesGroup
-			let text = NSMutableAttributedString(string: title, attributes: [.font: MinorMetrics.objectTree.boldFont])
+			let text = NSMutableAttributedString(string: title, attributes: [.font: MinorMetrics.list.boldFont])
 			text.append(NSAttributedString(string: "  \(group.tables.count)", attributes: secondary))
 			return (text, group.isViews ? "eye" : "tablecells")
 		case let item as TableItem:
@@ -377,14 +385,14 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 			case .foreignKeys: (Strings.database.foreignKeysGroup, "link")
 			case .triggers: (Strings.database.triggersGroup, "bolt")
 			}
-			let text = NSMutableAttributedString(string: title, attributes: [.font: font])
+			let text = NSMutableAttributedString(string: title, attributes: section.children.isEmpty ? secondary : [.font: font])
 			text.append(NSAttributedString(string: "  \(section.children.count)", attributes: secondary))
 			return (text, symbol)
 		case let item as ColumnItem:
 			let column = item.column
 			var detail = column.type
 			if column.notNull { detail += " NOT NULL" }
-			return (detailed(column.name, detail), column.primaryKey ? "key" : "circle.fill")
+			return (detailed(column.name, detail), column.primaryKey ? "key" : item.foreignKey ? "link" : "circle.fill")
 		case let item as ObjectItem:
 			return (detailed(item.object.name, item.object.detail), item.symbol)
 		default:
@@ -397,7 +405,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		let image = NSImageView(image: NSImage.symbol(symbol, nil))
 		image.symbolConfiguration = .init(pointSize: symbol == "circle.fill" ? 5 : 12, weight: .regular)
 		image.contentTintColor = .secondaryLabelColor
-		image.widthAnchor.constraint(equalToConstant: 18).isActive = true
+		image.widthAnchor.constraint(equalToConstant: MinorMetrics.iconSize).isActive = true
 		// Long names are never wrapped or cut, the list scrolls sideways instead.
 		let label = NSTextField(labelWithAttributedString: text)
 		label.lineBreakMode = .byClipping
@@ -423,7 +431,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		for row in 0..<outline.numberOfRows {
 			guard let item = outline.item(atRow: row), let text = content(of: item)?.text else { continue }
 			let indent = CGFloat(outline.level(forItem: item) + 1) * outline.indentationPerLevel
-			widest = max(widest, indent + 18 + 4 + ceil(text.size().width) + 24)
+			widest = max(widest, indent + MinorMetrics.iconSize + 4 + ceil(text.size().width) + 24)
 		}
 		let column = outline.tableColumns[0]
 		let width = max(widest, scroll.contentSize.width)

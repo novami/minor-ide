@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Git › History…: the commits that changed a file, newest first, with the change of the
 /// selected one. Shown for the file open in the editor. Git › Repository History… lists all
@@ -45,7 +46,7 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 		table.addTableColumn(NSTableColumn(identifier: .init("commit")))
 		table.headerView = nil
 		table.style = .sourceList
-		table.rowHeight = 40
+		MinorMetrics.twoLineList.apply(to: table)
 		table.dataSource = self
 		table.delegate = self
 		table.setAccessibilityLabel(Strings.git.history)
@@ -179,9 +180,10 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
 		let commit = commits[row]
 		let subject = NSTextField(labelWithString: commit.subject)
+		subject.font = MinorMetrics.twoLineList.font
 		subject.lineBreakMode = .byTruncatingTail
 		let info = NSTextField(labelWithString: "\(commit.author) · \(Self.dateFormat.string(from: commit.date)) · \(commit.shortHash)")
-		info.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		info.font = MinorMetrics.detailFont
 		info.textColor = .secondaryLabelColor
 		info.lineBreakMode = .byTruncatingTail
 		let stack = NSStackView(views: [subject, info])

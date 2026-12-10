@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Open Quickly (⇧⌘O): a floating panel over the project window with a search field and the
 /// best matching project files. Typing filters (fuzzy), ↑/↓ choose, Return opens, ⌥Return
@@ -15,7 +16,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 	private var query = ""
 	private var line: Int?
 	private var generation = 0
-	private static let rowHeight: CGFloat = 36
+	private static let rowHeight = MinorMetrics.twoLineList.rowHeight
 	private static let maxRows = 10
 
 	/// Navigate › Recent Files (⌃⌘E): only files opened lately, newest first.
@@ -220,7 +221,7 @@ private final class QuickOpenCell: NSTableCellView {
 		super.init(frame: .zero)
 		name.lineBreakMode = .byTruncatingMiddle
 		folder.lineBreakMode = .byTruncatingMiddle
-		folder.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		folder.font = MinorMetrics.detailFont
 		folder.textColor = .secondaryLabelColor
 		for v in [icon, name, folder] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
@@ -250,9 +251,9 @@ private final class QuickOpenCell: NSTableCellView {
 		let slash = path.lastIndex(of: "/")
 		let nameStart = slash.map { path.utf8.distance(from: path.utf8.startIndex, to: $0) + 1 } ?? 0
 		let fileName = slash.map { String(path[path.index(after: $0)...]) } ?? path
-		let base = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+		let base = MinorMetrics.twoLineList.font
 		let text = NSMutableAttributedString(string: fileName, attributes: [.font: base])
-		let bold = NSFont.boldSystemFont(ofSize: NSFont.systemFontSize)
+		let bold = MinorMetrics.twoLineList.boldFont
 		let nameBytes = Array(fileName.utf8)
 		for p in PathIndex.positions(of: query, in: path) where p >= nameStart {
 			// Byte offset in the name → UTF-16 range of that character.

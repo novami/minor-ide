@@ -268,7 +268,8 @@ nonisolated public final class MySQLSession: DatabaseSession {
 				let target = (row[2] == .null || row[2] == .text(table.schema ?? "") ? "" : Self.string(row[2]) + ".")
 					+ Self.string(row[3])
 				return SchemaObject(name: Self.string(row[0]),
-				                    detail: Self.string(row[1]) + " → " + target + " (" + Self.string(row[4]) + ")")
+				                    detail: Self.string(row[1]) + " → " + target + " (" + Self.string(row[4]) + ")",
+				                    columns: Self.string(row[1]).components(separatedBy: ", "))
 			}
 		}
 	}

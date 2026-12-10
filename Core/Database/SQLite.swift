@@ -144,7 +144,7 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 		return Dictionary(grouping: rows, by: \.0).sorted { $0.key < $1.key }.map { _, group in
 			let from = group.map(\.2).joined(separator: ", ")
 			let to = group.map(\.3).filter { !$0.isEmpty }.joined(separator: ", ")
-			return SchemaObject(name: from, detail: "→ " + group[0].1 + (to.isEmpty ? "" : " (" + to + ")"))
+			return SchemaObject(name: from, detail: "→ " + group[0].1 + (to.isEmpty ? "" : " (" + to + ")"), columns: group.map(\.2))
 		}
 	}
 

@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Find Usages (⌥F7): a section of the bottom panel shared by the project's tabs, with the
 /// usages from the language server by file. Selecting a line shows it in the editor, Return
@@ -96,8 +97,7 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		outline.outlineTableColumn = column
 		outline.headerView = nil
 		outline.style = .plain
-		outline.rowSizeStyle = .small
-		outline.rowHeight = 20
+		MinorMetrics.list.apply(to: outline)
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self
@@ -245,10 +245,10 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? FindInFiles.cell(id, icon: item is FileItem)
 		if let f = item as? FileItem {
 			if let image = cell.imageView { FileIcon.show(f.url.lastPathComponent, in: image) }
-			let text = NSMutableAttributedString(string: f.url.lastPathComponent, attributes: [.font: NSFont.boldSystemFont(ofSize: NSFont.smallSystemFontSize)])
+			let text = NSMutableAttributedString(string: f.url.lastPathComponent, attributes: [.font: MinorMetrics.list.boldFont])
 			let folder = (f.path as NSString).deletingLastPathComponent
 			let rest = (folder.isEmpty ? "" : "  " + folder) + "  " + String(f.lines.count)
-			text.append(NSAttributedString(string: rest, attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize), .foregroundColor: NSColor.secondaryLabelColor]))
+			text.append(NSAttributedString(string: rest, attributes: [.font: MinorMetrics.list.font, .foregroundColor: NSColor.secondaryLabelColor]))
 			cell.textField?.attributedStringValue = text
 			cell.setAccessibilityLabel(f.path)
 		} else if let l = item as? LineItem {

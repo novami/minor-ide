@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// File › Local History…: versions kept when the file was saved, each compared with the
 /// editor's text. Restore puts the chosen version into the editor as one undoable step.
@@ -39,7 +40,7 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 		table.addTableColumn(column)
 		table.headerView = nil
 		table.style = .sourceList
-		table.rowHeight = 36
+		MinorMetrics.twoLineList.apply(to: table)
 		table.dataSource = self
 		table.delegate = self
 		table.setAccessibilityLabel(Strings.localHistory.savedVersions)
@@ -175,19 +176,20 @@ final class LocalHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 	func tableViewSelectionDidChange(_ notification: Notification) { showSelected() }
 
 	func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
-		versions[row].label == nil ? 36 : 52
+		MinorMetrics.twoLineList.rowHeight + (versions[row].label == nil ? 0 : 16)
 	}
 
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
 		let version = versions[row]
 		let date = NSTextField(labelWithString: Self.dateFormat.string(from: version.date))
+		date.font = MinorMetrics.twoLineList.font
 		let size = NSTextField(labelWithString: ByteCountFormatter.string(fromByteCount: Int64(version.size), countStyle: .file))
-		size.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		size.font = MinorMetrics.detailFont
 		size.textColor = .secondaryLabelColor
 		var views: [NSView] = [date, size]
 		if let label = version.label {
 			let name = NSTextField(labelWithString: label)
-			name.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
+			name.font = MinorMetrics.twoLineList.boldFont
 			name.lineBreakMode = .byTruncatingTail
 			views.insert(name, at: 0)
 		}

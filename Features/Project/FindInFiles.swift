@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Find in Project (⇧⌘F): a section of the bottom panel shared by the project's tabs. The
 /// searcher reads the files on disk (.gitignore respected) and streams results per file. Files
@@ -93,9 +94,8 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		outline.outlineTableColumn = column
 		outline.headerView = nil
 		outline.style = .plain
-		outline.rowSizeStyle = .small
 		outline.usesAutomaticRowHeights = false
-		outline.rowHeight = 20
+		MinorMetrics.list.apply(to: outline)
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self
@@ -543,10 +543,10 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		if let f = item as? FileItem {
 			let url = project.url.appendingPathComponent(f.result.path)
 			if let image = cell.imageView { FileIcon.show(url.lastPathComponent, in: image) }
-			let text = NSMutableAttributedString(string: url.lastPathComponent, attributes: [.font: NSFont.boldSystemFont(ofSize: NSFont.smallSystemFontSize)])
+			let text = NSMutableAttributedString(string: url.lastPathComponent, attributes: [.font: MinorMetrics.list.boldFont])
 			let folder = (f.result.path as NSString).deletingLastPathComponent
 			let rest = (folder.isEmpty ? "" : "  " + folder) + "  " + String(f.result.matchCount)
-			text.append(NSAttributedString(string: rest, attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize), .foregroundColor: NSColor.secondaryLabelColor]))
+			text.append(NSAttributedString(string: rest, attributes: [.font: MinorMetrics.list.font, .foregroundColor: NSColor.secondaryLabelColor]))
 			cell.textField?.attributedStringValue = text
 			cell.setAccessibilityLabel(f.result.path)
 		} else if let l = item as? LineItem {
@@ -559,6 +559,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		let cell = NSTableCellView()
 		cell.identifier = id
 		let text = NSTextField(labelWithString: "")
+		text.font = MinorMetrics.list.font
 		text.lineBreakMode = .byTruncatingTail
 		text.translatesAutoresizingMaskIntoConstraints = false
 		cell.addSubview(text)
@@ -572,8 +573,8 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 			NSLayoutConstraint.activate([
 				image.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 2),
 				image.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-				image.widthAnchor.constraint(equalToConstant: 16),
-				image.heightAnchor.constraint(equalToConstant: 16),
+				image.widthAnchor.constraint(equalToConstant: MinorMetrics.iconSize),
+				image.heightAnchor.constraint(equalToConstant: MinorMetrics.iconSize),
 			])
 			leading = image.trailingAnchor
 		}
@@ -587,9 +588,9 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 
 	/// "42  text" with the matches marked. Leading indentation dropped.
 	static func lineText(_ line: FileSearchLine) -> NSAttributedString {
-		let font = NSFont.monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+		let font = MinorMetrics.list.codeFont
 		let result = NSMutableAttributedString(string: String(line.line + 1) + "  ", attributes: [
-			.font: NSFont.monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular),
+			.font: NSFont.monospacedDigitSystemFont(ofSize: MinorMetrics.list.fontSize, weight: .regular),
 			.foregroundColor: NSColor.secondaryLabelColor,
 		])
 		let bytes = Array(line.text.utf8)

@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 /// Git › Cherry-Pick…: the commits of another branch that this one does not have, to take
 /// over one by one.
@@ -47,7 +48,7 @@ final class CherryPickWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 		table.addTableColumn(NSTableColumn(identifier: .init("commit")))
 		table.headerView = nil
 		table.style = .sourceList
-		table.rowHeight = 40
+		MinorMetrics.twoLineList.apply(to: table)
 		table.allowsMultipleSelection = true
 		table.dataSource = self
 		table.delegate = self
@@ -154,9 +155,10 @@ final class CherryPickWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
 		let commit = commits[row]
 		let subject = NSTextField(labelWithString: commit.subject)
+		subject.font = MinorMetrics.twoLineList.font
 		subject.lineBreakMode = .byTruncatingTail
 		let info = NSTextField(labelWithString: "\(commit.shortHash)  \(commit.author)  \(Self.dateFormat.string(from: commit.date))")
-		info.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		info.font = MinorMetrics.detailFont
 		info.textColor = .secondaryLabelColor
 		let stack = NSStackView(views: [subject, info])
 		stack.orientation = .vertical
