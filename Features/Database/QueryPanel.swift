@@ -30,6 +30,9 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	private var runningSession: (any DatabaseSession)?
 	/// The last statement left a transaction open on this connection.
 	private var transaction: DatabaseTarget?
+	private let resultScroll = NSScrollView()
+	/// In place of an empty grid: what is missing, a connection or a statement to run.
+	private var emptyState: (view: NSView, noConnection: Bool)?
 
 	init(workspace: DatabaseWorkspace) {
 		self.workspace = workspace
@@ -96,7 +99,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			item.representedObject = format
 		}
 		table.menu = menu
-		let scroll = NSScrollView()
+		let scroll = resultScroll
 		scroll.documentView = table
 		scroll.hasVerticalScroller = true
 		scroll.hasHorizontalScroller = true
@@ -161,6 +164,28 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		let stored = UserDefaults.standard.integer(forKey: Self.rowLimitKey)
 		limit.selectItem(at: Self.rowLimits.firstIndex(of: stored) ?? Self.rowLimits.firstIndex(of: 1000) ?? 0)
 		limit.isEnabled = running == nil
+		updateEmptyState()
+	}
+
+	private func updateEmptyState() {
+		let empty = result.columns.isEmpty
+		resultScroll.isHidden = empty
+		let noConnection = targets.isEmpty
+		if let shown = emptyState, !empty || shown.noConnection != noConnection {
+			shown.view.removeFromSuperview()
+			emptyState = nil
+		}
+		guard empty, emptyState == nil else { return }
+		let state = PanelView.emptyState(title: noConnection ? Strings.panel.noDatabases : "SQL",
+		                                 text: noConnection ? Strings.panel.databasesEmpty : Strings.database.panelEmpty)
+		state.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(state)
+		NSLayoutConstraint.activate([
+			state.centerXAnchor.constraint(equalTo: resultScroll.centerXAnchor),
+			state.centerYAnchor.constraint(equalTo: resultScroll.centerYAnchor),
+			state.leadingAnchor.constraint(greaterThanOrEqualTo: resultScroll.leadingAnchor, constant: 16),
+		])
+		emptyState = (state, noConnection)
 	}
 
 	@objc private func pickedLimit(_ sender: Any?) {
@@ -343,6 +368,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		self.result = result
 		table.reloadData()
 		table.scroll(.zero)
+		updateEmptyState()
 	}
 
 	private static func text(_ value: DatabaseValue) -> String {

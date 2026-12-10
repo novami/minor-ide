@@ -1139,6 +1139,8 @@ nonisolated extension L10n {
 			"pinEnclosingLinesInfo": "While you scroll, the lines that open the enclosing class, function and blocks stay pinned above the text. Click one to go to it.",
 			"removeAllLines": "Remove from all lines",
 			"removeEditedLines": "Remove from edited lines",
+			"reopenLastProject": "Reopen the last project at launch",
+			"reopenLastProjectInfo": "The windows open at quit come back at the next launch.",
 			"restartInfo": "Open windows come back after the restart. You are asked about unsaved changes first.",
 			"restartNow": "Restart Now",
 			"restartQuestion": "Restart MinorIDE to change the language?",
@@ -2232,6 +2234,8 @@ nonisolated public enum Strings {
 		public static var pinEnclosingLinesInfo: String { L10n.string("settings.pinEnclosingLinesInfo") }
 		public static var removeAllLines: String { L10n.string("settings.removeAllLines") }
 		public static var removeEditedLines: String { L10n.string("settings.removeEditedLines") }
+		public static var reopenLastProject: String { L10n.string("settings.reopenLastProject") }
+		public static var reopenLastProjectInfo: String { L10n.string("settings.reopenLastProjectInfo") }
 		public static var restartInfo: String { L10n.string("settings.restartInfo") }
 		public static var restartNow: String { L10n.string("settings.restartNow") }
 		public static var restartQuestion: String { L10n.string("settings.restartQuestion") }

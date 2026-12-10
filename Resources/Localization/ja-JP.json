@@ -785,6 +785,8 @@
 		"pinEnclosingLinesInfo": "スクロール中、外側のクラス、関数、ブロックの開始行がテキストの上に固定されます。クリックするとその行へ移動します。",
 		"removeAllLines": "すべての行から削除",
 		"removeEditedLines": "編集した行から削除",
+		"reopenLastProject": "起動時に前回のプロジェクトを開く",
+		"reopenLastProjectInfo": "終了時に開いていたウインドウは次回の起動時に復元されます。",
 		"restartInfo": "開いているウインドウは再起動後に復元されます。先に未保存の変更について確認があります。",
 		"restartNow": "今すぐ再起動",
 		"restartQuestion": "言語を変更するためにMinorIDEを再起動しますか？",

@@ -810,6 +810,8 @@
 		"pinEnclosingLinesInfo": "Pendant le défilement, les lignes qui ouvrent la classe, la fonction et les blocs englobants restent épinglées au-dessus du texte. Cliquez sur l’une d’elles pour y aller.",
 		"removeAllLines": "Supprimer de toutes les lignes",
 		"removeEditedLines": "Supprimer des lignes modifiées",
+		"reopenLastProject": "Rouvrir le dernier projet au démarrage",
+		"reopenLastProjectInfo": "Les fenêtres ouvertes à la fermeture reviennent au démarrage suivant.",
 		"restartInfo": "Les fenêtres ouvertes reviennent après le redémarrage. Les modifications non enregistrées vous sont d’abord signalées.",
 		"restartNow": "Redémarrer maintenant",
 		"restartQuestion": "Redémarrer MinorIDE pour changer la langue ?",

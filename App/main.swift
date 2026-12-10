@@ -340,6 +340,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 				if let url = doc?.url { self.closedFiles.append(url) }
 				self.documents.removeAll { $0 === doc }
 				if project == nil { self.watchLooseFiles() }
+				if let project { self.lastClosed = Session.Window(project: project.url.path, file: doc?.url?.path) }
 				// The last window of a project closes the project (stops watching its files).
 				if let project, !self.documents.contains(where: { $0.project === project }) {
 					project.close()
@@ -387,7 +388,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	// MARK: Session (macOS setting: Close windows when quitting an application)
 
 	/// System Settings › Desktop & Dock: off = windows are kept (NSQuitAlwaysKeepsWindows).
-	private var keepWindowsSetting: Bool { UserDefaults.standard.bool(forKey: "NSQuitAlwaysKeepsWindows") }
+	/// Settings › General › Reopen the Last Project, on unless switched off.
+	private var keepWindowsSetting: Bool { UserDefaults.standard.object(forKey: Self.reopenKey) as? Bool ?? true }
+	static let reopenKey = "reopenLastProject"
+	/// The project whose window closed last, reopened when no window is left at quit.
+	private var lastClosed: Session.Window?
 	/// Quit and Keep Windows / Quit and Close All Windows (⌥⌘Q) turns the setting around once.
 	private var invertKeepWindows = false
 
@@ -415,7 +420,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 			return Session.Window(project: doc.project?.url.path, file: doc.url?.path)
 		}
 		let front = current.flatMap { $0.url?.path ?? $0.project?.url.path }
-		try? Session(windows: windows, front: front, restore: restarting || keepWindowsSetting != invertKeepWindows).save()
+		// Closing the last window quits the application, its project is still the one to come back to.
+		let reopened = windows.isEmpty ? lastClosed.map { [$0] } ?? [] : windows
+		try? Session(windows: reopened, front: front, restore: restarting || keepWindowsSetting != invertKeepWindows).save()
 		if restarting {
 			let open = Process()
 			open.executableURL = URL(fileURLWithPath: "/usr/bin/open")
