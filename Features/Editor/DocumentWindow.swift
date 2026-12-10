@@ -1228,7 +1228,7 @@ extension DocumentWindow {
 
 	func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 		project == nil ? [.flexibleSpace, Self.findItem]
-			: [Self.titleItem, Self.renameProjectItem, .toggleSidebar, .flexibleSpace, // keeps them together on the left
+			: [Self.titleItem, .flexibleSpace, Self.renameProjectItem, .toggleSidebar, // buttons at the sidebar's right edge
 			   .sidebarTrackingSeparator, .flexibleSpace, Self.findItem,
 			   .inspectorTrackingSeparator, .flexibleSpace, Self.rightPanelItem]
 	}
