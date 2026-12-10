@@ -88,6 +88,27 @@ final class LatteNavigationTests: XCTestCase {
 		XCTAssertEqual(found("{include me^nu from '../@layout.latte'}"), ["Presentation/@layout.latte:menu"])
 	}
 
+	/// The broken links of a template as `kind:text`.
+	private func broken(_ template: String, in path: String = "app/Presentation/Product/show.latte") -> [String] {
+		let source = Array(template.utf8)
+		return navigation.brokenLinks(source: source, path: path).map {
+			"\($0.kind):" + String(decoding: source[$0.range], as: UTF8.self)
+		}
+	}
+
+	func testBrokenLinks() {
+		XCTAssertEqual(broken("<a n:href=\"show $id\">{link edit}{link Product:default}{plink :Admin:Product:show}{link logout!}"), [])
+		XCTAssertEqual(broken("{link $x}{link this}{link Product:$a}{link menu-pick!}{link //Product:show}"), [])
+		XCTAssertEqual(broken("{link Missing:show}"), ["unknownPresenter:Missing:show"])
+		XCTAssertEqual(broken("<a n:href=\"nope\">"), ["unknownAction:nope"])
+		XCTAssertEqual(broken("{link Product:nope}"), ["unknownAction:Product:nope"])
+		XCTAssertEqual(broken("{link nope!}"), ["unknownSignal:nope!"])
+		// A control has no actions, and a template of no presenter no links to judge.
+		XCTAssertEqual(broken("{link pick!}{link nope}", in: "app/Components/MenuControl.latte"), [])
+		XCTAssertEqual(broken("{link nope!}", in: "app/Components/MenuControl.latte"), ["unknownSignal:nope!"])
+		XCTAssertEqual(broken("{link nope}", in: "app/Presentation/@layout.latte"), [])
+	}
+
 	func testLinks() {
 		XCTAssertEqual(found("<a n:href=\"sh^ow $id\">"), ["Product/ProductPresenter.php:actionShow", "Product/ProductPresenter.php:renderShow"])
 		XCTAssertEqual(found("{link Product:^}"), ["Product/ProductPresenter.php:renderDefault"])

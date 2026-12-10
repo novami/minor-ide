@@ -665,6 +665,7 @@ nonisolated extension L10n {
 			"noDiff": "A binary or very large file has no comparison.",
 			"noHistory": "This file has no commits yet.",
 			"noRepository": "Not a Git repository.",
+			"noRepositoryHistory": "This repository has no commits yet.",
 			"noRepositoryTitle": "No Repository",
 			"notCommitted": "Not committed yet",
 			"openFile": "Open File",
@@ -675,6 +676,7 @@ nonisolated extension L10n {
 			"push": "Push",
 			"pushing": "Pushing…",
 			"renamed": "Renamed",
+			"repositoryHistory": "Repository History",
 			"restricted": "Git does not run in Restricted Mode.",
 			"showChanges": "Show Changes",
 			"showDiff": "Compare with Last Commit",
@@ -726,7 +728,32 @@ nonisolated extension L10n {
 			"menu": "Include Parts in Commit",
 			"none": "This file has no text changes that can be split into parts.",
 			"notIncluded": "Not included",
-			"remove": "Remove"
+			"remove": "Remove",
+			"split": "Split"
+		},
+		"interactiveRebase": {
+			"actionDrop": "Drop",
+			"actionFixup": "Fixup",
+			"actionPick": "Pick",
+			"actionReword": "Reword",
+			"actionSquash": "Squash",
+			"changed": "The commits changed since the list was shown. Open the window again.",
+			"commits": "Last commits:",
+			"detached": "Check out a branch first. A detached HEAD cannot be rebased here.",
+			"detail": "The commits are replayed in this order, from the top. Until the rebase is finished it can be aborted from the branch menu, and the previous state stays reachable through ORIG_HEAD and the reflog.",
+			"emptyMessage": "A reworded commit needs a message.",
+			"hasMerges": "These commits include a merge commit, which an interactive rebase would drop. Choose fewer commits.",
+			"inProgress": "Finish or abort the rebase in progress first.",
+			"moveDown": "Move Down",
+			"moveUp": "Move Up",
+			"newMessage": "New message",
+			"none": "There are no commits to rearrange here.",
+			"nothingToSquashInto": "The first commit has none before it to be squashed into.",
+			"pushedDetail": "{count} of these commits are already on the remote. A push is then refused, because this app never forces one. That has to be done in a terminal.",
+			"question": "Rewrite these commits?",
+			"start": "Start Rebase",
+			"title": "Interactive Rebase",
+			"tooMany": "At most {count} commits can be rearranged at once."
 		},
 		"languageServers": {
 			"install": "Install",
@@ -914,8 +941,11 @@ nonisolated extension L10n {
 			"expectedVariable": "Expected a variable.",
 			"timeLimit": "The file takes too long to check. Later errors are not shown.",
 			"tooDeep": "The code is nested too deeply to check.",
+			"unknownAction": "No action or template for the link “{name}”.",
 			"unknownClass": "Unknown class “{name}”.",
 			"unknownFunction": "Unknown function “{name}”.",
+			"unknownPresenter": "Unknown presenter “{name}”.",
+			"unknownSignal": "No signal handler for the link “{name}”.",
 			"unusedImport": "Unused import “{name}”."
 		},
 		"phpstan": {
@@ -1747,6 +1777,7 @@ nonisolated public enum Strings {
 		public static var noDiff: String { L10n.string("git.noDiff") }
 		public static var noHistory: String { L10n.string("git.noHistory") }
 		public static var noRepository: String { L10n.string("git.noRepository") }
+		public static var noRepositoryHistory: String { L10n.string("git.noRepositoryHistory") }
 		public static var noRepositoryTitle: String { L10n.string("git.noRepositoryTitle") }
 		public static var notCommitted: String { L10n.string("git.notCommitted") }
 		public static var openFile: String { L10n.string("git.openFile") }
@@ -1757,6 +1788,7 @@ nonisolated public enum Strings {
 		public static var push: String { L10n.string("git.push") }
 		public static var pushing: String { L10n.string("git.pushing") }
 		public static var renamed: String { L10n.string("git.renamed") }
+		public static var repositoryHistory: String { L10n.string("git.repositoryHistory") }
 		public static var restricted: String { L10n.string("git.restricted") }
 		public static var showChanges: String { L10n.string("git.showChanges") }
 		public static var showDiff: String { L10n.string("git.showDiff") }
@@ -1809,6 +1841,31 @@ nonisolated public enum Strings {
 		public static var none: String { L10n.string("hunks.none") }
 		public static var notIncluded: String { L10n.string("hunks.notIncluded") }
 		public static var remove: String { L10n.string("hunks.remove") }
+		public static var split: String { L10n.string("hunks.split") }
+	}
+	nonisolated public enum interactiveRebase {
+		public static var actionDrop: String { L10n.string("interactiveRebase.actionDrop") }
+		public static var actionFixup: String { L10n.string("interactiveRebase.actionFixup") }
+		public static var actionPick: String { L10n.string("interactiveRebase.actionPick") }
+		public static var actionReword: String { L10n.string("interactiveRebase.actionReword") }
+		public static var actionSquash: String { L10n.string("interactiveRebase.actionSquash") }
+		public static var changed: String { L10n.string("interactiveRebase.changed") }
+		public static var commits: String { L10n.string("interactiveRebase.commits") }
+		public static var detached: String { L10n.string("interactiveRebase.detached") }
+		public static var detail: String { L10n.string("interactiveRebase.detail") }
+		public static var emptyMessage: String { L10n.string("interactiveRebase.emptyMessage") }
+		public static var hasMerges: String { L10n.string("interactiveRebase.hasMerges") }
+		public static var inProgress: String { L10n.string("interactiveRebase.inProgress") }
+		public static var moveDown: String { L10n.string("interactiveRebase.moveDown") }
+		public static var moveUp: String { L10n.string("interactiveRebase.moveUp") }
+		public static var newMessage: String { L10n.string("interactiveRebase.newMessage") }
+		public static var none: String { L10n.string("interactiveRebase.none") }
+		public static var nothingToSquashInto: String { L10n.string("interactiveRebase.nothingToSquashInto") }
+		public static func pushedDetail(count: some CustomStringConvertible) -> String { L10n.string("interactiveRebase.pushedDetail", ["count": .text(String(describing: count))]) }
+		public static var question: String { L10n.string("interactiveRebase.question") }
+		public static var start: String { L10n.string("interactiveRebase.start") }
+		public static var title: String { L10n.string("interactiveRebase.title") }
+		public static func tooMany(count: some CustomStringConvertible) -> String { L10n.string("interactiveRebase.tooMany", ["count": .text(String(describing: count))]) }
 	}
 	nonisolated public enum languageServers {
 		public static var install: String { L10n.string("languageServers.install") }
@@ -1993,8 +2050,11 @@ nonisolated public enum Strings {
 		public static var expectedVariable: String { L10n.string("phpSyntax.expectedVariable") }
 		public static var timeLimit: String { L10n.string("phpSyntax.timeLimit") }
 		public static var tooDeep: String { L10n.string("phpSyntax.tooDeep") }
+		public static func unknownAction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownAction", ["name": .text(String(describing: name))]) }
 		public static func unknownClass(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownClass", ["name": .text(String(describing: name))]) }
 		public static func unknownFunction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownFunction", ["name": .text(String(describing: name))]) }
+		public static func unknownPresenter(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownPresenter", ["name": .text(String(describing: name))]) }
+		public static func unknownSignal(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownSignal", ["name": .text(String(describing: name))]) }
 		public static func unusedImport(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedImport", ["name": .text(String(describing: name))]) }
 	}
 	nonisolated public enum phpstan {

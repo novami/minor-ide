@@ -3,6 +3,8 @@
 nonisolated public struct PHPInspection: Equatable, Sendable {
 	public enum Kind: Equatable, Sendable {
 		case unusedImport, unknownClass, unknownFunction
+		/// Links of a Latte template (`LatteNavigation.brokenLinks`).
+		case unknownPresenter, unknownAction, unknownSignal
 	}
 
 	public let kind: Kind

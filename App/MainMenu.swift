@@ -211,10 +211,12 @@ enum MainMenu {
 			m.item(Strings.git.newBranch.withEllipsis, #selector(DocumentWindow.gitNewBranch(_:)))
 			m.addItem(.separator())
 			m.item(Strings.cherryPick.title.withEllipsis, #selector(DocumentWindow.gitCherryPick(_:)))
+			m.item(Strings.interactiveRebase.title.withEllipsis, #selector(DocumentWindow.gitInteractiveRebase(_:)))
 			m.item(Strings.stash.stashChanges.withEllipsis, #selector(DocumentWindow.gitStash(_:)))
 			m.item(Strings.stash.title.withEllipsis, #selector(DocumentWindow.gitShowStashes(_:)))
 			m.addItem(.separator())
 			m.item(Strings.git.history.withEllipsis, #selector(DocumentWindow.showGitHistory(_:)))
+			m.item(Strings.git.repositoryHistory.withEllipsis, #selector(DocumentWindow.showRepositoryHistory(_:)))
 			m.item(Strings.git.blame.withEllipsis, #selector(DocumentWindow.showGitBlame(_:)))
 			m.item(Strings.compare.withBranch.withEllipsis, #selector(DocumentWindow.compareWithBranch(_:)))
 		}

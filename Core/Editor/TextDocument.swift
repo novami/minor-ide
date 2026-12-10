@@ -26,6 +26,8 @@ public final class TextDocument {
 	var phpInspection: (@Sendable (PHPSyntaxTree) -> [PHPInspection])?
 	/// The same for the classes a NEON file names.
 	var neonInspection: (@Sendable ([UInt8]) -> [PHPInspection])?
+	/// The same for the links a Latte template writes.
+	var latteInspection: (@Sendable ([UInt8]) async -> [PHPInspection])?
 	var syntaxCheck: Task<Void, Never>?
 	/// Semantic tokens by line, empty when there are none (SemanticTokens.swift).
 	var semanticLines: [[Token]] = []

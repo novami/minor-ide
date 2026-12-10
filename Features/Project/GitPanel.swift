@@ -50,6 +50,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private var stashWindow: StashWindow?
 	private var hunkWindows: [String: StageHunksWindow] = [:]
 	private var cherryPickWindow: CherryPickWindow?
+	private var rebaseWindow: RebaseWindow?
 
 	init(project: Project) {
 		self.project = project
@@ -588,6 +589,20 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		}
 		picker.onClose = { [weak self] in self?.cherryPickWindow = nil }
 		cherryPickWindow = picker
+	}
+
+	/// Git › Interactive Rebase…
+	@objc func showInteractiveRebase(_ sender: Any?) {
+		guard project.isTrusted, isRepository, !busy, let root, let current = state.branch,
+		      !isMerging, !isCherryPicking, !isRebasing else { return }
+		if let rebaseWindow { return rebaseWindow.window.makeKeyAndOrderFront(nil) }
+		let editor = RebaseWindow(root: root, branch: current, upstream: state.upstream, count: state.ahead > 0 ? state.ahead : 5)
+		editor.onStart = { [weak self] base, plan in
+			guard let self, saveProject() else { return }
+			perform { $0.rebase(since: base, plan: plan, in: $1) }
+		}
+		editor.onClose = { [weak self] in self?.rebaseWindow = nil }
+		rebaseWindow = editor
 	}
 
 	@objc private func pickLocal(_ sender: NSMenuItem) {

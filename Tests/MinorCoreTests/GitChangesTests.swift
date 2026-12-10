@@ -62,6 +62,34 @@ final class GitChangesTests: XCTestCase {
 		if case .success = git.apply(open.hunks[1], of: open, staged: true, in: root) { XCTFail("unstaged a missing hunk") }
 	}
 
+	func testSplitHunk() throws {
+		let base = (1...20).map { "line \($0)" }
+		try write("s.txt", base.joined(separator: "\n") + "\n")
+		_ = try git.stage(["s.txt"], in: root).get()
+		_ = try git.commit(message: "base", amend: false, in: root).get()
+		var edited = base
+		edited[3] = "four"
+		edited[6] = "seven"
+		edited.remove(at: 9)
+		try write("s.txt", edited.joined(separator: "\n") + "\n")
+
+		let open = try git.hunks(of: "s.txt", staged: false, in: root).get()
+		XCTAssertEqual(open.hunks.count, 1)
+		let parts = open.splitting(at: 0)
+		XCTAssertEqual(parts.hunks.count, 3)
+		// One hunk with a single change cannot be split further.
+		XCTAssertEqual(GitHunks.split(parts.hunks[0]), [parts.hunks[0]])
+		_ = try git.apply(parts.hunks[1], of: parts, staged: false, in: root).get()
+		var one = base
+		one[6] = "seven"
+		XCTAssertEqual(git.contents(path: "s.txt", at: "", in: root), Data((one.joined(separator: "\n") + "\n").utf8))
+		// What is left in the index can be taken out again, and the file stays as edited.
+		let staged = try git.hunks(of: "s.txt", staged: true, in: root).get()
+		_ = try git.apply(staged.hunks[0], of: staged, staged: true, in: root).get()
+		XCTAssertEqual(git.contents(path: "s.txt", at: "", in: root), git.headContents(path: "s.txt", in: root))
+		XCTAssertEqual(read("s.txt"), edited.joined(separator: "\n") + "\n")
+	}
+
 	func testStageUnstageAndCommit() throws {
 		try write("a b*.txt", "one\n")
 		XCTAssertEqual(try changes(), [GitChange(path: "a b*.txt", original: nil, kind: .untracked, staging: .none,

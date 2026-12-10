@@ -220,6 +220,20 @@ extension Project {
 			}
 			doc.text.scheduleSyntaxCheck()
 		}
+		if url.pathExtension == "latte" {
+			let context = PHPContext(indexer: indexer, paths: paths, url: url)
+			doc.text.latteInspection = { source in
+				guard indexer.knowsAllNames else { return [] }
+				let query = await MainActor.run { context.query() }
+				let files = await withCheckedContinuation { done in
+					indexer.templatesAndCode { done.resume(returning: $0) }
+				}
+				return await Task.detached(priority: .utility) {
+					query.brokenLinks(in: Rope(bytes: source), files: files)
+				}.value
+			}
+			doc.text.scheduleSyntaxCheck()
+		}
 		guard PHPAutoload.isPHP(url.lastPathComponent) else { return }
 		doc.text.phpInspection = { tree in
 			PHPInspection.problems(in: tree, path: path, index: indexer.index, unknownNames: indexer.knowsAllNames)
@@ -268,8 +282,12 @@ nonisolated private struct PHPQuery: Sendable {
 		}
 	}
 
-	func targets(at offset: Int, in rope: Rope, files: [String],
-	             _ find: (LatteNavigation, Int, [UInt8], String) -> [LatteNavigation.Target]) -> [NavigationTarget] {
+	/// The links of the template `rope` that lead nowhere.
+	func brokenLinks(in rope: Rope, files: [String]) -> [PHPInspection] {
+		navigation(for: rope, files: files).0.brokenLinks(source: rope.bytes(in: 0..<rope.byteCount), path: path)
+	}
+
+	private func navigation(for rope: Rope, files: [String]) -> (LatteNavigation, (String) -> Rope?) {
 		var ropes = open
 		ropes[path] = rope
 		func text(of file: String) -> Rope? {
@@ -281,8 +299,14 @@ nonisolated private struct PHPQuery: Sendable {
 		let navigation = LatteNavigation(files: Set(files + [path]), index: index) { file in
 			text(of: file).map { $0.bytes(in: 0..<$0.byteCount) }
 		}
+		return (navigation, text)
+	}
+
+	func targets(at offset: Int, in rope: Rope, files: [String],
+	             _ find: (LatteNavigation, Int, [UInt8], String) -> [LatteNavigation.Target]) -> [NavigationTarget] {
+		let (navigation, read) = navigation(for: rope, files: files)
 		return find(navigation, offset, rope.bytes(in: 0..<rope.byteCount), path).compactMap { target in
-			guard let text = text(of: target.path), target.range.upperBound <= text.byteCount else { return nil }
+			guard let text = read(target.path), target.range.upperBound <= text.byteCount else { return nil }
 			return NavigationTarget(url: url(of: target.path), bytes: target.range, in: text)
 		}
 	}

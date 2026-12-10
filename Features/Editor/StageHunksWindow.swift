@@ -14,7 +14,7 @@ final class StageHunksWindow: NSObject, NSWindowDelegate {
 	private let path: String
 	private let mode = NSSegmentedControl(labels: [Strings.hunks.notIncluded, Strings.hunks.included],
 	                                      trackingMode: .selectOne, target: nil, action: nil)
-	private let list = NSStackView()
+	private let list = TopStackView()
 	private let scroll = NSScrollView()
 	private let emptyLabel = NSTextField(wrappingLabelWithString: Strings.hunks.none)
 	private var current = GitHunks(preamble: Data(), hunks: [])
@@ -111,7 +111,15 @@ final class StageHunksWindow: NSObject, NSWindowDelegate {
 		button.tag = index
 		button.controlSize = .small
 		button.bezelStyle = .push
-		let header = NSStackView(views: [title, button])
+		var views: [NSView] = [title, button]
+		if GitHunks.split(hunk).count > 1 {
+			let split = NSButton(title: Strings.hunks.split, target: self, action: #selector(split(_:)))
+			split.tag = index
+			split.controlSize = .small
+			split.bezelStyle = .push
+			views.append(split)
+		}
+		let header = NSStackView(views: views)
 		header.spacing = 12
 		let body = NSTextField(labelWithAttributedString: Self.text(hunk))
 		body.isSelectable = true
@@ -139,6 +147,15 @@ final class StageHunksWindow: NSObject, NSWindowDelegate {
 		return text
 	}
 
+	@objc private func split(_ sender: NSButton) {
+		guard !busy else { return }
+		let offset = scroll.contentView.bounds.origin
+		show(current.splitting(at: sender.tag))
+		// The parts take the place of the hunk, the list stays where it was.
+		list.layoutSubtreeIfNeeded()
+		scroll.contentView.scroll(to: offset)
+	}
+
 	@objc private func apply(_ sender: NSButton) {
 		guard !busy, current.hunks.indices.contains(sender.tag), prepare?() ?? true else { return }
 		busy = true
@@ -158,4 +175,9 @@ final class StageHunksWindow: NSObject, NSWindowDelegate {
 			reload()
 		}
 	}
+}
+
+/// A stack that starts at the top of its scroll view, also when it is shorter than that.
+private final class TopStackView: NSStackView {
+	override var isFlipped: Bool { true }
 }

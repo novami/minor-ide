@@ -45,6 +45,11 @@ extension AppDelegate {
 			NSApp.terminate(nil)
 			return true
 		}
+		if args.first == "--snapshot", args.count >= 2, let file = ProcessInfo.processInfo.environment["MINORIDE_GIT"] {
+			snapshotGitWindows(of: URL(fileURLWithPath: file), to: args[args.startIndex + 1])
+			NSApp.terminate(nil)
+			return true
+		}
 		if args.first == "--snapshot", args.count >= 2 {
 			EditorView.wrapsLines = ProcessInfo.processInfo.environment["MINORIDE_WRAP"] != nil
 			let size = ProcessInfo.processInfo.environment["MINORIDE_FONT_SIZE"].flatMap(Double.init)
@@ -61,6 +66,26 @@ extension AppDelegate {
 			return true
 		}
 		return false
+	}
+
+	/// MINORIDE_GIT=<changed file at the root of a repository> opens Repository History, Interactive
+	/// Rebase and Include Parts in Commit and saves them as <png>-log.png, -rebase.png and -hunks.png.
+	private func snapshotGitWindows(of file: URL, to path: String) {
+		// Controls drawn into a bitmap have no window behind them, dark text on nothing stays readable.
+		NSApp.appearance = NSAppearance(named: .aqua)
+		let root = file.deletingLastPathComponent()
+		let history = GitHistoryWindow(file: file, wholeRepository: true)
+		let rebase = RebaseWindow(root: root, branch: "main", upstream: nil, count: 3)
+		let hunks = StageHunksWindow(root: root, path: file.lastPathComponent)
+		RunLoop.main.run(until: Date().addingTimeInterval(8))
+		for (window, name) in [(history.window, "log"), (rebase.window, "rebase"), (hunks.window, "hunks")] {
+			window.displayIfNeeded()
+			guard let content = window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { continue }
+			content.cacheDisplay(in: content.bounds, to: rep)
+			print(name, window.title, window.subtitle, NSStringFromSize(content.bounds.size))
+			try? rep.representation(using: .png, properties: [:])?
+				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(name).png")))
+		}
 	}
 
 	/// Gutter and visible text composed by hand (cacheDisplay of the scroll view ignores the
