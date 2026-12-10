@@ -135,8 +135,15 @@ struct GeneralSettingsView: View {
 		AppDelegate.loadEditorSettings()
 	}
 
+	@AppStorage(AppDelegate.reopenKey) private var reopensLastProject = true
+
 	var body: some View {
 		Form {
+			Section {
+				Toggle(Strings.settings.reopenLastProject, isOn: $reopensLastProject)
+				Text(Strings.settings.reopenLastProjectInfo)
+					.font(.callout).foregroundStyle(.secondary)
+			}
 			Section {
 				Picker(Strings.settings.language, selection: Binding(
 					get: { AppLanguage.preference(store.file) ?? "" },

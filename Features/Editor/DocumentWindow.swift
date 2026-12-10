@@ -24,6 +24,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	private(set) var sidebar: ProjectSidebar?
 	/// Split items of a project window: sidebar, right panel (an AppKit inspector item), bottom panel.
 	private var panels: (side: NSSplitViewItem, inspector: NSSplitViewItem, bottom: NSSplitViewItem)?
+	/// The name of the file or project in the toolbar of a project window.
+	let titleLabel = NSTextField(labelWithString: "")
 	private var panelSplitViews: [NSSplitView] = []
 	private var bottomPanel: PanelView?
 	private var rightPanel: PanelView?
@@ -121,6 +123,9 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			panels = (sideItem, inspectorItem, bottomItem)
 			panelSplitViews = [split.splitView, center.splitView]
 			window.contentViewController = split
+			// The title is a toolbar item of its own width. The system's title keeps a wide
+			// minimum, which leaves a gap between a short name and the buttons next to it.
+			window.titleVisibility = .hidden
 			window.setContentSize(NSSize(width: 1300, height: 800))
 			window.tabbingMode = .preferred
 			window.tabbingIdentifier = "project:" + project.url.path
@@ -1135,6 +1140,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		let doc = document
 		let name = doc.url?.lastPathComponent ?? project?.name ?? Strings.window.untitled
 		window.title = name
+		titleLabel.stringValue = name
+		titleLabel.toolTip = doc.url?.path ?? project?.url.path
 		statusBar.update()
 		window.representedURL = doc.url
 		window.tab.title = project.map { doc.url == nil ? $0.name : name } ?? name
@@ -1215,12 +1222,14 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 
 extension DocumentWindow {
 	static let findItem = NSToolbarItem.Identifier("find")
+	static let titleItem = NSToolbarItem.Identifier("title")
 	static let rightPanelItem = NSToolbarItem.Identifier("rightPanel")
 	static let renameProjectItem = NSToolbarItem.Identifier("renameProject")
 
 	func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 		project == nil ? [.flexibleSpace, Self.findItem]
-			: [.toggleSidebar, .sidebarTrackingSeparator, Self.renameProjectItem, .flexibleSpace, Self.findItem,
+			: [Self.titleItem, Self.renameProjectItem, .toggleSidebar, .flexibleSpace, // keeps them together on the left
+			   .sidebarTrackingSeparator, .flexibleSpace, Self.findItem,
 			   .inspectorTrackingSeparator, .flexibleSpace, Self.rightPanelItem]
 	}
 
@@ -1240,6 +1249,17 @@ extension DocumentWindow {
 			item.label = Strings.panel.rightPanel
 			item.view = button
 			updatePanelButtons()
+			return item
+		}
+		if id == Self.titleItem {
+			titleLabel.font = .titleBarFont(ofSize: 15)
+			titleLabel.lineBreakMode = .byTruncatingMiddle
+			titleLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 220).isActive = true
+			titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+			let item = NSToolbarItem(itemIdentifier: id)
+			item.view = titleLabel
+			item.isBordered = false
+			item.visibilityPriority = .high
 			return item
 		}
 		if id == Self.renameProjectItem {

@@ -857,6 +857,8 @@
 		"pinEnclosingLinesInfo": "Při posouvání zůstanou nad textem připnuté řádky, které otevírají okolní třídu, funkci a bloky. Kliknutím na řádek na něj přejdete.",
 		"removeAllLines": "Odstranit ze všech řádků",
 		"removeEditedLines": "Odstranit z upravených řádků",
+		"reopenLastProject": "Po spuštění otevřít poslední projekt",
+		"reopenLastProjectInfo": "Okna otevřená při ukončení se při dalším spuštění vrátí.",
 		"restartInfo": "Otevřená okna se po restartu vrátí. Na neuložené změny se aplikace nejdřív zeptá.",
 		"restartNow": "Restartovat nyní",
 		"restartQuestion": "Restartovat MinorIDE a změnit jazyk?",

@@ -17,6 +17,9 @@ final class PanelView: NSView {
 	private let defaultsKey: String
 	/// Views of sections that have content (the rest show their empty state).
 	private var contents: [Int: () -> NSView] = [:]
+	/// The width of the picker with its titles, and whether it shows icons only for lack of it.
+	private var titledWidth: CGFloat = 0
+	private var compact = false
 
 	/// `leading` puts the section picker at the leading edge instead of the middle. `hide` is
 	/// sent up the responder chain by the Hide button at the trailing edge of the header.
@@ -27,11 +30,13 @@ final class PanelView: NSView {
 		picker = NSSegmentedControl(labels: sections.map(\.title), trackingMode: .selectOne, target: nil, action: nil)
 		super.init(frame: .zero)
 		for (i, s) in sections.enumerated() {
-			picker.setImage(NSImage(systemSymbolName: s.symbol, accessibilityDescription: nil), forSegment: i)
+			picker.setImage(NSImage(systemSymbolName: s.symbol, accessibilityDescription: s.title), forSegment: i)
 			picker.setImageScaling(.scaleProportionallyDown, forSegment: i)
 		}
 		picker.segmentStyle = .automatic
 		picker.controlSize = .small
+		// The titles must not set the narrowest width of the window, or the side panels are pushed out of it.
+		picker.setContentCompressionResistancePriority(.defaultLow - 1, for: .horizontal)
 		picker.target = self
 		picker.action = #selector(picked(_:))
 		picker.setAccessibilityLabel(label)
@@ -71,6 +76,20 @@ final class PanelView: NSView {
 
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("not supported") }
+
+	override func layout() {
+		if titledWidth == 0 { titledWidth = picker.intrinsicContentSize.width }
+		// 44 for the margins and the Hide button.
+		let narrow = bounds.width > 0 && titledWidth + 44 > bounds.width
+		if narrow != compact {
+			compact = narrow
+			for (i, section) in sections.enumerated() {
+				picker.setLabel(narrow ? "" : section.title, forSegment: i)
+				picker.setToolTip(narrow ? section.title : nil, forSegment: i)
+			}
+		}
+		super.layout()
+	}
 
 	var selected: Int { picker.selectedSegment }
 

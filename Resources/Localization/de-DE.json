@@ -809,6 +809,8 @@
 		"pinEnclosingLinesInfo": "Beim Scrollen bleiben die Zeilen, die die umgebende Klasse, Funktion und Blöcke öffnen, über dem Text fixiert. Klicken Sie auf eine Zeile, um dorthin zu springen.",
 		"removeAllLines": "Aus allen Zeilen entfernen",
 		"removeEditedLines": "Aus bearbeiteten Zeilen entfernen",
+		"reopenLastProject": "Beim Start das letzte Projekt öffnen",
+		"reopenLastProjectInfo": "Die beim Beenden geöffneten Fenster kehren beim nächsten Start zurück.",
 		"restartInfo": "Geöffnete Fenster kehren nach dem Neustart zurück. Zuvor werden Sie nach nicht gesicherten Änderungen gefragt.",
 		"restartNow": "Jetzt neu starten",
 		"restartQuestion": "MinorIDE neu starten, um die Sprache zu ändern?",

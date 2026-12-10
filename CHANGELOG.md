@@ -2,6 +2,14 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- Fixed: choosing a place in the menu of usages (a middle click or ⌘ click on a declaration) did nothing instead of opening it, and could crash the app.
+- Fixed: opening a file could push the right panel out of the window. The sections of the bottom panel show icons only when their titles do not fit.
+- The last project is reopened at launch, Settings › General switches it off.
+- The name of the file, the Rename Project button and the sidebar button are together at the left of the toolbar.
+- The SQL section says what is missing instead of showing an empty grid.
+
 ## 0.4.10 - 2026-12-10
 
 - Diffs show line numbers, mark the changed words of a line and give only the name of a file instead of its technical header.

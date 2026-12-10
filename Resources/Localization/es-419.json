@@ -809,6 +809,8 @@
 		"pinEnclosingLinesInfo": "Al desplazarte, las líneas que abren la clase, la función y los bloques contenedores quedan fijadas sobre el texto. Haz clic en una para ir a ella.",
 		"removeAllLines": "Quitar de todas las líneas",
 		"removeEditedLines": "Quitar de las líneas editadas",
+		"reopenLastProject": "Abrir el último proyecto al iniciar",
+		"reopenLastProjectInfo": "Las ventanas abiertas al salir vuelven en el siguiente inicio.",
 		"restartInfo": "Las ventanas abiertas vuelven tras el reinicio. Primero se te pregunta por los cambios sin guardar.",
 		"restartNow": "Reiniciar ahora",
 		"restartQuestion": "¿Reiniciar MinorIDE para cambiar el idioma?",

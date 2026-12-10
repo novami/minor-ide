@@ -300,11 +300,13 @@ nonisolated final class MenuAction: NSMenuItem {
 
 	init(_ title: String, _ run: @escaping () -> Void) {
 		self.run = run
-		super.init(title: title, action: #selector(perform(_:)), keyEquivalent: "")
+		super.init(title: title, action: #selector(choose(_:)), keyEquivalent: "")
 		target = self
 	}
 
 	required init(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-	@objc @MainActor private func perform(_ sender: Any?) { run() }
+	// Not named `perform`: the selector then meant NSObject's performSelector:, which took
+	// the menu item for a selector and raised an exception instead of running the closure.
+	@objc @MainActor private func choose(_ sender: Any?) { run() }
 }

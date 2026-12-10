@@ -857,6 +857,8 @@
 		"pinEnclosingLinesInfo": "Podczas przewijania wiersze otwierające nadrzędną klasę, funkcję i bloki pozostają przypięte nad tekstem. Kliknij jeden, aby do niego przejść.",
 		"removeAllLines": "Usuń ze wszystkich wierszy",
 		"removeEditedLines": "Usuń z edytowanych wierszy",
+		"reopenLastProject": "Otwieraj ostatni projekt po uruchomieniu",
+		"reopenLastProjectInfo": "Okna otwarte przy zamykaniu wrócą przy następnym uruchomieniu.",
 		"restartInfo": "Otwarte okna wrócą po ponownym uruchomieniu. Najpierw zostaniesz zapytany o niezapisane zmiany.",
 		"restartNow": "Uruchom ponownie teraz",
 		"restartQuestion": "Uruchomić MinorIDE ponownie, aby zmienić język?",
