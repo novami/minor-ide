@@ -31,7 +31,7 @@ final class CherryPickWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 		self.current = current
 		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 980, height: 620),
 		                  styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-		let scroll = NSTextView.scrollableTextView()
+		let scroll = DiffTextView.scrollableTextView()
 		detail = scroll.documentView as? NSTextView ?? NSTextView()
 		super.init()
 		window.title = Strings.cherryPick.title
@@ -125,7 +125,7 @@ final class CherryPickWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 			guard let git = await ToolsModel.shared.gitTool() else { return }
 			let text = await Task.detached(priority: .userInitiated) { try? git.show(hash, in: root).get() }.value
 			guard current == token else { return }
-			detail.textStorage?.setAttributedString(GitHistoryWindow.colored(text ?? ""))
+			detail.textStorage?.setAttributedString(DiffText.patch(text ?? ""))
 			detail.scrollToBeginningOfDocument(nil)
 		}
 	}

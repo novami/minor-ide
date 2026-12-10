@@ -74,7 +74,12 @@ final class StatusBar: NSView {
 
 		let right = NSStackView(views: [languageServer, restricted, readOnly, language, lineEnding, indentation, encoding])
 		right.spacing = 10
-		let row = NSStackView(views: [bottomPanel, branchView, position, right])
+		right.setHuggingPriority(.required, for: .horizontal)
+		// Takes the free width, so the file's format stays at the right edge.
+		let space = NSView()
+		space.setContentHuggingPriority(.init(1), for: .horizontal)
+		space.setContentCompressionResistancePriority(.init(1), for: .horizontal)
+		let row = NSStackView(views: [bottomPanel, branchView, position, space, right])
 		row.distribution = .fill
 		row.spacing = 12
 		row.edgeInsets = NSEdgeInsets(top: 0, left: 10, bottom: 0, right: 6)

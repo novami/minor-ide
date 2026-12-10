@@ -16,7 +16,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private var rebuilding = false
 	private let listScroll = NSScrollView()
 	private let messageScroll = NSTextView.scrollableTextView()
-	private let diffScroll = NSTextView.scrollableTextView()
+	private let diffScroll = DiffTextView.scrollableTextView()
 	private lazy var diffView = diffScroll.documentView as? NSTextView ?? NSTextView()
 	private var diffToken = 0
 	private lazy var message = messageScroll.documentView as? NSTextView ?? NSTextView()

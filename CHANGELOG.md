@@ -4,6 +4,9 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Diffs mark added and removed lines with a green or red row across the whole width, the same in the Git panel, history, stash, rebase, cherry-pick and comparisons.
+- Fixed: a list in a commit message was colored as removed lines.
+- Fixed: the language, line endings, indentation and encoding in the status bar are aligned to the right.
 - All lists have the same row height and font size, the project tree has slightly taller rows.
 - The database tree shows Indexes, Foreign Keys and Triggers of a table also when there are none, and marks the columns of a foreign key.
 - Files have an icon by their type in the project tree, the Git panel, search results, problems, usages and Open Quickly.

@@ -30,7 +30,7 @@ final class StashWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTa
 		self.root = root
 		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 980, height: 620),
 		                  styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-		let scroll = NSTextView.scrollableTextView()
+		let scroll = DiffTextView.scrollableTextView()
 		detail = scroll.documentView as? NSTextView ?? NSTextView()
 		super.init()
 		window.title = Strings.stash.title
@@ -115,7 +115,7 @@ final class StashWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTa
 			guard let git = await ToolsModel.shared.gitTool() else { return }
 			let text = await Task.detached(priority: .userInitiated) { try? git.stashPatch(ref, in: root).get() }.value
 			guard current == token else { return }
-			detail.textStorage?.setAttributedString(GitHistoryWindow.colored(text.map { String(decoding: $0, as: UTF8.self) } ?? ""))
+			detail.textStorage?.setAttributedString(DiffText.patch(text.map { String(decoding: $0, as: UTF8.self) } ?? ""))
 			detail.scrollToBeginningOfDocument(nil)
 		}
 	}
