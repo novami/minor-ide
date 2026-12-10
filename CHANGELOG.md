@@ -2,6 +2,11 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- Git history of a file and of the repository is no longer limited to 300 commits, older ones load when the list is scrolled to its end.
+- Fixed: comparing two very different large files could take gigabytes of memory.
+
 ## 0.4.9 - 2026-12-10
 
 - Latte: links (`n:href`, `{link}`, `{plink}`) to an unknown presenter, to an action with neither a method nor a template, or to a signal without a `handle` method are marked as warnings. Layouts, variables and components are not judged.

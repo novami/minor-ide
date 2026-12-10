@@ -1,6 +1,6 @@
-/// Line diff (Myers, O((N+M)·D)): the shortest edit script between two line lists, as
-/// runs of equal, deleted and inserted lines. Very different texts (D over `maxEdits`)
-/// fall back to "replace everything".
+/// Line diff (Myers, O((N+M)·D) time, O(N+M) memory): the shortest edit script between two
+/// line lists, as runs of equal, deleted and inserted lines. Between two equal runs the
+/// deletion comes first. Very different texts (D over `maxEdits`) fall back to "replace everything".
 nonisolated public enum LineDiff {
 	public enum Kind: Sendable, Equatable { case equal, delete, insert }
 
@@ -18,51 +18,104 @@ nonisolated public enum LineDiff {
 			ids[line] = ids.count
 			return ids.count - 1
 		}
-		let x = a.map(id), y = b.map(id)
-		let n = x.count, m = y.count
-		let max = min(n + m, maxEdits)
-		var v = [Int](repeating: 0, count: 2 * max + 3) // diagonals -max-1 … max+1
-		var trace: [[Int]] = []
-		let off = max + 1
-		var found = false
-		outer: for d in 0...max {
-			trace.append(v)
-			for k in stride(from: -d, through: d, by: 2) {
-				var i = (k == -d || (k != d && v[off + k - 1] < v[off + k + 1])) ? v[off + k + 1] : v[off + k - 1] + 1
-				var j = i - k
-				while i < n && j < m && x[i] == y[j] { i += 1; j += 1 }
-				v[off + k] = i
-				if i >= n && j >= m { found = true; break outer }
-			}
+		var search = Search(a: a.map(id), b: b.map(id), maxEdits: maxEdits)
+		guard search.compare(0..<a.count, 0..<b.count) else {
+			return runs(equal: [], oldCount: a.count, newCount: b.count)
 		}
-		guard found else {
-			return [Run(kind: .delete, old: 0..<n, new: 0..<0), Run(kind: .insert, old: n..<n, new: 0..<m)].filter { !$0.old.isEmpty || !$0.new.isEmpty }
-		}
-		// Walk the trace back into single-line steps, then merge them into runs.
-		var steps: [(Kind, Int, Int)] = [] // kind, old index, new index
-		var i = n, j = m
-		for d in stride(from: trace.count - 1, through: 0, by: -1) {
-			let v = trace[d], k = i - j
-			let prevK = (k == -d || (k != d && v[off + k - 1] < v[off + k + 1])) ? k + 1 : k - 1
-			let prevI = d == 0 ? 0 : v[off + prevK], prevJ = prevI - prevK
-			while i > prevI && j > prevJ { i -= 1; j -= 1; steps.append((.equal, i, j)) }
-			if d > 0 {
-				if i == prevI { j -= 1; steps.append((.insert, i, j)) } else { i -= 1; steps.append((.delete, i, j)) }
-			}
-		}
+		return runs(equal: search.equal, oldCount: a.count, newCount: b.count)
+	}
+
+	/// The runs of a script given by its equal stretches, in order. All the rest is deleted or inserted.
+	private static func runs(equal: [(old: Int, new: Int, length: Int)], oldCount: Int, newCount: Int) -> [Run] {
 		var runs: [Run] = []
-		for (kind, oi, nj) in steps.reversed() {
-			let old = kind == .insert ? oi..<oi : oi..<(oi + 1)
-			let new = kind == .delete ? nj..<nj : nj..<(nj + 1)
-			if var last = runs.last, last.kind == kind, last.old.upperBound == old.lowerBound, last.new.upperBound == new.lowerBound {
-				last.old = last.old.lowerBound..<old.upperBound
-				last.new = last.new.lowerBound..<new.upperBound
-				runs[runs.count - 1] = last
+		var i = 0, j = 0
+		func skip(to old: Int, _ new: Int) {
+			if old > i { runs.append(Run(kind: .delete, old: i..<old, new: j..<j)) }
+			if new > j { runs.append(Run(kind: .insert, old: old..<old, new: j..<new)) }
+			i = old
+			j = new
+		}
+		for stretch in equal {
+			skip(to: stretch.old, stretch.new)
+			i += stretch.length
+			j += stretch.length
+			let old = stretch.old..<i, new = stretch.new..<j
+			if let last = runs.last, last.kind == .equal {
+				runs[runs.count - 1] = Run(kind: .equal, old: last.old.lowerBound..<i, new: last.new.lowerBound..<j)
 			} else {
-				runs.append(Run(kind: kind, old: old, new: new))
+				runs.append(Run(kind: .equal, old: old, new: new))
 			}
 		}
+		skip(to: oldCount, newCount)
 		return runs
+	}
+
+	/// The divide and conquer form of the algorithm: find the stretch of equal lines in the
+	/// middle of a shortest script, then solve both sides of it.
+	private struct Search {
+		let a: [Int], b: [Int]
+		let maxEdits: Int
+		var equal: [(old: Int, new: Int, length: Int)] = []
+		/// The furthest point on each diagonal, searching from the start and from the end.
+		private var forward: [Int], backward: [Int]
+		private let offset: Int
+
+		init(a: [Int], b: [Int], maxEdits: Int) {
+			self.a = a
+			self.b = b
+			self.maxEdits = maxEdits
+			offset = min((a.count + b.count + 1) / 2, (maxEdits + 1) / 2) + 1
+			forward = [Int](repeating: 0, count: 2 * offset + 1)
+			backward = forward
+		}
+
+		/// False when the two ranges need more than `maxEdits` edits.
+		mutating func compare(_ old: Range<Int>, _ new: Range<Int>) -> Bool {
+			var a0 = old.lowerBound, a1 = old.upperBound, b0 = new.lowerBound, b1 = new.upperBound
+			while a0 < a1 && b0 < b1 && a[a0] == b[b0] { a0 += 1; b0 += 1 }
+			if a0 > old.lowerBound { equal.append((old.lowerBound, new.lowerBound, a0 - old.lowerBound)) }
+			while a0 < a1 && b0 < b1 && a[a1 - 1] == b[b1 - 1] { a1 -= 1; b1 -= 1 }
+			if a0 == a1 || b0 == b1 {
+				guard (a1 - a0) + (b1 - b0) <= maxEdits else { return false }
+			} else {
+				guard let middle = middle(a0..<a1, b0..<b1), compare(a0..<middle.old, b0..<middle.new) else { return false }
+				if middle.length > 0 { equal.append(middle) }
+				guard compare((middle.old + middle.length)..<a1, (middle.new + middle.length)..<b1) else { return false }
+			}
+			if a1 < old.upperBound { equal.append((a1, b1, old.upperBound - a1)) }
+			return true
+		}
+
+		private mutating func middle(_ old: Range<Int>, _ new: Range<Int>) -> (old: Int, new: Int, length: Int)? {
+			let n = old.count, m = new.count, delta = n - m, odd = delta & 1 != 0
+			forward[offset + 1] = 0
+			backward[offset + 1] = 0
+			for d in 0...min((n + m + 1) / 2, offset - 1) {
+				for k in stride(from: -d, through: d, by: 2) {
+					var x = (k == -d || (k != d && forward[offset + k - 1] < forward[offset + k + 1]))
+						? forward[offset + k + 1] : forward[offset + k - 1] + 1
+					let start = x
+					while x < n && x - k < m && a[old.lowerBound + x] == b[new.lowerBound + x - k] { x += 1 }
+					forward[offset + k] = x
+					if odd && abs(delta - k) < d && x + backward[offset + delta - k] >= n {
+						guard 2 * d - 1 <= maxEdits else { return nil }
+						return (old.lowerBound + start, new.lowerBound + start - k, x - start)
+					}
+				}
+				for k in stride(from: -d, through: d, by: 2) {
+					var x = (k == -d || (k != d && backward[offset + k - 1] < backward[offset + k + 1]))
+						? backward[offset + k + 1] : backward[offset + k - 1] + 1
+					let start = x
+					while x < n && x - k < m && a[old.upperBound - 1 - x] == b[new.upperBound - 1 - x + k] { x += 1 }
+					backward[offset + k] = x
+					if !odd && abs(delta - k) <= d && x + forward[offset + delta - k] >= n {
+						guard 2 * d <= maxEdits else { return nil }
+						return (old.upperBound - x, new.upperBound - x + k, x - start)
+					}
+				}
+			}
+			return nil
+		}
 	}
 
 	/// Unified diff text (`-`/`+`/space prefixes, @@ hunk headers, `context` lines around).
