@@ -246,7 +246,7 @@ private final class QuickOpenCell: NSTableCellView {
 
 	func show(path: String, root: URL, query: String) {
 		let url = root.appendingPathComponent(path)
-		icon.image = NSWorkspace.shared.icon(forFile: url.path)
+		FileIcon.show(url.lastPathComponent, in: icon, pointSize: 18)
 		let slash = path.lastIndex(of: "/")
 		let nameStart = slash.map { path.utf8.distance(from: path.utf8.startIndex, to: $0) + 1 } ?? 0
 		let fileName = slash.map { String(path[path.index(after: $0)...]) } ?? path
