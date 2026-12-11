@@ -32,6 +32,26 @@ nonisolated public struct ProjectTrust: Sendable {
 		try save(paths)
 	}
 
+	/// Whether `other` is `folder` or lies inside it. Case is ignored, as on a default Mac volume,
+	/// so that `forget` rather drops too much trust than too little.
+	public static func covers(_ folder: URL, _ other: URL) -> Bool {
+		covers(key: key(folder), other: key(other))
+	}
+
+	private static func covers(key: String, other: String) -> Bool {
+		let key = key.lowercased(), other = other.lowercased()
+		return other == key || other.hasPrefix(key + "/")
+	}
+
+	/// A folder that gets new content (a clone) loses the trust given to what was there before,
+	/// and so does every folder inside it.
+	public func forget(_ folder: URL) throws {
+		let key = Self.key(folder)
+		let paths = load()
+		let kept = paths.filter { !Self.covers(key: key, other: $0) }
+		if kept.count != paths.count { try save(kept) }
+	}
+
 	private struct Store: Codable {
 		var trusted: [String]
 	}

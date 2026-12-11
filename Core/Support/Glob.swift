@@ -19,6 +19,8 @@ nonisolated public struct Glob: Sendable, Equatable {
 	static let maxAlternatives = 1024
 
 	private let alternatives: [[Token]]
+	/// 0 for a pattern that never matches.
+	var alternativeCount: Int { alternatives.count }
 
 	/// `braces`: `{a,b}` and `{1..3}` are alternatives (EditorConfig, language servers).
 	/// `anyDepth`: the pattern may start in any folder.

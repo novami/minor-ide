@@ -34,6 +34,24 @@ final class ProjectTrustTests: XCTestCase {
 		XCTAssertFalse(trust.isTrusted(project))
 	}
 
+	func testForgetDropsTheFolderAndEverythingInside() throws {
+		let dir = try temp()
+		defer { try? FileManager.default.removeItem(at: dir) }
+		let trust = ProjectTrust(storeURL: dir.appendingPathComponent("store/trusted.json"))
+		let project = dir.appendingPathComponent("app")
+		let inside = project.appendingPathComponent("sub")
+		let sibling = dir.appendingPathComponent("app-other")
+		for folder in [inside, sibling] {
+			try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		}
+		for folder in [project, inside, sibling] { try trust.setTrusted(true, folder) }
+		// Deleted and cloned again, possibly with another case.
+		try trust.forget(dir.appendingPathComponent("App"))
+		XCTAssertFalse(trust.isTrusted(project))
+		XCTAssertFalse(trust.isTrusted(inside))
+		XCTAssertTrue(trust.isTrusted(sibling))
+	}
+
 	func testUnreadableStoreTrustsNothing() throws {
 		let dir = try temp()
 		defer { try? FileManager.default.removeItem(at: dir) }

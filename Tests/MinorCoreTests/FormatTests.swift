@@ -105,6 +105,22 @@ final class FormatTests: XCTestCase {
 		XCTAssertNil(f.properties(forRelativePath: "a.md")["charset"])
 	}
 
+	func testEditorConfigStopsAtItsGlobBudget() {
+		let f = EditorConfigFile(parsing: String(repeating: "[{0..1023}]\nindent_size = 2\n", count: 10000))
+		XCTAssertGreaterThan(f.sections.count, 0)
+		XCTAssertLessThan(f.sections.count, 100)
+		// Refused globs cost work too.
+		let refused = EditorConfigFile(parsing: String(repeating: "[{0..1023}{0..1023}]\n", count: 10000))
+		XCTAssertLessThan(refused.sections.count, 100)
+		// Far more sections than any real file has are all kept.
+		XCTAssertEqual(EditorConfigFile(parsing: String(repeating: "[*.{js,ts}]\n", count: 500)).sections.count, 500)
+	}
+
+	func testSettingsNumbersOutOfIntRange() throws {
+		let file = try SettingsFile(json: Data(#"{"format": {"*": {"a": 1e19, "b": -1e300, "c": 2.0, "d": 1.5}}}"#.utf8))
+		XCTAssertEqual(file.format["*"], ["a": "1e+19", "b": "-1e+300", "c": "2", "d": "1.5"])
+	}
+
 	func testEditorConfigHierarchy() {
 		let files = [
 			"/repo/.editorconfig": "root = true\n[*]\nindent_size = 4\nend_of_line = lf\n",

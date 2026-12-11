@@ -8,14 +8,24 @@ nonisolated public struct EditorConfigFile: Sendable {
 		let pattern: Glob
 	}
 
+	/// What the globs of one file may cost: alternatives × length, summed. Sections past it are
+	/// ignored, so a hostile file cannot fill the memory. Real files use a tiny part.
+	static let globBudget = 1 << 18
+
 	public var root = false
 	public var sections: [Section] = []
 
 	public init(parsing text: String) {
 		var glob: String?
 		var props: [String: String] = [:]
+		var budget = Self.globBudget
 		func flush() {
-			if let g = glob { sections.append(Section(glob: g, properties: props, pattern: EditorConfigFile.pattern(for: g))) }
+			guard let g = glob, budget > 0 else { return }
+			let pattern = EditorConfigFile.pattern(for: g)
+			// A glob refused for too many alternatives was still expanded up to the limit.
+			let alternatives = pattern.alternativeCount == 0 ? Glob.maxAlternatives : pattern.alternativeCount
+			budget -= alternatives * max(1, g.unicodeScalars.count)
+			sections.append(Section(glob: g, properties: props, pattern: pattern))
 		}
 		for raw in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
 			let line = raw.trimmingCharacters(in: .whitespaces)

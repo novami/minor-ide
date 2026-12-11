@@ -122,13 +122,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	/// binary file or a read error.
 	private func loadText(_ url: URL) -> FileDocument? {
 		if let open = FileDocument.document(for: url) { return open }
-		if let handle = try? FileHandle(forReadingFrom: url) {
-			let head = (try? handle.read(upToCount: 8192)) ?? Data()
-			try? handle.close()
-			if TextFile.looksBinary(head) {
-				refuseBinary(url)
-				return nil
-			}
+		// Only a regular file is sniffed: a FIFO or a link to a device would block for good.
+		// `load` refuses those.
+		if let head = BoundedRead.head(url, count: 8192), TextFile.looksBinary(head) {
+			refuseBinary(url)
+			return nil
 		}
 		do {
 			return try FileDocument.load(url)
@@ -483,9 +481,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		guard cloneSheet == nil, let window = NSApp.keyWindow ?? NSApp.windows.first(where: \.isVisible) else { return }
 		let sheet = CloneSheet()
 		cloneSheet = sheet
-		sheet.begin(on: window) { [weak self] folder in
+		sheet.begin(on: window, distrust: { [weak self] folder in try self?.distrust(folder) }, onDone: { [weak self] folder in
 			self?.open(folder)
-		}
+		})
 		cloneObserver = NotificationCenter.default.addObserver(forName: NSWindow.didEndSheetNotification, object: window, queue: .main) { [weak self] _ in
 			MainActor.assumeIsolated {
 				guard let self else { return }
@@ -497,6 +495,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	}
 
 	private var cloneObserver: NSObjectProtocol?
+
+	/// A clone starts in Restricted Mode, even where a trusted folder of the same path was before.
+	private func distrust(_ folder: URL) throws {
+		try ProjectTrust().forget(folder)
+		for project in projects where project.isTrusted && ProjectTrust.covers(folder, project.url) {
+			try project.setTrusted(false)
+		}
+	}
 
 	@objc func showWelcome(_ sender: Any?) {
 		WelcomeWindow.shared.target = self
