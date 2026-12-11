@@ -1174,5 +1174,17 @@
 		"unexpectedEnd": "Neočekávaný konec souboru.",
 		"unterminatedComment": "Komentář není uzavřený.",
 		"unterminatedString": "Řetězec není uzavřený."
+	},
+	"quickActions": {
+		"constructor": "Vygenerovat konstruktor",
+		"gettersAndSetters": "Vygenerovat gettery a settery",
+		"implementMethods": {
+			"one": "Implementovat {count} metodu",
+			"few": "Implementovat {count} metody",
+			"many": "Implementovat {count} metody",
+			"other": "Implementovat {count} metod"
+		},
+		"importClass": "Importovat {name}",
+		"removeImport": "Odstranit nepoužitý import {name}"
 	}
 }

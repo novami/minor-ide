@@ -1174,5 +1174,17 @@
 		"unexpectedEnd": "Nieoczekiwany koniec pliku.",
 		"unterminatedComment": "Komentarz nie jest zamknięty.",
 		"unterminatedString": "Ciąg nie jest zamknięty."
+	},
+	"quickActions": {
+		"constructor": "Wygeneruj konstruktor",
+		"gettersAndSetters": "Wygeneruj gettery i settery",
+		"implementMethods": {
+			"one": "Zaimplementuj {count} metodę",
+			"few": "Zaimplementuj {count} metody",
+			"many": "Zaimplementuj {count} metod",
+			"other": "Zaimplementuj {count} metody"
+		},
+		"importClass": "Importuj {name}",
+		"removeImport": "Usuń nieużywany import {name}"
 	}
 }

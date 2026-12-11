@@ -17,6 +17,9 @@ struct PreparedRename {
 /// Prepares renaming the name at a byte offset of a file's current text.
 typealias LocalRename = @MainActor (Int, Rope) async throws -> PreparedRename
 
+/// The quick actions at a byte offset of a file's current text.
+typealias LocalQuickActions = @MainActor (Int, Rope) async -> [PHPQuickActions.Action]
+
 /// Documentation of the name at a byte offset of a file's current text.
 typealias LocalHover = @MainActor (Int, Rope) async -> Markup?
 
@@ -174,6 +177,22 @@ extension Project {
 			} catch let refusal as PHPChangeSignature.Refusal {
 				throw RPCError(code: 0, message: refusal.message)
 			}
+		}
+	}
+
+	/// Fixes and generated code in a PHP file of this project.
+	func phpQuickActions(for doc: FileDocument) -> LocalQuickActions? {
+		guard let url = doc.url, PHPAutoload.isPHP(url.lastPathComponent), let context = phpContext(for: doc) else { return nil }
+		let knowsAll = context.indexer.knowsAllNames
+		return { offset, rope in
+			let query = context.query()
+			return await Task.detached(priority: .userInitiated) {
+				PHPQuickActions.actions(at: offset, in: rope.bytes(in: 0..<rope.byteCount), path: query.path, index: query.index,
+				                        unknownNames: knowsAll) { path in
+					if let open = query.open[path] { return open.bytes(in: 0..<open.byteCount) }
+					return BoundedRead.data(query.url(of: path), limit: PHPIndexer.maxFileSize).map { [UInt8]($0) }
+				}
+			}.value
 		}
 	}
 

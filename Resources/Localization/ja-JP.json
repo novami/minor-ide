@@ -1081,5 +1081,14 @@
 		"unexpectedEnd": "予期しないファイルの終わりです。",
 		"unterminatedComment": "コメントが閉じられていません。",
 		"unterminatedString": "文字列が閉じられていません。"
+	},
+	"quickActions": {
+		"constructor": "コンストラクタを生成",
+		"gettersAndSetters": "ゲッターとセッターを生成",
+		"implementMethods": {
+			"other": "{count}個のメソッドを実装"
+		},
+		"importClass": "{name}をインポート",
+		"removeImport": "未使用のインポート{name}を削除"
 	}
 }

@@ -1113,5 +1113,15 @@
 		"unexpectedEnd": "Fin de fichier inattendue.",
 		"unterminatedComment": "Le commentaire n’est pas fermé.",
 		"unterminatedString": "La chaîne n’est pas fermée."
+	},
+	"quickActions": {
+		"constructor": "Générer le constructeur",
+		"gettersAndSetters": "Générer les getters et setters",
+		"implementMethods": {
+			"one": "Implémenter {count} méthode",
+			"other": "Implémenter {count} méthodes"
+		},
+		"importClass": "Importer {name}",
+		"removeImport": "Supprimer l’import inutilisé {name}"
 	}
 }

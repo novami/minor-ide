@@ -1112,5 +1112,15 @@
 		"unexpectedEnd": "Unerwartetes Dateiende.",
 		"unterminatedComment": "Der Kommentar ist nicht geschlossen.",
 		"unterminatedString": "Die Zeichenkette ist nicht geschlossen."
+	},
+	"quickActions": {
+		"constructor": "Konstruktor generieren",
+		"gettersAndSetters": "Getter und Setter generieren",
+		"implementMethods": {
+			"one": "{count} Methode implementieren",
+			"other": "{count} Methoden implementieren"
+		},
+		"importClass": "{name} importieren",
+		"removeImport": "Ungenutzten Import {name} entfernen"
 	}
 }

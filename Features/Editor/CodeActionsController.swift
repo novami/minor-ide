@@ -87,7 +87,9 @@ final class CodeActionController {
 		self.endpoint = endpoint
 	}
 
-	var canShowActions: Bool { endpoint()?.server.supportsCodeActions ?? false }
+	/// Quick actions answered without a language server (PHP fixes and generated code).
+	var localActions: (() -> LocalQuickActions?)?
+	var canShowActions: Bool { endpoint()?.server.supportsCodeActions == true || localActions?() != nil }
 	var canRename: Bool { local?() != nil || endpoint()?.server.supportsRename == true }
 	/// Move Class of a PHP type, answered without a language server.
 	var localMove: (() -> LocalRename?)?
@@ -99,12 +101,42 @@ final class CodeActionController {
 	// MARK: Quick actions
 
 	func showActions() {
+		if endpoint()?.server.supportsCodeActions != true, let local = localActions?() { return showLocalActions(local) }
 		guard endpoint()?.server.supportsCodeActions == true else { return NSSound.beep() }
 		generation += 1
 		let gen = generation
 		Task { [weak self] in
 			guard let found = await self?.actionsAtCaret(), let self, gen == generation else { return }
 			showMenu(found.actions, at: found.offset, version: found.version)
+		}
+	}
+
+	private func showLocalActions(_ local: @escaping LocalQuickActions) {
+		guard let editor else { return }
+		generation += 1
+		let gen = generation, offset = editor.selections.primary.range.lowerBound, rope = editor.rope
+		let version = editor.document.version
+		Task { [weak self] in
+			let actions = await local(offset, rope)
+			guard let self, gen == generation, let editor = self.editor, let window = editor.window else { return }
+			let menu = NSMenu()
+			menu.autoenablesItems = false
+			for (i, action) in actions.enumerated() {
+				if i > 0, action.kind != actions[i - 1].kind { menu.addItem(.separator()) }
+				menu.addItem(MenuAction(action.title) { [weak self] in
+					guard let editor = self?.editor, editor.document.version == version else { return NSSound.beep() }
+					editor.replace(action.edits.map { ($0.range, $0.text) })
+				})
+			}
+			if actions.isEmpty {
+				let item = NSMenuItem(title: Strings.codeActions.noActionsAvailable, action: nil, keyEquivalent: "")
+				item.isEnabled = false
+				menu.addItem(item)
+			}
+			let utf16 = editor.rope.utf16Offset(ofByte: offset)
+			let screen = editor.firstRect(forCharacterRange: NSRange(location: utf16, length: 0), actualRange: nil)
+			let rect = editor.convert(window.convertFromScreen(screen), from: nil)
+			menu.popUp(positioning: nil, at: NSPoint(x: rect.minX, y: rect.maxY), in: editor)
 		}
 	}
 
