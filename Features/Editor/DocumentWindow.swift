@@ -552,9 +552,17 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	@objc func gitStash(_ sender: Any?) { withGitPanel { $0.stashChanges(sender) } }
 	@objc func gitShowStashes(_ sender: Any?) { withGitPanel { $0.showStashes(sender) } }
 
+	/// The open file when Git may run for it: the project is a trusted repository (`gitHead` is
+	/// set only then) and the file lies inside it. A file outside belongs to a repository the
+	/// user never trusted, and its config could name programs to run.
+	private var gitFileURL: URL? {
+		guard let project, project.gitHead != nil, let url = document.url, project.containsResolved(url) else { return nil }
+		return url
+	}
+
 	/// Git › History… and Blame…: of the file open in the editor.
 	@objc func showGitHistory(_ sender: Any?) {
-		guard project?.gitHead != nil, let url = document.url else { return } // gitHead is set only in a trusted repository
+		guard let url = gitFileURL else { return }
 		gitHistoryWindow?.window.close()
 		let history = GitHistoryWindow(file: url)
 		history.onClose = { [weak self] in self?.gitHistoryWindow = nil }
@@ -562,7 +570,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 
 	@objc func showRepositoryHistory(_ sender: Any?) {
-		guard project?.gitHead != nil, let url = document.url else { return } // gitHead is set only in a trusted repository
+		guard let url = gitFileURL else { return }
 		gitHistoryWindow?.window.close()
 		let history = GitHistoryWindow(file: url, wholeRepository: true)
 		history.onClose = { [weak self] in self?.gitHistoryWindow = nil }
@@ -570,7 +578,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 
 	@objc func showGitBlame(_ sender: Any?) {
-		guard project?.gitHead != nil, let url = document.url else { return } // gitHead is set only in a trusted repository
+		guard let url = gitFileURL else { return }
 		gitBlameWindow?.window.close()
 		let blame = GitBlameWindow(file: url)
 		blame.onClose = { [weak self] in self?.gitBlameWindow = nil }
@@ -887,7 +895,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(compareWithFile(_:)):
 			return document.url != nil
 		case #selector(compareWithBranch(_:)), #selector(showGitHistory(_:)), #selector(showRepositoryHistory(_:)), #selector(showGitBlame(_:)):
-			return project?.gitHead != nil && document.url != nil
+			return gitFileURL != nil
 		default: return validateRunItem(item.action) ?? validateDebugItem(item.action) ?? true
 		}
 		return true
@@ -940,7 +948,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 
 	@objc func compareWithBranch(_ sender: Any?) {
-		guard project?.gitHead != nil else { return }
+		guard gitFileURL != nil else { return }
 		CompareSources.compare(document, withBranchIn: window) { [weak self] in self?.present($0) }
 	}
 

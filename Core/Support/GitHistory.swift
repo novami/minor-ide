@@ -27,7 +27,7 @@ nonisolated extension GitTool {
 	/// The newest commits first, of the whole repository or of one file (followed across renames).
 	public func log(path: String? = nil, limit: Int = 300, in root: URL) -> Result<[GitCommit], GitFailure> {
 		let target = path.map { ["--follow", "--", $0] } ?? []
-		return checked(["--literal-pathspecs", "log", "-z", "-n", String(limit), "--format=%H%x1f%an%x1f%at%x1f%s"] + target,
+		return checked(["--literal-pathspecs", "log", "-z", "-n", String(limit), "--format=" + Self.logFormat] + target,
 		               in: root).map(Self.parseLog)
 	}
 
@@ -36,7 +36,7 @@ nonisolated extension GitTool {
 	/// picked without choosing a parent.
 	public func missingCommits(from branch: String, limit: Int = 300, in root: URL) -> Result<[GitCommit], GitFailure> {
 		checked(["log", "-z", "-n", String(limit), "--no-merges", "--cherry-pick", "--right-only",
-		         "--format=%H%x1f%an%x1f%at%x1f%s", "HEAD...refs/heads/" + branch],
+		         "--format=" + Self.logFormat, "HEAD...refs/heads/" + branch],
 		        in: root).map(Self.parseLog)
 	}
 
@@ -51,12 +51,15 @@ nonisolated extension GitTool {
 		checked(["cherry-pick", "--abort"], in: root)
 	}
 
+	/// Four fields per commit, all separated by NUL: no field can hold one, so a name or subject
+	/// cannot shift the others (a commit that does not parse would vanish from the lists).
+	static let logFormat = "%H%x00%an%x00%at%x00%s"
+
 	static func parseLog(_ data: Data) -> [GitCommit] {
-		String(decoding: data, as: UTF8.self).split(separator: "\0").compactMap { record in
-			let fields = record.split(separator: "\u{1f}", maxSplits: 3, omittingEmptySubsequences: false)
-			guard fields.count == 4, let time = TimeInterval(fields[2]) else { return nil }
-			return GitCommit(hash: String(fields[0]), author: String(fields[1]),
-			                 date: Date(timeIntervalSince1970: time), subject: String(fields[3]))
+		let tokens = data.split(separator: 0, omittingEmptySubsequences: false).map { String(decoding: $0, as: UTF8.self) }
+		return stride(from: 0, to: tokens.count - tokens.count % 4, by: 4).compactMap { i in
+			guard let time = TimeInterval(tokens[i + 2]) else { return nil }
+			return GitCommit(hash: tokens[i], author: tokens[i + 1], date: Date(timeIntervalSince1970: time), subject: tokens[i + 3])
 		}
 	}
 

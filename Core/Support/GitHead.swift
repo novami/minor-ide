@@ -26,9 +26,10 @@ nonisolated public enum GitHead: Equatable, Sendable {
 		return isHash ? .detached(line) : nil
 	}
 
-	/// The Git directory for `folder`: the nearest `.git` in it or above it. A `.git` file
+	/// The Git directory for `folder`: the nearest `.git` in it or above it (not above `limit`
+	/// when given, so a repository around the project, which was never trusted, is not used). A `.git` file
 	/// (worktree, submodule) points elsewhere with `gitdir: <path>`.
-	public static func gitDirectory(for folder: URL) -> URL? {
+	public static func gitDirectory(for folder: URL, within limit: URL? = nil) -> URL? {
 		let fm = FileManager.default
 		var dir = folder.standardizedFileURL
 		while true {
@@ -41,6 +42,7 @@ nonisolated public enum GitHead: Equatable, Sendable {
 				let path = line.dropFirst(7).trimmingCharacters(in: .whitespaces)
 				return URL(fileURLWithPath: path, relativeTo: dir).standardizedFileURL
 			}
+			if let limit, dir.path == limit.standardizedFileURL.path { return nil }
 			// At the root a URL's parent can be "/.." instead of "/" itself.
 			let parent = dir.deletingLastPathComponent().standardizedFileURL
 			if dir.path == "/" || parent.path == dir.path { return nil }
@@ -49,8 +51,8 @@ nonisolated public enum GitHead: Equatable, Sendable {
 	}
 
 	/// The HEAD of the repository containing `folder`, nil outside a repository.
-	public static func read(for folder: URL) -> GitHead? {
-		guard let dir = gitDirectory(for: folder),
+	public static func read(for folder: URL, within limit: URL? = nil) -> GitHead? {
+		guard let dir = gitDirectory(for: folder, within: limit),
 		      let text = BoundedRead.text(dir.appendingPathComponent("HEAD"), limit: 1 << 16) else { return nil }
 		return parse(text)
 	}

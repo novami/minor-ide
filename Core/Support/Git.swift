@@ -14,7 +14,20 @@ nonisolated public struct GitTool: Sendable {
 		env["GIT_OPTIONAL_LOCKS"] = "0" // reading must not take the index lock
 		// SSH only with a known host key, and no prompts (keys come from ssh-agent).
 		if env["GIT_SSH_COMMAND"] == nil { env["GIT_SSH_COMMAND"] = "ssh -o BatchMode=yes -o StrictHostKeyChecking=yes" }
+		Self.addConfig(["safe.bareRepository": "explicit", // a planted bare layout is never discovered
+		                "core.fsmonitor": "false"], to: &env) // a repository's config must not name a program
 		self.environment = env
+	}
+
+	/// Appends command-line level settings (they outrank the repository's own config).
+	private static func addConfig(_ settings: [String: String], to env: inout [String: String]) {
+		var count = env["GIT_CONFIG_COUNT"].flatMap { Int($0) } ?? 0
+		for (key, value) in settings.sorted(by: { $0.key < $1.key }) {
+			env["GIT_CONFIG_KEY_\(count)"] = key
+			env["GIT_CONFIG_VALUE_\(count)"] = value
+			count += 1
+		}
+		env["GIT_CONFIG_COUNT"] = String(count)
 	}
 
 	/// Runs git in `directory` and waits (call off the main thread). `onStderr` gets error
@@ -71,7 +84,13 @@ nonisolated public enum GitAddress {
 		var s = address.trimmingCharacters(in: .whitespaces)
 		while s.hasSuffix("/") { s.removeLast() }
 		var last = s.split(whereSeparator: { $0 == "/" || $0 == ":" }).last.map(String.init) ?? ""
-		if last.hasSuffix(".git") { last.removeLast(4) }
+		if last.lowercased().hasSuffix(".git") { last.removeLast(4) }
 		return last
+	}
+
+	/// A folder name for the clone: one component, never hidden. `.git` or `.config` taken from
+	/// the address would make the remote's files the Git or tool configuration of the parent folder.
+	public static func isSafeFolderName(_ name: String) -> Bool {
+		!name.isEmpty && !name.hasPrefix(".") && !name.contains("/") && !name.contains("\0")
 	}
 }

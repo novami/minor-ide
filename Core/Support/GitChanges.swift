@@ -62,7 +62,7 @@ nonisolated public struct GitStatus: Equatable, Sendable {
 			case "?": fields = 1
 			default: continue
 			}
-			let parts = record.split(separator: " ", maxSplits: fields, omittingEmptySubsequences: false)
+			let parts = splitFields(record, count: fields)
 			guard parts.count == fields + 1 else { continue }
 			let path = String(parts[fields])
 			let original = record.first == "2" ? records.next() : nil
@@ -91,6 +91,23 @@ nonisolated public struct GitStatus: Equatable, Sendable {
 		}
 		status.changes.sort { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
 		return status
+	}
+
+	/// Splits at the first `count` spaces, by scalar: a Character split would not break at a
+	/// space followed by a combining mark, and the path would come out as the tail of a file name.
+	private static func splitFields(_ record: String, count: Int) -> [String] {
+		var parts: [String] = []
+		var current = String.UnicodeScalarView()
+		for scalar in record.unicodeScalars {
+			if parts.count < count, scalar == " " {
+				parts.append(String(current))
+				current = String.UnicodeScalarView()
+			} else {
+				current.append(scalar)
+			}
+		}
+		parts.append(String(current))
+		return parts
 	}
 }
 
@@ -171,7 +188,7 @@ nonisolated extension GitTool {
 		guard change.canDiscard else { return .failure(GitFailure(message: "")) }
 		// Of a rename the earlier path too: a new file may stand there.
 		for path in [change.path] + (change.original.map { [$0] } ?? []) {
-			let file = root.appendingPathComponent(path)
+			guard let file = Self.discardTarget(path, in: root) else { return .failure(GitFailure(message: "")) }
 			// `attributesOfItem` also sees a dangling symbolic link.
 			guard (try? FileManager.default.attributesOfItem(atPath: file.path)) != nil else { continue }
 			do {
@@ -186,6 +203,17 @@ nonisolated extension GitTool {
 		let old = change.original ?? change.path
 		guard (try? checked(["cat-file", "-e", "HEAD:" + old], in: root).get()) != nil else { return .success(()) }
 		return checked(["--literal-pathspecs", "checkout", "-q", "HEAD", "--", old], in: root).map { _ in () }
+	}
+
+	/// The file a status path names, nil when it could leave the repository or touch Git's own
+	/// directory: a `..` or `.git` component, or a parent folder that is a link out of the root.
+	static func discardTarget(_ path: String, in root: URL) -> URL? {
+		let components = path.split(separator: "/", omittingEmptySubsequences: false)
+		guard !path.isEmpty, !components.contains(where: { $0 == ".." || $0 == "." || $0.lowercased() == ".git" }) else { return nil }
+		let file = root.appendingPathComponent(path)
+		let base = root.resolvingSymlinksInPath().standardizedFileURL.path
+		let parent = file.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL.path
+		return parent == base || parent.hasPrefix(base + "/") ? file : nil
 	}
 
 	/// Commits the index. The project's hooks run, so it may take long.

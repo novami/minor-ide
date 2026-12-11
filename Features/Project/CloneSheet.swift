@@ -116,7 +116,7 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 	private func validate() {
 		let folder = name.stringValue
 		cloneButton.isEnabled = cancel == nil && GitAddress.isValid(address.stringValue)
-			&& !folder.isEmpty && !folder.contains("/") && folder != "." && folder != ".."
+			&& GitAddress.isSafeFolderName(folder)
 	}
 
 	// MARK: Cloning
@@ -135,7 +135,7 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 	}
 
 	@objc private func clone(_ sender: Any?) {
-		guard let parent = location.url else { return }
+		guard let parent = location.url, GitAddress.isSafeFolderName(name.stringValue) else { return }
 		let destination = parent.appendingPathComponent(name.stringValue)
 		guard !FileManager.default.fileExists(atPath: destination.path) else {
 			status.textColor = .systemRed

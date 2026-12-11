@@ -104,9 +104,12 @@ nonisolated extension GitTool {
 		guard merges == 0 else { return .failure(.hasMerges) }
 		guard all > 0 else { return .failure(.noCommits) }
 		guard all <= Self.maxRebaseCommits else { return .failure(.tooMany) }
-		guard let log = try? checked(["log", "-z", "--reverse", "--topo-order", "--format=%H%x1f%an%x1f%at%x1f%s", range, "--"],
+		guard let log = try? checked(["log", "-z", "--reverse", "--topo-order", "--format=" + Self.logFormat, range, "--"],
 		                             in: root).get() else { return .failure(.failed) }
-		return .success(Self.parseLog(log))
+		let commits = Self.parseLog(log)
+		// A commit that did not parse would be dropped by the rebase without a word.
+		guard commits.count == all else { return .failure(.failed) }
+		return .success(commits)
 	}
 
 	/// How many of the commits after `base` are already on the remote branch `upstream` (`origin/main`).
