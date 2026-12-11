@@ -20,4 +20,10 @@ final class GlobMatchingTests: XCTestCase {
 		XCTAssertFalse(Glob(String(repeating: "**a", count: 40) + "b").matches(name))
 		XCTAssertFalse(Glob(String(repeating: "{a,b}", count: 40), braces: true).matches(name))
 	}
+
+	func testUnclosedBracketsStayLiteral() {
+		XCTAssertTrue(Glob("a[b[c").matches("a[b[c"))
+		XCTAssertTrue(Glob("[ab]x[").matches("ax["))
+		XCTAssertFalse(Glob(String(repeating: "[", count: 4000)).matches("x"))
+	}
 }

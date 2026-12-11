@@ -4,6 +4,7 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Security: Git no longer runs in a repository around the trusted project or outside it (Blame, History and Compare With Branch only for files in the project), ignores a repository's `core.fsmonitor` and bare layouts, and Clone refuses hidden folder names such as `.git`. Discard Changes can no longer reach outside the repository through a link or a crafted file name. A commit with an odd author name is no longer dropped from history or by Interactive Rebase, and huge `.gitignore` files or unclosed brackets in `.git/info/exclude` cannot exhaust memory or freeze the app.
 - Security: a repository cloned where a trusted folder was before opens in Restricted Mode. A crafted `.minoride/settings.json` or `.editorconfig` can no longer crash or freeze the app, and neither can opening a link to a device or a named pipe.
 - Fixed: an app that cannot replace itself no longer opens the release page at every update check, only when you install the update.
 - Fixed: choosing a place in the menu of usages (a middle click or ⌘ click on a declaration) did nothing instead of opening it, and could crash the app.

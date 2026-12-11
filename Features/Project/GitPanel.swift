@@ -211,6 +211,13 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		}
 	}
 
+	/// True when the repository `root` is the project folder or lies inside it (links followed).
+	nonisolated static func isInside(_ root: URL, _ folder: URL) -> Bool {
+		let path = root.resolvingSymlinksInPath().standardizedFileURL.path
+		let base = folder.resolvingSymlinksInPath().standardizedFileURL.path
+		return path == base || path.hasPrefix(base + "/")
+	}
+
 	func refresh() {
 		guard project.isTrusted else {
 			root = nil
@@ -226,7 +233,8 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		Task {
 			let git = await ToolsModel.shared.gitTool()
 			let result = await Task.detached(priority: .userInitiated) { () -> (URL, Result<GitStatus, GitFailure>, GitBranches)? in
-				guard let git, let root = git.repositoryRoot(of: folder) else { return nil }
+				// A repository around the project was never trusted (its config could name programs).
+				guard let git, let root = git.repositoryRoot(of: folder), Self.isInside(root, folder) else { return nil }
 				return (root, git.status(in: root), git.branches(in: root))
 			}.value
 			refreshing = false

@@ -14,10 +14,16 @@ nonisolated public struct GitIgnore: Sendable {
 
 	let rules: [Rule]
 
+	/// Rules read from one file and from all files of a tree: a hostile repository could hold
+	/// hundreds of thousands in each of many folders.
+	static let maxRulesPerFile = 10_000
+	static let maxRulesPerTree = 100_000
+
 	public init(_ text: String) {
 		var rules: [Rule] = []
 		for raw in text.split(omittingEmptySubsequences: true, whereSeparator: { $0 == "\n" || $0 == "\r" }) {
 			var line = Array(raw.utf8)
+			if rules.count >= Self.maxRulesPerFile { break }
 			guard let first = line.first, first != UInt8(ascii: "#") else { continue }
 			// Trailing spaces are dropped unless escaped.
 			while line.last == 0x20, !(line.count >= 2 && line[line.count - 2] == UInt8(ascii: "\\")) { line.removeLast() }
@@ -55,6 +61,7 @@ nonisolated public final class GitIgnoreSet: @unchecked Sendable {
 	private let lock = NSLock()
 	private var files: [String: GitIgnore] = [:] // folder relative path ("" = root) → patterns
 	private let exclude: GitIgnore?
+	private var ruleTotal = 0
 
 	public init(root: URL) {
 		self.root = root.standardizedFileURL
@@ -63,14 +70,18 @@ nonisolated public final class GitIgnoreSet: @unchecked Sendable {
 	}
 
 	/// Forgets cached files (a `.gitignore` changed).
-	public func reset() { lock.withLock { files = [:] } }
+	public func reset() { lock.withLock { files = [:]; ruleTotal = 0 } }
 
 	private func patterns(in folder: String) -> GitIgnore {
 		if let known = lock.withLock({ files[folder] }) { return known }
 		let url = folder.isEmpty ? root : root.appendingPathComponent(folder)
 		let text = BoundedRead.text(url.appendingPathComponent(".gitignore")) ?? ""
-		let parsed = GitIgnore(text)
-		lock.withLock { files[folder] = parsed }
+		// Past the budget of the whole tree further files count as empty.
+		let parsed = lock.withLock { ruleTotal } >= GitIgnore.maxRulesPerTree ? GitIgnore("") : GitIgnore(text)
+		lock.withLock {
+			ruleTotal += parsed.rules.count
+			files[folder] = parsed
+		}
 		return parsed
 	}
 

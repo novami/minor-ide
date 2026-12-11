@@ -67,3 +67,58 @@ final class GitToolTests: XCTestCase {
 		XCTAssertNil(git.headContents(of: untracked))
 	}
 }
+
+final class GitAuditTests: XCTestCase {
+	func testCloneFolderNameIsNeverHidden() {
+		XCTAssertEqual(GitAddress.folderName(for: "https://h/o/repo.GIT"), "repo")
+		for bad in ["", ".", "..", ".git", ".GIT", ".config", "a/b"] { XCTAssertFalse(GitAddress.isSafeFolderName(bad)) }
+		XCTAssertEqual(GitAddress.folderName(for: "https://h/o/.git.git"), ".git")
+		XCTAssertTrue(GitAddress.isSafeFolderName("repo"))
+	}
+
+	func testGitIgnoresRepositoryConfigNamingPrograms() {
+		let git = GitTool(path: "/usr/bin/git", environment: ["GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "a.b", "GIT_CONFIG_VALUE_0": "c"])
+		XCTAssertEqual(git.environment["GIT_CONFIG_COUNT"], "3")
+		XCTAssertEqual(git.environment["GIT_CONFIG_KEY_1"], "core.fsmonitor")
+		XCTAssertEqual(git.environment["GIT_CONFIG_KEY_2"], "safe.bareRepository")
+	}
+
+	func testHeadIsNotTakenFromARepositoryAroundTheProject() throws {
+		let outer = FileManager.default.temporaryDirectory.appendingPathComponent("outer-" + UUID().uuidString)
+		defer { try? FileManager.default.removeItem(at: outer) }
+		let project = outer.appendingPathComponent("app")
+		try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
+		try FileManager.default.createDirectory(at: outer.appendingPathComponent(".git"), withIntermediateDirectories: true)
+		try "ref: refs/heads/main\n".write(to: outer.appendingPathComponent(".git/HEAD"), atomically: true, encoding: .utf8)
+		XCTAssertNotNil(GitHead.read(for: project))
+		XCTAssertNil(GitHead.read(for: project, within: project))
+		XCTAssertNotNil(GitHead.read(for: outer, within: outer))
+	}
+
+	func testLogFieldsCannotShiftAndAStatusPathKeepsItsName() {
+		let log = Data("\(String(repeating: "a", count: 40))\0na\u{1f}me\0100\0subject\0".utf8)
+		let commits = GitTool.parseLog(log)
+		XCTAssertEqual(commits.count, 1)
+		XCTAssertEqual(commits.first?.author, "na\u{1f}me")
+		// A space followed by a combining mark is not a Character of its own.
+		let record = "? \u{301}a .."
+		let status = GitStatus.parse(Data(record.utf8))
+		XCTAssertEqual(status.changes.first?.path, "\u{301}a ..")
+	}
+
+	func testDiscardNeverLeavesTheRepository() throws {
+		let base = FileManager.default.temporaryDirectory.appendingPathComponent("disc-" + UUID().uuidString).resolvingSymlinksInPath()
+		defer { try? FileManager.default.removeItem(at: base) }
+		let root = base.appendingPathComponent("repo")
+		try FileManager.default.createDirectory(at: root.appendingPathComponent("src"), withIntermediateDirectories: true)
+		try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("link"), withDestinationURL: base)
+		XCTAssertNotNil(GitTool.discardTarget("src/a.txt", in: root))
+		XCTAssertNotNil(GitTool.discardTarget("link", in: root)) // the link itself may be trashed
+		for bad in ["../x", "src/../../x", ".git/config", ".GIT/config", "link/x", ""] { XCTAssertNil(GitTool.discardTarget(bad, in: root), bad) }
+	}
+
+	func testIgnoreRulesAreCapped() {
+		let text = String(repeating: "a\n", count: GitIgnore.maxRulesPerFile + 500)
+		XCTAssertEqual(GitIgnore(text).rules.count, GitIgnore.maxRulesPerFile)
+	}
+}

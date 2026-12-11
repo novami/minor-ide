@@ -199,7 +199,7 @@ final class Project {
 	/// Re-reads `HEAD` (only the file, no Git process). Called on start, trust change, window
 	/// activation and when FSEvents reports a `HEAD` in the project.
 	func refreshGitHead() {
-		let head = isTrusted ? GitHead.read(for: url) : nil
+		let head = isTrusted ? GitHead.read(for: url, within: url) : nil
 		guard head != gitHead else { return }
 		gitHead = head
 		for handler in onGitHeadChange { handler() }
@@ -225,6 +225,14 @@ final class Project {
 	func contains(_ file: URL) -> Bool {
 		let path = file.standardizedFileURL.path
 		return path == url.path || path.hasPrefix(url.path + "/")
+	}
+
+	/// Like `contains`, with symbolic links followed on both sides (a link inside the project
+	/// can lead out of it).
+	func containsResolved(_ file: URL) -> Bool {
+		let path = file.resolvingSymlinksInPath().standardizedFileURL.path
+		let base = url.resolvingSymlinksInPath().standardizedFileURL.path
+		return path == base || path.hasPrefix(base + "/")
 	}
 
 	/// Re-reads loaded folders that FSEvents reported (or the parents of reported files).
@@ -279,7 +287,7 @@ final class Project {
 	/// Loads the committed version (HEAD) of an open project file for its change gutter.
 	/// Nothing runs in Restricted Mode or outside a repository.
 	func loadGitBase(_ doc: FileDocument) {
-		guard let url = doc.url, contains(url), isTrusted, gitHead != nil else {
+		guard let url = doc.url, containsResolved(url), isTrusted, gitHead != nil else {
 			if doc.text.gitBase != nil { doc.text.gitBase = nil }
 			return
 		}

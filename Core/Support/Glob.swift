@@ -79,6 +79,7 @@ nonisolated public struct Glob: Sendable, Equatable {
 	private static func tokens(_ p: [Unicode.Scalar]) -> [Token] {
 		var out: [Token] = []
 		var i = 0
+		var unclosed = false // no `]` follows an unclosed `[`, so later ones need no search (linear time)
 		while i < p.count {
 			switch p[i] {
 			case "*":
@@ -96,11 +97,12 @@ nonisolated public struct Glob: Sendable, Equatable {
 				continue
 			case "?": out.append(.one)
 			case "[":
-				if let (set, end) = set(p, from: i) {
+				if !unclosed, let (set, end) = set(p, from: i) {
 					out.append(set)
 					i = end
 					continue
 				}
+				unclosed = true
 				out.append(.literal("["))
 			case "\\" where i + 1 < p.count:
 				i += 1
