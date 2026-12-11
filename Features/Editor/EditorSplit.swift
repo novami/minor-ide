@@ -251,6 +251,10 @@ extension DocumentWindow {
 				guard let self, let doc else { return nil }
 				return project?.phpChangeSignature(for: doc)
 			}
+			codeActions.localActions = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpQuickActions(for: doc)
+			}
 			codeActions.isPHP = { [weak doc = pane.document] in
 				doc?.url.map { PHPAutoload.isPHP($0.lastPathComponent) } ?? false
 			}

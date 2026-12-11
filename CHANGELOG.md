@@ -9,6 +9,7 @@ All notable changes are listed here.
 - The last project is reopened at launch, Settings › General switches it off.
 - The name of the file, the Rename Project button and the sidebar button are together at the left of the toolbar.
 - The SQL section says what is missing instead of showing an empty grid.
+- Refactor › Quick Actions (⌥↩) works in PHP files: it imports an unknown class, removes an unused import, and in a class generates the constructor, getters and setters and the methods its interfaces and abstract parents require.
 - Messages, syntax errors, statuses and descriptions are translated in every language. Git and debugger commands stay in English.
 - Security: the SQL history no longer keeps statements that may set a password, and its file is readable only by the user. Git windows close when a project returns to Restricted Mode, and Git history, blame and branch comparison check trust themselves.
 

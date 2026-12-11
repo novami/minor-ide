@@ -895,6 +895,16 @@
 			"other": "{count} warnings"
 		}
 	},
+	"quickActions": {
+		"constructor": "Generate Constructor",
+		"gettersAndSetters": "Generate Getters and Setters",
+		"implementMethods": {
+			"one": "Implement {count} Method",
+			"other": "Implement {count} Methods"
+		},
+		"importClass": "Import {name}",
+		"removeImport": "Remove Unused Import {name}"
+	},
 	"quickOpen": {
 		"fileName": "File name",
 		"matchingFiles": "Matching files",

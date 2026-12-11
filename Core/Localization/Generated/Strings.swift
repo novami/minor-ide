@@ -899,6 +899,16 @@ nonisolated extension L10n {
 				"other": "{count} warnings"
 			}
 		},
+		"quickActions": {
+			"constructor": "Generate Constructor",
+			"gettersAndSetters": "Generate Getters and Setters",
+			"implementMethods": {
+				"one": "Implement {count} Method",
+				"other": "Implement {count} Methods"
+			},
+			"importClass": "Import {name}",
+			"removeImport": "Remove Unused Import {name}"
+		},
 		"quickOpen": {
 			"fileName": "File name",
 			"matchingFiles": "Matching files",
@@ -2005,6 +2015,13 @@ nonisolated public enum Strings {
 		public static var noProblems: String { L10n.string("problems.noProblems") }
 		public static func noteCount(count: Int) -> String { L10n.string("problems.noteCount", count: count) }
 		public static func warningCount(count: Int) -> String { L10n.string("problems.warningCount", count: count) }
+	}
+	nonisolated public enum quickActions {
+		public static var constructor: String { L10n.string("quickActions.constructor") }
+		public static var gettersAndSetters: String { L10n.string("quickActions.gettersAndSetters") }
+		public static func implementMethods(count: Int) -> String { L10n.string("quickActions.implementMethods", count: count) }
+		public static func importClass(name: some CustomStringConvertible) -> String { L10n.string("quickActions.importClass", ["name": .text(String(describing: name))]) }
+		public static func removeImport(name: some CustomStringConvertible) -> String { L10n.string("quickActions.removeImport", ["name": .text(String(describing: name))]) }
 	}
 	nonisolated public enum quickOpen {
 		public static var fileName: String { L10n.string("quickOpen.fileName") }
