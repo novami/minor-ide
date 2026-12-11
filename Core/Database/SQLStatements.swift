@@ -5,6 +5,9 @@ import SQLite3
 nonisolated public enum SQLStatements {
 	public enum Dialect: Sendable { case sqlite, mysql, postgresql }
 
+	/// The longest `DELIMITER` taken from a script.
+	static let maxDelimiter = 16
+
 	/// Split at semicolons that end a statement: not those in strings, comments or the body
 	/// of a trigger (the SQLite tokenizer decides). Parts without SQL are left out.
 	public static func ranges(in sql: String, dialect: Dialect = .sqlite) -> [Range<Int>] {
@@ -13,11 +16,38 @@ nonisolated public enum SQLStatements {
 		let bytes = Array(sql.utf8)
 		var ranges: [Range<Int>] = []
 		var start = 0
-		for i in bytes.indices where bytes[i] == UInt8(ascii: ";") {
-			let part = String(decoding: bytes[start...i], as: UTF8.self)
-			guard sqlite3_complete(part) != 0 else { continue }
-			if !isBlank(bytes[start...i]) { ranges.append(start..<i + 1) }
-			start = i + 1
+		// Semicolons in strings and comments are skipped here, so the tokenizer, which reads the
+		// whole statement each time, runs only where one may end. A budget keeps a trigger body
+		// full of semicolons from making that quadratic.
+		var quote: UInt8?, lineComment = false, blockComment = false
+		var budget = 16 << 20
+		var i = 0
+		while i < bytes.count {
+			let byte = bytes[i], next = i + 1 < bytes.count ? bytes[i + 1] : 0
+			if let open = quote {
+				if byte == (open == UInt8(ascii: "[") ? UInt8(ascii: "]") : open) { quote = nil }
+			} else if lineComment {
+				if byte == 10 { lineComment = false }
+			} else if blockComment {
+				if byte == UInt8(ascii: "*") && next == UInt8(ascii: "/") {
+					blockComment = false
+					i += 1
+				}
+			} else if byte == UInt8(ascii: "-") && next == UInt8(ascii: "-") {
+				lineComment = true
+			} else if byte == UInt8(ascii: "/") && next == UInt8(ascii: "*") {
+				blockComment = true
+				i += 1
+			} else if [UInt8(ascii: "'"), UInt8(ascii: "\""), UInt8(ascii: "`"), UInt8(ascii: "[")].contains(byte) {
+				quote = byte
+			} else if byte == UInt8(ascii: ";") {
+				budget -= i + 1 - start
+				if budget < 0 || sqlite3_complete(String(decoding: bytes[start...i], as: UTF8.self)) != 0 {
+					if !isBlank(bytes[start...i]) { ranges.append(start..<i + 1) }
+					start = i + 1
+				}
+			}
+			i += 1
 		}
 		if !isBlank(bytes[start...]) { ranges.append(start..<bytes.count) }
 		return ranges
@@ -121,7 +151,8 @@ nonisolated public enum SQLStatements {
 				// A command of the client: the rest of the line ends the statements from here on.
 				let line = bytes[i...].firstIndex(of: 10) ?? bytes.count
 				let word = bytes[(i + 9)..<line].split { $0 <= 32 }.first
-				if let word { delimiter = Array(word) }
+				// A real delimiter is short, a long one would make every byte a long comparison.
+				if let word, word.count <= Self.maxDelimiter { delimiter = Array(word) }
 				i = line
 				start = line
 			} else if bytes[i...].starts(with: delimiter) {
