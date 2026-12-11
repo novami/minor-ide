@@ -179,7 +179,7 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 
 	public func run(_ sql: String, limit: Int) async throws -> QueryResult {
 		// The C library would silently stop at a NUL.
-		guard !sql.utf8.contains(0) else { throw DatabaseError("The statement contains a NUL character.") }
+		guard !sql.utf8.contains(0) else { throw DatabaseError(Strings.database.nulCharacter) }
 		return try await perform(since: generation.withLock { $0 }) { db in
 			var result = QueryResult()
 			try sql.withCString { start in

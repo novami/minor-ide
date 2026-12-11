@@ -30,7 +30,7 @@ nonisolated public struct DockerTool: Sendable {
 	         cancel: CancelToken? = nil) -> Result<Data, DockerFailure> {
 		guard let output = ToolProcess.run(path, arguments, environment: environment, directory: directory,
 		                                   timeout: timeout, limit: 32 << 20, cancel: cancel) else {
-			return .failure(DockerFailure("docker \(arguments.first ?? "") did not finish"))
+			return .failure(DockerFailure(Strings.docker.didNotFinish(command: arguments.first ?? "")))
 		}
 		guard output.status == 0 else {
 			let said = String(decoding: output.stderr.isEmpty ? output.stdout : output.stderr, as: UTF8.self)

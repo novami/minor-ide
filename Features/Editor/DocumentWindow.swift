@@ -174,6 +174,10 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		first.editor.updateSize()
 		updateTitle()
 		project?.onTrustChange.append { [weak self] in
+			if self?.project?.isTrusted == false {
+				self?.gitHistoryWindow?.window.close()
+				self?.gitBlameWindow?.window.close()
+			}
 			self?.updateTrustBanner()
 			self?.statusBar.update()
 		}
@@ -550,7 +554,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 
 	/// Git › History… and Blame…: of the file open in the editor.
 	@objc func showGitHistory(_ sender: Any?) {
-		guard let url = document.url else { return }
+		guard project?.gitHead != nil, let url = document.url else { return } // gitHead is set only in a trusted repository
 		gitHistoryWindow?.window.close()
 		let history = GitHistoryWindow(file: url)
 		history.onClose = { [weak self] in self?.gitHistoryWindow = nil }
@@ -558,7 +562,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 
 	@objc func showRepositoryHistory(_ sender: Any?) {
-		guard let url = document.url else { return }
+		guard project?.gitHead != nil, let url = document.url else { return } // gitHead is set only in a trusted repository
 		gitHistoryWindow?.window.close()
 		let history = GitHistoryWindow(file: url, wholeRepository: true)
 		history.onClose = { [weak self] in self?.gitHistoryWindow = nil }
@@ -566,7 +570,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 
 	@objc func showGitBlame(_ sender: Any?) {
-		guard let url = document.url else { return }
+		guard project?.gitHead != nil, let url = document.url else { return } // gitHead is set only in a trusted repository
 		gitBlameWindow?.window.close()
 		let blame = GitBlameWindow(file: url)
 		blame.onClose = { [weak self] in self?.gitBlameWindow = nil }
@@ -934,6 +938,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 
 	@objc func compareWithBranch(_ sender: Any?) {
+		guard project?.gitHead != nil else { return }
 		CompareSources.compare(document, withBranchIn: window) { [weak self] in self?.present($0) }
 	}
 

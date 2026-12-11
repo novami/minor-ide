@@ -12,11 +12,8 @@ nonisolated extension L10n {
 			},
 			"menuCase": "title",
 			"keepEnglish": [
-				"clone.cancelling",
 				"clone.clone",
-				"clone.cloneInto",
 				"clone.repository",
-				"clone.repositoryAddress",
 				"clone.title",
 				"completion.constant",
 				"completion.field",
@@ -27,55 +24,26 @@ nonisolated extension L10n {
 				"completion.snippet",
 				"completion.type",
 				"completion.variable",
-				"database.copyNotSupported",
 				"database.rollBack",
 				"database.setNull",
-				"debug.addWatch",
-				"debug.arguments",
-				"debug.argumentsHidden",
-				"debug.breakpointRejected",
 				"debug.condition",
-				"debug.conditionFailed",
-				"debug.conditionHint",
-				"debug.conditionTitle",
-				"debug.ended",
-				"debug.exited",
-				"debug.failed",
 				"debug.file",
 				"debug.frames",
 				"debug.goroutine",
-				"debug.notFound",
-				"debug.output",
 				"debug.panel",
-				"debug.panicked",
 				"debug.pause",
-				"debug.paused",
 				"debug.removeWatch",
 				"debug.resume",
 				"debug.show",
 				"debug.start",
-				"debug.startedWith",
-				"debug.starting",
 				"debug.stepInto",
 				"debug.stepOut",
 				"debug.stepOver",
 				"debug.stop",
-				"debug.stopped",
 				"debug.testAtCursor",
 				"debug.testFile",
 				"debug.toggleBreakpoint",
-				"debug.value",
-				"debug.variables",
 				"debug.withArguments",
-				"docker.containers",
-				"docker.containersRunning",
-				"docker.imageCount",
-				"docker.images",
-				"docker.logs",
-				"docker.notCreated",
-				"docker.phpIn",
-				"docker.runningCount",
-				"docker.services",
 				"docker.showServices",
 				"format.lineEndingCR",
 				"format.lineEndingCRLF",
@@ -85,11 +53,7 @@ nonisolated extension L10n {
 				"git.amend",
 				"git.blame",
 				"git.branch",
-				"git.branchName",
-				"git.clean",
 				"git.commit",
-				"git.committed",
-				"git.committing",
 				"git.conflicted",
 				"git.createBranch",
 				"git.deleteBranch",
@@ -97,69 +61,27 @@ nonisolated extension L10n {
 				"git.detached",
 				"git.discard",
 				"git.fetch",
-				"git.fetching",
 				"git.history",
 				"git.merge",
-				"git.message",
 				"git.modified",
 				"git.newBranch",
 				"git.noRepositoryTitle",
 				"git.pull",
-				"git.pulling",
 				"git.push",
-				"git.pushing",
 				"git.renamed",
 				"git.showDiff",
 				"git.stage",
 				"git.stageAll",
-				"git.stagedCount",
 				"git.unstage",
 				"git.untracked",
 				"git.working",
-				"gitGutter.addedLines",
-				"gitGutter.changedLines",
-				"gitGutter.committedLines",
-				"gitGutter.deletedLines",
-				"gitGutter.revert",
-				"languageServers.installing",
-				"languageServers.log",
-				"languageServers.lookingForGopls",
-				"languageServers.restart",
-				"languageServers.restartingAfterCrash",
-				"languageServers.running",
-				"languageServers.starting",
-				"languageServers.stopped",
-				"languageServers.stoppedAfterCrashes",
-				"latteSyntax",
-				"neonSyntax",
-				"phpSyntax",
-				"phpstan",
 				"run.menu",
 				"run.runAgain",
 				"run.runFile",
 				"run.runTests",
 				"run.testFile",
 				"server.ftps",
-				"statusBar.detachedHead",
-				"statusBar.gitBranch",
-				"statusBar.goplsNotInstalled",
-				"statusBar.goplsStopped",
-				"statusBar.installingGopls",
-				"statusBar.startingGopls",
-				"syntax",
-				"testResults.failedCount",
-				"testResults.passed",
-				"testResults.running",
-				"toolchains.defaultFromPath",
-				"toolchains.menu",
-				"toolchains.title",
-				"tools.gitIntegration",
-				"tools.goCodeIntelligence",
-				"tools.goDebugging",
-				"tools.goLanguageFeatures",
-				"tools.phpContainer",
-				"tools.phpstanFormatters",
-				"tools.sshAndTunnels"
+				"toolchains.menu"
 			]
 		},
 		"about": {
@@ -460,7 +382,8 @@ nonisolated extension L10n {
 			"unsupportedAuthentication": "The authentication method “{plugin}” is not supported.",
 			"useSSHTunnel": "Connect through an SSH tunnel",
 			"viewsGroup": "Views",
-			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back."
+			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back.",
+			"unexpectedChanges": "A statement changed {count} rows instead of one, so nothing was saved: {sql}"
 		},
 		"debug": {
 			"addWatch": "Watch an expression",
@@ -515,6 +438,7 @@ nonisolated extension L10n {
 				"one": "{running} of {count} container runs",
 				"other": "{running} of {count} containers run"
 			},
+			"didNotFinish": "The Docker command did not finish: docker {command}",
 			"downDetail": {
 				"one": "{count} container of this application is removed with its network. Data in containers is lost, volumes stay.",
 				"other": "{count} containers of this application are removed with their network. Data in containers is lost, volumes stay."
@@ -530,6 +454,7 @@ nonisolated extension L10n {
 			"loading": "Reading Docker…",
 			"logs": "Logs",
 			"noComposeFile": "The project folder has no Compose file.",
+			"noServices": "The Compose files declare no services.",
 			"notCreated": "no container",
 			"notInstalled": "Docker is not installed.",
 			"notRunning": "Docker is not running. Start it and refresh.",
@@ -1603,6 +1528,7 @@ nonisolated public enum Strings {
 		public static var trustHostInfo: String { L10n.string("database.trustHostInfo") }
 		public static func trustHostQuestion(name: some CustomStringConvertible) -> String { L10n.string("database.trustHostQuestion", ["name": .text(String(describing: name))]) }
 		public static func tunnelFailed(reason: some CustomStringConvertible) -> String { L10n.string("database.tunnelFailed", ["reason": .text(String(describing: reason))]) }
+		public static func unexpectedChanges(count: some CustomStringConvertible, sql: some CustomStringConvertible) -> String { L10n.string("database.unexpectedChanges", ["count": .text(String(describing: count)), "sql": .text(String(describing: sql))]) }
 		public static func unsupportedAuthentication(plugin: some CustomStringConvertible) -> String { L10n.string("database.unsupportedAuthentication", ["plugin": .text(String(describing: plugin))]) }
 		public static var useSSHTunnel: String { L10n.string("database.useSSHTunnel") }
 		public static var viewsGroup: String { L10n.string("database.viewsGroup") }
@@ -1658,6 +1584,7 @@ nonisolated public enum Strings {
 	nonisolated public enum docker {
 		public static var containers: String { L10n.string("docker.containers") }
 		public static func containersRunning(count: Int, running: some CustomStringConvertible) -> String { L10n.string("docker.containersRunning", count: count, ["running": .text(String(describing: running))]) }
+		public static func didNotFinish(command: some CustomStringConvertible) -> String { L10n.string("docker.didNotFinish", ["command": .text(String(describing: command))]) }
 		public static func downDetail(count: Int) -> String { L10n.string("docker.downDetail", count: count) }
 		public static var downQuestion: String { L10n.string("docker.downQuestion") }
 		public static var failed: String { L10n.string("docker.failed") }
@@ -1667,6 +1594,7 @@ nonisolated public enum Strings {
 		public static var loading: String { L10n.string("docker.loading") }
 		public static var logs: String { L10n.string("docker.logs") }
 		public static var noComposeFile: String { L10n.string("docker.noComposeFile") }
+		public static var noServices: String { L10n.string("docker.noServices") }
 		public static var notCreated: String { L10n.string("docker.notCreated") }
 		public static var notInstalled: String { L10n.string("docker.notInstalled") }
 		public static var notRunning: String { L10n.string("docker.notRunning") }

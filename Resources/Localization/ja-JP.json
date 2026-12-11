@@ -49,12 +49,15 @@
 	},
 	"clone": {
 		"alreadyExistsFolder": "「{name}」はこのフォルダにすでに存在します。",
+		"cancelling": "キャンセル中…",
 		"cloneFailed": "クローンに失敗しました。",
+		"cloneInto": "クローン先",
 		"cloneWasCancelled": "クローンは取り消されました。",
 		"folderName": "フォルダ名",
 		"gitNotInstalled": "Gitがインストールされていません。「xcode-select --install」でコマンドラインツールをインストールしてください。",
 		"gitNotStarted": "Gitを起動できませんでした。",
 		"passwordInAddress": "アドレスからパスワードまたはトークンを削除してください。Gitはキーチェーンまたは SSH から取得します。",
+		"repositoryAddress": "リポジトリのアドレス",
 		"unencryptedAddress": "暗号化されていないアドレスは使用できません。httpsまたはsshを使用してください。"
 	},
 	"codeActions": {
@@ -278,30 +281,64 @@
 		"unsupportedAuthentication": "認証方式「{plugin}」には対応していません。",
 		"useSSHTunnel": "SSHトンネル経由で接続",
 		"viewsGroup": "ビュー",
-		"writeTransactionRefused": "書き込みは許可されていません。書き込み用に開いたトランザクションはロールバックされました。"
+		"writeTransactionRefused": "書き込みは許可されていません。書き込み用に開いたトランザクションはロールバックされました。",
+		"copyNotSupported": "アプリケーションとの間のCOPYには対応していません。",
+		"unexpectedChanges": "ステートメントが1行ではなく{count}行を変更したため、何も保存されませんでした: {sql}"
 	},
 	"debug": {
+		"addWatch": "式をウォッチ",
+		"arguments": "引数",
 		"argumentsDetail": "スペースで区切ります。スペースを含める場合は引用符で囲みます。パスワードやトークンのように見える行は保存されず、終了するまでのみ有効です。",
+		"argumentsHidden": "非表示",
 		"argumentsTitle": "{folder}内のプログラムの引数",
 		"argumentsUnclosed": "引用符またはバックスラッシュが閉じられていません。",
+		"breakpointRejected": "{file}:{line}のブレークポイントは設定されませんでした: {message}",
+		"conditionFailed": "ブレークポイントの条件が失敗しました: {message}",
+		"conditionHint": "Goの式（例: i > 10）。空欄で条件なし",
+		"conditionTitle": "{line}行目で停止する条件",
+		"ended": "プログラムが終了しました。",
+		"exited": "プログラムはステータス{status}で終了しました。",
+		"failed": "デバッグを開始できませんでした。",
 		"noCalls": "プログラムの関数呼び出しには対応していません。",
+		"notFound": "dlvが見つかりません。次のコマンドでインストールしてください: go install github.com/go-delve/delve/cmd/dlv@latest",
+		"output": "プログラムの出力",
 		"panelEmpty": "「実行」メニューからGoファイルまたはそのテストをデバッグします。行番号をクリックしてブレークポイントを設定します。",
+		"panicked": "パニック: {message}",
+		"paused": "一時停止中。",
 		"rememberArguments": "記憶してデバッグパネルに表示",
+		"startedWith": "引数: {arguments}",
+		"starting": "ビルド中…",
+		"stopped": "デバッグを停止しました。",
 		"testArgumentsDetail": "テストバイナリのフラグです。テーブル駆動テストの1ケースをデバッグするには、パターンにその名前を追加します: ^TestName$/^case_name$（スペースはアンダースコアになります）。",
-		"testArgumentsTitle": "{folder}内のテストの引数"
+		"testArgumentsTitle": "{folder}内のテストの引数",
+		"value": "値",
+		"variables": "変数"
 	},
 	"docker": {
+		"containers": "コンテナ",
+		"containersRunning": {
+			"other": "{count}個中{running}個のコンテナが実行中"
+		},
+		"didNotFinish": "Dockerコマンドが完了しませんでした: docker {command}",
 		"downDetail": {
 			"other": "このアプリケーションの{count}個のコンテナがネットワークとともに削除されます。コンテナ内のデータは失われ、ボリュームは残ります。"
 		},
 		"downQuestion": "このアプリケーションのコンテナを削除しますか？",
 		"failed": "Dockerコマンドが失敗しました。",
+		"imageCount": {
+			"other": "{count}個のイメージ"
+		},
+		"images": "イメージ",
 		"imagesUsed": "これらから作成されたコンテナ（コンテナが必要とするイメージはDockerが保持します）:",
 		"loading": "Dockerを読み込み中…",
+		"logs": "ログ",
 		"noComposeFile": "プロジェクトフォルダにComposeファイルがありません。",
+		"noServices": "Composeファイルにサービスが宣言されていません。",
+		"notCreated": "コンテナなし",
 		"notInstalled": "Dockerがインストールされていません。",
 		"notRunning": "Dockerが起動していません。起動してから更新してください。",
 		"panelEmpty": "プロジェクトのComposeファイルのサービスがここに表示されます。",
+		"phpIn": "Dockerサービス{name}",
 		"phpNoService": "Composeファイルにサービス{name}が宣言されていません。File › Toolchains… でPHPをもう一度選択してください。",
 		"phpNotMounted": "サービス{name}はプロジェクトフォルダをマウントしていないため、そのPHPはプロジェクトを扱えません。",
 		"phpRestricted": "コンテナ内のPHPは制限モードでは使用できません。",
@@ -327,6 +364,10 @@
 		"riskQuestion": "このMacにアクセスできるサービスを起動しますか？",
 		"riskSSHAgent": "ビルド中にこのMacのSSH鍵を使用する可能性がある",
 		"riskUnconfined": "保護を無効にする（{option}）",
+		"runningCount": {
+			"other": "{count}個中{running}個のサービスが実行中"
+		},
+		"services": "サービス",
 		"startAnyway": "そのまま起動",
 		"working": "処理中…"
 	},
@@ -402,9 +443,23 @@
 		"panelEmpty": "プロジェクトのGitリポジトリの変更がここに表示されます。",
 		"publishTo": "ブランチを{remote}に公開します",
 		"restricted": "Gitは制限モードでは実行されません。",
-		"showChanges": "変更を表示"
+		"showChanges": "変更を表示",
+		"clean": "変更なし",
+		"stagedCount": "コミットに{count}件中{staged}件",
+		"committing": "コミット中…",
+		"fetching": "フェッチ中…",
+		"pulling": "プル中…",
+		"pushing": "プッシュ中…",
+		"message": "コミットメッセージ",
+		"branchName": "ブランチ名",
+		"committed": "最新のコミット"
 	},
 	"gitGutter": {
+		"addedLines": "追加された行",
+		"changedLines": "変更された行",
+		"committedLines": "最新のコミットの行",
+		"deletedLines": "削除された行",
+		"revert": "元に戻す",
 		"revertHint": "最後のコミットの行に戻す"
 	},
 	"hex": {
@@ -471,9 +526,18 @@
 		"install": "インストール",
 		"installGopls": "goplsをインストールしますか？",
 		"installGoplsInfo": "Goのコードインテリジェンスにはgoplsが必要です。MinorIDEは「{command}」を実行し、Goモジュールプロキシからダウンロードします。",
+		"installing": "インストール中…",
+		"log": "言語サーバーのログ",
+		"lookingForGopls": "goplsを検索中…",
 		"notInstalled": "インストールされていません。go installでインストールしてください。",
 		"notInstalledNoGo": "インストールされていません。先にGoをインストールしてから、goplsをインストールしてください。",
-		"startsWithGoFile": "Goファイルを開くと起動します"
+		"restart": "再起動",
+		"restartingAfterCrash": "クラッシュ後に再起動中（{attempt}/3）…",
+		"running": "実行中",
+		"starting": "起動中…",
+		"startsWithGoFile": "Goファイルを開くと起動します",
+		"stopped": "停止",
+		"stoppedAfterCrashes": "クラッシュが繰り返されたため停止しました。再試行するには「再起動」をクリックしてください。"
 	},
 	"localHistory": {
 		"empty": "保存されたバージョンはまだありません。ファイルを保存するたびにコピーが14日間保持されます。",
@@ -836,8 +900,13 @@
 		"cursorCount": {
 			"other": "カーソル{count}個"
 		},
+		"detachedHead": "{commit}でDetached HEAD",
 		"encodingHint": "保存時に使用するエンコーディング",
+		"gitBranch": "Gitブランチ: {branch}",
+		"goplsNotInstalled": "goplsが未インストール",
+		"goplsStopped": "gopls停止",
 		"indentSpaces": "スペース{size}個",
+		"installingGopls": "goplsをインストール中…",
 		"largeFileReadOnly": "256 MBを超えるファイルは読み取り専用で開きます。",
 		"lineColumn": "{line}行、{column}列",
 		"mixedLineEndings": "混在 → {lineEnding}",
@@ -847,6 +916,7 @@
 		"selectedCharacters": {
 			"other": "{count}文字を選択中"
 		},
+		"startingGopls": "goplsを起動中…",
 		"statusBar": "ステータスバー",
 		"tabWidthValue": "タブ幅: {width}",
 		"tabsWithWidth": "タブ（{width}）",
@@ -863,13 +933,24 @@
 		"tabs": "ターミナルタブ"
 	},
 	"testResults": {
-		"runFailed": "実行に失敗しました。ターミナルのタブを確認してください。"
+		"failedCount": {
+			"other": "{count}件のテストが失敗"
+		},
+		"passed": "すべてのテストに合格しました。",
+		"runFailed": "実行に失敗しました。ターミナルのタブを確認してください。",
+		"running": "テストを実行中…"
 	},
 	"toolchains": {
+		"defaultFromPath": "PATHの既定",
 		"info": "このプロジェクトのPHP宣言、PHPStan、goplsに適用されます。Dockerサービスは、PHPファイル、テスト、Composerも実行します。.minoride/local.jsonに保存され、ターミナルでは使用されません。",
-		"missing": "インストールされていません: {path}"
+		"missing": "インストールされていません: {path}",
+		"title": "このプロジェクトのツールチェーン"
 	},
 	"tools": {
+		"gitIntegration": "Git連携",
+		"goCodeIntelligence": "Goのコードインテリジェンス",
+		"goDebugging": "Goのデバッグ",
+		"goLanguageFeatures": "Go言語機能",
 		"installCommandLineTools": "コマンドラインツールをインストール: xcode-select --install",
 		"installGo": "go.devからGoをインストールするか、Homebrewでインストール: brew install go",
 		"installed": "インストール済み",
@@ -878,7 +959,10 @@
 		"partOfMacOS": "macOSに含まれています。",
 		"pathFallback": "ログインシェルのPATHを読み取れなかったため、MinorIDEは/opt/homebrew/bin、/usr/local/bin、~/go/binも検索します。",
 		"pathInfo": "ツールはログインシェルのPATHで検索されます。見つからないツールは、それを必要とする機能のみ無効になります。",
+		"phpContainer": "コンテナ内のPHP",
+		"phpstanFormatters": "PHPStanとフォーマッター",
 		"serverSync": "サーバとの同期",
+		"sshAndTunnels": "SSH、SFTP、トンネル",
 		"versionNeeds": "{version}（{minimum}が必要）"
 	},
 	"updates": {
@@ -943,5 +1027,54 @@
 		"unsupportedCharacters": "「{name}」には、{encoding}で保存できない文字（例:「{character}」）が含まれています。",
 		"unsupportedCharactersInfo": "{encoding}で保存すると、それらは疑問符に置き換えられます。UTF-8で保存するか、それらを削除してください。",
 		"untitled": "名称未設定"
+	},
+	"latteSyntax": {
+		"mismatched": "予期しない「{found}」です。「{expected}」が必要です。",
+		"unclosed": "「{tag}」が閉じられていません。「{closing}」が必要です。",
+		"unopened": "「{tag}」に対応する開始タグがありません。",
+		"unterminatedTag": "タグが閉じられていません。"
+	},
+	"neonSyntax": {
+		"badIndentation": "インデントが正しくありません。",
+		"duplicateKey": "キー「{name}」が重複しています。",
+		"invalidEscape": "無効なエスケープシーケンス「{token}」です。",
+		"mixedIndentation": "タブとスペースが不正に混在しています。",
+		"tooDeep": "ファイルのネストが深すぎるためチェックできません。",
+		"unacceptableKey": "これはキーとして使用できません。",
+		"unexpectedLineEnd": "予期しない行末です。"
+	},
+	"phpSyntax": {
+		"expected": "「{token}」が必要です。",
+		"expectedClassName": "クラス名が必要です。",
+		"expectedDeclaration": "宣言が必要です。",
+		"expectedExpression": "式が必要です。",
+		"expectedMember": "クラスメンバーが必要です。",
+		"expectedName": "名前が必要です。",
+		"expectedOffset": "配列のオフセットが必要です。",
+		"expectedStatement": "文が必要です。",
+		"expectedType": "型が必要です。",
+		"expectedVariable": "変数が必要です。",
+		"timeLimit": "ファイルのチェックに時間がかかりすぎています。以降のエラーは表示されません。",
+		"tooDeep": "コードのネストが深すぎるためチェックできません。",
+		"unknownAction": "リンク「{name}」のアクションまたはテンプレートがありません。",
+		"unknownClass": "不明なクラス「{name}」です。",
+		"unknownFunction": "不明な関数「{name}」です。",
+		"unknownPresenter": "不明なプレゼンター「{name}」です。",
+		"unknownSignal": "リンク「{name}」のシグナルハンドラーがありません。",
+		"unusedImport": "未使用のインポート「{name}」です。"
+	},
+	"phpstan": {
+		"analyzeProject": "PHPStanでプロジェクトを解析",
+		"analyzing": "PHPStanで解析中…",
+		"failed": "PHPStanが失敗しました: {message}",
+		"noResult": "PHPStanが完了しませんでした。",
+		"notFound": "PHPStanが見つかりません。Composerで追加するか、PATHに含まれるようにインストールしてください。",
+		"stopAnalysis": "PHPStanの解析を停止"
+	},
+	"syntax": {
+		"unexpected": "予期しない「{token}」です。",
+		"unexpectedEnd": "予期しないファイルの終わりです。",
+		"unterminatedComment": "コメントが閉じられていません。",
+		"unterminatedString": "文字列が閉じられていません。"
 	}
 }

@@ -51,12 +51,15 @@
 	},
 	"clone": {
 		"alreadyExistsFolder": "“{name}” ya existe en esta carpeta.",
+		"cancelling": "Cancelando…",
 		"cloneFailed": "No se pudo clonar.",
+		"cloneInto": "Clonar en",
 		"cloneWasCancelled": "Se canceló la clonación.",
 		"folderName": "Nombre de la carpeta",
 		"gitNotInstalled": "Git no está instalado. Instala las herramientas de línea de comandos con “xcode-select --install”.",
 		"gitNotStarted": "No se pudo iniciar Git.",
 		"passwordInAddress": "Quita la contraseña o el token de la dirección. Git los pide al llavero o a SSH.",
+		"repositoryAddress": "Dirección del repositorio",
 		"unencryptedAddress": "No se aceptan direcciones sin cifrar. Usa https o ssh."
 	},
 	"codeActions": {
@@ -288,31 +291,67 @@
 		"unsupportedAuthentication": "El método de autenticación “{plugin}” no es compatible.",
 		"useSSHTunnel": "Conectar mediante un túnel SSH",
 		"viewsGroup": "Vistas",
-		"writeTransactionRefused": "No se permite escribir: la transacción abierta para escritura se revirtió."
+		"writeTransactionRefused": "No se permite escribir: la transacción abierta para escritura se revirtió.",
+		"copyNotSupported": "No se admite COPY desde o hacia la aplicación.",
+		"unexpectedChanges": "Una sentencia cambió {count} filas en lugar de una, así que no se guardó nada: {sql}"
 	},
 	"debug": {
+		"addWatch": "Observar una expresión",
+		"arguments": "Argumentos",
 		"argumentsDetail": "Separados por espacios, las comillas mantienen juntos los espacios. Una línea que parezca una contraseña o un token no se guarda y dura hasta que salgas.",
+		"argumentsHidden": "no se muestran",
 		"argumentsTitle": "Argumentos del programa en {folder}",
 		"argumentsUnclosed": "Queda abierta una comilla o una barra invertida.",
+		"breakpointRejected": "No se estableció el breakpoint en {file}:{line}: {message}",
+		"conditionFailed": "Falló la condición del breakpoint: {message}",
+		"conditionHint": "Expresión de Go, p. ej. i > 10. Vacío para ninguna",
+		"conditionTitle": "Detener en la línea {line} cuando",
+		"ended": "El programa terminó.",
+		"exited": "El programa terminó con el estado {status}.",
+		"failed": "No se inició la depuración.",
 		"noCalls": "No se admite llamar a funciones del programa.",
+		"notFound": "No se encontró dlv. Instálalo con: go install github.com/go-delve/delve/cmd/dlv@latest",
+		"output": "Salida del programa",
 		"panelEmpty": "Depura un archivo de Go o sus pruebas desde el menú Run. Haz clic en un número de línea para poner un punto de interrupción.",
+		"panicked": "Pánico: {message}",
+		"paused": "En pausa.",
 		"rememberArguments": "Recordar y mostrar en el panel Debug",
+		"startedWith": "Argumentos: {arguments}",
+		"starting": "Compilando…",
+		"stopped": "Se detuvo la depuración.",
 		"testArgumentsDetail": "Opciones del binario de pruebas. Para depurar un caso de una tabla, añade su nombre al patrón: ^TestName$/^case_name$ (los espacios se convierten en guiones bajos).",
-		"testArgumentsTitle": "Argumentos de las pruebas en {folder}"
+		"testArgumentsTitle": "Argumentos de las pruebas en {folder}",
+		"value": "Valor",
+		"variables": "Variables"
 	},
 	"docker": {
+		"containers": "Contenedores",
+		"containersRunning": {
+			"one": "{running} de {count} contenedor en ejecución",
+			"other": "{running} de {count} contenedores en ejecución"
+		},
+		"didNotFinish": "El comando de Docker no terminó: docker {command}",
 		"downDetail": {
 			"one": "{count} contenedor de esta aplicación se elimina con su red. Los datos de los contenedores se pierden, los volúmenes se conservan.",
 			"other": "{count} contenedores de esta aplicación se eliminan con su red. Los datos de los contenedores se pierden, los volúmenes se conservan."
 		},
 		"downQuestion": "¿Eliminar los contenedores de esta aplicación?",
 		"failed": "Falló el comando de Docker.",
+		"imageCount": {
+			"one": "{count} imagen",
+			"other": "{count} imágenes"
+		},
+		"images": "Imágenes",
 		"imagesUsed": "Contenedores creados a partir de ellas (Docker conserva una imagen que un contenedor necesita):",
 		"loading": "Leyendo Docker…",
+		"logs": "Registros",
 		"noComposeFile": "La carpeta del proyecto no tiene archivo Compose.",
+		"noServices": "Los archivos de Compose no declaran servicios.",
+		"notCreated": "sin contenedor",
 		"notInstalled": "Docker no está instalado.",
 		"notRunning": "Docker no está en ejecución. Inícialo y actualiza.",
 		"panelEmpty": "Aquí aparecerán los servicios del archivo Compose del proyecto.",
+		"phpIn": "Servicio de Docker {name}",
 		"phpNoService": "El archivo Compose no declara el servicio {name}. Elige PHP de nuevo en Archivo › Toolchains…",
 		"phpNotMounted": "El servicio {name} no monta la carpeta del proyecto, así que su PHP no puede trabajar con el proyecto.",
 		"phpRestricted": "PHP en un contenedor está desactivado en el modo restringido.",
@@ -340,6 +379,11 @@
 		"riskQuestion": "¿Iniciar servicios con acceso a este Mac?",
 		"riskSSHAgent": "puede usar las claves SSH de este Mac durante la compilación",
 		"riskUnconfined": "desactiva una protección ({option})",
+		"runningCount": {
+			"one": "{running} de {count} servicio en ejecución",
+			"other": "{running} de {count} servicios en ejecución"
+		},
+		"services": "Servicios",
 		"startAnyway": "Iniciar de todos modos",
 		"working": "Trabajando…"
 	},
@@ -419,9 +463,23 @@
 		"panelEmpty": "Aquí aparecerán los cambios del repositorio de Git del proyecto.",
 		"publishTo": "Publica la rama en {remote}",
 		"restricted": "Git no se ejecuta en el modo restringido.",
-		"showChanges": "Mostrar cambios"
+		"showChanges": "Mostrar cambios",
+		"clean": "sin cambios",
+		"stagedCount": "{staged} de {count} en el commit",
+		"committing": "Creando commit…",
+		"fetching": "Ejecutando fetch…",
+		"pulling": "Ejecutando pull…",
+		"pushing": "Ejecutando push…",
+		"message": "Mensaje del commit",
+		"branchName": "Nombre de la rama",
+		"committed": "Último commit"
 	},
 	"gitGutter": {
+		"addedLines": "Líneas añadidas",
+		"changedLines": "Líneas modificadas",
+		"committedLines": "Líneas del último commit",
+		"deletedLines": "Líneas eliminadas",
+		"revert": "Revertir",
 		"revertHint": "Restaurar las líneas del último commit"
 	},
 	"hex": {
@@ -488,9 +546,18 @@
 		"install": "Instalar",
 		"installGopls": "¿Instalar gopls?",
 		"installGoplsInfo": "La inteligencia de código de Go necesita gopls. MinorIDE ejecuta “{command}”, que lo descarga del proxy de módulos de Go.",
+		"installing": "Instalando…",
+		"log": "Registro del servidor de lenguaje",
+		"lookingForGopls": "Buscando gopls…",
 		"notInstalled": "No instalado. Instálalo con go install.",
 		"notInstalledNoGo": "No instalado. Instala primero Go y luego gopls.",
-		"startsWithGoFile": "Se inicia al abrir un archivo de Go"
+		"restart": "Reiniciar",
+		"restartingAfterCrash": "Reiniciando tras un fallo ({attempt} de 3)…",
+		"running": "En ejecución",
+		"starting": "Iniciando…",
+		"startsWithGoFile": "Se inicia al abrir un archivo de Go",
+		"stopped": "Detenido",
+		"stoppedAfterCrashes": "Detenido tras fallos repetidos. Haz clic en Reiniciar para volver a intentarlo."
 	},
 	"localHistory": {
 		"empty": "Aún no hay versiones guardadas. Se conserva una copia del archivo cada vez que lo guardas, durante 14 días.",
@@ -861,8 +928,13 @@
 			"one": "{count} cursor",
 			"other": "{count} cursores"
 		},
+		"detachedHead": "Detached HEAD en {commit}",
 		"encodingHint": "Codificación usada al guardar",
+		"gitBranch": "Rama de Git: {branch}",
+		"goplsNotInstalled": "gopls no instalado",
+		"goplsStopped": "gopls detenido",
 		"indentSpaces": "{size} espacios",
+		"installingGopls": "Instalando gopls…",
 		"largeFileReadOnly": "Los archivos de más de 256 MB se abren en solo lectura.",
 		"lineColumn": "Línea {line}, columna {column}",
 		"mixedLineEndings": "Mezclados → {lineEnding}",
@@ -873,6 +945,7 @@
 			"one": "{count} carácter seleccionado",
 			"other": "{count} caracteres seleccionados"
 		},
+		"startingGopls": "Iniciando gopls…",
 		"statusBar": "Barra de estado",
 		"tabWidthValue": "Ancho del tabulador: {width}",
 		"tabsWithWidth": "Tabuladores ({width})",
@@ -889,13 +962,25 @@
 		"tabs": "Pestañas de terminal"
 	},
 	"testResults": {
-		"runFailed": "Falló la ejecución. Consulta su pestaña en el terminal."
+		"failedCount": {
+			"one": "{count} prueba fallida",
+			"other": "{count} pruebas fallidas"
+		},
+		"passed": "Todas las pruebas pasaron.",
+		"runFailed": "Falló la ejecución. Consulta su pestaña en el terminal.",
+		"running": "Ejecutando pruebas…"
 	},
 	"toolchains": {
+		"defaultFromPath": "Predeterminado del PATH",
 		"info": "Se aplica a las declaraciones de PHP, PHPStan y gopls de este proyecto. Un servicio de Docker también ejecuta archivos PHP, pruebas y Composer. Se guarda en .minoride/local.json y no afecta al terminal.",
-		"missing": "No instalado: {path}"
+		"missing": "No instalado: {path}",
+		"title": "Toolchains de este proyecto"
 	},
 	"tools": {
+		"gitIntegration": "Integración con Git",
+		"goCodeIntelligence": "Inteligencia de código de Go",
+		"goDebugging": "Depuración de Go",
+		"goLanguageFeatures": "Funciones del lenguaje Go",
 		"installCommandLineTools": "Instala las herramientas de línea de comandos: xcode-select --install",
 		"installGo": "Instala Go desde go.dev o con Homebrew: brew install go",
 		"installed": "Instalado",
@@ -904,7 +989,10 @@
 		"partOfMacOS": "Parte de macOS.",
 		"pathFallback": "No se pudo leer el PATH de tu shell, así que MinorIDE busca también en /opt/homebrew/bin, /usr/local/bin y ~/go/bin.",
 		"pathInfo": "Las herramientas se buscan con el PATH de tu shell de inicio de sesión. Una herramienta ausente solo desactiva lo que la necesita.",
+		"phpContainer": "PHP en un contenedor",
+		"phpstanFormatters": "PHPStan y formateadores",
 		"serverSync": "Sincronización con servidores",
+		"sshAndTunnels": "SSH, SFTP y túneles",
 		"versionNeeds": "{version} (necesita {minimum})"
 	},
 	"updates": {
@@ -970,5 +1058,54 @@
 		"unsupportedCharacters": "“{name}” contiene caracteres que {encoding} no puede almacenar, como “{character}”.",
 		"unsupportedCharactersInfo": "Guardar en {encoding} los reemplazaría por signos de interrogación. Guarda en UTF-8 o quita esos caracteres.",
 		"untitled": "Sin título"
+	},
+	"latteSyntax": {
+		"mismatched": "“{found}” inesperado, se esperaba “{expected}”.",
+		"unclosed": "“{tag}” no está cerrado, se esperaba “{closing}”.",
+		"unopened": "“{tag}” no cierra ninguna etiqueta.",
+		"unterminatedTag": "La etiqueta no está cerrada."
+	},
+	"neonSyntax": {
+		"badIndentation": "Sangría incorrecta.",
+		"duplicateKey": "Clave duplicada “{name}”.",
+		"invalidEscape": "Secuencia de escape no válida “{token}”.",
+		"mixedIndentation": "Las tabulaciones y los espacios se combinan de forma no válida.",
+		"tooDeep": "El archivo está demasiado anidado para comprobarlo.",
+		"unacceptableKey": "Esto no se puede usar como clave.",
+		"unexpectedLineEnd": "Fin de línea inesperado."
+	},
+	"phpSyntax": {
+		"expected": "Se esperaba “{token}”.",
+		"expectedClassName": "Se esperaba un nombre de clase.",
+		"expectedDeclaration": "Se esperaba una declaración.",
+		"expectedExpression": "Se esperaba una expresión.",
+		"expectedMember": "Se esperaba un miembro de clase.",
+		"expectedName": "Se esperaba un nombre.",
+		"expectedOffset": "Se esperaba un índice de array.",
+		"expectedStatement": "Se esperaba una sentencia.",
+		"expectedType": "Se esperaba un tipo.",
+		"expectedVariable": "Se esperaba una variable.",
+		"timeLimit": "Comprobar el archivo tarda demasiado. No se muestran los errores posteriores.",
+		"tooDeep": "El código está demasiado anidado para comprobarlo.",
+		"unknownAction": "No hay acción ni plantilla para el enlace “{name}”.",
+		"unknownClass": "Clase desconocida “{name}”.",
+		"unknownFunction": "Función desconocida “{name}”.",
+		"unknownPresenter": "Presenter desconocido “{name}”.",
+		"unknownSignal": "No hay manejador de señal para el enlace “{name}”.",
+		"unusedImport": "Importación sin usar “{name}”."
+	},
+	"phpstan": {
+		"analyzeProject": "Analizar el proyecto con PHPStan",
+		"analyzing": "PHPStan está analizando…",
+		"failed": "PHPStan falló: {message}",
+		"noResult": "PHPStan no terminó.",
+		"notFound": "No se encontró PHPStan. Agrégalo con Composer o instálalo para que esté en tu PATH.",
+		"stopAnalysis": "Detener el análisis de PHPStan"
+	},
+	"syntax": {
+		"unexpected": "“{token}” inesperado.",
+		"unexpectedEnd": "Fin de archivo inesperado.",
+		"unterminatedComment": "El comentario no está cerrado.",
+		"unterminatedString": "La cadena no está cerrada."
 	}
 }

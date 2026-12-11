@@ -30,12 +30,17 @@ nonisolated public struct SQLHistory: Sendable {
 	}
 
 	/// The statement goes first, an earlier run of the same one is dropped.
+	/// A statement that may set a password (`IDENTIFIED BY`, `PASSWORD '…'`) is not kept.
 	public func add(_ sql: String, connection: String, date: Date = Date()) {
 		let text = sql.trimmingCharacters(in: .whitespacesAndNewlines)
-		guard !text.isEmpty, text.utf8.count <= Self.maxLength else { return }
+		guard !text.isEmpty, text.utf8.count <= Self.maxLength, !Self.mayHoldSecret(text) else { return }
 		var entries = load().filter { !($0.sql == text && $0.connection == connection) }
 		entries.insert(Entry(sql: text, connection: connection, date: date), at: 0)
 		write(Array(entries.prefix(Self.limit)))
+	}
+
+	static func mayHoldSecret(_ sql: String) -> Bool {
+		sql.range(of: #"\b(identified|password|passwd)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
 	}
 
 	public func clear() {
@@ -49,5 +54,6 @@ nonisolated public struct SQLHistory: Sendable {
 		try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
 		                                         attributes: [.posixPermissions: 0o700])
 		try? data.write(to: url, options: .atomic)
+		try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
 	}
 }

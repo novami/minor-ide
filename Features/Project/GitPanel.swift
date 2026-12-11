@@ -64,7 +64,11 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		super.init()
 		build()
 		view.onShow = { [weak self] in self?.refresh() }
-		project.onTrustChange.append { [weak self] in self?.refresh() }
+		project.onTrustChange.append { [weak self] in
+			guard let self else { return }
+			if !project.isTrusted { closeCommandWindows() }
+			refresh()
+		}
 		update()
 	}
 
@@ -612,6 +616,12 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	}
 
 	/// Git › Cherry-Pick…
+	/// Windows that run Git close when the project goes back to Restricted Mode.
+	private func closeCommandWindows() {
+		let windows = [stashWindow?.window, cherryPickWindow?.window, rebaseWindow?.window] + hunkWindows.values.map(\.window)
+		for window in windows { window?.close() }
+	}
+
 	@objc func showCherryPick(_ sender: Any?) {
 		guard project.isTrusted, isRepository, !busy, let root, let current = state.branch,
 		      !isMerging, !isCherryPicking, !isRebasing else { return }

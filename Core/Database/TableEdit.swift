@@ -94,7 +94,7 @@ nonisolated public enum TableEdit {
 		do {
 			for statement in statements {
 				let done = try await session.run(statement.sql, limit: 1)
-				guard statement.expected.contains(done.changes) else { throw DatabaseError("\(statement.sql) changed \(done.changes) rows") }
+				guard statement.expected.contains(done.changes) else { throw DatabaseError(Strings.database.unexpectedChanges(count: done.changes, sql: statement.sql)) }
 			}
 			_ = try await session.run("COMMIT", limit: 1)
 		} catch {

@@ -138,7 +138,7 @@ nonisolated extension DockerTool {
 	public func composeConfiguration(_ root: URL) -> Result<[Compose.Service], DockerFailure> {
 		run(["compose", "config", "--format", "json"], in: root).flatMap { data in
 			Compose.services(config: data, root: root).map { .success($0) }
-				?? .failure(DockerFailure("docker compose config gave no services"))
+				?? .failure(DockerFailure(Strings.docker.noServices))
 		}
 	}
 
