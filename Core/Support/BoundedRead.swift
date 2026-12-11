@@ -16,6 +16,19 @@ nonisolated public enum BoundedRead {
 		return read(fd, limit: limit)
 	}
 
+	/// The first `count` bytes of a regular file of any size, nil for anything else.
+	public static func head(_ url: URL, count: Int) -> Data? {
+		let fd = open(url.path, O_RDONLY | O_NONBLOCK | O_CLOEXEC)
+		guard fd >= 0 else { return nil }
+		defer { close(fd) }
+		var info = stat()
+		guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return nil }
+		var data = Data(count: count)
+		let done = data.withUnsafeMutableBytes { Darwin.read(fd, $0.baseAddress, $0.count) }
+		guard done >= 0 else { return nil }
+		return data.prefix(done)
+	}
+
 	/// The identity of a folder (device and inode), to recognise it again.
 	public struct FolderID: Equatable, Sendable {
 		let device: dev_t

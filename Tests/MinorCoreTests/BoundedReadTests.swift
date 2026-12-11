@@ -11,6 +11,8 @@ final class BoundedReadTests: XCTestCase {
 		try "hello".write(to: file, atomically: true, encoding: .utf8)
 		XCTAssertEqual(BoundedRead.text(file), "hello")
 		XCTAssertNil(BoundedRead.data(file, limit: 4))
+		XCTAssertEqual(BoundedRead.head(file, count: 4), Data("hell".utf8))
+		XCTAssertEqual(BoundedRead.head(file, count: 16), Data("hello".utf8))
 		XCTAssertNil(BoundedRead.data(dir.appendingPathComponent("missing")))
 	}
 
@@ -25,6 +27,8 @@ final class BoundedReadTests: XCTestCase {
 		let fifo = dir.appendingPathComponent("fifo")
 		XCTAssertEqual(mkfifo(fifo.path, 0o600), 0)
 		XCTAssertNil(BoundedRead.data(fifo))
+		XCTAssertNil(BoundedRead.head(fifo, count: 16))
+		XCTAssertNil(BoundedRead.head(link, count: 16))
 	}
 
 	/// A copy another process swapped for a link, or whose folder it replaced, is not read.

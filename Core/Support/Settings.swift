@@ -44,7 +44,8 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 				format[section] = p.compactMapValues { v in
 					switch v {
 					case .string(let s): s
-					case .number(let n): n == n.rounded() ? "\(Int(n))" : "\(n)"
+					// `Int(n)` would crash on a number out of range.
+					case .number(let n): Int(exactly: n).map(String.init) ?? "\(n)"
 					case .bool(let b): b ? "true" : "false"
 					default: nil
 					}

@@ -14,6 +14,8 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 	private let cloneButton = NSButton()
 	private var cancel: CancelToken?
 	private var onDone: ((URL) -> Void)?
+	/// Drops any trust of the destination folder.
+	private var distrust: ((URL) throws -> Void)?
 	private static let parentKey = "CloneParentFolder"
 
 	override init() {
@@ -74,7 +76,8 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 		return fm.fileExists(atPath: developer.path) ? developer : fm.homeDirectoryForCurrentUser
 	}
 
-	func begin(on window: NSWindow, onDone: @escaping (URL) -> Void) {
+	func begin(on window: NSWindow, distrust: @escaping (URL) throws -> Void, onDone: @escaping (URL) -> Void) {
+		self.distrust = distrust
 		self.onDone = onDone
 		// A copied address is the likely one.
 		if let copied = NSPasteboard.general.string(forType: .string)?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -139,6 +142,14 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 			status.stringValue = Strings.clone.alreadyExistsFolder(name: name.stringValue)
 			return
 		}
+		// Before the new files arrive: a window of a deleted folder may still be open and trusted.
+		do {
+			try distrust?(destination)
+		} catch {
+			status.textColor = .systemRed
+			status.stringValue = error.localizedDescription
+			return
+		}
 		UserDefaults.standard.set(parent.path, forKey: Self.parentKey)
 		let token = CancelToken()
 		cancel = token
@@ -196,7 +207,13 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 		progress.isHidden = true
 		if let cloned {
 			close()
-			onDone?(cloned)
+			// Again now that the folder exists and its links resolve. Never open it trusted.
+			do {
+				try distrust?(cloned)
+				onDone?(cloned)
+			} catch {
+				NSAlert(error: error).runModal()
+			}
 			return
 		}
 		// A failed or cancelled clone leaves nothing behind.
