@@ -12,6 +12,8 @@ All notable changes are listed here.
 - Refactor › Quick Actions (⌥↩) works in PHP files: it imports an unknown class, removes an unused import, and in a class generates the constructor, getters and setters and the methods its interfaces and abstract parents require.
 - Messages, syntax errors, statuses and descriptions are translated in every language. Git and debugger commands stay in English.
 - Security: the SQL history no longer keeps statements that may set a password, and its file is readable only by the user. Git windows close when a project returns to Restricted Mode, and Git history, blame and branch comparison check trust themselves.
+- Security: a hostile database server can no longer crash the app with short schema rows or huge row counts, a hostile SQL script no longer freezes it with endless semicolons in a comment or a long `DELIMITER`, endless terminal output can no longer fill the memory with one escape sequence, and ⌘-click ignores links that contain hidden text. PHP CS Fixer in a container cannot make the app read a file through a link.
+- Navigate › Go to Symbol (⌥⌘O) finds PHP classes, functions and members (`Class::method` narrows to one class) and Go symbols. Help › Find Action (⇧⌘A) runs any menu command by its name.
 
 ## 0.4.10 - 2026-12-10
 

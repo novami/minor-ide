@@ -722,7 +722,11 @@ final class TerminalView: NSView {
 			while let last = address.last, ".,;:!?)]}".contains(last) { address.removeLast() }
 			let length = address.utf16.count
 			guard let url = URL(string: address), Self.opens(url), offset < match.range.location + length else { return nil }
-			return (url, p.line, columns[match.range.location]...columns[match.range.location + length - 1])
+			let cols = columns[match.range.location]...columns[match.range.location + length - 1]
+			// Hidden text (SGR 8) must not make the address differ from what is shown.
+			let cells = screen.line(at: index).cells
+			guard !cols.contains(where: { $0 < cells.count && cells[$0].flags.contains(.hidden) }) else { return nil }
+			return (url, p.line, cols)
 		}
 		return nil
 	}

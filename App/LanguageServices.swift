@@ -238,6 +238,13 @@ final class LanguageServices {
 		return (server, entry.uri)
 	}
 
+	/// Go symbols of the project matching `query`, from the running server (none without one).
+	func workspaceSymbols(_ query: String) async -> [WorkspaceSymbol] {
+		guard let server, let project, !query.isEmpty else { return [] }
+		let json = try? await server.request("workspace/symbol", ["query": .string(query)])
+		return WorkspaceSymbol.list(json).filter { $0.location.url.map(project.contains) == true }
+	}
+
 	/// FSEvents paths of the project: the server learns about files changed outside the editor
 	/// (`git checkout`, go.mod) when it asked for them.
 	func filesChanged(_ paths: [String]) {

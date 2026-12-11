@@ -719,11 +719,16 @@
 	},
 	"quickOpen": {
 		"fileName": "Dateiname",
+		"findAction": "Aktion suchen",
+		"goToSymbol": "Gehe zu Symbol",
 		"matchingFiles": "Passende Dateien",
+		"noMatches": "Keine Treffer",
 		"noMatchingFiles": "Keine passenden Dateien",
 		"noRecentFiles": "Keine zuletzt benutzten Dateien",
 		"openQuickly": "Schnell öffnen",
-		"recentFiles": "Zuletzt benutzte Dateien"
+		"recentFiles": "Zuletzt benutzte Dateien",
+		"results": "Ergebnisse",
+		"typeToSearch": "Namen eingeben"
 	},
 	"rebase": {
 		"abort": "Rebase abbrechen",

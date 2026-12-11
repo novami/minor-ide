@@ -14,6 +14,7 @@ import AppKit
 //        MINORIDE_WELCOME=1 with --snapshot saves the welcome window and prints its frames
 //        MINORIDE_SETTINGS=<tab> with --snapshot saves that Settings tab (0 General, 1 Formatting)
 //        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
+//        MINORIDE_QUICKOPEN_MODE=symbols|actions uses Go to Symbol or Find Action instead
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
 
 extension AppDelegate {
@@ -116,10 +117,14 @@ extension AppDelegate {
 				for row in project.findInFiles.rowsForSnapshot.prefix(12) { print("  ", row) }
 			}
 			if let query = ProcessInfo.processInfo.environment["MINORIDE_QUICKOPEN"], let doc = documents.last {
-				doc.openQuickly(nil)
+				switch ProcessInfo.processInfo.environment["MINORIDE_QUICKOPEN_MODE"] {
+				case "symbols": doc.goToSymbol(nil)
+				case "actions": doc.findAction(nil)
+				default: doc.openQuickly(nil)
+				}
 				let panel = window.childWindows?.compactMap { $0 as? QuickOpenPanel }.first
 				panel?.typeForSnapshot(query)
-				let deadline = Date().addingTimeInterval(3)
+				let deadline = Date().addingTimeInterval(8)
 				while panel?.rowsForSnapshot.isEmpty != false && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
 				print("quick open", NSStringFromRect(panel?.frame ?? .zero), "in", NSStringFromRect(window.frame))
 				for row in panel?.rowsForSnapshot ?? [] { print("  ", row) }

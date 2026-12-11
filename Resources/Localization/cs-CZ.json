@@ -767,11 +767,16 @@
 	},
 	"quickOpen": {
 		"fileName": "Název souboru",
+		"findAction": "Najít akci",
+		"goToSymbol": "Přejít na symbol",
 		"matchingFiles": "Nalezené soubory",
+		"noMatches": "Nic nenalezeno",
 		"noMatchingFiles": "Žádný soubor neodpovídá",
 		"noRecentFiles": "Žádné nedávné soubory",
 		"openQuickly": "Rychle otevřít",
-		"recentFiles": "Nedávné soubory"
+		"recentFiles": "Nedávné soubory",
+		"results": "Výsledky",
+		"typeToSearch": "Zadejte název"
 	},
 	"rebase": {
 		"abort": "Zrušit rebase",
