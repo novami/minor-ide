@@ -35,6 +35,27 @@ nonisolated public struct Location: Sendable, Hashable {
 	}
 }
 
+/// A result of `workspace/symbol`: `SymbolInformation`, or `WorkspaceSymbol` with a location.
+nonisolated public struct WorkspaceSymbol: Sendable, Equatable {
+	public var name: String
+	public var container: String
+	/// LSP `SymbolKind`.
+	public var kind: Int
+	public var location: Location
+
+	public init?(_ json: JSONValue) {
+		guard let name = json["name"]?.stringValue, let location = json["location"].flatMap(Location.init) else { return nil }
+		self.name = name
+		container = json["containerName"]?.stringValue ?? ""
+		kind = json["kind"]?.intValue ?? 0
+		self.location = location
+	}
+
+	public static func list(_ json: JSONValue?) -> [WorkspaceSymbol] {
+		json?.arrayValue?.compactMap(WorkspaceSymbol.init) ?? []
+	}
+}
+
 /// What a jump asks the server for.
 nonisolated public enum NavigationKind: Sendable, CaseIterable {
 	case definition, implementation, typeDefinition, references

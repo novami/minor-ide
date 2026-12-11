@@ -780,10 +780,19 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	@objc func navigateForward(_ sender: Any?) { project?.jumps.goForward(in: self) }
 
 	/// Navigate › Recent Files… (⌃⌘E): Open Quickly over the files opened lately.
-	@objc func showRecentFiles(_ sender: Any?) {
+	@objc func showRecentFiles(_ sender: Any?) { showQuickOpen(.recentFiles) }
+
+	/// Navigate › Go to Symbol (⌥⌘O): classes, functions and members by name.
+	@objc func goToSymbol(_ sender: Any?) { showQuickOpen(.symbols) }
+
+	/// Help › Find Action (⇧⌘A): any enabled menu command by name.
+	@objc func findAction(_ sender: Any?) { showQuickOpen(.actions) }
+
+	private func showQuickOpen(_ mode: QuickOpenPanel.Mode) {
 		guard let project else { return }
+		if let quickOpen, quickOpen.mode == mode { return quickOpen.makeKeyAndOrderFront(nil) }
 		quickOpen?.close()
-		let panel = QuickOpenPanel(project: project, owner: self, recentOnly: true)
+		let panel = QuickOpenPanel(project: project, owner: self, mode: mode)
 		quickOpen = panel
 		panel.show(over: window)
 	}
@@ -858,7 +867,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(showRecentFiles(_:)): return project != nil
 		case #selector(showLocalHistory(_:)):
 			return document.url != nil && FileDocument.history != nil
-		case #selector(openQuickly(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)), #selector(showDocker(_:)):
+		case #selector(openQuickly(_:)), #selector(goToSymbol(_:)), #selector(findAction(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)), #selector(showDocker(_:)):
 			return project != nil
 		case #selector(showToolchains(_:)): return project?.isTrusted == true
 		case #selector(newSQLQuery(_:)), #selector(showSQLHistory(_:)): return project != nil
@@ -888,14 +897,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	private weak var quickOpen: QuickOpenPanel?
 
 	/// File › Open Quickly… (⇧⌘O): a project file by name.
-	@objc func openQuickly(_ sender: Any?) {
-		guard let project else { return }
-		if let quickOpen, !quickOpen.recentOnly { return quickOpen.makeKeyAndOrderFront(nil) }
-		quickOpen?.close()
-		let panel = QuickOpenPanel(project: project, owner: self)
-		quickOpen = panel
-		panel.show(over: window)
-	}
+	@objc func openQuickly(_ sender: Any?) { showQuickOpen(.files) }
 
 	/// File › Local History…: saved versions of the focused file.
 	@objc func showLocalHistory(_ sender: Any?) {

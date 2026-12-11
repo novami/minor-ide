@@ -897,11 +897,16 @@
 	},
 	"quickOpen": {
 		"fileName": "File name",
+		"findAction": "Find Action",
+		"goToSymbol": "Go to Symbol",
 		"matchingFiles": "Matching files",
+		"noMatches": "No matches",
 		"noMatchingFiles": "No matching files",
 		"noRecentFiles": "No recent files",
 		"openQuickly": "Open Quickly",
-		"recentFiles": "Recent Files"
+		"recentFiles": "Recent Files",
+		"results": "Results",
+		"typeToSearch": "Type a name"
 	},
 	"rebase": {
 		"abort": "Abort Rebase",
