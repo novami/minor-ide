@@ -97,6 +97,8 @@ nonisolated public enum PHPFormatter {
 			} catch {
 				return .failure(.output(error.localizedDescription))
 			}
+			// A container can replace the copy or its folder with a link to a file of this Mac.
+			guard let folderID = BoundedRead.folderID(folder) else { return .failure(.noResult) }
 			// Paths are arguments of their own, so that a container path replaces them.
 			let rules = plan.configuration.map { ["--config", root.appendingPathComponent($0).path] } ?? ["--rules=@PSR12"]
 			let options = ["--using-cache=no", "--no-interaction", "--no-ansi", "--show-progress=none", "--path-mode=override"]
@@ -106,7 +108,8 @@ nonisolated public enum PHPFormatter {
 			if String(decoding: output.stderr + output.stdout, as: UTF8.self).contains("were not fixed due to errors") {
 				return .failure(.unprocessed)
 			}
-			guard let data = try? Data(contentsOf: copy) else { return .failure(.noResult) }
+			guard let data = BoundedRead.data(named: copy.lastPathComponent, in: folder, id: folderID,
+			                                  limit: max(4 * text.utf8.count, 1 << 20)) else { return .failure(.noResult) }
 			return .success(normalized(data))
 		}
 	}

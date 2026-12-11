@@ -13,13 +13,43 @@ nonisolated public enum BoundedRead {
 		let fd = open(url.path, O_RDONLY | O_NONBLOCK | O_CLOEXEC)
 		guard fd >= 0 else { return nil }
 		defer { close(fd) }
+		return read(fd, limit: limit)
+	}
+
+	/// The identity of a folder (device and inode), to recognise it again.
+	public struct FolderID: Equatable, Sendable {
+		let device: dev_t
+		let inode: ino_t
+	}
+
+	public static func folderID(_ folder: URL) -> FolderID? {
+		var info = stat()
+		guard lstat(folder.path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR else { return nil }
+		return FolderID(device: info.st_dev, inode: info.st_ino)
+	}
+
+	/// A regular file `name` in `folder`, following no link: for a file another process (a container)
+	/// could swap. nil when the folder is no longer the one identified by `id`.
+	public static func data(named name: String, in folder: URL, id: FolderID, limit: Int) -> Data? {
+		let dir = open(folder.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+		guard dir >= 0 else { return nil }
+		defer { close(dir) }
+		var info = stat()
+		guard fstat(dir, &info) == 0, info.st_dev == id.device, info.st_ino == id.inode else { return nil }
+		let fd = openat(dir, name, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC)
+		guard fd >= 0 else { return nil }
+		defer { close(fd) }
+		return read(fd, limit: limit)
+	}
+
+	private static func read(_ fd: Int32, limit: Int) -> Data? {
 		var info = stat()
 		guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG, info.st_size <= limit else { return nil }
 		var data = Data(count: Int(info.st_size))
 		var done = 0
 		while done < data.count {
 			let count = data.withUnsafeMutableBytes { buffer in
-				buffer.baseAddress.map { read(fd, $0 + done, buffer.count - done) } ?? -1
+				buffer.baseAddress.map { Darwin.read(fd, $0 + done, buffer.count - done) } ?? -1
 			}
 			if count <= 0 { break }
 			done += count

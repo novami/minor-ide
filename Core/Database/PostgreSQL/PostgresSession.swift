@@ -236,7 +236,7 @@ nonisolated public final class PostgresSession: DatabaseSession {
 			WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f') AND n.nspname <> 'information_schema' AND n.nspname !~ '^pg_'
 			ORDER BY n.nspname <> 'public', n.nspname, c.relkind IN ('v', 'm'), c.relname
 			"""
-			return try await self.execute(sql, limit: .max).rows.map { row in
+			return try await schemaRows(self.execute(sql, limit: .max).rows).map { row in
 				let schema = Self.string(row[0])
 				return SchemaTable(name: Self.string(row[1]), isView: Self.string(row[2]) == "t",
 				                   schema: schema == "public" ? nil : schema)
@@ -257,7 +257,7 @@ nonisolated public final class PostgresSession: DatabaseSession {
 			WHERE n.nspname = $1 AND c.relname = $2 AND a.attnum > 0 AND NOT a.attisdropped
 			ORDER BY a.attnum
 			"""
-			let rows = try await self.execute(sql, parameters: [table.schema ?? "public", table.name], limit: .max).rows
+			let rows = try await schemaRows(self.execute(sql, parameters: [table.schema ?? "public", table.name], limit: .max).rows)
 			return rows.map { row in
 				SchemaColumn(name: Self.string(row[0]), type: Self.string(row[1]),
 				             notNull: Self.string(row[2]) == "t", primaryKey: Self.string(row[3]) == "t")
@@ -314,7 +314,7 @@ nonisolated public final class PostgresSession: DatabaseSession {
 		async throws -> [SchemaObject] {
 		try await queue.perform {
 			try await self.leaveTransaction()
-			let rows = try await self.execute(sql, parameters: [table.schema ?? "public", table.name], limit: .max).rows
+			let rows = try await schemaRows(self.execute(sql, parameters: [table.schema ?? "public", table.name], limit: .max).rows)
 			return rows.map(map)
 		}
 	}

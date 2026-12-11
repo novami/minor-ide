@@ -20,6 +20,12 @@ struct TerminalParser {
 	private var string: [UInt8] = []
 
 	private static let maxParams = 32
+	/// Real sequences have one or two, endless output must not grow the buffer.
+	private static let maxIntermediates = 4
+
+	private mutating func addIntermediate(_ b: UInt8) {
+		if intermediates.count < Self.maxIntermediates { intermediates.append(b) }
+	}
 	private static let maxString = 4096
 
 	mutating func feed(_ bytes: [UInt8], into screen: TerminalScreen) {
@@ -45,7 +51,7 @@ struct TerminalParser {
 		case .ground: ground(b, screen)
 		case .escape: escape(b, screen)
 		case .intermediate:
-			if b < 0x20 { control(b, screen) } else if b < 0x30 { intermediates.append(b) } else {
+			if b < 0x20 { control(b, screen) } else if b < 0x30 { addIntermediate(b) } else {
 				dispatchEscape(b, screen)
 				state = .ground
 			}
@@ -161,7 +167,7 @@ struct TerminalParser {
 			pushParam()
 			nextIsColon = b == 0x3A
 		case 0x3C...0x3F: if params.isEmpty, current == nil { marker = b }
-		case 0x20...0x2F: intermediates.append(b)
+		case 0x20...0x2F: addIntermediate(b)
 		case 0x40...0x7E:
 			if current != nil || !params.isEmpty { pushParam() }
 			dispatchCSI(b, screen)

@@ -131,4 +131,14 @@ final class SQLiteSessionTests: XCTestCase {
 		XCTAssertEqual(SQLStatements.statement(in: "SELECT 1; -- x", at: 14), "SELECT 1;")
 		XCTAssertNil(SQLStatements.statement(in: " -- nothing", at: 2))
 	}
+
+	/// Semicolons in an open comment, and a very long delimiter, split in linear time.
+	func testHostileScriptsSplitQuickly() {
+		let start = Date()
+		let comment = "SELECT 1;\n/*" + String(repeating: ";", count: 200_000)
+		XCTAssertEqual(SQLStatements.ranges(in: comment).count, 1) // the open comment is no statement
+		let delimiter = "DELIMITER " + String(repeating: "x", count: 100_000) + "\nSELECT 1;" + String(repeating: "a", count: 100_000)
+		XCTAssertEqual(SQLStatements.ranges(in: delimiter, dialect: .mysql).count, 2)
+		XCTAssertLessThan(Date().timeIntervalSince(start), 2)
+	}
 }

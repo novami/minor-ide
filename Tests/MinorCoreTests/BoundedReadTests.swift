@@ -27,6 +27,26 @@ final class BoundedReadTests: XCTestCase {
 		XCTAssertNil(BoundedRead.data(fifo))
 	}
 
+	/// A copy another process swapped for a link, or whose folder it replaced, is not read.
+	func testReadsByNameOnlyWithoutLinksInTheSameFolder() throws {
+		let dir = FileManager.default.temporaryDirectory.appendingPathComponent("bounded-\(UUID().uuidString)")
+		try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+		defer { try? FileManager.default.removeItem(at: dir) }
+		let secret = dir.appendingPathComponent("secret")
+		try "key".write(to: secret, atomically: true, encoding: .utf8)
+		let folder = dir.appendingPathComponent("copy")
+		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		let id = try XCTUnwrap(BoundedRead.folderID(folder))
+		try "fixed".write(to: folder.appendingPathComponent("a.php"), atomically: true, encoding: .utf8)
+		XCTAssertEqual(BoundedRead.data(named: "a.php", in: folder, id: id, limit: 100), Data("fixed".utf8))
+		try FileManager.default.createSymbolicLink(atPath: folder.appendingPathComponent("b.php").path, withDestinationPath: secret.path)
+		XCTAssertNil(BoundedRead.data(named: "b.php", in: folder, id: id, limit: 100))
+		try FileManager.default.removeItem(at: folder)
+		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		try "other".write(to: folder.appendingPathComponent("a.php"), atomically: true, encoding: .utf8)
+		XCTAssertNil(BoundedRead.data(named: "a.php", in: folder, id: id, limit: 100))
+	}
+
 	/// A project's settings file that is a FIFO or a link to a device is ignored, not waited for.
 	func testProjectSettingsFileOfAnotherTypeIsIgnored() throws {
 		let dir = FileManager.default.temporaryDirectory.appendingPathComponent("bounded-\(UUID().uuidString)")

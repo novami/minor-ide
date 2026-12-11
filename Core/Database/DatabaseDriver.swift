@@ -11,6 +11,12 @@ nonisolated public enum DatabaseLimits {
 }
 
 /// One cell of a result.
+/// Rows of the app's own schema queries, at least `width` values each: a server that answers
+/// with fewer columns must not make the readers index past the end.
+nonisolated func schemaRows(_ rows: [[DatabaseValue]], width: Int = 8) -> [[DatabaseValue]] {
+	rows.map { $0.count >= width ? $0 : $0 + Array(repeating: .null, count: width - $0.count) }
+}
+
 nonisolated public enum DatabaseValue: Sendable, Equatable {
 	case null
 	case integer(Int64)

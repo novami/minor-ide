@@ -119,7 +119,7 @@ nonisolated public final class MySQLSession: DatabaseSession {
 			switch first.first {
 			case 0x00:
 				let ok = try MySQLProtocol.OK(first)
-				result.changes += Int(clamping: ok.affected)
+				result.changes = Self.added(result.changes, Int(clamping: ok.affected))
 				status = ok.status
 			case 0xFF:
 				throw MySQLProtocol.errorPacket(first)
@@ -180,7 +180,7 @@ nonisolated public final class MySQLSession: DatabaseSession {
 				} else if !["set", "begin", "start", "commit", "rollback"].contains(SQLStatements.keyword(of: statement)) {
 					result.wrote = true
 				}
-				result.changes += single.changes
+				result.changes = Self.added(result.changes, single.changes)
 				result.inTransaction = status & MySQLProtocol.Status.inTransaction != 0
 			}
 			return result
@@ -192,7 +192,7 @@ nonisolated public final class MySQLSession: DatabaseSession {
 	private func read(_ sql: String) async throws -> [[DatabaseValue]] {
 		var result = QueryResult()
 		_ = try await query(sql, limit: .max, into: &result)
-		return result.rows
+		return schemaRows(result.rows)
 	}
 
 	private static func string(_ value: DatabaseValue) -> String {
@@ -296,5 +296,11 @@ nonisolated public final class MySQLSession: DatabaseSession {
 	/// Limited just past the largest row limit, so the server does not send a whole large table.
 	public func selectAll(from table: SchemaTable) -> String {
 		"SELECT * FROM " + Self.identifier(table) + " LIMIT \(DatabaseLimits.tableRows + 1);"
+	}
+
+	/// Counts from the server are added without trapping on overflow.
+	static func added(_ a: Int, _ b: Int) -> Int {
+		let (sum, overflow) = a.addingReportingOverflow(b)
+		return overflow ? .max : sum
 	}
 }
