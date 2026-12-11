@@ -8,7 +8,7 @@ Reports are answered on a best-effort basis. This is a one-person project.
 
 ## Supported versions
 
-There is no public release yet. Until one exists, only the `main` branch is supported.
+Only the latest release is supported. Fixes are not backported.
 
 ## Security model
 
@@ -39,7 +39,9 @@ SQLite files are opened through the system library with the schema untrusted. Co
 creates a file; **New…** in the connection form creates an empty one and replaces nothing. A
 connection marked as production opens the file read only and denies attaching other files until the
 user allows writing, which lasts while the project is open. A project's own connections are listed
-only in a trusted project. SQL runs only on the user's command. There is no query history.
+only in a trusted project. SQL runs only on the user's command. The SQL history (the last 200
+statements of a project) is kept in the app's own folder, readable only by the user. Statements of a
+production connection and statements that may set a password (`IDENTIFIED`, `PASSWORD`) are not kept.
 
 MySQL and MariaDB are reached with the app's own client. The server's certificate and name are
 verified (against the system's authorities or a chosen CA file) and a server without TLS is refused.
@@ -107,13 +109,15 @@ Git configuration allows. Passwords come only from the SSH agent or a Git creden
 
 ## Planned
 
-Not built yet. Each needs its protection and test when it is: server connections (TLS that always
+Not built yet. Each needs its protection and test when it is: transfers to saved servers (TLS that always
 verifies, `known_hosts` confirmation, secrets only through stdin or askpass) and run configurations
 (off in Restricted Mode).
 
 ## Code rules
 
 - No secret in the repository, logs, crash data, settings files or SQL history.
+- Every action that starts a process for a project checks trust itself, not only the menu that offers it.
+  Windows that run Git close when the project returns to Restricted Mode.
 - Processes start with an argument array (`ToolProcess`), never through a shell with a composed
   string. Shells run only to read the login environment, to relaunch after an update (without user
   data) and, with fixed scripts, to copy the output of `go test` into its report, to pass the

@@ -51,12 +51,15 @@
 	},
 	"clone": {
 		"alreadyExistsFolder": "„{name}“ existiert in diesem Ordner bereits.",
+		"cancelling": "Wird abgebrochen…",
 		"cloneFailed": "Das Klonen ist fehlgeschlagen.",
+		"cloneInto": "Klonen nach",
 		"cloneWasCancelled": "Das Klonen wurde abgebrochen.",
 		"folderName": "Ordnername",
 		"gitNotInstalled": "Git ist nicht installiert. Installieren Sie die Command Line Tools mit „xcode-select --install“.",
 		"gitNotStarted": "Git konnte nicht gestartet werden.",
 		"passwordInAddress": "Entfernen Sie das Passwort oder den Token aus der Adresse. Git fragt sie beim Schlüsselbund oder über SSH ab.",
+		"repositoryAddress": "Adresse des Repositorys",
 		"unencryptedAddress": "Unverschlüsselte Adressen werden nicht akzeptiert. Verwenden Sie https oder ssh."
 	},
 	"codeActions": {
@@ -288,31 +291,67 @@
 		"unsupportedAuthentication": "Die Authentifizierungsmethode „{plugin}“ wird nicht unterstützt.",
 		"useSSHTunnel": "Über einen SSH-Tunnel verbinden",
 		"viewsGroup": "Ansichten",
-		"writeTransactionRefused": "Schreiben ist nicht erlaubt: Die zum Schreiben geöffnete Transaktion wurde zurückgerollt."
+		"writeTransactionRefused": "Schreiben ist nicht erlaubt: Die zum Schreiben geöffnete Transaktion wurde zurückgerollt.",
+		"copyNotSupported": "COPY von oder zur Anwendung wird nicht unterstützt.",
+		"unexpectedChanges": "Eine Anweisung hat {count} Zeilen statt einer geändert, daher wurde nichts gespeichert: {sql}"
 	},
 	"debug": {
+		"addWatch": "Ausdruck beobachten",
+		"arguments": "Argumente",
 		"argumentsDetail": "Durch Leerzeichen getrennt, Anführungszeichen halten Leerzeichen zusammen. Eine Zeile, die wie ein Passwort oder Token aussieht, wird nicht gesichert und gilt bis zum Beenden.",
+		"argumentsHidden": "nicht angezeigt",
 		"argumentsTitle": "Argumente des Programms in {folder}",
 		"argumentsUnclosed": "Ein Anführungszeichen oder ein Backslash ist nicht geschlossen.",
+		"breakpointRejected": "Breakpoint bei {file}:{line} wurde nicht gesetzt: {message}",
+		"conditionFailed": "Breakpoint-Bedingung fehlgeschlagen: {message}",
+		"conditionHint": "Go-Ausdruck, z. B. i > 10. Leer für keine",
+		"conditionTitle": "In Zeile {line} anhalten, wenn",
+		"ended": "Das Programm wurde beendet.",
+		"exited": "Das Programm wurde mit Status {status} beendet.",
+		"failed": "Das Debugging wurde nicht gestartet.",
 		"noCalls": "Das Aufrufen von Funktionen des Programms wird nicht unterstützt.",
+		"notFound": "dlv nicht gefunden. Installieren Sie es mit: go install github.com/go-delve/delve/cmd/dlv@latest",
+		"output": "Programmausgabe",
 		"panelEmpty": "Debuggen Sie eine Go-Datei oder ihre Tests über das Menü „Run“. Klicken Sie auf eine Zeilennummer, um einen Haltepunkt zu setzen.",
+		"panicked": "Panic: {message}",
+		"paused": "Angehalten.",
 		"rememberArguments": "Merken und im Bereich „Debug“ anzeigen",
+		"startedWith": "Argumente: {arguments}",
+		"starting": "Wird erstellt…",
+		"stopped": "Debugging beendet.",
 		"testArgumentsDetail": "Flags der Testdatei. Um einen Fall einer Tabelle zu debuggen, fügen Sie seinen Namen zum Muster hinzu: ^TestName$/^case_name$ (Leerzeichen werden zu Unterstrichen).",
-		"testArgumentsTitle": "Argumente der Tests in {folder}"
+		"testArgumentsTitle": "Argumente der Tests in {folder}",
+		"value": "Wert",
+		"variables": "Variablen"
 	},
 	"docker": {
+		"containers": "Container",
+		"containersRunning": {
+			"one": "{running} von {count} Container läuft",
+			"other": "{running} von {count} Containern laufen"
+		},
+		"didNotFinish": "Der Docker-Befehl wurde nicht abgeschlossen: docker {command}",
 		"downDetail": {
 			"one": "{count} Container dieser Anwendung wird mit seinem Netzwerk entfernt. Daten in Containern gehen verloren. Volumes bleiben erhalten.",
 			"other": "{count} Container dieser Anwendung werden mit ihrem Netzwerk entfernt. Daten in Containern gehen verloren. Volumes bleiben erhalten."
 		},
 		"downQuestion": "Die Container dieser Anwendung entfernen?",
 		"failed": "Der Docker-Befehl ist fehlgeschlagen.",
+		"imageCount": {
+			"one": "{count} Image",
+			"other": "{count} Images"
+		},
+		"images": "Images",
 		"imagesUsed": "Daraus erstellte Container (Docker behält ein Image, das ein Container braucht):",
 		"loading": "Docker wird gelesen…",
+		"logs": "Logs",
 		"noComposeFile": "Der Projektordner enthält keine Compose-Datei.",
+		"noServices": "Die Compose-Dateien deklarieren keine Dienste.",
+		"notCreated": "kein Container",
 		"notInstalled": "Docker ist nicht installiert.",
 		"notRunning": "Docker läuft nicht. Starten Sie es und aktualisieren Sie die Ansicht.",
 		"panelEmpty": "Die Services der Compose-Datei des Projekts erscheinen hier.",
+		"phpIn": "Docker-Dienst {name}",
 		"phpNoService": "Die Compose-Datei deklariert keinen Service {name}. Wählen Sie PHP erneut unter Ablage › Toolchains…",
 		"phpNotMounted": "Der Service {name} bindet den Projektordner nicht ein, daher kann sein PHP nicht mit dem Projekt arbeiten.",
 		"phpRestricted": "PHP in einem Container ist im eingeschränkten Modus ausgeschaltet.",
@@ -340,6 +379,11 @@
 		"riskQuestion": "Services mit Zugriff auf diesen Mac starten?",
 		"riskSSHAgent": "kann beim Erstellen die SSH-Schlüssel dieses Macs verwenden",
 		"riskUnconfined": "schaltet einen Schutz aus ({option})",
+		"runningCount": {
+			"one": "{running} von {count} Dienst läuft",
+			"other": "{running} von {count} Diensten laufen"
+		},
+		"services": "Dienste",
 		"startAnyway": "Trotzdem starten",
 		"working": "Wird bearbeitet…"
 	},
@@ -419,9 +463,23 @@
 		"panelEmpty": "Änderungen des Git-Repositorys des Projekts erscheinen hier.",
 		"publishTo": "Veröffentlicht den Branch auf {remote}",
 		"restricted": "Git läuft im eingeschränkten Modus nicht.",
-		"showChanges": "Änderungen anzeigen"
+		"showChanges": "Änderungen anzeigen",
+		"clean": "keine Änderungen",
+		"stagedCount": "{staged} von {count} im Commit",
+		"committing": "Commit wird erstellt…",
+		"fetching": "Fetch läuft…",
+		"pulling": "Pull läuft…",
+		"pushing": "Push läuft…",
+		"message": "Commit-Nachricht",
+		"branchName": "Name des Branches",
+		"committed": "Letzter Commit"
 	},
 	"gitGutter": {
+		"addedLines": "Hinzugefügte Zeilen",
+		"changedLines": "Geänderte Zeilen",
+		"committedLines": "Zeilen im letzten Commit",
+		"deletedLines": "Gelöschte Zeilen",
+		"revert": "Zurücksetzen",
 		"revertHint": "Die Zeilen aus dem letzten Commit wiederherstellen"
 	},
 	"hex": {
@@ -488,9 +546,18 @@
 		"install": "Installieren",
 		"installGopls": "gopls installieren?",
 		"installGoplsInfo": "Die Go-Codeanalyse benötigt gopls. MinorIDE führt „{command}“ aus, das es vom Go-Modul-Proxy lädt.",
+		"installing": "Wird installiert…",
+		"log": "Protokoll des Sprachservers",
+		"lookingForGopls": "gopls wird gesucht…",
 		"notInstalled": "Nicht installiert. Installieren Sie es mit go install.",
 		"notInstalledNoGo": "Nicht installiert. Installieren Sie zuerst Go, dann gopls.",
-		"startsWithGoFile": "Startet, wenn Sie eine Go-Datei öffnen"
+		"restart": "Neu starten",
+		"restartingAfterCrash": "Neustart nach Absturz ({attempt} von 3)…",
+		"running": "Läuft",
+		"starting": "Wird gestartet…",
+		"startsWithGoFile": "Startet, wenn Sie eine Go-Datei öffnen",
+		"stopped": "Gestoppt",
+		"stoppedAfterCrashes": "Nach wiederholten Abstürzen gestoppt. Klicken Sie auf „Neu starten“, um es erneut zu versuchen."
 	},
 	"localHistory": {
 		"empty": "Noch keine gesicherten Versionen. Bei jedem Sichern wird 14 Tage lang eine Kopie der Datei aufbewahrt.",
@@ -861,8 +928,13 @@
 			"one": "{count} Cursor",
 			"other": "{count} Cursor"
 		},
+		"detachedHead": "Detached HEAD bei {commit}",
 		"encodingHint": "Beim Sichern verwendete Codierung",
+		"gitBranch": "Git-Branch: {branch}",
+		"goplsNotInstalled": "gopls nicht installiert",
+		"goplsStopped": "gopls gestoppt",
 		"indentSpaces": "{size} Leerzeichen",
+		"installingGopls": "gopls wird installiert…",
 		"largeFileReadOnly": "Dateien über 256 MB werden schreibgeschützt geöffnet.",
 		"lineColumn": "Zeile {line}, Spalte {column}",
 		"mixedLineEndings": "Gemischt → {lineEnding}",
@@ -873,6 +945,7 @@
 			"one": "{count} Zeichen ausgewählt",
 			"other": "{count} Zeichen ausgewählt"
 		},
+		"startingGopls": "gopls wird gestartet…",
 		"statusBar": "Statusleiste",
 		"tabWidthValue": "Tab-Breite: {width}",
 		"tabsWithWidth": "Tabulatoren ({width})",
@@ -889,13 +962,25 @@
 		"tabs": "Terminal-Tabs"
 	},
 	"testResults": {
-		"runFailed": "Der Lauf ist fehlgeschlagen. Sehen Sie sich seinen Tab im Terminal an."
+		"failedCount": {
+			"one": "{count} fehlgeschlagener Test",
+			"other": "{count} fehlgeschlagene Tests"
+		},
+		"passed": "Alle Tests bestanden.",
+		"runFailed": "Der Lauf ist fehlgeschlagen. Sehen Sie sich seinen Tab im Terminal an.",
+		"running": "Tests laufen…"
 	},
 	"toolchains": {
+		"defaultFromPath": "Standard aus PATH",
 		"info": "Gilt für PHP-Deklarationen, PHPStan und gopls in diesem Projekt. Ein Docker-Service führt auch PHP-Dateien, Tests und Composer aus. Gespeichert in .minoride/local.json, gilt nicht für das Terminal.",
-		"missing": "Nicht installiert: {path}"
+		"missing": "Nicht installiert: {path}",
+		"title": "Toolchains dieses Projekts"
 	},
 	"tools": {
+		"gitIntegration": "Git-Integration",
+		"goCodeIntelligence": "Go-Codeanalyse",
+		"goDebugging": "Go-Debugging",
+		"goLanguageFeatures": "Go-Sprachfunktionen",
 		"installCommandLineTools": "Installieren Sie die Command Line Tools: xcode-select --install",
 		"installGo": "Installieren Sie Go von go.dev oder mit Homebrew: brew install go",
 		"installed": "Installiert",
@@ -904,7 +989,10 @@
 		"partOfMacOS": "Teil von macOS.",
 		"pathFallback": "Der PATH Ihrer Shell konnte nicht gelesen werden, daher sucht MinorIDE zusätzlich in /opt/homebrew/bin, /usr/local/bin und ~/go/bin.",
 		"pathInfo": "Werkzeuge werden über den PATH Ihrer Login-Shell gefunden. Ein fehlendes Werkzeug schaltet nur aus, was es braucht.",
+		"phpContainer": "PHP in einem Container",
+		"phpstanFormatters": "PHPStan und Formatierer",
 		"serverSync": "Synchronisierung mit Servern",
+		"sshAndTunnels": "SSH, SFTP und Tunnel",
 		"versionNeeds": "{version} (erforderlich: {minimum})"
 	},
 	"updates": {
@@ -970,5 +1058,54 @@
 		"unsupportedCharacters": "„{name}“ enthält Zeichen, die {encoding} nicht speichern kann, zum Beispiel „{character}“.",
 		"unsupportedCharactersInfo": "Beim Sichern in {encoding} würden sie durch Fragezeichen ersetzt. Sichern Sie die Datei in UTF-8 oder entfernen Sie die Zeichen.",
 		"untitled": "Ohne Titel"
+	},
+	"latteSyntax": {
+		"mismatched": "Unerwartetes „{found}“, erwartet wird „{expected}“.",
+		"unclosed": "„{tag}“ ist nicht geschlossen, erwartet wird „{closing}“.",
+		"unopened": "„{tag}“ schließt kein Tag.",
+		"unterminatedTag": "Das Tag ist nicht geschlossen."
+	},
+	"neonSyntax": {
+		"badIndentation": "Falsche Einrückung.",
+		"duplicateKey": "Doppelter Schlüssel „{name}“.",
+		"invalidEscape": "Ungültige Escape-Sequenz „{token}“.",
+		"mixedIndentation": "Tabulatoren und Leerzeichen sind unzulässig gemischt.",
+		"tooDeep": "Die Datei ist zu tief verschachtelt, um sie zu prüfen.",
+		"unacceptableKey": "Dies kann nicht als Schlüssel verwendet werden.",
+		"unexpectedLineEnd": "Unerwartetes Zeilenende."
+	},
+	"phpSyntax": {
+		"expected": "Erwartet wird „{token}“.",
+		"expectedClassName": "Erwartet wird ein Klassenname.",
+		"expectedDeclaration": "Erwartet wird eine Deklaration.",
+		"expectedExpression": "Erwartet wird ein Ausdruck.",
+		"expectedMember": "Erwartet wird ein Klassenmember.",
+		"expectedName": "Erwartet wird ein Name.",
+		"expectedOffset": "Erwartet wird ein Array-Index.",
+		"expectedStatement": "Erwartet wird eine Anweisung.",
+		"expectedType": "Erwartet wird ein Typ.",
+		"expectedVariable": "Erwartet wird eine Variable.",
+		"timeLimit": "Die Prüfung der Datei dauert zu lange. Weitere Fehler werden nicht angezeigt.",
+		"tooDeep": "Der Code ist zu tief verschachtelt, um ihn zu prüfen.",
+		"unknownAction": "Keine Aktion oder Vorlage für den Link „{name}“.",
+		"unknownClass": "Unbekannte Klasse „{name}“.",
+		"unknownFunction": "Unbekannte Funktion „{name}“.",
+		"unknownPresenter": "Unbekannter Presenter „{name}“.",
+		"unknownSignal": "Kein Signal-Handler für den Link „{name}“.",
+		"unusedImport": "Ungenutzter Import „{name}“."
+	},
+	"phpstan": {
+		"analyzeProject": "Projekt mit PHPStan analysieren",
+		"analyzing": "PHPStan analysiert…",
+		"failed": "PHPStan ist fehlgeschlagen: {message}",
+		"noResult": "PHPStan wurde nicht abgeschlossen.",
+		"notFound": "PHPStan nicht gefunden. Fügen Sie es mit Composer hinzu oder installieren Sie es so, dass es im PATH liegt.",
+		"stopAnalysis": "PHPStan-Analyse stoppen"
+	},
+	"syntax": {
+		"unexpected": "Unerwartetes „{token}“.",
+		"unexpectedEnd": "Unerwartetes Dateiende.",
+		"unterminatedComment": "Der Kommentar ist nicht geschlossen.",
+		"unterminatedString": "Die Zeichenkette ist nicht geschlossen."
 	}
 }

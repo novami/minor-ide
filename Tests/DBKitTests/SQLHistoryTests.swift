@@ -23,4 +23,10 @@ final class SQLHistoryTests: XCTestCase {
 		history.clear()
 		XCTAssertEqual(history.load(), [])
 	}
+
+	func testSkipsStatementsThatMaySetAPassword() {
+		XCTAssertTrue(SQLHistory.mayHoldSecret("CREATE USER app IDENTIFIED BY 'x'"))
+		XCTAssertTrue(SQLHistory.mayHoldSecret("alter role app password 'x'"))
+		XCTAssertFalse(SQLHistory.mayHoldSecret("select password_hash from users"))
+	}
 }
