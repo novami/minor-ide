@@ -901,11 +901,16 @@ nonisolated extension L10n {
 		},
 		"quickOpen": {
 			"fileName": "File name",
+			"findAction": "Find Action",
+			"goToSymbol": "Go to Symbol",
 			"matchingFiles": "Matching files",
+			"noMatches": "No matches",
 			"noMatchingFiles": "No matching files",
 			"noRecentFiles": "No recent files",
 			"openQuickly": "Open Quickly",
-			"recentFiles": "Recent Files"
+			"recentFiles": "Recent Files",
+			"results": "Results",
+			"typeToSearch": "Type a name"
 		},
 		"rebase": {
 			"abort": "Abort Rebase",
@@ -2008,11 +2013,16 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum quickOpen {
 		public static var fileName: String { L10n.string("quickOpen.fileName") }
+		public static var findAction: String { L10n.string("quickOpen.findAction") }
+		public static var goToSymbol: String { L10n.string("quickOpen.goToSymbol") }
 		public static var matchingFiles: String { L10n.string("quickOpen.matchingFiles") }
+		public static var noMatches: String { L10n.string("quickOpen.noMatches") }
 		public static var noMatchingFiles: String { L10n.string("quickOpen.noMatchingFiles") }
 		public static var noRecentFiles: String { L10n.string("quickOpen.noRecentFiles") }
 		public static var openQuickly: String { L10n.string("quickOpen.openQuickly") }
 		public static var recentFiles: String { L10n.string("quickOpen.recentFiles") }
+		public static var results: String { L10n.string("quickOpen.results") }
+		public static var typeToSearch: String { L10n.string("quickOpen.typeToSearch") }
 	}
 	nonisolated public enum rebase {
 		public static var abort: String { L10n.string("rebase.abort") }

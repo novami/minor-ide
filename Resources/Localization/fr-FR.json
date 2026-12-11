@@ -720,11 +720,16 @@
 	},
 	"quickOpen": {
 		"fileName": "Nom du fichier",
+		"findAction": "Rechercher une action",
+		"goToSymbol": "Aller au symbole",
 		"matchingFiles": "Fichiers correspondants",
+		"noMatches": "Aucun résultat",
 		"noMatchingFiles": "Aucun fichier correspondant",
 		"noRecentFiles": "Aucun fichier récent",
 		"openQuickly": "Ouverture rapide",
-		"recentFiles": "Fichiers récents"
+		"recentFiles": "Fichiers récents",
+		"results": "Résultats",
+		"typeToSearch": "Saisissez un nom"
 	},
 	"rebase": {
 		"abort": "Annuler le rebase",

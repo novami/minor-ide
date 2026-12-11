@@ -11,6 +11,7 @@ All notable changes are listed here.
 - The SQL section says what is missing instead of showing an empty grid.
 - Messages, syntax errors, statuses and descriptions are translated in every language. Git and debugger commands stay in English.
 - Security: the SQL history no longer keeps statements that may set a password, and its file is readable only by the user. Git windows close when a project returns to Restricted Mode, and Git history, blame and branch comparison check trust themselves.
+- Navigate › Go to Symbol (⌥⌘O) finds PHP classes, functions and members (`Class::method` narrows to one class) and Go symbols. Help › Find Action (⇧⌘A) runs any menu command by its name.
 
 ## 0.4.10 - 2026-12-10
 

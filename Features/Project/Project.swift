@@ -30,18 +30,26 @@ final class Project {
 	/// files, so it works in Restricted Mode too.
 	private(set) var php: PHPIndexer?
 
+	/// Indexes the project's PHP files, on the first PHP file opened or on Go to Symbol.
+	@discardableResult
+	func startPHPIndex() -> PHPIndexer {
+		if let php { return php }
+		let indexer = PHPIndexer(paths: paths)
+		indexer.observe { [weak self] in
+			Task { @MainActor in self?.inspectPHP() }
+		}
+		indexer.start()
+		php = indexer
+		loadPHPStubs()
+		_ = phpstan // analyses the files saved from now on
+		return indexer
+	}
+
 	func noteOpened(_ file: URL) {
 		let name = file.lastPathComponent
 		let namesPHP = PHPAutoload.isPHP(name) || PHPReading.isNEON(name) || name.hasSuffix(".latte")
 		if php == nil, namesPHP, contains(file) {
-			let indexer = PHPIndexer(paths: paths)
-			indexer.observe { [weak self] in
-				Task { @MainActor in self?.inspectPHP() }
-			}
-			indexer.start()
-			php = indexer
-			loadPHPStubs()
-			_ = phpstan // analyses the files saved from now on
+			startPHPIndex()
 		} else if namesPHP {
 			loadMissingPHPStubs(after: 30)
 		}

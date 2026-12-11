@@ -2,30 +2,44 @@ import AppKit
 import MinorUI
 
 /// Open Quickly (⇧⌘O): a floating panel over the project window with a search field and the
-/// best matching project files. Typing filters (fuzzy), ↑/↓ choose, Return opens, ⌥Return
-/// opens in the split editor, Esc or a click elsewhere closes. `name:42` opens at line 42.
+/// best matches. Typing filters (fuzzy), ↑/↓ choose, Return opens, ⌥Return opens in the split
+/// editor, Esc or a click elsewhere closes. Files: `name:42` opens at line 42. The same panel
+/// lists recent files, symbols (Go to Symbol) and menu commands (Find Action).
 @MainActor
 final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSSearchFieldDelegate {
+	enum Mode { case files, recentFiles, symbols, actions }
+
+	/// One result: an icon, a title with the matched characters in bold and a detail line.
+	struct Row {
+		enum Icon { case file(String), symbol(String) }
+		let title: String
+		let detail: String
+		let icon: Icon
+		/// What the query matched, for the bold characters of the title.
+		let matched: String
+		let choose: @MainActor (_ split: DocumentWindow?) -> Void
+	}
+
 	private let project: Project
 	private weak var owner: DocumentWindow?
 	private let field = NSSearchField()
 	private let table = NSTableView()
 	private let scroll = NSScrollView()
 	private let empty = NSTextField(labelWithString: "")
-	private var results: [PathIndex.Match] = []
-	private var query = ""
+	private var results: [Row] = []
 	private var line: Int?
 	private var generation = 0
+	/// Find Action: the enabled menu commands, read while the project window is still key.
+	private var actions: [(item: NSMenuItem, path: String)] = []
 	private static let rowHeight = MinorMetrics.twoLineList.rowHeight
 	private static let maxRows = 10
 
-	/// Navigate › Recent Files (⌃⌘E): only files opened lately, newest first.
-	let recentOnly: Bool
+	let mode: Mode
 
-	init(project: Project, owner: DocumentWindow, recentOnly: Bool = false) {
+	init(project: Project, owner: DocumentWindow, mode: Mode = .files) {
 		self.project = project
 		self.owner = owner
-		self.recentOnly = recentOnly
+		self.mode = mode
 		super.init(contentRect: NSRect(x: 0, y: 0, width: 620, height: 60),
 		           styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: true)
 		titleVisibility = .hidden
@@ -34,19 +48,20 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		hidesOnDeactivate = true
 		becomesKeyOnlyIfNeeded = false
 		for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] { standardWindowButton(button)?.isHidden = true }
-		setAccessibilityLabel(Strings.quickOpen.openQuickly)
+		setAccessibilityLabel(title(for: mode))
+		if mode == .actions { actions = Self.menuCommands() }
 
 		let background = NSVisualEffectView()
 		background.material = .menu
 		background.state = .active
 		contentView = background
 
-		field.placeholderString = recentOnly ? Strings.quickOpen.recentFiles : Strings.quickOpen.openQuickly
+		field.placeholderString = title(for: mode)
 		field.font = .systemFont(ofSize: 18)
 		field.focusRingType = .none
 		field.delegate = self
 		field.sendsSearchStringImmediately = true
-		field.setAccessibilityLabel(Strings.quickOpen.fileName)
+		field.setAccessibilityLabel(mode == .files || mode == .recentFiles ? Strings.quickOpen.fileName : title(for: mode))
 
 		let column = NSTableColumn(identifier: .init("file"))
 		table.addTableColumn(column)
@@ -59,7 +74,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		table.delegate = self
 		table.target = self
 		table.doubleAction = #selector(openSelected(_:))
-		table.setAccessibilityLabel(Strings.quickOpen.matchingFiles)
+		table.setAccessibilityLabel(mode == .files || mode == .recentFiles ? Strings.quickOpen.matchingFiles : Strings.quickOpen.results)
 		scroll.documentView = table
 		scroll.drawsBackground = false
 		scroll.hasVerticalScroller = true
@@ -84,6 +99,15 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 			empty.centerYAnchor.constraint(equalTo: scroll.centerYAnchor),
 		])
 		search()
+	}
+
+	private func title(for mode: Mode) -> String {
+		switch mode {
+		case .files: Strings.quickOpen.openQuickly
+		case .recentFiles: Strings.quickOpen.recentFiles
+		case .symbols: Strings.quickOpen.goToSymbol
+		case .actions: Strings.quickOpen.findAction
+		}
 	}
 
 	/// Shows the panel near the top of the project window.
@@ -115,39 +139,195 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 	func controlTextDidChange(_ obj: Notification) { search() }
 
 	private func search() {
-		var text = field.stringValue.trimmingCharacters(in: .whitespaces)
+		let text = field.stringValue.trimmingCharacters(in: .whitespaces)
+		generation += 1
+		switch mode {
+		case .files, .recentFiles: searchFiles(text)
+		case .symbols: searchSymbols(text)
+		case .actions: show(searchActions(text), empty: text.isEmpty ? Strings.quickOpen.typeToSearch : Strings.quickOpen.noMatches)
+		}
+	}
+
+	private func searchFiles(_ query: String) {
+		var text = query
 		line = nil
 		// "name:42" → line 42
 		if let colon = text.lastIndex(of: ":"), let n = Int(text[text.index(after: colon)...]), n > 0 {
 			line = n - 1
 			text = String(text[..<colon])
 		}
-		generation += 1
 		let gen = generation, index = project.paths, q = text
 		let current = owner?.url.flatMap { index.relative($0.standardizedFileURL.path) }
-		let recent = project.recentFiles.filter { $0 != current }, recentOnly = recentOnly
+		let recent = project.recentFiles.filter { $0 != current }, recentOnly = mode == .recentFiles
 		index.whenReady {
 			var found = index.search(q, recent: recent, limit: 200)
 			if recentOnly {
 				let set = Set(recent)
 				found = found.filter { set.contains($0.path) }
 			}
-			DispatchQueue.main.async { [weak owner = self] in
-				guard let owner, gen == owner.generation else { return }
-				owner.show(found, for: q)
+			DispatchQueue.main.async { [weak panel = self] in
+				guard let panel, gen == panel.generation else { return }
+				panel.show(found.map { panel.fileRow($0.path, query: q) },
+				           empty: q.isEmpty ? Strings.quickOpen.noRecentFiles : Strings.quickOpen.noMatchingFiles)
 			}
 		}
 	}
 
-	private func show(_ found: [PathIndex.Match], for q: String) {
+	private func fileRow(_ path: String, query: String) -> Row {
+		let url = project.url.appendingPathComponent(path)
+		let slash = path.lastIndex(of: "/")
+		let line = line
+		return Row(title: slash.map { String(path[path.index(after: $0)...]) } ?? path,
+		           detail: slash.map { String(path[..<$0]) } ?? "", icon: .file(url.lastPathComponent), matched: query) { [weak owner] split in
+			if split == nil { owner?.recordJump() }
+			(NSApp.delegate as? AppDelegate)?.open(url, line: line, inSplitOf: split)
+		}
+	}
+
+	/// PHP from the project's index, Go from gopls when it runs.
+	private func searchSymbols(_ query: String) {
+		guard !query.isEmpty else { return show([], empty: Strings.quickOpen.typeToSearch) }
+		let gen = generation
+		if project.php != nil { return searchSymbols(query, generation: gen) }
+		// The index starts with the first PHP file opened, or here when the project has one.
+		let paths = project.paths
+		paths.whenReady {
+			let hasPHP = paths.trackedFiles().contains(where: PHPAutoload.isPHP)
+			DispatchQueue.main.async { [weak self] in
+				guard let self, gen == generation else { return }
+				if hasPHP { project.startPHPIndex() }
+				searchSymbols(query, generation: gen)
+			}
+		}
+	}
+
+	private func searchSymbols(_ query: String, generation gen: Int) {
+		let indexer = project.php, services = project.languageServers, root = project.url
+		Task { [weak self] in
+			// After the first indexing, which may still run.
+			async let php = withCheckedContinuation { (done: CheckedContinuation<[PHPSymbolSearch.Match], Never>) in
+				guard let indexer else { return done.resume(returning: []) }
+				indexer.whenIdle { done.resume(returning: PHPSymbolSearch.search(query, in: indexer.index)) }
+			}
+			let go = await services.workspaceSymbols(query)
+			let found = await php
+			guard let self, gen == generation else { return }
+			let member = query.components(separatedBy: "::").last ?? query
+			var rows: [(score: Int, row: Row)] = found.map { match in
+				let url = match.path.hasPrefix("/") ? URL(fileURLWithPath: match.path) : root.appendingPathComponent(match.path)
+				let range = Int(match.nameRange.lowerBound)..<Int(match.nameRange.upperBound)
+				let row = Row(title: match.name, detail: Self.detail(match.container, url, root), icon: .symbol(Self.icon(match.kind)),
+				              matched: member) { [weak owner] split in
+					if split == nil { owner?.recordJump() }
+					(NSApp.delegate as? AppDelegate)?.open(url, range: range, inSplitOf: split)
+				}
+				return (match.score, row)
+			}
+			let fuzzy = FuzzyQuery(member)
+			for symbol in go.prefix(100) {
+				guard let url = symbol.location.url else { continue }
+				let line = symbol.location.range.start.line
+				let row = Row(title: symbol.name, detail: Self.detail(symbol.container, url, root), icon: .symbol(Self.icon(lsp: symbol.kind)),
+				              matched: member) { [weak owner] split in
+					if split == nil { owner?.recordJump() }
+					(NSApp.delegate as? AppDelegate)?.open(url, line: line, inSplitOf: split)
+				}
+				rows.append((fuzzy.score(FuzzyPath(symbol.name)) ?? 0, row))
+			}
+			rows.sort { $0.score > $1.score }
+			show(rows.prefix(200).map(\.row), empty: Strings.quickOpen.noMatches)
+		}
+	}
+
+	private static func detail(_ container: String, _ url: URL, _ root: URL) -> String {
+		let file = url.path.hasPrefix(root.path + "/") ? String(url.path.dropFirst(root.path.count + 1)) : url.lastPathComponent
+		return container.isEmpty ? file : container + " · " + file
+	}
+
+	private static func icon(_ kind: PHPSymbol.Kind) -> String {
+		switch kind {
+		case .classType: "c.square"
+		case .interfaceType: "i.square"
+		case .traitType: "t.square"
+		case .enumType, .enumCase: "e.square"
+		case .function: "f.square"
+		case .method: "m.square"
+		case .property: "p.square"
+		case .constant, .classConstant: "k.square"
+		}
+	}
+
+	/// LSP `SymbolKind`.
+	private static func icon(lsp kind: Int) -> String {
+		switch kind {
+		case 5: "c.square"
+		case 6, 9: "m.square"
+		case 8, 7: "p.square"
+		case 10, 22: "e.square"
+		case 11: "i.square"
+		case 12: "f.square"
+		case 13: "v.square"
+		case 14: "k.square"
+		case 23: "s.square"
+		default: "number.square"
+		}
+	}
+
+	private func searchActions(_ query: String) -> [Row] {
+		let q = FuzzyQuery(query)
+		guard !q.isEmpty else { return [] }
+		var scratch = FuzzyQuery.Scratch()
+		var scored: [(Int, Row)] = []
+		for (item, path) in actions {
+			guard let action = item.action, let score = q.score(FuzzyPath(item.title), &scratch) else { continue }
+			let shortcut = Self.shortcut(item)
+			let row = Row(title: item.title, detail: shortcut.isEmpty ? path : path + "   " + shortcut, icon: .symbol("command"),
+			              matched: query) { [weak owner] _ in
+				owner?.window.makeKeyAndOrderFront(nil)
+				NSApp.sendAction(action, to: item.target, from: item)
+			}
+			scored.append((score, row))
+		}
+		return scored.sorted { $0.0 > $1.0 }.prefix(100).map(\.1)
+	}
+
+	/// The enabled commands of the main menu with the path of menus leading to them.
+	private static func menuCommands() -> [(item: NSMenuItem, path: String)] {
+		var found: [(NSMenuItem, String)] = []
+		func walk(_ menu: NSMenu, _ path: String) {
+			menu.update()
+			for item in menu.items where !item.isSeparatorItem && !item.isHidden && !item.title.isEmpty {
+				if let submenu = item.submenu {
+					guard submenu !== NSApp.servicesMenu, submenu !== NSApp.windowsMenu else { continue }
+					walk(submenu, path.isEmpty ? item.title : path + " › " + item.title)
+				} else if item.action != nil, item.isEnabled, !item.isAlternate {
+					found.append((item, path))
+				}
+			}
+		}
+		if let main = NSApp.mainMenu { walk(main, "") }
+		return found
+	}
+
+	private static func shortcut(_ item: NSMenuItem) -> String {
+		guard !item.keyEquivalent.isEmpty else { return "" }
+		let flags = item.keyEquivalentModifierMask
+		var text = ""
+		if flags.contains(.control) { text += "⌃" }
+		if flags.contains(.option) { text += "⌥" }
+		if flags.contains(.shift) { text += "⇧" }
+		if flags.contains(.command) { text += "⌘" }
+		return text + item.keyEquivalent.uppercased()
+	}
+
+	private func show(_ found: [Row], empty message: String) {
 		results = found
-		query = q
 		table.reloadData()
 		if !found.isEmpty {
 			table.selectRowIndexes([0], byExtendingSelection: false)
 			table.scrollRowToVisible(0)
 		}
-		empty.stringValue = q.isEmpty ? Strings.quickOpen.noRecentFiles : Strings.quickOpen.noMatchingFiles
+		empty.stringValue = message
 		empty.isHidden = !found.isEmpty
 		let rows = CGFloat(min(max(found.count, 1), Self.maxRows))
 		let height = 14 + field.fittingSize.height + 8 + rows * Self.rowHeight + 6
@@ -164,7 +344,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		search()
 	}
 
-	var rowsForSnapshot: [String] { results.map(\.path) }
+	var rowsForSnapshot: [String] { results.map { $0.detail.isEmpty ? $0.title : $0.detail + "/" + $0.title } }
 #endif
 
 	// MARK: Keys
@@ -189,13 +369,11 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 
 	@objc private func openSelected(_ sender: Any?) {
 		let row = sender == nil ? table.selectedRow : table.clickedRow
-		guard results.indices.contains(row), let app = NSApp.delegate as? AppDelegate else { return }
-		let url = project.url.appendingPathComponent(results[row].path)
+		guard results.indices.contains(row) else { return }
 		let split = NSApp.currentEvent?.modifierFlags.contains(.option) == true ? owner : nil
-		let line = line
+		let choose = results[row].choose
 		close()
-		if split == nil { owner?.recordJump() }
-		app.open(url, line: line, inSplitOf: split)
+		choose(split)
 	}
 
 	// MARK: Table
@@ -205,7 +383,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
 		let cell = tableView.makeView(withIdentifier: .init("QuickOpenCell"), owner: self) as? QuickOpenCell ?? QuickOpenCell()
 		cell.identifier = .init("QuickOpenCell")
-		cell.show(path: results[row].path, root: project.url, query: query)
+		cell.show(results[row])
 		return cell
 	}
 }
@@ -245,25 +423,26 @@ private final class QuickOpenCell: NSTableCellView {
 
 	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-	func show(path: String, root: URL, query: String) {
-		let url = root.appendingPathComponent(path)
-		FileIcon.show(url.lastPathComponent, in: icon, pointSize: 18)
-		let slash = path.lastIndex(of: "/")
-		let nameStart = slash.map { path.utf8.distance(from: path.utf8.startIndex, to: $0) + 1 } ?? 0
-		let fileName = slash.map { String(path[path.index(after: $0)...]) } ?? path
+	func show(_ row: QuickOpenPanel.Row) {
+		switch row.icon {
+		case .file(let name): FileIcon.show(name, in: icon, pointSize: 18)
+		case .symbol(let name):
+			icon.image = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+				.withSymbolConfiguration(.init(pointSize: 18, weight: .regular))
+			icon.contentTintColor = .secondaryLabelColor
+		}
 		let base = MinorMetrics.twoLineList.font
-		let text = NSMutableAttributedString(string: fileName, attributes: [.font: base])
+		let text = NSMutableAttributedString(string: row.title, attributes: [.font: base])
 		let bold = MinorMetrics.twoLineList.boldFont
-		let nameBytes = Array(fileName.utf8)
-		for p in PathIndex.positions(of: query, in: path) where p >= nameStart {
-			// Byte offset in the name → UTF-16 range of that character.
-			let prefix = String(decoding: nameBytes[0..<(p - nameStart)], as: UTF8.self)
-			let start = prefix.utf16.count
+		let bytes = Array(row.title.utf8)
+		for p in PathIndex.positions(of: row.matched, in: row.title) where p < bytes.count {
+			// Byte offset → UTF-16 offset of that character.
+			let start = String(decoding: bytes[0..<p], as: UTF8.self).utf16.count
 			guard start < text.length else { continue }
 			text.addAttribute(.font, value: bold, range: NSRange(location: start, length: 1))
 		}
 		name.attributedStringValue = text
-		folder.stringValue = slash.map { String(path[..<$0]) } ?? ""
-		setAccessibilityLabel(path)
+		folder.stringValue = row.detail
+		setAccessibilityLabel(row.detail.isEmpty ? row.title : row.title + ", " + row.detail)
 	}
 }

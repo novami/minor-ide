@@ -695,11 +695,16 @@
 	},
 	"quickOpen": {
 		"fileName": "ファイル名",
+		"findAction": "アクションを検索",
+		"goToSymbol": "シンボルへ移動",
 		"matchingFiles": "一致するファイル",
+		"noMatches": "一致する項目はありません",
 		"noMatchingFiles": "一致するファイルなし",
 		"noRecentFiles": "最近のファイルなし",
 		"openQuickly": "クイックオープン",
-		"recentFiles": "最近のファイル"
+		"recentFiles": "最近のファイル",
+		"results": "結果",
+		"typeToSearch": "名前を入力してください"
 	},
 	"rebase": {
 		"abort": "リベースを中止",

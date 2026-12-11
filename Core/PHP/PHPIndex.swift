@@ -89,6 +89,11 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 		lock.withLock { files[path] ?? [] }
 	}
 
+	/// Every indexed file with its declarations (a copy).
+	func allSymbols() -> [String: [PHPSymbol]] {
+		lock.withLock { files }
+	}
+
 	/// Declarations of a fully qualified name, ordered by path.
 	public func declarations(of name: String, in space: Space) -> [Declaration] {
 		let key = Key(space, name)
