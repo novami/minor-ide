@@ -67,6 +67,11 @@ final class FormatTests: XCTestCase {
 		XCTAssertTrue(s.indentSize == 4 && s.lineEnding == .lf)
 	}
 
+	func testHugeLineLengthIsIgnored() {
+		let s = resolve("/p/a.php", editorConfig: ["max_line_length": "9223372036854775807"])
+		XCTAssertEqual(s.maxLineLength, 120)
+	}
+
 	func testExistingFileWins() {
 		let detected = DetectedFormat(lineEnding: .crlf, indentStyle: .space, indentSize: 2)
 		var r = FormatResolver.resolve(path: "/p/a.php", user: nil, project: nil, editorConfig: [:], detected: detected)

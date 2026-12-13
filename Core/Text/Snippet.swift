@@ -111,7 +111,8 @@ nonisolated public struct Snippet: Sendable, Equatable {
 		mutating func number() -> Int? {
 			var n: Int?
 			while i < bytes.count, (0x30...0x39).contains(bytes[i]) {
-				n = (n ?? 0) * 10 + Int(bytes[i] - 0x30)
+				// Saturates: a project's names reach here, and a huge number must not overflow.
+				n = min((n ?? 0) * 10 + Int(bytes[i] - 0x30), 1_000_000)
 				i += 1
 			}
 			return n

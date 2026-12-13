@@ -4,6 +4,7 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Security: a huge `max_line_length` in `.editorconfig` or project settings and a huge tab stop number from a crafted `@method` comment can no longer crash the app.
 - Security: Change Signature no longer crashes on services in a NEON file that refer to each other, on repeated `@param` tags of one variable or on a declaration with a repeated parameter name.
 - Security: a crafted `.editorconfig` with many braces can no longer freeze the app, and Replace in Files no longer writes through a link to a file outside the project. Searching an edited file with a very long line no longer crashes the app.
 - Security: Docker Build now asks before a build that reads folders outside the project or uses the SSH keys, like Up does. The question also covers privileged lifecycle hooks and builds, build entitlements and host network, device rules and volumes of other containers, and lists every such setting.

@@ -110,7 +110,8 @@ nonisolated public struct FormatSettings: Equatable, Sendable {
 			case "format_on_save":
 				formatOnSave = unset ? base.formatOnSave : value == "true" ? true : value == "false" ? false : formatOnSave
 			case "max_line_length":
-				maxLineLength = value == "off" || unset ? nil : Int(value) ?? maxLineLength
+				if value == "off" || unset { maxLineLength = nil }
+				else if let n = Int(value), (1...10_000).contains(n) { maxLineLength = n }
 			default:
 				break
 			}
