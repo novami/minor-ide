@@ -20,6 +20,10 @@ final class SnippetTests: XCTestCase {
 		XCTAssertEqual(ranges(s), [["i", "", ""], ["0"], ["n"], ["ab"], ["b"], [""]])
 	}
 
+	func testHugeStopNumberDoesNotOverflow() {
+		XCTAssertEqual(Snippet(parsing: "a$99999999999999999999()").text, "a()")
+	}
+
 	func testNoStopsEndsAtTheEndAndIndentShiftsStops() {
 		XCTAssertEqual(Snippet(parsing: "plain").stops, [[5..<5]])
 		let s = Snippet(parsing: "if ${1:x} {\n\t$0\n}").indented("\t\t")

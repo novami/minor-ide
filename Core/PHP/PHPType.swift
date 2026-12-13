@@ -119,9 +119,9 @@ nonisolated struct PHPDocComment {
 				line.spaces()
 				named = line
 				name = named.word()
-				guard !name.isEmpty, named.peek == UInt8(ascii: "(") else { return }
+				guard !name.isEmpty, !name.contains("$"), named.peek == UInt8(ascii: "(") else { return }
 				methods.append(Member(name: name, type: type, isStatic: isStatic, offset: line.position))
-			} else if !name.isEmpty {
+			} else if !name.isEmpty, !name.contains("$") {
 				methods.append(Member(name: name, type: type, isStatic: isStatic, offset: offset))
 			}
 		default:
