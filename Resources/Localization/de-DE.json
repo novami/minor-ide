@@ -807,6 +807,7 @@
 			"other": "Noch {count} Erwähnungen des alten Namens in Strings, Kommentaren oder Doc-Tags bleiben unverändert."
 		},
 		"moveClassNoFolder": "Composer hat für diesen Namespace keinen PSR-4-Ordner.",
+		"moveClassFolderOutside": "Der Ordner für diesen Namespace führt aus dem Projekt hinaus.",
 		"moveClassNotAlone": "Klasse verschieben braucht eine Datei, die nur diesen Typ deklariert, genau einen Namespace ohne geschweifte Klammern hat und Platz für neue use-Anweisungen bietet.",
 		"moveClassOutsideProject": "Dieser Typ ist außerhalb des Projekts deklariert.",
 		"moveClassSameNamespace": "Der Typ liegt bereits in diesem Namespace.",

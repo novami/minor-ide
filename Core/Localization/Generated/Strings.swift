@@ -999,6 +999,7 @@ nonisolated extension L10n {
 				"other": "{count} more mentions of the old name in strings, comments or doc tags stay unchanged."
 			},
 			"moveClassNoFolder": "Composer has no PSR-4 folder for that namespace.",
+			"moveClassFolderOutside": "The folder for that namespace leads out of the project.",
 			"moveClassNotAlone": "Move Class needs a file that declares only this type, has one namespace statement without braces and has room for new use statements.",
 			"moveClassOutsideProject": "This type is declared outside the project.",
 			"moveClassSameNamespace": "The type is already in this namespace.",
@@ -2108,6 +2109,7 @@ nonisolated public enum Strings {
 		public static var moveClassField: String { L10n.string("refactor.moveClassField") }
 		public static func moveClassFileMoves(path: some CustomStringConvertible) -> String { L10n.string("refactor.moveClassFileMoves", ["path": .text(String(describing: path))]) }
 		public static var moveClassFileStays: String { L10n.string("refactor.moveClassFileStays") }
+		public static var moveClassFolderOutside: String { L10n.string("refactor.moveClassFolderOutside") }
 		public static var moveClassHint: String { L10n.string("refactor.moveClassHint") }
 		public static var moveClassInvalidNamespace: String { L10n.string("refactor.moveClassInvalidNamespace") }
 		public static func moveClassMentions(count: Int) -> String { L10n.string("refactor.moveClassMentions", count: count) }

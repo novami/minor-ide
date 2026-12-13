@@ -995,6 +995,7 @@
 			"other": "{count} more mentions of the old name in strings, comments or doc tags stay unchanged."
 		},
 		"moveClassNoFolder": "Composer has no PSR-4 folder for that namespace.",
+		"moveClassFolderOutside": "The folder for that namespace leads out of the project.",
 		"moveClassNotAlone": "Move Class needs a file that declares only this type, has one namespace statement without braces and has room for new use statements.",
 		"moveClassOutsideProject": "This type is declared outside the project.",
 		"moveClassSameNamespace": "The type is already in this namespace.",

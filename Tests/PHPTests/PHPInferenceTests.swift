@@ -96,6 +96,26 @@ final class PHPInferenceTests: XCTestCase {
 		XCTAssertEqual(typed("$x = new Item; $c && $x = new Box(new Item); $x->^"), both)
 	}
 
+	func testHostileCodeDoesNotCrashOrGrow() {
+		// The value of a `foreach` named like the variable of its subject.
+		XCTAssertEqual(members("function f(Box $b) { foreach ($b->^ as $b) {} }"), box)
+		// An assignment deeper than any reasonable tree.
+		XCTAssertEqual(members("($x = new Item)" + String(repeating: "->a", count: 10_001) + "; $x->^"), item)
+		// A class declared twice.
+		let twice = "class T { function s(): static {} function go() {} } class T {} $x = new T; $x"
+		XCTAssertFalse(members(twice + String(repeating: "->s()", count: 40) + "->^").isEmpty)
+	}
+
+	/// Offsets of documented names are those of the file, also when it is not UTF-8.
+	func testDocumentedMemberOfAFileThatIsNotUTF8() {
+		var source = Array("<?php /** \u{1}\u{1}\n * @property int $size */ class A {}".utf8)
+		source = source.map { $0 == 1 ? 0xFF : $0 }
+		let index = PHPIndex()
+		index.update("a.php", source: source)
+		let member = index.declarations(of: "A", in: .type).first?.symbol.members.first
+		XCTAssertEqual(member.map { String(decoding: source[Int($0.nameRange.lowerBound)..<Int($0.nameRange.upperBound)], as: UTF8.self) }, "size")
+	}
+
 	func testDocumentedMember() {
 		let index = PHPIndex()
 		index.update("lib.php", source: Array(library.utf8))

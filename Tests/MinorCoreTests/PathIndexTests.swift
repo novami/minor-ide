@@ -79,6 +79,21 @@ final class PathIndexTests: XCTestCase {
 		XCTAssertNil(g.match("tmp", isDirectory: true))
 	}
 
+	func testNewFilesAreNotCreatedThroughLinksOutOfTheProject() throws {
+		let fm = FileManager.default
+		let folder = fm.temporaryDirectory.appendingPathComponent("PathIndexCreate-\(UUID().uuidString)")
+		defer { try? fm.removeItem(at: folder) }
+		let root = folder.appendingPathComponent("project")
+		try fm.createDirectory(at: root.appendingPathComponent("src"), withIntermediateDirectories: true)
+		try fm.createSymbolicLink(atPath: root.appendingPathComponent("out").path, withDestinationPath: folder.path)
+		try fm.createSymbolicLink(atPath: root.appendingPathComponent("gone").path, withDestinationPath: folder.path + "/no")
+		let paths = PathIndex(root: root)
+		XCTAssertTrue(paths.canCreateInside("src/A/B.php"))
+		XCTAssertTrue(paths.canCreateInside("New/B.php"))
+		XCTAssertFalse(paths.canCreateInside("out/A/B.php"))
+		XCTAssertFalse(paths.canCreateInside("gone/B.php"))
+	}
+
 	func testIgnoredFilesRankLowerAndHiddenIgnoredFoldersAreSkipped() async throws {
 		let root = FileManager.default.temporaryDirectory.appendingPathComponent("PathIndexIgnore-\(UUID().uuidString)")
 		defer { try? FileManager.default.removeItem(at: root) }

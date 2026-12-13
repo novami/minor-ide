@@ -807,6 +807,7 @@
 			"other": "{count} menciones más del nombre anterior en cadenas, comentarios o etiquetas de documentación no se modifican."
 		},
 		"moveClassNoFolder": "Composer no tiene una carpeta PSR-4 para ese espacio de nombres.",
+		"moveClassFolderOutside": "La carpeta de ese espacio de nombres apunta fuera del proyecto.",
 		"moveClassNotAlone": "Mover clase necesita un archivo que declare solo este tipo, con una sola declaración de espacio de nombres sin llaves y con lugar para nuevas instrucciones use.",
 		"moveClassOutsideProject": "Este tipo está declarado fuera del proyecto.",
 		"moveClassSameNamespace": "El tipo ya está en este espacio de nombres.",

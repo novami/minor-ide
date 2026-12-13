@@ -90,14 +90,7 @@ nonisolated public struct PHPSymbolCollector {
 			switch tree.nodes[member].kind {
 			case .traitUse: type.traits += names(in: member)
 			case .method: addMethod(member, to: &type)
-			case .property:
-				for element in tree.children(of: member, .propertyElement) {
-					guard let variable = child(element, .variable) else { continue }
-					var declared = property(variable, node: member)
-					let documented = tree.documentation(of: member)?.variable(declared.name, unnamed: true)
-					declared.type = resolved(tree.writtenType(of: member), documented, owner: type)
-					type.members.append(declared)
-				}
+			case .property: addProperties(member, to: &type)
 			case .classConst:
 				for element in tree.children(of: member, .constElement) {
 					guard let constant = child(element, .name) else { continue }
@@ -114,6 +107,28 @@ nonisolated public struct PHPSymbolCollector {
 		}
 	}
 
+	/// The properties of one declaration. Its type and doc comment are read once, however
+	/// many properties it lists.
+	private func addProperties(_ member: Int, to type: inout PHPSymbol) {
+		let native = tree.writtenType(of: member).resolved(in: scope, owner: type)
+		var named: [String: PHPType] = [:]
+		var unnamed: PHPType?
+		for tag in tree.documentation(of: member)?.variables ?? [] {
+			let name = tag.name ?? ""
+			if name.isEmpty, unnamed == nil {
+				unnamed = native.refined(by: tag.type.resolved(in: scope, owner: type))
+			} else if !name.isEmpty, named[name] == nil {
+				named[name] = native.refined(by: tag.type.resolved(in: scope, owner: type))
+			}
+		}
+		for element in tree.children(of: member, .propertyElement) {
+			guard let variable = child(element, .variable) else { continue }
+			var declared = property(variable, node: member)
+			declared.type = named[declared.name] ?? unnamed ?? native
+			type.members.append(declared)
+		}
+	}
+
 	/// A method, plus the properties promoted from constructor parameters.
 	private func addMethod(_ index: Int, to type: inout PHPSymbol) {
 		guard let name = child(index, .name) else { return }
@@ -122,6 +137,7 @@ nonisolated public struct PHPSymbolCollector {
 		type.members.append(method)
 		guard method.name.lowercased() == "__construct", let list = child(index, .parameterList) else { return }
 		let promoting: PHPModifiers = [.public, .protected, .private, .readonly, .final, .publicSet, .protectedSet, .privateSet]
+		let parameters = tree.documentation(of: index)?.parameters
 		for parameter in tree.children(of: list, .parameter) {
 			let hooked = child(parameter, .propertyHook) != nil
 			guard hooked || !tree.nodes[parameter].modifiers.isDisjoint(with: promoting),
@@ -129,7 +145,7 @@ nonisolated public struct PHPSymbolCollector {
 			var promoted = property(variable, node: parameter)
 			promoted.modifiers.remove(.byReference)
 			let documented = tree.documentation(of: parameter)?.variable(promoted.name, unnamed: true)
-				?? tree.documentation(of: index)?.parameters[promoted.name]
+				?? parameters?[promoted.name]
 			promoted.type = resolved(tree.writtenType(of: parameter), documented, owner: type)
 			type.members.append(promoted)
 		}
@@ -142,14 +158,43 @@ nonisolated public struct PHPSymbolCollector {
 		let documentation = PHPDocComment(tree.text(of: token))
 		let members = documentation.properties.map { (PHPSymbol.Kind.property, $0) }
 			+ documentation.methods.map { (PHPSymbol.Kind.method, $0) }
+		guard !members.isEmpty else { return }
+		var properties = Set(type.members.filter { $0.kind == .property }.map(\.name))
+		var methods = Set(type.members.filter { $0.kind == .method }.map(\.name))
+		let offsets = sourceOffsets(of: token)
 		for (kind, member) in members {
 			// A declaration in the code says more than its tag.
-			if type.members.contains(where: { $0.kind == kind && $0.name == member.name }) { continue }
-			let start = token.start + Int32(member.offset)
+			let isNew = kind == .property ? properties.insert(member.name).inserted : methods.insert(member.name).inserted
+			let end = member.offset + member.name.utf8.count
+			guard isNew, offsets.map({ end < $0.count }) ?? true else { continue }
+			let range = offsets.map { $0[member.offset]..<$0[end] }
+				?? token.start + Int32(member.offset)..<token.start + Int32(end)
 			var declared = PHPSymbol(kind: kind, name: member.name, modifiers: member.isStatic ? [.public, .static] : .public,
-			                         nameRange: start..<start + Int32(member.name.utf8.count), range: token.start..<token.end)
+			                         nameRange: range, range: token.start..<token.end)
 			declared.type = resolved(PHPType(), member.type, owner: type)
 			type.members.append(declared)
+		}
+	}
+
+	/// A doc comment is read as repaired UTF-8, where each invalid byte takes three. The
+	/// source offset of every byte of that text, nil when the comment needs no repair.
+	private func sourceOffsets(of token: PHPToken) -> [Int32]? {
+		guard tree.text(of: token).utf8.count != Int(token.end - token.start) else { return nil }
+		var bytes = tree.source[Int(token.start)..<Int(token.end)].makeIterator()
+		var parser = Unicode.UTF8.ForwardParser()
+		var offsets: [Int32] = []
+		var at = token.start
+		while true {
+			switch parser.parseScalar(from: &bytes) {
+			case .valid(let scalar):
+				offsets += (0..<Int32(scalar.count)).map { at + $0 }
+				at += Int32(scalar.count)
+			case .error(let length):
+				offsets += [at, at, at]
+				at += Int32(length)
+			case .emptyInput:
+				return offsets + [at]
+			}
 		}
 	}
 

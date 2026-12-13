@@ -61,9 +61,10 @@ nonisolated extension PHPDefinition {
 		}
 		var result = search(name, kinds, in: receiver.types).first?.symbol.type ?? PHPType()
 		// `static` is the class the member was reached through.
-		let own = receiver.types.map(\.symbol.name).filter { !$0.isEmpty }
-		result.classes = result.classes.flatMap { $0 == "static" ? own : [$0] }
-		result.elements = result.elements.flatMap { $0 == "static" ? own : [$0] }
+		// Without repeats: a class declared twice would double the list at every link of a chain.
+		let own = PHPType.unique(receiver.types.map(\.symbol.name).filter { !$0.isEmpty })
+		result.classes = PHPType.unique(result.classes.flatMap { $0 == "static" ? own : [$0] })
+		result.elements = PHPType.unique(result.elements.flatMap { $0 == "static" ? own : [$0] })
 		return result
 	}
 
@@ -115,6 +116,8 @@ nonisolated extension PHPDefinition {
 		let variable = "$" + name
 		var all: [(token: Int, definition: Definition, node: Int)] = []
 		func offer(_ token: Int, _ definition: Definition, _ node: Int) {
+			// `foreach ($a->b as $a)` reads `$a` before it defines it.
+			guard token <= use else { return }
 			all.append((token, definition, node))
 		}
 		var stack = tree.children(of: owner)
@@ -160,7 +163,8 @@ nonisolated extension PHPDefinition {
 		}
 		// `@var Type $name` also stands on its own.
 		let start = Int(tree.nodes[owner].firstToken)
-		for token in max(start, all.map(\.token).max() ?? start)..<max(start, min(use, tree.tokens.count))
+		let latest = max(start, all.map(\.token).max() ?? start)
+		for token in latest..<max(latest, min(use, tree.tokens.count))
 		where tree.tokens[token].kind == .docComment && !skipped.contains(where: { $0.contains(token) }) {
 			if let documented = PHPDocComment(tree.text(of: tree.tokens[token])).variable(name, unnamed: false) {
 				offer(token, .written(documented), -1)
@@ -207,7 +211,7 @@ nonisolated extension PHPDefinition {
 	private func path(ofNode node: Int) -> [Int] {
 		var path: [Int] = []
 		var current = node
-		while current >= 0, path.count < 10_000 {
+		while current >= 0 {
 			path.append(current)
 			current = Int(parents[current])
 		}

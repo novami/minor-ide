@@ -167,6 +167,24 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 		return target.hasPrefix(root.resolvingSymlinksInPath().path + "/")
 	}
 
+	/// Whether a file not there yet would be created in the project: the deepest part of its
+	/// path that exists does not lead out. A link to nowhere counts as leading out.
+	public func canCreateInside(_ relative: String) -> Bool {
+		var existing = relative
+		var info = stat()
+		while !existing.isEmpty, lstat(root.path + "/" + existing, &info) != 0 {
+			existing = (existing as NSString).deletingLastPathComponent
+		}
+		guard !existing.isEmpty else { return true }
+		guard let target = realpath(root.path + "/" + existing, nil), let base = realpath(root.path, nil) else { return false }
+		defer {
+			free(target)
+			free(base)
+		}
+		let folder = String(cString: base)
+		return String(cString: target) == folder || String(cString: target).hasPrefix(folder + "/")
+	}
+
 	public func relative(_ absolute: String) -> String? {
 		let base = root.path
 		if absolute == base { return "" }

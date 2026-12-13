@@ -780,6 +780,7 @@
 			"other": "文字列、コメント、docタグにある古い名前の言及があと{count}件、変更されません。"
 		},
 		"moveClassNoFolder": "その名前空間に対応する Composer の PSR-4 フォルダがありません。",
+		"moveClassFolderOutside": "その名前空間のフォルダはプロジェクトの外を指しています。",
 		"moveClassNotAlone": "クラスの移動には、この型だけを宣言し、波括弧なしの名前空間宣言が1つで、新しい use 文を追加できるファイルが必要です。",
 		"moveClassOutsideProject": "この型はプロジェクトの外で宣言されています。",
 		"moveClassSameNamespace": "この型はすでにこの名前空間にあります。",
