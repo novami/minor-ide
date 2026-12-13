@@ -392,6 +392,7 @@
 	"findInFiles": {
 		"fileMask": "ファイルマスク（例: *.php, !tests/**）",
 		"invalidRegularExpression": "無効な正規表現",
+		"linkedOutside": "プロジェクト外へのリンクのため変更していません",
 		"noResults": "結果なし",
 		"previewMore": {
 			"other": "…ほか{count}行"

@@ -37,6 +37,13 @@ final class FindTests: XCTestCase {
 		try XCTAssertEqual(Rope.replacing(in: "foo(a) = foo(b)", query: FindQuery(text: "foo\\((\\w)\\)", regex: true), with: "bar[$1]"), "bar[a] = bar[b]")
 	}
 
+	@MainActor
+	func testSearchCutsALongLineBetweenItsMatches() throws {
+		let long = Rope("ab" + String(repeating: " ", count: 900) + "ab")
+		let result = try XCTUnwrap(FindInFiles.search(long, path: "a", query: FindQuery(text: "ab")))
+		XCTAssertEqual(result.lines.map(\.ranges), [[0..<2]])
+	}
+
 	func testPreserveCaseFollowsMatch() {
 		XCTAssertEqual(FindQuery.applyingCase(of: "ŘÁDEK", to: "line"), "LINE")
 		XCTAssertEqual(FindQuery.applyingCase(of: "Řádek", to: "line"), "Line")

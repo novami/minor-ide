@@ -443,6 +443,7 @@
 	"findInFiles": {
 		"fileMask": "Maska plików, np. *.php, !tests/**",
 		"invalidRegularExpression": "Nieprawidłowe wyrażenie regularne",
+		"linkedOutside": "dowiązanie poza projekt, nie zmieniono",
 		"noResults": "Brak wyników",
 		"previewMore": {
 			"one": "… i jeszcze {count} wiersz",

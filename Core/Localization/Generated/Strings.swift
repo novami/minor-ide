@@ -518,6 +518,7 @@ nonisolated extension L10n {
 		"findInFiles": {
 			"fileMask": "File mask, e.g. *.php, !tests/**",
 			"invalidRegularExpression": "Invalid regular expression",
+			"linkedOutside": "a link out of the project, not changed",
 			"noResults": "No results",
 			"previewMore": {
 				"one": "… and {count} more line",
@@ -1663,6 +1664,7 @@ nonisolated public enum Strings {
 	nonisolated public enum findInFiles {
 		public static var fileMask: String { L10n.string("findInFiles.fileMask") }
 		public static var invalidRegularExpression: String { L10n.string("findInFiles.invalidRegularExpression") }
+		public static var linkedOutside: String { L10n.string("findInFiles.linkedOutside") }
 		public static var noResults: String { L10n.string("findInFiles.noResults") }
 		public static func previewMore(count: Int) -> String { L10n.string("findInFiles.previewMore", count: count) }
 		public static var prompt: String { L10n.string("findInFiles.prompt") }
