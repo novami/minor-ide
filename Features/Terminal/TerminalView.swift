@@ -805,8 +805,6 @@ final class TerminalView: NSView {
 		window?.makeFirstResponder(self)
 	}
 
-	var isFindShown: Bool { findBar != nil }
-
 	/// Runs the search again (the output changed) and goes to the match nearest the end.
 	private func search(_ query: String) {
 		matches = screen.find(query)

@@ -636,4 +636,36 @@ final class ResultsOutline: NSOutlineView {
 		default: super.keyDown(with: event)
 		}
 	}
+
+	/// Lays the tree out in `view` as a scrolling list of one column under a status line.
+	func embed(in view: NSView, below status: NSTextField, column identifier: String) {
+		status.textColor = .secondaryLabelColor
+		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		status.lineBreakMode = .byTruncatingTail
+		status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+		let column = NSTableColumn(identifier: .init(identifier))
+		addTableColumn(column)
+		outlineTableColumn = column
+		headerView = nil
+		style = .plain
+		MinorMetrics.list.apply(to: self)
+		let scroll = NSScrollView()
+		scroll.documentView = self
+		scroll.hasVerticalScroller = true
+		scroll.autohidesScrollers = true
+		scroll.drawsBackground = false
+		for v in [status, scroll] as [NSView] {
+			v.translatesAutoresizingMaskIntoConstraints = false
+			view.addSubview(v)
+		}
+		NSLayoutConstraint.activate([
+			status.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
+			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
+			status.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8),
+			scroll.topAnchor.constraint(equalTo: status.bottomAnchor, constant: 6),
+			scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+			scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+		])
+	}
 }

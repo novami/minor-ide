@@ -940,9 +940,6 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 
 	public var isReadOnly: Bool { document.isReadOnly }
 
-	/// The next edit starts a new undo step.
-	public func sealUndo() { document.history.seal() }
-
 	private var selectedText: String {
 		selections.all.filter { !$0.isEmpty }.map { rope.string(in: $0.range) }.joined(separator: "\n")
 	}
