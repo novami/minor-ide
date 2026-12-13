@@ -69,16 +69,6 @@ final class OutlinePanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelega
 	}
 
 	private func build() {
-		status.textColor = .secondaryLabelColor
-		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-		status.lineBreakMode = .byTruncatingTail
-		status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-		let column = NSTableColumn(identifier: .init("declaration"))
-		outline.addTableColumn(column)
-		outline.outlineTableColumn = column
-		outline.headerView = nil
-		outline.style = .plain
-		MinorMetrics.list.apply(to: outline)
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self
@@ -86,24 +76,7 @@ final class OutlinePanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelega
 		outline.doubleAction = #selector(rowOpened(_:))
 		outline.onReturn = { [weak self] in self?.openSelected(focusEditor: true) }
 		outline.setAccessibilityLabel(Strings.panel.outline)
-		let scroll = NSScrollView()
-		scroll.documentView = outline
-		scroll.hasVerticalScroller = true
-		scroll.autohidesScrollers = true
-		scroll.drawsBackground = false
-		for v in [status, scroll] as [NSView] {
-			v.translatesAutoresizingMaskIntoConstraints = false
-			view.addSubview(v)
-		}
-		NSLayoutConstraint.activate([
-			status.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
-			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			status.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8),
-			scroll.topAnchor.constraint(equalTo: status.bottomAnchor, constant: 6),
-			scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-			scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-		])
+		outline.embed(in: view, below: status, column: "declaration")
 	}
 
 	func focus() { view.window?.makeFirstResponder(outline) }
