@@ -368,6 +368,7 @@
 		"removeImagesDetail": "Una imagen eliminada hay que descargarla o compilarla de nuevo.",
 		"removeRunning": "Los contenedores en ejecución se detienen primero.",
 		"restricted": "Docker está desactivado en el modo restringido.",
+		"buildRiskQuestion": "¿Compilar servicios con acceso a esta Mac?",
 		"riskBuild": "lee {path} durante la compilación",
 		"riskCapability": "recibe la capacidad {name}",
 		"riskDetail": "Los contenedores podrían cambiar o leer más que este proyecto:",
@@ -384,6 +385,7 @@
 			"other": "{running} de {count} servicios en ejecución"
 		},
 		"services": "Servicios",
+		"buildAnyway": "Compilar de todos modos",
 		"startAnyway": "Iniciar de todos modos",
 		"working": "Trabajando…"
 	},

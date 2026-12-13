@@ -472,6 +472,7 @@
 		"removeImagesDetail": "A removed image has to be pulled or built again.",
 		"removeRunning": "Running containers are stopped first.",
 		"restricted": "Docker is off in Restricted Mode.",
+		"buildRiskQuestion": "Build services with access to this Mac?",
 		"riskBuild": "reads {path} while building",
 		"riskCapability": "gets the capability {name}",
 		"riskDetail": "The containers could change or read more than this project:",
@@ -489,6 +490,7 @@
 		},
 		"services": "Services",
 		"showServices": "Docker Services",
+		"buildAnyway": "Build Anyway",
 		"startAnyway": "Start Anyway",
 		"working": "Working…"
 	},

@@ -368,6 +368,7 @@
 		"removeImagesDetail": "Ein entferntes Image muss erneut geladen oder erstellt werden.",
 		"removeRunning": "Laufende Container werden zuerst gestoppt.",
 		"restricted": "Docker ist im eingeschränkten Modus ausgeschaltet.",
+		"buildRiskQuestion": "Dienste mit Zugriff auf diesen Mac bauen?",
 		"riskBuild": "liest {path} beim Erstellen",
 		"riskCapability": "erhält die Fähigkeit {name}",
 		"riskDetail": "Die Container könnten mehr ändern oder lesen als dieses Projekt:",
@@ -384,6 +385,7 @@
 			"other": "{running} von {count} Diensten laufen"
 		},
 		"services": "Dienste",
+		"buildAnyway": "Trotzdem bauen",
 		"startAnyway": "Trotzdem starten",
 		"working": "Wird bearbeitet…"
 	},

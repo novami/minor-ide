@@ -27,6 +27,19 @@ final class ComposeTests: XCTestCase {
 		XCTAssertNil(Compose.services(config: Data("no".utf8), root: root))
 	}
 
+	func testHooksAndBuildSettingsReachingOut() throws {
+		let config = """
+		{"services": {
+		  "a": {"post_start": [{"command": ["x"], "privileged": true}], "volumes_from": ["b", "container:other"],
+		        "device_cgroup_rules": ["c 1:3 mr"]},
+		  "b": {"build": {"context": "/tmp/shop", "privileged": true, "network": "host", "entitlements": ["security.insecure"]}}
+		}}
+		"""
+		let services = try XCTUnwrap(Compose.services(config: Data(config.utf8), root: root))
+		XCTAssertEqual(services[0].risks, [.privileged, .device("c 1:3 mr"), .mount("container:other")])
+		XCTAssertEqual(services[1].risks, [.privileged, .host("build.network"), .unconfined("security.insecure")])
+	}
+
 	func testBuildsAndProvidersReachingOut() throws {
 		let config = """
 		{"services": {
