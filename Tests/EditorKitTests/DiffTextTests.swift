@@ -45,6 +45,14 @@ final class DiffTextTests: XCTestCase {
 		XCTAssertEqual(DiffText.fileName("diff --git a/old.txt b/new.txt"), "old.txt → new.txt")
 	}
 
+	/// A hunk header in the commit message or a huge start number must not trap on overflow.
+	func testHostileHunkHeader() {
+		let message = "@@ -9223372036854775807 +9223372036854775807 @@\nx\n"
+		XCTAssertFalse(DiffText.patch(message).string.isEmpty)
+		let inFile = "diff --git a/a b/a\n@@ -9223372036854775807 +9223372036854775807 @@\n+x\n y\n"
+		XCTAssertFalse(DiffText.patch(inFile).string.isEmpty)
+	}
+
 	func testChangedWordIsMarked() {
 		let text = DiffText.patch("@@ -1 +1 @@\n-let total = sum(items)\n+let total = count(items)")
 		let word = (text.string as NSString).range(of: "count")
