@@ -80,7 +80,8 @@ enum DiffText {
 	static func starts(_ header: Substring) -> (Int?, Int?) {
 		let parts = header.split(separator: " ")
 		guard parts.count > 2, parts[0] == "@@" else { return (nil, nil) }
-		func number(_ part: Substring) -> Int? { Int(part.dropFirst().prefix { $0 != "," }) }
+		// A start near Int.max would overflow the line counters, so a huge one is not a number.
+		func number(_ part: Substring) -> Int? { Int(part.dropFirst().prefix { $0 != "," }).flatMap { $0 < 1 << 40 ? $0 : nil } }
 		return (number(parts[1]), number(parts[2]))
 	}
 
