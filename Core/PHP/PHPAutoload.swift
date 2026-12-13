@@ -107,7 +107,8 @@ nonisolated public struct PHPAutoload: Equatable, Sendable {
 
 	/// `base/path` without `.` and `..`, nil when it leaves the project.
 	static func join(_ base: String, _ path: String) -> String? {
-		guard !path.hasPrefix("/") else { return nil }
+		// The system stops a path at a NUL, so `..\0` would be read as `..`.
+		guard !path.hasPrefix("/"), !path.utf8.contains(0) else { return nil }
 		var parts = base.split(separator: "/")
 		for part in path.split(separator: "/") {
 			switch part {

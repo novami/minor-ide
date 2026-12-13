@@ -861,6 +861,7 @@
 			"other": "Jeszcze {count} wzmianki o starej nazwie w ciągach znaków, komentarzach lub tagach dokumentacji pozostają bez zmian."
 		},
 		"moveClassNoFolder": "Composer nie ma folderu PSR-4 dla tej przestrzeni nazw.",
+		"moveClassFolderOutside": "Folder tej przestrzeni nazw prowadzi poza projekt.",
 		"moveClassNotAlone": "Przeniesienie klasy wymaga pliku, który deklaruje tylko ten typ, ma jedną przestrzeń nazw bez nawiasów klamrowych i miejsce na nowe instrukcje use.",
 		"moveClassOutsideProject": "Ten typ jest zadeklarowany poza projektem.",
 		"moveClassSameNamespace": "Typ jest już w tej przestrzeni nazw.",

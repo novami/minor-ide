@@ -420,6 +420,8 @@ nonisolated private struct PHPQuery: Sendable {
 			return .init(uri: url(of: file).absoluteString, version: nil, edits: list, expected: nil,
 			             expectedTexts: plan.replaced.union([""]))
 		}
+		// A PSR-4 folder may be a link out of the project.
+		guard plan.moves.values.allSatisfy(paths.canCreateInside) else { throw PHPMoveClass.Refusal.folderOutsideProject }
 		var remarks: [String] = []
 		if let target = plan.moves[prepared.move.path] {
 			remarks.append(Strings.refactor.moveClassFileMoves(path: target))
@@ -518,6 +520,7 @@ private extension PHPMoveClass.Refusal {
 		case .sameNamespace: Strings.refactor.moveClassSameNamespace
 		case .taken: Strings.refactor.moveClassTaken
 		case .noFolder: Strings.refactor.moveClassNoFolder
+		case .folderOutsideProject: Strings.refactor.moveClassFolderOutside
 		case .targetExists: Strings.refactor.moveClassTargetExists
 		}
 	}

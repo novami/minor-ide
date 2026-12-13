@@ -808,6 +808,7 @@
 			"other": "{count} autres mentions de l’ancien nom dans des chaînes, commentaires ou balises de documentation restent inchangées."
 		},
 		"moveClassNoFolder": "Composer n’a pas de dossier PSR-4 pour cet espace de noms.",
+		"moveClassFolderOutside": "Le dossier de cet espace de noms mène hors du projet.",
 		"moveClassNotAlone": "Déplacer la classe exige un fichier qui ne déclare que ce type, avec un seul espace de noms sans accolades et de la place pour de nouvelles instructions use.",
 		"moveClassOutsideProject": "Ce type est déclaré en dehors du projet.",
 		"moveClassSameNamespace": "Le type se trouve déjà dans cet espace de noms.",

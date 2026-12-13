@@ -15,8 +15,14 @@ nonisolated public struct PHPType: Equatable, Sendable {
 	}
 
 	mutating func add(_ other: PHPType) {
-		classes += other.classes.filter { !classes.contains($0) }
-		elements += other.elements.filter { !elements.contains($0) }
+		classes = Self.unique(classes + other.classes)
+		elements = Self.unique(elements + other.elements)
+	}
+
+	/// The names in order, each once.
+	static func unique(_ names: [String]) -> [String] {
+		var seen: Set<String> = []
+		return names.filter { seen.insert($0).inserted }
 	}
 
 	/// Written names made fully qualified. Built-in ones are dropped. `owner` is the surrounding type.
@@ -254,16 +260,16 @@ nonisolated extension PHPSyntaxTree {
 
 	/// The type written as a child of a parameter, property or `.returnType` node.
 	func writtenType(of node: Int) -> PHPType {
-		var result = PHPType()
+		var names: [String] = []
 		let types: Set<PHPNodeKind> = [.namedType, .nullableType, .unionType, .intersectionType]
 		var stack = children(of: node).filter { types.contains(nodes[$0].kind) }
 		while let current = stack.popLast() {
 			if nodes[current].kind == .namedType {
-				result.add(PHPType(classes: [text(of: current)]))
+				names.append(text(of: current))
 			} else {
 				stack += children(of: current).reversed()
 			}
 		}
-		return result
+		return PHPType(classes: PHPType.unique(names))
 	}
 }

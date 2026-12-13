@@ -15,6 +15,7 @@ nonisolated public struct PHPMoveClass: Sendable {
 		case taken
 		/// Composer has no folder for the new namespace.
 		case noFolder
+		case folderOutsideProject
 		case targetExists
 	}
 

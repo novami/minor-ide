@@ -31,6 +31,7 @@ final class PHPIndexerTests: XCTestCase {
 		XCTAssertEqual(autoload.files, ["libs/a/b/one.inc", "libs/a/b/boot.php"])
 		XCTAssertTrue(autoload.covers("libs/a/b/lib/deep/C.PHP"))
 		XCTAssertFalse(autoload.covers("libs/a/b/tests/T.php"))
+		XCTAssertNil(PHPAutoload.join("", "..\0"))
 	}
 
 	func testIndexesProjectAndAutoloadedPackagesAndFollowsChanges() async throws {

@@ -861,6 +861,7 @@
 			"other": "Ještě {count} zmínek o starém názvu v řetězcích, komentářích nebo doc tazích zůstane beze změny."
 		},
 		"moveClassNoFolder": "Composer nemá pro tento jmenný prostor složku PSR-4.",
+		"moveClassFolderOutside": "Složka pro tento jmenný prostor vede mimo projekt.",
 		"moveClassNotAlone": "Přesunout třídu jde u souboru, který deklaruje jen tento typ, má jeden jmenný prostor bez složených závorek a místo pro nové příkazy use.",
 		"moveClassOutsideProject": "Tento typ je deklarován mimo projekt.",
 		"moveClassSameNamespace": "Typ už v tomto jmenném prostoru je.",
