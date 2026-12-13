@@ -294,9 +294,10 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 	/// The enabled commands of the main menu with the path of menus leading to them.
 	private static func menuCommands() -> [(item: NSMenuItem, path: String)] {
 		var found: [(NSMenuItem, String)] = []
-		func walk(_ menu: NSMenu, _ path: String) {
+		@MainActor func walk(_ menu: NSMenu, _ path: String) {
 			menu.update()
-			for item in menu.items where !item.isSeparatorItem && !item.isHidden && !item.title.isEmpty {
+			for item in menu.items {
+				guard !item.isSeparatorItem, !item.isHidden, !item.title.isEmpty else { continue }
 				if let submenu = item.submenu {
 					guard submenu !== NSApp.servicesMenu, submenu !== NSApp.windowsMenu else { continue }
 					walk(submenu, path.isEmpty ? item.title : path + " › " + item.title)
