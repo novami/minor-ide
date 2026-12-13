@@ -67,7 +67,8 @@ nonisolated struct LatteTemplate {
 					// Between these two nothing but the closing tag is read.
 					if tag.name == "syntax", !tag.closing, source[tag.arguments].starts(with: "off".utf8)
 						|| source[tag.arguments].starts(with: "double".utf8) {
-						i = Self.find("/syntax}", in: source, from: i).map { Self.lastBrace(source, before: $0) } ?? source.count
+						// Back to the closing tag's brace, never before this position.
+						i = Self.find("/syntax}", in: source, from: i).map { source[i..<$0].lastIndex(of: UInt8(ascii: "{")) ?? $0 } ?? source.count
 					}
 				} else {
 					i += 1
@@ -178,10 +179,6 @@ nonisolated struct LatteTemplate {
 			i += source[i] == UInt8(ascii: "\\") ? 2 : 1
 		}
 		return nil
-	}
-
-	private static func lastBrace(_ source: [UInt8], before end: Int) -> Int {
-		source[..<end].lastIndex(of: UInt8(ascii: "{")) ?? end
 	}
 
 	private static func find(_ needle: String, in source: [UInt8], from start: Int) -> Int? {

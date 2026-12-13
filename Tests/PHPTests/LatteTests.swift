@@ -29,6 +29,9 @@ final class LatteTemplateTests: XCTestCase {
 		XCTAssertEqual(problem("{$a"), "unterminatedTag")
 		XCTAssertEqual(problem("{* a"), "unterminatedComment")
 		XCTAssertEqual(problem("{define x}{block y}"), "unclosed(\"block\")")
+		// No brace of its own before "/syntax}": the reader must not go back.
+		XCTAssertNil(problem("{syntax off}/syntax}"))
+		XCTAssertNil(problem("{syntax double}/syntax}"))
 	}
 }
 

@@ -55,6 +55,13 @@ final class SyntaxHighlighterTests: XCTestCase {
 		XCTAssertEqual(lines, Array(text.split(separator: "\n", omittingEmptySubsequences: false).dropFirst().map(String.init)))
 	}
 
+	func testDeepNestingKeepsStatesSmall() {
+		var state = LexState.start
+		var tokens: [Token] = []
+		for _ in 0..<1000 { CSSLexer().lex(Array("a {".utf8)[...], state: &state, tokens: &tokens) }
+		XCTAssertEqual(state.stack.count, LexState.maxDepth)
+	}
+
 	func testGapArrayKeepsOrder() {
 		var g = GapArray(repeating: 0, count: 5)
 		for i in 0..<5 { g[i] = i }
