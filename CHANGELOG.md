@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.4.11 - 2026-12-13
 
 - Security: a huge `max_line_length` in `.editorconfig` or project settings and a huge tab stop number from a crafted `@method` comment can no longer crash the app.
 - Security: Change Signature no longer crashes on services in a NEON file that refer to each other, on repeated `@param` tags of one variable or on a declaration with a repeated parameter name.
