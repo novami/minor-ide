@@ -74,6 +74,19 @@ final class PHPChangeSignatureTests: XCTestCase {
 		}
 	}
 
+	func testHostileDeclarationsDocCommentsAndNeonCannotCrash() throws {
+		XCTAssertThrowsError(try changed("<?php\nfunction f^oo($a, $a) {}\n", to: "$a")) {
+			XCTAssertEqual($0 as? PHPChangeSignature.Refusal, .unsupported, "\($0)")
+		}
+		let doc = try changed("<?php\n/**\n * @param int $a\n * @param-out int $a\n */\nfunction f^oo($a) {}\n",
+		                      to: "$a, $b = 1")
+		XCTAssertEqual(doc["main.php"],
+		               "<?php\n/**\n * @param int $a\n * @param-out int $a\n */\nfunction foo($a, $b = 1) {}\n")
+		let neon = "services:\n\ta:\n\t\tfactory: @b\n\t\tsetup:\n\t\t\t- run(1, 2)\n\tb:\n\t\tfactory: @a\n\t\textends: b\n"
+		let cycle = try changed("<?php\nclass A { function ru^n($x, $y) {} }\n", to: "$y, $x", ["c.neon": neon])
+		XCTAssertNotNil(cycle["main.php"])
+	}
+
 	func testNamedArgumentsDocCommentAndOverrideTypes() throws {
 		let result = try changed("""
 		<?php

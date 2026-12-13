@@ -299,6 +299,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		guard let parameters = primary ?? declared.first else { throw Refusal.unknown }
 		// Declarations of the family may differ in types and defaults, not in the variables.
 		if declared.contains(where: { $0.map(\.name) != parameters.map(\.name) }) { throw Refusal.differs }
+		// PHP rejects a repeated name and the calls could not be matched to it.
+		if Set(parameters.map(\.name)).count != parameters.count { throw Refusal.unsupported }
 		return PHPChangeSignature(name: PHPDefinition.short(first.symbol.name), parameters: parameters, uncertain: uncertain,
 		                          byName: byName, checks: checks,
 		                          sites: sites, used: used, opaque: opaque, readsArguments: readsArguments)
@@ -483,8 +485,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			found.append((at..<end, String(line[range])))
 		}
 		let names = new.map(\.name)
-		let order = names.compactMap { name in found.first { $0.name == name } }
-		let kept = found.filter { names.contains($0.name) }
+		// A name may have more blocks, such as `@param` and `@param-out`, which stay together.
+		let order = names.flatMap { name in found.filter { $0.name == name } }
 		var result: [String] = []
 		var next = 0
 		var at = 0
@@ -500,7 +502,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 				at += 1
 			}
 		}
-		return kept.isEmpty && found.isEmpty ? nil : result.joined(separator: "\n")
+		return found.isEmpty ? nil : result.joined(separator: "\n")
 	}
 
 	private static func normalized(_ text: String) -> String {
@@ -568,7 +570,9 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			at + 2 < tokens.count && tokens[at + 1].kind == .char(UInt8(ascii: ":")) && names.contains(text(at))
 				&& tokens[at + 2].kind == .literal
 		}
-		func owner(at name: Int) -> String? {
+		// Services already looked up, nil while one is being resolved, so that references cannot circle.
+		var services: [String: String?] = [:]
+		func owner(at name: Int, depth: Int) -> String? {
 			guard isKey(name, ["factory", "create", "class", "type"]) else { return nil }
 			var written = text(name + 2)
 			// `@name` is a service, `@Class\Name` a type, `Class::method` makes what the method returns.
@@ -577,13 +581,20 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			if written.hasPrefix("\\") { written.removeFirst() }
 			let parts = written.components(separatedBy: "::")
 			guard parts.count <= 2 else { return nil }
-			let type = service ? serviceClass(parts[0]) : parts[0].lowercased()
+			let type = service ? serviceClass(parts[0], depth: depth + 1) : parts[0].lowercased()
 			guard let type else { return nil }
 			if parts.count == 2 { return returns(type, parts[1].lowercased()) }
 			// An interface of a factory makes what its `create` returns.
 			return isInterface(type) ? returns(type, "create") ?? type : type
 		}
-		func serviceClass(_ name: String) -> String? { service(named: name, depth: 1) }
+		func serviceClass(_ name: String, depth: Int) -> String? {
+			if let known = services[name] { return known }
+			guard depth <= 5 else { return nil }
+			services.updateValue(nil, forKey: name)
+			let found = service(named: name, depth: depth)
+			services.updateValue(found, forKey: name)
+			return found
+		}
 		/// The lines around `number` that are as deep as it is.
 		func neighbours(_ number: Int) -> [Int] {
 			let indent = lines[number].indent
@@ -595,8 +606,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		}
 		func ownerOf(keys: [Int], depth: Int) -> String? {
 			for name in keys {
-				if let found = owner(at: name) { return found }
-				if depth < 5, isKey(name, ["extends"]), let found = service(named: text(name + 2), depth: depth + 1) { return found }
+				if let found = owner(at: name, depth: depth) { return found }
+				if isKey(name, ["extends"]), let found = serviceClass(text(name + 2), depth: depth + 1) { return found }
 			}
 			return nil
 		}
@@ -625,13 +636,13 @@ nonisolated public struct PHPChangeSignature: Sendable {
 					if depth == 0 { break }
 					depth -= 1
 				}
-				if depth == 0, c == UInt8(ascii: ","), at + 1 < tokens.count, let found = owner(at: at + 1) { return found }
+				if depth == 0, c == UInt8(ascii: ","), at + 1 < tokens.count, let found = owner(at: at + 1, depth: 0) { return found }
 			}
 			at -= 1
 		}
 		if at >= 0, tokens[at].kind != .newline {
 			for candidate in at + 1..<tokens.count where tokens[candidate].kind != .newline {
-				if let found = owner(at: candidate) { return found }
+				if let found = owner(at: candidate, depth: 0) { return found }
 			}
 		}
 		// Written in lines: the keys of the same indentation.
