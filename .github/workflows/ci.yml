@@ -48,6 +48,13 @@ jobs:
       - name: Test
         run: xcodebuild test-without-building -quiet -scheme MinorIDE -destination 'platform=macOS,arch=arm64'
 
+      # Whole module optimisation reports errors a Debug build does not, and a release tag cannot be moved.
+      # Built as the release archives it, outside the cached DerivedData.
+      - name: Build Release
+        run: >-
+          xcodebuild build -quiet -scheme MinorIDE -configuration Release -destination 'generic/platform=macOS'
+          -derivedDataPath "$RUNNER_TEMP/release" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+
       - name: Save DerivedData
         if: success() && github.ref == 'refs/heads/main'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
