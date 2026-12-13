@@ -353,7 +353,11 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 				while cut < text.count, text[cut] & 0xC0 == 0x80 { cut -= 1 }
 				text = Array(text[column..<cut])
 			}
-			let ranges = c.ranges.map { ($0.lowerBound - column)..<min($0.upperBound - column, text.count) }.filter { $0.lowerBound >= 0 && !$0.isEmpty }
+			// Later matches of a cut line may lie wholly outside the part kept.
+			let ranges = c.ranges.compactMap { range -> Range<Int>? in
+				let lower = range.lowerBound - column, upper = min(range.upperBound - column, text.count)
+				return lower >= 0 && lower < upper ? lower..<upper : nil
+			}
 			lines.append(FileSearchLine(line: c.line, column: column, text: String(decoding: text, as: UTF8.self), ranges: ranges))
 		}
 		for m in matches where !m.isEmpty {
@@ -500,6 +504,11 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		let query = findQuery, template = replaceField.stringValue
 		var failed: [String] = []
 		for f in files {
+			// A link out of the project is never written.
+			guard project.paths.resolvesInside(f.result.path) else {
+				failed.append(f.result.path + " – " + Strings.findInFiles.linkedOutside)
+				continue
+			}
 			let url = project.url.appendingPathComponent(f.result.path)
 			// Only the lines still listed (lines removed from the results stay as they are).
 			let lines = Set(f.result.lines.map(\.line))

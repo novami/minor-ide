@@ -138,12 +138,18 @@ nonisolated public struct Glob: Sendable, Equatable {
 		return (.set(ranges, negated: negated), i + 1)
 	}
 
-	/// Every pattern without braces that `p` stands for, nil when there are too many.
-	/// A `{` without its `}` is a plain character.
+	/// Scalars one expansion may read in total.
+	private static let maxExpansionWork = 1 << 20
+
+	/// Every pattern without braces that `p` stands for, nil when there are too many or
+	/// expanding them costs too much. A `{` without its `}` is a plain character.
 	private static func expand(_ p: [Unicode.Scalar]) -> [[Unicode.Scalar]]? {
 		var done: [[Unicode.Scalar]] = []
 		var pending = [(pattern: p, from: 0)]
+		var work = 0
 		while let (pattern, from) = pending.popLast() {
+			work += pattern.count
+			guard work <= maxExpansionWork else { return nil }
 			guard let group = group(pattern, from: from) else {
 				done.append(pattern)
 				continue
@@ -158,38 +164,31 @@ nonisolated public struct Glob: Sendable, Equatable {
 		return done
 	}
 
-	/// The first complete brace group at or after `from`.
+	/// The first complete brace group at or after `from`, found in one pass.
 	private static func group(_ p: [Unicode.Scalar], from: Int) -> (open: Int, close: Int, choices: [[Unicode.Scalar]])? {
-		var open = from
-		while open < p.count {
-			if p[open] == "\\" {
-				open += 2
-				continue
-			}
-			if p[open] == "{" {
-				var depth = 0, commas: [Int] = []
-				var i = open
-				while i < p.count {
-					switch p[i] {
-					case "\\": i += 1
-					case "{": depth += 1
-					case "}":
-						depth -= 1
-						if depth == 0 {
-							let cuts = [open] + commas + [i]
-							var choices = zip(cuts, cuts.dropFirst()).map { Array(p[($0 + 1)..<$1]) }
-							if commas.isEmpty, let numbers = numericRange(choices[0]) { choices = numbers }
-							return (open, i, choices)
-						}
-					case "," where depth == 1: commas.append(i)
-					default: break
-					}
-					i += 1
+		var unclosed: [(open: Int, commas: [Int])] = []
+		var first: (open: Int, close: Int, commas: [Int])?
+		var i = from
+		while i < p.count {
+			switch p[i] {
+			case "\\": i += 1
+			case "{": unclosed.append((i, []))
+			case "}":
+				if let brace = unclosed.popLast(), brace.open < first?.open ?? p.count {
+					first = (brace.open, i, brace.commas)
 				}
+			case "," where !unclosed.isEmpty: unclosed[unclosed.count - 1].commas.append(i)
+			default: break
 			}
-			open += 1
+			// No brace before the group found is still waiting for its `}`.
+			if first != nil, unclosed.isEmpty { break }
+			i += 1
 		}
-		return nil
+		guard let (open, close, commas) = first else { return nil }
+		let cuts = [open] + commas + [close]
+		var choices = zip(cuts, cuts.dropFirst()).map { Array(p[($0 + 1)..<$1]) }
+		if commas.isEmpty, let numbers = numericRange(choices[0]) { choices = numbers }
+		return (open, close, choices)
 	}
 
 	/// `1..3` → 1, 2, 3 (small ranges only).

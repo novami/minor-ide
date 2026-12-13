@@ -4,6 +4,7 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Security: a crafted `.editorconfig` with many braces can no longer freeze the app, and Replace in Files no longer writes through a link to a file outside the project. Searching an edited file with a very long line no longer crashes the app.
 - Security: Docker Build now asks before a build that reads folders outside the project or uses the SSH keys, like Up does. The question also covers privileged lifecycle hooks and builds, build entitlements and host network, device rules and volumes of other containers, and lists every such setting.
 - Security: Git no longer runs in a repository around the trusted project or outside it (Blame, History and Compare With Branch only for files in the project), ignores a repository's `core.fsmonitor` and bare layouts, and Clone refuses hidden folder names such as `.git`. Discard Changes can no longer reach outside the repository through a link or a crafted file name. A commit with an odd author name is no longer dropped from history or by Interactive Rebase, and huge `.gitignore` files or unclosed brackets in `.git/info/exclude` cannot exhaust memory or freeze the app.
 - Security: a repository cloned where a trusted folder was before opens in Restricted Mode. A crafted `.minoride/settings.json` or `.editorconfig` can no longer crash or freeze the app, and neither can opening a link to a device or a named pipe.

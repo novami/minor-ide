@@ -443,6 +443,7 @@
 	"findInFiles": {
 		"fileMask": "Maska souborů, např. *.php, !tests/**",
 		"invalidRegularExpression": "Neplatný regulární výraz",
+		"linkedOutside": "odkaz mimo projekt, nezměněno",
 		"noResults": "Nic nenalezeno",
 		"previewMore": {
 			"few": "… a další {count} řádky",

@@ -410,6 +410,7 @@
 	"findInFiles": {
 		"fileMask": "Masque de fichier, p. ex. *.php, !tests/**",
 		"invalidRegularExpression": "Expression régulière non valide",
+		"linkedOutside": "lien vers l’extérieur du projet, non modifié",
 		"noResults": "Aucun résultat",
 		"previewMore": {
 			"one": "… et {count} ligne de plus",

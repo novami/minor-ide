@@ -21,6 +21,14 @@ final class GlobMatchingTests: XCTestCase {
 		XCTAssertFalse(Glob(String(repeating: "{a,b}", count: 40), braces: true).matches(name))
 	}
 
+	func testBracesAroundAndAfterUnclosedOnes() {
+		XCTAssertTrue(Glob("{a{b,c}", braces: true).matches("{ac"))
+		XCTAssertTrue(Glob("{a,{b}c}{", braces: true).matches("bc{"))
+		// Too costly to expand: refused instead of freezing.
+		let pattern = String(repeating: "{a,b}", count: 10) + String(repeating: "{", count: 4000)
+		XCTAssertEqual(Glob(pattern, braces: true).alternativeCount, 0)
+	}
+
 	func testUnclosedBracketsStayLiteral() {
 		XCTAssertTrue(Glob("a[b[c").matches("a[b[c"))
 		XCTAssertTrue(Glob("[ab]x[").matches("ax["))

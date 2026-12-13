@@ -409,6 +409,7 @@
 	"findInFiles": {
 		"fileMask": "Dateimaske, z. B. *.php, !tests/**",
 		"invalidRegularExpression": "Ungültiger regulärer Ausdruck",
+		"linkedOutside": "Verknüpfung aus dem Projekt heraus, nicht geändert",
 		"noResults": "Keine Ergebnisse",
 		"previewMore": {
 			"one": "… und {count} weitere Zeile",

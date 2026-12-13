@@ -514,6 +514,7 @@
 	"findInFiles": {
 		"fileMask": "File mask, e.g. *.php, !tests/**",
 		"invalidRegularExpression": "Invalid regular expression",
+		"linkedOutside": "a link out of the project, not changed",
 		"noResults": "No results",
 		"previewMore": {
 			"one": "… and {count} more line",
