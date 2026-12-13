@@ -37,8 +37,12 @@ nonisolated public struct LexState: Hashable, Sendable {
 
 	public static let start = LexState()
 
+	/// Every line keeps its own state, so unlimited nesting would cost memory by the square of
+	/// the line count. Deeper levels are not remembered.
+	static let maxDepth = 64
+
 	public mutating func push(_ newMode: UInt8) {
-		stack.append(mode)
+		if stack.count < Self.maxDepth { stack.append(mode) }
 		mode = newMode
 	}
 
