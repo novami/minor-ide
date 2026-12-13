@@ -369,6 +369,7 @@
 		"removeImagesDetail": "Une image supprimée doit être récupérée ou construite à nouveau.",
 		"removeRunning": "Les conteneurs en cours d’exécution sont d’abord arrêtés.",
 		"restricted": "Docker est désactivé en mode restreint.",
+		"buildRiskQuestion": "Construire des services ayant accès à ce Mac ?",
 		"riskBuild": "lit {path} pendant la construction",
 		"riskCapability": "obtient la capacité {name}",
 		"riskDetail": "Les conteneurs pourraient modifier ou lire plus que ce projet :",
@@ -385,6 +386,7 @@
 			"other": "{running} sur {count} services en cours"
 		},
 		"services": "Services",
+		"buildAnyway": "Construire quand même",
 		"startAnyway": "Démarrer quand même",
 		"working": "Traitement…"
 	},

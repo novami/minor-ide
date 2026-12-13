@@ -398,6 +398,7 @@
 		"removeImagesDetail": "Usunięty obraz trzeba będzie pobrać lub zbudować ponownie.",
 		"removeRunning": "Działające kontenery zostaną najpierw zatrzymane.",
 		"restricted": "Docker jest wyłączony w trybie ograniczonym.",
+		"buildRiskQuestion": "Zbudować usługi z dostępem do tego Maca?",
 		"riskBuild": "odczytuje {path} podczas budowania",
 		"riskCapability": "otrzymuje uprawnienie {name}",
 		"riskDetail": "Kontenery mogą zmieniać lub odczytywać więcej niż ten projekt:",
@@ -416,6 +417,7 @@
 			"other": "{running} z {count} usługi działa"
 		},
 		"services": "Usługi",
+		"buildAnyway": "Zbuduj mimo to",
 		"startAnyway": "Uruchom mimo to",
 		"working": "Pracuję…"
 	},

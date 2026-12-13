@@ -476,6 +476,7 @@ nonisolated extension L10n {
 			"removeImagesDetail": "A removed image has to be pulled or built again.",
 			"removeRunning": "Running containers are stopped first.",
 			"restricted": "Docker is off in Restricted Mode.",
+			"buildRiskQuestion": "Build services with access to this Mac?",
 			"riskBuild": "reads {path} while building",
 			"riskCapability": "gets the capability {name}",
 			"riskDetail": "The containers could change or read more than this project:",
@@ -493,6 +494,7 @@ nonisolated extension L10n {
 			},
 			"services": "Services",
 			"showServices": "Docker Services",
+			"buildAnyway": "Build Anyway",
 			"startAnyway": "Start Anyway",
 			"working": "Working…"
 		},
@@ -1597,6 +1599,8 @@ nonisolated public enum Strings {
 		public static var withArguments: String { L10n.string("debug.withArguments") }
 	}
 	nonisolated public enum docker {
+		public static var buildAnyway: String { L10n.string("docker.buildAnyway") }
+		public static var buildRiskQuestion: String { L10n.string("docker.buildRiskQuestion") }
 		public static var containers: String { L10n.string("docker.containers") }
 		public static func containersRunning(count: Int, running: some CustomStringConvertible) -> String { L10n.string("docker.containersRunning", count: count, ["running": .text(String(describing: running))]) }
 		public static func didNotFinish(command: some CustomStringConvertible) -> String { L10n.string("docker.didNotFinish", ["command": .text(String(describing: command))]) }

@@ -446,8 +446,14 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 	/// Reads the files as they are now and asks first when a service reaches out of its
 	/// container.
 	@objc private func up(_ sender: Any?) {
-		guard project.isTrusted, !checking, let docker, saveProject() else { return }
 		let names = selectedServices.map(\.name)
+		confirmingRisks(Strings.docker.riskQuestion, button: Strings.docker.startAnyway) { [weak self] in
+			self?.compose(["up", "-d"], services: names)
+		}
+	}
+
+	private func confirmingRisks(_ question: String, button: String, run: @escaping () -> Void) {
+		guard project.isTrusted, !checking, let docker, saveProject() else { return }
 		let root = project.url
 		checking = true
 		update()
@@ -459,29 +465,35 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 			switch result {
 			case .failure(let failure): alert(Strings.docker.failed, detail: failure.message)
 			case .success(let declared):
-				// Compose starts the services the chosen ones depend on too, so all are listed.
+				// Compose takes the services the chosen ones depend on too, so all are listed.
 				let risks = declared.flatMap { service in service.risks.map { service.name + ": " + Self.describe($0) } }
-				confirmUp(risks) { self.compose(["up", "-d"], services: names) }
+				confirm(risks, question: question, button: button, run: run)
 			}
 		}
 	}
 
-	private func confirmUp(_ risks: [String], start: @escaping () -> Void) {
-		guard !risks.isEmpty else { return start() }
+	private func confirm(_ risks: [String], question: String, button: String, run: @escaping () -> Void) {
+		guard !risks.isEmpty else { return run() }
 		guard let window = view.window else { return }
 		let alert = NSAlert()
 		alert.alertStyle = .warning
-		alert.messageText = Strings.docker.riskQuestion
-		var lines = Array(risks.prefix(15))
-		if risks.count > lines.count { lines.append("…") }
-		alert.informativeText = Strings.docker.riskDetail + "\n\n" + lines.joined(separator: "\n")
-		alert.addButton(withTitle: Strings.docker.startAnyway)
+		alert.messageText = question
+		alert.informativeText = Strings.docker.riskDetail
+		// Every risk is listed, so that harmless ones cannot push a dangerous one out of sight.
+		let scroll = NSTextView.scrollableTextView()
+		scroll.frame = NSRect(x: 0, y: 0, width: 420, height: 160)
+		if let text = scroll.documentView as? NSTextView {
+			text.isEditable = false
+			text.string = risks.map { $0.components(separatedBy: .newlines).joined(separator: " ") }.joined(separator: "\n")
+		}
+		alert.accessoryView = scroll
+		alert.addButton(withTitle: button)
 		alert.addButton(withTitle: Strings.common.cancel)
 		// Return cancels.
 		alert.buttons[0].keyEquivalent = ""
 		alert.buttons[1].keyEquivalent = "\r"
 		alert.beginSheetModal(for: window) { response in
-			if response == .alertFirstButtonReturn { start() }
+			if response == .alertFirstButtonReturn { run() }
 		}
 	}
 
@@ -570,8 +582,10 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 	}
 
 	@objc private func buildServices(_ sender: Any?) {
-		guard saveProject() else { return }
-		compose(["build"], services: selectedServices.map(\.name))
+		let names = selectedServices.map(\.name)
+		confirmingRisks(Strings.docker.buildRiskQuestion, button: Strings.docker.buildAnyway) { [weak self] in
+			self?.compose(["build"], services: names)
+		}
 	}
 
 	/// The whole application. Volumes stay.

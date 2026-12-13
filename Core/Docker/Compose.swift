@@ -65,10 +65,20 @@ nonisolated public enum Compose {
 		return services.sorted { $0.key < $1.key }.map { name, value in
 			let declared = value as? [String: Any] ?? [:]
 			var service = Service(name: name)
-			if declared["privileged"] as? Bool == true { service.risks.append(.privileged) }
+			// Lifecycle hooks can be privileged in a service that is not.
+			let hooks = ["post_start", "pre_stop"].flatMap { declared[$0] as? [[String: Any]] ?? [] }
+			let build = declared["build"] as? [String: Any]
+			if ([declared, build ?? [:]] + hooks).contains(where: { $0["privileged"] as? Bool == true }) {
+				service.risks.append(.privileged)
+			}
 			for key in ["network_mode", "pid", "ipc", "uts", "cgroup", "userns_mode"] where declared[key] as? String == "host" {
 				service.risks.append(.host(key))
 			}
+			if build?["network"] as? String == "host" { service.risks.append(.host("build.network")) }
+			service.risks += (build?["entitlements"] as? [String] ?? []).map(Risk.unconfined)
+			service.risks += (declared["device_cgroup_rules"] as? [String] ?? []).map(Risk.device)
+			// Volumes of a container outside this application. Those of its services are checked above.
+			service.risks += (declared["volumes_from"] as? [String] ?? []).filter { $0.hasPrefix("container:") }.map(Risk.mount)
 			service.risks += (declared["cap_add"] as? [String] ?? []).map(Risk.capability)
 			for device in declared["devices"] as? [Any] ?? [] {
 				let source = (device as? [String: Any])?["source"] as? String ?? device as? String
@@ -84,7 +94,6 @@ nonisolated public enum Compose {
 				if !isInside(path, root) { service.risks.append(.mount(path)) }
 			}
 			if let type = (declared["provider"] as? [String: Any])?["type"] as? String { service.risks.append(.provider(type)) }
-			let build = declared["build"] as? [String: Any]
 			if let build {
 				let extra = (build["additional_contexts"] as? [String: Any] ?? [:]).values.compactMap { $0 as? String }
 				for path in ([build["context"] as? String].compactMap { $0 } + extra.sorted())

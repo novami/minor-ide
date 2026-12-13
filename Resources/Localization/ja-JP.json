@@ -353,6 +353,7 @@
 		"removeImagesDetail": "削除したイメージは、もう一度プルまたはビルドする必要があります。",
 		"removeRunning": "実行中のコンテナは先に停止されます。",
 		"restricted": "Dockerは制限モードでは使用できません。",
+		"buildRiskQuestion": "このMacにアクセスできるサービスをビルドしますか？",
 		"riskBuild": "ビルド中に{path}を読み取る",
 		"riskCapability": "ケーパビリティ{name}を取得する",
 		"riskDetail": "コンテナがこのプロジェクト以外を変更または読み取る可能性があります:",
@@ -368,6 +369,7 @@
 			"other": "{count}個中{running}個のサービスが実行中"
 		},
 		"services": "サービス",
+		"buildAnyway": "このままビルド",
 		"startAnyway": "そのまま起動",
 		"working": "処理中…"
 	},

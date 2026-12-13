@@ -398,6 +398,7 @@
 		"removeImagesDetail": "Odstraněný obraz je potřeba znovu stáhnout nebo sestavit.",
 		"removeRunning": "Běžící kontejnery se nejdřív zastaví.",
 		"restricted": "Docker je v omezeném režimu vypnutý.",
+		"buildRiskQuestion": "Sestavit služby s přístupem k tomuto Macu?",
 		"riskBuild": "při sestavení čte {path}",
 		"riskCapability": "získá oprávnění {name}",
 		"riskDetail": "Kontejnery by mohly měnit nebo číst víc než tento projekt:",
@@ -416,6 +417,7 @@
 			"other": "{running} z {count} služeb běží"
 		},
 		"services": "Služby",
+		"buildAnyway": "Přesto sestavit",
 		"startAnyway": "Přesto spustit",
 		"working": "Pracuje se…"
 	},
