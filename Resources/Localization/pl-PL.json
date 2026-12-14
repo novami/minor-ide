@@ -1070,15 +1070,22 @@
 		"checkNow": "Sprawdź i zaktualizuj teraz",
 		"currentVersion": "Bieżąca wersja",
 		"downloading": "Pobieranie aktualizacji…",
+		"failedText": "Nie udało się zainstalować wersji {version}. {reason}",
+		"failedTitle": "Aktualizacja się nie powiodła",
+		"installedText": "MinorIDE zaktualizowano z wersji {old} do {new} i uruchomiono ponownie.",
+		"installedTitle": "Aplikacja została zaktualizowana",
 		"installing": "Pobrano. Instalowanie i ponowne uruchamianie aplikacji…",
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
+		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
+		"releasePage": "Otwórz stronę wydania",
 		"removeQuarantine": "Usuń kwarantannę i uruchom ponownie",
 		"restartNeeded": "Aktualizacja jest zainstalowana. Zamknij aplikację, otworzy się sama ponownie.",
 		"title": "Aktualizacje",
 		"translocated": "Aplikacja działa z tymczasowej kopii tylko do odczytu i nie może sama się zaktualizować. Pomaga usunięcie znacznika kwarantanny.",
-		"unsignedBuild": "Aktualizacje są wyłączone dla niepodpisanych kompilacji."
+		"unsignedBuild": "Aktualizacje są wyłączone dla niepodpisanych kompilacji.",
+		"whatsNew": "Co nowego"
 	},
 	"usages": {
 		"emptyHint": "Tutaj pojawią się użycia symbolu. Użyj Nawigacja › Znajdź użycia w edytorze.",

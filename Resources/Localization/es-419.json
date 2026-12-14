@@ -1010,15 +1010,22 @@
 		"checkNow": "Comprobar y actualizar ahora",
 		"currentVersion": "Versión actual",
 		"downloading": "Descargando la actualización…",
+		"failedText": "No se pudo instalar la versión {version}. {reason}",
+		"failedTitle": "La actualización falló",
+		"installedText": "MinorIDE se actualizó de la versión {old} a la {new} y se reinició.",
+		"installedTitle": "La app se actualizó",
 		"installing": "Descargada. Instalando y reiniciando la app…",
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
+		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
+		"releasePage": "Abrir la página de la versión",
 		"removeQuarantine": "Quitar la cuarentena y reiniciar",
 		"restartNeeded": "La actualización está instalada. Cierra la app y se abrirá sola de nuevo.",
 		"title": "Actualizaciones",
 		"translocated": "La app se ejecuta desde una copia temporal de solo lectura y no puede actualizarse sola. Quitar la marca de cuarentena lo soluciona.",
-		"unsignedBuild": "Las actualizaciones están desactivadas en las compilaciones sin firmar."
+		"unsignedBuild": "Las actualizaciones están desactivadas en las compilaciones sin firmar.",
+		"whatsNew": "Novedades"
 	},
 	"usages": {
 		"emptyHint": "Aquí aparecen los usos de un símbolo. Usa Navegar › Buscar usos en un editor.",

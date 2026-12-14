@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/novami/minor-swift-core.git",
       "state" : {
-        "revision" : "c12186d8796a8b6b81d16405e4a169844e121959",
-        "version" : "0.1.17"
+        "revision" : "b4aba3f1c8d3d65828ead34a10ad425f4ba4aee7",
+        "version" : "0.1.18"
       }
     }
   ],
