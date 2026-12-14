@@ -2,6 +2,10 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- After a restart for an update the app says that it was updated, and a failed automatic update is reported once instead of only in Settings.
+
 ## 0.4.12 - 2026-12-13
 
 - Security: a huge `max_line_length` in `.editorconfig` or project settings and a huge tab stop number from a crafted `@method` comment can no longer crash the app.

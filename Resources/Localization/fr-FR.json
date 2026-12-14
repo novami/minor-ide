@@ -1011,15 +1011,22 @@
 		"checkNow": "Vérifier et mettre à jour maintenant",
 		"currentVersion": "Version actuelle",
 		"downloading": "Téléchargement de la mise à jour…",
+		"failedText": "La version {version} n’a pas pu être installée. {reason}",
+		"failedTitle": "La mise à jour a échoué",
+		"installedText": "MinorIDE est passée de la version {old} à la version {new} et a redémarré.",
+		"installedTitle": "L’application a été mise à jour",
 		"installing": "Téléchargée. Installation et redémarrage de l'app…",
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
+		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
+		"releasePage": "Ouvrir la page de la version",
 		"removeQuarantine": "Retirer la quarantaine et redémarrer",
 		"restartNeeded": "La mise à jour est installée. Quittez l'app, elle se rouvrira toute seule.",
 		"title": "Mises à jour",
 		"translocated": "L’app s’exécute depuis une copie temporaire en lecture seule et ne peut pas se mettre à jour seule. Retirer la marque de quarantaine résout le problème.",
-		"unsignedBuild": "Les mises à jour sont désactivées pour les builds non signés."
+		"unsignedBuild": "Les mises à jour sont désactivées pour les builds non signés.",
+		"whatsNew": "Nouveautés"
 	},
 	"usages": {
 		"emptyHint": "Les utilisations d’un symbole apparaissent ici. Utilisez Navigation › Rechercher les utilisations dans un éditeur.",

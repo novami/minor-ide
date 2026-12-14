@@ -1215,15 +1215,22 @@ nonisolated extension L10n {
 			"checkNow": "Check and update now",
 			"currentVersion": "Current version",
 			"downloading": "Downloading the update…",
+			"failedText": "Version {version} could not be installed. {reason}",
+			"failedTitle": "The update failed",
+			"installedText": "MinorIDE was updated from version {old} to {new} and restarted.",
+			"installedTitle": "The app was updated",
 			"installing": "Downloaded. Installing and restarting the app…",
 			"lastCheck": "Last check",
 			"never": "Never",
+			"notStarted": "The app restarted, but version {version} was not installed.",
 			"postponed": "The update will be installed as soon as the app can restart.",
+			"releasePage": "Open Release Page",
 			"removeQuarantine": "Remove quarantine and restart",
 			"restartNeeded": "The update is installed. Quit the app to finish, it will reopen by itself.",
 			"title": "Updates",
 			"translocated": "The app runs from a temporary read-only copy and cannot update itself. Removing the quarantine mark of the app fixes it.",
-			"unsignedBuild": "Updates are disabled for unsigned builds."
+			"unsignedBuild": "Updates are disabled for unsigned builds.",
+			"whatsNew": "What’s New"
 		},
 		"usages": {
 			"emptyHint": "Usages of a symbol appear here. Use Navigate › Find Usages in an editor.",
@@ -2320,15 +2327,22 @@ nonisolated public enum Strings {
 		public static var checkNow: String { L10n.string("updates.checkNow") }
 		public static var currentVersion: String { L10n.string("updates.currentVersion") }
 		public static var downloading: String { L10n.string("updates.downloading") }
+		public static func failedText(version: some CustomStringConvertible, reason: some CustomStringConvertible) -> String { L10n.string("updates.failedText", ["version": .text(String(describing: version)), "reason": .text(String(describing: reason))]) }
+		public static var failedTitle: String { L10n.string("updates.failedTitle") }
+		public static func installedText(old: some CustomStringConvertible, new: some CustomStringConvertible) -> String { L10n.string("updates.installedText", ["old": .text(String(describing: old)), "new": .text(String(describing: new))]) }
+		public static var installedTitle: String { L10n.string("updates.installedTitle") }
 		public static var installing: String { L10n.string("updates.installing") }
 		public static var lastCheck: String { L10n.string("updates.lastCheck") }
 		public static var never: String { L10n.string("updates.never") }
+		public static func notStarted(version: some CustomStringConvertible) -> String { L10n.string("updates.notStarted", ["version": .text(String(describing: version))]) }
 		public static var postponed: String { L10n.string("updates.postponed") }
+		public static var releasePage: String { L10n.string("updates.releasePage") }
 		public static var removeQuarantine: String { L10n.string("updates.removeQuarantine") }
 		public static var restartNeeded: String { L10n.string("updates.restartNeeded") }
 		public static var title: String { L10n.string("updates.title") }
 		public static var translocated: String { L10n.string("updates.translocated") }
 		public static var unsignedBuild: String { L10n.string("updates.unsignedBuild") }
+		public static var whatsNew: String { L10n.string("updates.whatsNew") }
 	}
 	nonisolated public enum usages {
 		public static var emptyHint: String { L10n.string("usages.emptyHint") }

@@ -1211,15 +1211,22 @@
 		"checkNow": "Check and update now",
 		"currentVersion": "Current version",
 		"downloading": "Downloading the update…",
+		"failedText": "Version {version} could not be installed. {reason}",
+		"failedTitle": "The update failed",
+		"installedText": "MinorIDE was updated from version {old} to {new} and restarted.",
+		"installedTitle": "The app was updated",
 		"installing": "Downloaded. Installing and restarting the app…",
 		"lastCheck": "Last check",
 		"never": "Never",
+		"notStarted": "The app restarted, but version {version} was not installed.",
 		"postponed": "The update will be installed as soon as the app can restart.",
+		"releasePage": "Open Release Page",
 		"removeQuarantine": "Remove quarantine and restart",
 		"restartNeeded": "The update is installed. Quit the app to finish, it will reopen by itself.",
 		"title": "Updates",
 		"translocated": "The app runs from a temporary read-only copy and cannot update itself. Removing the quarantine mark of the app fixes it.",
-		"unsignedBuild": "Updates are disabled for unsigned builds."
+		"unsignedBuild": "Updates are disabled for unsigned builds.",
+		"whatsNew": "What’s New"
 	},
 	"usages": {
 		"emptyHint": "Usages of a symbol appear here. Use Navigate › Find Usages in an editor.",

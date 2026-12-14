@@ -1010,15 +1010,22 @@
 		"checkNow": "Jetzt prüfen und aktualisieren",
 		"currentVersion": "Aktuelle Version",
 		"downloading": "Update wird geladen…",
+		"failedText": "Version {version} konnte nicht installiert werden. {reason}",
+		"failedTitle": "Aktualisierung fehlgeschlagen",
+		"installedText": "MinorIDE wurde von Version {old} auf {new} aktualisiert und neu gestartet.",
+		"installedTitle": "Die App wurde aktualisiert",
 		"installing": "Geladen. Update wird installiert, die App startet neu…",
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
+		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
+		"releasePage": "Release-Seite öffnen",
 		"removeQuarantine": "Quarantäne entfernen und neu starten",
 		"restartNeeded": "Das Update ist installiert. Beende die App, sie öffnet sich von selbst wieder.",
 		"title": "Updates",
 		"translocated": "Die App läuft von einer temporären, schreibgeschützten Kopie und kann sich nicht selbst aktualisieren. Das Entfernen der Quarantänemarkierung behebt das.",
-		"unsignedBuild": "Updates sind für nicht signierte Builds deaktiviert."
+		"unsignedBuild": "Updates sind für nicht signierte Builds deaktiviert.",
+		"whatsNew": "Neuigkeiten"
 	},
 	"usages": {
 		"emptyHint": "Verwendungen eines Symbols erscheinen hier. Verwenden Sie Navigieren › Verwendungen suchen in einem Editor.",
