@@ -295,10 +295,17 @@ extension SavedList {
 
 	@MainActor static let servers = SavedList(
 		load: { project in
-			scopes(project).flatMap { scope in
-				Servers.store(scope).load().map {
-					SavedRow(id: $0.id, name: $0.name, detail: $0.summary, symbol: "server.rack",
-					         production: $0.production, scope: scope)
+			let all = scopes(project).flatMap { Servers.store($0).load() }
+			return scopes(project).flatMap { scope in
+				Servers.store(scope).load().map { server in
+					let linked = server.sshID == nil ? nil : server.endpoint(among: all)
+					let symbol = switch server.kind {
+					case .ssh: "terminal"
+					case .sftp: "externaldrive.connected.to.line.below"
+					case .ftps: "network"
+					}
+					return SavedRow(id: server.id, name: server.name, detail: server.summary(linked: linked), symbol: symbol,
+					                production: server.production, scope: scope)
 				}
 			}
 		},

@@ -847,12 +847,22 @@
 	"server": {
 		"addServer": "Añadir servidor",
 		"chooseKey": "Elige la clave privada del servidor.",
+		"connectedIn": "Conectado. Carpeta: {folder}",
 		"editServer": "Editar servidor",
+		"folderMissing": "Conectado, pero la carpeta “{folder}” no existe.",
+		"ftpsNotYet": "Las conexiones FTPS aún no se pueden probar.",
+		"keepAlive": "Mantener activa",
+		"keepAliveHint": "Tiempo entre mensajes que mantienen abierta una conexión inactiva. 0 lo desactiva.",
+		"keepAliveUnit": "segundos",
 		"logInWith": "Iniciar sesión con",
 		"loginFolder": "Carpeta de inicio de sesión",
+		"noLogin": "Elige un servidor SSH o escribe un host.",
+		"openTerminal": "Abrir en Terminal",
+		"ownLogin": "Inicio de sesión propio",
 		"productionHint": "Se muestra en rojo. Las subidas piden confirmación.",
 		"productionServer": "Servidor de producción",
 		"remoteFolderLabel": "Carpeta remota",
+		"sshConnection": "Conexión SSH",
 		"sshKey": "Clave SSH"
 	},
 	"settings": {

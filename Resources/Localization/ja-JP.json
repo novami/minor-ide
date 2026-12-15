@@ -820,12 +820,22 @@
 	"server": {
 		"addServer": "サーバを追加",
 		"chooseKey": "サーバ用の秘密鍵を選択してください。",
+		"connectedIn": "接続しました。フォルダ: {folder}",
 		"editServer": "サーバを編集",
+		"folderMissing": "接続しましたが、フォルダ「{folder}」がありません。",
+		"ftpsNotYet": "FTPS接続はまだテストできません。",
+		"keepAlive": "接続の維持",
+		"keepAliveHint": "待機中の接続を保つメッセージの間隔です。0で無効になります。",
+		"keepAliveUnit": "秒",
 		"logInWith": "ログイン方法",
 		"loginFolder": "ログインフォルダ",
+		"noLogin": "SSHサーバを選ぶか、ホストを入力してください。",
+		"openTerminal": "ターミナルで開く",
+		"ownLogin": "独自のログイン",
 		"productionHint": "赤で表示されます。アップロード時に確認を求めます。",
 		"productionServer": "本番サーバ",
 		"remoteFolderLabel": "リモートフォルダ",
+		"sshConnection": "SSH接続",
 		"sshKey": "SSH鍵"
 	},
 	"settings": {

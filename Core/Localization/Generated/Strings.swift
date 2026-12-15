@@ -1044,13 +1044,23 @@ nonisolated extension L10n {
 		"server": {
 			"addServer": "Add Server",
 			"chooseKey": "Choose the private key for the server.",
+			"connectedIn": "Connected. Folder: {folder}",
 			"editServer": "Edit Server",
+			"folderMissing": "Connected, but the folder “{folder}” does not exist.",
 			"ftps": "FTPS (FTP over TLS)",
+			"ftpsNotYet": "FTPS connections cannot be tested yet.",
+			"keepAlive": "Keep Alive",
+			"keepAliveHint": "Time between messages that keep an idle connection open. 0 turns it off.",
+			"keepAliveUnit": "seconds",
 			"logInWith": "Log In With",
 			"loginFolder": "Login folder",
+			"noLogin": "Choose an SSH server or enter a host.",
+			"openTerminal": "Open in Terminal",
+			"ownLogin": "Own login",
 			"productionHint": "Shown in red. Uploads ask for confirmation.",
 			"productionServer": "Production server",
 			"remoteFolderLabel": "Remote Folder",
+			"sshConnection": "SSH Connection",
 			"sshKey": "SSH Key"
 		},
 		"settings": {
@@ -2170,13 +2180,23 @@ nonisolated public enum Strings {
 	nonisolated public enum server {
 		public static var addServer: String { L10n.string("server.addServer") }
 		public static var chooseKey: String { L10n.string("server.chooseKey") }
+		public static func connectedIn(folder: some CustomStringConvertible) -> String { L10n.string("server.connectedIn", ["folder": .text(String(describing: folder))]) }
 		public static var editServer: String { L10n.string("server.editServer") }
+		public static func folderMissing(folder: some CustomStringConvertible) -> String { L10n.string("server.folderMissing", ["folder": .text(String(describing: folder))]) }
 		public static var ftps: String { L10n.string("server.ftps") }
+		public static var ftpsNotYet: String { L10n.string("server.ftpsNotYet") }
+		public static var keepAlive: String { L10n.string("server.keepAlive") }
+		public static var keepAliveHint: String { L10n.string("server.keepAliveHint") }
+		public static var keepAliveUnit: String { L10n.string("server.keepAliveUnit") }
 		public static var logInWith: String { L10n.string("server.logInWith") }
 		public static var loginFolder: String { L10n.string("server.loginFolder") }
+		public static var noLogin: String { L10n.string("server.noLogin") }
+		public static var openTerminal: String { L10n.string("server.openTerminal") }
+		public static var ownLogin: String { L10n.string("server.ownLogin") }
 		public static var productionHint: String { L10n.string("server.productionHint") }
 		public static var productionServer: String { L10n.string("server.productionServer") }
 		public static var remoteFolderLabel: String { L10n.string("server.remoteFolderLabel") }
+		public static var sshConnection: String { L10n.string("server.sshConnection") }
 		public static var sshKey: String { L10n.string("server.sshKey") }
 	}
 	nonisolated public enum settings {

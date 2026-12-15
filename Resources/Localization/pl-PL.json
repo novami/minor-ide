@@ -901,12 +901,22 @@
 	"server": {
 		"addServer": "Dodaj serwer",
 		"chooseKey": "Wybierz klucz prywatny dla serwera.",
+		"connectedIn": "Połączono. Folder: {folder}",
 		"editServer": "Edytuj serwer",
+		"folderMissing": "Połączono, ale folder „{folder}” nie istnieje.",
+		"ftpsNotYet": "Połączeń FTPS nie można jeszcze przetestować.",
+		"keepAlive": "Podtrzymanie połączenia",
+		"keepAliveHint": "Czas między wiadomościami, które utrzymują nieaktywne połączenie. 0 wyłącza.",
+		"keepAliveUnit": "sekund",
 		"logInWith": "Zaloguj za pomocą",
 		"loginFolder": "Folder logowania",
+		"noLogin": "Wybierz serwer SSH lub wpisz hosta.",
+		"openTerminal": "Otwórz w Terminalu",
+		"ownLogin": "Własne logowanie",
 		"productionHint": "Wyświetlany na czerwono. Wysyłanie plików wymaga potwierdzenia.",
 		"productionServer": "Serwer produkcyjny",
 		"remoteFolderLabel": "Folder zdalny",
+		"sshConnection": "Połączenie SSH",
 		"sshKey": "Klucz SSH"
 	},
 	"settings": {

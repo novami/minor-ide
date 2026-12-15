@@ -847,12 +847,22 @@
 	"server": {
 		"addServer": "Server hinzufügen",
 		"chooseKey": "Wählen Sie den privaten Schlüssel für den Server.",
+		"connectedIn": "Verbunden. Ordner: {folder}",
 		"editServer": "Server bearbeiten",
+		"folderMissing": "Verbunden, aber der Ordner „{folder}“ existiert nicht.",
+		"ftpsNotYet": "FTPS-Verbindungen können noch nicht getestet werden.",
+		"keepAlive": "Verbindung halten",
+		"keepAliveHint": "Zeit zwischen Nachrichten, die eine ruhende Verbindung offen halten. 0 schaltet es aus.",
+		"keepAliveUnit": "Sekunden",
 		"logInWith": "Anmelden mit",
 		"loginFolder": "Anmeldeordner",
+		"noLogin": "Wählen Sie einen SSH-Server oder geben Sie einen Host ein.",
+		"openTerminal": "Im Terminal öffnen",
+		"ownLogin": "Eigene Anmeldung",
 		"productionHint": "Wird rot angezeigt. Uploads erfordern eine Bestätigung.",
 		"productionServer": "Produktionsserver",
 		"remoteFolderLabel": "Ordner auf dem Server",
+		"sshConnection": "SSH-Verbindung",
 		"sshKey": "SSH-Schlüssel"
 	},
 	"settings": {

@@ -36,6 +36,22 @@ final class SSHPromptTests: XCTestCase {
 		XCTAssertTrue(try SSHForward.arguments(other, socket: "/tmp/s", host: "db", port: 1).joined(separator: " ").contains("-p 2222"))
 		XCTAssertThrowsError(try SSHForward.arguments(tunnel, socket: "/tmp/s", host: "/var/run/x", port: 1))
 	}
+
+	func testBuildsSharedAndTerminalArguments() throws {
+		let tunnel = DatabaseConnection.SSHTunnel(host: "h", port: 2200, user: "me", keyFile: "/k")
+		let link = try SSHForward.sharedArguments(tunnel, socket: "/tmp/s", keepAlive: 20).joined(separator: " ")
+		XCTAssertTrue(link.contains("-M -S /tmp/s"))
+		XCTAssertTrue(link.contains("ServerAliveInterval=20"))
+		XCTAssertTrue(link.contains("-p 2200 -i /k -l me -- h"))
+		XCTAssertFalse(try SSHForward.sharedArguments(tunnel, socket: "/tmp/s", keepAlive: 0).joined().contains("ServerAlive"))
+		XCTAssertThrowsError(try SSHForward.sharedArguments(.init(host: "a b"), socket: "/tmp/s", keepAlive: 5))
+		XCTAssertThrowsError(try SSHForward.sharedArguments(tunnel, socket: "/tmp/s", keepAlive: -1))
+
+		let server = RemoteServer(name: "x", kind: .ssh, host: "h", remotePath: "~/it's here", keepAlive: 0)
+		let terminal = RemoteLink.terminalArguments(server)
+		XCTAssertFalse(terminal.joined().contains("ServerAlive"))
+		XCTAssertEqual(terminal.last, "cd -- \"$HOME\"/'it'\\''s here'; exec \"${SHELL:-/bin/sh}\" -l")
+	}
 }
 
 /// Against an `sshd` of this user on a loopback port, with keys and `known_hosts` of its own.
@@ -184,6 +200,24 @@ final class SSHForwardTests: XCTestCase {
 		XCTAssertNotNil(nowhere.channelFailure)
 		refused.cancel()
 		nowhere.close()
+	}
+
+	func testSharedConnectionRunsCommandsAndEnds() async throws {
+		let key = folder.appendingPathComponent("client").path
+		let server = RemoteServer(name: "t", kind: .ssh, host: "127.0.0.1", keyFile: key, keepAlive: 5)
+		let user = User("open sesame")
+		let link = try await RemoteLink.open(server, environment: [:], executable: wrapper) { user.answer($0) }
+		XCTAssertEqual(user.asked.withLock { $0 }, [.hostKey, .passphrase])
+		XCTAssertTrue(link.isRunning)
+		let first = await link.run("printf '%s' \"$((6 * 7))\"")
+		XCTAssertEqual(String(decoding: first?.stdout ?? Data(), as: UTF8.self), "42")
+		// The second command shares the connection, no question is asked again.
+		let second = await link.run("cat", input: Data("in".utf8))
+		XCTAssertEqual(String(decoding: second?.stdout ?? Data(), as: UTF8.self), "in")
+		XCTAssertEqual(user.asked.withLock { $0.count }, 2)
+		link.close()
+		try await Task.sleep(for: .seconds(1.5))
+		XCTAssertFalse(link.isRunning)
 	}
 
 	func testGivingUpCancelsAndAChangedKeyIsRefused() async throws {

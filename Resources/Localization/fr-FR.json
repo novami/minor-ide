@@ -848,12 +848,22 @@
 	"server": {
 		"addServer": "Ajouter un serveur",
 		"chooseKey": "Choisissez la clé privée du serveur.",
+		"connectedIn": "Connecté. Dossier : {folder}",
 		"editServer": "Modifier le serveur",
+		"folderMissing": "Connecté, mais le dossier « {folder} » n’existe pas.",
+		"ftpsNotYet": "Les connexions FTPS ne peuvent pas encore être testées.",
+		"keepAlive": "Maintenir la connexion",
+		"keepAliveHint": "Délai entre les messages qui maintiennent ouverte une connexion inactive. 0 le désactive.",
+		"keepAliveUnit": "secondes",
 		"logInWith": "Se connecter avec",
 		"loginFolder": "Dossier de connexion",
+		"noLogin": "Choisissez un serveur SSH ou saisissez un hôte.",
+		"openTerminal": "Ouvrir dans le Terminal",
+		"ownLogin": "Identifiants propres",
 		"productionHint": "Affiché en rouge. Les envois demandent une confirmation.",
 		"productionServer": "Serveur de production",
 		"remoteFolderLabel": "Dossier distant",
+		"sshConnection": "Connexion SSH",
 		"sshKey": "Clé SSH"
 	},
 	"settings": {

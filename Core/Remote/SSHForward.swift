@@ -169,13 +169,51 @@ nonisolated public final class SSHForward: Sendable {
 			"ConnectTimeout=15", "ServerAliveInterval=15", "ServerAliveCountMax=3", "StreamLocalBindMask=0177",
 		]
 		var arguments = ["-N", "-T"] + options.flatMap { ["-o", $0] }
-		if let port = tunnel.port { arguments += ["-p", String(port)] }
 		arguments += ["-L", socket + ":" + (host.contains(":") ? "[\(host)]" : host) + ":\(port)"]
+		arguments += identity(tunnel)
+		return arguments + ["--", tunnel.host.trimmingCharacters(in: .whitespaces)]
+	}
+
+	/// The arguments of a shared connection that other `ssh` commands share through `socket`
+	/// (`-S`). It runs no command and ends with this process. `keepAlive` seconds between
+	/// messages of an idle connection, 0 for none.
+	static func sharedArguments(_ tunnel: DatabaseConnection.SSHTunnel, socket: String, keepAlive: Int) throws -> [String] {
+		let host = tunnel.host.trimmingCharacters(in: .whitespaces)
+		guard !host.isEmpty, !host.contains(where: { $0.isWhitespace || "/[]".contains($0) }),
+		      (0...3600).contains(keepAlive) else {
+			throw DatabaseError(Strings.database.connectionFailed(reason: host))
+		}
+		var options = [
+			"StrictHostKeyChecking=ask", "BatchMode=no", "NumberOfPasswordPrompts=3", "ControlPersist=no",
+			"ForkAfterAuthentication=no", "ForwardAgent=no", "ForwardX11=no", "PermitLocalCommand=no",
+			"ClearAllForwardings=yes", "ConnectTimeout=15",
+		]
+		if keepAlive > 0 { options += ["ServerAliveInterval=\(keepAlive)", "ServerAliveCountMax=3", "TCPKeepAlive=yes"] }
+		var arguments = ["-N", "-T", "-M", "-S", socket] + options.flatMap { ["-o", $0] }
+		arguments += identity(tunnel)
+		return arguments + ["--", host]
+	}
+
+	/// The port, key and user of a login.
+	static func identity(_ tunnel: DatabaseConnection.SSHTunnel) -> [String] {
+		var arguments: [String] = []
+		if let port = tunnel.port { arguments += ["-p", String(port)] }
 		let key = tunnel.keyFile.trimmingCharacters(in: .whitespaces)
 		if !key.isEmpty { arguments += ["-i", (key as NSString).expandingTildeInPath] }
 		let user = tunnel.user.trimmingCharacters(in: .whitespaces)
 		if !user.isEmpty { arguments += ["-l", user] }
-		return arguments + ["--", tunnel.host.trimmingCharacters(in: .whitespaces)]
+		return arguments
+	}
+
+	/// Opens a shared connection and waits until it has signed in. Its `socketPath` is the `-S`
+	/// of the commands that share it. `ask` returning nil gives up with a `CancellationError`.
+	public static func openShared(_ tunnel: DatabaseConnection.SSHTunnel, keepAlive: Int,
+	                              environment: [String: String], secrets: [String: String] = [:],
+	                              executable: String = "/usr/bin/ssh",
+	                              ask: @Sendable (SSHPrompt) async -> SSHAnswer?) async throws -> SSHForward {
+		try await start(executable, environment: environment, secrets: secrets, ask: ask) {
+			try sharedArguments(tunnel, socket: $0, keepAlive: keepAlive)
+		}
 	}
 
 	/// Starts `ssh` and waits until the socket accepts connections. `ask` returning nil gives up
@@ -184,6 +222,14 @@ nonisolated public final class SSHForward: Sendable {
 	                        environment: [String: String], secrets: [String: String] = [:],
 	                        executable: String = "/usr/bin/ssh",
 	                        ask: @Sendable (SSHPrompt) async -> SSHAnswer?) async throws -> SSHForward {
+		try await start(executable, environment: environment, secrets: secrets, ask: ask) {
+			try arguments(tunnel, socket: $0, host: host, port: port)
+		}
+	}
+
+	private static func start(_ executable: String, environment: [String: String], secrets: [String: String],
+	                          ask: @Sendable (SSHPrompt) async -> SSHAnswer?,
+	                          build: (String) throws -> [String]) async throws -> SSHForward {
 		let folder = try privateFolder()
 		let socket = folder + "/s"
 		let ssh = SSHProcess(folder: folder)
@@ -196,7 +242,7 @@ nonisolated public final class SSHForward: Sendable {
 			var environment = environment
 			environment["SSH_ASKPASS"] = script
 			environment["SSH_ASKPASS_REQUIRE"] = "force"
-			let arguments = try arguments(tunnel, socket: socket, host: host, port: port)
+			let arguments = try build(socket)
 			try ssh.start(executable, arguments, environment)
 			// Resolved at the first password question.
 			var route: SSHRoute??

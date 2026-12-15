@@ -27,6 +27,23 @@ final class ServerStoreTests: XCTestCase {
 		XCTAssertEqual(store.load(), [ftp])
 	}
 
+	func testSftpUsesTheLoginOfItsSSHServer() throws {
+		let ssh = RemoteServer(name: "box", kind: .ssh, host: "box.example.com", user: "me", keepAlive: 10)
+		let sftp = RemoteServer(name: "files", kind: .sftp, remotePath: "/srv", sshID: ssh.id)
+		XCTAssertTrue(sftp.isComplete)
+		XCTAssertEqual(sftp.endpoint(among: [ssh, sftp]), ssh)
+		XCTAssertNil(sftp.endpoint(among: [sftp]))
+		XCTAssertEqual(sftp.summary(linked: ssh), "box/srv")
+		XCTAssertEqual(ssh.effectiveKeepAlive, 10)
+		XCTAssertEqual(RemoteServer(name: "x", host: "h").effectiveKeepAlive, RemoteServer.defaultKeepAlive)
+		XCTAssertFalse(RemoteServer(name: "x", kind: .ssh, host: "h", keepAlive: 4000).isComplete)
+		// A file saved before the new fields existed still loads.
+		let old = Data(#"{"id":"\#(UUID().uuidString)","name":"o","kind":"sftp","host":"h","user":"","authentication":"key","keyFile":"","remotePath":"","production":false}"#.utf8)
+		let loaded = try JSONDecoder().decode(RemoteServer.self, from: old)
+		XCTAssertNil(loaded.sshID)
+		XCTAssertNil(loaded.keepAlive)
+	}
+
 	func testCompletenessAndPasswordDependOnKind() {
 		var s = RemoteServer(name: "x", host: "h")
 		XCTAssertTrue(s.isComplete)

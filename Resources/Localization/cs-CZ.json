@@ -901,12 +901,22 @@
 	"server": {
 		"addServer": "Přidat server",
 		"chooseKey": "Vyberte soukromý klíč pro server.",
+		"connectedIn": "Připojeno. Složka: {folder}",
 		"editServer": "Upravit server",
+		"folderMissing": "Připojeno, ale složka „{folder}“ neexistuje.",
+		"ftpsNotYet": "Spojení FTPS zatím nejde vyzkoušet.",
+		"keepAlive": "Udržovat spojení",
+		"keepAliveHint": "Doba mezi zprávami, které drží nečinné spojení otevřené. 0 to vypne.",
+		"keepAliveUnit": "sekund",
 		"logInWith": "Přihlášení",
 		"loginFolder": "Domovská složka",
+		"noLogin": "Vyberte server SSH nebo zadejte hostitele.",
+		"openTerminal": "Otevřít v terminálu",
+		"ownLogin": "Vlastní přihlášení",
 		"productionHint": "Zobrazí se červeně, nahrávání vyžaduje potvrzení.",
 		"productionServer": "Produkční server",
 		"remoteFolderLabel": "Vzdálená složka",
+		"sshConnection": "Připojení SSH",
 		"sshKey": "Klíč SSH"
 	},
 	"settings": {

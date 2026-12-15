@@ -1,9 +1,11 @@
 import Foundation
 
-/// A saved SFTP or FTPS server. The password is never part of it: it lives in the Keychain
-/// under `passwordID`. Mapping to project folders comes with phase 6b.
+/// A saved SSH, SFTP or FTPS server. The password is never part of it: it lives in the Keychain
+/// under `passwordID`. An SFTP server can point to a saved SSH one (`sshID`) and use its login.
 nonisolated public struct RemoteServer: SavedItem, Equatable {
 	public enum Kind: String, Codable, Sendable, CaseIterable {
+		/// A login to a host: a terminal there and the connection other kinds can share.
+		case ssh
 		/// SFTP over the system `ssh` (D14): `~/.ssh/config` and ssh-agent apply.
 		case sftp
 		/// FTP over explicit TLS (D15). Plain FTP is not supported.
@@ -11,7 +13,7 @@ nonisolated public struct RemoteServer: SavedItem, Equatable {
 
 		public var defaultPort: Int {
 			switch self {
-			case .sftp: 22
+			case .ssh, .sftp: 22
 			case .ftps: 21
 			}
 		}
@@ -36,10 +38,16 @@ nonisolated public struct RemoteServer: SavedItem, Equatable {
 	/// The remote root folder. Empty is the login folder.
 	public var remotePath: String
 	public var production: Bool
+	/// SFTP only: the saved SSH server whose login is used. nil uses this server's own host.
+	public var sshID: UUID?
+	/// Seconds between keep-alive messages of an open connection. nil is `defaultKeepAlive`, 0 is off.
+	public var keepAlive: Int?
+
+	public static let defaultKeepAlive = 30
 
 	public init(id: UUID = UUID(), name: String = "", kind: Kind = .sftp, host: String = "", port: Int? = nil,
 	            user: String = "", authentication: Authentication = .key, keyFile: String = "",
-	            remotePath: String = "", production: Bool = false) {
+	            remotePath: String = "", production: Bool = false, sshID: UUID? = nil, keepAlive: Int? = nil) {
 		self.id = id
 		self.name = name
 		self.kind = kind
@@ -50,6 +58,8 @@ nonisolated public struct RemoteServer: SavedItem, Equatable {
 		self.keyFile = keyFile
 		self.remotePath = remotePath
 		self.production = production
+		self.sshID = sshID
+		self.keepAlive = keepAlive
 	}
 
 	/// Keychain account of the password.
@@ -57,15 +67,35 @@ nonisolated public struct RemoteServer: SavedItem, Equatable {
 
 	public var effectivePort: Int { port ?? kind.defaultPort }
 
+	public var effectiveKeepAlive: Int { max(keepAlive ?? Self.defaultKeepAlive, 0) }
+
+	/// The server whose host, login and keep-alive an open connection uses: the linked SSH
+	/// server of an SFTP one, else the server itself. nil when the link is broken.
+	public func endpoint(among servers: [RemoteServer]) -> RemoteServer? {
+		guard kind == .sftp, let sshID else { return self }
+		return servers.first { $0.id == sshID && $0.kind == .ssh }
+	}
+
 	/// FTPS always logs in with a password, SFTP as chosen.
 	public var usesPassword: Bool { kind == .ftps || authentication == .password }
 
 	/// Everything required for the kind is filled in. SFTP may take the user from `~/.ssh/config`.
 	public var isComplete: Bool {
 		func filled(_ s: String) -> Bool { !s.trimmingCharacters(in: .whitespaces).isEmpty }
-		guard filled(name), filled(host) else { return false }
+		guard filled(name) else { return false }
+		if kind == .sftp && sshID != nil { return true }
+		guard filled(host) else { return false }
+		if keepAlive.map({ $0 < 0 || $0 > 3600 }) == true { return false }
 		if let port, !(1...65535).contains(port) { return false }
-		return kind == .sftp || filled(user)
+		return kind != .ftps || filled(user)
+	}
+
+	/// A short description for lists: `user@host:port/path`, or the linked SSH server's name.
+	public func summary(linked: RemoteServer? = nil) -> String {
+		if let linked {
+			return remotePath.isEmpty ? linked.name : linked.name + (remotePath.hasPrefix("/") ? remotePath : "/" + remotePath)
+		}
+		return summary
 	}
 
 	/// A short description for lists: `user@host:port/path`.

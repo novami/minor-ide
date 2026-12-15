@@ -198,7 +198,15 @@ extension PanelView {
 		   hide: (#selector(DocumentWindow.toggleRightPanel(_:)), "chevron.right", Strings.panel.hideRightPanel))
 		var servers: SavedListView?
 		panel.setContent(at: 1) {
-			let view = servers ?? SavedListView(.servers, project: project)
+			var list = SavedList.servers
+			list.openTitle = Strings.server.openTerminal
+			list.open = { [weak project] row in
+				guard let project, let server = Servers.store(row.scope).load().first(where: { $0.id == row.id }),
+				      server.kind != .ftps else { return false }
+				ServerConnector.openTerminal(server, project: project, window: NSApp.keyWindow)
+				return true
+			}
+			let view = servers ?? SavedListView(list, project: project)
 			servers = view
 			return view
 		}

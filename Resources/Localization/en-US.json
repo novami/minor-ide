@@ -1040,13 +1040,23 @@
 	"server": {
 		"addServer": "Add Server",
 		"chooseKey": "Choose the private key for the server.",
+		"connectedIn": "Connected. Folder: {folder}",
 		"editServer": "Edit Server",
+		"folderMissing": "Connected, but the folder “{folder}” does not exist.",
 		"ftps": "FTPS (FTP over TLS)",
+		"ftpsNotYet": "FTPS connections cannot be tested yet.",
+		"keepAlive": "Keep Alive",
+		"keepAliveHint": "Time between messages that keep an idle connection open. 0 turns it off.",
+		"keepAliveUnit": "seconds",
 		"logInWith": "Log In With",
 		"loginFolder": "Login folder",
+		"noLogin": "Choose an SSH server or enter a host.",
+		"openTerminal": "Open in Terminal",
+		"ownLogin": "Own login",
 		"productionHint": "Shown in red. Uploads ask for confirmation.",
 		"productionServer": "Production server",
 		"remoteFolderLabel": "Remote Folder",
+		"sshConnection": "SSH Connection",
 		"sshKey": "SSH Key"
 	},
 	"settings": {
