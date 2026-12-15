@@ -1,6 +1,6 @@
 import Foundation
 
-/// A saved SSH, SFTP or FTPS server. The password is never part of it: it lives in the Keychain
+/// A saved SSH or SFTP server. The password is never part of it: it lives in the Keychain
 /// under `passwordID`. An SFTP server can point to a saved SSH one (`sshID`) and use its login.
 nonisolated public struct RemoteServer: SavedItem, Equatable {
 	public enum Kind: String, Codable, Sendable, CaseIterable {
@@ -9,12 +9,10 @@ nonisolated public struct RemoteServer: SavedItem, Equatable {
 		/// SFTP over the system `ssh` (D14): `~/.ssh/config` and ssh-agent apply.
 		case sftp
 		/// FTP over explicit TLS (D15). Plain FTP is not supported.
-		case ftps
 
 		public var defaultPort: Int {
 			switch self {
 			case .ssh, .sftp: 22
-			case .ftps: 21
 			}
 		}
 	}
@@ -88,8 +86,7 @@ nonisolated public struct RemoteServer: SavedItem, Equatable {
 		return servers.first { $0.id == sshID && $0.kind == .ssh }
 	}
 
-	/// FTPS always logs in with a password, SFTP as chosen.
-	public var usesPassword: Bool { kind == .ftps || authentication == .password }
+	public var usesPassword: Bool { authentication == .password }
 
 	/// Everything required for the kind is filled in. SFTP may take the user from `~/.ssh/config`.
 	public var isComplete: Bool {
@@ -99,7 +96,7 @@ nonisolated public struct RemoteServer: SavedItem, Equatable {
 		guard filled(host) else { return false }
 		if keepAlive.map({ $0 < 0 || $0 > 3600 }) == true { return false }
 		if let port, !(1...65535).contains(port) { return false }
-		return kind != .ftps || filled(user)
+		return true
 	}
 
 	/// A short description for lists: `user@host:port/path`, or the linked SSH server's name.

@@ -141,9 +141,9 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 
 	// MARK: Connection
 
-	/// Signs in and lists the server's folder, false when the server cannot be opened (FTPS, or no longer saved).
+	/// Signs in and lists the server's folder, false when the server cannot be opened (no longer saved).
 	func open(_ row: SavedRow) -> Bool {
-		guard let saved = Servers.store(row.scope).load().first(where: { $0.id == row.id }), saved.kind != .ftps else { return false }
+		guard let saved = Servers.store(row.scope).load().first(where: { $0.id == row.id }) else { return false }
 		server = saved
 		login = ServerConnector.login(of: saved, project: project)
 		link?.close()

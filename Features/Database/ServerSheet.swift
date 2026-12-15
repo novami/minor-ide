@@ -40,12 +40,12 @@ enum Servers {
 	}
 }
 
-/// Sheet for adding or editing a saved SSH, SFTP or FTPS server. SSH signs in to a host, SFTP
-/// uses the login of a saved SSH server or its own. FTPS is saved but cannot connect yet.
+/// Sheet for adding or editing a saved SSH, SFTP server. SSH signs in to a host, SFTP
+/// uses the login of a saved SSH server or its own.
 @MainActor
 final class ServerSheet: NSObject, NSTextFieldDelegate {
 	private static let kinds: [(RemoteServer.Kind, String)] = [
-		(.ssh, "SSH"), (.sftp, "SFTP"), (.ftps, Strings.server.ftps),
+		(.ssh, "SSH"), (.sftp, "SFTP"),
 	]
 
 	private var server: RemoteServer
@@ -260,7 +260,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		let portText = port.stringValue.trimmingCharacters(in: .whitespaces)
 		s.port = portText.isEmpty ? nil : (Int(portText) ?? -1)
 		s.user = user.stringValue.trimmingCharacters(in: .whitespaces)
-		s.authentication = s.kind == .ftps || authentication.indexOfSelectedItem == 1 ? .password : .key
+		s.authentication = authentication.indexOfSelectedItem == 1 ? .password : .key
 		s.keyFile = s.authentication == .key ? keyFile.stringValue : ""
 		s.remotePath = remotePath.stringValue.trimmingCharacters(in: .whitespaces)
 		s.production = production.state == .on
@@ -290,22 +290,20 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		sshRow.isHidden = s.kind != .sftp
 		hostRow.isHidden = linked
 		userRow.isHidden = linked
-		authRow.isHidden = s.kind == .ftps || linked
+		authRow.isHidden = linked
 		keyRow.isHidden = s.usesPassword || linked
 		passwordRow.isHidden = !s.usesPassword || linked
-		keepAliveRow.isHidden = s.kind == .ftps || linked
-		localRow.isHidden = s.kind == .ftps
+		keepAliveRow.isHidden = linked
 		port.placeholderString = String(s.kind.defaultPort)
-		user.placeholderString = s.kind != .ftps ? Strings.connection.fromSSHConfig : Strings.common.required
+		user.placeholderString = Strings.connection.fromSSHConfig
 		saveButton.isEnabled = s.isComplete
-		testButton.isEnabled = s.isComplete && s.kind != .ftps && testing == nil
-		testButton.toolTip = s.kind == .ftps ? Strings.server.ftpsNotYet : nil
+		testButton.isEnabled = s.isComplete && testing == nil
 	}
 
 	/// Signs in with the entered details without saving anything, and checks the remote folder.
 	@objc private func test(_ sender: Any?) {
 		let s = read()
-		guard s.isComplete, s.kind != .ftps, testing == nil else { return }
+		guard s.isComplete, testing == nil else { return }
 		// The saved password is used while the field is untouched and the Keychain has not answered yet.
 		let typed = password.stringValue
 		let pass: String? = isNew || !typed.isEmpty || loadedPassword != nil ? typed : nil

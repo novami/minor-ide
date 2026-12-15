@@ -76,7 +76,6 @@
 			"run.runFile",
 			"run.runTests",
 			"run.testFile",
-			"server.ftps",
 			"toolchains.menu"
 		]
 	},
@@ -849,7 +848,7 @@
 		"search": "Search",
 		"searchEmpty": "Results of Find in Project will appear here.",
 		"server": "Server",
-		"serversEmpty": "Files on servers connected over SFTP or FTPS will appear here.",
+		"serversEmpty": "Files on servers connected over SSH or SFTP will appear here.",
 		"showBottomPanel": "Show Bottom Panel",
 		"showRightPanel": "Show Right Panel",
 		"terminal": "Terminal",
@@ -1046,8 +1045,6 @@
 		"downloadToLocal": "Download to Local Folder",
 		"editServer": "Edit Server",
 		"folderMissing": "Connected, but the folder “{folder}” does not exist.",
-		"ftps": "FTPS (FTP over TLS)",
-		"ftpsNotYet": "FTPS connections cannot be tested yet.",
 		"keepAlive": "Keep Alive",
 		"keepAliveHint": "Time between messages that keep an idle connection open. 0 turns it off.",
 		"keepAliveUnit": "seconds",

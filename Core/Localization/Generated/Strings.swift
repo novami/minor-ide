@@ -80,7 +80,6 @@ nonisolated extension L10n {
 				"run.runFile",
 				"run.runTests",
 				"run.testFile",
-				"server.ftps",
 				"toolchains.menu"
 			]
 		},
@@ -853,7 +852,7 @@ nonisolated extension L10n {
 			"search": "Search",
 			"searchEmpty": "Results of Find in Project will appear here.",
 			"server": "Server",
-			"serversEmpty": "Files on servers connected over SFTP or FTPS will appear here.",
+			"serversEmpty": "Files on servers connected over SSH or SFTP will appear here.",
 			"showBottomPanel": "Show Bottom Panel",
 			"showRightPanel": "Show Right Panel",
 			"terminal": "Terminal",
@@ -1050,8 +1049,6 @@ nonisolated extension L10n {
 			"downloadToLocal": "Download to Local Folder",
 			"editServer": "Edit Server",
 			"folderMissing": "Connected, but the folder “{folder}” does not exist.",
-			"ftps": "FTPS (FTP over TLS)",
-			"ftpsNotYet": "FTPS connections cannot be tested yet.",
 			"keepAlive": "Keep Alive",
 			"keepAliveHint": "Time between messages that keep an idle connection open. 0 turns it off.",
 			"keepAliveUnit": "seconds",
@@ -2214,8 +2211,6 @@ nonisolated public enum Strings {
 		public static var downloadToLocal: String { L10n.string("server.downloadToLocal") }
 		public static var editServer: String { L10n.string("server.editServer") }
 		public static func folderMissing(folder: some CustomStringConvertible) -> String { L10n.string("server.folderMissing", ["folder": .text(String(describing: folder))]) }
-		public static var ftps: String { L10n.string("server.ftps") }
-		public static var ftpsNotYet: String { L10n.string("server.ftpsNotYet") }
 		public static var keepAlive: String { L10n.string("server.keepAlive") }
 		public static var keepAliveHint: String { L10n.string("server.keepAliveHint") }
 		public static var keepAliveUnit: String { L10n.string("server.keepAliveUnit") }

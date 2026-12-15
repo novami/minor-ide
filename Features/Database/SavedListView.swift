@@ -313,7 +313,6 @@ extension SavedList {
 					let symbol = switch server.kind {
 					case .ssh: "terminal"
 					case .sftp: "externaldrive.connected.to.line.below"
-					case .ftps: "network"
 					}
 					return SavedRow(id: server.id, name: server.name, detail: server.summary(linked: linked), symbol: symbol,
 					                production: server.production, scope: scope)

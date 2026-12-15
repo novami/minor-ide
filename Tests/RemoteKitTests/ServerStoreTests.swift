@@ -9,7 +9,7 @@ final class ServerStoreTests: XCTestCase {
 		let store = ServerStore(storeURL: dir.appendingPathComponent("servers.json"))
 		var web = RemoteServer(name: "web", host: "example.com", user: "deploy", remotePath: "/var/www",
 		                       production: true)
-		let ftp = RemoteServer(name: "Hosting", kind: .ftps, host: "ftp.example.com", user: "u", authentication: .password)
+		let ftp = RemoteServer(name: "Hosting", kind: .sftp, host: "sftp.example.com", user: "u", authentication: .password)
 		try store.save(web)
 		try store.save(ftp)
 		XCTAssertEqual(store.load().map(\.name), ["Hosting", "web"])
@@ -25,6 +25,18 @@ final class ServerStoreTests: XCTestCase {
 
 		try store.remove(id: web.id)
 		XCTAssertEqual(store.load(), [ftp])
+	}
+
+	func testItemOfARemovedKindIsSkippedAndTheOthersStay() throws {
+		let dir = FileManager.default.temporaryDirectory.appendingPathComponent("srv-" + UUID().uuidString)
+		defer { try? FileManager.default.removeItem(at: dir) }
+		let store = ServerStore(storeURL: dir.appendingPathComponent("servers.json"))
+		let kept = RemoteServer(name: "kept", host: "h")
+		try store.save(kept)
+		var json = try String(contentsOf: store.storeURL, encoding: .utf8)
+		json = json.replacingOccurrences(of: "\"servers\" : [", with: "\"servers\" : [{\"id\":\"\(UUID().uuidString)\",\"name\":\"old\",\"kind\":\"ftps\",\"host\":\"h\"},")
+		try json.write(to: store.storeURL, atomically: true, encoding: .utf8)
+		XCTAssertEqual(store.load(), [kept])
 	}
 
 	func testSftpUsesTheLoginOfItsSSHServer() throws {
@@ -51,11 +63,8 @@ final class ServerStoreTests: XCTestCase {
 		s.port = 0
 		XCTAssertFalse(s.isComplete)
 		s.port = nil
-		s.kind = .ftps
-		XCTAssertFalse(s.isComplete) // FTPS needs a user
+		s.authentication = .password
 		XCTAssertTrue(s.usesPassword)
-		s.user = "u"
-		XCTAssertTrue(s.isComplete)
 	}
 
 	func testProjectServersShareLocalSettingsAndStayOutOfGit() throws {
