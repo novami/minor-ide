@@ -15,6 +15,8 @@ final class SQLConsoleBar: NSView {
 	private let spinner = NSProgressIndicator()
 	private let statusIcon = NSImageView()
 	private let statusText = NSTextField(labelWithString: "")
+	/// The titles in the pop-up, so it is only filled again when they change.
+	private var shownTitles: [String] = []
 
 	init(query: QueryPanel) {
 		self.query = query
@@ -113,14 +115,16 @@ final class SQLConsoleBar: NSView {
 	/// Follows the panel: its connections, the choice and how the last statement ended.
 	private func refresh() {
 		let choices = query.choices
-		connections.removeAllItems()
-		connections.autoenablesItems = false
-		connections.addItem(withTitle: Strings.database.chooseConnection)
-		connections.lastItem?.isEnabled = false
-		for target in choices {
-			var title = target.connection.name
-			if target.connection.production { title += " — " + Strings.savedList.production }
-			connections.menu?.addItem(NSMenuItem(title: title, action: nil, keyEquivalent: ""))
+		let titles = choices.map { target in
+			target.connection.production ? target.connection.name + " — " + Strings.savedList.production : target.connection.name
+		}
+		if titles != shownTitles {
+			shownTitles = titles
+			connections.removeAllItems()
+			connections.autoenablesItems = false
+			connections.addItem(withTitle: Strings.database.chooseConnection)
+			connections.lastItem?.isEnabled = false
+			for title in titles { connections.menu?.addItem(NSMenuItem(title: title, action: nil, keyEquivalent: "")) }
 		}
 		let index = query.chosen.flatMap { c in choices.firstIndex { $0.isSame(c) } }
 		connections.selectItem(at: index.map { $0 + 1 } ?? 0)

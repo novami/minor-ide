@@ -929,6 +929,8 @@
 		"replaceLocalQuestion": "Zastąpić plik lokalny „{name}”?",
 		"replaceRemoteQuestion": "Zastąpić „{name}” na serwerze?",
 		"rsyncDelete": "Usuń w miejscu docelowym pliki, których brakuje w źródle",
+		"rsyncDeleteInfo": "Pliki w miejscu docelowym, których brakuje w źródle, zostaną usunięte. Najpierw uruchom podgląd, aby je zobaczyć.",
+		"rsyncDeleteQuestion": "Synchronizować i usuwać pliki w „{name}”?",
 		"rsyncDownload": "Pobierz (serwer na lokalnie)",
 		"rsyncExclude": "Wyklucz",
 		"rsyncMissing": "Nie znaleziono rsync. Zainstaluj go poleceniem brew install rsync.",

@@ -47,7 +47,7 @@ final class SSHPromptTests: XCTestCase {
 		XCTAssertThrowsError(try SSHForward.sharedArguments(.init(host: "a b"), socket: "/tmp/s", keepAlive: 5))
 		XCTAssertThrowsError(try SSHForward.sharedArguments(tunnel, socket: "/tmp/s", keepAlive: -1))
 
-		let listing = RemoteLink.entries(Data("b.txt\nZ/\na/\n\n".utf8))
+		let listing = RemoteLink.entries(Data("fb.txt\0dZ\0da\0f\0".utf8))
 		XCTAssertEqual(listing.map(\.name), ["a", "Z", "b.txt"])
 		let rsyncServer = RemoteServer(name: "x", kind: .ssh, host: "h", user: "me", keyFile: "/my keys/k", keepAlive: 9)
 		XCTAssertEqual(RemoteLink.rsyncTarget(rsyncServer, path: "/var/www/my site/"), "me@h:/var/www/my\\ site/")
@@ -59,7 +59,7 @@ final class SSHPromptTests: XCTestCase {
 		let server = RemoteServer(name: "x", kind: .ssh, host: "h", remotePath: "~/it's here", keepAlive: 0)
 		let terminal = RemoteLink.terminalArguments(server)
 		XCTAssertFalse(terminal.joined().contains("ServerAlive"))
-		XCTAssertEqual(terminal.last, "cd -- \"$HOME\"/'it'\\''s here'; exec \"${SHELL:-/bin/sh}\" -l")
+		XCTAssertEqual(terminal.last, "exec sh -c " + RemoteLink.quote("cd -- \"$HOME\"/'it'\\''s here'; exec \"${SHELL:-/bin/sh}\" -l"))
 	}
 }
 
@@ -225,14 +225,19 @@ final class SSHForwardTests: XCTestCase {
 		XCTAssertEqual(String(decoding: second?.stdout ?? Data(), as: UTF8.self), "in")
 		XCTAssertEqual(user.asked.withLock { $0.count }, 2)
 		try FileManager.default.createDirectory(at: folder.appendingPathComponent("sub dir"), withIntermediateDirectories: false)
+		try Data().write(to: folder.appendingPathComponent("sub dir/odd\nname"))
 		let entries = await link.list(folder.path)
 		XCTAssertEqual(entries?.first, .init(name: "sub dir", isFolder: true))
+		let inner = await link.list(folder.path + "/sub dir")
+		XCTAssertEqual(inner, [.init(name: "odd\nname", isFolder: false)])
 		XCTAssertTrue(entries?.contains(.init(name: "sshd_config", isFolder: false)) == true)
 		let config = await link.read(folder.path + "/sshd_config")
 		XCTAssertTrue(String(decoding: config ?? Data(), as: UTF8.self).hasPrefix("Port "))
 		let written = await link.write(folder.path + "/sub dir/new's.txt", Data("up".utf8))
 		XCTAssertTrue(written)
 		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent("sub dir/new's.txt"), encoding: .utf8), "up")
+		let leftover = await link.list(folder.path + "/sub dir")
+		XCTAssertEqual(leftover?.map(\.name).sorted(), ["new's.txt", "odd\nname"])
 		let missing = await link.list(folder.path + "/nowhere")
 		XCTAssertNil(missing)
 		link.close()

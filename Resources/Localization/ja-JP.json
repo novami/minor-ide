@@ -848,6 +848,8 @@
 		"replaceLocalQuestion": "ローカルファイル「{name}」を置き換えますか？",
 		"replaceRemoteQuestion": "サーバ上の「{name}」を置き換えますか？",
 		"rsyncDelete": "同期元にないファイルを同期先から削除",
+		"rsyncDeleteInfo": "同期元にないファイルは同期先から削除されます。先にプレビューで確認してください。",
+		"rsyncDeleteQuestion": "「{name}」を同期してファイルを削除しますか？",
 		"rsyncDownload": "ダウンロード（サーバからローカル）",
 		"rsyncExclude": "除外",
 		"rsyncMissing": "rsyncが見つかりません。brew install rsyncでインストールしてください。",

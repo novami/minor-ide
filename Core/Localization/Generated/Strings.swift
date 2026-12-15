@@ -1073,6 +1073,8 @@ nonisolated extension L10n {
 			"replaceLocalQuestion": "Replace the local file “{name}”?",
 			"replaceRemoteQuestion": "Replace “{name}” on the server?",
 			"rsyncDelete": "Delete files at the destination that are missing at the source",
+			"rsyncDeleteInfo": "Files at the destination that are missing at the source are deleted. Run the preview first to see them.",
+			"rsyncDeleteQuestion": "Synchronize and delete files in “{name}”?",
 			"rsyncDownload": "Download (server to local)",
 			"rsyncExclude": "Exclude",
 			"rsyncMissing": "rsync was not found. Install it with brew install rsync.",
@@ -2235,6 +2237,8 @@ nonisolated public enum Strings {
 		public static func replaceLocalQuestion(name: some CustomStringConvertible) -> String { L10n.string("server.replaceLocalQuestion", ["name": .text(String(describing: name))]) }
 		public static func replaceRemoteQuestion(name: some CustomStringConvertible) -> String { L10n.string("server.replaceRemoteQuestion", ["name": .text(String(describing: name))]) }
 		public static var rsyncDelete: String { L10n.string("server.rsyncDelete") }
+		public static var rsyncDeleteInfo: String { L10n.string("server.rsyncDeleteInfo") }
+		public static func rsyncDeleteQuestion(name: some CustomStringConvertible) -> String { L10n.string("server.rsyncDeleteQuestion", ["name": .text(String(describing: name))]) }
 		public static var rsyncDownload: String { L10n.string("server.rsyncDownload") }
 		public static var rsyncExclude: String { L10n.string("server.rsyncExclude") }
 		public static var rsyncMissing: String { L10n.string("server.rsyncMissing") }

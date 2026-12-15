@@ -114,6 +114,8 @@ final class DatabaseWorkspace {
 		for entry in open where entry.target.isSame(target) { entry.close() }
 		open.removeAll { $0.target.isSame(target) }
 		abandon { $0.isSame(target) }
+		// Panels showing whether the connection is open follow.
+		for handler in onChange { handler() }
 	}
 
 	private func abandon(where matches: (DatabaseTarget) -> Bool) {

@@ -875,6 +875,8 @@
 		"replaceLocalQuestion": "Die lokale Datei „{name}“ ersetzen?",
 		"replaceRemoteQuestion": "„{name}“ auf dem Server ersetzen?",
 		"rsyncDelete": "Dateien im Ziel löschen, die in der Quelle fehlen",
+		"rsyncDeleteInfo": "Dateien im Ziel, die in der Quelle fehlen, werden gelöscht. Sehen Sie sie zuerst in der Vorschau an.",
+		"rsyncDeleteQuestion": "Synchronisieren und Dateien in „{name}“ löschen?",
 		"rsyncDownload": "Herunterladen (Server nach lokal)",
 		"rsyncExclude": "Ausschließen",
 		"rsyncMissing": "rsync wurde nicht gefunden. Installieren Sie es mit brew install rsync.",

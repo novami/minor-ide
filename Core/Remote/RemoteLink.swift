@@ -49,7 +49,9 @@ nonisolated public final class RemoteLink: Sendable {
 	/// The arguments of `ssh` running `command` through the shared connection.
 	func arguments(_ command: String) -> [String] {
 		["-S", forward.socketPath, "-o", "ControlMaster=no", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15",
-		 "-T"] + SSHForward.identity(tunnel) + ["--", tunnel.host.trimmingCharacters(in: .whitespaces), command]
+		 "-T"] + SSHForward.identity(tunnel)
+			// Always a POSIX shell, whatever the login shell of the account is (fish, for one).
+			+ ["--", tunnel.host.trimmingCharacters(in: .whitespaces), "exec sh -c " + Self.quote(command)]
 	}
 
 	/// Runs `command` on the server (a shell command line, see `quote`). nil when `ssh` could not
@@ -69,18 +71,23 @@ nonisolated public final class RemoteLink: Sendable {
 	}
 
 	/// The entries of a folder (a link to a folder counts as one), folders first. nil when it cannot be read.
-	/// A name with a line break is not told apart from two names.
+	/// Names end with a zero byte, so any name is told apart.
 	public func list(_ folder: String) async -> [Entry]? {
-		guard let output = await run("cd -- \(Self.word(folder)) && LC_ALL=C ls -1ApL", limit: 8 << 20) else { return nil }
-		let entries = Self.entries(output.stdout)
-		return output.status == 0 || !entries.isEmpty ? entries : nil
+		let find = "find -L . -mindepth 1 -maxdepth 1"
+		let command = "cd -- \(Self.word(folder)) && { \(find) -type d -exec printf 'd%s\\0' {} + ; "
+			+ "\(find) ! -type d -exec printf 'f%s\\0' {} + ; }"
+		guard let output = await run(command, limit: 8 << 20), output.status == 0 else { return nil }
+		return Self.entries(output.stdout)
 	}
 
+	/// Reads a listing of `d` or `f` and `./name`, each ended by a zero byte.
 	static func entries(_ listing: Data) -> [Entry] {
-		let found = String(decoding: listing, as: UTF8.self).split(separator: "\n").map { line -> Entry in
-			line.hasSuffix("/") ? Entry(name: String(line.dropLast()), isFolder: true) : Entry(name: String(line), isFolder: false)
+		let found = listing.split(separator: 0).compactMap { item -> Entry? in
+			var name = String(decoding: item.dropFirst(), as: UTF8.self)
+			if name.hasPrefix("./") { name.removeFirst(2) }
+			return name.isEmpty ? nil : Entry(name: name, isFolder: item.first == UInt8(ascii: "d"))
 		}
-		return found.filter { !$0.name.isEmpty }.sorted {
+		return found.sorted {
 			$0.isFolder != $1.isFolder ? $0.isFolder : $0.name.localizedStandardCompare($1.name) == .orderedAscending
 		}
 	}
@@ -91,9 +98,12 @@ nonisolated public final class RemoteLink: Sendable {
 		return output.stdout
 	}
 
-	/// Replaces the content of a file on the server.
+	/// Replaces the content of a file on the server. The data goes to a temporary file first, so a
+	/// broken transfer leaves the file as it was, and the file keeps its permissions.
 	public func write(_ path: String, _ data: Data) async -> Bool {
-		await run("cat > \(Self.word(path))", input: data, timeout: 120)?.status == 0
+		let file = Self.word(path), temporary = Self.word(path + ".minoride-upload")
+		let command = "cat > \(temporary) && cat \(temporary) > \(file); rc=$?; rm -f \(temporary); exit $rc"
+		return await run(command, input: data, timeout: 120)?.status == 0
 	}
 
 	/// The remote shell of `rsync` (`-e`): through the open connection when there is a socket,
@@ -127,7 +137,7 @@ nonisolated public final class RemoteLink: Sendable {
 		let folder = server.remotePath.trimmingCharacters(in: .whitespaces)
 		// A folder that is not there leaves the shell in the login folder, with the message of `cd`.
 		let command = (folder.isEmpty ? "" : "cd -- \(word(folder)); ") + "exec \"${SHELL:-/bin/sh}\" -l"
-		return arguments + ["--", server.host.trimmingCharacters(in: .whitespaces), command]
+		return arguments + ["--", server.host.trimmingCharacters(in: .whitespaces), "exec sh -c " + quote(command)]
 	}
 
 	/// A folder of the server as one word of a shell command line, `~` still meaning the home folder.

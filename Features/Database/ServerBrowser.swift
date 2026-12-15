@@ -43,6 +43,8 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	private var top: [Node] = []
 	/// Raised by every connect, so a slow earlier one is dropped.
 	private var connects = 0
+	/// The sign-in in progress, so everyone needing the connection meanwhile waits for the same one.
+	private var signingIn: Task<RemoteLink?, Never>?
 	private var compareWindows: [CompareWindow] = []
 
 	init(project: Project) {
@@ -187,15 +189,23 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	/// The connection, signed in again when it ended.
 	private func ensureLink() async -> RemoteLink? {
 		if let link, link.isRunning { return link }
+		if let signingIn { return await signingIn.value }
 		guard let server else { return nil }
-		do {
-			let fresh = try await ServerConnector.open(server, password: nil, project: project)
-			link = fresh
-			return fresh
-		} catch {
-			show(error.localizedDescription, isError: true)
-			return nil
+		let attempt = Task { () -> RemoteLink? in
+			defer { signingIn = nil }
+			do {
+				let fresh = try await ServerConnector.open(server, password: nil, project: project)
+				link = fresh
+				return fresh
+			} catch is CancellationError {
+				return nil
+			} catch {
+				show(error.localizedDescription, isError: true)
+				return nil
+			}
 		}
+		signingIn = attempt
+		return await attempt.value
 	}
 
 	private func nodes(_ entries: [RemoteLink.Entry], in folder: String) -> [Node] {
@@ -247,6 +257,8 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 
 	@objc private func disconnect(_ sender: Any?) {
 		connects += 1
+		signingIn?.cancel()
+		signingIn = nil
 		link?.close()
 		link = nil
 		server = nil
@@ -384,7 +396,9 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	}
 
 	@objc private func compare(_ sender: Any?) {
-		guard project.isTrusted, let node = clicked, !node.isFolder else { return }
+		guard project.isTrusted, let node = clicked else { return }
+		// A double click opens a folder and compares a file.
+		if node.isFolder { return outline.isItemExpanded(node) ? outline.collapseItem(node) : outline.expandItem(node) }
 		guard let local = localURL(of: node), FileManager.default.fileExists(atPath: local.path) else {
 			return alert(Strings.server.noLocalFile(name: node.name))
 		}
@@ -470,8 +484,10 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 				         excludes: skip, server: server, login: login)
 			}
 			// A run that writes to a production server asks again, the preview changes nothing.
-			if !dry && upload && server.production {
-				confirm(Strings.server.rsyncProductionQuestion(name: server.name), detail: Strings.server.productionWrites,
+			if !dry && (delete.state == .on || upload && server.production) {
+				let target = upload ? server.name : local.lastPathComponent
+				confirm(delete.state == .on ? Strings.server.rsyncDeleteQuestion(name: target) : Strings.server.rsyncProductionQuestion(name: server.name),
+				        detail: delete.state == .on ? Strings.server.rsyncDeleteInfo : Strings.server.productionWrites,
 				        button: Strings.server.rsyncRun, then: start)
 			} else {
 				start()

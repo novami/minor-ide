@@ -929,6 +929,8 @@
 		"replaceLocalQuestion": "Nahradit lokální soubor „{name}“?",
 		"replaceRemoteQuestion": "Nahradit „{name}“ na serveru?",
 		"rsyncDelete": "Smazat v cíli soubory, které ve zdroji chybí",
+		"rsyncDeleteInfo": "Soubory v cíli, které ve zdroji chybí, se smažou. Nejdřív spusťte náhled, ukáže je.",
+		"rsyncDeleteQuestion": "Synchronizovat a mazat soubory v „{name}“?",
 		"rsyncDownload": "Stáhnout (server do lokálního)",
 		"rsyncExclude": "Vyloučit",
 		"rsyncMissing": "rsync nebyl nalezen. Nainstalujte ho příkazem brew install rsync.",
