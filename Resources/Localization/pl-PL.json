@@ -1078,6 +1078,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
+		"notes": "Po ponownym uruchomieniu z powodu aktualizacji aplikacja informuje, że została zaktualizowana. Nieudana automatyczna aktualizacja jest zgłaszana raz, a nie tylko w Ustawieniach.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"releasePage": "Otwórz stronę wydania",
 		"removeQuarantine": "Usuń kwarantannę i uruchom ponownie",

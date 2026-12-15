@@ -1219,6 +1219,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
+		"notes": "After a restart for an update the app says that it was updated. A failed automatic update is reported once instead of only in Settings.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"releasePage": "Open Release Page",
 		"removeQuarantine": "Remove quarantine and restart",
