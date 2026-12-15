@@ -21,6 +21,9 @@ nonisolated public final class RemoteLink: Sendable {
 
 	public var isRunning: Bool { forward.isRunning }
 
+	/// The socket other `ssh` commands share this connection through (`-S`).
+	public var socketPath: String { forward.socketPath }
+
 	/// The remembered answers of the sign-in, updated by it.
 	public var secrets: [String: String] { forward.secrets }
 
@@ -57,6 +60,60 @@ nonisolated public final class RemoteLink: Sendable {
 		return await Task.detached {
 			ToolProcess.run(executable, arguments, environment: environment, input: input, timeout: timeout, limit: limit)
 		}.value
+	}
+
+	/// An entry of a folder on the server.
+	public struct Entry: Sendable, Equatable {
+		public let name: String
+		public let isFolder: Bool
+	}
+
+	/// The entries of a folder (a link to a folder counts as one), folders first. nil when it cannot be read.
+	/// A name with a line break is not told apart from two names.
+	public func list(_ folder: String) async -> [Entry]? {
+		guard let output = await run("cd -- \(Self.word(folder)) && LC_ALL=C ls -1ApL", limit: 8 << 20) else { return nil }
+		let entries = Self.entries(output.stdout)
+		return output.status == 0 || !entries.isEmpty ? entries : nil
+	}
+
+	static func entries(_ listing: Data) -> [Entry] {
+		let found = String(decoding: listing, as: UTF8.self).split(separator: "\n").map { line -> Entry in
+			line.hasSuffix("/") ? Entry(name: String(line.dropLast()), isFolder: true) : Entry(name: String(line), isFolder: false)
+		}
+		return found.filter { !$0.name.isEmpty }.sorted {
+			$0.isFolder != $1.isFolder ? $0.isFolder : $0.name.localizedStandardCompare($1.name) == .orderedAscending
+		}
+	}
+
+	/// The content of a file, nil when it cannot be read or is larger than `limit`.
+	public func read(_ path: String, limit: Int = 16 << 20) async -> Data? {
+		guard let output = await run("cat -- \(Self.word(path))", timeout: 60, limit: limit), output.status == 0 else { return nil }
+		return output.stdout
+	}
+
+	/// Replaces the content of a file on the server.
+	public func write(_ path: String, _ data: Data) async -> Bool {
+		await run("cat > \(Self.word(path))", input: data, timeout: 120)?.status == 0
+	}
+
+	/// The remote shell of `rsync` (`-e`): through the open connection when there is a socket,
+	/// else a login of its own.
+	public static func rsyncShell(_ server: RemoteServer, socket: String?) -> String {
+		func word(_ text: String) -> String { text.contains(where: { $0.isWhitespace || "\"'\\".contains($0) }) ? "\"" + text.replacingOccurrences(of: "\"", with: "\\\"") + "\"" : text }
+		if let socket { return (["ssh", "-S", socket, "-o", "ControlMaster=no"]).map(word).joined(separator: " ") }
+		var arguments = ["ssh"]
+		if server.effectiveKeepAlive > 0 { arguments += ["-o", "ServerAliveInterval=\(server.effectiveKeepAlive)"] }
+		arguments += SSHForward.identity(Self.login(server))
+		return arguments.map(word).joined(separator: " ")
+	}
+
+	/// `user@host:path` for `rsync`, the path escaped for the remote shell.
+	public static func rsyncTarget(_ login: RemoteServer, path: String) -> String {
+		let user = login.user.trimmingCharacters(in: .whitespaces)
+		let host = login.host.trimmingCharacters(in: .whitespaces)
+		let safe = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_./-@%+=:,~")
+		let escaped = String(path.flatMap { safe.contains($0) ? [$0] : ["\\", $0] })
+		return (user.isEmpty ? "" : user + "@") + (host.contains(":") ? "[\(host)]" : host) + ":" + escaped
 	}
 
 	/// The arguments of `ssh` for an interactive shell on the server in its folder, for a

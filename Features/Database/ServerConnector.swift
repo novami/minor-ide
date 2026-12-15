@@ -4,6 +4,11 @@ import AppKit
 /// asked in alerts, and the saved password given only to the question of its own account.
 @MainActor
 enum ServerConnector {
+	/// The server whose login `server` uses, nil when its link is broken.
+	static func login(of server: RemoteServer, project: Project) -> RemoteServer? {
+		server.endpoint(among: SavedList.scopes(project).flatMap { Servers.store($0).load() } + [server])
+	}
+
 	/// Signs in to `server` (an SSH server or an SFTP one) as saved or being edited. `password` is the
 	/// typed one of the server itself, nil takes the saved one.
 	static func open(_ server: RemoteServer, password: String?, project: Project) async throws -> RemoteLink {

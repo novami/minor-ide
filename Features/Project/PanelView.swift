@@ -196,20 +196,7 @@ extension PanelView {
 			        emptyText: Strings.panel.serversEmpty),
 		], label: Strings.panel.rightPanel, defaultsKey: "InspectorSection",
 		   hide: (#selector(DocumentWindow.toggleRightPanel(_:)), "chevron.right", Strings.panel.hideRightPanel))
-		var servers: SavedListView?
-		panel.setContent(at: 1) {
-			var list = SavedList.servers
-			list.openTitle = Strings.server.openTerminal
-			list.open = { [weak project] row in
-				guard let project, let server = Servers.store(row.scope).load().first(where: { $0.id == row.id }),
-				      server.kind != .ftps else { return false }
-				ServerConnector.openTerminal(server, project: project, window: NSApp.keyWindow)
-				return true
-			}
-			let view = servers ?? SavedListView(list, project: project)
-			servers = view
-			return view
-		}
+		panel.setContent(at: 1) { project.serverBrowser.view }
 		panel.setDistinctBackground()
 		return panel
 	}

@@ -59,6 +59,9 @@ struct SavedList {
 	/// What a double click does instead of editing, false when the item cannot be opened.
 	var open: (@MainActor (SavedRow) -> Bool)?
 	var openTitle = ""
+	/// A second menu item acting on a row, after the one that opens it.
+	var extra: (@MainActor (SavedRow) -> Void)?
+	var extraTitle = ""
 
 	/// The project's own items first (only in a trusted project), then those for all projects.
 	@MainActor static func scopes(_ project: Project) -> [SavedScope] {
@@ -178,6 +181,11 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 		if list.open?(c) != true { edit(sender) }
 	}
 
+	@objc private func runExtra(_ sender: Any?) {
+		guard let c = clicked else { return }
+		list.extra?(c)
+	}
+
 	@objc private func edit(_ sender: Any?) {
 		guard let window, let c = clicked else { return }
 		list.edit(c, window, project)
@@ -210,6 +218,9 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 		if clicked != nil {
 			if list.open != nil {
 				menu.addItem(withTitle: list.openTitle, action: #selector(activate(_:)), keyEquivalent: "").target = self
+			}
+			if list.extra != nil {
+				menu.addItem(withTitle: list.extraTitle, action: #selector(runExtra(_:)), keyEquivalent: "").target = self
 			}
 			menu.addItem(withTitle: Strings.savedList.edit, action: #selector(edit(_:)), keyEquivalent: "").target = self
 			menu.addItem(withTitle: Strings.savedList.delete.withEllipsis, action: #selector(delete(_:)), keyEquivalent: "").target = self

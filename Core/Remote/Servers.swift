@@ -42,12 +42,15 @@ nonisolated public struct RemoteServer: SavedItem, Equatable {
 	public var sshID: UUID?
 	/// Seconds between keep-alive messages of an open connection. nil is `defaultKeepAlive`, 0 is off.
 	public var keepAlive: Int?
+	/// The folder of the project that `remotePath` corresponds to, relative to the project or
+	/// absolute. Empty is the project folder.
+	public var localFolder: String?
 
 	public static let defaultKeepAlive = 30
 
 	public init(id: UUID = UUID(), name: String = "", kind: Kind = .sftp, host: String = "", port: Int? = nil,
 	            user: String = "", authentication: Authentication = .key, keyFile: String = "",
-	            remotePath: String = "", production: Bool = false, sshID: UUID? = nil, keepAlive: Int? = nil) {
+	            remotePath: String = "", production: Bool = false, sshID: UUID? = nil, keepAlive: Int? = nil, localFolder: String? = nil) {
 		self.id = id
 		self.name = name
 		self.kind = kind
@@ -60,12 +63,21 @@ nonisolated public struct RemoteServer: SavedItem, Equatable {
 		self.production = production
 		self.sshID = sshID
 		self.keepAlive = keepAlive
+		self.localFolder = localFolder
 	}
 
 	/// Keychain account of the password.
 	public var passwordID: String { "server." + id.uuidString }
 
 	public var effectivePort: Int { port ?? kind.defaultPort }
+
+	/// The local folder of the mapping in `project`.
+	public func localFolderURL(in project: URL) -> URL {
+		let folder = (localFolder ?? "").trimmingCharacters(in: .whitespaces)
+		if folder.isEmpty { return project }
+		let expanded = (folder as NSString).expandingTildeInPath
+		return (expanded.hasPrefix("/") ? URL(fileURLWithPath: expanded) : project.appendingPathComponent(expanded)).standardizedFileURL
+	}
 
 	public var effectiveKeepAlive: Int { max(keepAlive ?? Self.defaultKeepAlive, 0) }
 

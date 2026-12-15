@@ -66,6 +66,8 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 	private let remotePath = NSTextField()
 	private let sshServer = NSPopUpButton()
 	private let keepAlive = NSTextField()
+	private let localFolder = NSTextField()
+	private var localRow: NSGridRow!
 	private let testButton = NSButton(title: Strings.database.testConnection, target: nil, action: nil)
 	private let spinner = NSProgressIndicator()
 	private let status = NSTextField(wrappingLabelWithString: "")
@@ -142,6 +144,8 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		keyFile.placeholderString = Strings.connection.fromSSHConfig
 		password.placeholderString = Strings.connection.storedInKeychain
 		remotePath.placeholderString = Strings.server.loginFolder
+		localFolder.placeholderString = Strings.server.projectFolder
+		localFolder.delegate = self
 		production.target = self
 		production.action = #selector(changed(_:))
 
@@ -176,6 +180,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		keepAliveRow = grid.addRow(with: [label(Strings.server.keepAlive.label), keepAliveStack])
 		grid.addRow(with: [NSGridCell.emptyContentView, Self.note(Strings.server.keepAliveHint)])
 		grid.addRow(with: [label(Strings.server.remoteFolderLabel.label), remotePath])
+		localRow = grid.addRow(with: [label(Strings.server.localFolderLabel.label), localFolder])
 		grid.addRow(with: [NSGridCell.emptyContentView, production])
 		grid.addRow(with: [NSGridCell.emptyContentView, productionNote])
 		grid.rowSpacing = 8
@@ -240,6 +245,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		keyFile.stringValue = s.keyFile
 		remotePath.stringValue = s.remotePath
 		keepAlive.stringValue = s.keepAlive.map(String.init) ?? ""
+		localFolder.stringValue = s.localFolder ?? ""
 		sshServer.selectItem(at: s.sshID.flatMap { id in sshServers.firstIndex { $0.id == id } }.map { $0 + 1 } ?? 0)
 		production.state = s.production ? .on : .off
 		update()
@@ -258,6 +264,8 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		s.keyFile = s.authentication == .key ? keyFile.stringValue : ""
 		s.remotePath = remotePath.stringValue.trimmingCharacters(in: .whitespaces)
 		s.production = production.state == .on
+		let mapped = localFolder.stringValue.trimmingCharacters(in: .whitespaces)
+		s.localFolder = mapped.isEmpty ? nil : mapped
 		let alive = keepAlive.stringValue.trimmingCharacters(in: .whitespaces)
 		s.keepAlive = alive.isEmpty ? nil : (Int(alive) ?? -1)
 		let linked = sshServer.indexOfSelectedItem - 1
@@ -286,6 +294,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		keyRow.isHidden = s.usesPassword || linked
 		passwordRow.isHidden = !s.usesPassword || linked
 		keepAliveRow.isHidden = s.kind == .ftps || linked
+		localRow.isHidden = s.kind == .ftps
 		port.placeholderString = String(s.kind.defaultPort)
 		user.placeholderString = s.kind != .ftps ? Strings.connection.fromSSHConfig : Strings.common.required
 		saveButton.isEnabled = s.isComplete
