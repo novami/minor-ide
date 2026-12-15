@@ -1061,6 +1061,7 @@
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
+		"notes": "Après un redémarrage pour une mise à jour, l’app indique qu’elle a été mise à jour. Une mise à jour automatique échouée est signalée une fois, et pas seulement dans les Réglages.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
 		"releasePage": "Ouvrir la page de la version",
 		"removeQuarantine": "Retirer la quarantaine et redémarrer",

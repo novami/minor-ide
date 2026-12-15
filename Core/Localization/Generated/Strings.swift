@@ -1263,6 +1263,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
+			"notes": "After a restart for an update the app says that it was updated. A failed automatic update is reported once instead of only in Settings.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"releasePage": "Open Release Page",
 			"removeQuarantine": "Remove quarantine and restart",
@@ -2416,6 +2417,7 @@ nonisolated public enum Strings {
 		public static var lastCheck: String { L10n.string("updates.lastCheck") }
 		public static var never: String { L10n.string("updates.never") }
 		public static func notStarted(version: some CustomStringConvertible) -> String { L10n.string("updates.notStarted", ["version": .text(String(describing: version))]) }
+		public static var notes: String { L10n.string("updates.notes") }
 		public static var postponed: String { L10n.string("updates.postponed") }
 		public static var releasePage: String { L10n.string("updates.releasePage") }
 		public static var removeQuarantine: String { L10n.string("updates.removeQuarantine") }

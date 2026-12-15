@@ -1060,6 +1060,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
+		"notes": "Tras reiniciar por una actualización, la app avisa de que se actualizó. Una actualización automática fallida se notifica una vez, no solo en Ajustes.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"releasePage": "Abrir la página de la versión",
 		"removeQuarantine": "Quitar la cuarentena y reiniciar",

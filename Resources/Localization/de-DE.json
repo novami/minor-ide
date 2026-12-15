@@ -1060,6 +1060,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
+		"notes": "Nach einem Neustart für ein Update meldet die App, dass sie aktualisiert wurde. Ein fehlgeschlagenes automatisches Update wird einmal gemeldet statt nur in den Einstellungen.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"releasePage": "Release-Seite öffnen",
 		"removeQuarantine": "Quarantäne entfernen und neu starten",

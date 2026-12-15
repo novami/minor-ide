@@ -1120,6 +1120,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
+		"notes": "Po restartu kvůli aktualizaci aplikace oznámí, že se aktualizovala. Neúspěšná automatická aktualizace se ohlásí jednou, ne jen v Nastavení.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"releasePage": "Otevřít stránku vydání",
 		"removeQuarantine": "Odstranit karanténu a restartovat",
