@@ -4,6 +4,12 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Servers: FTPS is removed, only SSH and SFTP remain. A saved FTPS server is dropped from the list, and one unreadable saved item no longer hides all the others.
+- Servers: file names with line breaks are listed correctly, commands run in a POSIX shell even when the account uses fish, an upload goes through a temporary file so a broken one leaves the file as it was, and rsync with deleting asks first. Only one sign-in happens when several actions need the connection again, and a double click on a folder opens it.
+- Servers: the Server section shows the files of the open SSH or SFTP server as a tree. A server's local folder maps to its remote folder, so a file can be compared with its local copy, downloaded or uploaded, and a folder synchronized with rsync (preview first) in a terminal tab. Uploads to a production server ask first.
+- Servers: a new SSH kind with keep-alive in seconds and a remote folder, and an SFTP server can use the login of a saved SSH server. Test Connection signs in and checks the folder, and Open in Terminal starts a shell on the server in that folder.
+- An SQL editor has a header with the connection, Run and Stop buttons with labels, History, and the outcome of the last statement (a green check with the row count and time, or the error). A new SQL tab is called SQL Console, and choosing a connection in the header opens it, so completion knows its tables.
+- The database panel has taller rows, larger coloured icons and larger buttons, and the right panel has the sidebar's material and a clear line at its edge.
 - After a restart for an update the app says that it was updated, and a failed automatic update is reported once instead of only in Settings.
 
 ## 0.4.12 - 2026-12-13

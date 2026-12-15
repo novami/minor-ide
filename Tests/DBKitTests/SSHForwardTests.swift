@@ -36,6 +36,31 @@ final class SSHPromptTests: XCTestCase {
 		XCTAssertTrue(try SSHForward.arguments(other, socket: "/tmp/s", host: "db", port: 1).joined(separator: " ").contains("-p 2222"))
 		XCTAssertThrowsError(try SSHForward.arguments(tunnel, socket: "/tmp/s", host: "/var/run/x", port: 1))
 	}
+
+	func testBuildsSharedAndTerminalArguments() throws {
+		let tunnel = DatabaseConnection.SSHTunnel(host: "h", port: 2200, user: "me", keyFile: "/k")
+		let link = try SSHForward.sharedArguments(tunnel, socket: "/tmp/s", keepAlive: 20).joined(separator: " ")
+		XCTAssertTrue(link.contains("-M -S /tmp/s"))
+		XCTAssertTrue(link.contains("ServerAliveInterval=20"))
+		XCTAssertTrue(link.contains("-p 2200 -i /k -l me -- h"))
+		XCTAssertFalse(try SSHForward.sharedArguments(tunnel, socket: "/tmp/s", keepAlive: 0).joined().contains("ServerAlive"))
+		XCTAssertThrowsError(try SSHForward.sharedArguments(.init(host: "a b"), socket: "/tmp/s", keepAlive: 5))
+		XCTAssertThrowsError(try SSHForward.sharedArguments(tunnel, socket: "/tmp/s", keepAlive: -1))
+
+		let listing = RemoteLink.entries(Data("fb.txt\0dZ\0da\0f\0".utf8))
+		XCTAssertEqual(listing.map(\.name), ["a", "Z", "b.txt"])
+		let rsyncServer = RemoteServer(name: "x", kind: .ssh, host: "h", user: "me", keyFile: "/my keys/k", keepAlive: 9)
+		XCTAssertEqual(RemoteLink.rsyncTarget(rsyncServer, path: "/var/www/my site/"), "me@h:/var/www/my\\ site/")
+		XCTAssertEqual(RemoteLink.rsyncShell(rsyncServer, socket: nil), "ssh -o ServerAliveInterval=9 -i \"/my keys/k\" -l me")
+		XCTAssertEqual(RemoteLink.rsyncShell(rsyncServer, socket: "/tmp/s"), "ssh -S /tmp/s -o ControlMaster=no")
+		XCTAssertEqual(RemoteServer(name: "x", localFolder: "src").localFolderURL(in: URL(fileURLWithPath: "/p")).path, "/p/src")
+		XCTAssertEqual(RemoteServer(name: "x").localFolderURL(in: URL(fileURLWithPath: "/p")).path, "/p")
+
+		let server = RemoteServer(name: "x", kind: .ssh, host: "h", remotePath: "~/it's here", keepAlive: 0)
+		let terminal = RemoteLink.terminalArguments(server)
+		XCTAssertFalse(terminal.joined().contains("ServerAlive"))
+		XCTAssertEqual(terminal.last, "exec sh -c " + RemoteLink.quote("cd -- \"$HOME\"/'it'\\''s here'; exec \"${SHELL:-/bin/sh}\" -l"))
+	}
 }
 
 /// Against an `sshd` of this user on a loopback port, with keys and `known_hosts` of its own.
@@ -184,6 +209,40 @@ final class SSHForwardTests: XCTestCase {
 		XCTAssertNotNil(nowhere.channelFailure)
 		refused.cancel()
 		nowhere.close()
+	}
+
+	func testSharedConnectionRunsCommandsAndEnds() async throws {
+		let key = folder.appendingPathComponent("client").path
+		let server = RemoteServer(name: "t", kind: .ssh, host: "127.0.0.1", keyFile: key, keepAlive: 5)
+		let user = User("open sesame")
+		let link = try await RemoteLink.open(server, environment: [:], executable: wrapper) { user.answer($0) }
+		XCTAssertEqual(user.asked.withLock { $0 }, [.hostKey, .passphrase])
+		XCTAssertTrue(link.isRunning)
+		let first = await link.run("printf '%s' \"$((6 * 7))\"")
+		XCTAssertEqual(String(decoding: first?.stdout ?? Data(), as: UTF8.self), "42")
+		// The second command shares the connection, no question is asked again.
+		let second = await link.run("cat", input: Data("in".utf8))
+		XCTAssertEqual(String(decoding: second?.stdout ?? Data(), as: UTF8.self), "in")
+		XCTAssertEqual(user.asked.withLock { $0.count }, 2)
+		try FileManager.default.createDirectory(at: folder.appendingPathComponent("sub dir"), withIntermediateDirectories: false)
+		try Data().write(to: folder.appendingPathComponent("sub dir/odd\nname"))
+		let entries = await link.list(folder.path)
+		XCTAssertEqual(entries?.first, .init(name: "sub dir", isFolder: true))
+		let inner = await link.list(folder.path + "/sub dir")
+		XCTAssertEqual(inner, [.init(name: "odd\nname", isFolder: false)])
+		XCTAssertTrue(entries?.contains(.init(name: "sshd_config", isFolder: false)) == true)
+		let config = await link.read(folder.path + "/sshd_config")
+		XCTAssertTrue(String(decoding: config ?? Data(), as: UTF8.self).hasPrefix("Port "))
+		let written = await link.write(folder.path + "/sub dir/new's.txt", Data("up".utf8))
+		XCTAssertTrue(written)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent("sub dir/new's.txt"), encoding: .utf8), "up")
+		let leftover = await link.list(folder.path + "/sub dir")
+		XCTAssertEqual(leftover?.map(\.name).sorted(), ["new's.txt", "odd\nname"])
+		let missing = await link.list(folder.path + "/nowhere")
+		XCTAssertNil(missing)
+		link.close()
+		try await Task.sleep(for: .seconds(1.5))
+		XCTAssertFalse(link.isRunning)
 	}
 
 	func testGivingUpCancelsAndAChangedKeyIsRefused() async throws {

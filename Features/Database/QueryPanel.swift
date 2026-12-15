@@ -9,7 +9,19 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	static let rowLimits = [100, 500, 1000, 5000, 10_000]
 	private static let rowLimitKey = "SQLRowLimit"
 
+	/// How the last statement or connection attempt ended, for the header of an SQL editor.
+	enum Outcome: Equatable {
+		case idle, running, connected, cancelled
+		case done(String)
+		case failed(String)
+	}
+
 	let view = NSView()
+	/// Called when the outcome, the connections or the choice changed.
+	var onChange: [() -> Void] = []
+	private(set) var outcome = Outcome.idle {
+		didSet { for handler in onChange { handler() } }
+	}
 	private let workspace: DatabaseWorkspace
 	private let connections = NSPopUpButton()
 	private let limit = NSPopUpButton()
@@ -139,6 +151,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			stop(nil)
 			show(QueryResult())
 			report("")
+			outcome = .idle
 		}
 		connections.removeAllItems()
 		connections.autoenablesItems = false
@@ -165,6 +178,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		limit.selectItem(at: Self.rowLimits.firstIndex(of: stored) ?? Self.rowLimits.firstIndex(of: 1000) ?? 0)
 		limit.isEnabled = running == nil
 		updateEmptyState()
+		for handler in onChange { handler() }
 	}
 
 	private func updateEmptyState() {
@@ -210,8 +224,35 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		selected = target
 		show(QueryResult())
 		report("")
+		outcome = .idle
 		update()
 	}
+
+	/// The saved connections statements can run against.
+	var choices: [DatabaseTarget] { targets }
+
+	/// Opens the chosen connection ahead of the first statement, so completion knows its tables.
+	func connect() {
+		guard running == nil, let target = selected else { return }
+		outcome = .running
+		running = Task {
+			do {
+				_ = try await workspace.session(for: target)
+				finish()
+				outcome = .connected
+			} catch is CancellationError {
+				finish()
+				outcome = .cancelled
+			} catch {
+				finish()
+				outcome = .failed(error.localizedDescription)
+			}
+		}
+		update()
+	}
+
+	/// The chosen connection is open, so completion can read its tables.
+	var isConnected: Bool { selected.flatMap(workspace.openSession(for:)) != nil }
 
 	@objc private func toggleWrites(_ sender: Any?) {
 		guard let target = selected, let window = view.window else { return update() }
@@ -271,12 +312,15 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			return report(Strings.database.pendingChanges, isError: true)
 		}
 		guard let target = selected else {
-			return report(targets.isEmpty ? Strings.database.noConnections : Strings.database.chooseConnectionFirst)
+			let text = targets.isEmpty ? Strings.database.noConnections : Strings.database.chooseConnectionFirst
+			outcome = .failed(text)
+			return report(text)
 		}
 		// The rows read to edit a table are not statements of the user.
 		if table == nil { workspace.record(sql, on: target) }
 		show(QueryResult())
 		report(Strings.common.running)
+		outcome = .running
 		let started = ContinuousClock.now
 		let maxRows = Self.rowLimits[max(limit.indexOfSelectedItem, 0)]
 		running = Task {
@@ -299,13 +343,16 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 					self.table.reloadData()
 				}
 				report(summary)
+				outcome = .done(summary)
 				if result.wrote { workspace.schemaChanged() }
 			} catch is CancellationError {
 				finish()
 				report(Strings.database.cancelled)
+				outcome = .cancelled
 			} catch {
 				finish()
 				report(error.localizedDescription, isError: true)
+				outcome = .failed(error.localizedDescription)
 				// Earlier statements of the script may have changed the schema.
 				workspace.schemaChanged()
 			}
