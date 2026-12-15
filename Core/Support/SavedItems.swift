@@ -29,10 +29,11 @@ nonisolated public struct SavedItemStore<Item: SavedItem>: Sendable {
 
 	/// Items sorted by name, an unreadable file has none.
 	public func load() -> [Item] {
-		guard let items = (try? file.read())?[key],
-		      let data = try? JSONSerialization.data(withJSONObject: items),
-		      let decoded = try? JSONDecoder().decode([Item].self, from: data) else { return [] }
-		return decoded
+		guard let items = (try? file.read())?[key] as? [Any] else { return [] }
+		// An item that cannot be read (a kind that no longer exists) is skipped, the others stay.
+		return items.compactMap { item in
+			(try? JSONSerialization.data(withJSONObject: item)).flatMap { try? JSONDecoder().decode(Item.self, from: $0) }
+		}
 	}
 
 	/// Adds the item or replaces the one with the same id.

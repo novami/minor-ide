@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 
 extension Notification.Name {
 	/// Posted on the main thread after a saved server was added, changed or deleted.
@@ -39,15 +40,16 @@ enum Servers {
 	}
 }
 
-/// Sheet for adding or editing a saved SFTP or FTPS server. Verifying the host key and
-/// connecting come in phase 6b.
+/// Sheet for adding or editing a saved SSH, SFTP server. SSH signs in to a host, SFTP
+/// uses the login of a saved SSH server or its own.
 @MainActor
 final class ServerSheet: NSObject, NSTextFieldDelegate {
 	private static let kinds: [(RemoteServer.Kind, String)] = [
-		(.sftp, "SFTP"), (.ftps, Strings.server.ftps),
+		(.ssh, "SSH"), (.sftp, "SFTP"),
 	]
 
 	private var server: RemoteServer
+	private let project: Project
 	private let isNew: Bool
 	private let scope: ScopePicker
 	private let oldScope: SavedScope?
@@ -62,6 +64,22 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 	private let keyFile = NSTextField()
 	private let password = NSSecureTextField()
 	private let remotePath = NSTextField()
+	private let sshServer = NSPopUpButton()
+	private let keepAlive = NSTextField()
+	private let localFolder = NSTextField()
+	private var localRow: NSGridRow!
+	private let testButton = NSButton(title: Strings.database.testConnection, target: nil, action: nil)
+	private let spinner = NSProgressIndicator()
+	private let status = NSTextField(wrappingLabelWithString: "")
+	private let statusIcon = NSImageView()
+	private var statusView: NSView?
+	private var testing: Task<Void, Never>?
+	/// The saved SSH servers an SFTP server can use, in the order of the pop-up's items after the first.
+	private var sshServers: [RemoteServer] = []
+	private var sshRow: NSGridRow!
+	private var hostRow: NSGridRow!
+	private var userRow: NSGridRow!
+	private var keepAliveRow: NSGridRow!
 	private let production = NSButton(checkboxWithTitle: Strings.server.productionServer, target: nil, action: nil)
 	private let saveButton: NSButton
 	/// The password as loaded from the Keychain (nil while loading), an unchanged one is not written again.
@@ -80,6 +98,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 
 	private init(server: RemoteServer?, project: Project, scope: SavedScope?) {
 		isNew = server == nil
+		self.project = project
 		self.scope = ScopePicker(project: project, current: scope)
 		oldScope = scope
 		self.server = server ?? RemoteServer()
@@ -106,7 +125,13 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 			kind.lastItem?.representedObject = k.rawValue
 		}
 		authentication.addItems(withTitles: [Strings.server.sshKey, Strings.common.password])
-		for popup in [kind, authentication] {
+		sshServers = SavedList.scopes(project).flatMap { Servers.store($0).load() }.filter { $0.kind == .ssh }
+		sshServer.addItem(withTitle: Strings.server.ownLogin)
+		for s in sshServers { sshServer.addItem(withTitle: s.name) }
+		keepAlive.alignment = .right
+		keepAlive.placeholderString = String(RemoteServer.defaultKeepAlive)
+		keepAlive.delegate = self
+		for popup in [kind, authentication, sshServer] {
 			popup.target = self
 			popup.action = #selector(changed(_:))
 		}
@@ -119,6 +144,8 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		keyFile.placeholderString = Strings.connection.fromSSHConfig
 		password.placeholderString = Strings.connection.storedInKeychain
 		remotePath.placeholderString = Strings.server.loginFolder
+		localFolder.placeholderString = Strings.server.projectFolder
+		localFolder.delegate = self
 		production.target = self
 		production.action = #selector(changed(_:))
 
@@ -127,8 +154,8 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 			l.alignment = .right
 			return l
 		}
-		let hostRow = NSStackView(views: [host, NSTextField(labelWithString: Strings.connection.port.label), port])
-		hostRow.spacing = 6
+		let hostStack = NSStackView(views: [host, NSTextField(labelWithString: Strings.connection.port.label), port])
+		hostStack.spacing = 6
 		host.setContentHuggingPriority(.defaultLow, for: .horizontal)
 		port.widthAnchor.constraint(equalToConstant: 64).isActive = true
 		let keyStack = NSStackView(views: [keyFile, NSButton(title: Strings.common.choose, target: self, action: #selector(chooseKey(_:)))])
@@ -141,12 +168,19 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		grid.addRow(with: [label(Strings.connection.availableIn.label), scope.popup])
 		grid.addRow(with: [label(Strings.connection.type.label), kind])
 		grid.addRow(with: [label(Strings.common.name.label), name])
-		grid.addRow(with: [label(Strings.connection.host.label), hostRow])
-		grid.addRow(with: [label(Strings.connection.user.label), user])
+		sshRow = grid.addRow(with: [label(Strings.server.sshConnection.label), sshServer])
+		hostRow = grid.addRow(with: [label(Strings.connection.host.label), hostStack])
+		userRow = grid.addRow(with: [label(Strings.connection.user.label), user])
 		authRow = grid.addRow(with: [label(Strings.server.logInWith.label), authentication])
 		keyRow = grid.addRow(with: [label(Strings.connection.keyFile.label), keyStack])
 		passwordRow = grid.addRow(with: [label(Strings.common.password.label), password])
+		let keepAliveStack = NSStackView(views: [keepAlive, NSTextField(labelWithString: Strings.server.keepAliveUnit)])
+		keepAliveStack.spacing = 6
+		keepAlive.widthAnchor.constraint(equalToConstant: 64).isActive = true
+		keepAliveRow = grid.addRow(with: [label(Strings.server.keepAlive.label), keepAliveStack])
+		grid.addRow(with: [NSGridCell.emptyContentView, Self.note(Strings.server.keepAliveHint)])
 		grid.addRow(with: [label(Strings.server.remoteFolderLabel.label), remotePath])
+		localRow = grid.addRow(with: [label(Strings.server.localFolderLabel.label), localFolder])
 		grid.addRow(with: [NSGridCell.emptyContentView, production])
 		grid.addRow(with: [NSGridCell.emptyContentView, productionNote])
 		grid.rowSpacing = 8
@@ -161,11 +195,26 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		saveButton.target = self
 		saveButton.action = #selector(save(_:))
 		saveButton.keyEquivalent = "\r"
-		let buttons = NSStackView(views: [cancel, saveButton])
+		testButton.target = self
+		testButton.action = #selector(test(_:))
+		let buttons = NSStackView(views: [testButton, cancel, saveButton])
 		buttons.spacing = 12
+		buttons.setCustomSpacing(24, after: testButton)
+		spinner.style = .spinning
+		spinner.controlSize = .small
+		spinner.isDisplayedWhenStopped = false
+		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		status.preferredMaxLayoutWidth = 380
+		status.isSelectable = true
+		statusIcon.isHidden = true
+		let statusRow = NSStackView(views: [spinner, statusIcon, status])
+		statusRow.spacing = 6
+		statusRow.alignment = .centerY
+		statusRow.isHidden = true
+		statusView = statusRow
 
 		let content = NSView()
-		for v in [grid, buttons] as [NSView] {
+		for v in [grid, statusRow, buttons] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			content.addSubview(v)
 		}
@@ -173,7 +222,10 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 			grid.topAnchor.constraint(equalTo: content.topAnchor, constant: 20),
 			grid.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
 			grid.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
-			buttons.topAnchor.constraint(equalTo: grid.bottomAnchor, constant: 20),
+			statusRow.topAnchor.constraint(equalTo: grid.bottomAnchor, constant: 12),
+			statusRow.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
+			statusRow.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -20),
+			buttons.topAnchor.constraint(equalTo: statusRow.bottomAnchor, constant: 12),
 			buttons.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
 			buttons.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
 		])
@@ -192,6 +244,9 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		authentication.selectItem(at: s.authentication == .key ? 0 : 1)
 		keyFile.stringValue = s.keyFile
 		remotePath.stringValue = s.remotePath
+		keepAlive.stringValue = s.keepAlive.map(String.init) ?? ""
+		localFolder.stringValue = s.localFolder ?? ""
+		sshServer.selectItem(at: s.sshID.flatMap { id in sshServers.firstIndex { $0.id == id } }.map { $0 + 1 } ?? 0)
 		production.state = s.production ? .on : .off
 		update()
 	}
@@ -205,21 +260,84 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		let portText = port.stringValue.trimmingCharacters(in: .whitespaces)
 		s.port = portText.isEmpty ? nil : (Int(portText) ?? -1)
 		s.user = user.stringValue.trimmingCharacters(in: .whitespaces)
-		s.authentication = s.kind == .ftps || authentication.indexOfSelectedItem == 1 ? .password : .key
+		s.authentication = authentication.indexOfSelectedItem == 1 ? .password : .key
 		s.keyFile = s.authentication == .key ? keyFile.stringValue : ""
 		s.remotePath = remotePath.stringValue.trimmingCharacters(in: .whitespaces)
 		s.production = production.state == .on
+		let mapped = localFolder.stringValue.trimmingCharacters(in: .whitespaces)
+		s.localFolder = mapped.isEmpty ? nil : mapped
+		let alive = keepAlive.stringValue.trimmingCharacters(in: .whitespaces)
+		s.keepAlive = alive.isEmpty ? nil : (Int(alive) ?? -1)
+		let linked = sshServer.indexOfSelectedItem - 1
+		s.sshID = s.kind == .sftp && sshServers.indices.contains(linked) ? sshServers[linked].id : nil
+		if s.sshID != nil {
+			// The login is the SSH server's.
+			(s.host, s.port, s.user, s.keyFile, s.authentication, s.keepAlive) = ("", nil, "", "", .key, nil)
+		}
 		return s
+	}
+
+	private static func note(_ text: String) -> NSTextField {
+		let note = NSTextField(wrappingLabelWithString: text)
+		note.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		note.textColor = .secondaryLabelColor
+		return note
 	}
 
 	private func update() {
 		let s = read()
-		authRow.isHidden = s.kind == .ftps
-		keyRow.isHidden = s.usesPassword
-		passwordRow.isHidden = !s.usesPassword
+		let linked = s.sshID != nil
+		sshRow.isHidden = s.kind != .sftp
+		hostRow.isHidden = linked
+		userRow.isHidden = linked
+		authRow.isHidden = linked
+		keyRow.isHidden = s.usesPassword || linked
+		passwordRow.isHidden = !s.usesPassword || linked
+		keepAliveRow.isHidden = linked
 		port.placeholderString = String(s.kind.defaultPort)
-		user.placeholderString = s.kind == .sftp ? Strings.connection.fromSSHConfig : Strings.common.required
+		user.placeholderString = Strings.connection.fromSSHConfig
 		saveButton.isEnabled = s.isComplete
+		testButton.isEnabled = s.isComplete && testing == nil
+	}
+
+	/// Signs in with the entered details without saving anything, and checks the remote folder.
+	@objc private func test(_ sender: Any?) {
+		let s = read()
+		guard s.isComplete, testing == nil else { return }
+		// The saved password is used while the field is untouched and the Keychain has not answered yet.
+		let typed = password.stringValue
+		let pass: String? = isNew || !typed.isEmpty || loadedPassword != nil ? typed : nil
+		show(nil, busy: true)
+		let project = project
+		testing = Task {
+			let message: (String, Bool)
+			do {
+				let link = try await ServerConnector.open(s, password: s.sshID == nil ? pass : nil, project: project)
+				defer { link.close() }
+				let folder = try await ServerConnector.resolvedFolder(link, folder: s.remotePath)
+				message = (Strings.server.connectedIn(folder: folder), true)
+			} catch {
+				message = (error.localizedDescription, false)
+			}
+			testing = nil
+			show(message, busy: false)
+			update()
+		}
+		update()
+	}
+
+	private func show(_ message: (text: String, ok: Bool)?, busy: Bool) {
+		status.stringValue = message?.text ?? ""
+		status.textColor = message?.ok == false ? .systemRed : .secondaryLabelColor
+		status.isHidden = message == nil
+		statusIcon.isHidden = message == nil
+		if let message {
+			let icon = MinorStyle.resultIcon(ok: message.ok)
+			statusIcon.image = icon.image
+			statusIcon.contentTintColor = icon.tint
+		}
+		if busy { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
+		statusView?.isHidden = message == nil && !busy
 	}
 
 	@objc private func changed(_ sender: Any?) { update() }
@@ -261,6 +379,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 	}
 
 	private func close() {
+		testing?.cancel()
 		panel.sheetParent?.endSheet(panel)
 	}
 }

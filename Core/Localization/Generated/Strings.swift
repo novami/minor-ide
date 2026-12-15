@@ -80,7 +80,6 @@ nonisolated extension L10n {
 				"run.runFile",
 				"run.runTests",
 				"run.testFile",
-				"server.ftps",
 				"toolchains.menu"
 			]
 		},
@@ -297,10 +296,11 @@ nonisolated extension L10n {
 			"chooseTunnelKey": "Choose the private key for the SSH tunnel.",
 			"columnsGroup": "Columns",
 			"connect": "Connect",
+			"connected": "Connected",
 			"connection": "Connection",
 			"connectionFailed": "Could not connect to the server. {reason}",
-			"connectionRefused": "Connection refused by {host}:{port}. Is the database server running?",
 			"connectionLost": "The connection to the server was lost. {reason}",
+			"connectionRefused": "Connection refused by {host}:{port}. Is the database server running?",
 			"connectionTimedOut": "The server did not answer in time.",
 			"copyName": "Copy Name",
 			"copyNotSupported": "COPY from or to the application is not supported.",
@@ -322,6 +322,7 @@ nonisolated extension L10n {
 				"other": "First {count} rows"
 			},
 			"foreignKeysGroup": "Foreign Keys",
+			"history": "History",
 			"hostKeyChanged": "The SSH server’s key has changed, so the connection was refused. If that is expected, remove the old key from known_hosts.",
 			"indexesGroup": "Indexes",
 			"insertRow": "Insert Row",
@@ -331,6 +332,7 @@ nonisolated extension L10n {
 			"noConnections": "Add a database in the right panel first.",
 			"noPrimaryKey": "No primary key: the rows cannot be edited.",
 			"noTables": "The database has no tables.",
+			"notConnected": "Not connected",
 			"nulCharacter": "The statement contains a NUL character.",
 			"panelEmpty": "Results of SQL statements will appear here.",
 			"passwordNeedsTLS": "The server asks for the password itself, which is sent only over an encrypted connection.",
@@ -353,6 +355,7 @@ nonisolated extension L10n {
 				"other": "{count} rows"
 			},
 			"rowLimit": "Most rows read from a result",
+			"run": "Run",
 			"runStatement": "Run SQL Statement",
 			"schema": "Tables",
 			"serverNotProven": "The server could not prove that it knows the password.",
@@ -360,6 +363,7 @@ nonisolated extension L10n {
 			"serverWithoutTLS": "The server offers no encrypted connection. Only a server on this Mac without a CA file is used without one.",
 			"setNull": "Set NULL",
 			"showData": "Show Data",
+			"sqlConsole": "SQL Console",
 			"sshHostLabel": "SSH Host",
 			"sshOtherTitle": "SSH sign-in for “{name}”",
 			"sshPassphraseTitle": "SSH key passphrase for “{name}”",
@@ -379,11 +383,11 @@ nonisolated extension L10n {
 			"trustHostInfo": "Check the fingerprint with the administrator of the server before trusting it.",
 			"trustHostQuestion": "Trust the SSH server of “{name}”?",
 			"tunnelFailed": "The SSH tunnel failed. {reason}",
+			"unexpectedChanges": "A statement changed {count} rows instead of one, so nothing was saved: {sql}",
 			"unsupportedAuthentication": "The authentication method “{plugin}” is not supported.",
 			"useSSHTunnel": "Connect through an SSH tunnel",
 			"viewsGroup": "Views",
-			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back.",
-			"unexpectedChanges": "A statement changed {count} rows instead of one, so nothing was saved: {sql}"
+			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back."
 		},
 		"debug": {
 			"addWatch": "Watch an expression",
@@ -848,7 +852,7 @@ nonisolated extension L10n {
 			"search": "Search",
 			"searchEmpty": "Results of Find in Project will appear here.",
 			"server": "Server",
-			"serversEmpty": "Files on servers connected over SFTP or FTPS will appear here.",
+			"serversEmpty": "Files on servers connected over SSH or SFTP will appear here.",
 			"showBottomPanel": "Show Bottom Panel",
 			"showRightPanel": "Show Right Panel",
 			"terminal": "Terminal",
@@ -1039,14 +1043,50 @@ nonisolated extension L10n {
 		"server": {
 			"addServer": "Add Server",
 			"chooseKey": "Choose the private key for the server.",
+			"compareWithLocal": "Compare with Local",
+			"connectedIn": "Connected. Folder: {folder}",
+			"copyRemotePath": "Copy Remote Path",
+			"downloadToLocal": "Download to Local Folder",
 			"editServer": "Edit Server",
-			"ftps": "FTPS (FTP over TLS)",
+			"folderMissing": "Connected, but the folder “{folder}” does not exist.",
+			"keepAlive": "Keep Alive",
+			"keepAliveHint": "Time between messages that keep an idle connection open. 0 turns it off.",
+			"keepAliveUnit": "seconds",
+			"local": "Local",
+			"localFolderLabel": "Local Folder",
 			"logInWith": "Log In With",
 			"loginFolder": "Login folder",
+			"noLocalFile": "There is no local file for “{name}”. Check the local folder of the server.",
+			"noLogin": "Choose an SSH server or enter a host.",
+			"notComparable": "“{name}” is not a text file, or it cannot be read.",
+			"onServer": "Server",
+			"openTerminal": "Open in Terminal",
+			"ownLogin": "Own login",
 			"productionHint": "Shown in red. Uploads ask for confirmation.",
 			"productionServer": "Production server",
+			"productionWrites": "This is a production server. Files on it will be overwritten.",
+			"projectFolder": "Project folder",
 			"remoteFolderLabel": "Remote Folder",
-			"sshKey": "SSH Key"
+			"replaceLocalQuestion": "Replace the local file “{name}”?",
+			"replaceRemoteQuestion": "Replace “{name}” on the server?",
+			"rsyncDelete": "Delete files at the destination that are missing at the source",
+			"rsyncDeleteInfo": "Files at the destination that are missing at the source are deleted. Run the preview first to see them.",
+			"rsyncDeleteQuestion": "Synchronize and delete files in “{name}”?",
+			"rsyncDownload": "Download (server to local)",
+			"rsyncExclude": "Exclude",
+			"rsyncMissing": "rsync was not found. Install it with brew install rsync.",
+			"rsyncPreview": "Preview",
+			"rsyncProductionQuestion": "Upload to the production server “{name}”?",
+			"rsyncRun": "Synchronize",
+			"rsyncTitle": "Synchronize “{folder}”",
+			"rsyncUpload": "Upload (local to server)",
+			"showFiles": "Show Files",
+			"sshConnection": "SSH Connection",
+			"sshKey": "SSH Key",
+			"syncRsync": "Synchronize with rsync",
+			"unreadableFolder": "The folder “{folder}” cannot be read.",
+			"uploadFailed": "“{name}” could not be uploaded.",
+			"uploadFromLocal": "Upload Local File"
 		},
 		"settings": {
 			"allLanguages": "All Languages",
@@ -1484,6 +1524,7 @@ nonisolated public enum Strings {
 		public static var chooseTunnelKey: String { L10n.string("database.chooseTunnelKey") }
 		public static var columnsGroup: String { L10n.string("database.columnsGroup") }
 		public static var connect: String { L10n.string("database.connect") }
+		public static var connected: String { L10n.string("database.connected") }
 		public static var connection: String { L10n.string("database.connection") }
 		public static func connectionFailed(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionFailed", ["reason": .text(String(describing: reason))]) }
 		public static func connectionLost(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionLost", ["reason": .text(String(describing: reason))]) }
@@ -1503,6 +1544,7 @@ nonisolated public enum Strings {
 		public static var fileLabel: String { L10n.string("database.fileLabel") }
 		public static func firstRows(count: Int) -> String { L10n.string("database.firstRows", count: count) }
 		public static var foreignKeysGroup: String { L10n.string("database.foreignKeysGroup") }
+		public static var history: String { L10n.string("database.history") }
 		public static var hostKeyChanged: String { L10n.string("database.hostKeyChanged") }
 		public static var indexesGroup: String { L10n.string("database.indexesGroup") }
 		public static var insertRow: String { L10n.string("database.insertRow") }
@@ -1512,6 +1554,7 @@ nonisolated public enum Strings {
 		public static var noConnections: String { L10n.string("database.noConnections") }
 		public static var noPrimaryKey: String { L10n.string("database.noPrimaryKey") }
 		public static var noTables: String { L10n.string("database.noTables") }
+		public static var notConnected: String { L10n.string("database.notConnected") }
 		public static var nulCharacter: String { L10n.string("database.nulCharacter") }
 		public static var panelEmpty: String { L10n.string("database.panelEmpty") }
 		public static var passwordNeedsTLS: String { L10n.string("database.passwordNeedsTLS") }
@@ -1528,6 +1571,7 @@ nonisolated public enum Strings {
 		public static var rollBackQuestion: String { L10n.string("database.rollBackQuestion") }
 		public static func rowCount(count: Int) -> String { L10n.string("database.rowCount", count: count) }
 		public static var rowLimit: String { L10n.string("database.rowLimit") }
+		public static var run: String { L10n.string("database.run") }
 		public static var runStatement: String { L10n.string("database.runStatement") }
 		public static var schema: String { L10n.string("database.schema") }
 		public static var serverNotProven: String { L10n.string("database.serverNotProven") }
@@ -1535,6 +1579,7 @@ nonisolated public enum Strings {
 		public static var serverWithoutTLS: String { L10n.string("database.serverWithoutTLS") }
 		public static var setNull: String { L10n.string("database.setNull") }
 		public static var showData: String { L10n.string("database.showData") }
+		public static var sqlConsole: String { L10n.string("database.sqlConsole") }
 		public static var sshHostLabel: String { L10n.string("database.sshHostLabel") }
 		public static func sshOtherTitle(name: some CustomStringConvertible) -> String { L10n.string("database.sshOtherTitle", ["name": .text(String(describing: name))]) }
 		public static func sshPassphraseTitle(name: some CustomStringConvertible) -> String { L10n.string("database.sshPassphraseTitle", ["name": .text(String(describing: name))]) }
@@ -2160,14 +2205,50 @@ nonisolated public enum Strings {
 	nonisolated public enum server {
 		public static var addServer: String { L10n.string("server.addServer") }
 		public static var chooseKey: String { L10n.string("server.chooseKey") }
+		public static var compareWithLocal: String { L10n.string("server.compareWithLocal") }
+		public static func connectedIn(folder: some CustomStringConvertible) -> String { L10n.string("server.connectedIn", ["folder": .text(String(describing: folder))]) }
+		public static var copyRemotePath: String { L10n.string("server.copyRemotePath") }
+		public static var downloadToLocal: String { L10n.string("server.downloadToLocal") }
 		public static var editServer: String { L10n.string("server.editServer") }
-		public static var ftps: String { L10n.string("server.ftps") }
+		public static func folderMissing(folder: some CustomStringConvertible) -> String { L10n.string("server.folderMissing", ["folder": .text(String(describing: folder))]) }
+		public static var keepAlive: String { L10n.string("server.keepAlive") }
+		public static var keepAliveHint: String { L10n.string("server.keepAliveHint") }
+		public static var keepAliveUnit: String { L10n.string("server.keepAliveUnit") }
+		public static var local: String { L10n.string("server.local") }
+		public static var localFolderLabel: String { L10n.string("server.localFolderLabel") }
 		public static var logInWith: String { L10n.string("server.logInWith") }
 		public static var loginFolder: String { L10n.string("server.loginFolder") }
+		public static func noLocalFile(name: some CustomStringConvertible) -> String { L10n.string("server.noLocalFile", ["name": .text(String(describing: name))]) }
+		public static var noLogin: String { L10n.string("server.noLogin") }
+		public static func notComparable(name: some CustomStringConvertible) -> String { L10n.string("server.notComparable", ["name": .text(String(describing: name))]) }
+		public static var onServer: String { L10n.string("server.onServer") }
+		public static var openTerminal: String { L10n.string("server.openTerminal") }
+		public static var ownLogin: String { L10n.string("server.ownLogin") }
 		public static var productionHint: String { L10n.string("server.productionHint") }
 		public static var productionServer: String { L10n.string("server.productionServer") }
+		public static var productionWrites: String { L10n.string("server.productionWrites") }
+		public static var projectFolder: String { L10n.string("server.projectFolder") }
 		public static var remoteFolderLabel: String { L10n.string("server.remoteFolderLabel") }
+		public static func replaceLocalQuestion(name: some CustomStringConvertible) -> String { L10n.string("server.replaceLocalQuestion", ["name": .text(String(describing: name))]) }
+		public static func replaceRemoteQuestion(name: some CustomStringConvertible) -> String { L10n.string("server.replaceRemoteQuestion", ["name": .text(String(describing: name))]) }
+		public static var rsyncDelete: String { L10n.string("server.rsyncDelete") }
+		public static var rsyncDeleteInfo: String { L10n.string("server.rsyncDeleteInfo") }
+		public static func rsyncDeleteQuestion(name: some CustomStringConvertible) -> String { L10n.string("server.rsyncDeleteQuestion", ["name": .text(String(describing: name))]) }
+		public static var rsyncDownload: String { L10n.string("server.rsyncDownload") }
+		public static var rsyncExclude: String { L10n.string("server.rsyncExclude") }
+		public static var rsyncMissing: String { L10n.string("server.rsyncMissing") }
+		public static var rsyncPreview: String { L10n.string("server.rsyncPreview") }
+		public static func rsyncProductionQuestion(name: some CustomStringConvertible) -> String { L10n.string("server.rsyncProductionQuestion", ["name": .text(String(describing: name))]) }
+		public static var rsyncRun: String { L10n.string("server.rsyncRun") }
+		public static func rsyncTitle(folder: some CustomStringConvertible) -> String { L10n.string("server.rsyncTitle", ["folder": .text(String(describing: folder))]) }
+		public static var rsyncUpload: String { L10n.string("server.rsyncUpload") }
+		public static var showFiles: String { L10n.string("server.showFiles") }
+		public static var sshConnection: String { L10n.string("server.sshConnection") }
 		public static var sshKey: String { L10n.string("server.sshKey") }
+		public static var syncRsync: String { L10n.string("server.syncRsync") }
+		public static func unreadableFolder(folder: some CustomStringConvertible) -> String { L10n.string("server.unreadableFolder", ["folder": .text(String(describing: folder))]) }
+		public static func uploadFailed(name: some CustomStringConvertible) -> String { L10n.string("server.uploadFailed", ["name": .text(String(describing: name))]) }
+		public static var uploadFromLocal: String { L10n.string("server.uploadFromLocal") }
 	}
 	nonisolated public enum settings {
 		public static var allLanguages: String { L10n.string("settings.allLanguages") }

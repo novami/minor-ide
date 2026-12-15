@@ -9,7 +9,7 @@ final class ServerStoreTests: XCTestCase {
 		let store = ServerStore(storeURL: dir.appendingPathComponent("servers.json"))
 		var web = RemoteServer(name: "web", host: "example.com", user: "deploy", remotePath: "/var/www",
 		                       production: true)
-		let ftp = RemoteServer(name: "Hosting", kind: .ftps, host: "ftp.example.com", user: "u", authentication: .password)
+		let ftp = RemoteServer(name: "Hosting", kind: .sftp, host: "sftp.example.com", user: "u", authentication: .password)
 		try store.save(web)
 		try store.save(ftp)
 		XCTAssertEqual(store.load().map(\.name), ["Hosting", "web"])
@@ -27,6 +27,35 @@ final class ServerStoreTests: XCTestCase {
 		XCTAssertEqual(store.load(), [ftp])
 	}
 
+	func testItemOfARemovedKindIsSkippedAndTheOthersStay() throws {
+		let dir = FileManager.default.temporaryDirectory.appendingPathComponent("srv-" + UUID().uuidString)
+		defer { try? FileManager.default.removeItem(at: dir) }
+		let store = ServerStore(storeURL: dir.appendingPathComponent("servers.json"))
+		let kept = RemoteServer(name: "kept", host: "h")
+		try store.save(kept)
+		var json = try String(contentsOf: store.storeURL, encoding: .utf8)
+		json = json.replacingOccurrences(of: "\"servers\" : [", with: "\"servers\" : [{\"id\":\"\(UUID().uuidString)\",\"name\":\"old\",\"kind\":\"ftps\",\"host\":\"h\"},")
+		try json.write(to: store.storeURL, atomically: true, encoding: .utf8)
+		XCTAssertEqual(store.load(), [kept])
+	}
+
+	func testSftpUsesTheLoginOfItsSSHServer() throws {
+		let ssh = RemoteServer(name: "box", kind: .ssh, host: "box.example.com", user: "me", keepAlive: 10)
+		let sftp = RemoteServer(name: "files", kind: .sftp, remotePath: "/srv", sshID: ssh.id)
+		XCTAssertTrue(sftp.isComplete)
+		XCTAssertEqual(sftp.endpoint(among: [ssh, sftp]), ssh)
+		XCTAssertNil(sftp.endpoint(among: [sftp]))
+		XCTAssertEqual(sftp.summary(linked: ssh), "box/srv")
+		XCTAssertEqual(ssh.effectiveKeepAlive, 10)
+		XCTAssertEqual(RemoteServer(name: "x", host: "h").effectiveKeepAlive, RemoteServer.defaultKeepAlive)
+		XCTAssertFalse(RemoteServer(name: "x", kind: .ssh, host: "h", keepAlive: 4000).isComplete)
+		// A file saved before the new fields existed still loads.
+		let old = Data(#"{"id":"\#(UUID().uuidString)","name":"o","kind":"sftp","host":"h","user":"","authentication":"key","keyFile":"","remotePath":"","production":false}"#.utf8)
+		let loaded = try JSONDecoder().decode(RemoteServer.self, from: old)
+		XCTAssertNil(loaded.sshID)
+		XCTAssertNil(loaded.keepAlive)
+	}
+
 	func testCompletenessAndPasswordDependOnKind() {
 		var s = RemoteServer(name: "x", host: "h")
 		XCTAssertTrue(s.isComplete)
@@ -34,11 +63,8 @@ final class ServerStoreTests: XCTestCase {
 		s.port = 0
 		XCTAssertFalse(s.isComplete)
 		s.port = nil
-		s.kind = .ftps
-		XCTAssertFalse(s.isComplete) // FTPS needs a user
+		s.authentication = .password
 		XCTAssertTrue(s.usesPassword)
-		s.user = "u"
-		XCTAssertTrue(s.isComplete)
 	}
 
 	func testProjectServersShareLocalSettingsAndStayOutOfGit() throws {

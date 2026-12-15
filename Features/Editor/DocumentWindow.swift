@@ -199,6 +199,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	/// Bar in every tab of a project that is not trusted. Hiding it lasts for the tab.
 	private let trustBanner = DiskBanner(symbol: "shield.lefthalf.filled", tint: .secondaryLabelColor, returnKey: false)
 	private var trustBannerDismissed = false
+	/// The header of an SQL file: connection, Run and Stop, and how the last statement ended.
+	private var sqlBar: SQLConsoleBar?
 
 	private func updateTrustBanner() {
 		guard let project, !project.isTrusted, !trustBannerDismissed else {
@@ -1150,16 +1152,28 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		}
 	}
 
+	private func updateSQLBar(_ show: Bool) {
+		if show, sqlBar == nil, let project {
+			let bar = SQLConsoleBar(query: project.query)
+			sqlBar = bar
+			content.insertArrangedSubview(bar, at: 1)
+		}
+		sqlBar?.isHidden = !show
+	}
+
 	/// Title and tab follow the focused pane's file. Its format is in the status bar.
 	func updateTitle() {
 		let doc = document
-		let name = doc.url?.lastPathComponent ?? project?.name ?? Strings.window.untitled
+		let isSQL = project != nil && doc.text.language?.name == SyntaxLanguage.sql.name
+		let isConsole = isSQL && doc.url == nil
+		let name = isConsole ? Strings.database.sqlConsole : doc.url?.lastPathComponent ?? project?.name ?? Strings.window.untitled
+		updateSQLBar(isSQL)
 		window.title = name
 		titleLabel.stringValue = name
 		titleLabel.toolTip = doc.url?.path ?? project?.url.path
 		statusBar.update()
 		window.representedURL = doc.url
-		window.tab.title = project.map { doc.url == nil ? $0.name : name } ?? name
+		window.tab.title = isConsole ? name : project.map { doc.url == nil ? $0.name : name } ?? name
 		// The dot in the close button: any file of the window has unsaved changes.
 		let edited = panes.contains { $0.document.isEdited }
 		if window.isDocumentEdited != edited { window.isDocumentEdited = edited }
