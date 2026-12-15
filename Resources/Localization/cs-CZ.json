@@ -1120,7 +1120,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Po restartu kvůli aktualizaci aplikace oznámí, že se aktualizovala. Neúspěšná automatická aktualizace se ohlásí jednou, ne jen v Nastavení.",
+		"notes": "Servery SSH a SFTP ukazují vzdálené soubory ve stromu, kde je lze porovnat, stáhnout, nahrát a synchronizovat přes rsync. FTPS je odstraněno. SQL editor má záhlaví s připojením, Spustit, Zastavit a Historií. Panel databáze má větší řádky a ikony. Po restartu kvůli aktualizaci aplikace oznámí, že se aktualizovala.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"releasePage": "Otevřít stránku vydání",
 		"removeQuarantine": "Odstranit karanténu a restartovat",

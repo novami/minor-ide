@@ -1060,7 +1060,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Nach einem Neustart für ein Update meldet die App, dass sie aktualisiert wurde. Ein fehlgeschlagenes automatisches Update wird einmal gemeldet statt nur in den Einstellungen.",
+		"notes": "SSH- und SFTP-Server zeigen ihre Remote-Dateien als Baum, in dem man vergleichen, herunterladen, hochladen und mit rsync synchronisieren kann. FTPS wurde entfernt. Der SQL-Editor hat eine Kopfzeile mit Verbindung, Ausführen, Stopp und Verlauf. Das Datenbankpanel hat größere Zeilen und Symbole. Nach einem Neustart für ein Update meldet die App, dass sie aktualisiert wurde.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"releasePage": "Release-Seite öffnen",
 		"removeQuarantine": "Quarantäne entfernen und neu starten",

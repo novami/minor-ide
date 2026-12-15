@@ -1120,7 +1120,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Po ponownym uruchomieniu z powodu aktualizacji aplikacja informuje, że została zaktualizowana. Nieudana automatyczna aktualizacja jest zgłaszana raz, a nie tylko w Ustawieniach.",
+		"notes": "Serwery SSH i SFTP pokazują zdalne pliki w drzewie, w którym można porównywać, pobierać, wysyłać i synchronizować przez rsync. FTPS usunięto. Edytor SQL ma nagłówek z połączeniem, Uruchom, Zatrzymaj i Historią. Panel bazy danych ma większe wiersze i ikony. Po ponownym uruchomieniu z powodu aktualizacji aplikacja informuje, że została zaktualizowana.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"releasePage": "Otwórz stronę wydania",
 		"removeQuarantine": "Usuń kwarantannę i uruchom ponownie",
