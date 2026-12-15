@@ -1060,7 +1060,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Tras reiniciar por una actualización, la app avisa de que se actualizó. Una actualización automática fallida se notifica una vez, no solo en Ajustes.",
+		"notes": "Los servidores SSH y SFTP muestran sus archivos remotos en un árbol, donde se puede comparar, descargar, subir y sincronizar con rsync. Se eliminó FTPS. El editor SQL tiene un encabezado con la conexión, Ejecutar, Detener e Historial. El panel de base de datos tiene filas e iconos más grandes. Tras reiniciar por una actualización, la app avisa de que se actualizó.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"releasePage": "Abrir la página de la versión",
 		"removeQuarantine": "Quitar la cuarentena y reiniciar",

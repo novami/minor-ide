@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.4.13 - 2026-12-15
 
 - Servers: FTPS is removed, only SSH and SFTP remain. A saved FTPS server is dropped from the list, and one unreadable saved item no longer hides all the others.
 - Servers: file names with line breaks are listed correctly, commands run in a POSIX shell even when the account uses fish, an upload goes through a temporary file so a broken one leaves the file as it was, and rsync with deleting asks first. Only one sign-in happens when several actions need the connection again, and a double click on a folder opens it.

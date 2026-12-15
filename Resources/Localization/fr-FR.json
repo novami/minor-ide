@@ -1061,7 +1061,7 @@
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
-		"notes": "Après un redémarrage pour une mise à jour, l’app indique qu’elle a été mise à jour. Une mise à jour automatique échouée est signalée une fois, et pas seulement dans les Réglages.",
+		"notes": "Les serveurs SSH et SFTP affichent leurs fichiers distants en arbre, où l’on peut comparer, télécharger, envoyer et synchroniser avec rsync. FTPS est supprimé. L’éditeur SQL a un en-tête avec la connexion, Exécuter, Arrêter et Historique. Le panneau de base de données a des lignes et des icônes plus grandes. Après un redémarrage pour une mise à jour, l’app indique qu’elle a été mise à jour.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
 		"releasePage": "Ouvrir la page de la version",
 		"removeQuarantine": "Retirer la quarantaine et redémarrer",
