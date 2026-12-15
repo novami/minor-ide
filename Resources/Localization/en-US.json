@@ -293,10 +293,11 @@
 		"chooseTunnelKey": "Choose the private key for the SSH tunnel.",
 		"columnsGroup": "Columns",
 		"connect": "Connect",
+		"connected": "Connected",
 		"connection": "Connection",
 		"connectionFailed": "Could not connect to the server. {reason}",
-		"connectionRefused": "Connection refused by {host}:{port}. Is the database server running?",
 		"connectionLost": "The connection to the server was lost. {reason}",
+		"connectionRefused": "Connection refused by {host}:{port}. Is the database server running?",
 		"connectionTimedOut": "The server did not answer in time.",
 		"copyName": "Copy Name",
 		"copyNotSupported": "COPY from or to the application is not supported.",
@@ -318,6 +319,7 @@
 			"other": "First {count} rows"
 		},
 		"foreignKeysGroup": "Foreign Keys",
+		"history": "History",
 		"hostKeyChanged": "The SSH server’s key has changed, so the connection was refused. If that is expected, remove the old key from known_hosts.",
 		"indexesGroup": "Indexes",
 		"insertRow": "Insert Row",
@@ -327,6 +329,7 @@
 		"noConnections": "Add a database in the right panel first.",
 		"noPrimaryKey": "No primary key: the rows cannot be edited.",
 		"noTables": "The database has no tables.",
+		"notConnected": "Not connected",
 		"nulCharacter": "The statement contains a NUL character.",
 		"panelEmpty": "Results of SQL statements will appear here.",
 		"passwordNeedsTLS": "The server asks for the password itself, which is sent only over an encrypted connection.",
@@ -349,6 +352,7 @@
 			"other": "{count} rows"
 		},
 		"rowLimit": "Most rows read from a result",
+		"run": "Run",
 		"runStatement": "Run SQL Statement",
 		"schema": "Tables",
 		"serverNotProven": "The server could not prove that it knows the password.",
@@ -356,6 +360,7 @@
 		"serverWithoutTLS": "The server offers no encrypted connection. Only a server on this Mac without a CA file is used without one.",
 		"setNull": "Set NULL",
 		"showData": "Show Data",
+		"sqlConsole": "SQL Console",
 		"sshHostLabel": "SSH Host",
 		"sshOtherTitle": "SSH sign-in for “{name}”",
 		"sshPassphraseTitle": "SSH key passphrase for “{name}”",
@@ -375,11 +380,11 @@
 		"trustHostInfo": "Check the fingerprint with the administrator of the server before trusting it.",
 		"trustHostQuestion": "Trust the SSH server of “{name}”?",
 		"tunnelFailed": "The SSH tunnel failed. {reason}",
+		"unexpectedChanges": "A statement changed {count} rows instead of one, so nothing was saved: {sql}",
 		"unsupportedAuthentication": "The authentication method “{plugin}” is not supported.",
 		"useSSHTunnel": "Connect through an SSH tunnel",
 		"viewsGroup": "Views",
-		"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back.",
-		"unexpectedChanges": "A statement changed {count} rows instead of one, so nothing was saved: {sql}"
+		"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back."
 	},
 	"debug": {
 		"addWatch": "Watch an expression",

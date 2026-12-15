@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- An SQL editor has a header with the connection, Run and Stop buttons with labels, History, and the outcome of the last statement (a green check with the row count and time, or the error). A new SQL tab is called SQL Console, and choosing a connection in the header opens it, so completion knows its tables.
+- The database panel has taller rows, larger coloured icons and larger buttons, and the right panel has the sidebar's material and a clear line at its edge.
 - After a restart for an update the app says that it was updated, and a failed automatic update is reported once instead of only in Settings.
 
 ## 0.4.12 - 2026-12-13

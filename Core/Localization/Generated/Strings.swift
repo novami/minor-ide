@@ -297,10 +297,11 @@ nonisolated extension L10n {
 			"chooseTunnelKey": "Choose the private key for the SSH tunnel.",
 			"columnsGroup": "Columns",
 			"connect": "Connect",
+			"connected": "Connected",
 			"connection": "Connection",
 			"connectionFailed": "Could not connect to the server. {reason}",
-			"connectionRefused": "Connection refused by {host}:{port}. Is the database server running?",
 			"connectionLost": "The connection to the server was lost. {reason}",
+			"connectionRefused": "Connection refused by {host}:{port}. Is the database server running?",
 			"connectionTimedOut": "The server did not answer in time.",
 			"copyName": "Copy Name",
 			"copyNotSupported": "COPY from or to the application is not supported.",
@@ -322,6 +323,7 @@ nonisolated extension L10n {
 				"other": "First {count} rows"
 			},
 			"foreignKeysGroup": "Foreign Keys",
+			"history": "History",
 			"hostKeyChanged": "The SSH server’s key has changed, so the connection was refused. If that is expected, remove the old key from known_hosts.",
 			"indexesGroup": "Indexes",
 			"insertRow": "Insert Row",
@@ -331,6 +333,7 @@ nonisolated extension L10n {
 			"noConnections": "Add a database in the right panel first.",
 			"noPrimaryKey": "No primary key: the rows cannot be edited.",
 			"noTables": "The database has no tables.",
+			"notConnected": "Not connected",
 			"nulCharacter": "The statement contains a NUL character.",
 			"panelEmpty": "Results of SQL statements will appear here.",
 			"passwordNeedsTLS": "The server asks for the password itself, which is sent only over an encrypted connection.",
@@ -353,6 +356,7 @@ nonisolated extension L10n {
 				"other": "{count} rows"
 			},
 			"rowLimit": "Most rows read from a result",
+			"run": "Run",
 			"runStatement": "Run SQL Statement",
 			"schema": "Tables",
 			"serverNotProven": "The server could not prove that it knows the password.",
@@ -360,6 +364,7 @@ nonisolated extension L10n {
 			"serverWithoutTLS": "The server offers no encrypted connection. Only a server on this Mac without a CA file is used without one.",
 			"setNull": "Set NULL",
 			"showData": "Show Data",
+			"sqlConsole": "SQL Console",
 			"sshHostLabel": "SSH Host",
 			"sshOtherTitle": "SSH sign-in for “{name}”",
 			"sshPassphraseTitle": "SSH key passphrase for “{name}”",
@@ -379,11 +384,11 @@ nonisolated extension L10n {
 			"trustHostInfo": "Check the fingerprint with the administrator of the server before trusting it.",
 			"trustHostQuestion": "Trust the SSH server of “{name}”?",
 			"tunnelFailed": "The SSH tunnel failed. {reason}",
+			"unexpectedChanges": "A statement changed {count} rows instead of one, so nothing was saved: {sql}",
 			"unsupportedAuthentication": "The authentication method “{plugin}” is not supported.",
 			"useSSHTunnel": "Connect through an SSH tunnel",
 			"viewsGroup": "Views",
-			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back.",
-			"unexpectedChanges": "A statement changed {count} rows instead of one, so nothing was saved: {sql}"
+			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back."
 		},
 		"debug": {
 			"addWatch": "Watch an expression",
@@ -1484,6 +1489,7 @@ nonisolated public enum Strings {
 		public static var chooseTunnelKey: String { L10n.string("database.chooseTunnelKey") }
 		public static var columnsGroup: String { L10n.string("database.columnsGroup") }
 		public static var connect: String { L10n.string("database.connect") }
+		public static var connected: String { L10n.string("database.connected") }
 		public static var connection: String { L10n.string("database.connection") }
 		public static func connectionFailed(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionFailed", ["reason": .text(String(describing: reason))]) }
 		public static func connectionLost(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionLost", ["reason": .text(String(describing: reason))]) }
@@ -1503,6 +1509,7 @@ nonisolated public enum Strings {
 		public static var fileLabel: String { L10n.string("database.fileLabel") }
 		public static func firstRows(count: Int) -> String { L10n.string("database.firstRows", count: count) }
 		public static var foreignKeysGroup: String { L10n.string("database.foreignKeysGroup") }
+		public static var history: String { L10n.string("database.history") }
 		public static var hostKeyChanged: String { L10n.string("database.hostKeyChanged") }
 		public static var indexesGroup: String { L10n.string("database.indexesGroup") }
 		public static var insertRow: String { L10n.string("database.insertRow") }
@@ -1512,6 +1519,7 @@ nonisolated public enum Strings {
 		public static var noConnections: String { L10n.string("database.noConnections") }
 		public static var noPrimaryKey: String { L10n.string("database.noPrimaryKey") }
 		public static var noTables: String { L10n.string("database.noTables") }
+		public static var notConnected: String { L10n.string("database.notConnected") }
 		public static var nulCharacter: String { L10n.string("database.nulCharacter") }
 		public static var panelEmpty: String { L10n.string("database.panelEmpty") }
 		public static var passwordNeedsTLS: String { L10n.string("database.passwordNeedsTLS") }
@@ -1528,6 +1536,7 @@ nonisolated public enum Strings {
 		public static var rollBackQuestion: String { L10n.string("database.rollBackQuestion") }
 		public static func rowCount(count: Int) -> String { L10n.string("database.rowCount", count: count) }
 		public static var rowLimit: String { L10n.string("database.rowLimit") }
+		public static var run: String { L10n.string("database.run") }
 		public static var runStatement: String { L10n.string("database.runStatement") }
 		public static var schema: String { L10n.string("database.schema") }
 		public static var serverNotProven: String { L10n.string("database.serverNotProven") }
@@ -1535,6 +1544,7 @@ nonisolated public enum Strings {
 		public static var serverWithoutTLS: String { L10n.string("database.serverWithoutTLS") }
 		public static var setNull: String { L10n.string("database.setNull") }
 		public static var showData: String { L10n.string("database.showData") }
+		public static var sqlConsole: String { L10n.string("database.sqlConsole") }
 		public static var sshHostLabel: String { L10n.string("database.sshHostLabel") }
 		public static func sshOtherTitle(name: some CustomStringConvertible) -> String { L10n.string("database.sshOtherTitle", ["name": .text(String(describing: name))]) }
 		public static func sshPassphraseTitle(name: some CustomStringConvertible) -> String { L10n.string("database.sshPassphraseTitle", ["name": .text(String(describing: name))]) }

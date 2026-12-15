@@ -78,7 +78,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	}
 
 	private func build() {
-		title.font = .systemFont(ofSize: NSFont.smallSystemFontSize, weight: .semibold)
+		title.font = .systemFont(ofSize: 13, weight: .semibold)
 		title.lineBreakMode = .byTruncatingTail
 		title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		message.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
@@ -86,8 +86,12 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		message.isSelectable = true
 		func button(_ symbol: String, _ label: String, _ action: Selector) -> NSButton {
 			let b = NSButton(image: NSImage.symbol(symbol, label), target: self, action: action)
-			b.isBordered = false
+			b.bezelStyle = .toolbar
+			b.showsBorderOnlyWhileMouseInside = true
+			b.symbolConfiguration = .init(pointSize: 15, weight: .regular)
 			b.toolTip = label
+			b.widthAnchor.constraint(equalToConstant: 30).isActive = true
+			b.heightAnchor.constraint(equalToConstant: 28).isActive = true
 			return b
 		}
 		let bar = NSStackView(views: [
@@ -104,6 +108,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		outline.headerView = nil
 		outline.style = .plain
 		MinorMetrics.list.apply(to: outline)
+		outline.rowHeight = Self.rowHeight
 		outline.columnAutoresizingStyle = .noColumnAutoresizing
 		outline.dataSource = self
 		outline.delegate = self
@@ -329,7 +334,22 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	// MARK: Outline
 
-	private static let font = MinorMetrics.list.font
+	/// Taller rows and larger icons than the other lists, the schema is browsed more than read.
+	private static let rowHeight: CGFloat = 28
+	private static let iconSize: CGFloat = 20
+	private static let font = NSFont.systemFont(ofSize: 13)
+
+	/// The colour of a row's symbol, so tables, views, keys and links tell apart at a glance.
+	private static func tint(_ symbol: String) -> NSColor {
+		switch symbol {
+		case "tablecells": .systemBlue
+		case "eye": .systemTeal
+		case "key": .systemOrange
+		case "link": .systemPurple
+		case "bolt": .systemYellow
+		default: .secondaryLabelColor
+		}
+	}
 
 	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
 		children(of: item).count
@@ -403,16 +423,16 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
 		guard let (text, symbol) = content(of: item) else { return nil }
 		let image = NSImageView(image: NSImage.symbol(symbol, nil))
-		image.symbolConfiguration = .init(pointSize: symbol == "circle.fill" ? 5 : 12, weight: .regular)
-		image.contentTintColor = .secondaryLabelColor
-		image.widthAnchor.constraint(equalToConstant: MinorMetrics.iconSize).isActive = true
+		image.symbolConfiguration = .init(pointSize: symbol == "circle.fill" ? 6 : 16, weight: .regular)
+		image.contentTintColor = Self.tint(symbol)
+		image.widthAnchor.constraint(equalToConstant: Self.iconSize).isActive = true
 		// Long names are never wrapped or cut, the list scrolls sideways instead.
 		let label = NSTextField(labelWithAttributedString: text)
 		label.lineBreakMode = .byClipping
 		label.usesSingleLineMode = true
 		label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		let stack = NSStackView(views: [image, label])
-		stack.spacing = 4
+		stack.spacing = 6
 		stack.translatesAutoresizingMaskIntoConstraints = false
 		let cell = NSTableCellView()
 		cell.textField = label
@@ -431,7 +451,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		for row in 0..<outline.numberOfRows {
 			guard let item = outline.item(atRow: row), let text = content(of: item)?.text else { continue }
 			let indent = CGFloat(outline.level(forItem: item) + 1) * outline.indentationPerLevel
-			widest = max(widest, indent + MinorMetrics.iconSize + 4 + ceil(text.size().width) + 24)
+			widest = max(widest, indent + Self.iconSize + 6 + ceil(text.size().width) + 24)
 		}
 		let column = outline.tableColumns[0]
 		let width = max(widest, scroll.contentSize.width)
