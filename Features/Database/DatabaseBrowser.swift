@@ -108,7 +108,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		outline.headerView = nil
 		outline.style = .plain
 		MinorMetrics.list.apply(to: outline)
-		outline.rowHeight = Self.rowHeight
+		outline.rowHeight = TreeRow.height
 		outline.columnAutoresizingStyle = .noColumnAutoresizing
 		outline.dataSource = self
 		outline.delegate = self
@@ -334,11 +334,6 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	// MARK: Outline
 
-	/// Taller rows and larger icons than the other lists, the schema is browsed more than read.
-	private static let rowHeight: CGFloat = 28
-	private static let iconSize: CGFloat = 20
-	private static let font = NSFont.systemFont(ofSize: 13)
-
 	/// The colour of a row's symbol, so tables, views, keys and links tell apart at a glance.
 	private static func tint(_ symbol: String) -> NSColor {
 		switch symbol {
@@ -383,7 +378,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	/// The text and symbol of a row.
 	private func content(of item: Any) -> (text: NSAttributedString, symbol: String)? {
-		let font = Self.font
+		let font = TreeRow.font
 		let secondary: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.secondaryLabelColor]
 		func detailed(_ name: String, _ detail: String) -> NSAttributedString {
 			let text = NSMutableAttributedString(string: name, attributes: [.font: font])
@@ -393,7 +388,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		switch item {
 		case let group as GroupItem:
 			let title = group.isViews ? Strings.database.viewsGroup : Strings.database.tablesGroup
-			let text = NSMutableAttributedString(string: title, attributes: [.font: MinorMetrics.list.boldFont])
+			let text = NSMutableAttributedString(string: title, attributes: [.font: TreeRow.boldFont])
 			text.append(NSAttributedString(string: "  \(group.tables.count)", attributes: secondary))
 			return (text, group.isViews ? "eye" : "tablecells")
 		case let item as TableItem:
@@ -423,9 +418,10 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
 		guard let (text, symbol) = content(of: item) else { return nil }
 		let image = NSImageView(image: NSImage.symbol(symbol, nil))
-		image.symbolConfiguration = .init(pointSize: symbol == "circle.fill" ? 6 : 16, weight: .regular)
+		image.symbolConfiguration = .init(pointSize: symbol == "circle.fill" ? 7 : TreeRow.symbolSize, weight: .regular)
 		image.contentTintColor = Self.tint(symbol)
-		image.widthAnchor.constraint(equalToConstant: Self.iconSize).isActive = true
+		image.widthAnchor.constraint(equalToConstant: TreeRow.iconSize).isActive = true
+		image.heightAnchor.constraint(equalToConstant: TreeRow.iconSize).isActive = true
 		// Long names are never wrapped or cut, the list scrolls sideways instead.
 		let label = NSTextField(labelWithAttributedString: text)
 		label.lineBreakMode = .byClipping
@@ -451,7 +447,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		for row in 0..<outline.numberOfRows {
 			guard let item = outline.item(atRow: row), let text = content(of: item)?.text else { continue }
 			let indent = CGFloat(outline.level(forItem: item) + 1) * outline.indentationPerLevel
-			widest = max(widest, indent + Self.iconSize + 6 + ceil(text.size().width) + 24)
+			widest = max(widest, indent + TreeRow.iconSize + 6 + ceil(text.size().width) + 24)
 		}
 		let column = outline.tableColumns[0]
 		let width = max(widest, scroll.contentSize.width)

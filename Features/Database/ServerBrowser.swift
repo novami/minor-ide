@@ -22,8 +22,6 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		}
 	}
 
-	private static let rowHeight: CGFloat = 28
-	private static let iconSize: CGFloat = 20
 	private static let excludesKey = "RsyncExcludes"
 	private static let defaultExcludes = ".git, .DS_Store, .idea, node_modules"
 
@@ -86,7 +84,7 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		outline.headerView = nil
 		outline.style = .plain
 		MinorMetrics.list.apply(to: outline)
-		outline.rowHeight = Self.rowHeight
+		outline.rowHeight = TreeRow.height
 		outline.columnAutoresizingStyle = .noColumnAutoresizing
 		outline.dataSource = self
 		outline.delegate = self
@@ -312,11 +310,12 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
 		guard let node = item as? Node else { return nil }
 		let image = NSImageView(image: NSImage.symbol(node.isFolder ? "folder.fill" : "doc.text", nil))
-		image.symbolConfiguration = .init(pointSize: 16, weight: .regular)
+		image.symbolConfiguration = .init(pointSize: TreeRow.symbolSize, weight: .regular)
 		image.contentTintColor = node.isFolder ? .systemBlue : .secondaryLabelColor
-		image.widthAnchor.constraint(equalToConstant: Self.iconSize).isActive = true
+		image.widthAnchor.constraint(equalToConstant: TreeRow.iconSize).isActive = true
+		image.heightAnchor.constraint(equalToConstant: TreeRow.iconSize).isActive = true
 		let label = NSTextField(labelWithString: node.name)
-		label.font = .systemFont(ofSize: 13)
+		label.font = TreeRow.font
 		label.lineBreakMode = .byClipping
 		label.usesSingleLineMode = true
 		label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -336,11 +335,11 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 
 	private func updateWidth() {
 		var widest: CGFloat = 0
-		let font = NSFont.systemFont(ofSize: 13)
+		let font = TreeRow.font
 		for row in 0..<outline.numberOfRows {
 			guard let node = outline.item(atRow: row) as? Node else { continue }
 			let indent = CGFloat(outline.level(forItem: node) + 1) * outline.indentationPerLevel
-			widest = max(widest, indent + Self.iconSize + 6 + ceil((node.name as NSString).size(withAttributes: [.font: font]).width) + 24)
+			widest = max(widest, indent + TreeRow.iconSize + 6 + ceil((node.name as NSString).size(withAttributes: [.font: font]).width) + 24)
 		}
 		let column = outline.tableColumns[0]
 		let width = max(widest, scroll.contentSize.width)
