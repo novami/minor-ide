@@ -2,6 +2,10 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- Updates work when the app folder is read-only for the user: the update installs into ~/Applications, and only if that fails the administrator password is asked. Settings show the available version.
+
 ## 0.4.13 - 2026-12-15
 
 - Servers: FTPS is removed, only SSH and SFTP remain. A saved FTPS server is dropped from the list, and one unreadable saved item no longer hides all the others.
