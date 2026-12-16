@@ -5,14 +5,14 @@ func functionKeyString(_ code: Int) -> String {
 	UnicodeScalar(code).map { String(Character($0)) } ?? ""
 }
 
-/// Rows of the project and database trees, larger than the other lists because they are browsed all the time.
+/// Rows of the project and database trees, with larger icons than the other lists because they are browsed all the time.
 /// Little is left above and below the content, so neighbouring rows stay close.
 enum TreeRow {
-	static let height: CGFloat = 26
-	static let iconSize: CGFloat = 22
-	static let symbolSize: CGFloat = 17
-	static var font: NSFont { .systemFont(ofSize: 14) }
-	static var boldFont: NSFont { .systemFont(ofSize: 14, weight: .semibold) }
+	static let height: CGFloat = 24
+	static let iconSize: CGFloat = 20
+	static let symbolSize: CGFloat = 15
+	static var font: NSFont { .systemFont(ofSize: 12) }
+	static var boldFont: NSFont { .systemFont(ofSize: 12, weight: .semibold) }
 }
 
 extension NSImage {
