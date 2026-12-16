@@ -24,6 +24,7 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 		outline.headerView = nil
 		outline.style = .sourceList
 		MinorMetrics.list.apply(to: outline)
+		outline.rowHeight = TreeRow.height
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self
@@ -130,8 +131,8 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 			NSLayoutConstraint.activate([
 				image.leadingAnchor.constraint(equalTo: c.leadingAnchor, constant: 4),
 				image.centerYAnchor.constraint(equalTo: c.centerYAnchor),
-				image.widthAnchor.constraint(equalToConstant: MinorMetrics.iconSize),
-				image.heightAnchor.constraint(equalToConstant: MinorMetrics.iconSize),
+				image.widthAnchor.constraint(equalToConstant: TreeRow.iconSize),
+				image.heightAnchor.constraint(equalToConstant: TreeRow.iconSize),
 				text.leadingAnchor.constraint(equalTo: image.trailingAnchor, constant: 5),
 				text.trailingAnchor.constraint(equalTo: c.trailingAnchor),
 				text.centerYAnchor.constraint(equalTo: c.centerYAnchor),
@@ -139,8 +140,8 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 			return c
 		}()
 		cell.textField?.stringValue = node.name
-		if let image = cell.imageView { FileIcon.show(node.name, isDirectory: node.isDirectory, in: image) }
-		cell.textField?.font = node === project.root ? MinorMetrics.list.boldFont : MinorMetrics.list.font
+		if let image = cell.imageView { FileIcon.show(node.name, isDirectory: node.isDirectory, in: image, pointSize: TreeRow.symbolSize) }
+		cell.textField?.font = node === project.root ? TreeRow.boldFont : TreeRow.font
 		cell.toolTip = node === project.root ? project.url.path : nil
 		return cell
 	}
