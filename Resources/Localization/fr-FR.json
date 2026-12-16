@@ -1049,6 +1049,7 @@
 	},
 	"updates": {
 		"automatic": "Mises à jour automatiques",
+		"available": "La version {version} est disponible.",
 		"checkFailed": "La dernière vérification a échoué.",
 		"checkNow": "Vérifier et mettre à jour maintenant",
 		"currentVersion": "Version actuelle",
@@ -1063,6 +1064,7 @@
 		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
 		"notes": "Les serveurs SSH et SFTP affichent leurs fichiers distants en arbre, où l’on peut comparer, télécharger, envoyer et synchroniser avec rsync. FTPS est supprimé. L’éditeur SQL a un en-tête avec la connexion, Exécuter, Arrêter et Historique. Le panneau de base de données a des lignes et des icônes plus grandes. Après un redémarrage pour une mise à jour, l’app indique qu’elle a été mise à jour.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
+		"readOnlyLocation": "Le dossier de l’app est en lecture seule pour vous, la mise à jour est donc installée dans ~/Applications. Le mot de passe administrateur n’est demandé que si cela échoue.",
 		"releasePage": "Ouvrir la page de la version",
 		"removeQuarantine": "Retirer la quarantaine et redémarrer",
 		"restartNeeded": "La mise à jour est installée. Quittez l'app, elle se rouvrira toute seule.",

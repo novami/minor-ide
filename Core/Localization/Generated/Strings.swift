@@ -1251,6 +1251,7 @@ nonisolated extension L10n {
 		},
 		"updates": {
 			"automatic": "Automatic updates",
+			"available": "Version {version} is available.",
 			"checkFailed": "The last check failed.",
 			"checkNow": "Check and update now",
 			"currentVersion": "Current version",
@@ -1265,6 +1266,7 @@ nonisolated extension L10n {
 			"notStarted": "The app restarted, but version {version} was not installed.",
 			"notes": "SSH and SFTP servers show their remote files as a tree, where you can compare, download, upload and synchronize with rsync. FTPS is removed. The SQL editor has a header with the connection, Run, Stop and History. The database panel has larger rows and icons. After a restart for an update the app says that it was updated.",
 			"postponed": "The update will be installed as soon as the app can restart.",
+			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
 			"removeQuarantine": "Remove quarantine and restart",
 			"restartNeeded": "The update is installed. Quit the app to finish, it will reopen by itself.",
@@ -2405,6 +2407,7 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum updates {
 		public static var automatic: String { L10n.string("updates.automatic") }
+		public static func available(version: some CustomStringConvertible) -> String { L10n.string("updates.available", ["version": .text(String(describing: version))]) }
 		public static var checkFailed: String { L10n.string("updates.checkFailed") }
 		public static var checkNow: String { L10n.string("updates.checkNow") }
 		public static var currentVersion: String { L10n.string("updates.currentVersion") }
@@ -2419,6 +2422,7 @@ nonisolated public enum Strings {
 		public static func notStarted(version: some CustomStringConvertible) -> String { L10n.string("updates.notStarted", ["version": .text(String(describing: version))]) }
 		public static var notes: String { L10n.string("updates.notes") }
 		public static var postponed: String { L10n.string("updates.postponed") }
+		public static var readOnlyLocation: String { L10n.string("updates.readOnlyLocation") }
 		public static var releasePage: String { L10n.string("updates.releasePage") }
 		public static var removeQuarantine: String { L10n.string("updates.removeQuarantine") }
 		public static var restartNeeded: String { L10n.string("updates.restartNeeded") }

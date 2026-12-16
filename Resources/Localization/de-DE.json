@@ -1048,6 +1048,7 @@
 	},
 	"updates": {
 		"automatic": "Automatische Updates",
+		"available": "Version {version} ist verfügbar.",
 		"checkFailed": "Die letzte Prüfung ist fehlgeschlagen.",
 		"checkNow": "Jetzt prüfen und aktualisieren",
 		"currentVersion": "Aktuelle Version",
@@ -1062,6 +1063,7 @@
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
 		"notes": "SSH- und SFTP-Server zeigen ihre Remote-Dateien als Baum, in dem man vergleichen, herunterladen, hochladen und mit rsync synchronisieren kann. FTPS wurde entfernt. Der SQL-Editor hat eine Kopfzeile mit Verbindung, Ausführen, Stopp und Verlauf. Das Datenbankpanel hat größere Zeilen und Symbole. Nach einem Neustart für ein Update meldet die App, dass sie aktualisiert wurde.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
+		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",
 		"removeQuarantine": "Quarantäne entfernen und neu starten",
 		"restartNeeded": "Das Update ist installiert. Beende die App, sie öffnet sich von selbst wieder.",

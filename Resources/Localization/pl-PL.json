@@ -1108,6 +1108,7 @@
 	},
 	"updates": {
 		"automatic": "Automatyczne aktualizacje",
+		"available": "Dostępna jest wersja {version}.",
 		"checkFailed": "Ostatnie sprawdzenie nie powiodło się.",
 		"checkNow": "Sprawdź i zaktualizuj teraz",
 		"currentVersion": "Bieżąca wersja",
@@ -1122,6 +1123,7 @@
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
 		"notes": "Serwery SSH i SFTP pokazują zdalne pliki w drzewie, w którym można porównywać, pobierać, wysyłać i synchronizować przez rsync. FTPS usunięto. Edytor SQL ma nagłówek z połączeniem, Uruchom, Zatrzymaj i Historią. Panel bazy danych ma większe wiersze i ikony. Po ponownym uruchomieniu z powodu aktualizacji aplikacja informuje, że została zaktualizowana.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
+		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
 		"removeQuarantine": "Usuń kwarantannę i uruchom ponownie",
 		"restartNeeded": "Aktualizacja jest zainstalowana. Zamknij aplikację, otworzy się sama ponownie.",
