@@ -19,45 +19,8 @@ jobs:
   lint:
     uses: novami/minor-swift-core/.github/workflows/lint.yml@6a65929d56c4d8eaf04b261a917bef139d4e1fee # main, after 0.1.9
 
-  # Same as the shared app-test workflow, plus cached DerivedData. A skipped job passes the required check
-  # "test / xctest". Pull requests from forks and Dependabot are tested.
-  xctest:
-    name: test / xctest
-    if: >-
-      github.event_name != 'pull_request'
-      || github.event.pull_request.head.repo.full_name != github.repository
-      || github.event.pull_request.user.login == 'dependabot[bot]'
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      # Only main saves, pull requests read it. The newest entry is restored.
-      - name: Restore DerivedData
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/Library/Developer/Xcode/DerivedData
-          key: derived-${{ runner.os }}-${{ github.sha }}
-          restore-keys: derived-${{ runner.os }}-
-
-      - name: Build
-        run: |
-          xcodebuild -version
-          sysctl -n hw.ncpu
-          xcodebuild build-for-testing -quiet -scheme MinorIDE -destination 'platform=macOS,arch=arm64' COMPILER_INDEX_STORE_ENABLE=NO
-
-      - name: Test
-        run: xcodebuild test-without-building -quiet -scheme MinorIDE -destination 'platform=macOS,arch=arm64'
-
-      # Whole module optimisation reports errors a Debug build does not, and a release tag cannot be moved.
-      # Built as the release archives it, outside the cached DerivedData.
-      - name: Build Release
-        run: >-
-          xcodebuild build -quiet -scheme MinorIDE -configuration Release -destination 'generic/platform=macOS'
-          -derivedDataPath "$RUNNER_TEMP/release" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
-
-      - name: Save DerivedData
-        if: success() && github.ref == 'refs/heads/main'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/Library/Developer/Xcode/DerivedData
-          key: derived-${{ runner.os }}-${{ github.sha }}
+  test:
+    uses: novami/minor-swift-core/.github/workflows/app-test.yml@6efd74ea9b06864790c925280ee38cedd103eaea # main, after 0.1.18
+    with:
+      scheme: MinorIDE
+      cache-derived-data: true
