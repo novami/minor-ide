@@ -1061,7 +1061,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "SSH- und SFTP-Server zeigen ihre Remote-Dateien als Baum, in dem man vergleichen, herunterladen, hochladen und mit rsync synchronisieren kann. FTPS wurde entfernt. Der SQL-Editor hat eine Kopfzeile mit Verbindung, Ausführen, Stopp und Verlauf. Das Datenbankpanel hat größere Zeilen und Symbole. Nach einem Neustart für ein Update meldet die App, dass sie aktualisiert wurde.",
+		"notes": "Updates funktionieren jetzt auch, wenn der App-Ordner schreibgeschützt ist. Das Update wird in ~/Applications installiert, und das Administratorkennwort wird nur abgefragt, wenn das scheitert. Die Einstellungen zeigen die verfügbare Version. Die Bäume für Projekt, Datenbank und Server haben eine neue Zeilengröße.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",

@@ -1260,7 +1260,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "SSH and SFTP servers show their remote files as a tree, where you can compare, download, upload and synchronize with rsync. FTPS is removed. The SQL editor has a header with the connection, Run, Stop and History. The database panel has larger rows and icons. After a restart for an update the app says that it was updated.",
+		"notes": "Updates now work when the app folder is read-only for you. The update installs into ~/Applications, and asks for the administrator password only if that fails. Settings show the available version. The project, database and server trees have a new row size.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",
