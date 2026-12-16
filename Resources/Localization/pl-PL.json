@@ -1121,7 +1121,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Serwery SSH i SFTP pokazują zdalne pliki w drzewie, w którym można porównywać, pobierać, wysyłać i synchronizować przez rsync. FTPS usunięto. Edytor SQL ma nagłówek z połączeniem, Uruchom, Zatrzymaj i Historią. Panel bazy danych ma większe wiersze i ikony. Po ponownym uruchomieniu z powodu aktualizacji aplikacja informuje, że została zaktualizowana.",
+		"notes": "Aktualizacje działają teraz także wtedy, gdy folder aplikacji jest tylko do odczytu. Aktualizacja instaluje się w ~/Applications, a o hasło administratora pytamy tylko wtedy, gdy to się nie uda. Ustawienia pokazują dostępną wersję. Drzewa projektu, bazy danych i serwera mają nowy rozmiar wierszy.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",

@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.5.0 - 2026-12-16
 
 - The project, database and server trees share one row size: the project tree has higher rows and larger icons, the database and server trees have less space between rows.
 - Updates work when the app folder is read-only for the user: the update installs into ~/Applications, and only if that fails the administrator password is asked. Settings show the available version.
