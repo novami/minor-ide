@@ -20,7 +20,6 @@ jobs:
     uses: novami/minor-swift-core/.github/workflows/lint.yml@6a65929d56c4d8eaf04b261a917bef139d4e1fee # main, after 0.1.9
 
   test:
-    uses: novami/minor-swift-core/.github/workflows/app-test.yml@6efd74ea9b06864790c925280ee38cedd103eaea # main, after 0.1.18
+    uses: novami/minor-swift-core/.github/workflows/app-test.yml@e9a9e77686f85253d40a6d1b62cdc54582399649 # main, after 0.1.18
     with:
       scheme: MinorIDE
-      cache-derived-data: true
