@@ -84,6 +84,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			let split = NSSplitViewController()
 			split.splitView = VisibleDividerSplitView()
 			split.splitView.isVertical = true // a custom split view defaults to stacked panes
+			split.splitView.dividerStyle = .thin
 			let side = NSViewController()
 			side.view = sidebar
 			let main = NSViewController()
@@ -114,7 +115,9 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			let rightPanel = PanelView.inspector(project: project)
 			self.rightPanel = rightPanel
 			inspector.view = rightPanel
-			let inspectorItem = NSSplitViewItem(inspectorWithViewController: inspector)
+			// Not an inspector item: AppKit keeps the height of the tab bar free above one twice.
+			let inspectorItem = NSSplitViewItem(viewController: inspector)
+			inspectorItem.holdingPriority = .defaultLow + 10 // the editor takes window resizes
 			inspectorItem.minimumThickness = 240
 			inspectorItem.canCollapse = true
 			split.addSplitViewItem(sideItem)
@@ -1283,6 +1286,7 @@ extension DocumentWindow {
 	static let findItem = NSToolbarItem.Identifier("find")
 	static let titleItem = NSToolbarItem.Identifier("title")
 	static let rightPanelItem = NSToolbarItem.Identifier("rightPanel")
+	static let rightSeparatorItem = NSToolbarItem.Identifier("rightPanelSeparator")
 	static let rightSectionsItem = NSToolbarItem.Identifier("rightPanelSections")
 	static let renameProjectItem = NSToolbarItem.Identifier("renameProject")
 
@@ -1309,7 +1313,7 @@ extension DocumentWindow {
 		project == nil ? [.flexibleSpace, Self.findItem]
 			: [Self.titleItem, .flexibleSpace, Self.renameProjectItem, .toggleSidebar, // buttons at the sidebar's right edge
 			   .sidebarTrackingSeparator, .flexibleSpace, Self.findItem,
-			   .inspectorTrackingSeparator, Self.rightSectionsItem, .flexibleSpace, Self.rightPanelItem]
+			   Self.rightSeparatorItem, Self.rightSectionsItem, .flexibleSpace, Self.rightPanelItem]
 	}
 
 	func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -1329,6 +1333,10 @@ extension DocumentWindow {
 			item.view = button
 			updatePanelButtons()
 			return item
+		}
+		if id == Self.rightSeparatorItem, let split = panelSplitViews.first {
+			// The system's inspector separator follows only an inspector item.
+			return NSTrackingSeparatorToolbarItem(identifier: id, splitView: split, dividerIndex: 1)
 		}
 		if id == Self.rightSectionsItem, let rightPanel {
 			// Above the right panel, so the panel starts right under the toolbar.
