@@ -107,7 +107,7 @@
 		},
 		"commentsAndBrackets": {
 			"title": "Kommentare und Klammern",
-			"p1": "<b>Auswahl auskommentieren</b> (⌘/) kommentiert die ausgewählten Zeilen im Kommentarstil der Sprache aus oder wieder ein. Klammern und Anführungszeichen werden für Sie geschlossen, ein eingetipptes schließendes Zeichen wird übersprungen, und ausgewählter Text wird umschlossen. Return zwischen Klammern rückt die neue Zeile ein. Innerhalb von Zeichenketten und Kommentaren geschieht nichts davon."
+			"p1": "<b>Auswahl auskommentieren</b> (⌘/) kommentiert die ausgewählten Zeilen im Kommentarstil der Sprache aus oder wieder ein. Return behält die Einrückung bei und rückt nach einer öffnenden Klammer weiter ein, eine in einer leeren Zeile getippte schließende Klammer rückt eine Ebene zurück. Es wird nichts eingefügt, was Sie nicht getippt haben."
 		},
 		"codeFolding": {
 			"title": "Code-Faltung",

@@ -2,6 +2,15 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- The Git section compares a file in two columns with check boxes for single changed places, and the right column is an editor of the file. The "Include Parts in Commit" window is gone.
+- Untracked files wait unchecked in a collapsed group of their own, modified files are blue and added ones green, and Stage All leaves untracked files out. Comparisons no longer show "+" and "-".
+- The editor no longer adds closing brackets and quotes on its own.
+- Fixed: Return in the middle of a line no longer carries spaces over and indents after a bracket followed by a comment.
+- Fixed: the find field shows a text of several lines as several lines.
+- Fixed: accepting a completion can no longer remove text of another line.
+
 ## 0.6.0 - 2026-12-17
 
 - Terminal tabs have a new look: each tab has its own close button shown under the mouse, and a blue button after the last tab opens a new one.

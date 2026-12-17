@@ -4,12 +4,13 @@ import AppKit
 /// previous/next, options, a second row for replacing. Return finds the next match,
 /// Shift+Return the previous, Esc closes the bar.
 @MainActor
-final class FindBar: NSView, NSSearchFieldDelegate {
+final class FindBar: NSView, NSTextFieldDelegate {
 	let controller: FindController
 	/// Called when the bar closes (Esc, Done) so the editor gets the focus back.
 	var onClose: (() -> Void)?
 
-	let findField = NSSearchField()
+	/// A plain field: the system search field draws one line only.
+	let findField = NSTextField()
 	let replaceField = NSTextField()
 	private let status = NSTextField(labelWithString: "")
 	private let navigation = NSSegmentedControl()
@@ -18,6 +19,19 @@ final class FindBar: NSView, NSSearchFieldDelegate {
 	private let regexButton = FindBar.toggle(".*", Strings.find.regularExpression)
 	private let preserveButton = FindBar.toggle("AB", Strings.find.preserveCase)
 	private var replaceRow: NSStackView!
+	/// Used only for a text of several lines, one line keeps the field's own height.
+	private var findHeight: NSLayoutConstraint!
+	private var replaceHeight: NSLayoutConstraint!
+
+	private func fitFields() {
+		for (field, height) in [(findField as NSTextField, findHeight), (replaceField, replaceHeight)] {
+			let lines = min(8, field.stringValue.split(separator: "\n", omittingEmptySubsequences: false).count)
+			let font = field.font ?? .systemFont(ofSize: NSFont.smallSystemFontSize)
+			guard let height else { continue }
+			height.constant = ceil(NSLayoutManager().defaultLineHeight(for: font)) * CGFloat(lines) + 6
+			height.isActive = lines > 1
+		}
+	}
 
 	var showsReplace: Bool {
 		get { !replaceRow.isHidden }
@@ -29,7 +43,6 @@ final class FindBar: NSView, NSSearchFieldDelegate {
 		super.init(frame: .zero)
 		findField.placeholderString = Strings.find.findField
 		findField.delegate = self
-		findField.sendsSearchStringImmediately = true
 		findField.setAccessibilityLabel(Strings.find.findField)
 		replaceField.placeholderString = Strings.find.replaceField
 		replaceField.delegate = self
@@ -65,6 +78,11 @@ final class FindBar: NSView, NSSearchFieldDelegate {
 			b.controlSize = .small
 		}
 		for field in [findField, replaceField] as [NSTextField] {
+			// A pasted or selected text of several lines shows as several lines.
+			field.usesSingleLineMode = false
+			field.cell?.wraps = false
+			field.cell?.isScrollable = true
+			field.maximumNumberOfLines = 0
 			field.controlSize = .small
 			field.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 			field.setContentHuggingPriority(.defaultLow, for: .horizontal)
@@ -106,6 +124,8 @@ final class FindBar: NSView, NSSearchFieldDelegate {
 		])
 		setAccessibilityRole(.group)
 		setAccessibilityLabel(Strings.find.findField)
+		findHeight = findField.heightAnchor.constraint(equalToConstant: 0)
+		replaceHeight = replaceField.heightAnchor.constraint(equalToConstant: 0)
 		controller.onUpdate = { [weak self] in self?.updateStatus() }
 	}
 
@@ -131,6 +151,7 @@ final class FindBar: NSView, NSSearchFieldDelegate {
 		regexButton.state = controller.query.regex ? .on : .off
 		preserveButton.state = controller.preserveCase ? .on : .off
 		replaceField.stringValue = controller.replacement
+		fitFields()
 		updateStatus()
 	}
 
@@ -153,6 +174,7 @@ final class FindBar: NSView, NSSearchFieldDelegate {
 	// MARK: Actions
 
 	func controlTextDidChange(_ note: Notification) {
+		fitFields()
 		if note.object as? NSTextField === findField {
 			controller.origin = controller.editor.selections.primary.range.lowerBound
 			controller.query.text = findField.stringValue

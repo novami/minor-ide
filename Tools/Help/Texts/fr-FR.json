@@ -107,7 +107,7 @@
 		},
 		"commentsAndBrackets": {
 			"title": "Commentaires et parenthèses",
-			"p1": "<b>Commenter la sélection</b> (⌘/) commente ou décommente les lignes sélectionnées avec le style de commentaire du langage. Les parenthèses et les guillemets se ferment tout seuls, taper un caractère fermant passe par-dessus et le texte sélectionné est entouré. Retour entre des parenthèses indente la nouvelle ligne. Rien de tout cela ne se produit dans les chaînes ni les commentaires."
+			"p1": "<b>Commenter la sélection</b> (⌘/) commente ou décommente les lignes sélectionnées avec le style de commentaire du langage. Retour conserve l’indentation et l’augmente après une parenthèse ouvrante, et une parenthèse fermante tapée sur une ligne vide recule d’un niveau. Rien n’est ajouté que vous n’ayez tapé."
 		},
 		"codeFolding": {
 			"title": "Repli du code",

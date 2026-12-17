@@ -36,58 +36,56 @@ final class GitChangesTests: XCTestCase {
 		try git.discard(change, in: root, trash: { try FileManager.default.removeItem(at: $0) }).get()
 	}
 
-	func testStageAndUnstageOneHunk() throws {
+	func testPartialStage() throws {
 		let base = (1...30).map { "line \($0)" }
-		try write("h.txt", base.joined(separator: "\n") + "\n")
+		func text(_ lines: [String]) -> String { lines.joined(separator: "\n") + "\n" }
+		try write("h.txt", text(base))
 		_ = try git.stage(["h.txt"], in: root).get()
 		_ = try git.commit(message: "base", amend: false, in: root).get()
 		var edited = base
 		edited[1] = "first"
-		edited[27] = "last"
-		try write("h.txt", edited.joined(separator: "\n") + "\n")
+		edited.insert("added", at: 15)
+		edited[28] = "last"
+		try write("h.txt", text(edited))
+		func current() throws -> (GitChange, PartialStage) {
+			let change = try XCTUnwrap(changes().first)
+			return (change, try XCTUnwrap(git.partialStage(of: change, in: root)))
+		}
+		func toggle(_ index: Int) throws {
+			let (change, stage) = try current()
+			_ = try git.toggle(stage.regions[index], of: change, in: root).get()
+		}
 
-		let open = try git.hunks(of: "h.txt", staged: false, in: root).get()
-		XCTAssertEqual(open.hunks.count, 2)
-		_ = try git.apply(open.hunks[1], of: open, staged: false, in: root).get()
-		var half = base
-		half[27] = "last"
-		XCTAssertEqual(git.contents(path: "h.txt", at: "", in: root), Data((half.joined(separator: "\n") + "\n").utf8))
-		XCTAssertEqual(read("h.txt"), edited.joined(separator: "\n") + "\n")
-
-		let staged = try git.hunks(of: "h.txt", staged: true, in: root).get()
-		XCTAssertEqual(staged.hunks.count, 1)
-		_ = try git.apply(staged.hunks[0], of: staged, staged: true, in: root).get()
-		XCTAssertEqual(git.contents(path: "h.txt", at: "", in: root), git.headContents(path: "h.txt", in: root))
-		// A hunk the index no longer matches fails instead of staging something else.
-		if case .success = git.apply(open.hunks[1], of: open, staged: true, in: root) { XCTFail("unstaged a missing hunk") }
+		XCTAssertEqual(try current().1.regions.map(\.state), [.none, .none, .none])
+		try toggle(1)
+		var middle = base
+		middle.insert("added", at: 15)
+		XCTAssertEqual(git.contents(path: "h.txt", at: "", in: root), Data(text(middle).utf8))
+		try toggle(2)
+		XCTAssertEqual(try current().1.regions.map(\.state), [.none, .full, .full])
+		// A staged line edited again is only partly in the commit.
+		edited[28] = "later"
+		try write("h.txt", text(edited))
+		XCTAssertEqual(try current().1.regions.map(\.state), [.none, .full, .partial])
+		try toggle(0)
+		XCTAssertEqual(try current().1.regions.map(\.state), [.full, .full, .partial])
+		try toggle(2)
+		XCTAssertEqual(try changes().map(\.staging), [.full])
+		for index in 0..<3 { try toggle(index) }
+		XCTAssertEqual(try changes().map(\.staging), [.none])
+		XCTAssertEqual(read("h.txt"), text(edited))
 	}
 
-	func testSplitHunk() throws {
-		let base = (1...20).map { "line \($0)" }
-		try write("s.txt", base.joined(separator: "\n") + "\n")
-		_ = try git.stage(["s.txt"], in: root).get()
-		_ = try git.commit(message: "base", amend: false, in: root).get()
-		var edited = base
-		edited[3] = "four"
-		edited[6] = "seven"
-		edited.remove(at: 9)
-		try write("s.txt", edited.joined(separator: "\n") + "\n")
-
-		let open = try git.hunks(of: "s.txt", staged: false, in: root).get()
-		XCTAssertEqual(open.hunks.count, 1)
-		let parts = open.splitting(at: 0)
-		XCTAssertEqual(parts.hunks.count, 3)
-		// One hunk with a single change cannot be split further.
-		XCTAssertEqual(GitHunks.split(parts.hunks[0]), [parts.hunks[0]])
-		_ = try git.apply(parts.hunks[1], of: parts, staged: false, in: root).get()
-		var one = base
-		one[6] = "seven"
-		XCTAssertEqual(git.contents(path: "s.txt", at: "", in: root), Data((one.joined(separator: "\n") + "\n").utf8))
-		// What is left in the index can be taken out again, and the file stays as edited.
-		let staged = try git.hunks(of: "s.txt", staged: true, in: root).get()
-		_ = try git.apply(staged.hunks[0], of: staged, staged: true, in: root).get()
-		XCTAssertEqual(git.contents(path: "s.txt", at: "", in: root), git.headContents(path: "s.txt", in: root))
-		XCTAssertEqual(read("s.txt"), edited.joined(separator: "\n") + "\n")
+	func testPartialStageOfANewFile() throws {
+		try write("n.txt", "a\nb")
+		var change = try XCTUnwrap(changes().first)
+		var stage = try XCTUnwrap(git.partialStage(of: change, in: root))
+		_ = try git.toggle(try XCTUnwrap(stage.regions.first), of: change, in: root).get()
+		XCTAssertEqual(try changes().map(\.kind), [.added])
+		change = try XCTUnwrap(changes().first)
+		stage = try XCTUnwrap(git.partialStage(of: change, in: root))
+		_ = try git.toggle(try XCTUnwrap(stage.regions.first), of: change, in: root).get()
+		XCTAssertEqual(try changes().map(\.kind), [.untracked])
 	}
 
 	func testStageUnstageAndCommit() throws {

@@ -42,36 +42,25 @@ final class LanguageCommandTests: XCTestCase {
 		XCTAssertEqual(php.rope.string, "<?php\n// $a = 1;\n?>\n<!-- <b>x</b> -->")
 	}
 
-	func testPairsWrapAndTypeOver() {
+	func testNothingIsAddedThatWasNotTyped() {
 		let e = editor("f", .go)
-		type(e, "(")
-		XCTAssertTrue(e.rope.string == "f()" && e.caret == 2)
-		type(e, "\"")
-		XCTAssertTrue(e.rope.string == "f(\"\")" && e.caret == 3)
-		type(e, "a\"")
-		XCTAssertTrue(e.rope.string == "f(\"a\")" && e.caret == 5)
-		type(e, ")")
-		XCTAssertTrue(e.rope.string == "f(\"a\")" && e.caret == 6)
-		// Wrapping keeps the inner text selected.
-		e.setSelections(SelectionSet([Selection(anchor: 3, head: 4)]))
-		type(e, "[")
-		XCTAssertTrue(e.rope.string == "f(\"[a]\")" && e.selections.primary.range == 4..<5)
-	}
-
-	func testNoPairsInsideStringsOrAfterWords() {
-		let e = editor("s := \"x  y\"", .go, caret: 8)
-		type(e, "(")
-		XCTAssertEqual(e.rope.string, "s := \"x ( y\"")
-		let words = editor("don", .php)
-		type(words, "'")
-		XCTAssertEqual(words.rope.string, "don'")
-	}
-
-	func testBackspaceDeletesEmptyPair() {
-		let e = editor("x", .go)
-		type(e, "[")
+		type(e, "([\"")
+		XCTAssertEqual(e.rope.string, "f([\"")
 		e.doCommand(by: #selector(NSResponder.deleteBackward(_:)))
-		XCTAssertEqual(e.rope.string, "x")
+		XCTAssertEqual(e.rope.string, "f([")
+		// Typing before a closing bracket adds one, it is not typed over.
+		let before = editor("a)", .go, caret: 1)
+		type(before, ")")
+		XCTAssertEqual(before.rope.string, "a))")
+	}
+
+	func testEnterInTheMiddleOfALineAndAfterACommentedBracket() {
+		let e = editor("\tfoo  bar", .go, caret: 4)
+		e.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+		XCTAssertEqual(e.rope.string, "\tfoo\n\tbar")
+		let comment = editor("if x { // why", .go)
+		comment.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+		XCTAssertEqual(comment.rope.string, "if x { // why\n\t")
 	}
 
 	func testEnterIndentsAfterBracketAndSplitsPair() {

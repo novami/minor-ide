@@ -1,7 +1,7 @@
 import AppKit
 
-/// Commands that need the language: comments, bracket and quote pairs, smart indentation.
-/// They look at the lexer's tokens, so nothing pairs or indents inside strings and comments.
+/// Commands that need the language: comments, closing brackets, smart indentation.
+/// They look at the lexer's tokens, so nothing indents inside strings and comments.
 extension EditorView {
 	/// Kind of the token around `offset` (strictly inside it), nil in plain code.
 	func tokenKind(around offset: Int) -> TokenKind? {
@@ -19,6 +19,14 @@ extension EditorView {
 		let column = offset - 1 - rope.offset(ofLine: line)
 		let kind = highlighter.tokens(line: line, in: rope).first { $0.start <= column && column < $0.end }?.kind
 		return kind == .string || kind == .comment || kind == .escape
+	}
+
+	/// Kind of the token holding the byte before `offset`.
+	private func tokenKind(endingAt offset: Int) -> TokenKind? {
+		guard offset > 0, let highlighter else { return nil }
+		let line = rope.line(containing: offset - 1)
+		let column = offset - 1 - rope.offset(ofLine: line)
+		return highlighter.tokens(line: line, in: rope).first { $0.start <= column && column < $0.end }?.kind
 	}
 
 	private func inStringOrComment(_ offset: Int) -> Bool {
@@ -97,86 +105,32 @@ extension EditorView {
 		return [(start..<start, String(decoding: open, as: UTF8.self) + " "), (end..<end, " " + String(decoding: close, as: UTF8.self))]
 	}
 
-	// MARK: Pairs
+	// MARK: Brackets
 
 	private func closing(for open: UInt8) -> UInt8? {
-		guard let language else { return nil }
-		if let pair = language.brackets.first(where: { $0.open == open }) { return pair.close }
-		return language.quotes.contains(open) ? open : nil
+		language?.brackets.first { $0.open == open }?.close
 	}
 
-	private func isClosingBracket(_ b: UInt8) -> Bool {
-		language?.brackets.contains { $0.close == b } ?? false
-	}
-
-	/// Typing a bracket or quote: wraps a selection, inserts the pair, types over the closing
-	/// character, or outdents a closing bracket on an otherwise empty line. False when the
-	/// character is not special here (the caller inserts it).
-	func typePairCharacter(_ c: UInt8) -> Bool {
-		guard let language else { return false }
-		let isQuote = language.quotes.contains(c)
-		let close = closing(for: c)
-		guard close != nil || isClosingBracket(c) else { return false }
-		enum Plan { case insert, wrap, pair, over, outdent(Range<Int>, String) }
-		let plans: [Plan] = selections.all.map { s in
-			if !s.isEmpty { return close != nil ? .wrap : .insert }
-			let p = s.head, next = byte(at: p), prev = byte(before: p)
-			if (isClosingBracket(c) || isQuote) && next == c && prev != 0x5C { return .over }
-			if close != nil, !inStringOrComment(p) {
-				let nextOK = next == 0 || next == 0x0A || EditorBytes.isWhitespace(next) || isClosingBracket(next) || next == 0x2C || next == 0x3B
-				let prevOK = !isQuote || !(EditorBytes.isIdentifier(prev) || prev == c || prev == 0x5C)
-				if nextOK && prevOK { return .pair }
-			}
-			if isClosingBracket(c) {
-				let lineStart = rope.offset(ofLine: rope.line(containing: p))
-				let before = rope.bytes(in: lineStart..<p)
-				if !before.isEmpty && before.allSatisfy(EditorBytes.isWhitespace) {
-					var indent = String(decoding: before, as: UTF8.self)
-					if indent.hasSuffix("\t") { indent.removeLast() } else { indent = String(indent.dropLast(min(indent.count, max(1, format.indentSize)))) }
-					return .outdent(lineStart..<p, indent)
-				}
-			}
-			return .insert
-		}
-		let text = String(UnicodeScalar(c))
-		let closeText = close.map { String(UnicodeScalar($0)) } ?? ""
+	/// A closing bracket typed on an otherwise blank line moves one level out. Nothing is ever
+	/// added that was not typed. False when the character is not such a bracket (the caller
+	/// inserts it).
+	func typeClosingBracket(_ c: UInt8) -> Bool {
+		guard language?.brackets.contains(where: { $0.close == c }) == true,
+		      selections.all.allSatisfy(\.isEmpty) else { return false }
 		var edits: [(Range<Int>, String)] = []
-		for (s, plan) in zip(selections.all, plans) {
-			switch plan {
-			case .insert: edits.append((s.range, text))
-			case .wrap:
-				edits.append((s.range.lowerBound..<s.range.lowerBound, text))
-				edits.append((s.range.upperBound..<s.range.upperBound, closeText))
-			case .pair: edits.append((s.head..<s.head, text + closeText))
-			case .over: break
-			case .outdent(let range, let indent): edits.append((range, indent + text))
-			}
+		for s in selections.all {
+			let p = s.head, lineStart = rope.offset(ofLine: rope.line(containing: p))
+			let before = rope.bytes(in: lineStart..<p)
+			guard !before.isEmpty, before.allSatisfy(EditorBytes.isWhitespace) else { return false }
+			var indent = String(decoding: before, as: UTF8.self)
+			if indent.hasSuffix("\t") { indent.removeLast() } else { indent = String(indent.dropLast(min(indent.count, max(1, format.indentSize)))) }
+			edits.append((lineStart..<p, indent + String(UnicodeScalar(c))))
 		}
 		let primary = selections.primaryIndex
-		let after: (ChangeSet) -> SelectionSet = { cs in
-			SelectionSet(zip(self.selections.all, plans).map { s, plan in
-				switch plan {
-				case .insert, .outdent: return Selection(caret: cs.map(s.range.upperBound, bias: .after))
-				case .wrap:
-					let lower = cs.map(s.range.lowerBound, bias: .after), upper = cs.map(s.range.upperBound, bias: .before)
-					return s.isReversed ? Selection(anchor: upper, head: lower) : Selection(anchor: lower, head: upper)
-				case .pair: return Selection(caret: cs.map(s.head, bias: .before) + 1)
-				case .over: return Selection(caret: cs.map(s.head, bias: .after) + 1)
-				}
-			}, primary: primary)
-		}
-		if edits.isEmpty {
-			setSelections(after(ChangeSet([])))
-		} else {
-			apply(ChangeSet(edits), kind: .typing, selectionsAfter: after)
+		apply(ChangeSet(edits), kind: .typing) { cs in
+			SelectionSet(edits.map { Selection(caret: cs.map($0.0.upperBound, bias: .after)) }, primary: primary)
 		}
 		return true
-	}
-
-	/// Range of an empty pair around the caret ("(|)", "'|'"), deleted together by Backspace.
-	func emptyPair(around p: Int) -> Range<Int>? {
-		guard language != nil, p > 0, let close = closing(for: byte(before: p)), byte(at: p) == close else { return nil }
-		return (p - 1)..<(p + 1)
 	}
 
 	// MARK: Indentation
@@ -190,7 +144,10 @@ extension EditorView {
 			let lineStart = rope.offset(ofLine: rope.line(containing: p))
 			let indent = String(decoding: rope.bytes(in: lineStart..<p).prefix { $0 == 0x20 || $0 == 0x09 }, as: UTF8.self)
 			var before = p
-			while before > lineStart && EditorBytes.isWhitespace(byte(before: before)) { before -= 1 }
+			// A comment after a bracket does not hide it.
+			while before > lineStart && (EditorBytes.isWhitespace(byte(before: before)) || tokenKind(endingAt: before) == .comment) {
+				before -= 1
+			}
 			let prev = byte(before: before)
 			let opens = language?.brackets.contains { $0.open == prev } ?? false
 			let deeper = !inStringOrComment(before) && (opens || (language?.indentAfterColon == true && prev == 0x3A))
@@ -200,7 +157,9 @@ extension EditorView {
 			if deeper, opens, byte(at: after) == closing(for: prev) {
 				plans.append((p..<after, first + "\n" + indent, first.utf8.count))
 			} else {
-				plans.append((s.range, first, first.utf8.count))
+				// Spaces in front of the moved text would add to its indentation.
+				let moved = rope.bytes(in: lineStart..<p).contains { !EditorBytes.isWhitespace($0) }
+				plans.append((moved ? p..<after : s.range, first, first.utf8.count))
 			}
 		}
 		apply(ChangeSet(plans.map { ($0.range, $0.text) }), kind: .other) { cs in

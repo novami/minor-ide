@@ -24,4 +24,13 @@ final class MinorIDETests: XCTestCase {
         XCTAssertEqual(tree[0].staging, .partial)
         XCTAssertEqual(tree[0].changes.count, 2)
     }
+
+    func testGitTreeKeepsUntrackedFilesInAGroupAtTheBottom() {
+        let changes = [GitChange(path: "a/new.txt", original: nil, kind: .untracked, staging: .none, isSubmodule: false),
+                       GitChange(path: "a/old.txt", original: nil, kind: .modified, staging: .none, isSubmodule: false)]
+        let tree = GitNode.grouped(changes)
+        XCTAssertEqual(tree.map(\.changes.count), [1, 1])
+        XCTAssertEqual(tree.last?.path, GitNode.unversioned)
+        XCTAssertNotEqual(tree[0].path, tree[1].children[0].path)
+    }
 }

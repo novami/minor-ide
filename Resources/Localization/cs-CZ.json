@@ -154,7 +154,6 @@
 		"onlyInSecond": "Jen ve druhé",
 		"previousChange": "Předchozí změna",
 		"revertChange": "Vrátit původní řádky",
-		"sideBySide": "Vedle sebe",
 		"status": "Stav",
 		"versionsIdentical": "Verze jsou stejné.",
 		"withBranch": "Porovnat s větví",
@@ -520,7 +519,8 @@
 		"pushing": "Probíhá push…",
 		"message": "Zpráva commitu",
 		"branchName": "Název větve",
-		"committed": "Poslední commit"
+		"committed": "Poslední commit",
+		"unversioned": "Neverzované"
 	},
 	"gitGutter": {
 		"addedLines": "Přidané řádky",
@@ -555,16 +555,6 @@
 		"information": "Informace",
 		"parameterInfo": "Informace o parametrech",
 		"warning": "Varování"
-	},
-	"hunks": {
-		"failed": "Git to nedokázal.",
-		"include": "Zahrnout",
-		"included": "Zahrnuto",
-		"menu": "Zahrnout části do commitu",
-		"none": "Tento soubor nemá textové změny, které by šlo rozdělit na části.",
-		"notIncluded": "Nezahrnuto",
-		"remove": "Odebrat",
-		"split": "Rozdělit"
 	},
 	"interactiveRebase": {
 		"actionDrop": "Zahodit (drop)",
