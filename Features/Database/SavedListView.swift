@@ -76,16 +76,14 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 	private let list: SavedList
 	private let project: Project
 	private var rows: [SavedRow] = []
-	private let table = NSTableView()
+	private let table = Table()
 	private let scroll = NSScrollView()
-	private let bar = NSStackView()
-	private let removeButton: NSButton
+	private let header = NSStackView()
 	private var empty: NSView?
 
 	init(_ list: SavedList, project: Project) {
 		self.list = list
 		self.project = project
-		removeButton = NSButton(image: (NSImage(named: NSImage.removeTemplateName) ?? NSImage()), target: nil, action: nil)
 		super.init(frame: .zero)
 		let column = NSTableColumn(identifier: .init("db"))
 		table.addTableColumn(column)
@@ -105,32 +103,33 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 		scroll.autohidesScrollers = true
 		scroll.drawsBackground = false
 
-		let add = NSButton(image: (NSImage(named: NSImage.addTemplateName) ?? NSImage()), target: self, action: #selector(add(_:)))
-		add.toolTip = list.addTitle
-		removeButton.target = self
-		removeButton.action = #selector(delete(_:))
-		removeButton.toolTip = list.deleteTitle
-		for b in [add, removeButton] {
-			b.bezelStyle = .smallSquare
-			b.isBordered = false
-			b.widthAnchor.constraint(equalToConstant: 24).isActive = true
-		}
-		bar.setViews([add, removeButton], in: .leading)
-		bar.spacing = 0
-		bar.edgeInsets = NSEdgeInsets(top: 2, left: 6, bottom: 4, right: 6)
+		table.onDelete = { [weak self] in self?.delete(nil) }
 
-		for v in [scroll, bar] as [NSView] {
+		let title = NSTextField(labelWithString: list.label)
+		title.font = .systemFont(ofSize: 13, weight: .semibold)
+		title.lineBreakMode = .byTruncatingTail
+		title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+		let add = addButton(title: Strings.common.add)
+		add.image = NSImage.symbol("plus", nil)
+		add.imagePosition = .imageLeading
+		add.toolTip = list.addTitle
+		add.setAccessibilityLabel(list.addTitle)
+		header.setViews([title], in: .leading)
+		header.setViews([add], in: .trailing)
+		header.edgeInsets = NSEdgeInsets(top: 6, left: 10, bottom: 2, right: 10)
+
+		for v in [header, scroll] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			addSubview(v)
 		}
 		NSLayoutConstraint.activate([
-			scroll.topAnchor.constraint(equalTo: topAnchor),
+			header.topAnchor.constraint(equalTo: topAnchor),
+			header.leadingAnchor.constraint(equalTo: leadingAnchor),
+			header.trailingAnchor.constraint(equalTo: trailingAnchor),
+			scroll.topAnchor.constraint(equalTo: header.bottomAnchor),
 			scroll.leadingAnchor.constraint(equalTo: leadingAnchor),
 			scroll.trailingAnchor.constraint(equalTo: trailingAnchor),
-			bar.topAnchor.constraint(equalTo: scroll.bottomAnchor),
-			bar.leadingAnchor.constraint(equalTo: leadingAnchor),
-			bar.trailingAnchor.constraint(equalTo: trailingAnchor),
-			bar.bottomAnchor.constraint(equalTo: bottomAnchor),
+			scroll.bottomAnchor.constraint(equalTo: bottomAnchor),
 		])
 		NotificationCenter.default.addObserver(self, selector: #selector(reload), name: list.didChange, object: nil)
 		project.onTrustChange.append { [weak self] in self?.reload() }
@@ -147,13 +146,12 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 		if let selected, let row = rows.firstIndex(where: { $0.id == selected }) {
 			table.selectRowIndexes([row], byExtendingSelection: false)
 		}
-		removeButton.isEnabled = table.selectedRow >= 0
 		scroll.isHidden = rows.isEmpty
-		bar.isHidden = rows.isEmpty
+		header.isHidden = rows.isEmpty
 		empty?.removeFromSuperview()
 		empty = nil
 		guard rows.isEmpty else { return }
-		let button = NSButton(title: list.addTitle, target: self, action: #selector(add(_:)))
+		let button = addButton(title: list.addTitle)
 		let state = PanelView.emptyState(title: list.emptyTitle, text: list.emptyText, button: button)
 		state.translatesAutoresizingMaskIntoConstraints = false
 		addSubview(state)
@@ -163,6 +161,12 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 			state.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
 		])
 		empty = state
+	}
+
+	private func addButton(title: String) -> NSButton {
+		let button = NSButton(title: title, target: self, action: #selector(add(_:)))
+		button.bezelColor = .controlAccentColor
+		return button
 	}
 
 	/// The right-clicked row, else the selected one.
@@ -192,7 +196,17 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 	}
 
 	@objc private func delete(_ sender: Any?) {
-		guard let window, let c = clicked else { return }
+		guard let c = clicked else { return }
+		confirmDelete(c)
+	}
+
+	@objc private func trashClicked(_ sender: NSButton) {
+		let row = table.row(for: sender)
+		if rows.indices.contains(row) { confirmDelete(rows[row]) }
+	}
+
+	private func confirmDelete(_ c: SavedRow) {
+		guard let window else { return }
 		let alert = NSAlert()
 		alert.messageText = Strings.savedList.deleteConfirmation(name: c.name)
 		alert.informativeText = list.deleteText
@@ -233,10 +247,6 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 
 	func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
 
-	func tableViewSelectionDidChange(_ notification: Notification) {
-		removeButton.isEnabled = table.selectedRow >= 0
-	}
-
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
 		let c = rows[row]
 		let icon = NSImageView(image: NSImage.symbol(c.symbol, nil))
@@ -255,22 +265,69 @@ final class SavedListView: NSView, NSTableViewDataSource, NSTableViewDelegate, N
 		text.orientation = .vertical
 		text.alignment = .leading
 		text.spacing = 0
-		let cell = NSTableCellView()
+		let trash = NSButton(image: NSImage.symbol("trash", list.deleteTitle), target: self, action: #selector(trashClicked(_:)))
+		trash.isBordered = false
+		trash.symbolConfiguration = .init(pointSize: 14, weight: .regular)
+		trash.contentTintColor = .systemRed
+		trash.toolTip = list.deleteTitle
+		let cell = Cell(trash: trash)
 		cell.textField = name
 		cell.imageView = icon
 		let row = NSStackView(views: [icon, text])
 		row.spacing = 6
 		row.translatesAutoresizingMaskIntoConstraints = false
 		cell.addSubview(row)
+		trash.translatesAutoresizingMaskIntoConstraints = false
+		cell.addSubview(trash)
 		NSLayoutConstraint.activate([
 			row.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 2),
-			row.trailingAnchor.constraint(lessThanOrEqualTo: cell.trailingAnchor),
+			row.trailingAnchor.constraint(lessThanOrEqualTo: trash.leadingAnchor, constant: -4),
+			trash.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -2),
+			trash.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+			trash.widthAnchor.constraint(equalToConstant: 24),
 			row.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
 			icon.widthAnchor.constraint(equalToConstant: MinorMetrics.iconSize),
 		])
 		text.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		cell.setAccessibilityLabel(c.name + ", " + detail)
+		cell.setAccessibilityCustomActions([NSAccessibilityCustomAction(name: list.deleteTitle) { [weak self] in
+			self?.confirmDelete(c)
+			return true
+		}])
 		return cell
+	}
+}
+
+extension SavedListView {
+	/// ⌫ removes the selected row, as the trash button under the mouse does.
+	private final class Table: NSTableView {
+		var onDelete: (() -> Void)?
+
+		override func keyDown(with event: NSEvent) {
+			guard event.specialKey == .delete || event.specialKey == .deleteForward, selectedRow >= 0 else {
+				return super.keyDown(with: event)
+			}
+			onDelete?()
+		}
+	}
+
+	/// A row that shows its trash button under the mouse.
+	private final class Cell: NSTableCellView {
+		private let trash: NSButton
+
+		init(trash: NSButton) {
+			self.trash = trash
+			super.init(frame: .zero)
+			trash.alphaValue = 0
+			addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect],
+			                               owner: self))
+		}
+
+		@available(*, unavailable)
+		required init?(coder: NSCoder) { fatalError("not supported") }
+
+		override func mouseEntered(with event: NSEvent) { trash.alphaValue = 1 }
+		override func mouseExited(with event: NSEvent) { trash.alphaValue = 0 }
 	}
 }
 
