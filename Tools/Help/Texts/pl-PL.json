@@ -163,7 +163,7 @@
 		"nav": "Strona główna pomocy",
 		"h1": "Format pliku i ustawienia",
 		"intro": {
-			"p1": "Pasek stanu pod edytorem pokazuje położenie kursora, język oraz sposób zapisu pliku: zakończenia wierszy, wcięcia i kodowanie. Kliknij którekolwiek z trzech ostatnich, aby zmienić je dla bieżącego pliku. Istniejący plik zachowuje swoje zakończenia wierszy i wcięcia."
+			"p1": "Pasek stanu pod edytorem pokazuje położenie kursora, język oraz sposób zapisu pliku: zakończenia wierszy, wcięcia i kodowanie. Kliknij którekolwiek z trzech ostatnich, aby zmienić je dla bieżącego pliku. Istniejący plik zachowuje końce wierszy i wcięcia bez względu na ustawienia. Po wybraniu innych wcięć aplikacja najpierw pyta, czy sformatować na nowo cały plik."
 		},
 		"formatMenu": {
 			"title": "Menu Format",
@@ -175,7 +175,7 @@
 			"li1": "Twoich ustawieniach: <b>MinorIDE › Ustawienia…</b> (⌘,), karta <b>Formatowanie</b>, dla wszystkich języków lub jednego (zapisane w <code>settings.json</code>, który pokazuje <b>Otwórz settings.json</b>).",
 			"li2": "projekcie: <code>.minoride/settings.json</code> w folderze projektu.",
 			"li3": "plikach <code>.editorconfig</code>.",
-			"p2": "Zmiany w którymkolwiek z tych plików obowiązują otwarte pliki od razu. Plik, którego format zmieniłeś w menu Format, zachowuje Twój wybór.",
+			"p2": "Zmiany w tych plikach od razu działają na otwarte pliki. Plik z wcięciami zachowuje własne, a plik, którego format zmieniono w menu Format, zachowuje ten wybór.",
 			"p3": "Jeśli tekst zawiera znaki, których kodowanie pliku nie potrafi zapisać (na przykład € w ISO-8859-2), MinorIDE pyta przed zapisem i proponuje zapisanie pliku w UTF-8."
 		},
 		"tools": {

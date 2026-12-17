@@ -455,7 +455,10 @@
 			"one": "{count} espace",
 			"other": "{count} espaces"
 		},
-		"tabs": "Tabulations"
+		"tabs": "Tabulations",
+		"reformatQuestion": "Reformater l’indentation de tout le fichier ?",
+		"reformatDetail": "Le fichier est indenté autrement. Toutes les lignes sont réécrites avec la nouvelle indentation, Annuler la frappe les rétablit. Annuler laisse le fichier et son réglage tels quels.",
+		"reformat": "Reformater"
 	},
 	"git": {
 		"abortMergeDetail": "Les fichiers retrouvent leur état d’avant la fusion.",

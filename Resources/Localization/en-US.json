@@ -559,7 +559,10 @@
 			"one": "{count} space",
 			"other": "{count} spaces"
 		},
-		"tabs": "Tabs"
+		"tabs": "Tabs",
+		"reformatQuestion": "Reformat the indentation of the whole file?",
+		"reformatDetail": "The file is indented differently. Every line is rewritten to the new indentation, Undo takes it back. Cancel keeps the file and its setting as they are.",
+		"reformat": "Reformat"
 	},
 	"git": {
 		"abortMerge": "Abort Merge",

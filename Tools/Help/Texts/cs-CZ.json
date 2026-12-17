@@ -163,7 +163,7 @@
 		"nav": "Obsah nápovědy",
 		"h1": "Formát souborů a nastavení",
 		"intro": {
-			"p1": "Stavový řádek pod editorem ukazuje pozici kurzoru, jazyk a jak se soubor uloží: konce řádků, odsazení a kódování. Kliknutím na kteroukoli z posledních tří ji pro aktuální soubor změníte. Existující soubor si drží své konce řádků i odsazení."
+			"p1": "Stavový řádek pod editorem ukazuje pozici kurzoru, jazyk a jak se soubor uloží: konce řádků, odsazení a kódování. Kliknutím na kteroukoli z posledních tří ji pro aktuální soubor změníte. Existující soubor si ponechá konce řádků i odsazení bez ohledu na nastavení. Při volbě jiného odsazení se aplikace nejdřív zeptá, zda přeformátovat celý soubor."
 		},
 		"formatMenu": {
 			"title": "Menu Formát",
@@ -175,7 +175,7 @@
 			"li1": "uživatelském nastavení: <b>MinorIDE › Nastavení…</b> (⌘,), karta <b>Formát</b>, pro všechny jazyky nebo jeden jazyk (ukládá se do <code>settings.json</code>, který ukáže <b>Otevřít settings.json</b>).",
 			"li2": "projektu: <code>.minoride/settings.json</code> ve složce projektu.",
 			"li3": "souborech <code>.editorconfig</code>.",
-			"p2": "Změna kteréhokoli z těchto souborů se hned projeví v otevřených souborech. Soubor, jehož formát jste změnili v menu Formát, si vaši volbu ponechá.",
+			"p2": "Změny kteréhokoli z těchto souborů se hned projeví v otevřených souborech. Odsazený soubor si ponechá své odsazení a soubor, jehož formát jste změnili v nabídce Formát, si ponechá vaši volbu.",
 			"p3": "Pokud text obsahuje znaky, které kódování souboru neumí uložit (například € v ISO-8859-2), MinorIDE se před uložením zeptá a nabídne uložení v UTF-8."
 		},
 		"tools": {

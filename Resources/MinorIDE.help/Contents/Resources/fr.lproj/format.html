@@ -11,7 +11,7 @@
 <nav><a href="index.html">Accueil de l’aide</a></nav>
 <main>
 <h1>Format de fichier et réglages</h1>
-<p>La barre d’état sous l’éditeur affiche la position du curseur, le langage et la façon dont le fichier sera enregistré : fins de ligne, indentation et encodage. Cliquez sur l’un des trois derniers pour le modifier dans le fichier actuel. Un fichier existant conserve ses fins de ligne et son indentation.</p>
+<p>La barre d’état sous l’éditeur affiche la position du curseur, le langage et la façon dont le fichier sera enregistré : fins de ligne, indentation et encodage. Cliquez sur l’un des trois derniers pour le modifier dans le fichier actuel. Un fichier existant conserve ses fins de ligne et son indentation, quels que soient les réglages. Si vous choisissez une autre indentation, l’application demande d’abord s’il faut reformater tout le fichier.</p>
 <h2>Menu Format</h2>
 <p>Modifie les <b>Fins de ligne</b>, l’<b>Indentation</b> et la <b>Largeur de tabulation</b> du fichier actuel. Un fichier aux fins de ligne mixtes est affiché comme <i>Mixtes</i> et uniformisé à l’enregistrement.</p>
 <h2>Valeurs par défaut et réglages</h2>
@@ -21,7 +21,7 @@
 <li>le projet : <code>.minoride/settings.json</code> dans le dossier du projet.</li>
 <li>les fichiers <code>.editorconfig</code>.</li>
 </ol>
-<p>Les modifications de l’un de ces fichiers s’appliquent immédiatement aux fichiers ouverts. Un fichier dont vous avez changé le format dans le menu Format conserve votre choix.</p>
+<p>Les modifications de ces fichiers s’appliquent aussitôt aux fichiers ouverts. Un fichier indenté garde son indentation, et un fichier dont vous avez changé le format dans le menu Format garde votre choix.</p>
 <p>Si le texte contient des caractères que l’encodage du fichier ne peut pas stocker (par exemple € en ISO-8859-2), MinorIDE demande avant d’enregistrer et propose d’enregistrer le fichier en UTF-8.</p>
 <h2>Outils</h2>
 <p><b>MinorIDE › Réglages…</b>, onglet <b>Outils</b>, indique quels outils externes (git, go, gopls, php…) ont été trouvés, avec leurs versions, et comment installer un outil manquant. MinorIDE les trouve avec le PATH de votre shell de connexion, si bien que les outils installés avec Homebrew fonctionnent même lorsque MinorIDE est ouvert depuis le Finder.</p>

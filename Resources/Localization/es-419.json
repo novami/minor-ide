@@ -454,7 +454,10 @@
 			"one": "{count} espacio",
 			"other": "{count} espacios"
 		},
-		"tabs": "Tabuladores"
+		"tabs": "Tabuladores",
+		"reformatQuestion": "¿Reformatear la sangría de todo el archivo?",
+		"reformatDetail": "El archivo tiene otra sangría. Todas las líneas se reescriben con la nueva y Deshacer lo revierte. Cancelar deja el archivo y su ajuste como están.",
+		"reformat": "Reformatear"
 	},
 	"git": {
 		"abortMergeDetail": "Los archivos vuelven a su estado anterior a la fusión.",

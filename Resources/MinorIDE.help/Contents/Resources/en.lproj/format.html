@@ -11,7 +11,7 @@
 <nav><a href="index.html">Help home</a></nav>
 <main>
 <h1>File format and settings</h1>
-<p>The status bar under the editor shows the cursor position, the language and how the file will be saved: line endings, indentation and encoding. Click any of the last three to change it for the current file. An existing file keeps its line endings and indentation.</p>
+<p>The status bar under the editor shows the cursor position, the language and how the file will be saved: line endings, indentation and encoding. Click any of the last three to change it for the current file. An existing file keeps its line endings and indentation, whatever the settings say. Choosing another indentation for it asks first whether to reformat the whole file.</p>
 <h2>Format menu</h2>
 <p>Change <b>Line Endings</b>, <b>Indentation</b> and <b>Tab Width</b> of the current file. A file with mixed line endings is shown as <i>Mixed</i> and is unified when saved.</p>
 <h2>Defaults and settings</h2>
@@ -21,7 +21,7 @@
 <li>the project: <code>.minoride/settings.json</code> in the project folder.</li>
 <li><code>.editorconfig</code> files.</li>
 </ol>
-<p>Changes to any of these files apply to open files at once. A file whose format you changed in the Format menu keeps your choice.</p>
+<p>Changes to any of these files apply to open files at once. An indented file keeps its own indentation, and a file whose format you changed in the Format menu keeps your choice.</p>
 <p>If the text contains characters the file’s encoding can’t store (for example € in ISO-8859-2), MinorIDE asks before saving and offers to save the file in UTF-8 instead.</p>
 <h2>Tools</h2>
 <p><b>MinorIDE › Settings…</b>, tab <b>Tools</b>, shows which external tools (git, go, gopls, php…) were found, with their versions, and how to install a missing one. MinorIDE finds them with the PATH of your login shell, so tools installed with Homebrew work even when MinorIDE is opened from the Finder.</p>

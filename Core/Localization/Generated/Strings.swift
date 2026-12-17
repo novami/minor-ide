@@ -563,7 +563,10 @@ nonisolated extension L10n {
 				"one": "{count} space",
 				"other": "{count} spaces"
 			},
-			"tabs": "Tabs"
+			"tabs": "Tabs",
+			"reformatQuestion": "Reformat the indentation of the whole file?",
+			"reformatDetail": "The file is indented differently. Every line is rewritten to the new indentation, Undo takes it back. Cancel keeps the file and its setting as they are.",
+			"reformat": "Reformat"
 		},
 		"git": {
 			"abortMerge": "Abort Merge",
@@ -1750,6 +1753,9 @@ nonisolated public enum Strings {
 		public static var lineEndingCRLF: String { L10n.string("format.lineEndingCRLF") }
 		public static var lineEndingLF: String { L10n.string("format.lineEndingLF") }
 		public static var plainText: String { L10n.string("format.plainText") }
+		public static var reformat: String { L10n.string("format.reformat") }
+		public static var reformatDetail: String { L10n.string("format.reformatDetail") }
+		public static var reformatQuestion: String { L10n.string("format.reformatQuestion") }
 		public static func spaceCount(count: Int) -> String { L10n.string("format.spaceCount", count: count) }
 		public static var tabs: String { L10n.string("format.tabs") }
 	}

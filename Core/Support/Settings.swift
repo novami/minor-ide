@@ -122,8 +122,8 @@ nonisolated public struct ResolvedFormat: Sendable {
 }
 
 /// Precedence, lowest to highest: language defaults (PSR-12, gofmt, …) < user settings <
-/// project settings < .editorconfig. Then, for existing files: the file's own line ending is kept,
-/// and its indentation is used when detection is on and neither the project nor .editorconfig fixes it.
+/// project settings < .editorconfig. These are for new files: an existing file keeps its own line
+/// ending and, unless detection is turned off, its own indentation.
 nonisolated public enum FormatResolver {
 	public static func resolve(
 		path: String,
@@ -158,7 +158,7 @@ nonisolated public enum FormatResolver {
 				eolSource = .file
 			}
 			let detect = project?.detectIndent ?? user?.detectIndent ?? true
-			if detect, indentSource != .project, indentSource != .editorConfig, let style = detected.indentStyle {
+			if detect, let style = detected.indentStyle {
 				s.indentStyle = style
 				if let size = detected.indentSize { s.indentSize = size }
 				indentSource = .detected
