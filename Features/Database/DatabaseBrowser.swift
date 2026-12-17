@@ -262,7 +262,8 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		groups = []
 		outline.reloadData()
 		show("")
-		picker?.select(nil)
+		// `sender` is the button, nil when the item is gone or changed.
+		if sender == nil { picker?.select(nil) } else { picker?.forget() }
 	}
 
 	@objc private func newQuery(_ sender: Any?) {

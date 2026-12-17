@@ -1073,7 +1073,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "La sección Git compara un archivo en dos columnas, permite escribir en él y elegir cambios sueltos para el commit. Los archivos sin versionar quedan aparte y los números indican qué cuentan. Cada archivo conserva su sangría y el editor ya no agrega paréntesis ni comillas. Las pestañas de la terminal tienen nuevo aspecto y las conexiones guardadas, botones nuevos.",
+		"notes": "La sección Git compara un archivo en dos columnas, permite escribir en él y elegir cambios sueltos para el commit.\nLos archivos sin versionar quedan aparte y los números indican qué cuentan.\nCada archivo conserva su sangría y el editor ya no agrega paréntesis ni comillas.\nLas pestañas de la terminal tienen nuevo aspecto y las conexiones guardadas, botones nuevos.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",

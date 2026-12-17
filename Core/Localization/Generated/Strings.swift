@@ -1272,7 +1272,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "The Git section compares a file in two columns, lets you type in it and pick single changes for the commit. Untracked files wait apart and counts say what they count. A file keeps its own indentation, and the editor no longer adds brackets or quotes. Terminal tabs look new and saved connections have new buttons.",
+			"notes": "The Git section compares a file in two columns, lets you type in it and pick single changes for the commit.\nUntracked files wait apart and counts say what they count.\nA file keeps its own indentation, and the editor no longer adds brackets or quotes.\nTerminal tabs look new and saved connections have new buttons.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",

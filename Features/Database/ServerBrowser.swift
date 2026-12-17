@@ -240,7 +240,8 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		top = []
 		outline.reloadData()
 		show("")
-		picker?.select(nil)
+		// `sender` is the button, nil when the item is gone or changed.
+		if sender == nil { picker?.select(nil) } else { picker?.forget() }
 	}
 
 	@objc private func openTerminal(_ sender: Any?) {

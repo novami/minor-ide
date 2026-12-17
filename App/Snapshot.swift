@@ -98,12 +98,14 @@ extension AppDelegate {
 		NSApp.appearance = NSAppearance(named: .aqua)
 		doc.window.setContentSize(NSSize(width: 1300, height: 850))
 		var database = DatabaseConnection()
+		database.id = UUID(uuidString: "11111111-2222-3333-4444-555555555555") ?? database.id
 		database.kind = .sqlite
 		database.name = "Local data with a rather long connection name"
 		database.file = project.url.appendingPathComponent("data.sqlite").path
 		try? SQLiteSession.create(at: URL(fileURLWithPath: database.file))
 		try? Databases.store(.project(project.url)).save(database)
 		var server = RemoteServer()
+		server.id = database.id
 		server.name = "Test server"
 		server.host = "server.invalid"
 		try? Servers.store(.project(project.url)).save(server)
@@ -115,6 +117,8 @@ extension AppDelegate {
 		print("panel", NSStringFromRect(frame), "layout rect", NSStringFromRect(doc.window.contentLayoutRect),
 		      "safe area top", panel.safeAreaInsets.top)
 		if let popup = all(NSPopUpButton.self, in: panel).first {
+			// What the last run chose is opened again.
+			print("restored", popup.indexOfSelectedItem, popup.titleOfSelectedItem ?? "")
 			popup.selectItem(at: 1)
 			popup.sendAction(popup.action, to: popup.target)
 			wait()
