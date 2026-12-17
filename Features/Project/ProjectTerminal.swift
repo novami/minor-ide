@@ -186,12 +186,32 @@ final class ProjectTerminal: NSObject {
 	private func close(_ index: Int) {
 		guard sessions.indices.contains(index) else { return }
 		if sessions[index].command != nil {
-			end(sessions[index])
-			remove(at: index)
+			guard sessions[index].status == nil, let window = view.window else { return discard(sessions[index].view) }
+			confirmStop(sessions[index], in: window)
 		} else {
 			sessions[index].view.terminate()
 			// processTerminated removes the tab.
 		}
+	}
+
+	/// Closing the tab of a running command ends it, so a stray click must not.
+	private func confirmStop(_ session: Session, in window: NSWindow) {
+		let alert = NSAlert()
+		alert.messageText = Strings.terminal.stopCommandQuestion(name: session.command?.title ?? "")
+		alert.informativeText = Strings.terminal.stopCommandInfo
+		alert.addButton(withTitle: Strings.terminal.closeTab).hasDestructiveAction = true
+		alert.addButton(withTitle: Strings.common.cancel)
+		let term = session.view
+		alert.beginSheetModal(for: window) { [weak self] response in
+			if response == .alertFirstButtonReturn { self?.discard(term) }
+		}
+	}
+
+	/// Ends and removes the tab of a command. It may have moved or gone while the question was open.
+	private func discard(_ term: TerminalView) {
+		guard let i = sessions.firstIndex(where: { $0.view === term }) else { return }
+		end(sessions[i])
+		remove(at: i)
 	}
 
 	@objc private func fontChanged(_ note: Notification) {

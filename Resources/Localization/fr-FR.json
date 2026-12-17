@@ -1005,6 +1005,8 @@
 	},
 	"terminal": {
 		"closeTab": "Fermer l’onglet de terminal",
+		"stopCommandInfo": "La commande est toujours en cours. La fermeture de l’onglet l’arrête.",
+		"stopCommandQuestion": "Fermer l’onglet et arrêter « {name} » ?",
 		"notStarted": "Terminal non démarré",
 		"restrictedModeInfo": "En mode restreint, le terminal ne démarre pas de lui-même, car l’invite du shell peut exécuter Git dans le dossier du projet.",
 		"shellExited": "Le shell s’est terminé",

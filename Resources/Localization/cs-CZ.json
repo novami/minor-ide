@@ -1062,6 +1062,8 @@
 	},
 	"terminal": {
 		"closeTab": "Zavřít panel terminálu",
+		"stopCommandInfo": "Příkaz stále běží. Zavřením karty se ukončí.",
+		"stopCommandQuestion": "Zavřít kartu a ukončit „{name}“?",
 		"notStarted": "Terminál není spuštěný",
 		"restrictedModeInfo": "V Omezeném režimu se terminál nespouští sám, protože výzva shellu může ve složce projektu spustit Git.",
 		"shellExited": "Shell skončil",

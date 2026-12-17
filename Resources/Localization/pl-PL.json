@@ -1062,6 +1062,8 @@
 	},
 	"terminal": {
 		"closeTab": "Zamknij kartę terminala",
+		"stopCommandInfo": "Polecenie nadal działa. Zamknięcie karty je zakończy.",
+		"stopCommandQuestion": "Zamknąć kartę i zatrzymać „{name}”?",
 		"notStarted": "Terminal nie został uruchomiony",
 		"restrictedModeInfo": "W trybie ograniczonym terminal nie uruchamia się sam, ponieważ znak zachęty powłoki może uruchomić Git w folderze projektu.",
 		"shellExited": "Powłoka zakończyła działanie",

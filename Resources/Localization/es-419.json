@@ -1004,6 +1004,8 @@
 	},
 	"terminal": {
 		"closeTab": "Cerrar pestaña de terminal",
+		"stopCommandInfo": "El comando sigue en ejecución. Al cerrar la pestaña se detiene.",
+		"stopCommandQuestion": "¿Cerrar la pestaña y detener “{name}”?",
 		"notStarted": "Terminal no iniciado",
 		"restrictedModeInfo": "En el modo restringido el terminal no se inicia solo, porque el prompt del shell puede ejecutar Git en la carpeta del proyecto.",
 		"shellExited": "El shell terminó",
