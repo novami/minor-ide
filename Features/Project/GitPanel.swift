@@ -1073,7 +1073,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		case .added: ("A", Strings.git.added, .systemGreen)
 		case .deleted: ("D", Strings.git.deleted, .secondaryLabelColor)
 		case .renamed: ("R", Strings.git.renamed, .systemPurple)
-		case .untracked: ("?", Strings.git.untracked, .secondaryLabelColor)
+		case .untracked: ("?", Strings.git.untracked, .systemGray)
 		case .conflicted: ("!", Strings.git.conflicted, .systemRed)
 		}
 	}

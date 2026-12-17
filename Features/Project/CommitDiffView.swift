@@ -118,7 +118,7 @@ final class CommitDiffView: NSView {
 			left.replace(0..<left.rope.byteCount, with: text)
 			left.document.isReadOnly = true
 			left.setSelections(SelectionSet(caret: 0))
-			DispatchQueue.main.async { [weak self] in self?.showLineStarts() }
+			DispatchQueue.main.async { [weak self] in self?.showFirstChange() }
 		}
 		regions = stage.regions
 		left.changeBands = bands(left, \.base, .systemRed)
@@ -160,14 +160,20 @@ final class CommitDiffView: NSView {
 		DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sender.isEnabled = true }
 	}
 
-	/// A text shown for the first time starts beside the line numbers, not under them.
-	private func showLineStarts() {
+	/// A file shown for the first time stands at its first change, the lines beside their
+	/// numbers, not under them.
+	private func showFirstChange() {
 		layoutSubtreeIfNeeded()
-		for scroll in [leftScroll, rightScroll] {
+		syncing = true
+		defer { syncing = false }
+		for (scroll, editor, lines) in [(leftScroll, left, regions.first?.base), (rightScroll, right, regions.first?.working)] {
 			let clip = scroll.contentView
-			clip.scroll(to: NSPoint(x: -clip.contentInsets.left, y: clip.bounds.minY))
+			let line = max(0, min((lines?.lowerBound ?? 0) - 2, editor.rope.lineCount - 1))
+			let bottom = max(0, editor.frame.height - clip.bounds.height)
+			clip.scroll(to: NSPoint(x: -clip.contentInsets.left, y: min(editor.y(ofLine: line), bottom)))
 			scroll.reflectScrolledClipView(clip)
 		}
+		placeChecks()
 	}
 
 	override func layout() {

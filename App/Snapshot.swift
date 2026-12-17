@@ -13,6 +13,8 @@ import AppKit
 //        MINORIDE_HISTORY=1 with --snapshot shows Local History of the file (temporary versions)
 //        MINORIDE_WELCOME=1 with --snapshot saves the welcome window and prints its frames
 //        MINORIDE_SETTINGS=<tab> with --snapshot saves that Settings tab (0 General, 1 Formatting)
+//        MINORIDE_GIT_PANEL=<changed file> with --snapshot <png> <repository> shows the Git section, clicks
+//        a check box, types in the preview and opens the untracked group, saving <png>-1.png to -4.png.
 //        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
 //        MINORIDE_QUICKOPEN_MODE=symbols|actions uses Go to Symbol or Find Action instead
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
@@ -61,12 +63,71 @@ extension AppDelegate {
 			} else {
 				openWindow(text: "snapshot", title: "snapshot")
 			}
-			snapshot(to: args[args.startIndex + 1])
+			if let file = ProcessInfo.processInfo.environment["MINORIDE_GIT_PANEL"] {
+				snapshotGitPanel(selecting: file, to: args[args.startIndex + 1])
+			} else {
+				snapshot(to: args[args.startIndex + 1])
+			}
 			print(documents.last?.window.title ?? "")
 			NSApp.terminate(nil)
 			return true
 		}
 		return false
+	}
+
+	/// Drives the Git section as a user would. The repository is trusted only for this run.
+	private func snapshotGitPanel(selecting file: String, to path: String) {
+		guard let doc = documents.last, let project = doc.project, (try? project.setTrusted(true)) != nil else { return }
+		defer { try? project.setTrusted(false) }
+		func wait(_ seconds: Double = 2) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+		func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
+			(view as? V).map { [$0] } ?? view.subviews.flatMap { all(type, in: $0) }
+		}
+		// As in `snapshotGitWindows`: dark text on nothing stays readable.
+		NSApp.appearance = NSAppearance(named: .aqua)
+		doc.window.setContentSize(NSSize(width: 1300, height: 850))
+		doc.showGitChanges(nil)
+		wait(4)
+		let panel = project.git.view
+		guard let outline = all(NSOutlineView.self, in: panel).first else { return print("no list") }
+		func rows() -> [String] {
+			(0..<outline.numberOfRows).compactMap { row in
+				(outline.item(atRow: row) as? GitNode).map { node in
+					"\(node.name) \(node.change.map { "\($0.kind) \($0.staging)" } ?? "group or folder")"
+				}
+			}
+		}
+		func checks() -> [NSButton] {
+			all(CommitDiffView.self, in: panel).first.map { all(NSButton.self, in: $0).filter { !($0 is NSPopUpButton) && $0.superview?.isFlipped == true } } ?? []
+		}
+		func save(_ step: Int) {
+			print("step", step, rows(), "boxes", checks().map(\.state.rawValue))
+			guard let content = doc.window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
+			content.cacheDisplay(in: content.bounds, to: rep)
+			try? rep.representation(using: .png, properties: [:])?
+				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
+		}
+		let row = (0..<outline.numberOfRows).first { (outline.item(atRow: $0) as? GitNode)?.change?.path == file }
+		guard let row else { return print("not changed", rows()) }
+		outline.selectRowIndexes([row], byExtendingSelection: false)
+		wait(4)
+		save(1)
+		checks().first?.performClick(nil)
+		wait(4)
+		save(2)
+		// The right editor is the second one of the preview.
+		if let preview = all(CommitDiffView.self, in: panel).first, let editor = all(EditorView.self, in: preview).last {
+			doc.window.makeFirstResponder(editor)
+			editor.setSelections(SelectionSet(caret: 0))
+			editor.insertText("// typed in the preview\n", replacementRange: NSRange(location: NSNotFound, length: 0))
+			wait(4)
+			save(3)
+		}
+		if let group = (0..<outline.numberOfRows).compactMap({ outline.item(atRow: $0) as? GitNode }).first(where: { $0.path == GitNode.unversioned }) {
+			outline.expandItem(group)
+			wait()
+			save(4)
+		}
 	}
 
 	/// MINORIDE_GIT=<changed file at the root of a repository> opens Repository History, Interactive
