@@ -49,6 +49,8 @@ struct SavedList {
 	let didChange: Notification.Name
 	let add: @MainActor (NSWindow, Project) -> Void
 	let edit: @MainActor (SavedRow, NSWindow, Project) -> Void
+	/// Distinguishes the lists in the preference remembering the chosen item of each project.
+	let key: String
 	let label: String
 	let placeholder: String
 	let addTitle: String
@@ -98,6 +100,9 @@ final class SavedPicker: NSView {
 	private var selectionButtons: [NSButton] = []
 	private var empty: NSView?
 	private(set) var selected: SavedRow?
+	/// The item chosen last time was looked for, once per picker.
+	private var restored = false
+	private static let selectionKey = "SavedSelection"
 	/// The user chose an item, or the chosen one is gone (nil).
 	var onPick: ((SavedRow?) -> Void)?
 	/// The saved items were read again and the chosen one is still there.
@@ -196,6 +201,7 @@ final class SavedPicker: NSView {
 		select(current)
 		popup.isHidden = rows.isEmpty
 		actions.isHidden = rows.isEmpty
+		defer { restore() } // a project trusted only now
 		empty?.removeFromSuperview()
 		empty = nil
 		if let current {
@@ -217,9 +223,58 @@ final class SavedPicker: NSView {
 		empty = state
 	}
 
+	override func viewDidMoveToWindow() {
+		super.viewDidMoveToWindow()
+		restore()
+	}
+
+	override func viewDidUnhide() {
+		super.viewDidUnhide()
+		restore()
+	}
+
+	/// Forgets the chosen item, the user closed it.
+	func forget() {
+		remember(nil)
+		select(nil)
+	}
+
+	/// Opens the item chosen last time once the panel shows, in a trusted project only. A production
+	/// one is only selected in the pop-up, choosing it there connects.
+	private func restore() {
+		// Later, so the window is laid out and `onPick` is set.
+		DispatchQueue.main.async { [weak self] in
+			guard let self, !restored, window != nil, !isHiddenOrHasHiddenAncestor, project.isTrusted, onPick != nil,
+			      selected == nil else { return }
+			restored = true
+			let all = UserDefaults.standard.dictionary(forKey: Self.selectionKey) as? [String: String]
+			guard let last = all?[memoryKey], let index = rows.firstIndex(where: { Self.memory($0) == last }) else { return }
+			if rows[index].production {
+				popup.selectItem(at: index + 1)
+			} else {
+				select(rows[index])
+				onPick?(rows[index])
+			}
+		}
+	}
+
+	private var memoryKey: String { list.key + "|" + ProjectTrust.key(project.url) }
+
+	private static func memory(_ row: SavedRow) -> String {
+		(row.scope == .global ? "global:" : "project:") + row.id.uuidString
+	}
+
+	private func remember(_ row: SavedRow?) {
+		var all = UserDefaults.standard.dictionary(forKey: Self.selectionKey) ?? [:]
+		all[memoryKey] = row.map(Self.memory)
+		UserDefaults.standard.set(all, forKey: Self.selectionKey)
+	}
+
 	@objc private func picked(_ sender: Any?) {
 		let index = popup.indexOfSelectedItem - 1
 		guard rows.indices.contains(index) else { return }
+		restored = true
+		remember(rows[index])
 		select(rows[index])
 		onPick?(rows[index])
 	}
@@ -252,6 +307,7 @@ extension SavedList {
 				DatabaseSheet.present(on: window, project: project, editing: c, in: row.scope)
 			}
 		},
+		key: "database",
 		label: Strings.savedList.databases,
 		placeholder: Strings.savedList.chooseDatabase,
 		addTitle: Strings.database.addDatabase.withEllipsis,
@@ -280,6 +336,7 @@ extension SavedList {
 				ServerSheet.present(on: window, project: project, editing: s, in: row.scope)
 			}
 		},
+		key: "server",
 		label: Strings.savedList.servers,
 		placeholder: Strings.savedList.chooseServer,
 		addTitle: Strings.server.addServer.withEllipsis,
