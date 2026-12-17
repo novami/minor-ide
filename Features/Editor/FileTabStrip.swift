@@ -118,6 +118,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 			super.init(frame: .zero)
 			wantsLayer = true
 			layer?.cornerRadius = 6
+			layer?.borderWidth = 1
 			label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 			label.lineBreakMode = .byTruncatingMiddle
 			button.isBordered = false
@@ -170,9 +171,11 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		override var wantsUpdateLayer: Bool { true }
 
 		override func updateLayer() {
+			// Each tab has its own outline, the one in front is filled more.
 			let color: NSColor = selected ? .unemphasizedSelectedContentBackgroundColor
-				: hovered ? .quaternarySystemFill : .clear
+				: hovered ? .tertiarySystemFill : .quinarySystemFill
 			layer?.backgroundColor = color.cgColor
+			layer?.borderColor = (selected ? NSColor.tertiaryLabelColor : .separatorColor).cgColor
 		}
 
 		override func mouseEntered(with event: NSEvent) { hovered = true; update() }
