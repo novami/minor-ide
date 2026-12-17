@@ -667,13 +667,16 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
 		field.setAccessibilityLabel(Strings.git.branchName)
 		field.placeholderString = Strings.git.branchName
+		let filter = BranchNameFilter()
+		field.delegate = filter
 		alert.accessoryView = field
 		alert.addButton(withTitle: Strings.git.createBranch)
 		alert.addButton(withTitle: Strings.common.cancel)
 		alert.window.initialFirstResponder = field
 		alert.beginSheetModal(for: window) { [weak self] response in
-			let name = field.stringValue.trimmingCharacters(in: .whitespaces)
-			// Git itself refuses a name it cannot use.
+			// The filter lives as long as the sheet.
+			_ = filter
+			let name = GitBranchName.sanitized(field.stringValue)
 			guard response == .alertFirstButtonReturn, !name.isEmpty, let self, saveProject() else { return }
 			perform { $0.createBranch(name, in: $1) }
 		}
@@ -997,7 +1000,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private static func label(_ node: GitNode) -> NSAttributedString {
 		guard let change = node.change else {
 			let text = NSMutableAttributedString(string: node.name, attributes: [.font: font])
-			text.append(NSAttributedString(string: "  \(node.changes.count)",
+			text.append(NSAttributedString(string: "  ·  " + Strings.common.fileCount(count: node.changes.count),
 			                               attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
 			return text
 		}
@@ -1071,10 +1074,10 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		switch kind {
 		case .modified: ("M", Strings.git.modified, .systemBlue)
 		case .added: ("A", Strings.git.added, .systemGreen)
-		case .deleted: ("D", Strings.git.deleted, .secondaryLabelColor)
+		case .deleted: ("D", Strings.git.deleted, .systemGray)
 		case .renamed: ("R", Strings.git.renamed, .systemPurple)
-		case .untracked: ("?", Strings.git.untracked, .systemGray)
-		case .conflicted: ("!", Strings.git.conflicted, .systemRed)
+		case .untracked: ("?", Strings.git.untracked, .systemRed)
+		case .conflicted: ("!", Strings.git.conflicted, .systemOrange)
 		}
 	}
 }
@@ -1197,4 +1200,19 @@ final class GitChangeCell: NSTableCellView {
 
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("not supported") }
+}
+
+/// Keeps the field of a new branch to a name Git accepts, typed or pasted.
+private final class BranchNameFilter: NSObject, NSTextFieldDelegate {
+	func controlTextDidChange(_ note: Notification) {
+		guard let field = note.object as? NSTextField, let editor = field.currentEditor() as? NSTextView,
+		      !editor.hasMarkedText() else { return }
+		let text = field.stringValue
+		let name = GitBranchName.sanitized(text, final: false)
+		guard name != text else { return }
+		let before = (text as NSString).substring(to: min(editor.selectedRange().location, (text as NSString).length))
+		field.stringValue = name
+		let caret = min(GitBranchName.sanitized(before, final: false).utf16.count, name.utf16.count)
+		editor.setSelectedRange(NSRange(location: caret, length: 0))
+	}
 }

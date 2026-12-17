@@ -124,7 +124,23 @@
 		"running": "En ejecución…",
 		"save": "Guardar",
 		"showInFinder": "Mostrar en el Finder",
-		"version": "Versión {version}"
+		"version": "Versión {version}",
+		"fileCount": {
+			"one": "{count} archivo",
+			"other": "{count} archivos"
+		},
+		"lineCount": {
+			"one": "{count} línea",
+			"other": "{count} líneas"
+		},
+		"problemCount": {
+			"one": "{count} problema",
+			"other": "{count} problemas"
+		},
+		"failureCount": {
+			"one": "{count} error",
+			"other": "{count} errores"
+		}
 	},
 	"compare": {
 		"changed": "Cambiado",
@@ -480,7 +496,9 @@
 		"message": "Mensaje del commit",
 		"branchName": "Nombre de la rama",
 		"committed": "Último commit",
-		"unversioned": "Archivos sin versionar"
+		"unversioned": "Archivos sin versionar",
+		"newBranch": "Rama nueva",
+		"createBranch": "Crear rama"
 	},
 	"gitGutter": {
 		"addedLines": "Líneas añadidas",

@@ -298,3 +298,11 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertEqual(read("a.txt"), "feature\n")
 	}
 }
+
+final class GitBranchNameTests: XCTestCase {
+	func testSanitized() {
+		XCTAssertEqual(GitBranchName.sanitized("  Úprava (příliš) žlutého _- kůňě!\n"), "Uprava-prilis-zluteho-kune")
+		XCTAssertEqual(GitBranchName.sanitized("/feature//-x..y.lock"), "feature/x.y")
+		XCTAssertEqual(GitBranchName.sanitized("fix -", final: false), "fix-")
+	}
+}

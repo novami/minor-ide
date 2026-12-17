@@ -18,7 +18,11 @@ final class StatusBar: NSView {
 	/// Shows or hides the bottom panel (project windows only). Lit while it is shown.
 	private let bottomPanel = NSButton()
 	/// Checked-out Git branch (trusted project in a repository only).
-	private let branch = StatusBar.button()
+	private let branch: NSButton = {
+		let button = PointingButton()
+		StatusBar.style(button)
+		return button
+	}()
 	/// Errors and warnings of the project, hidden when there are none.
 	private let problems = StatusBar.button()
 	private var updatePending = false
@@ -117,6 +121,11 @@ final class StatusBar: NSView {
 	/// A borderless button that looks like the labels of the bar.
 	private static func button() -> NSButton {
 		let button = NSButton()
+		style(button)
+		return button
+	}
+
+	private static func style(_ button: NSButton) {
 		button.title = ""
 		button.isBordered = false
 		button.controlSize = .small
@@ -124,7 +133,6 @@ final class StatusBar: NSView {
 		button.imagePosition = .imageLeading
 		button.contentTintColor = .secondaryLabelColor
 		button.lineBreakMode = .byTruncatingTail
-		return button
 	}
 
 	func setProblems(errors: Int, warnings: Int) {
@@ -267,7 +275,7 @@ final class StatusBar: NSView {
 			branch.isHidden = true
 			return
 		}
-		branch.title = head.label
+		branch.title = head.label + "  ▾" // it opens a menu
 		branch.isHidden = false
 		switch head {
 		case .branch(let name):
@@ -338,4 +346,9 @@ final class StatusBar: NSView {
 	}
 
 	@objc private func trustProject(_ sender: Any?) { owner?.toggleProjectTrust(sender) }
+}
+
+/// A button with the pointing hand, so it reads as something to click.
+private final class PointingButton: NSButton {
+	override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
 }

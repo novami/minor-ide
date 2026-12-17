@@ -213,7 +213,7 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 			let text = NSMutableAttributedString(string: run.title,
 			                                     attributes: [.font: MinorMetrics.list.boldFont])
 			let count = run.failures.count { $0.failure != nil }
-			if count > 0 { text.append(NSAttributedString(string: "  " + String(count), attributes: secondary)) }
+			if count > 0 { text.append(NSAttributedString(string: "  ·  " + Strings.common.failureCount(count: count), attributes: secondary)) }
 			cell.textField?.attributedStringValue = text
 			cell.toolTip = nil
 			cell.setAccessibilityLabel(run.title)

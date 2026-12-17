@@ -389,7 +389,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		case let group as GroupItem:
 			let title = group.isViews ? Strings.database.viewsGroup : Strings.database.tablesGroup
 			let text = NSMutableAttributedString(string: title, attributes: [.font: TreeRow.boldFont])
-			text.append(NSAttributedString(string: "  \(group.tables.count)", attributes: secondary))
+			text.append(NSAttributedString(string: "  (\(group.tables.count))", attributes: secondary))
 			return (text, group.isViews ? "eye" : "tablecells")
 		case let item as TableItem:
 			return (NSAttributedString(string: item.table.displayName, attributes: [.font: font]), item.table.isView ? "eye" : "tablecells")
@@ -401,7 +401,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 			case .triggers: (Strings.database.triggersGroup, "bolt")
 			}
 			let text = NSMutableAttributedString(string: title, attributes: section.children.isEmpty ? secondary : [.font: font])
-			text.append(NSAttributedString(string: "  \(section.children.count)", attributes: secondary))
+			text.append(NSAttributedString(string: "  (\(section.children.count))", attributes: secondary))
 			return (text, symbol)
 		case let item as ColumnItem:
 			let column = item.column

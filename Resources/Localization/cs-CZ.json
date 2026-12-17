@@ -134,7 +134,31 @@
 		"running": "Běží…",
 		"save": "Uložit",
 		"showInFinder": "Ukázat ve Finderu",
-		"version": "Verze {version}"
+		"version": "Verze {version}",
+		"fileCount": {
+			"few": "{count} soubory",
+			"many": "{count} souboru",
+			"one": "{count} soubor",
+			"other": "{count} souborů"
+		},
+		"lineCount": {
+			"few": "{count} řádky",
+			"many": "{count} řádku",
+			"one": "{count} řádek",
+			"other": "{count} řádků"
+		},
+		"problemCount": {
+			"few": "{count} problémy",
+			"many": "{count} problému",
+			"one": "{count} problém",
+			"other": "{count} problémů"
+		},
+		"failureCount": {
+			"few": "{count} chyby",
+			"many": "{count} chyby",
+			"one": "{count} chyba",
+			"other": "{count} chyb"
+		}
 	},
 	"compare": {
 		"changed": "Změněno",
@@ -520,7 +544,9 @@
 		"message": "Zpráva commitu",
 		"branchName": "Název větve",
 		"committed": "Poslední commit",
-		"unversioned": "Neverzované"
+		"unversioned": "Neverzované",
+		"newBranch": "Nová větev",
+		"createBranch": "Vytvořit větev"
 	},
 	"gitGutter": {
 		"addedLines": "Přidané řádky",

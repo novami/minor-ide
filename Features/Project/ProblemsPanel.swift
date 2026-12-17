@@ -293,7 +293,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 			if let image = cell.imageView { FileIcon.show(f.url.lastPathComponent, in: image) }
 			let text = NSMutableAttributedString(string: f.url.lastPathComponent, attributes: [.font: MinorMetrics.list.boldFont])
 			let folder = (f.path as NSString).deletingLastPathComponent
-			let rest = (folder.isEmpty ? "" : "  " + folder) + "  " + String(f.problems.count)
+			let rest = (folder.isEmpty ? "" : "  " + folder) + "  ·  " + Strings.common.problemCount(count: f.problems.count)
 			text.append(NSAttributedString(string: rest, attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
 			cell.textField?.attributedStringValue = text
 			cell.toolTip = nil
