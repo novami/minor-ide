@@ -30,7 +30,6 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	private var bottomPanel: PanelView?
 	private var rightPanel: PanelView?
 	private var rightPanelButton: NSButton?
-	private var rightSections: NSToolbarItem?
 	private var animatingPanels = 0
 	/// Position and size: one per project (its tabs share the frame), one for loose files.
 	private var frameKeeper: WindowFrameKeeper!
@@ -384,7 +383,6 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		guard let panels else { return }
 		let right = rightShown ?? !panels.inspector.isCollapsed
 		rightPanelButton?.state = right ? .on : .off
-		rightSections?.isHidden = !right
 		rightPanelButton?.toolTip = right ? Strings.panel.hideRightPanel : Strings.panel.showRightPanel
 		statusBar.setBottomPanelShown(bottomShown ?? !panels.bottom.isCollapsed)
 	}
@@ -1287,33 +1285,13 @@ extension DocumentWindow {
 	static let titleItem = NSToolbarItem.Identifier("title")
 	static let rightPanelItem = NSToolbarItem.Identifier("rightPanel")
 	static let rightSeparatorItem = NSToolbarItem.Identifier("rightPanelSeparator")
-	static let rightSectionsItem = NSToolbarItem.Identifier("rightPanelSections")
 	static let renameProjectItem = NSToolbarItem.Identifier("renameProject")
-
-	/// A vertical line on the right panel's divider. AppKit draws one at the sidebar, but none above
-	/// an inspector. It is part of the picker, an item of its own would keep its distance.
-	private func addDivider(before picker: NSView) {
-		let line = NSBox()
-		line.identifier = .init("rightPanelDivider")
-		line.boxType = .custom
-		line.borderWidth = 0
-		line.fillColor = .separatorColor // as faint as the sidebar's
-		line.translatesAutoresizingMaskIntoConstraints = false
-		picker.clipsToBounds = false
-		picker.addSubview(line)
-		NSLayoutConstraint.activate([
-			line.leadingAnchor.constraint(equalTo: picker.leadingAnchor, constant: -8),
-			line.centerYAnchor.constraint(equalTo: picker.centerYAnchor),
-			line.widthAnchor.constraint(equalToConstant: 1),
-			line.heightAnchor.constraint(equalToConstant: 28),
-		])
-	}
 
 	func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 		project == nil ? [.flexibleSpace, Self.findItem]
 			: [Self.titleItem, .flexibleSpace, Self.renameProjectItem, .toggleSidebar, // buttons at the sidebar's right edge
 			   .sidebarTrackingSeparator, .flexibleSpace, Self.findItem,
-			   Self.rightSeparatorItem, Self.rightSectionsItem, .flexibleSpace, Self.rightPanelItem]
+			   Self.rightSeparatorItem, .flexibleSpace, Self.rightPanelItem]
 	}
 
 	func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -1337,18 +1315,6 @@ extension DocumentWindow {
 		if id == Self.rightSeparatorItem, let split = panelSplitViews.first {
 			// The system's inspector separator follows only an inspector item.
 			return NSTrackingSeparatorToolbarItem(identifier: id, splitView: split, dividerIndex: 1)
-		}
-		if id == Self.rightSectionsItem, let rightPanel {
-			// Above the right panel, so the panel starts right under the toolbar.
-			let item = NSToolbarItem(itemIdentifier: id)
-			item.label = Strings.panel.rightPanel
-			item.view = rightPanel.picker
-			addDivider(before: rightPanel.picker)
-			item.isBordered = false
-			item.visibilityPriority = .high
-			rightSections = item
-			updatePanelButtons()
-			return item
 		}
 		if id == Self.titleItem {
 			titleLabel.font = .titleBarFont(ofSize: 15)

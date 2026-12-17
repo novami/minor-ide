@@ -10,7 +10,7 @@ All notable changes are listed here.
 - The project tree scrolls sideways when a name does not fit, instead of shortening it.
 - Saved databases and servers are chosen in a pop-up at the top of their section, with a button adding another. The settings of the chosen one open with the gear button next to the other actions.
 - The sheet of a saved connection has a red Remove button, its Cancel button is now Close and Test Connection sits under the fields, below its result.
-- The Database and Server switch of the right panel moved to the toolbar above it, so the panel starts higher. The arrow hiding the panel is gone, its toolbar button stays.
+- The Database and Server switch of the right panel is at its left edge. The arrow hiding the panel is gone, its toolbar button stays.
 - The database or server chosen last time is opened again when its section is shown in a trusted project. A production one is only preselected.
 - The window after an update lists what is new as bullets and is twice as wide.
 - The action buttons of the Database and Server sections are smaller, so their highlight fits them.

@@ -133,6 +133,15 @@ extension AppDelegate {
 			save(doc.window.contentView?.superview, "open")
 		}
 		save(doc.window.contentView?.superview, "frame")
+		if let popup = all(NSPopUpButton.self, in: panel).first {
+			// What the last run chose is opened again.
+			print("restored", popup.indexOfSelectedItem, popup.titleOfSelectedItem ?? "")
+			popup.selectItem(at: 1)
+			popup.sendAction(popup.action, to: popup.target)
+			wait()
+			save(doc.window.contentView?.superview, "open")
+		}
+		save(doc.window.contentView?.superview, "frame")
 		if let frame = doc.window.contentView?.superview {
 			for line in all(NSBox.self, in: frame) where line.identifier?.rawValue == "rightPanelDivider" {
 				print("toolbar line", NSStringFromRect(line.convert(line.bounds, to: nil)))

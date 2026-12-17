@@ -1141,7 +1141,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Uložené databáze a servery se vybírají ze seznamu a poslední se otevře znovu.\nPřepínač Databáze a Server se přesunul do horní lišty.\nDialog připojení má nová tlačítka včetně Odebrat.\nStrom projektu se u dlouhých názvů posouvá do stran.",
+		"notes": "Uložené databáze a servery se vybírají ze seznamu a poslední se otevře znovu.\nPravý panel má přehlednější záhlaví.\nDialog připojení má nová tlačítka včetně Odebrat.\nStrom projektu se u dlouhých názvů posouvá do stran.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",
