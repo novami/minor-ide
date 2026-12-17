@@ -1,8 +1,8 @@
 import AppKit
 import MinorUI
 
-/// The Database section of the right panel: the saved connections and, below them, the tables
-/// and columns of the opened one.
+/// The Database section of the right panel: a choice of the saved connections and, below it, the
+/// tables and columns of the opened one.
 @MainActor
 final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, NSMenuDelegate {
 	/// "Tables" or "Views" with what is in it.
@@ -52,10 +52,10 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		}
 	}
 
-	let view = NSSplitView()
+	let view = NSView()
+	private var picker: SavedPicker?
 	private let project: Project
 	private let schema = NSView()
-	private let title = NSTextField(labelWithString: "")
 	private let message = NSTextField(wrappingLabelWithString: "")
 	private let outline = ResultsOutline()
 	private let scroll = NSScrollView()
@@ -78,30 +78,9 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	}
 
 	private func build() {
-		title.font = .systemFont(ofSize: 13, weight: .semibold)
-		title.lineBreakMode = .byTruncatingTail
-		title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		message.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		message.textColor = .secondaryLabelColor
 		message.isSelectable = true
-		func button(_ symbol: String, _ label: String, _ action: Selector) -> NSButton {
-			let b = NSButton(image: NSImage.symbol(symbol, label), target: self, action: action)
-			b.bezelStyle = .toolbar
-			b.showsBorderOnlyWhileMouseInside = true
-			b.symbolConfiguration = .init(pointSize: 15, weight: .regular)
-			b.toolTip = label
-			b.widthAnchor.constraint(equalToConstant: 30).isActive = true
-			b.heightAnchor.constraint(equalToConstant: 28).isActive = true
-			return b
-		}
-		let bar = NSStackView(views: [
-			title,
-			button("square.and.pencil", Strings.database.newQuery, #selector(newQuery(_:))),
-			button("arrow.clockwise", Strings.common.refresh, #selector(refresh(_:))),
-			button("xmark", Strings.database.disconnect, #selector(disconnect(_:))),
-		])
-		bar.spacing = 6
-
 		let column = NSTableColumn(identifier: .init("schema"))
 		outline.addTableColumn(column)
 		outline.outlineTableColumn = column
@@ -127,56 +106,55 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		                                       name: NSView.frameDidChangeNotification, object: scroll)
 		scroll.autohidesScrollers = true
 		scroll.drawsBackground = false
-		for v in [bar, message, scroll] as [NSView] {
+		for v in [message, scroll] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			schema.addSubview(v)
 		}
 		NSLayoutConstraint.activate([
-			bar.topAnchor.constraint(equalTo: schema.topAnchor, constant: 6),
-			bar.leadingAnchor.constraint(equalTo: schema.leadingAnchor, constant: 10),
-			bar.trailingAnchor.constraint(equalTo: schema.trailingAnchor, constant: -10),
-			message.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 4),
-			message.leadingAnchor.constraint(equalTo: bar.leadingAnchor),
-			message.trailingAnchor.constraint(equalTo: bar.trailingAnchor),
+			message.topAnchor.constraint(equalTo: schema.topAnchor),
+			message.leadingAnchor.constraint(equalTo: schema.leadingAnchor, constant: 10),
+			message.trailingAnchor.constraint(equalTo: schema.trailingAnchor, constant: -10),
 			scroll.topAnchor.constraint(equalTo: message.bottomAnchor, constant: 4),
 			scroll.leadingAnchor.constraint(equalTo: schema.leadingAnchor),
 			scroll.trailingAnchor.constraint(equalTo: schema.trailingAnchor),
 			scroll.bottomAnchor.constraint(equalTo: schema.bottomAnchor),
 		])
 
-		var list = SavedList.databases
-		list.open = { [weak self] row in self?.open(row) ?? false }
-		view.isVertical = false
-		view.dividerStyle = .thin
-		let connections = SavedListView(list, project: project)
-		for v in [connections, schema] {
-			v.translatesAutoresizingMaskIntoConstraints = false
-			view.addArrangedSubview(v)
+		func button(_ symbol: String, _ label: String, _ action: Selector) -> NSButton {
+			SavedPicker.button(symbol, label, target: self, action: action)
 		}
-		// The divider is the user's. The schema takes what the panel gains.
-		view.setHoldingPriority(.defaultLow + 1, forSubviewAt: 0)
-		connections.heightAnchor.constraint(greaterThanOrEqualToConstant: 60).isActive = true
-		schema.heightAnchor.constraint(greaterThanOrEqualToConstant: 120).isActive = true
-		schema.isHidden = true
+		let picker = SavedPicker(.databases, project: project, buttons: [
+			button("square.and.pencil", Strings.database.newQuery, #selector(newQuery(_:))),
+			button("arrow.clockwise", Strings.common.refresh, #selector(refresh(_:))),
+			button("xmark", Strings.database.disconnect, #selector(disconnect(_:))),
+		], content: schema)
+		picker.onPick = { [weak self] row in
+			guard let self else { return }
+			if let row { open(row) } else { disconnect(nil) }
+		}
+		self.picker = picker
+		view.addSubview(picker)
+		picker.translatesAutoresizingMaskIntoConstraints = false
+		NSLayoutConstraint.activate([
+			picker.topAnchor.constraint(equalTo: view.topAnchor),
+			picker.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+			picker.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			picker.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+		])
 	}
 
 	// MARK: Connection
 
-	/// Connects and lists the tables, false when the connection is no longer saved.
-	func open(_ row: SavedRow) -> Bool {
+	/// Connects and lists the tables.
+	func open(_ row: SavedRow) {
 		let workspace = project.databases
-		guard let target = workspace.targets.first(where: { $0.id == row.id && $0.scope == row.scope }) else { return false }
+		guard let target = workspace.targets.first(where: { $0.id == row.id && $0.scope == row.scope }) else { return }
+		picker?.select(row)
 		opened = target
 		groups = []
 		outline.reloadData()
-		if schema.isHidden {
-			schema.isHidden = false
-			view.layoutSubtreeIfNeeded()
-			view.setPosition(min(160, view.bounds.height / 3), ofDividerAt: 0)
-		}
 		project.query.select(target)
 		reload()
-		return true
 	}
 
 	private func connectionsChanged() {
@@ -194,8 +172,6 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		guard let target = opened else { return }
 		loads += 1
 		let load = loads
-		title.stringValue = target.connection.name
-		title.textColor = target.connection.production ? .systemRed : .labelColor
 		if groups.isEmpty { show(Strings.common.connecting) }
 		Task {
 			do {
@@ -285,7 +261,8 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		loads += 1
 		groups = []
 		outline.reloadData()
-		schema.isHidden = true
+		show("")
+		picker?.select(nil)
 	}
 
 	@objc private func newQuery(_ sender: Any?) {

@@ -1033,12 +1033,12 @@ nonisolated extension L10n {
 		},
 		"savedList": {
 			"allProjects": "All Projects",
+			"chooseDatabase": "Choose a database…",
+			"chooseServer": "Choose a server…",
 			"databases": "Databases",
 			"delete": "Remove",
 			"deleteConfirmation": "Remove the connection “{name}” from MinorIDE?",
-			"deleteDatabase": "Remove Database Connection…",
 			"deleteDatabaseInfo": "Only the connection saved in MinorIDE and its password in the Keychain are removed. The database and its data stay unchanged.",
-			"deleteServer": "Remove Server Connection…",
 			"deleteServerInfo": "Only the connection saved in MinorIDE and its password in the Keychain are removed. The server and its files stay unchanged.",
 			"edit": "Edit…",
 			"onlyProject": "Only “{project}”",
@@ -1087,7 +1087,6 @@ nonisolated extension L10n {
 			"rsyncRun": "Synchronize",
 			"rsyncTitle": "Synchronize “{folder}”",
 			"rsyncUpload": "Upload (local to server)",
-			"showFiles": "Show Files",
 			"sshConnection": "SSH Connection",
 			"sshKey": "SSH Key",
 			"syncRsync": "Synchronize with rsync",
@@ -2197,12 +2196,12 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum savedList {
 		public static var allProjects: String { L10n.string("savedList.allProjects") }
+		public static var chooseDatabase: String { L10n.string("savedList.chooseDatabase") }
+		public static var chooseServer: String { L10n.string("savedList.chooseServer") }
 		public static var databases: String { L10n.string("savedList.databases") }
 		public static var delete: String { L10n.string("savedList.delete") }
 		public static func deleteConfirmation(name: some CustomStringConvertible) -> String { L10n.string("savedList.deleteConfirmation", ["name": .text(String(describing: name))]) }
-		public static var deleteDatabase: String { L10n.string("savedList.deleteDatabase") }
 		public static var deleteDatabaseInfo: String { L10n.string("savedList.deleteDatabaseInfo") }
-		public static var deleteServer: String { L10n.string("savedList.deleteServer") }
 		public static var deleteServerInfo: String { L10n.string("savedList.deleteServerInfo") }
 		public static var edit: String { L10n.string("savedList.edit") }
 		public static func onlyProject(project: some CustomStringConvertible) -> String { L10n.string("savedList.onlyProject", ["project": .text(String(describing: project))]) }
@@ -2251,7 +2250,6 @@ nonisolated public enum Strings {
 		public static var rsyncRun: String { L10n.string("server.rsyncRun") }
 		public static func rsyncTitle(folder: some CustomStringConvertible) -> String { L10n.string("server.rsyncTitle", ["folder": .text(String(describing: folder))]) }
 		public static var rsyncUpload: String { L10n.string("server.rsyncUpload") }
-		public static var showFiles: String { L10n.string("server.showFiles") }
 		public static var sshConnection: String { L10n.string("server.sshConnection") }
 		public static var sshKey: String { L10n.string("server.sshKey") }
 		public static var syncRsync: String { L10n.string("server.syncRsync") }

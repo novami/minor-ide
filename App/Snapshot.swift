@@ -13,6 +13,8 @@ import AppKit
 //        MINORIDE_HISTORY=1 with --snapshot shows Local History of the file (temporary versions)
 //        MINORIDE_WELCOME=1 with --snapshot saves the welcome window and prints its frames
 //        MINORIDE_SETTINGS=<tab> with --snapshot saves that Settings tab (0 General, 1 Formatting)
+//        MINORIDE_INSPECTOR=<0|1> with --snapshot <png> <folder> saves the right panel with a saved
+//        database or server opened and its settings sheet
 //        MINORIDE_GIT_PANEL=<changed file> with --snapshot <png> <repository> shows the Git section, clicks
 //        a check box, types in the preview, opens the untracked group and the New Branch sheet, saving
 //        <png>-1.png to -5.png.
@@ -66,6 +68,8 @@ extension AppDelegate {
 			}
 			if let file = ProcessInfo.processInfo.environment["MINORIDE_GIT_PANEL"] {
 				snapshotGitPanel(selecting: file, to: args[args.startIndex + 1])
+			} else if let section = ProcessInfo.processInfo.environment["MINORIDE_INSPECTOR"].flatMap(Int.init) {
+				snapshotInspector(section: section, to: args[args.startIndex + 1])
 			} else {
 				snapshot(to: args[args.startIndex + 1])
 			}
@@ -74,6 +78,53 @@ extension AppDelegate {
 			return true
 		}
 		return false
+	}
+
+	/// The right panel with a database (0) or server (1) saved in the project, opened, and its
+	/// settings sheet. The project is trusted only for this run.
+	private func snapshotInspector(section: Int, to path: String) {
+		guard let doc = documents.last, let project = doc.project, (try? project.setTrusted(true)) != nil else { return }
+		defer { try? project.setTrusted(false) }
+		func wait(_ seconds: Double = 2) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+		func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
+			(view as? V).map { [$0] } ?? view.subviews.flatMap { all(type, in: $0) }
+		}
+		func save(_ view: NSView?, _ name: String) {
+			guard let view, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+			view.cacheDisplay(in: view.bounds, to: rep)
+			try? rep.representation(using: .png, properties: [:])?
+				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(name).png")))
+		}
+		NSApp.appearance = NSAppearance(named: .aqua)
+		doc.window.setContentSize(NSSize(width: 1300, height: 850))
+		var database = DatabaseConnection()
+		database.kind = .sqlite
+		database.name = "Local data with a rather long connection name"
+		database.file = project.url.appendingPathComponent("data.sqlite").path
+		try? SQLiteSession.create(at: URL(fileURLWithPath: database.file))
+		try? Databases.store(.project(project.url)).save(database)
+		var server = RemoteServer()
+		server.name = "Test server"
+		server.host = "server.invalid"
+		try? Servers.store(.project(project.url)).save(server)
+		NotificationCenter.default.post(name: .databasesDidChange, object: nil)
+		NotificationCenter.default.post(name: .serversDidChange, object: nil)
+		guard let panel = doc.showInspector(section: section) else { return }
+		wait()
+		let frame = panel.convert(panel.bounds, to: nil)
+		print("panel", NSStringFromRect(frame), "layout rect", NSStringFromRect(doc.window.contentLayoutRect),
+		      "safe area top", panel.safeAreaInsets.top)
+		if let popup = all(NSPopUpButton.self, in: panel).first {
+			popup.selectItem(at: 1)
+			popup.sendAction(popup.action, to: popup.target)
+			wait()
+			save(doc.window.contentView?.superview, "open")
+		}
+		save(doc.window.contentView?.superview, "frame")
+		all(NSButton.self, in: panel).first { $0.identifier?.rawValue == "editSaved" }?.performClick(nil)
+		wait()
+		save(doc.window.attachedSheet?.contentView, "sheet")
+		if let sheet = doc.window.attachedSheet { doc.window.endSheet(sheet) }
 	}
 
 	/// Drives the Git section as a user would. The repository is trusted only for this run.
