@@ -2,6 +2,10 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- The project tree scrolls sideways when a name does not fit, instead of shortening it.
+
 ## 0.6.0 - 2026-12-17
 
 - Terminal tabs have a new look: each tab has its own close button shown under the mouse, and a blue button after the last tab opens a new one.

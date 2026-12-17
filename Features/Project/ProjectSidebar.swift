@@ -5,7 +5,7 @@ import MinorUI
 @MainActor
 final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineViewDelegate {
 	let project: Project
-	let outline = NSOutlineView()
+	let outline: NSOutlineView = SidebarOutline()
 	/// Opens a file (the window puts it in a tab).
 	var onOpen: ((URL) -> Void)?
 	/// Opens a file in the other pane of the editor (⌥-click, ⌥-Return, context menu).
@@ -13,6 +13,8 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 	/// A file or folder was renamed (open windows follow it).
 	var onMoved: ((URL, URL) -> Void)?
 	private var restoring = false
+	/// What the source list keeps left and right of its column.
+	private static let margin: CGFloat = 40
 
 	init(project: Project) {
 		self.project = project
@@ -30,9 +32,11 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 		outline.target = self
 		outline.action = #selector(clicked(_:))
 		outline.autosaveExpandedItems = false
+		outline.columnAutoresizingStyle = .noColumnAutoresizing // long names scroll sideways
 		outline.setAccessibilityLabel(Strings.sidebar.projectFiles)
 		documentView = outline
 		hasVerticalScroller = true
+		hasHorizontalScroller = true
 		autohidesScrollers = true
 		drawsBackground = false
 		project.onChange.append { [weak self] folder in self?.reload(folder) }
@@ -57,10 +61,41 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 		outline.reloadData()
 		if !project.rootCollapsed { outline.expandItem(project.root) }
 		expand(project.root)
+		updateWidth()
 	}
 
 	private func reload(_ folder: FileNode) {
 		outline.reloadItem(folder, reloadChildren: true)
+		updateWidth()
+	}
+
+	/// The sidebar was resized.
+	override func tile() {
+		super.tile()
+		updateWidth()
+	}
+
+	/// Makes the column as wide as the longest visible name, or as the sidebar when that is wider.
+	private func updateWidth() {
+		guard !restoring, let column = outline.tableColumns.first else { return }
+		var widest: CGFloat = 0
+		for row in 0..<outline.numberOfRows {
+			guard let node = outline.item(atRow: row) as? FileNode else { continue }
+			let font = node === project.root ? TreeRow.boldFont : TreeRow.font
+			let name = ceil((node.name as NSString).size(withAttributes: [.font: font]).width)
+			// The icon, the gaps around it and the padding of the label.
+			widest = max(widest, outline.frameOfCell(atColumn: 0, row: row).minX + TreeRow.iconSize + name + 17)
+		}
+		let margin = Self.margin
+		let width = max(widest, contentSize.width - margin)
+		if abs(column.width - width) >= 1 {
+			column.minWidth = width
+			column.width = width
+		}
+		// The source list follows the width of the sidebar, not of its column.
+		outline.autoresizingMask = []
+		let full = max(contentSize.width, column.width + margin)
+		if outline.frame.width != full { outline.setFrameSize(NSSize(width: full, height: outline.frame.height)) }
 	}
 
 	/// Selects a file in the tree, expanding its folders.
@@ -121,7 +156,7 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 			c.identifier = id
 			let image = NSImageView()
 			let text = NSTextField(labelWithString: "")
-			text.lineBreakMode = .byTruncatingMiddle
+			text.lineBreakMode = .byClipping // the column is as wide as the longest name
 			for v in [image, text] as [NSView] {
 				v.translatesAutoresizingMaskIntoConstraints = false
 				c.addSubview(v)
@@ -147,12 +182,24 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 	}
 
 	func outlineViewItemDidExpand(_ notification: Notification) {
+		updateWidth()
 		guard !restoring, let node = notification.userInfo?["NSObject"] as? FileNode else { return }
 		if node === project.root { project.rootCollapsed = false } else { project.expanded.insert(node.url) }
 	}
 
 	func outlineViewItemDidCollapse(_ notification: Notification) {
+		updateWidth()
 		guard let node = notification.userInfo?["NSObject"] as? FileNode else { return }
 		if node === project.root { project.rootCollapsed = true } else { project.expanded.remove(node.url) }
+	}
+}
+
+/// The source list sizes a cell to the visible width, this one to the column, so a long name
+/// is whole and the sidebar scrolls to its end.
+private final class SidebarOutline: NSOutlineView {
+	override func frameOfCell(atColumn column: Int, row: Int) -> NSRect {
+		var frame = super.frameOfCell(atColumn: column, row: row)
+		if let width = tableColumns.first?.width { frame.size.width = max(frame.width, width - frame.minX) }
+		return frame
 	}
 }
