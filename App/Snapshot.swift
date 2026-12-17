@@ -121,6 +121,11 @@ extension AppDelegate {
 			save(doc.window.contentView?.superview, "open")
 		}
 		save(doc.window.contentView?.superview, "frame")
+		if let frame = doc.window.contentView?.superview {
+			for line in all(NSBox.self, in: frame) where line.identifier?.rawValue == "rightPanelDivider" {
+				print("toolbar line", NSStringFromRect(line.convert(line.bounds, to: nil)))
+			}
+		}
 		all(NSButton.self, in: panel).first { $0.identifier?.rawValue == "editSaved" }?.performClick(nil)
 		wait()
 		save(doc.window.attachedSheet?.contentView, "sheet")

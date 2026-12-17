@@ -1286,6 +1286,25 @@ extension DocumentWindow {
 	static let rightSectionsItem = NSToolbarItem.Identifier("rightPanelSections")
 	static let renameProjectItem = NSToolbarItem.Identifier("renameProject")
 
+	/// A vertical line on the right panel's divider. AppKit draws one at the sidebar, but none above
+	/// an inspector. It is part of the picker, an item of its own would keep its distance.
+	private func addDivider(before picker: NSView) {
+		let line = NSBox()
+		line.identifier = .init("rightPanelDivider")
+		line.boxType = .custom
+		line.borderWidth = 0
+		line.fillColor = .separatorColor // as faint as the sidebar's
+		line.translatesAutoresizingMaskIntoConstraints = false
+		picker.clipsToBounds = false
+		picker.addSubview(line)
+		NSLayoutConstraint.activate([
+			line.leadingAnchor.constraint(equalTo: picker.leadingAnchor, constant: -8),
+			line.centerYAnchor.constraint(equalTo: picker.centerYAnchor),
+			line.widthAnchor.constraint(equalToConstant: 1),
+			line.heightAnchor.constraint(equalToConstant: 28),
+		])
+	}
+
 	func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 		project == nil ? [.flexibleSpace, Self.findItem]
 			: [Self.titleItem, .flexibleSpace, Self.renameProjectItem, .toggleSidebar, // buttons at the sidebar's right edge
@@ -1316,6 +1335,7 @@ extension DocumentWindow {
 			let item = NSToolbarItem(itemIdentifier: id)
 			item.label = Strings.panel.rightPanel
 			item.view = rightPanel.picker
+			addDivider(before: rightPanel.picker)
 			item.isBordered = false
 			item.visibilityPriority = .high
 			rightSections = item
