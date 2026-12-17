@@ -6,7 +6,7 @@ import XCTest
 /// hardware. Skipped elsewhere (Debug and CI timings say nothing about them):
 ///
 ///     TEST_RUNNER_MINORIDE_BENCHMARK=1 xcodebuild test -scheme MinorIDE -configuration Release \
-///       -destination 'platform=macOS,arch=arm64' ENABLE_TESTABILITY=YES \
+///       -destination 'platform=macOS,arch=arm64' ENABLE_TESTABILITY=YES ENABLE_HARDENED_RUNTIME=NO \
 ///       -only-testing:MinorIDETests/BudgetBenchmarkTests -parallel-testing-enabled NO
 ///
 /// Idle memory is read from a second instance of the application with a home folder of its
