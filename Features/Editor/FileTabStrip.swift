@@ -102,7 +102,8 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		window.performClose(nil)
 	}
 
-	/// One tab: the file's name and a close button under the mouse, a dot for unsaved changes.
+	/// One tab: the file's type and name. The type gives way to a dot for unsaved changes and to a
+	/// close button under the mouse.
 	private final class Tab: NSView {
 		private let label = NSTextField(labelWithString: "")
 		private let button = NSButton()
@@ -124,8 +125,6 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 			button.isBordered = false
 			button.title = ""
 			button.imagePosition = .imageOnly
-			button.symbolConfiguration = .init(pointSize: 9, weight: .semibold)
-			button.contentTintColor = .secondaryLabelColor
 			button.target = self
 			button.action = #selector(closeClicked(_:))
 			for view in [label, button] {
@@ -135,7 +134,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 			NSLayoutConstraint.activate([
 				button.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
 				button.centerYAnchor.constraint(equalTo: centerYAnchor),
-				button.widthAnchor.constraint(equalToConstant: 14),
+				button.widthAnchor.constraint(equalToConstant: 16),
 				button.heightAnchor.constraint(equalToConstant: 14),
 				label.leadingAnchor.constraint(equalTo: button.trailingAnchor, constant: 4),
 				label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
@@ -162,8 +161,12 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		}
 
 		private func update() {
+			// The place of the close button shows the file's type, or a dot for unsaved changes.
 			let symbol = hovered ? "xmark" : edited ? "circle.fill" : nil
-			button.image = symbol.map { NSImage.symbol($0, Strings.menu.close) }
+			let type = FileIcon.look(of: shownWindow?.representedURL?.lastPathComponent ?? shownWindow?.tab.title ?? "")
+			button.image = NSImage.symbol(symbol ?? type.symbol, Strings.menu.close)
+			button.symbolConfiguration = .init(pointSize: symbol == nil ? 11 : 9, weight: symbol == nil ? .medium : .semibold)
+			button.contentTintColor = symbol == nil ? type.color : .secondaryLabelColor
 			label.textColor = selected ? .labelColor : .secondaryLabelColor
 			needsDisplay = true
 		}
