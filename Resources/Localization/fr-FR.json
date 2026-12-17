@@ -1074,7 +1074,7 @@
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
-		"notes": "Les bases de données et serveurs enregistrés se choisissent dans un menu et le dernier se rouvre.\nLe panneau de droite a un en-tête plus clair.\nLa fenêtre de connexion a de nouveaux boutons, dont Retirer.\nL’arborescence du projet défile sur le côté pour les noms longs.",
+		"notes": "Les onglets de fichiers passent à la ligne, les noms ne sont plus coupés.\nChaque onglet porte l’icône de son type de fichier.\nUn clic droit ferme tous les onglets enregistrés.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
 		"readOnlyLocation": "Le dossier de l’app est en lecture seule pour vous, la mise à jour est donc installée dans ~/Applications. Le mot de passe administrateur n’est demandé que si cela échoue.",
 		"releasePage": "Ouvrir la page de la version",
