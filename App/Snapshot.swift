@@ -83,8 +83,13 @@ extension AppDelegate {
 	/// The right panel with a database (0) or server (1) saved in the project, opened, and its
 	/// settings sheet. The project is trusted only for this run.
 	private func snapshotInspector(section: Int, to path: String) {
-		guard let doc = documents.last, let project = doc.project, (try? project.setTrusted(true)) != nil else { return }
+		guard var doc = documents.last, let project = doc.project, (try? project.setTrusted(true)) != nil else { return }
 		defer { try? project.setTrusted(false) }
+		// MINORIDE_OPEN=<file>:<file> opens them first, two or more make tabs.
+		for file in ProcessInfo.processInfo.environment["MINORIDE_OPEN"]?.split(separator: ":") ?? [] {
+			open(URL(fileURLWithPath: String(file)))
+			doc = documents.last ?? doc
+		}
 		func wait(_ seconds: Double = 2) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
 		func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
 			(view as? V).map { [$0] } ?? view.subviews.flatMap { all(type, in: $0) }
@@ -111,8 +116,11 @@ extension AppDelegate {
 		try? Servers.store(.project(project.url)).save(server)
 		NotificationCenter.default.post(name: .databasesDidChange, object: nil)
 		NotificationCenter.default.post(name: .serversDidChange, object: nil)
+		if doc.window.tabbedWindows != nil { doc.window.makeKeyAndOrderFront(nil) } // a tab bar needs a shown window
 		guard let panel = doc.showInspector(section: section) else { return }
 		wait()
+		print("tabs", doc.window.tabbedWindows?.count ?? 0, "window", NSStringFromRect(doc.window.frame), "content",
+		      NSStringFromRect(doc.window.contentView?.frame ?? .zero))
 		let frame = panel.convert(panel.bounds, to: nil)
 		print("panel", NSStringFromRect(frame), "layout rect", NSStringFromRect(doc.window.contentLayoutRect),
 		      "safe area top", panel.safeAreaInsets.top)
