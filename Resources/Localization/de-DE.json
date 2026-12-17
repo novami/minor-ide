@@ -1063,7 +1063,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Updates funktionieren jetzt auch, wenn der App-Ordner schreibgeschützt ist. Das Update wird in ~/Applications installiert, und das Administratorkennwort wird nur abgefragt, wenn das scheitert. Die Einstellungen zeigen die verfügbare Version. Die Bäume für Projekt, Datenbank und Server haben eine neue Zeilengröße.",
+		"notes": "Terminal-Tabs haben ein neues Aussehen mit einem Schließknopf auf jedem Tab. Eine blaue Taste nach dem letzten Tab öffnet ein neues Terminal. Datenbanken und Server haben eine neue Taste zum Hinzufügen, und Entfernen löscht nur die in MinorIDE gesicherte Verbindung. Das Schließen eines Tabs mit laufendem Befehl fragt vorher nach.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",

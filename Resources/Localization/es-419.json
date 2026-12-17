@@ -1063,7 +1063,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Las actualizaciones ya funcionan cuando la carpeta de la app es de solo lectura. La actualización se instala en ~/Applications y solo pide la contraseña de administrador si eso falla. Ajustes muestra la versión disponible. Los árboles de proyecto, base de datos y servidor tienen un nuevo tamaño de fila.",
+		"notes": "Las pestañas del terminal tienen un nuevo aspecto con un botón para cerrar en cada una. Un botón azul después de la última pestaña abre un terminal nuevo. Las bases de datos y los servidores tienen un nuevo botón Añadir, y al quitar solo se borra la conexión guardada en MinorIDE. Cerrar la pestaña de un comando en ejecución pide confirmación.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",
