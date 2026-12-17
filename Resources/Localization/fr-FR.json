@@ -145,7 +145,6 @@
 		"onlyInSecond": "Seulement dans le second",
 		"previousChange": "Modification précédente",
 		"revertChange": "Remettre les anciennes lignes",
-		"sideBySide": "Côte à côte",
 		"status": "État",
 		"versionsIdentical": "Les versions sont identiques.",
 		"withBranch": "Comparer avec une branche",
@@ -481,7 +480,8 @@
 		"pushing": "Push en cours…",
 		"message": "Message du commit",
 		"branchName": "Nom de la branche",
-		"committed": "Dernier commit"
+		"committed": "Dernier commit",
+		"unversioned": "Fichiers non versionnés"
 	},
 	"gitGutter": {
 		"addedLines": "Lignes ajoutées",
@@ -516,16 +516,6 @@
 		"information": "Information",
 		"parameterInfo": "Infos sur les paramètres",
 		"warning": "Avertissement"
-	},
-	"hunks": {
-		"failed": "Git n’a pas pu le faire.",
-		"include": "Inclure",
-		"included": "Inclus",
-		"menu": "Inclure des parties dans le commit",
-		"none": "Ce fichier n’a pas de modifications de texte pouvant être découpées en parties.",
-		"notIncluded": "Non inclus",
-		"remove": "Retirer",
-		"split": "Diviser"
 	},
 	"interactiveRebase": {
 		"actionDrop": "Supprimer (drop)",

@@ -38,9 +38,9 @@ final class DiffTextTests: XCTestCase {
 			"- |- a list in the message",
 			"- |q.sql",
 			"- |@@ -4,2 +4,2 @@",
-			"removed 4|--- old comment",
-			"added 4|+SELECT name FROM t;",
-			"- 5/5| end",
+			"removed 4|-- old comment",
+			"added 4|SELECT name FROM t;",
+			"- 5/5|end",
 		])
 		XCTAssertEqual(DiffText.fileName("diff --git a/old.txt b/new.txt"), "old.txt → new.txt")
 	}

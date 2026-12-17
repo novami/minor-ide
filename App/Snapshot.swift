@@ -77,9 +77,8 @@ extension AppDelegate {
 		let root = file.deletingLastPathComponent()
 		let history = GitHistoryWindow(file: file, wholeRepository: true)
 		let rebase = RebaseWindow(root: root, branch: "main", upstream: nil, count: 3)
-		let hunks = StageHunksWindow(root: root, path: file.lastPathComponent)
 		RunLoop.main.run(until: Date().addingTimeInterval(8))
-		for (window, name) in [(history.window, "log"), (rebase.window, "rebase"), (hunks.window, "hunks")] {
+		for (window, name) in [(history.window, "log"), (rebase.window, "rebase")] {
 			window.displayIfNeeded()
 			guard let content = window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { continue }
 			content.cacheDisplay(in: content.bounds, to: rep)

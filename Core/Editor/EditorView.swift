@@ -168,6 +168,12 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		needsDisplay = true
 	}
 
+	/// Changed lines of a comparison, painted across the row. An empty range marks the place
+	/// where the other side has lines this one has not.
+	public var changeBands: [(lines: Range<Int>, color: NSColor)] = [] {
+		didSet { needsDisplay = true }
+	}
+
 	/// Line numbers, drawn in the scroll view's vertical ruler.
 	public internal(set) weak var gutter: GutterView?
 	/// Enclosing lines pinned over the top of the scroll view.
@@ -278,6 +284,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 
 		if first <= last {
 			drawnLines += shown.count
+			drawChangeBands(ctx)
 			drawFindMatches(ctx, lines: first...last)
 			drawExecutionLine(ctx, lines: first...last)
 			drawSelectionBackground(ctx, visible, lines: first...last)
@@ -326,6 +333,17 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		}
 		drawFoldMarkers(ctx, lines: shown, centerX: rightEdge + 8)
 		numberCache.trim(keep: (first - 300)...(last + 300), limit: 1500)
+	}
+
+	private func drawChangeBands(_ ctx: CGContext) {
+		for band in changeBands {
+			let top = y(ofLine: min(band.lines.lowerBound, rope.lineCount - 1))
+				+ (band.lines.lowerBound >= rope.lineCount ? lineHeight : 0)
+			let bottom = band.lines.isEmpty ? top + 2
+				: y(ofLine: min(band.lines.upperBound, rope.lineCount - 1)) + (band.lines.upperBound >= rope.lineCount ? lineHeight : 0)
+			ctx.setFillColor((band.lines.isEmpty ? band.color.withAlphaComponent(0.8) : band.color).cgColor)
+			ctx.fill(CGRect(x: 0, y: top, width: bounds.width, height: bottom - top))
+		}
 	}
 
 	private func drawFindMatches(_ ctx: CGContext, lines: ClosedRange<Int>) {
@@ -776,7 +794,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		let lineEnd = { (o: Int) in self.rope.lineRange(self.rope.line(containing: o)).upperBound }
 		switch selector {
 		case #selector(deleteBackward(_:)):
-			replaceSelections(.deleting) { s in (s.isEmpty ? emptyPair(around: s.head) ?? previous(s.head)..<s.head : s.range, "") }
+			replaceSelections(.deleting) { s in (s.isEmpty ? previous(s.head)..<s.head : s.range, "") }
 		case #selector(deleteForward(_:)):
 			replaceSelections(.deleting) { s in (s.isEmpty ? s.head..<next(s.head) : s.range, "") }
 		case #selector(insertNewline(_:)) where language != nil: insertNewlineSmart()
@@ -982,7 +1000,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		}
 		onWillTypeText?(text)
 		defer { onTypedText?(text) }
-		if text.utf8.count == 1, language != nil, let char = text.utf8.first, typePairCharacter(char) { return }
+		if text.utf8.count == 1, language != nil, let char = text.utf8.first, typeClosingBracket(char) { return }
 		replaceSelections(text.contains("\n") ? .other : .typing) { _ in text }
 	}
 

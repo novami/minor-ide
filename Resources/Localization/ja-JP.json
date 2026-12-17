@@ -139,7 +139,6 @@
 		"onlyInSecond": "2つ目のみ",
 		"previousChange": "前の変更",
 		"revertChange": "元の行に戻す",
-		"sideBySide": "左右に並べる",
 		"status": "状態",
 		"versionsIdentical": "2つのバージョンは同一です。",
 		"withBranch": "ブランチと比較",
@@ -460,7 +459,8 @@
 		"pushing": "プッシュ中…",
 		"message": "コミットメッセージ",
 		"branchName": "ブランチ名",
-		"committed": "最新のコミット"
+		"committed": "最新のコミット",
+		"unversioned": "バージョン管理外のファイル"
 	},
 	"gitGutter": {
 		"addedLines": "追加された行",
@@ -495,16 +495,6 @@
 		"information": "情報",
 		"parameterInfo": "パラメータ情報",
 		"warning": "警告"
-	},
-	"hunks": {
-		"failed": "Git で実行できませんでした。",
-		"include": "含める",
-		"included": "含まれています",
-		"menu": "コミットに一部を含める",
-		"none": "このファイルには、部分に分けられるテキストの変更がありません。",
-		"notIncluded": "含まれていません",
-		"remove": "外す",
-		"split": "分割"
 	},
 	"interactiveRebase": {
 		"actionDrop": "破棄 (drop)",

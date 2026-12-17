@@ -12,17 +12,16 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private let table = ActionOutline()
 	/// The changes as folders and files, and the folders the user closed.
 	private var tree: [GitNode] = []
-	private var collapsed = Set<String>()
+	private var collapsed: Set<String> = [GitNode.unversioned]
 	private var rebuilding = false
 	private let listScroll = NSScrollView()
 	private let messageScroll = NSTextView.scrollableTextView()
-	private let diffScroll = DiffTextView.scrollableTextView()
-	private lazy var diffView = diffScroll.documentView as? NSTextView ?? NSTextView()
-	/// Made with the first diff, creating it earlier costs megabytes of memory.
-	private var diffMode: NSButton?
-	private static let sideBySideKey = "gitDiffSideBySide"
-	/// Made the first time the changes are shown side by side.
-	private var sideBySide: SideBySideView?
+	/// The preview of the selected change, and what stands there without one.
+	private var preview: CommitDiffView?
+	private let previewArea = NSView()
+	private let previewNote = NSTextField(wrappingLabelWithString: "")
+	/// Documents the preview could not save are kept, so no typed text is lost.
+	private var unsaved: [FileDocument] = []
 	/// Runs once the next refresh has finished.
 	private var afterRefresh: (() -> Void)?
 	private var diffToken = 0
@@ -55,7 +54,6 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private var compareWindows: [CompareWindow] = []
 	private var conflictWindows: [ConflictWindow] = []
 	private var stashWindow: StashWindow?
-	private var hunkWindows: [String: StageHunksWindow] = [:]
 	private var cherryPickWindow: CherryPickWindow?
 	private var rebaseWindow: RebaseWindow?
 
@@ -105,15 +103,6 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		list.autohidesScrollers = true
 		list.drawsBackground = false
 
-		let diff = diffScroll
-		diff.borderType = .bezelBorder
-		diff.hasHorizontalScroller = true
-		diffView.isEditable = false
-		diffView.isHorizontallyResizable = true
-		diffView.textContainer?.widthTracksTextView = false
-		diffView.textContainer?.containerSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
-		diffView.setAccessibilityLabel(Strings.compare.comparison)
-
 		let text = messageScroll
 		text.borderType = .bezelBorder
 		message.isRichText = false
@@ -142,7 +131,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		let header = NSStackView(views: [branchButton, fetchButton, pullButton, pushButton, cancelButton])
 		header.spacing = 6
 
-		for v in [header, status, stageAllButton, list, text, amend, commitButton, diff] as [NSView] {
+		for v in [header, status, stageAllButton, list, text, amend, commitButton, previewArea] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(v)
 		}
@@ -164,39 +153,35 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			text.trailingAnchor.constraint(equalTo: list.trailingAnchor, constant: -8),
 			text.heightAnchor.constraint(equalToConstant: 40), // two lines
 			text.bottomAnchor.constraint(equalTo: commitButton.topAnchor, constant: -6),
-			diff.topAnchor.constraint(equalTo: view.topAnchor, constant: 28), // below the side by side check box
-			diff.leadingAnchor.constraint(equalTo: list.trailingAnchor, constant: 8),
-			diff.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
-			diff.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -6),
+			previewArea.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
+			previewArea.leadingAnchor.constraint(equalTo: list.trailingAnchor, constant: 8),
+			previewArea.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+			previewArea.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -6),
 			amend.leadingAnchor.constraint(equalTo: text.leadingAnchor),
 			amend.centerYAnchor.constraint(equalTo: commitButton.centerYAnchor),
 			amend.trailingAnchor.constraint(lessThanOrEqualTo: commitButton.leadingAnchor, constant: -8),
 			commitButton.trailingAnchor.constraint(equalTo: text.trailingAnchor),
 			commitButton.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -6),
 		])
-	}
-
-	/// The check box above the diff.
-	private func addDiffMode() {
-		guard diffMode == nil else { return }
-		let button = NSButton(checkboxWithTitle: Strings.compare.sideBySide, target: self, action: #selector(diffModeChanged(_:)))
-		button.controlSize = .small
-		button.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-		button.state = UserDefaults.standard.bool(forKey: Self.sideBySideKey) ? .on : .off
-		button.translatesAutoresizingMaskIntoConstraints = false
-		view.addSubview(button)
+		previewNote.textColor = .secondaryLabelColor
+		previewNote.alignment = .center
+		previewNote.translatesAutoresizingMaskIntoConstraints = false
+		previewArea.addSubview(previewNote)
 		NSLayoutConstraint.activate([
-			button.topAnchor.constraint(equalTo: view.topAnchor, constant: 7),
-			button.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+			previewNote.centerXAnchor.constraint(equalTo: previewArea.centerXAnchor),
+			previewNote.centerYAnchor.constraint(equalTo: previewArea.centerYAnchor),
+			previewNote.widthAnchor.constraint(lessThanOrEqualTo: previewArea.widthAnchor),
 		])
-		diffMode = button
 	}
 
 	/// Puts the keyboard focus on the commit message.
 	func focus() { view.window?.makeFirstResponder(message) }
 
 	/// Stops a running command when the project closes.
-	func stop() { running?.token.cancel() }
+	func stop() {
+		running?.token.cancel()
+		closePreview(note: "")
+	}
 
 	// MARK: Status
 
@@ -289,7 +274,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		let ready = isRepository && statusFailure == nil && !busy
 		message.isEditable = isRepository && running == nil
 		amend.isEnabled = ready
-		stageAllButton.isEnabled = ready && state.changes.contains { $0.kind != .conflicted && $0.staging != .full }
+		stageAllButton.isEnabled = ready && state.changes.contains(where: Self.stagesWithAll)
 		cancelButton.isHidden = running == nil
 		branchButton.isEnabled = ready
 		fetchButton.isEnabled = ready && !branches.remotes.isEmpty
@@ -381,9 +366,14 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		perform { $0.unstage(changes, in: $1) }
 	}
 
-	/// A conflicted file is only added one at a time, so it is never marked resolved by accident.
+	/// A conflicted file is only added one at a time, so it is never marked resolved by
+	/// accident, and a new file only when chosen.
+	private static func stagesWithAll(_ change: GitChange) -> Bool {
+		change.kind != .conflicted && change.kind != .untracked && change.staging != .full
+	}
+
 	@objc private func stageAll(_ sender: Any?) {
-		stage(state.changes.filter { $0.kind != .conflicted && $0.staging != .full })
+		stage(state.changes.filter(Self.stagesWithAll))
 	}
 
 	@objc private func toggle(_ sender: NSButton) {
@@ -626,7 +616,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	/// Git › Cherry-Pick…
 	/// Windows that run Git close when the project goes back to Restricted Mode.
 	private func closeCommandWindows() {
-		let windows = [stashWindow?.window, cherryPickWindow?.window, rebaseWindow?.window] + hunkWindows.values.map(\.window)
+		let windows = [stashWindow?.window, cherryPickWindow?.window, rebaseWindow?.window]
 		for window in windows { window?.close() }
 	}
 
@@ -796,23 +786,12 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		menu.addItem(.separator())
 		add(Strings.git.stage, #selector(stageItem(_:)), enabled: !busy && changes.contains { $0.staging != .full })
 		add(Strings.git.unstage, #selector(unstageItem(_:)), enabled: !busy && changes.contains { $0.staging != .none })
-		add(Strings.hunks.menu.withEllipsis, #selector(hunksItem(_:)),
-		    enabled: !busy && single.map { $0.kind != .conflicted && $0.kind != .untracked && !$0.isSubmodule && !$0.path.hasSuffix("/") } == true)
 		menu.addItem(.separator())
 		add(Strings.git.discard.withEllipsis, #selector(discard(_:)), enabled: !busy && changes.contains(where: \.canDiscard))
 	}
 
 	@objc private func stageItem(_ sender: Any?) { stage(targetChanges.filter { $0.staging != .full }) }
 	@objc private func unstageItem(_ sender: Any?) { unstage(targetChanges.filter { $0.staging != .none }) }
-	@objc private func hunksItem(_ sender: Any?) {
-		guard project.isTrusted, let root, let change = targetChanges.first, save([change]) else { return }
-		if let open = hunkWindows[change.path] { return open.window.makeKeyAndOrderFront(nil) }
-		let hunks = StageHunksWindow(root: root, path: change.path)
-		hunks.prepare = { [weak self] in self?.save([change]) ?? false }
-		hunks.onChange = { [weak self] in self?.refresh() }
-		hunks.onClose = { [weak self] in self?.hunkWindows[change.path] = nil }
-		hunkWindows[change.path] = hunks
-	}
 	@objc private func resolveConflictItem(_ sender: Any?) { targetChanges.first.map(resolveConflict) }
 
 	/// The text of a file for the conflict window, nil for a missing, binary or huge one.
@@ -920,69 +899,70 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		}
 	}
 
-	/// The changes of the one selected file, next to the list.
-	private func showInlineDiff() {
+	/// The one selected file, next to the list.
+	private func showPreview() {
 		diffToken += 1
 		let token = diffToken
 		let changes = selectedChanges
-		guard changes.count == 1, let change = changes.first else {
-			diffView.string = ""
-			showSideBySide(nil)
-			return
+		var change = changes.count == 1 ? changes[0] : nil
+		// Typing may undo the whole change: the file stays open while it is being edited.
+		if changes.isEmpty, project.isTrusted, preview?.isEditing == true { change = preview?.change }
+		guard let change, project.isTrusted, let root, !change.path.hasSuffix("/"), !change.isSubmodule else {
+			return closePreview(note: "")
 		}
-		addDiffMode()
 		Task {
-			let texts = await diffTexts(change)
-			guard token == diffToken else { return }
-			let fits = texts.map { $0.before.utf8.count + $0.after.utf8.count <= CompareWindow.sideBySideLimit } ?? false
-			if UserDefaults.standard.bool(forKey: Self.sideBySideKey), fits, let texts { return showSideBySide(texts) }
-			showSideBySide(nil)
-			if let texts {
-				diffView.textStorage?.setAttributedString(CompareWindow.diff(old: texts.before, new: texts.after,
-				                                                             oldLabel: Strings.git.committed, newLabel: Strings.git.working))
+			guard let git = await ToolsModel.shared.gitTool(), project.isTrusted else { return }
+			let stage = await Task.detached(priority: .userInitiated) { git.partialStage(of: change, in: root) }.value
+			guard token == diffToken, project.isTrusted else { return }
+			guard let stage else { return closePreview(note: Strings.git.noDiff) }
+			let shown: CommitDiffView
+			if let preview, preview.change.path == change.path, preview.change.kind == change.kind || preview.isEditing {
+				shown = preview
 			} else {
-				diffView.string = Strings.git.noDiff
+				shown = openPreview(change, file: root.appendingPathComponent(change.path))
 			}
-			diffView.scrollToBeginningOfDocument(nil)
+			shown.onToggle = { [weak self] region in
+				guard let self, save([change]) else { return }
+				perform { $0.toggle(region, of: change, in: $1) }
+			}
+			shown.show(stage, selectable: change.kind != .conflicted && !busy)
 		}
 	}
 
-	/// Shows the two texts next to each other in place of the unified diff, which nil brings back.
-	private func showSideBySide(_ texts: (before: String, after: String)?) {
-		diffScroll.isHidden = texts != nil
-		sideBySide?.isHidden = texts == nil
-		guard let texts else { return }
-		let shown = sideBySide ?? {
-			let made = SideBySideView(oldLabel: Strings.git.committed, newLabel: Strings.git.working)
-			made.translatesAutoresizingMaskIntoConstraints = false
-			view.addSubview(made)
-			NSLayoutConstraint.activate([
-				made.topAnchor.constraint(equalTo: diffScroll.topAnchor),
-				made.leadingAnchor.constraint(equalTo: diffScroll.leadingAnchor),
-				made.trailingAnchor.constraint(equalTo: diffScroll.trailingAnchor),
-				made.bottomAnchor.constraint(equalTo: diffScroll.bottomAnchor),
-			])
-			sideBySide = made
-			return made
-		}()
-		shown.isHidden = false
-		shown.show(old: texts.before, new: texts.after)
-		shown.scrollOrigin = .zero
+	private func openPreview(_ change: GitChange, file: URL) -> CommitDiffView {
+		closePreview(note: "")
+		let made = CommitDiffView(change: change, file: file)
+		made.onSaved = { [weak self] in
+			self?.showPreview()
+			self?.filesChanged()
+		}
+		made.translatesAutoresizingMaskIntoConstraints = false
+		previewArea.addSubview(made)
+		NSLayoutConstraint.activate([
+			made.topAnchor.constraint(equalTo: previewArea.topAnchor),
+			made.leadingAnchor.constraint(equalTo: previewArea.leadingAnchor),
+			made.trailingAnchor.constraint(equalTo: previewArea.trailingAnchor),
+			made.bottomAnchor.constraint(equalTo: previewArea.bottomAnchor),
+		])
+		preview = made
+		return made
 	}
 
-	@objc private func diffModeChanged(_ sender: NSButton) {
-		UserDefaults.standard.set(sender.state == .on, forKey: Self.sideBySideKey)
-		showInlineDiff()
+	private func closePreview(note: String) {
+		previewNote.stringValue = note
+		unsaved.removeAll { !$0.isEdited }
+		if let preview, !preview.close(), let document = preview.document { unsaved.append(document) }
+		preview = nil
 	}
 
 	func outlineViewSelectionDidChange(_ notification: Notification) {
-		if !rebuilding { showInlineDiff() }
+		if !rebuilding { showPreview() }
 	}
 
 	// MARK: Table
 
 	private func reloadTree(selecting selected: Set<String>) {
-		tree = GitNode.tree(state.changes)
+		tree = GitNode.grouped(state.changes)
 		rebuilding = true
 		table.reloadData()
 		for node in tree { expand(node) }
@@ -993,7 +973,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		}
 		table.selectRowIndexes(IndexSet(tree.flatMap(rows).filter { $0 >= 0 }), byExtendingSelection: false)
 		fitColumn()
-		showInlineDiff()
+		showPreview()
 	}
 
 	@objc private func listResized() { fitColumn() }
@@ -1021,10 +1001,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			                               attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
 			return text
 		}
-		let color: NSColor = switch change.kind {
-		case .modified: .labelColor
-		default: look(change.kind).2
-		}
+		let color = look(change.kind).2
 		let text = NSMutableAttributedString(string: node.name, attributes: [.font: font, .foregroundColor: color])
 		if let original = change.original {
 			text.append(NSAttributedString(string: "  ← " + original,
@@ -1076,9 +1053,11 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		FileIcon.show(node.name, isDirectory: node.change == nil, in: cell.icon)
 		cell.textField?.attributedStringValue = Self.label(node)
 		guard let change = node.change else {
-			cell.check.setAccessibilityLabel(Strings.git.inCommit(name: node.path))
-			cell.textField?.setAccessibilityLabel(node.path)
-			cell.toolTip = node.path
+			cell.check.setAccessibilityLabel(Strings.git.inCommit(name: node.name))
+			let path = node.path.hasPrefix(GitNode.unversioned) ? node.path == GitNode.unversioned ? node.name
+				: String(node.path.dropFirst(GitNode.unversioned.count)) : node.path
+			cell.textField?.setAccessibilityLabel(path)
+			cell.toolTip = path
 			return cell
 		}
 		let (_, kind, _) = Self.look(change.kind)
@@ -1094,7 +1073,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		case .added: ("A", Strings.git.added, .systemGreen)
 		case .deleted: ("D", Strings.git.deleted, .secondaryLabelColor)
 		case .renamed: ("R", Strings.git.renamed, .systemPurple)
-		case .untracked: ("?", Strings.git.untracked, .systemGreen)
+		case .untracked: ("?", Strings.git.untracked, .secondaryLabelColor)
 		case .conflicted: ("!", Strings.git.conflicted, .systemRed)
 		}
 	}
@@ -1120,6 +1099,26 @@ final class GitNode {
 		let all = changes
 		if all.allSatisfy({ $0.staging == .full }) { return .full }
 		return all.allSatisfy { $0.staging == .none } ? .none : .partial
+	}
+
+	/// The path of the group of files Git does not track yet, and the start of its folders'.
+	static let unversioned = "\u{1}"
+
+	/// The changes Git tracks, then the others in a group of their own at the bottom.
+	static func grouped(_ changes: [GitChange]) -> [GitNode] {
+		let untracked = changes.filter { $0.kind == .untracked }
+		var nodes = tree(changes.filter { $0.kind != .untracked })
+		guard !untracked.isEmpty else { return nodes }
+		let group = GitNode(name: Strings.git.unversioned, path: unversioned)
+		group.children = tree(untracked)
+		func mark(_ node: GitNode) {
+			guard node.change == nil else { return }
+			node.path = unversioned + node.path
+			node.children.forEach(mark)
+		}
+		group.children.forEach(mark)
+		nodes.append(group)
+		return nodes
 	}
 
 	/// Folders first, then files by name, a folder holding only one folder is joined with it.

@@ -106,7 +106,7 @@
 		},
 		"commentsAndBrackets": {
 			"title": "Comments and brackets",
-			"p1": "<b>Comment Selection</b> (⌘/) comments or uncomments the selected lines in the comment style of the language. Brackets and quotes are closed for you, typing a closing character steps over it, and selected text gets wrapped. Return between brackets indents the new line. None of this happens inside strings and comments."
+			"p1": "<b>Comment Selection</b> (⌘/) comments or uncomments the selected lines in the comment style of the language. Return keeps the indentation and indents after an opening bracket, and a closing bracket typed on a blank line moves one level out. Nothing is added that you did not type."
 		},
 		"codeFolding": {
 			"title": "Code folding",

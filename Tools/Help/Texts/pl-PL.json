@@ -107,7 +107,7 @@
 		},
 		"commentsAndBrackets": {
 			"title": "Komentarze i nawiasy",
-			"p1": "<b>Zakomentuj zaznaczenie</b> (⌘/) komentuje lub odkomentowuje zaznaczone wiersze w stylu komentarzy danego języka. Nawiasy i cudzysłowy są domykane za Ciebie, wpisanie znaku zamykającego przeskakuje go, a zaznaczony tekst zostaje obramowany. Return między nawiasami wcina nowy wiersz. Nic z tego nie dzieje się wewnątrz ciągów znaków i komentarzy."
+			"p1": "<b>Zakomentuj zaznaczenie</b> (⌘/) komentuje lub odkomentowuje zaznaczone wiersze w stylu komentarzy danego języka. Return zachowuje wcięcie i zwiększa je po nawiasie otwierającym, a nawias zamykający wpisany w pustym wierszu cofa się o poziom. Nie jest dodawane nic, czego nie wpisano."
 		},
 		"codeFolding": {
 			"title": "Zwijanie kodu",

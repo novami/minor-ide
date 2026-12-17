@@ -144,7 +144,6 @@
 		"onlyInSecond": "Nur im zweiten",
 		"previousChange": "Vorherige Änderung",
 		"revertChange": "Alte Zeilen wiederherstellen",
-		"sideBySide": "Nebeneinander",
 		"status": "Status",
 		"versionsIdentical": "Die Versionen sind identisch.",
 		"withBranch": "Mit Branch vergleichen",
@@ -480,7 +479,8 @@
 		"pushing": "Push läuft…",
 		"message": "Commit-Nachricht",
 		"branchName": "Name des Branches",
-		"committed": "Letzter Commit"
+		"committed": "Letzter Commit",
+		"unversioned": "Nicht versionierte Dateien"
 	},
 	"gitGutter": {
 		"addedLines": "Hinzugefügte Zeilen",
@@ -515,16 +515,6 @@
 		"information": "Information",
 		"parameterInfo": "Parameterinfo",
 		"warning": "Warnung"
-	},
-	"hunks": {
-		"failed": "Git konnte das nicht ausführen.",
-		"include": "Aufnehmen",
-		"included": "Aufgenommen",
-		"menu": "Teile in Commit aufnehmen",
-		"none": "Diese Datei hat keine Textänderungen, die sich in Teile aufteilen lassen.",
-		"notIncluded": "Nicht aufgenommen",
-		"remove": "Entfernen",
-		"split": "Teilen"
 	},
 	"interactiveRebase": {
 		"actionDrop": "Verwerfen (drop)",

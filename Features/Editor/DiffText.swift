@@ -16,14 +16,14 @@ enum DiffText {
 	/// The width the line numbers take left of the text.
 	static let numberWidth: CGFloat = 76
 
-	/// A line with numbers is indented past them, with tab stops of four characters counted
-	/// from behind its "+" or "-". The default stops would swallow a leading tab.
+	/// A line with numbers is indented past them, with tab stops of four characters. The
+	/// default stops would swallow a leading tab.
 	private static let numbered: NSParagraphStyle = {
 		let style = NSMutableParagraphStyle()
 		style.firstLineHeadIndent = numberWidth
 		style.headIndent = numberWidth
 		let character = ("0" as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)]).width
-		style.tabStops = (1...60).map { NSTextTab(textAlignment: .left, location: numberWidth + character * CGFloat(1 + 4 * $0)) }
+		style.tabStops = (1...60).map { NSTextTab(textAlignment: .left, location: numberWidth + character * CGFloat(4 * $0)) }
 		return style
 	}()
 
@@ -108,6 +108,12 @@ enum DiffText {
 		return text
 	}
 
+	/// The line as displayed: inside a hunk without its "+", "-" or space, the color and the
+	/// numbers tell it.
+	private static func shown(_ line: Line) -> String {
+		line.old != nil || line.new != nil ? String(line.text.dropFirst()) : line.text
+	}
+
 	private static func markWords(in text: NSMutableAttributedString, _ old: Line, at oldStart: Int, _ new: Line, at newStart: Int) {
 		let a = String(old.text.dropFirst()), b = String(new.text.dropFirst())
 		guard a.utf16.count < 2000, b.utf16.count < 2000 else { return }
@@ -115,10 +121,11 @@ enum DiffText {
 		// Lines with little in common are not marked, the whole row says it already.
 		let changed = words.old.reduce(0) { $0 + $1.count } + words.new.reduce(0) { $0 + $1.count }
 		guard changed * 10 < (a.utf16.count + b.utf16.count) * 6 else { return }
+		let skipped = old.old == nil && old.new == nil ? 1 : 0
 		for (ranges, start, color) in [(words.old, oldStart, NSColor.systemRed), (words.new, newStart, .systemGreen)] {
 			for range in ranges {
 				text.addAttribute(.backgroundColor, value: color.withAlphaComponent(0.3),
-				                  range: NSRange(location: start + 1 + range.lowerBound, length: range.count))
+				                  range: NSRange(location: start + skipped + range.lowerBound, length: range.count))
 			}
 		}
 	}
@@ -145,7 +152,7 @@ enum DiffText {
 			}
 			attributes[.diffNumbers] = column(line.old) + column(line.new)
 		}
-		return NSAttributedString(string: line.text + "\n", attributes: attributes)
+		return NSAttributedString(string: shown(line) + "\n", attributes: attributes)
 	}
 }
 

@@ -364,7 +364,10 @@ final class CompletionController {
 			return lower..<max(lower, upper)
 		}
 		var range = item.range.map(convert) ?? s.anchor..<now
-		if !range.contains(now) && range.upperBound != now { range = s.anchor..<now }
+		// A completion never reaches to another line, whatever the server says.
+		let oneLine = rope.line(containing: range.lowerBound) == rope.line(containing: now)
+			&& rope.line(containing: range.upperBound) == rope.line(containing: now)
+		if !oneLine || (!range.contains(now) && range.upperBound != now) { range = s.anchor..<now }
 		// Other carets: the same typed word in front of them is replaced too.
 		let prefix = Array(rope.bytes(in: s.anchor..<now))
 		var ranges = [range]

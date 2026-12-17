@@ -222,7 +222,6 @@ nonisolated extension L10n {
 			"onlyInSecond": "Only in the second",
 			"previousChange": "Previous Change",
 			"revertChange": "Put the old lines back",
-			"sideBySide": "Side by Side",
 			"status": "Status",
 			"versionsIdentical": "The versions are identical.",
 			"withBranch": "Compare With Branch",
@@ -618,7 +617,8 @@ nonisolated extension L10n {
 			"stagedCount": "{staged} of {count} in the commit",
 			"unstage": "Remove from Commit",
 			"untracked": "Untracked",
-			"working": "Current"
+			"working": "Current",
+			"unversioned": "Unversioned Files"
 		},
 		"gitGutter": {
 			"addedLines": "Added lines",
@@ -653,16 +653,6 @@ nonisolated extension L10n {
 			"information": "Information",
 			"parameterInfo": "Parameter Info",
 			"warning": "Warning"
-		},
-		"hunks": {
-			"failed": "Git could not do that.",
-			"include": "Include",
-			"included": "Included",
-			"menu": "Include Parts in Commit",
-			"none": "This file has no text changes that can be split into parts.",
-			"notIncluded": "Not included",
-			"remove": "Remove",
-			"split": "Split"
 		},
 		"interactiveRebase": {
 			"actionDrop": "Drop",
@@ -1458,7 +1448,6 @@ nonisolated public enum Strings {
 		public static var onlyInSecond: String { L10n.string("compare.onlyInSecond") }
 		public static var previousChange: String { L10n.string("compare.previousChange") }
 		public static var revertChange: String { L10n.string("compare.revertChange") }
-		public static var sideBySide: String { L10n.string("compare.sideBySide") }
 		public static var status: String { L10n.string("compare.status") }
 		public static var versionsIdentical: String { L10n.string("compare.versionsIdentical") }
 		public static var withBranch: String { L10n.string("compare.withBranch") }
@@ -1809,6 +1798,7 @@ nonisolated public enum Strings {
 		public static func stagedCount(staged: some CustomStringConvertible, count: some CustomStringConvertible) -> String { L10n.string("git.stagedCount", ["staged": .text(String(describing: staged)), "count": .text(String(describing: count))]) }
 		public static var unstage: String { L10n.string("git.unstage") }
 		public static var untracked: String { L10n.string("git.untracked") }
+		public static var unversioned: String { L10n.string("git.unversioned") }
 		public static var working: String { L10n.string("git.working") }
 	}
 	nonisolated public enum gitGutter {
@@ -1844,16 +1834,6 @@ nonisolated public enum Strings {
 		public static var information: String { L10n.string("hover.information") }
 		public static var parameterInfo: String { L10n.string("hover.parameterInfo") }
 		public static var warning: String { L10n.string("hover.warning") }
-	}
-	nonisolated public enum hunks {
-		public static var failed: String { L10n.string("hunks.failed") }
-		public static var include: String { L10n.string("hunks.include") }
-		public static var included: String { L10n.string("hunks.included") }
-		public static var menu: String { L10n.string("hunks.menu") }
-		public static var none: String { L10n.string("hunks.none") }
-		public static var notIncluded: String { L10n.string("hunks.notIncluded") }
-		public static var remove: String { L10n.string("hunks.remove") }
-		public static var split: String { L10n.string("hunks.split") }
 	}
 	nonisolated public enum interactiveRebase {
 		public static var actionDrop: String { L10n.string("interactiveRebase.actionDrop") }

@@ -218,7 +218,6 @@
 		"onlyInSecond": "Only in the second",
 		"previousChange": "Previous Change",
 		"revertChange": "Put the old lines back",
-		"sideBySide": "Side by Side",
 		"status": "Status",
 		"versionsIdentical": "The versions are identical.",
 		"withBranch": "Compare With Branch",
@@ -614,7 +613,8 @@
 		"stagedCount": "{staged} of {count} in the commit",
 		"unstage": "Remove from Commit",
 		"untracked": "Untracked",
-		"working": "Current"
+		"working": "Current",
+		"unversioned": "Unversioned Files"
 	},
 	"gitGutter": {
 		"addedLines": "Added lines",
@@ -649,16 +649,6 @@
 		"information": "Information",
 		"parameterInfo": "Parameter Info",
 		"warning": "Warning"
-	},
-	"hunks": {
-		"failed": "Git could not do that.",
-		"include": "Include",
-		"included": "Included",
-		"menu": "Include Parts in Commit",
-		"none": "This file has no text changes that can be split into parts.",
-		"notIncluded": "Not included",
-		"remove": "Remove",
-		"split": "Split"
 	},
 	"interactiveRebase": {
 		"actionDrop": "Drop",
