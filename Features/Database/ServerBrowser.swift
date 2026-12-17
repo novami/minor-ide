@@ -1,8 +1,8 @@
 import AppKit
 import MinorUI
 
-/// The Server section of the right panel: the saved servers, and under them the files of the
-/// one that is open, as a tree read through its shared SSH connection. A file can be compared
+/// The Server section of the right panel: a choice of the saved servers, and under it the files of
+/// the one that is open, as a tree read through its shared SSH connection. A file can be compared
 /// with its local counterpart (the server's local folder maps to its remote folder), downloaded
 /// or uploaded, and a folder synchronized with rsync in a terminal tab.
 @MainActor
@@ -25,10 +25,10 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	private static let excludesKey = "RsyncExcludes"
 	private static let defaultExcludes = ".git, .DS_Store, .idea, node_modules"
 
-	let view = NSSplitView()
+	let view = NSView()
+	private var picker: SavedPicker?
 	private let project: Project
 	private let tree = NSView()
-	private let title = NSTextField(labelWithString: "")
 	private let message = NSTextField(wrappingLabelWithString: "")
 	private let outline = ResultsOutline()
 	private let scroll = NSScrollView()
@@ -54,30 +54,9 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	deinit { link?.close() }
 
 	private func build() {
-		title.font = .systemFont(ofSize: 13, weight: .semibold)
-		title.lineBreakMode = .byTruncatingTail
-		title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		message.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		message.textColor = .secondaryLabelColor
 		message.isSelectable = true
-		func button(_ symbol: String, _ label: String, _ action: Selector) -> NSButton {
-			let b = NSButton(image: NSImage.symbol(symbol, label), target: self, action: action)
-			b.bezelStyle = .toolbar
-			b.showsBorderOnlyWhileMouseInside = true
-			b.symbolConfiguration = .init(pointSize: 15, weight: .regular)
-			b.toolTip = label
-			b.widthAnchor.constraint(equalToConstant: 30).isActive = true
-			b.heightAnchor.constraint(equalToConstant: 28).isActive = true
-			return b
-		}
-		let bar = NSStackView(views: [
-			title,
-			button("terminal", Strings.server.openTerminal, #selector(openTerminal(_:))),
-			button("arrow.clockwise", Strings.common.refresh, #selector(refresh(_:))),
-			button("xmark", Strings.database.disconnect, #selector(disconnect(_:))),
-		])
-		bar.spacing = 6
-
 		let column = NSTableColumn(identifier: .init("files"))
 		outline.addTableColumn(column)
 		outline.outlineTableColumn = column
@@ -99,64 +78,62 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		scroll.hasHorizontalScroller = true
 		scroll.autohidesScrollers = true
 		scroll.drawsBackground = false
-		for v in [bar, message, scroll] as [NSView] {
+		for v in [message, scroll] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			tree.addSubview(v)
 		}
 		NSLayoutConstraint.activate([
-			bar.topAnchor.constraint(equalTo: tree.topAnchor, constant: 6),
-			bar.leadingAnchor.constraint(equalTo: tree.leadingAnchor, constant: 10),
-			bar.trailingAnchor.constraint(equalTo: tree.trailingAnchor, constant: -10),
-			message.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 4),
-			message.leadingAnchor.constraint(equalTo: bar.leadingAnchor),
-			message.trailingAnchor.constraint(equalTo: bar.trailingAnchor),
+			message.topAnchor.constraint(equalTo: tree.topAnchor),
+			message.leadingAnchor.constraint(equalTo: tree.leadingAnchor, constant: 10),
+			message.trailingAnchor.constraint(equalTo: tree.trailingAnchor, constant: -10),
 			scroll.topAnchor.constraint(equalTo: message.bottomAnchor, constant: 4),
 			scroll.leadingAnchor.constraint(equalTo: tree.leadingAnchor),
 			scroll.trailingAnchor.constraint(equalTo: tree.trailingAnchor),
 			scroll.bottomAnchor.constraint(equalTo: tree.bottomAnchor),
 		])
 
-		var list = SavedList.servers
-		list.openTitle = Strings.server.showFiles
-		list.open = { [weak self] row in self?.open(row) ?? false }
-		list.extraTitle = Strings.server.openTerminal
-		list.extra = { [weak self] row in
-			guard let server = Servers.store(row.scope).load().first(where: { $0.id == row.id }) else { return }
-			self?.openTerminal(for: server)
+		func button(_ symbol: String, _ label: String, _ action: Selector) -> NSButton {
+			SavedPicker.button(symbol, label, target: self, action: action)
 		}
-		view.isVertical = false
-		view.dividerStyle = .thin
-		let servers = SavedListView(list, project: project)
-		for v in [servers, tree] {
-			v.translatesAutoresizingMaskIntoConstraints = false
-			view.addArrangedSubview(v)
+		let picker = SavedPicker(.servers, project: project, buttons: [
+			button("terminal", Strings.server.openTerminal, #selector(openTerminal(_:))),
+			button("arrow.clockwise", Strings.common.refresh, #selector(refresh(_:))),
+			button("xmark", Strings.database.disconnect, #selector(disconnect(_:))),
+		], content: tree)
+		picker.onPick = { [weak self] row in
+			guard let self else { return }
+			if let row { open(row) } else { disconnect(nil) }
 		}
-		view.setHoldingPriority(.defaultLow + 1, forSubviewAt: 0)
-		servers.heightAnchor.constraint(greaterThanOrEqualToConstant: 60).isActive = true
-		tree.heightAnchor.constraint(greaterThanOrEqualToConstant: 120).isActive = true
-		tree.isHidden = true
+		// Changed settings of the open server sign in again.
+		picker.onReload = { [weak self] row in
+			guard let self, let server, let saved = Servers.store(row.scope).load().first(where: { $0.id == row.id }),
+			      saved != server else { return }
+			open(row)
+		}
+		self.picker = picker
+		view.addSubview(picker)
+		picker.translatesAutoresizingMaskIntoConstraints = false
+		NSLayoutConstraint.activate([
+			picker.topAnchor.constraint(equalTo: view.topAnchor),
+			picker.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+			picker.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			picker.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+		])
 	}
 
 	// MARK: Connection
 
-	/// Signs in and lists the server's folder, false when the server cannot be opened (no longer saved).
-	func open(_ row: SavedRow) -> Bool {
-		guard let saved = Servers.store(row.scope).load().first(where: { $0.id == row.id }) else { return false }
+	/// Signs in and lists the server's folder.
+	func open(_ row: SavedRow) {
+		guard let saved = Servers.store(row.scope).load().first(where: { $0.id == row.id }) else { return }
+		picker?.select(row)
 		server = saved
 		login = ServerConnector.login(of: saved, project: project)
 		link?.close()
 		link = nil
 		top = []
 		outline.reloadData()
-		if tree.isHidden {
-			tree.isHidden = false
-			view.layoutSubtreeIfNeeded()
-			view.setPosition(min(160, view.bounds.height / 3), ofDividerAt: 0)
-		}
-		title.stringValue = saved.name
-		title.textColor = saved.production ? .systemRed : .labelColor
 		connect()
-		return true
 	}
 
 	private func connect() {
@@ -263,7 +240,7 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		top = []
 		outline.reloadData()
 		show("")
-		tree.isHidden = true
+		picker?.select(nil)
 	}
 
 	@objc private func openTerminal(_ sender: Any?) {

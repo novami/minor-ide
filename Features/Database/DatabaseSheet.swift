@@ -221,16 +221,22 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 		grid.column(at: 1).xPlacement = .fill
 		sshRow.topPadding = 4
 
-		let cancel = NSButton(title: Strings.common.cancel, target: self, action: #selector(cancel(_:)))
+		let cancel = NSButton(title: Strings.menu.close, target: self, action: #selector(cancel(_:)))
 		cancel.keyEquivalent = "\u{1b}"
 		saveButton.target = self
 		saveButton.action = #selector(save(_:))
 		saveButton.keyEquivalent = "\r"
 		testButton.target = self
 		testButton.action = #selector(test(_:))
-		let buttons = NSStackView(views: [testButton, cancel, saveButton])
+		let buttons = NSStackView()
 		buttons.spacing = 12
-		buttons.setCustomSpacing(24, after: testButton)
+		var leading = [testButton]
+		if !isNew {
+			leading.append(NSButton(title: Strings.savedList.delete.withEllipsis, target: self, action: #selector(remove(_:))))
+			leading.last?.hasDestructiveAction = true
+		}
+		buttons.setViews(leading, in: .leading)
+		buttons.setViews([cancel, saveButton], in: .trailing)
 		spinner.style = .spinning
 		spinner.controlSize = .small
 		spinner.isDisplayedWhenStopped = false
@@ -257,6 +263,7 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 			statusRow.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
 			statusRow.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -20),
 			buttons.topAnchor.constraint(equalTo: statusRow.bottomAnchor, constant: 12),
+			buttons.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
 			buttons.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
 			buttons.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
 		])
@@ -435,6 +442,13 @@ final class DatabaseSheet: NSObject, NSTextFieldDelegate, NSOpenSavePanelDelegat
 	}
 
 	@objc private func cancel(_ sender: Any?) { close() }
+
+	@objc private func remove(_ sender: Any?) {
+		let saved = connection
+		let scope = oldScope ?? .global
+		SavedList.confirmRemoval(of: saved.name, explanation: Strings.savedList.deleteDatabaseInfo, on: panel,
+		                         remove: { try await Databases.delete(saved, in: scope) }, done: { [weak self] in self?.close() })
+	}
 
 	@objc private func save(_ sender: Any?) {
 		let c = read()

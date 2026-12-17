@@ -457,6 +457,17 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		if item.isCollapsed { togglePanel(item) }
 	}
 
+#if DEBUG
+	/// For `--snapshot`: the right panel, shown, with `section` selected.
+	func showInspector(section: Int) -> NSView? {
+		guard let rightPanel, let item = panels?.inspector else { return nil }
+		item.isCollapsed = false
+		attachTerminal()
+		rightPanel.select(section)
+		return rightPanel
+	}
+#endif
+
 	/// The SQL section of the bottom panel.
 	func showQueryPanel() {
 		guard let bottomPanel, let item = panels?.bottom else { return }
