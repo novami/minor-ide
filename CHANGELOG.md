@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+## 0.7.0 - 2026-12-17
+
 - The project tree scrolls sideways when a name does not fit, instead of shortening it.
 - Saved databases and servers are chosen in a pop-up at the top of their section, with a button adding another. The settings of the chosen one open with the gear button next to the other actions.
 - The sheet of a saved connection has a red Remove button, its Cancel button is now Close and Test Connection sits under the fields, below its result.

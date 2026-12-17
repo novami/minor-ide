@@ -1141,7 +1141,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Panel Git porovnává soubor ve dvou sloupcích, jde v něm rovnou psát a do commitu vybírat jednotlivé bloky změn.\nNeverzované soubory čekají zvlášť a počty říkají, co počítají.\nSoubor si drží vlastní odsazení a editor už sám nedoplňuje závorky ani uvozovky.\nKarty terminálu mají nový vzhled a uložená připojení nová tlačítka.",
+		"notes": "Uložené databáze a servery se vybírají ze seznamu a poslední se otevře znovu.\nPřepínač Databáze a Server se přesunul do horní lišty.\nDialog připojení má nová tlačítka včetně Odebrat.\nStrom projektu se u dlouhých názvů posouvá do stran.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",

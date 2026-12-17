@@ -1141,7 +1141,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Sekcja Git porównuje plik w dwóch kolumnach, pozwala w nim pisać i wybierać pojedyncze zmiany do commita.\nPliki niewersjonowane czekają osobno, a liczby mówią, co liczą.\nPlik zachowuje własne wcięcia, a edytor nie dodaje już nawiasów ani cudzysłowów.\nKarty terminala wyglądają inaczej, a zapisane połączenia mają nowe przyciski.",
+		"notes": "Zapisane bazy danych i serwery wybiera się z listy, a ostatni wybór otwiera się ponownie.\nPrzełącznik Baza danych i Serwer przeniósł się na pasek narzędzi.\nOkno połączenia ma nowe przyciski, w tym Usuń.\nDrzewo projektu przewija się w bok przy długich nazwach.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
