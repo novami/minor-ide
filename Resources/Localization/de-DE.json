@@ -1004,6 +1004,8 @@
 	},
 	"terminal": {
 		"closeTab": "Terminal-Tab schließen",
+		"stopCommandInfo": "Der Befehl läuft noch. Beim Schließen des Tabs wird er beendet.",
+		"stopCommandQuestion": "Tab schließen und „{name}“ beenden?",
 		"notStarted": "Terminal nicht gestartet",
 		"restrictedModeInfo": "Im eingeschränkten Modus startet das Terminal nicht von selbst, weil der Shell-Prompt Git im Projektordner ausführen könnte.",
 		"shellExited": "Die Shell wurde beendet",

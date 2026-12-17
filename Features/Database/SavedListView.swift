@@ -326,6 +326,12 @@ extension SavedListView {
 		@available(*, unavailable)
 		required init?(coder: NSCoder) { fatalError("not supported") }
 
+		override func updateTrackingAreas() {
+			super.updateTrackingAreas()
+			// Scrolling and reloads move rows under a still mouse without enter or exit events.
+			trash.alphaValue = isUnderMouse ? 1 : 0
+		}
+
 		override func mouseEntered(with event: NSEvent) { trash.alphaValue = 1 }
 		override func mouseExited(with event: NSEvent) { trash.alphaValue = 0 }
 	}

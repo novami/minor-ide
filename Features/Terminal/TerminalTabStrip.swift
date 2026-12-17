@@ -9,24 +9,35 @@ final class TerminalTabStrip: NSView {
 	var onAdd: (() -> Void)?
 
 	private let tabs = NSStackView()
+	/// Tabs that do not fit are scrolled to, so none of them shrinks to nothing.
+	private let scroll = NSScrollView()
+	private var shown: (count: Int, selected: Int) = (0, 0)
 
 	override init(frame: NSRect) {
 		super.init(frame: frame)
 		tabs.spacing = 2
-		// Many tabs shorten and clip instead of pushing the add button or the window wider.
-		tabs.setClippingResistancePriority(.defaultLow, for: .horizontal)
-		tabs.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+		tabs.translatesAutoresizingMaskIntoConstraints = false
+		scroll.documentView = tabs
+		scroll.drawsBackground = false
+		scroll.verticalScrollElasticity = .none
 		let add = NSButton(image: NSImage.symbol("plus", Strings.menu.newTerminalTab), target: self, action: #selector(addClicked(_:)))
 		add.bezelStyle = .rounded
 		add.bezelColor = .controlAccentColor
 		add.symbolConfiguration = .init(pointSize: 13, weight: .bold)
 		add.toolTip = Strings.menu.newTerminalTab
 		add.widthAnchor.constraint(equalToConstant: 36).isActive = true
-		let row = NSStackView(views: [tabs, add])
+		let row = NSStackView(views: [scroll, add])
 		row.spacing = 6
 		row.translatesAutoresizingMaskIntoConstraints = false
 		addSubview(row)
+		// As wide as the tabs while there is room, which keeps the add button after the last one.
+		let fit = scroll.widthAnchor.constraint(equalTo: tabs.widthAnchor)
+		fit.priority = .defaultLow
 		NSLayoutConstraint.activate([
+			fit,
+			scroll.heightAnchor.constraint(equalToConstant: 22),
+			tabs.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
+			tabs.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
 			row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
 			row.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -8),
 			row.centerYAnchor.constraint(equalTo: centerYAnchor),
@@ -49,6 +60,11 @@ final class TerminalTabStrip: NSView {
 			views.append(tab)
 		}
 		for (i, tab) in views.enumerated() { tab.show(titles[i], selected: i == selected) }
+		// A new title must not scroll away from where the user scrolled.
+		guard shown != (titles.count, selected), views.indices.contains(selected) else { return }
+		shown = (titles.count, selected)
+		layoutSubtreeIfNeeded()
+		views[selected].scrollToVisible(views[selected].bounds)
 	}
 
 	@objc private func addClicked(_ sender: Any?) { onAdd?() }
@@ -68,7 +84,6 @@ final class TerminalTabStrip: NSView {
 			title.isBordered = false
 			title.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 			title.lineBreakMode = .byTruncatingTail
-			title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 			title.target = self
 			title.action = #selector(picked(_:))
 			title.setAccessibilityRole(.radioButton)
@@ -88,6 +103,7 @@ final class TerminalTabStrip: NSView {
 			}
 			NSLayoutConstraint.activate([
 				heightAnchor.constraint(equalToConstant: 22),
+				title.widthAnchor.constraint(lessThanOrEqualToConstant: 160),
 				title.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
 				title.centerYAnchor.constraint(equalTo: centerYAnchor),
 				close.leadingAnchor.constraint(equalTo: title.trailingAnchor, constant: 4),
@@ -115,6 +131,17 @@ final class TerminalTabStrip: NSView {
 			guard selected else { return }
 			NSColor.unemphasizedSelectedContentBackgroundColor.setFill()
 			NSBezierPath(roundedRect: bounds, xRadius: 6, yRadius: 6).fill()
+		}
+
+		override func updateTrackingAreas() {
+			super.updateTrackingAreas()
+			// Scrolling and new tabs move views under a still mouse without enter or exit events.
+			close.alphaValue = isUnderMouse ? 1 : 0
+		}
+
+		override func otherMouseUp(with event: NSEvent) {
+			guard event.buttonNumber == 2 else { return super.otherMouseUp(with: event) }
+			strip?.onClose?(index)
 		}
 
 		override func mouseEntered(with event: NSEvent) { close.alphaValue = 1 }

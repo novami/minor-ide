@@ -1206,6 +1206,8 @@ nonisolated extension L10n {
 		},
 		"terminal": {
 			"closeTab": "Close Terminal Tab",
+			"stopCommandInfo": "The command is still running. Closing its tab ends it.",
+			"stopCommandQuestion": "Close the tab and stop “{name}”?",
 			"notStarted": "Terminal Not Started",
 			"restrictedModeInfo": "In Restricted Mode the terminal doesn’t start by itself, because the shell prompt may run Git in the project folder.",
 			"shellExited": "The Shell Exited",
@@ -2371,6 +2373,8 @@ nonisolated public enum Strings {
 		public static func shellNumber(number: some CustomStringConvertible) -> String { L10n.string("terminal.shellNumber", ["number": .text(String(describing: number))]) }
 		public static var startShellHint: String { L10n.string("terminal.startShellHint") }
 		public static var startTerminal: String { L10n.string("terminal.startTerminal") }
+		public static var stopCommandInfo: String { L10n.string("terminal.stopCommandInfo") }
+		public static func stopCommandQuestion(name: some CustomStringConvertible) -> String { L10n.string("terminal.stopCommandQuestion", ["name": .text(String(describing: name))]) }
 		public static var tabs: String { L10n.string("terminal.tabs") }
 	}
 	nonisolated public enum testResults {

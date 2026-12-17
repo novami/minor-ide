@@ -975,6 +975,8 @@
 	},
 	"terminal": {
 		"closeTab": "ターミナルタブを閉じる",
+		"stopCommandInfo": "コマンドは実行中です。タブを閉じると停止します。",
+		"stopCommandQuestion": "タブを閉じて「{name}」を停止しますか？",
 		"notStarted": "ターミナルは起動していません",
 		"restrictedModeInfo": "制限モードでは、シェルのプロンプトがプロジェクトフォルダでGitを実行する可能性があるため、ターミナルは自動では起動しません。",
 		"shellExited": "シェルが終了しました",

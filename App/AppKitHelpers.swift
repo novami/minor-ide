@@ -26,3 +26,11 @@ extension NSMenuItem {
 	/// The submenu, or an empty menu for an item without one (menus are built in code, so this is never hit).
 	var menuOrEmpty: NSMenu { submenu ?? NSMenu() }
 }
+
+extension NSView {
+	/// Whether the mouse is over the visible part of the view.
+	var isUnderMouse: Bool {
+		guard let window else { return false }
+		return visibleRect.contains(convert(window.mouseLocationOutsideOfEventStream, from: nil))
+	}
+}
