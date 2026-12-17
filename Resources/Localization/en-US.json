@@ -51,7 +51,6 @@
 			"git.branch",
 			"git.commit",
 			"git.conflicted",
-			"git.createBranch",
 			"git.deleteBranch",
 			"git.deleted",
 			"git.detached",
@@ -60,7 +59,6 @@
 			"git.history",
 			"git.merge",
 			"git.modified",
-			"git.newBranch",
 			"git.noRepositoryTitle",
 			"git.pull",
 			"git.push",
@@ -198,7 +196,23 @@
 		"running": "Running…",
 		"save": "Save",
 		"showInFinder": "Show in Finder",
-		"version": "Version {version}"
+		"version": "Version {version}",
+		"fileCount": {
+			"one": "{count} file",
+			"other": "{count} files"
+		},
+		"lineCount": {
+			"one": "{count} line",
+			"other": "{count} lines"
+		},
+		"problemCount": {
+			"one": "{count} problem",
+			"other": "{count} problems"
+		},
+		"failureCount": {
+			"one": "{count} failure",
+			"other": "{count} failures"
+		}
 	},
 	"compare": {
 		"changed": "Changed",

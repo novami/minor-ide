@@ -134,7 +134,31 @@
 		"running": "Działa…",
 		"save": "Zapisz",
 		"showInFinder": "Pokaż w Finderze",
-		"version": "Wersja {version}"
+		"version": "Wersja {version}",
+		"fileCount": {
+			"one": "{count} plik",
+			"few": "{count} pliki",
+			"many": "{count} pliku",
+			"other": "{count} plików"
+		},
+		"lineCount": {
+			"one": "{count} wiersz",
+			"few": "{count} wiersze",
+			"many": "{count} wiersza",
+			"other": "{count} wierszy"
+		},
+		"problemCount": {
+			"one": "{count} problem",
+			"few": "{count} problemy",
+			"many": "{count} problemu",
+			"other": "{count} problemów"
+		},
+		"failureCount": {
+			"one": "{count} błąd",
+			"few": "{count} błędy",
+			"many": "{count} błędu",
+			"other": "{count} błędów"
+		}
 	},
 	"compare": {
 		"changed": "Zmieniony",
@@ -520,7 +544,9 @@
 		"message": "Opis commita",
 		"branchName": "Nazwa gałęzi",
 		"committed": "Ostatni commit",
-		"unversioned": "Pliki niewersjonowane"
+		"unversioned": "Pliki niewersjonowane",
+		"newBranch": "Nowa gałąź",
+		"createBranch": "Utwórz gałąź"
 	},
 	"gitGutter": {
 		"addedLines": "Dodane wiersze",

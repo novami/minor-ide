@@ -14,7 +14,8 @@ import AppKit
 //        MINORIDE_WELCOME=1 with --snapshot saves the welcome window and prints its frames
 //        MINORIDE_SETTINGS=<tab> with --snapshot saves that Settings tab (0 General, 1 Formatting)
 //        MINORIDE_GIT_PANEL=<changed file> with --snapshot <png> <repository> shows the Git section, clicks
-//        a check box, types in the preview and opens the untracked group, saving <png>-1.png to -4.png.
+//        a check box, types in the preview, opens the untracked group and the New Branch sheet, saving
+//        <png>-1.png to -5.png.
 //        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
 //        MINORIDE_QUICKOPEN_MODE=symbols|actions uses Go to Symbol or Find Action instead
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
@@ -126,8 +127,24 @@ extension AppDelegate {
 		if let group = (0..<outline.numberOfRows).compactMap({ outline.item(atRow: $0) as? GitNode }).first(where: { $0.path == GitNode.unversioned }) {
 			outline.expandItem(group)
 			wait()
+			outline.scrollRowToVisible(outline.numberOfRows - 1)
 			save(4)
 		}
+		// The New Branch sheet, with text pasted into its field.
+		project.git.newBranch(nil)
+		wait()
+		guard let sheet = doc.window.attachedSheet, let content = sheet.contentView,
+		      let field = all(NSTextField.self, in: content).first(where: \.isEditable) else { return print("no sheet") }
+		sheet.makeFirstResponder(field)
+		(field.currentEditor() as? NSTextView)?.insertText("Oprava (žlutý kůň) _ [2]", replacementRange: NSRange(location: NSNotFound, length: 0))
+		wait()
+		print("branch field", field.stringValue, "buttons", all(NSButton.self, in: content).map(\.title))
+		if let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+			content.cacheDisplay(in: content.bounds, to: rep)
+			try? rep.representation(using: .png, properties: [:])?
+				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-5.png")))
+		}
+		doc.window.endSheet(sheet, returnCode: .cancel)
 	}
 
 	/// MINORIDE_GIT=<changed file at the root of a repository> opens Repository History, Interactive

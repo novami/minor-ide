@@ -55,7 +55,6 @@ nonisolated extension L10n {
 				"git.branch",
 				"git.commit",
 				"git.conflicted",
-				"git.createBranch",
 				"git.deleteBranch",
 				"git.deleted",
 				"git.detached",
@@ -64,7 +63,6 @@ nonisolated extension L10n {
 				"git.history",
 				"git.merge",
 				"git.modified",
-				"git.newBranch",
 				"git.noRepositoryTitle",
 				"git.pull",
 				"git.push",
@@ -202,7 +200,23 @@ nonisolated extension L10n {
 			"running": "Running…",
 			"save": "Save",
 			"showInFinder": "Show in Finder",
-			"version": "Version {version}"
+			"version": "Version {version}",
+			"fileCount": {
+				"one": "{count} file",
+				"other": "{count} files"
+			},
+			"lineCount": {
+				"one": "{count} line",
+				"other": "{count} lines"
+			},
+			"problemCount": {
+				"one": "{count} problem",
+				"other": "{count} problems"
+			},
+			"failureCount": {
+				"one": "{count} failure",
+				"other": "{count} failures"
+			}
 		},
 		"compare": {
 			"changed": "Changed",
@@ -1412,16 +1426,20 @@ nonisolated public enum Strings {
 		public static var cut: String { L10n.string("common.cut") }
 		public static var database: String { L10n.string("common.database") }
 		public static var done: String { L10n.string("common.done") }
+		public static func failureCount(count: Int) -> String { L10n.string("common.failureCount", count: count) }
+		public static func fileCount(count: Int) -> String { L10n.string("common.fileCount", count: count) }
 		public static var find: String { L10n.string("common.find") }
 		public static func inEditor(name: some CustomStringConvertible) -> String { L10n.string("common.inEditor", ["name": .text(String(describing: name))]) }
 		public static func inFiles(count: Int) -> String { L10n.string("common.inFiles", count: count) }
 		public static func indexOfTotal(index: some CustomStringConvertible, total: some CustomStringConvertible) -> String { L10n.string("common.indexOfTotal", ["index": .text(String(describing: index)), "total": .text(String(describing: total))]) }
+		public static func lineCount(count: Int) -> String { L10n.string("common.lineCount", count: count) }
 		public static var name: String { L10n.string("common.name") }
 		public static var newName: String { L10n.string("common.newName") }
 		public static var notFound: String { L10n.string("common.notFound") }
 		public static var ok: String { L10n.string("common.ok") }
 		public static var password: String { L10n.string("common.password") }
 		public static var paste: String { L10n.string("common.paste") }
+		public static func problemCount(count: Int) -> String { L10n.string("common.problemCount", count: count) }
 		public static var refresh: String { L10n.string("common.refresh") }
 		public static var replace: String { L10n.string("common.replace") }
 		public static var required: String { L10n.string("common.required") }

@@ -554,7 +554,7 @@ final class FindInFiles: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 			if let image = cell.imageView { FileIcon.show(url.lastPathComponent, in: image) }
 			let text = NSMutableAttributedString(string: url.lastPathComponent, attributes: [.font: MinorMetrics.list.boldFont])
 			let folder = (f.result.path as NSString).deletingLastPathComponent
-			let rest = (folder.isEmpty ? "" : "  " + folder) + "  " + String(f.result.matchCount)
+			let rest = (folder.isEmpty ? "" : "  " + folder) + "  ·  " + Strings.find.matchCount(count: f.result.matchCount)
 			text.append(NSAttributedString(string: rest, attributes: [.font: MinorMetrics.list.font, .foregroundColor: NSColor.secondaryLabelColor]))
 			cell.textField?.attributedStringValue = text
 			cell.setAccessibilityLabel(f.result.path)
