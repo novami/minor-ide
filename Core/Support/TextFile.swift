@@ -241,12 +241,12 @@ nonisolated public enum TextFile {
 			previous = width
 		}
 		var d = DetectedFormat()
-		guard tabLines + spaceLines >= 3 else { return d }
 		if tabLines > spaceLines {
 			d.indentStyle = .tab
-		} else {
+		} else if let size = steps.max(by: { $0.value < $1.value || ($0.value == $1.value && $0.key > $1.key) })?.key {
+			// One space in front of a line is alignment, not indentation.
 			d.indentStyle = .space
-			d.indentSize = steps.max { $0.value < $1.value || ($0.value == $1.value && $0.key > $1.key) }?.key
+			d.indentSize = size
 		}
 		return d
 	}

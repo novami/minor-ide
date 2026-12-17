@@ -69,6 +69,15 @@ final class LineCommandTests: XCTestCase {
 		e.convertIndentation(nil)
 		XCTAssertEqual(e.rope.string, "a\n\tb\n\t\t  c\n\t  d")
 	}
+
+	func testIndentationChangesWidthAndKeepsStrings() {
+		let e = EditorView(text: "<?php\nif ($a) {\n    $s = 'x\n    y';\n        $t = <<<SQL\n        a\n        SQL;\n}")
+		e.language = .php
+		var two = e.format
+		two.indentSize = 2
+		e.applyIndentation(from: e.textIndentation, to: two)
+		XCTAssertEqual(e.rope.string, "<?php\nif ($a) {\n  $s = 'x\n    y';\n    $t = <<<SQL\n        a\n        SQL;\n}")
+	}
 }
 
 final class RopeSearchTests: XCTestCase {

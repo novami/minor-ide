@@ -163,7 +163,7 @@
 		"nav": "Hilfe-Startseite",
 		"h1": "Dateiformat und Einstellungen",
 		"intro": {
-			"p1": "Die Statusleiste unter dem Editor zeigt die Cursorposition, die Sprache und wie die Datei gesichert wird: Zeilenenden, Einrückung und Codierung. Klicken Sie auf eines der letzten drei, um es für die aktuelle Datei zu ändern. Eine vorhandene Datei behält ihre Zeilenenden und ihre Einrückung."
+			"p1": "Die Statusleiste unter dem Editor zeigt die Cursorposition, die Sprache und wie die Datei gesichert wird: Zeilenenden, Einrückung und Codierung. Klicken Sie auf eines der letzten drei, um es für die aktuelle Datei zu ändern. Eine vorhandene Datei behält ihre Zeilenenden und Einrückung, unabhängig von den Einstellungen. Wählen Sie dafür eine andere Einrückung, wird zuerst gefragt, ob die ganze Datei neu formatiert werden soll."
 		},
 		"formatMenu": {
 			"title": "Menü „Format“",
@@ -175,7 +175,7 @@
 			"li1": "Ihren Einstellungen: <b>MinorIDE › Einstellungen…</b> (⌘,), Tab <b>Formatierung</b>, für alle Sprachen oder eine einzelne Sprache (gespeichert in <code>settings.json</code>, die <b>settings.json öffnen</b> anzeigt).",
 			"li2": "dem Projekt: <code>.minoride/settings.json</code> im Projektordner.",
 			"li3": "<code>.editorconfig</code>-Dateien.",
-			"p2": "Änderungen an diesen Dateien gelten sofort für geöffnete Dateien. Eine Datei, deren Format Sie im Menü „Format“ geändert haben, behält Ihre Wahl.",
+			"p2": "Änderungen an diesen Dateien wirken sofort auf geöffnete Dateien. Eine eingerückte Datei behält ihre Einrückung, und eine Datei, deren Format Sie im Menü Format geändert haben, behält Ihre Wahl.",
 			"p3": "Wenn der Text Zeichen enthält, die die Codierung der Datei nicht speichern kann (zum Beispiel € in ISO-8859-2), fragt MinorIDE vor dem Sichern nach und bietet an, die Datei stattdessen in UTF-8 zu sichern."
 		},
 		"tools": {

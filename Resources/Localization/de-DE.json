@@ -454,7 +454,10 @@
 			"one": "{count} Leerzeichen",
 			"other": "{count} Leerzeichen"
 		},
-		"tabs": "Tabulatoren"
+		"tabs": "Tabulatoren",
+		"reformatQuestion": "Einrückung der ganzen Datei neu formatieren?",
+		"reformatDetail": "Die Datei ist anders eingerückt. Alle Zeilen werden auf die neue Einrückung umgeschrieben, Widerrufen macht das rückgängig. Abbrechen lässt Datei und Einstellung unverändert.",
+		"reformat": "Neu formatieren"
 	},
 	"git": {
 		"abortMergeDetail": "Die Dateien kehren in den Zustand vor der Zusammenführung zurück.",

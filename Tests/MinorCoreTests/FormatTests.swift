@@ -76,9 +76,11 @@ final class FormatTests: XCTestCase {
 		let detected = DetectedFormat(lineEnding: .crlf, indentStyle: .space, indentSize: 2)
 		var r = FormatResolver.resolve(path: "/p/a.php", user: nil, project: nil, editorConfig: [:], detected: detected)
 		XCTAssertTrue(r.settings.lineEnding == .crlf && r.settings.indentSize == 2 && r.indentSource == .detected)
-		// .editorconfig fixes indentation: detection must not override it
+		// Settings and .editorconfig are for new files, this one has its own indentation.
 		r = FormatResolver.resolve(path: "/p/a.php", user: nil, project: nil, editorConfig: ["indent_size": "4"], detected: detected)
-		XCTAssertTrue(r.settings.indentSize == 4 && r.indentSource == .editorConfig)
+		XCTAssertTrue(r.settings.indentSize == 2 && r.indentSource == .detected)
+		XCTAssertEqual(TextFile.detect("a {\n\tb\n}").indentStyle, .tab)
+		XCTAssertNil(TextFile.detect("/**\n * a\n */").indentStyle)
 	}
 
 	func testEditorConfigGlobs() {

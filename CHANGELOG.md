@@ -9,6 +9,8 @@ All notable changes are listed here.
 - The editor no longer adds closing brackets and quotes on its own.
 - Counts beside names say what they count, such as "2 files". The branch in the status bar shows that it opens a menu.
 - The New Branch dialog is translated and turns typed or pasted text into a name Git accepts.
+- An open file keeps its own indentation, project settings and ".editorconfig" now apply to new files. Choosing another indentation asks whether to reformat the whole file.
+- Fixed: indentation is detected in short files too, and changing the number of spaces reformats by the old width and leaves strings alone.
 - Fixed: Return in the middle of a line no longer carries spaces over and indents after a bracket followed by a comment.
 - Fixed: the find field shows a text of several lines as several lines.
 - Fixed: accepting a completion can no longer remove text of another line.

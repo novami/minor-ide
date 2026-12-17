@@ -152,15 +152,30 @@ extension EditorView {
 		doCommand(by: #selector(NSResponder.centerSelectionInVisibleArea(_:)))
 	}
 
-	/// Rewrites the leading whitespace of every line to the current indent style: a tab
-	/// counts as one level, `indentSize` spaces as one level, leftover spaces stay (alignment).
+	/// Rewrites the leading whitespace of every line to the current indent style.
 	@objc public func convertIndentation(_ sender: Any?) {
-		let size = max(1, format.indentSize)
+		applyIndentation(from: format, to: format)
+	}
+
+	/// How the text is indented now, by its own lines where they tell.
+	public var textIndentation: FormatSettings {
+		var found = format
+		let detected = TextFile.detect(rope.string)
+		if let style = detected.indentStyle { found.indentStyle = style }
+		if let size = detected.indentSize { found.indentSize = size }
+		return found
+	}
+
+	/// The changes that turn indentation written as `old` into `new`: a tab is one level, so are
+	/// `old.indentSize` spaces, leftover spaces stay (alignment). Lines inside a string stay,
+	/// their spaces are part of it.
+	public func indentationEdits(from old: FormatSettings, to new: FormatSettings) -> [(Range<Int>, String)] {
+		let size = max(1, old.indentSize)
 		var edits: [(Range<Int>, String)] = []
 		for line in 0..<rope.lineCount {
 			let start = rope.offset(ofLine: line)
 			let leading = rope.bytes(in: start..<rope.lineRange(line).upperBound).prefix { $0 == 0x20 || $0 == 0x09 }
-			guard !leading.isEmpty else { continue }
+			guard !leading.isEmpty, !belongsToString(line: line) else { continue }
 			var levels = 0, spaces = 0
 			for byte in leading {
 				if byte == 0x09 {
@@ -172,11 +187,24 @@ extension EditorView {
 			}
 			levels += spaces / size
 			spaces %= size
-			let indent = format.indentStyle == .tab
-				? String(repeating: "\t", count: levels) + String(repeating: " ", count: spaces)
-				: String(repeating: " ", count: levels * size + spaces)
+			let indent = String(repeating: new.indentUnit, count: levels) + String(repeating: " ", count: spaces)
 			if Array(indent.utf8) != Array(leading) { edits.append((start..<(start + leading.count), indent)) }
 		}
+		return edits
+	}
+
+	/// A line that starts inside a string, or ends a heredoc: its indentation is counted
+	/// against the string's, so both stay.
+	private func belongsToString(line: Int) -> Bool {
+		guard let highlighter else { return false }
+		let mode = highlighter.state(atLine: line, in: rope).mode
+		if document.language?.lexer is PHPLexer, mode == PHPLexer.Mode.heredoc.rawValue || mode == PHPLexer.Mode.nowdoc.rawValue { return true }
+		return highlighter.tokens(line: line, in: rope).first { $0.start == 0 }?.kind == .string
+	}
+
+	/// One undo step.
+	public func applyIndentation(from old: FormatSettings, to new: FormatSettings) {
+		let edits = indentationEdits(from: old, to: new)
 		guard !edits.isEmpty else { return }
 		apply(ChangeSet(edits), kind: .other) { selections.mapped(through: $0) }
 	}

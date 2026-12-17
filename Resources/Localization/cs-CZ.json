@@ -500,7 +500,10 @@
 			"one": "{count} mezera",
 			"other": "{count} mezer"
 		},
-		"tabs": "Tabulátory"
+		"tabs": "Tabulátory",
+		"reformatQuestion": "Přeformátovat odsazení v celém souboru?",
+		"reformatDetail": "Soubor je odsazený jinak. Všechny řádky se přepíšou na nové odsazení, příkaz Zpět je vrátí. Zrušit ponechá soubor i nastavení beze změny.",
+		"reformat": "Přeformátovat"
 	},
 	"git": {
 		"abortMergeDetail": "Soubory se vrátí do stavu před sloučením.",

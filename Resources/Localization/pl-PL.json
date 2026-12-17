@@ -500,7 +500,10 @@
 			"many": "{count} spacji",
 			"other": "{count} spacji"
 		},
-		"tabs": "Tabulatory"
+		"tabs": "Tabulatory",
+		"reformatQuestion": "Sformatować na nowo wcięcia w całym pliku?",
+		"reformatDetail": "Plik ma inne wcięcia. Wszystkie wiersze zostaną przepisane na nowe wcięcia, a Cofnij je przywróci. Anuluj zostawia plik i ustawienie bez zmian.",
+		"reformat": "Sformatuj"
 	},
 	"git": {
 		"abortMergeDetail": "Pliki wrócą do stanu sprzed scalania.",

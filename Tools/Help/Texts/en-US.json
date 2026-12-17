@@ -162,7 +162,7 @@
 		"nav": "Help home",
 		"h1": "File format and settings",
 		"intro": {
-			"p1": "The status bar under the editor shows the cursor position, the language and how the file will be saved: line endings, indentation and encoding. Click any of the last three to change it for the current file. An existing file keeps its line endings and indentation."
+			"p1": "The status bar under the editor shows the cursor position, the language and how the file will be saved: line endings, indentation and encoding. Click any of the last three to change it for the current file. An existing file keeps its line endings and indentation, whatever the settings say. Choosing another indentation for it asks first whether to reformat the whole file."
 		},
 		"formatMenu": {
 			"title": "Format menu",
@@ -174,7 +174,7 @@
 			"li1": "your settings: <b>MinorIDE › Settings…</b> (⌘,), tab <b>Formatting</b>, for all languages or one language (stored in <code>settings.json</code>, which <b>Open settings.json</b> shows).",
 			"li2": "the project: <code>.minoride/settings.json</code> in the project folder.",
 			"li3": "<code>.editorconfig</code> files.",
-			"p2": "Changes to any of these files apply to open files at once. A file whose format you changed in the Format menu keeps your choice.",
+			"p2": "Changes to any of these files apply to open files at once. An indented file keeps its own indentation, and a file whose format you changed in the Format menu keeps your choice.",
 			"p3": "If the text contains characters the file’s encoding can’t store (for example € in ISO-8859-2), MinorIDE asks before saving and offers to save the file in UTF-8 instead."
 		},
 		"tools": {

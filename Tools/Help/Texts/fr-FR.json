@@ -163,7 +163,7 @@
 		"nav": "Accueil de l’aide",
 		"h1": "Format de fichier et réglages",
 		"intro": {
-			"p1": "La barre d’état sous l’éditeur affiche la position du curseur, le langage et la façon dont le fichier sera enregistré : fins de ligne, indentation et encodage. Cliquez sur l’un des trois derniers pour le modifier dans le fichier actuel. Un fichier existant conserve ses fins de ligne et son indentation."
+			"p1": "La barre d’état sous l’éditeur affiche la position du curseur, le langage et la façon dont le fichier sera enregistré : fins de ligne, indentation et encodage. Cliquez sur l’un des trois derniers pour le modifier dans le fichier actuel. Un fichier existant conserve ses fins de ligne et son indentation, quels que soient les réglages. Si vous choisissez une autre indentation, l’application demande d’abord s’il faut reformater tout le fichier."
 		},
 		"formatMenu": {
 			"title": "Menu Format",
@@ -175,7 +175,7 @@
 			"li1": "vos réglages : <b>MinorIDE › Réglages…</b> (⌘,), onglet <b>Format</b>, pour tous les langages ou pour un seul (ils sont enregistrés dans <code>settings.json</code>, que <b>Ouvrir settings.json</b> affiche).",
 			"li2": "le projet : <code>.minoride/settings.json</code> dans le dossier du projet.",
 			"li3": "les fichiers <code>.editorconfig</code>.",
-			"p2": "Les modifications de l’un de ces fichiers s’appliquent immédiatement aux fichiers ouverts. Un fichier dont vous avez changé le format dans le menu Format conserve votre choix.",
+			"p2": "Les modifications de ces fichiers s’appliquent aussitôt aux fichiers ouverts. Un fichier indenté garde son indentation, et un fichier dont vous avez changé le format dans le menu Format garde votre choix.",
 			"p3": "Si le texte contient des caractères que l’encodage du fichier ne peut pas stocker (par exemple € en ISO-8859-2), MinorIDE demande avant d’enregistrer et propose d’enregistrer le fichier en UTF-8."
 		},
 		"tools": {

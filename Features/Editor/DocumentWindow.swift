@@ -968,8 +968,25 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		var format = document.format
 		format.indentStyle = style
 		format.indentSize = size
-		document.formatChosenByUser = true
-		document.format = format
+		guard style != document.format.indentStyle || (style == .space && size != document.format.indentSize) else { return }
+		let doc = document, editor = find.editor
+		let old = editor.textIndentation
+		let apply = {
+			doc.formatChosenByUser = true
+			doc.format = format
+		}
+		// A file is never left indented in two ways: all of it follows, or nothing changes.
+		guard !doc.text.isReadOnly, !editor.indentationEdits(from: old, to: format).isEmpty else { return apply() }
+		let alert = NSAlert()
+		alert.messageText = Strings.format.reformatQuestion
+		alert.informativeText = Strings.format.reformatDetail
+		alert.addButton(withTitle: Strings.format.reformat)
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.beginSheetModal(for: window) { response in
+			guard response == .alertFirstButtonReturn else { return }
+			apply()
+			editor.applyIndentation(from: old, to: format)
+		}
 	}
 
 	func setTabWidth(_ width: Int) {

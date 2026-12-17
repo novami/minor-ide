@@ -11,7 +11,7 @@
 <nav><a href="index.html">Obsah nápovědy</a></nav>
 <main>
 <h1>Formát souborů a nastavení</h1>
-<p>Stavový řádek pod editorem ukazuje pozici kurzoru, jazyk a jak se soubor uloží: konce řádků, odsazení a kódování. Kliknutím na kteroukoli z posledních tří ji pro aktuální soubor změníte. Existující soubor si drží své konce řádků i odsazení.</p>
+<p>Stavový řádek pod editorem ukazuje pozici kurzoru, jazyk a jak se soubor uloží: konce řádků, odsazení a kódování. Kliknutím na kteroukoli z posledních tří ji pro aktuální soubor změníte. Existující soubor si ponechá konce řádků i odsazení bez ohledu na nastavení. Při volbě jiného odsazení se aplikace nejdřív zeptá, zda přeformátovat celý soubor.</p>
 <h2>Menu Formát</h2>
 <p>Změní <b>Konce řádků</b>, <b>Odsazení</b> a <b>Šířku tabulátoru</b> aktuálního souboru. Soubor se smíšenými konci řádků se ukáže jako <i>smíšené</i> a při uložení se sjednotí.</p>
 <h2>Výchozí hodnoty a nastavení</h2>
@@ -21,7 +21,7 @@
 <li>projektu: <code>.minoride/settings.json</code> ve složce projektu.</li>
 <li>souborech <code>.editorconfig</code>.</li>
 </ol>
-<p>Změna kteréhokoli z těchto souborů se hned projeví v otevřených souborech. Soubor, jehož formát jste změnili v menu Formát, si vaši volbu ponechá.</p>
+<p>Změny kteréhokoli z těchto souborů se hned projeví v otevřených souborech. Odsazený soubor si ponechá své odsazení a soubor, jehož formát jste změnili v nabídce Formát, si ponechá vaši volbu.</p>
 <p>Pokud text obsahuje znaky, které kódování souboru neumí uložit (například € v ISO-8859-2), MinorIDE se před uložením zeptá a nabídne uložení v UTF-8.</p>
 <h2>Nástroje</h2>
 <p><b>MinorIDE › Nastavení…</b>, karta <b>Nástroje</b>, ukazuje, které externí nástroje (git, go, gopls, php…) se našly, jejich verze a jak chybějící nainstalovat. MinorIDE je hledá podle PATH z vašeho přihlašovacího shellu, takže nástroje z Homebrew fungují i při spuštění z Finderu.</p>
