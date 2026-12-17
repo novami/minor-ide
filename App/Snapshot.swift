@@ -15,6 +15,8 @@ import AppKit
 //        MINORIDE_SETTINGS=<tab> with --snapshot saves that Settings tab (0 General, 1 Formatting)
 //        MINORIDE_INSPECTOR=<0|1> with --snapshot <png> <folder> saves the right panel with a saved
 //        database or server opened and its settings sheet
+//        MINORIDE_OPEN=<file>:<file> and MINORIDE_TABS=1 with MINORIDE_INSPECTOR open tabs, switch and
+//        close the saved ones
 //        MINORIDE_GIT_PANEL=<changed file> with --snapshot <png> <repository> shows the Git section, clicks
 //        a check box, types in the preview, opens the untracked group and the New Branch sheet, saving
 //        <png>-1.png to -5.png.
@@ -117,6 +119,30 @@ extension AppDelegate {
 		NotificationCenter.default.post(name: .databasesDidChange, object: nil)
 		NotificationCenter.default.post(name: .serversDidChange, object: nil)
 		if doc.window.tabbedWindows != nil { doc.window.makeKeyAndOrderFront(nil) } // a tab bar needs a shown window
+		// MINORIDE_TABS=1 switches to the first tab, edits it and closes the saved ones.
+		if ProcessInfo.processInfo.environment["MINORIDE_TABS"] != nil, let content = doc.window.contentView,
+		   let strip = all(FileTabStrip.self, in: content).first, let first = doc.window.tabbedWindows?.first {
+			wait()
+			let tab = strip.subviews.first { $0.menu != nil }
+			_ = tab?.accessibilityPerformPress()
+			wait()
+			print("selected first", first.tabGroup?.selectedWindow === first)
+			(first.delegate as? DocumentWindow)?.editor.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
+			print("edited", first.isDocumentEdited, (first.delegate as? DocumentWindow)?.document.isEdited ?? false)
+			doc.window.makeKeyAndOrderFront(nil)
+			wait()
+			print("edited later", first.isDocumentEdited, "tabs", doc.window.tabbedWindows?.count ?? 0)
+			if let menu = tab?.menu {
+				menu.delegate?.menuNeedsUpdate?(menu)
+				print("menu", menu.items.map(\.title))
+				menu.performActionForItem(at: menu.items.count - 1)
+			}
+			wait()
+			print("left", documents.map { $0.window.tab.title ?? "" }, "edited", documents.map(\.window.isDocumentEdited))
+			save(first.contentView?.superview, "closed")
+			(first.delegate as? DocumentWindow)?.document.discardChanges()
+			return
+		}
 		guard let panel = doc.showInspector(section: section) else { return }
 		wait()
 		print("tabs", doc.window.tabbedWindows?.count ?? 0, "window", NSStringFromRect(doc.window.frame), "content",

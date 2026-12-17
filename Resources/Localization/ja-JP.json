@@ -1068,6 +1068,8 @@
 		"recentTitle": "最近のプロジェクトとファイル"
 	},
 	"window": {
+		"closeSavedTabs": "保存済みのタブをすべて閉じる",
+		"openFiles": "開いているファイル",
 		"changesLostIfNotSaved": "保存しないと、変更内容は失われます。",
 		"compare": "比較",
 		"dontSave": "保存しない",

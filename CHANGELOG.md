@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- File tabs sit above the editor and continue on further rows instead of shortening and hiding names. The side panels keep their full height.
+- A right click on a tab closes it or all tabs without unsaved changes, a middle click closes it too.
 ## 0.7.0 - 2026-12-17
 
 - Fixed: with two or more tabs the right panel no longer starts lower than the editor.

@@ -67,7 +67,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		editorSplit.addSubview(first.view)
 		find = FindController(editor: first.editor)
 		trustBanner.setContentHuggingPriority(.required, for: .vertical)
-		content = NSStackView(views: [trustBanner, editorSplit, statusBar])
+		content = NSStackView(views: [tabStrip, trustBanner, editorSplit, statusBar])
 		content.orientation = .vertical
 		content.spacing = 0
 		content.alignment = .width
@@ -76,6 +76,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		// A split view has no width of its own; .width alignment alone leaves it at zero.
 		editorSplit.widthAnchor.constraint(equalTo: content.widthAnchor).isActive = true
 		statusBar.widthAnchor.constraint(equalTo: content.widthAnchor).isActive = true
+		tabStrip.widthAnchor.constraint(equalTo: content.widthAnchor).isActive = true
 		if let project {
 			// Sidebar and editor in a split view controller (HIG sidebar, View › Show Sidebar).
 			let sidebar = ProjectSidebar(project: project)
@@ -137,6 +138,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		}
 		window.isReleasedWhenClosed = false
 		super.init()
+		tabStrip.attach(to: window)
 		statusBar.owner = self
 		// Unified toolbar (HIG): sidebar button for projects, file name as the title, Find.
 		let toolbar = NSToolbar(identifier: project == nil ? "Editor" : "ProjectEditor")
@@ -193,6 +195,9 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		}
 		updateTrustBanner()
 	}
+
+	/// The tabs of the window group above the editor.
+	private let tabStrip = FileTabStrip()
 
 	/// Cursor position, language and the file's format under the editor.
 	let statusBar = StatusBar()
@@ -301,6 +306,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		placed = true
 		window.makeKeyAndOrderFront(nil)
 		window.makeFirstResponder(editor)
+		NotificationCenter.default.post(name: .fileTabsDidChange, object: nil)
 	}
 
 	/// Right-click menu of the editor (AppKit adds Services for the selection).
@@ -1208,6 +1214,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		// The dot in the close button: any file of the window has unsaved changes.
 		let edited = panes.contains { $0.document.isEdited }
 		if window.isDocumentEdited != edited { window.isDocumentEdited = edited }
+		NotificationCenter.default.post(name: .fileTabsDidChange, object: nil)
 	}
 
 	// MARK: Closing
@@ -1274,6 +1281,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	/// Editors of a closed window stop following their files at once (the file may stay open elsewhere).
 	func windowWillClose(_ notification: Notification) {
 		for pane in panes { pane.document.text.detach(pane.editor) }
+		NotificationCenter.default.post(name: .fileTabsDidChange, object: nil)
 		project?.languageServers.scheduleSync()
 	}
 }

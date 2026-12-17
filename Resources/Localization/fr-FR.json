@@ -1104,6 +1104,8 @@
 		"recentTitle": "Projets et fichiers récents"
 	},
 	"window": {
+		"closeSavedTabs": "Fermer tous les onglets enregistrés",
+		"openFiles": "Fichiers ouverts",
 		"changesLostIfNotSaved": "Vos modifications seront perdues si vous ne les enregistrez pas.",
 		"compare": "Comparer",
 		"dontSave": "Ne pas enregistrer",

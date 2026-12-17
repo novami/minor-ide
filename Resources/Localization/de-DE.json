@@ -1103,6 +1103,8 @@
 		"recentTitle": "Zuletzt benutzte Projekte und Dateien"
 	},
 	"window": {
+		"closeSavedTabs": "Alle gesicherten Tabs schließen",
+		"openFiles": "Geöffnete Dateien",
 		"changesLostIfNotSaved": "Ihre Änderungen gehen verloren, wenn Sie sie nicht sichern.",
 		"compare": "Vergleichen",
 		"dontSave": "Nicht sichern",
