@@ -93,8 +93,9 @@ final class SavedPicker: NSView {
 	private let content: NSView
 	private var rows: [SavedRow] = []
 	private let popup = NSPopUpButton()
-	private let header = NSStackView()
 	private let actions = NSStackView()
+	/// The buttons of `actions` that need a chosen item.
+	private var selectionButtons: [NSButton] = []
 	private var empty: NSView?
 	private(set) var selected: SavedRow?
 	/// The user chose an item, or the chosen one is gone (nil).
@@ -115,27 +116,26 @@ final class SavedPicker: NSView {
 		(popup.cell as? NSPopUpButtonCell)?.lineBreakMode = .byTruncatingTail
 		popup.setContentHuggingPriority(.defaultLow, for: .horizontal)
 		popup.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-		let add = Self.button("plus", list.addTitle, target: self, action: #selector(add(_:)))
-		header.setViews([popup, add], in: .leading)
-		header.spacing = 4
-
 		let edit = Self.button("gearshape", Strings.savedList.edit, target: self, action: #selector(edit(_:)))
 		edit.identifier = .init("editSaved")
 		var all = buttons
 		all.insert(edit, at: min(1, all.count))
 		actions.setViews(all, in: .leading)
+		actions.addView(Self.button("plus", list.addTitle, target: self, action: #selector(add(_:))), in: .trailing)
 		actions.spacing = 2
+		selectionButtons = all
 
-		for v in [header, actions, content] {
+		for v in [popup, actions, content] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			addSubview(v)
 		}
 		NSLayoutConstraint.activate([
-			header.topAnchor.constraint(equalTo: topAnchor, constant: 6),
-			header.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
-			header.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
-			actions.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 4),
-			actions.leadingAnchor.constraint(equalTo: header.leadingAnchor),
+			popup.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+			popup.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+			popup.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+			actions.topAnchor.constraint(equalTo: popup.bottomAnchor, constant: 4),
+			actions.leadingAnchor.constraint(equalTo: popup.leadingAnchor),
+			actions.trailingAnchor.constraint(equalTo: popup.trailingAnchor),
 			content.topAnchor.constraint(equalTo: actions.bottomAnchor, constant: 4),
 			content.leadingAnchor.constraint(equalTo: leadingAnchor),
 			content.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -166,7 +166,7 @@ final class SavedPicker: NSView {
 		selected = row
 		popup.selectItem(at: row.flatMap { rows.firstIndex(of: $0) }.map { $0 + 1 } ?? 0)
 		popup.toolTip = row.map { $0.name + "\n" + $0.detail }
-		actions.isHidden = row == nil
+		selectionButtons.forEach { $0.isHidden = row == nil }
 		content.isHidden = row == nil
 	}
 
@@ -194,7 +194,8 @@ final class SavedPicker: NSView {
 			rows.first { $0.id == old.id && $0.scope == old.scope } ?? rows.first { $0.id == old.id }
 		}
 		select(current)
-		header.isHidden = rows.isEmpty
+		popup.isHidden = rows.isEmpty
+		actions.isHidden = rows.isEmpty
 		empty?.removeFromSuperview()
 		empty = nil
 		if let current {

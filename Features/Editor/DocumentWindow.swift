@@ -30,6 +30,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	private var bottomPanel: PanelView?
 	private var rightPanel: PanelView?
 	private var rightPanelButton: NSButton?
+	private var rightSections: NSToolbarItem?
 	private var animatingPanels = 0
 	/// Position and size: one per project (its tabs share the frame), one for loose files.
 	private var frameKeeper: WindowFrameKeeper!
@@ -380,6 +381,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		guard let panels else { return }
 		let right = rightShown ?? !panels.inspector.isCollapsed
 		rightPanelButton?.state = right ? .on : .off
+		rightSections?.isHidden = !right
 		rightPanelButton?.toolTip = right ? Strings.panel.hideRightPanel : Strings.panel.showRightPanel
 		statusBar.setBottomPanelShown(bottomShown ?? !panels.bottom.isCollapsed)
 	}
@@ -1281,13 +1283,14 @@ extension DocumentWindow {
 	static let findItem = NSToolbarItem.Identifier("find")
 	static let titleItem = NSToolbarItem.Identifier("title")
 	static let rightPanelItem = NSToolbarItem.Identifier("rightPanel")
+	static let rightSectionsItem = NSToolbarItem.Identifier("rightPanelSections")
 	static let renameProjectItem = NSToolbarItem.Identifier("renameProject")
 
 	func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 		project == nil ? [.flexibleSpace, Self.findItem]
 			: [Self.titleItem, .flexibleSpace, Self.renameProjectItem, .toggleSidebar, // buttons at the sidebar's right edge
 			   .sidebarTrackingSeparator, .flexibleSpace, Self.findItem,
-			   .inspectorTrackingSeparator, .flexibleSpace, Self.rightPanelItem]
+			   .inspectorTrackingSeparator, Self.rightSectionsItem, .flexibleSpace, Self.rightPanelItem]
 	}
 
 	func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -1305,6 +1308,17 @@ extension DocumentWindow {
 			let item = NSToolbarItem(itemIdentifier: id)
 			item.label = Strings.panel.rightPanel
 			item.view = button
+			updatePanelButtons()
+			return item
+		}
+		if id == Self.rightSectionsItem, let rightPanel {
+			// Above the right panel, so the panel starts right under the toolbar.
+			let item = NSToolbarItem(itemIdentifier: id)
+			item.label = Strings.panel.rightPanel
+			item.view = rightPanel.picker
+			item.isBordered = false
+			item.visibilityPriority = .high
+			rightSections = item
 			updatePanelButtons()
 			return item
 		}

@@ -124,7 +124,16 @@ extension AppDelegate {
 		all(NSButton.self, in: panel).first { $0.identifier?.rawValue == "editSaved" }?.performClick(nil)
 		wait()
 		save(doc.window.attachedSheet?.contentView, "sheet")
+		if let content = doc.window.attachedSheet?.contentView {
+			all(NSButton.self, in: content).first { $0.title == Strings.database.testConnection }?.performClick(nil)
+			wait()
+			save(content, "tested")
+		}
 		if let sheet = doc.window.attachedSheet { doc.window.endSheet(sheet) }
+		doc.toggleRightPanel(nil)
+		wait()
+		save(doc.window.contentView?.superview, "hidden")
+		doc.toggleRightPanel(nil)
 	}
 
 	/// Drives the Git section as a user would. The repository is trusted only for this run.
