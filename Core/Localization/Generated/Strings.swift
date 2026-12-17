@@ -1272,7 +1272,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Saved databases and servers are chosen in a pop-up and the last one opens again.\nThe Database and Server switch moved to the toolbar.\nThe connection sheet has new buttons, Remove among them.\nThe project tree scrolls sideways for long names.",
+			"notes": "Saved databases and servers are chosen in a pop-up and the last one opens again.\nThe right panel has a tidier header.\nThe connection sheet has new buttons, Remove among them.\nThe project tree scrolls sideways for long names.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",

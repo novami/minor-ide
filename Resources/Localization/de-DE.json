@@ -1073,7 +1073,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Gespeicherte Datenbanken und Server werden in einem Einblendmenü gewählt, die letzte Wahl öffnet sich wieder.\nDer Umschalter für Datenbank und Server ist in die Symbolleiste gewandert.\nDas Verbindungsfenster hat neue Tasten, auch Entfernen.\nDer Projektbaum lässt sich bei langen Namen seitlich scrollen.",
+		"notes": "Gespeicherte Datenbanken und Server werden in einem Einblendmenü gewählt, die letzte Wahl öffnet sich wieder.\nDie rechte Seitenleiste hat eine aufgeräumtere Kopfzeile.\nDas Verbindungsfenster hat neue Tasten, auch Entfernen.\nDer Projektbaum lässt sich bei langen Namen seitlich scrollen.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",

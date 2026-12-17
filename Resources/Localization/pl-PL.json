@@ -1141,7 +1141,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Zapisane bazy danych i serwery wybiera się z listy, a ostatni wybór otwiera się ponownie.\nPrzełącznik Baza danych i Serwer przeniósł się na pasek narzędzi.\nOkno połączenia ma nowe przyciski, w tym Usuń.\nDrzewo projektu przewija się w bok przy długich nazwach.",
+		"notes": "Zapisane bazy danych i serwery wybiera się z listy, a ostatni wybór otwiera się ponownie.\nPrawy panel ma bardziej przejrzysty nagłówek.\nOkno połączenia ma nowe przyciski, w tym Usuń.\nDrzewo projektu przewija się w bok przy długich nazwach.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
