@@ -1074,7 +1074,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Terminal-Tabs haben ein neues Aussehen mit einem Schließknopf auf jedem Tab. Eine blaue Taste nach dem letzten Tab öffnet ein neues Terminal. Datenbanken und Server haben eine neue Taste zum Hinzufügen, und Entfernen löscht nur die in MinorIDE gesicherte Verbindung. Das Schließen eines Tabs mit laufendem Befehl fragt vorher nach.",
+		"notes": "Der Git-Bereich vergleicht eine Datei in zwei Spalten, dort können Sie tippen und einzelne Änderungen für den Commit wählen. Nicht versionierte Dateien stehen getrennt, und Zahlen sagen, was sie zählen. Eine Datei behält ihre Einrückung, und der Editor ergänzt keine Klammern oder Anführungszeichen mehr. Terminal-Tabs sehen neu aus, und gespeicherte Verbindungen haben neue Tasten.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",
