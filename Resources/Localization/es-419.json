@@ -1103,6 +1103,8 @@
 		"recentTitle": "Proyectos y archivos recientes"
 	},
 	"window": {
+		"closeSavedTabs": "Cerrar todas las pestañas guardadas",
+		"openFiles": "Archivos abiertos",
 		"changesLostIfNotSaved": "Tus cambios se perderán si no los guardas.",
 		"compare": "Comparar",
 		"dontSave": "No guardar",

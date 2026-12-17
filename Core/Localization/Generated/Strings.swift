@@ -1302,6 +1302,8 @@ nonisolated extension L10n {
 			"recentTitle": "Recent Projects and Files"
 		},
 		"window": {
+			"closeSavedTabs": "Close All Saved Tabs",
+			"openFiles": "Open files",
 			"changesLostIfNotSaved": "Your changes will be lost if you don’t save them.",
 			"compare": "Compare",
 			"dontSave": "Don’t Save",
@@ -2454,6 +2456,7 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum window {
 		public static var changesLostIfNotSaved: String { L10n.string("window.changesLostIfNotSaved") }
+		public static var closeSavedTabs: String { L10n.string("window.closeSavedTabs") }
 		public static var compare: String { L10n.string("window.compare") }
 		public static var dontSave: String { L10n.string("window.dontSave") }
 		public static var fileChanged: String { L10n.string("window.fileChanged") }
@@ -2463,6 +2466,7 @@ nonisolated public enum Strings {
 		public static var learnMore: String { L10n.string("window.learnMore") }
 		public static func lookUp(word: some CustomStringConvertible) -> String { L10n.string("window.lookUp", ["word": .text(String(describing: word))]) }
 		public static func onDisk(name: some CustomStringConvertible) -> String { L10n.string("window.onDisk", ["name": .text(String(describing: name))]) }
+		public static var openFiles: String { L10n.string("window.openFiles") }
 		public static var reload: String { L10n.string("window.reload") }
 		public static var renameProject: String { L10n.string("window.renameProject") }
 		public static var renameProjectInfo: String { L10n.string("window.renameProjectInfo") }

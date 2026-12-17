@@ -1173,6 +1173,8 @@
 		"recentTitle": "Ostatnie projekty i pliki"
 	},
 	"window": {
+		"closeSavedTabs": "Zamknij wszystkie zapisane karty",
+		"openFiles": "Otwarte pliki",
 		"changesLostIfNotSaved": "Zmiany zostaną utracone, jeśli ich nie zapiszesz.",
 		"compare": "Porównaj",
 		"dontSave": "Nie zapisuj",

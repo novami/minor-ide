@@ -5,6 +5,21 @@ final class EditorWindow: NSWindow {
 	/// Returns true when it closed a pane instead of the window.
 	var closesPane: (() -> Bool)?
 
+	/// The system's tab bar comes as an accessory of the title bar. `FileTabStrip` shows the tabs instead.
+	override func addTitlebarAccessoryViewController(_ controller: NSTitlebarAccessoryViewController) {
+		super.addTitlebarAccessoryViewController(controller)
+		hideTabBar(controller)
+	}
+
+	override func insertTitlebarAccessoryViewController(_ controller: NSTitlebarAccessoryViewController, at index: Int) {
+		super.insertTitlebarAccessoryViewController(controller, at: index)
+		hideTabBar(controller)
+	}
+
+	private func hideTabBar(_ controller: NSTitlebarAccessoryViewController) {
+		if controller.layoutAttribute == .bottom { controller.isHidden = true }
+	}
+
 	override func performClose(_ sender: Any?) {
 		// The close button closes the window. Only the menu item (⌘W) closes a pane.
 		if sender is NSMenuItem, closesPane?() == true { return }
