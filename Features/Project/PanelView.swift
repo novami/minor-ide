@@ -13,7 +13,8 @@ final class PanelView: NSView {
 	}
 
 	let sections: [Section]
-	private let picker: NSSegmentedControl
+	/// The section switch. Without `hide` it is not in the panel, the window's toolbar shows it.
+	let picker: NSSegmentedControl
 	private let body = NSView()
 	private let defaultsKey: String
 	/// Views of sections that have content (the rest show their empty state).
@@ -23,9 +24,10 @@ final class PanelView: NSView {
 	private var compact = false
 
 	/// `leading` puts the section picker at the leading edge instead of the middle. `hide` is
-	/// sent up the responder chain by the Hide button at the trailing edge of the header.
+	/// sent up the responder chain by the Hide button at the trailing edge of the header, nil
+	/// for a panel without a header of its own.
 	init(sections: [Section], label: String, defaultsKey: String, leading: Bool = false,
-	     hide: (action: Selector, symbol: String, title: String)) {
+	     hide: (action: Selector, symbol: String, title: String)?) {
 		self.sections = sections
 		self.defaultsKey = defaultsKey
 		picker = NSSegmentedControl(labels: sections.map(\.title), trackingMode: .selectOne, target: nil, action: nil)
@@ -35,12 +37,35 @@ final class PanelView: NSView {
 			picker.setImageScaling(.scaleProportionallyDown, forSegment: i)
 		}
 		picker.segmentStyle = .automatic
-		picker.controlSize = .small
+		picker.controlSize = hide == nil ? .regular : .small
 		// The titles must not set the narrowest width of the window, or the side panels are pushed out of it.
 		picker.setContentCompressionResistancePriority(.defaultLow - 1, for: .horizontal)
 		picker.target = self
 		picker.action = #selector(picked(_:))
 		picker.setAccessibilityLabel(label)
+		body.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(body)
+		NSLayoutConstraint.activate([
+			body.leadingAnchor.constraint(equalTo: leadingAnchor),
+			body.trailingAnchor.constraint(equalTo: trailingAnchor),
+			body.bottomAnchor.constraint(equalTo: bottomAnchor),
+		])
+		if let hide {
+			addHeader(hide: hide, leading: leading)
+		} else {
+			body.topAnchor.constraint(equalTo: topAnchor).isActive = true
+		}
+		setAccessibilityRole(.group)
+		setAccessibilityLabel(label)
+		let saved = UserDefaults.standard.integer(forKey: defaultsKey)
+		select(sections.indices.contains(saved) ? saved : 0)
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("not supported") }
+
+	/// The section picker and the Hide button above the content.
+	private func addHeader(hide: (action: Selector, symbol: String, title: String), leading: Bool) {
 		let hideButton = NSButton(image: NSImage.symbol(hide.symbol, hide.title),
 		                          target: nil, action: hide.action)
 		hideButton.isBordered = false
@@ -49,7 +74,7 @@ final class PanelView: NSView {
 		hideButton.toolTip = hide.title
 		let separator = NSBox()
 		separator.boxType = .separator
-		for v in [picker, hideButton, separator, body] as [NSView] {
+		for v in [picker, hideButton, separator] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			addSubview(v)
 		}
@@ -64,21 +89,13 @@ final class PanelView: NSView {
 			separator.leadingAnchor.constraint(equalTo: leadingAnchor),
 			separator.trailingAnchor.constraint(equalTo: trailingAnchor),
 			body.topAnchor.constraint(equalTo: separator.bottomAnchor),
-			body.leadingAnchor.constraint(equalTo: leadingAnchor),
-			body.trailingAnchor.constraint(equalTo: trailingAnchor),
-			body.bottomAnchor.constraint(equalTo: bottomAnchor),
 		])
 		if !leading { picker.centerXAnchor.constraint(equalTo: centerXAnchor).isActive = true }
-		setAccessibilityRole(.group)
-		setAccessibilityLabel(label)
-		let saved = UserDefaults.standard.integer(forKey: defaultsKey)
-		select(sections.indices.contains(saved) ? saved : 0)
 	}
 
-	@available(*, unavailable)
-	required init?(coder: NSCoder) { fatalError("not supported") }
-
 	override func layout() {
+		// A picker in the toolbar keeps its titles.
+		guard picker.superview === self else { return super.layout() }
 		if titledWidth == 0 { titledWidth = picker.intrinsicContentSize.width }
 		// 44 for the margins and the Hide button.
 		let narrow = bounds.width > 0 && titledWidth + 44 > bounds.width
@@ -194,8 +211,7 @@ extension PanelView {
 			Section(title: Strings.panel.server, symbol: "server.rack",
 			        emptyTitle: Strings.panel.noServers,
 			        emptyText: Strings.panel.serversEmpty),
-		], label: Strings.panel.rightPanel, defaultsKey: "InspectorSection",
-		   hide: (#selector(DocumentWindow.toggleRightPanel(_:)), "chevron.right", Strings.panel.hideRightPanel))
+		], label: Strings.panel.rightPanel, defaultsKey: "InspectorSection", hide: nil)
 		panel.setContent(at: 1) { project.serverBrowser.view }
 		panel.setDistinctBackground()
 		return panel

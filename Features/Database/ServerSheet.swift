@@ -72,7 +72,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 	private let spinner = NSProgressIndicator()
 	private let status = NSTextField(wrappingLabelWithString: "")
 	private let statusIcon = NSImageView()
-	private var statusView: NSView?
+	private var statusView: NSGridRow?
 	private var testing: Task<Void, Never>?
 	/// The saved SSH servers an SFTP server can use, in the order of the pop-up's items after the first.
 	private var sshServers: [RemoteServer] = []
@@ -197,30 +197,26 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 		saveButton.keyEquivalent = "\r"
 		testButton.target = self
 		testButton.action = #selector(test(_:))
-		let buttons = NSStackView()
+		let buttons = NSStackView(views: [cancel, saveButton])
 		buttons.spacing = 12
-		var leading = [testButton]
-		if !isNew {
-			leading.append(NSButton(title: Strings.savedList.delete.withEllipsis, target: self, action: #selector(remove(_:))))
-			leading.last?.hasDestructiveAction = true
-		}
-		buttons.setViews(leading, in: .leading)
-		buttons.setViews([cancel, saveButton], in: .trailing)
 		spinner.style = .spinning
 		spinner.controlSize = .small
 		spinner.isDisplayedWhenStopped = false
 		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-		status.preferredMaxLayoutWidth = 380
+		status.preferredMaxLayoutWidth = 270
 		status.isSelectable = true
 		statusIcon.isHidden = true
 		let statusRow = NSStackView(views: [spinner, statusIcon, status])
 		statusRow.spacing = 6
 		statusRow.alignment = .centerY
-		statusRow.isHidden = true
-		statusView = statusRow
+		statusView = grid.addRow(with: [NSGridCell.emptyContentView, statusRow])
+		statusView?.isHidden = true
+		grid.addRow(with: [NSGridCell.emptyContentView, testButton])
+		grid.cell(for: statusRow)?.xPlacement = .leading
+		grid.cell(for: testButton)?.xPlacement = .leading
 
 		let content = NSView()
-		for v in [grid, statusRow, buttons] as [NSView] {
+		for v in [grid, buttons] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			content.addSubview(v)
 		}
@@ -228,14 +224,11 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 			grid.topAnchor.constraint(equalTo: content.topAnchor, constant: 20),
 			grid.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
 			grid.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
-			statusRow.topAnchor.constraint(equalTo: grid.bottomAnchor, constant: 12),
-			statusRow.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
-			statusRow.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -20),
-			buttons.topAnchor.constraint(equalTo: statusRow.bottomAnchor, constant: 12),
-			buttons.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
+			buttons.topAnchor.constraint(equalTo: grid.bottomAnchor, constant: 20),
 			buttons.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
 			buttons.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
 		])
+		if !isNew { addRemoveButton(to: content, under: testButton, beside: buttons) }
 		panel.contentView = content
 		panel.title = isNew ? Strings.server.addServer : Strings.server.editServer
 		panel.initialFirstResponder = name
@@ -343,6 +336,7 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 			statusIcon.image = icon.image
 			statusIcon.contentTintColor = icon.tint
 		}
+		spinner.isHidden = !busy // a stopped one would still take its place
 		if busy { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
 		statusView?.isHidden = message == nil && !busy
 	}
@@ -365,6 +359,22 @@ final class ServerSheet: NSObject, NSTextFieldDelegate {
 	}
 
 	@objc private func cancel(_ sender: Any?) { close() }
+
+	/// A red button under the fields, level with Close and Save.
+	private func addRemoveButton(to content: NSView, under field: NSView, beside buttons: NSView) {
+		let button = NSButton(title: Strings.savedList.delete.withEllipsis, target: self, action: #selector(remove(_:)))
+		button.image = NSImage.symbol("trash", nil)
+		button.imagePosition = .imageLeading
+		button.bezelColor = .systemRed
+		button.hasDestructiveAction = true
+		button.translatesAutoresizingMaskIntoConstraints = false
+		content.addSubview(button)
+		NSLayoutConstraint.activate([
+			button.leadingAnchor.constraint(equalTo: field.leadingAnchor),
+			button.centerYAnchor.constraint(equalTo: buttons.centerYAnchor),
+			button.trailingAnchor.constraint(lessThanOrEqualTo: buttons.leadingAnchor, constant: -12),
+		])
+	}
 
 	@objc private func remove(_ sender: Any?) {
 		let saved = server
