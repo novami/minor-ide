@@ -12,7 +12,7 @@ import Carbon
 final class ProjectTerminal: NSObject {
 	let view = NSView()
 	private let project: Project
-	private let strip = NSSegmentedControl()
+	private let strip = TerminalTabStrip()
 	private let content = NSView()
 	private struct Session {
 		let view: TerminalView
@@ -47,25 +47,10 @@ final class ProjectTerminal: NSObject {
 	}
 
 	private func buildStrip() {
-		strip.segmentStyle = .automatic
-		strip.controlSize = .small
-		strip.trackingMode = .selectOne
-		strip.target = self
-		strip.action = #selector(tabPicked(_:))
-		strip.setAccessibilityLabel(Strings.terminal.tabs)
-		let add = NSButton(image: NSImage.symbol("plus", Strings.menu.newTerminalTab), target: self, action: #selector(addClicked(_:)))
-		add.isBordered = false
-		add.controlSize = .small
-		add.toolTip = Strings.menu.newTerminalTab
-		let close = NSButton(image: NSImage.symbol("xmark", Strings.terminal.closeTab), target: self, action: #selector(closeClicked(_:)))
-		close.isBordered = false
-		close.controlSize = .small
-		close.toolTip = Strings.terminal.closeTab
-		// Many tabs shorten their labels instead of pushing the buttons out of sight.
-		strip.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-		let bar = NSStackView(views: [strip, add, close, NSView()])
-		bar.spacing = 6
-		bar.edgeInsets = NSEdgeInsets(top: 0, left: 8, bottom: 0, right: 8)
+		strip.onSelect = { [weak self] in self?.pick($0) }
+		strip.onClose = { [weak self] in self?.close($0) }
+		strip.onAdd = { [weak self] in self?.newTab() }
+		let bar = strip
 		for v in [bar, content] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(v)
@@ -143,7 +128,9 @@ final class ProjectTerminal: NSObject {
 	}
 
 	private func remove(at index: Int) {
-		let hadFocus = view.window?.firstResponder === sessions[index].view
+		// The shown terminal is put back below, so its focus counts too when another tab closes.
+		let responder = view.window?.firstResponder
+		let hadFocus = responder === sessions[index].view || responder === sessions[current].view
 		let selected = index < current ? current - 1 : current
 		sessions.remove(at: index)
 		if sessions.isEmpty {
@@ -170,14 +157,9 @@ final class ProjectTerminal: NSObject {
 	}
 
 	private func updateStrip() {
-		strip.segmentCount = sessions.count
-		for (i, s) in sessions.enumerated() {
-			strip.setLabel(label(of: s, number: i + 1), forSegment: i)
-			strip.setWidth(0, forSegment: i)
-		}
-		if sessions.indices.contains(current) { strip.selectedSegment = current }
+		strip.show(sessions.enumerated().map { label(of: $1, number: $0 + 1) }, selected: current)
 		// The strip holds the + button, so it stays while there is a terminal.
-		stripHeight.constant = sessions.isEmpty ? 0 : 28
+		stripHeight.constant = sessions.isEmpty ? 0 : 30
 	}
 
 	private func label(of session: Session, number: Int) -> String {
@@ -189,13 +171,11 @@ final class ProjectTerminal: NSObject {
 		}
 	}
 
-	@objc private func tabPicked(_ sender: NSSegmentedControl) {
-		guard sessions.indices.contains(sender.selectedSegment) else { return }
-		select(sender.selectedSegment)
+	private func pick(_ index: Int) {
+		guard sessions.indices.contains(index) else { return }
+		select(index)
 		focus()
 	}
-
-	@objc private func addClicked(_ sender: Any?) { newTab() }
 
 	/// View › New Terminal Tab and the strip's + button.
 	func newTab() {
@@ -203,13 +183,13 @@ final class ProjectTerminal: NSObject {
 		focus()
 	}
 
-	@objc private func closeClicked(_ sender: Any?) {
-		guard sessions.indices.contains(current) else { return }
-		if sessions[current].command != nil {
-			end(sessions[current])
-			remove(at: current)
+	private func close(_ index: Int) {
+		guard sessions.indices.contains(index) else { return }
+		if sessions[index].command != nil {
+			end(sessions[index])
+			remove(at: index)
 		} else {
-			sessions[current].view.terminate()
+			sessions[index].view.terminate()
 			// processTerminated removes the tab.
 		}
 	}
