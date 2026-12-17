@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.6.0 - 2026-12-17
 
 - Terminal tabs have a new look: each tab has its own close button shown under the mouse, and a blue button after the last tab opens a new one.
 - The Database and Server sections have a blue Add button above the list and a trash button on the row under the mouse. The wording says that only the connection saved in MinorIDE is removed, not the database or the server.

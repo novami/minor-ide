@@ -1123,7 +1123,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Aktualizace nově fungují, i když je složka aplikace jen ke čtení. Aktualizace se nainstaluje do ~/Applications a heslo správce se vyžádá, jen když to selže. Nastavení ukazují dostupnou verzi. Stromy projektu, databáze a serveru mají novou velikost řádků.",
+		"notes": "Karty terminálu mají nový vzhled a na každé je křížek. Nový terminál otevře modré tlačítko za poslední kartou. Databáze a servery mají nové tlačítko Přidat a odebírá se jen připojení uložené v MinorIDE. Zavření karty s běžícím příkazem se nejdřív zeptá.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",

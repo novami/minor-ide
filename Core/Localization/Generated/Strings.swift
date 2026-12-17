@@ -1266,7 +1266,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Updates now work when the app folder is read-only for you. The update installs into ~/Applications, and asks for the administrator password only if that fails. Settings show the available version. The project, database and server trees have a new row size.",
+			"notes": "Terminal tabs have a new look with a close button on each tab. A blue button after the last tab opens a new terminal. Databases and servers have a new Add button, and removing deletes only the connection saved in MinorIDE. Closing the tab of a running command asks first.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
