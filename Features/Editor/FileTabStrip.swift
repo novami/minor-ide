@@ -79,11 +79,23 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		let close = menu.addItem(withTitle: Strings.menu.close, action: #selector(closeTab(_:)), keyEquivalent: "")
 		close.target = self
 		close.representedObject = window
+		let others = menu.addItem(withTitle: Strings.window.closeOtherTabs, action: #selector(closeOthers(_:)), keyEquivalent: "")
+		others.target = self
+		others.representedObject = window
+		others.isEnabled = (owner?.tabbedWindows?.count ?? 0) > 1
 		menu.addItem(withTitle: Strings.window.closeSavedTabs, action: #selector(closeSaved(_:)), keyEquivalent: "").target = self
 	}
 
 	@objc private func closeTab(_ sender: NSMenuItem) {
 		(sender.representedObject as? NSWindow).map(Self.close)
+	}
+
+	/// Closes every tab but the chosen one. An edited file asks first, as when closed alone.
+	@objc private func closeOthers(_ sender: NSMenuItem) {
+		guard let keep = sender.representedObject as? NSWindow, let windows = keep.tabbedWindows else { return }
+		for window in windows where window !== keep { Self.close(window) }
+		keep.makeKeyAndOrderFront(nil)
+		NotificationCenter.default.post(name: .fileTabsDidChange, object: nil)
 	}
 
 	/// Closes every tab without unsaved changes. When that would be all of them, the one in front

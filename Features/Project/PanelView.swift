@@ -168,42 +168,8 @@ final class PanelView: NSView {
 	}
 }
 
-/// A one point line in the divider colour.
-private final class DividerLine: NSView {
-	override var wantsUpdateLayer: Bool { true }
-
-	override func updateLayer() {
-		effectiveAppearance.performAsCurrentDrawingAppearance { layer?.backgroundColor = MinorStyle.divider.cgColor }
-	}
-}
-
 extension PanelView {
-	/// Gives the panel the sidebar's material and a clear line on its leading edge, so it reads as
-	/// a panel of its own beside the editor.
-	func setDistinctBackground() {
-		let material = NSVisualEffectView()
-		material.material = .sidebar
-		material.blendingMode = .behindWindow
-		material.state = .followsWindowActiveState
-		let line = DividerLine()
-		line.wantsLayer = true
-		for v in [material, line] {
-			v.translatesAutoresizingMaskIntoConstraints = false
-			addSubview(v, positioned: v === material ? .below : .above, relativeTo: nil)
-		}
-		NSLayoutConstraint.activate([
-			material.topAnchor.constraint(equalTo: topAnchor),
-			material.bottomAnchor.constraint(equalTo: bottomAnchor),
-			material.leadingAnchor.constraint(equalTo: leadingAnchor),
-			material.trailingAnchor.constraint(equalTo: trailingAnchor),
-			line.topAnchor.constraint(equalTo: topAnchor),
-			line.bottomAnchor.constraint(equalTo: bottomAnchor),
-			line.leadingAnchor.constraint(equalTo: leadingAnchor),
-			line.widthAnchor.constraint(equalToConstant: 1),
-		])
-	}
-
-	/// Right panel (an AppKit inspector item): saved databases and server browsers (phases 6 and 6b fill them).
+	/// Right panel (a trailing sidebar item): saved databases and server browsers (phases 6 and 6b fill them).
 	static func inspector(project: Project) -> PanelView {
 		let panel = PanelView(sections: [
 			Section(title: Strings.common.database, symbol: "cylinder.split.1x2",
@@ -214,7 +180,6 @@ extension PanelView {
 			        emptyText: Strings.panel.serversEmpty),
 		], label: Strings.panel.rightPanel, defaultsKey: "InspectorSection", leading: true, hide: nil)
 		panel.setContent(at: 1) { project.serverBrowser.view }
-		panel.setDistinctBackground()
 		return panel
 	}
 

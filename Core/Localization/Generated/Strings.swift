@@ -1302,6 +1302,7 @@ nonisolated extension L10n {
 			"recentTitle": "Recent Projects and Files"
 		},
 		"window": {
+			"closeOtherTabs": "Close Other Tabs",
 			"closeSavedTabs": "Close All Saved Tabs",
 			"openFiles": "Open files",
 			"changesLostIfNotSaved": "Your changes will be lost if you don’t save them.",
@@ -2456,6 +2457,7 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum window {
 		public static var changesLostIfNotSaved: String { L10n.string("window.changesLostIfNotSaved") }
+		public static var closeOtherTabs: String { L10n.string("window.closeOtherTabs") }
 		public static var closeSavedTabs: String { L10n.string("window.closeSavedTabs") }
 		public static var compare: String { L10n.string("window.compare") }
 		public static var dontSave: String { L10n.string("window.dontSave") }

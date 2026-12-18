@@ -1298,6 +1298,7 @@
 		"recentTitle": "Recent Projects and Files"
 	},
 	"window": {
+		"closeOtherTabs": "Close Other Tabs",
 		"closeSavedTabs": "Close All Saved Tabs",
 		"openFiles": "Open files",
 		"changesLostIfNotSaved": "Your changes will be lost if you don’t save them.",
