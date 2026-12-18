@@ -177,25 +177,32 @@ private final class DividerLine: NSView {
 	}
 }
 
+/// A solid window-coloured background that follows the appearance.
+private final class OpaqueBackground: NSView {
+	override var wantsUpdateLayer: Bool { true }
+
+	override func updateLayer() {
+		effectiveAppearance.performAsCurrentDrawingAppearance { layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor }
+	}
+}
+
 extension PanelView {
-	/// Gives the panel the sidebar's material and a clear line on its leading edge, so it reads as
-	/// a panel of its own beside the editor.
+	/// Gives the panel an opaque window background and a clear line on its leading edge, so it
+	/// reads as a panel of its own beside the editor without showing what is behind the window.
 	func setDistinctBackground() {
-		let material = NSVisualEffectView()
-		material.material = .sidebar
-		material.blendingMode = .behindWindow
-		material.state = .followsWindowActiveState
+		let background = OpaqueBackground()
+		background.wantsLayer = true
 		let line = DividerLine()
 		line.wantsLayer = true
-		for v in [material, line] {
+		for v in [background, line] {
 			v.translatesAutoresizingMaskIntoConstraints = false
-			addSubview(v, positioned: v === material ? .below : .above, relativeTo: nil)
+			addSubview(v, positioned: v === background ? .below : .above, relativeTo: nil)
 		}
 		NSLayoutConstraint.activate([
-			material.topAnchor.constraint(equalTo: topAnchor),
-			material.bottomAnchor.constraint(equalTo: bottomAnchor),
-			material.leadingAnchor.constraint(equalTo: leadingAnchor),
-			material.trailingAnchor.constraint(equalTo: trailingAnchor),
+			background.topAnchor.constraint(equalTo: topAnchor),
+			background.bottomAnchor.constraint(equalTo: bottomAnchor),
+			background.leadingAnchor.constraint(equalTo: leadingAnchor),
+			background.trailingAnchor.constraint(equalTo: trailingAnchor),
 			line.topAnchor.constraint(equalTo: topAnchor),
 			line.bottomAnchor.constraint(equalTo: bottomAnchor),
 			line.leadingAnchor.constraint(equalTo: leadingAnchor),
