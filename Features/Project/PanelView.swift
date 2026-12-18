@@ -168,49 +168,8 @@ final class PanelView: NSView {
 	}
 }
 
-/// A one point line in the divider colour.
-private final class DividerLine: NSView {
-	override var wantsUpdateLayer: Bool { true }
-
-	override func updateLayer() {
-		effectiveAppearance.performAsCurrentDrawingAppearance { layer?.backgroundColor = MinorStyle.divider.cgColor }
-	}
-}
-
-/// A solid window-coloured background that follows the appearance.
-private final class OpaqueBackground: NSView {
-	override var wantsUpdateLayer: Bool { true }
-
-	override func updateLayer() {
-		effectiveAppearance.performAsCurrentDrawingAppearance { layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor }
-	}
-}
-
 extension PanelView {
-	/// Gives the panel an opaque window background and a clear line on its leading edge, so it
-	/// reads as a panel of its own beside the editor without showing what is behind the window.
-	func setDistinctBackground() {
-		let background = OpaqueBackground()
-		background.wantsLayer = true
-		let line = DividerLine()
-		line.wantsLayer = true
-		for v in [background, line] {
-			v.translatesAutoresizingMaskIntoConstraints = false
-			addSubview(v, positioned: v === background ? .below : .above, relativeTo: nil)
-		}
-		NSLayoutConstraint.activate([
-			background.topAnchor.constraint(equalTo: topAnchor),
-			background.bottomAnchor.constraint(equalTo: bottomAnchor),
-			background.leadingAnchor.constraint(equalTo: leadingAnchor),
-			background.trailingAnchor.constraint(equalTo: trailingAnchor),
-			line.topAnchor.constraint(equalTo: topAnchor),
-			line.bottomAnchor.constraint(equalTo: bottomAnchor),
-			line.leadingAnchor.constraint(equalTo: leadingAnchor),
-			line.widthAnchor.constraint(equalToConstant: 1),
-		])
-	}
-
-	/// Right panel (an AppKit inspector item): saved databases and server browsers (phases 6 and 6b fill them).
+	/// Right panel (a trailing sidebar item): saved databases and server browsers (phases 6 and 6b fill them).
 	static func inspector(project: Project) -> PanelView {
 		let panel = PanelView(sections: [
 			Section(title: Strings.common.database, symbol: "cylinder.split.1x2",
@@ -221,7 +180,6 @@ extension PanelView {
 			        emptyText: Strings.panel.serversEmpty),
 		], label: Strings.panel.rightPanel, defaultsKey: "InspectorSection", leading: true, hide: nil)
 		panel.setContent(at: 1) { project.serverBrowser.view }
-		panel.setDistinctBackground()
 		return panel
 	}
 

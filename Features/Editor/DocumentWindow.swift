@@ -22,7 +22,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	let project: Project?
 	private var compareWindow: CompareWindow?
 	private(set) var sidebar: ProjectSidebar?
-	/// Split items of a project window: sidebar, right panel (an AppKit inspector item), bottom panel.
+	/// Split items of a project window: sidebar, right panel (a trailing sidebar item), bottom panel.
 	private var panels: (side: NSSplitViewItem, inspector: NSSplitViewItem, bottom: NSSplitViewItem)?
 	/// The name of the file or project in the toolbar of a project window.
 	let titleLabel = NSTextField(labelWithString: "")
@@ -115,8 +115,9 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			let rightPanel = PanelView.inspector(project: project)
 			self.rightPanel = rightPanel
 			inspector.view = rightPanel
-			// Not an inspector item: AppKit keeps the height of the tab bar free above one twice.
-			let inspectorItem = NSSplitViewItem(viewController: inspector)
+			// A sidebar item like the left one (same material). An inspector item keeps the height of
+			// the tab bar free above itself twice.
+			let inspectorItem = NSSplitViewItem(sidebarWithViewController: inspector)
 			inspectorItem.holdingPriority = .defaultLow + 10 // the editor takes window resizes
 			inspectorItem.minimumThickness = 240
 			inspectorItem.canCollapse = true

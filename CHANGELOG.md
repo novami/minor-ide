@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- The right panel has the same sidebar look as the left one.
+
 ## 0.8.0 - 2026-12-17
 
 - File tabs sit above the editor and continue on further rows instead of shortening and hiding names. The side panels keep their full height.
