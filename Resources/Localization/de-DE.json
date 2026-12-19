@@ -499,6 +499,13 @@
 		"message": "Commit-Nachricht",
 		"branchName": "Name des Branches",
 		"committed": "Letzter Commit",
+		"working": "Aktuelle Arbeitsdatei",
+		"previousChange": "Vorherige Änderung",
+		"nextChange": "Nächste Änderung",
+		"openInWindow": "In separatem Fenster öffnen",
+		"stageAll": "Alle aufnehmen",
+		"unstageAll": "Alle entfernen",
+		"inWindow": "In separatem Fenster angezeigt",
 		"unversioned": "Nicht versionierte Dateien",
 		"newBranch": "Neuer Branch",
 		"createBranch": "Branch erstellen"

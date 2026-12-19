@@ -8,6 +8,10 @@ final class CommitDiffView: NSView {
 	let change: GitChange
 	var onToggle: ((PartialStage.Region) -> Void)?
 	var onSaved: (() -> Void)?
+	/// Moves the preview into a window of its own, nil hides the button (it already is in one).
+	var onPopOut: (() -> Void)? {
+		didSet { popOutButton.isHidden = onPopOut == nil }
+	}
 	/// The document of the file, nil for a deleted one.
 	private(set) var document: FileDocument?
 	private let left = EditorView(text: "")
@@ -15,6 +19,9 @@ final class CommitDiffView: NSView {
 	private let leftScroll: NSScrollView
 	private let rightScroll: NSScrollView
 	private let gutter = CheckColumn()
+	private let previousButton = NSButton()
+	private let nextButton = NSButton()
+	private let popOutButton = NSButton()
 	private var regions: [PartialStage.Region] = []
 	private var checks: [NSButton] = []
 	private var baseText: String?
@@ -40,17 +47,38 @@ final class CommitDiffView: NSView {
 			label.font = .systemFont(ofSize: 11)
 			label.textColor = .secondaryLabelColor
 		}
-		for view in [oldLabel, newLabel, leftScroll, gutter, rightScroll] as [NSView] {
+		for (button, symbol, title, action) in [
+			(previousButton, "chevron.up", Strings.git.previousChange, #selector(goPrevious(_:))),
+			(nextButton, "chevron.down", Strings.git.nextChange, #selector(goNext(_:))),
+			(popOutButton, "arrow.up.left.and.arrow.down.right", Strings.git.openInWindow, #selector(popOut(_:))),
+		] {
+			button.image = NSImage.symbol(symbol, title)
+			button.isBordered = false
+			button.imageScaling = .scaleProportionallyDown
+			button.contentTintColor = .secondaryLabelColor
+			button.toolTip = title
+			button.target = self
+			button.action = action
+			button.setAccessibilityLabel(title)
+		}
+		popOutButton.isHidden = true
+		let bar = NSStackView(views: [previousButton, nextButton, popOutButton])
+		bar.spacing = 4
+		for view in [bar, oldLabel, newLabel, leftScroll, gutter, rightScroll] as [NSView] {
 			view.translatesAutoresizingMaskIntoConstraints = false
 			addSubview(view)
 		}
 		gutter.clipsToBounds = true
 		NSLayoutConstraint.activate([
-			oldLabel.topAnchor.constraint(equalTo: topAnchor),
+			bar.topAnchor.constraint(equalTo: topAnchor),
+			bar.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+			bar.heightAnchor.constraint(equalToConstant: 20),
+			oldLabel.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
 			oldLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
-			newLabel.topAnchor.constraint(equalTo: topAnchor),
+			newLabel.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
+			newLabel.trailingAnchor.constraint(lessThanOrEqualTo: bar.leadingAnchor, constant: -8),
 			newLabel.leadingAnchor.constraint(equalTo: rightScroll.leadingAnchor, constant: 4),
-			leftScroll.topAnchor.constraint(equalTo: oldLabel.bottomAnchor, constant: 4),
+			leftScroll.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 4),
 			leftScroll.leadingAnchor.constraint(equalTo: leadingAnchor),
 			leftScroll.bottomAnchor.constraint(equalTo: bottomAnchor),
 			gutter.topAnchor.constraint(equalTo: leftScroll.topAnchor),
@@ -142,6 +170,7 @@ final class CommitDiffView: NSView {
 			check.setAccessibilityLabel(Strings.git.inCommit(name: change.path + ":" + String(region.working.lowerBound + 1)))
 		}
 		placeChecks()
+		updateNavigation()
 	}
 
 	private func bands(_ editor: EditorView, _ side: KeyPath<PartialStage.Region, Range<Int>>,
@@ -174,11 +203,13 @@ final class CommitDiffView: NSView {
 			scroll.reflectScrolledClipView(clip)
 		}
 		placeChecks()
+		updateNavigation()
 	}
 
 	override func layout() {
 		super.layout()
 		placeChecks()
+		updateNavigation()
 	}
 
 	private func placeChecks() {
@@ -188,6 +219,40 @@ final class CommitDiffView: NSView {
 			check.sizeToFit()
 			check.setFrameOrigin(NSPoint(x: 4, y: y + (right.lineHeight - check.frame.height) / 2))
 		}
+	}
+
+	/// The line under the top of the view (the changes stand two lines below the top they are jumped to).
+	private var reference: Int { right.line(atY: max(0, rightScroll.contentView.bounds.minY)) + 2 }
+
+	/// The buttons that jump to another change are off where they would not move the view.
+	private func updateNavigation() {
+		let clip = rightScroll.contentView
+		let y = max(0, clip.bounds.minY)
+		let bottom = max(0, right.frame.height - clip.bounds.height)
+		let line = reference
+		previousButton.isEnabled = y > 0.5 && regions.contains { $0.working.lowerBound < line }
+		nextButton.isEnabled = y < bottom - 0.5 && regions.contains { $0.working.lowerBound > line }
+	}
+
+	@objc private func goPrevious(_ sender: Any?) {
+		let line = reference
+		go(to: regions.last { $0.working.lowerBound < line })
+	}
+
+	@objc private func goNext(_ sender: Any?) {
+		let line = reference
+		go(to: regions.first { $0.working.lowerBound > line })
+	}
+
+	@objc private func popOut(_ sender: Any?) { onPopOut?() }
+
+	private func go(to region: PartialStage.Region?) {
+		guard let region else { return }
+		let clip = rightScroll.contentView
+		let line = max(0, min(region.working.lowerBound - 2, right.rope.lineCount - 1))
+		let bottom = max(0, right.frame.height - clip.bounds.height)
+		clip.scroll(to: NSPoint(x: clip.bounds.minX, y: min(right.y(ofLine: line), bottom)))
+		rightScroll.reflectScrolledClipView(clip)
 	}
 
 	/// The other side follows: the same line in unchanged text, the same place in a change.
@@ -215,6 +280,7 @@ final class CommitDiffView: NSView {
 		targetClip.scroll(to: NSPoint(x: targetClip.bounds.minX, y: top == 0 ? clip.bounds.minY : min(max(0, y), height)))
 		targetClip.superview.flatMap { $0 as? NSScrollView }?.reflectScrolledClipView(targetClip)
 		placeChecks()
+		updateNavigation()
 	}
 }
 

@@ -547,6 +547,13 @@
 		"message": "Zpráva commitu",
 		"branchName": "Název větve",
 		"committed": "Poslední commit",
+		"working": "Aktuální pracovní soubor",
+		"previousChange": "Předchozí změna",
+		"nextChange": "Další změna",
+		"openInWindow": "Otevřít v samostatném okně",
+		"stageAll": "Zahrnout vše",
+		"unstageAll": "Zrušit vše",
+		"inWindow": "Zobrazeno v samostatném okně",
 		"unversioned": "Neverzované",
 		"newBranch": "Nová větev",
 		"createBranch": "Vytvořit větev"

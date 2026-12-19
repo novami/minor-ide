@@ -19,6 +19,17 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	/// The preview of the selected change, and what stands there without one.
 	private var preview: CommitDiffView?
 	private let previewArea = NSView()
+	/// The preview in a window of its own, and the window's content.
+	private var previewWindow: NSWindow?
+	private let windowArea = NSView()
+	private static let listWidthKey = "GitListWidth"
+	private lazy var listWidth: NSLayoutConstraint = {
+		let saved = UserDefaults.standard.double(forKey: Self.listWidthKey)
+		let width = listScroll.widthAnchor.constraint(equalToConstant: saved >= Self.minListWidth ? saved : 320)
+		width.priority = .defaultHigh
+		return width
+	}()
+	private static let minListWidth: CGFloat = 180
 	private let previewNote = NSTextField(wrappingLabelWithString: "")
 	/// Documents the preview could not save are kept, so no typed text is lost.
 	private var unsaved: [FileDocument] = []
@@ -29,6 +40,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private let amend = NSButton(checkboxWithTitle: Strings.git.amend, target: nil, action: nil)
 	private let commitButton = NSButton(title: Strings.git.commit, target: nil, action: nil)
 	private let stageAllButton = NSButton(title: Strings.git.stageAll, target: nil, action: nil)
+	private let unstageAllButton = NSButton(title: Strings.git.unstageAll, target: nil, action: nil)
 	private let branchButton = NSPopUpButton(frame: .zero, pullsDown: true)
 	private let fetchButton = NSButton(title: Strings.git.fetch, target: nil, action: nil)
 	private let pullButton = NSButton(title: Strings.git.pull, target: nil, action: nil)
@@ -115,7 +127,8 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		message.setAccessibilityLabel(Strings.git.message)
 
 		for (button, action) in [(amend, #selector(toggleAmend(_:))), (commitButton, #selector(commit(_:))),
-		                         (stageAllButton, #selector(stageAll(_:))), (fetchButton, #selector(fetch(_:))),
+		                         (stageAllButton, #selector(stageAll(_:))), (unstageAllButton, #selector(unstageAll(_:))),
+		                         (fetchButton, #selector(fetch(_:))),
 		                         (pullButton, #selector(pull(_:))), (pushButton, #selector(push(_:))),
 		                         (cancelButton, #selector(cancelCommand(_:)))] {
 			button.target = self
@@ -128,10 +141,21 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		branchButton.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		branchButton.setAccessibilityLabel(Strings.git.branch)
 		branchButton.setContentCompressionResistancePriority(.defaultLow + 1, for: .horizontal)
+		for (button, symbol) in [(fetchButton, "arrow.triangle.2.circlepath"), (pullButton, "arrow.down.to.line"),
+		                         (pushButton, "arrow.up.to.line")] {
+			button.image = NSImage.symbol(symbol, nil)
+			button.imagePosition = .imageLeading
+		}
 		let header = NSStackView(views: [branchButton, fetchButton, pullButton, pushButton, cancelButton])
 		header.spacing = 6
 
-		for v in [header, status, stageAllButton, list, text, amend, commitButton, previewArea] as [NSView] {
+		let handle = ListResizeHandle()
+		handle.onDrag = { [weak self] delta in self?.resizeList(by: delta) }
+		handle.onEnd = { [weak self] in
+			guard let self else { return }
+			UserDefaults.standard.set(listWidth.constant, forKey: Self.listWidthKey)
+		}
+		for v in [header, status, stageAllButton, unstageAllButton, list, text, amend, commitButton, previewArea, handle] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(v)
 		}
@@ -142,12 +166,19 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			branchButton.widthAnchor.constraint(lessThanOrEqualToConstant: 240),
 			status.centerYAnchor.constraint(equalTo: stageAllButton.centerYAnchor),
 			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			status.trailingAnchor.constraint(lessThanOrEqualTo: stageAllButton.leadingAnchor, constant: -8),
+			status.trailingAnchor.constraint(lessThanOrEqualTo: unstageAllButton.leadingAnchor, constant: -8),
+			unstageAllButton.centerYAnchor.constraint(equalTo: stageAllButton.centerYAnchor),
+			unstageAllButton.trailingAnchor.constraint(equalTo: stageAllButton.leadingAnchor, constant: -4),
 			stageAllButton.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 6),
 			stageAllButton.trailingAnchor.constraint(equalTo: list.trailingAnchor, constant: -8),
 			list.topAnchor.constraint(equalTo: stageAllButton.bottomAnchor, constant: 6),
 			list.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			list.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.42),
+			listWidth,
+			list.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, multiplier: 0.7),
+			handle.leadingAnchor.constraint(equalTo: list.trailingAnchor),
+			handle.widthAnchor.constraint(equalToConstant: 8),
+			handle.topAnchor.constraint(equalTo: view.topAnchor),
+			handle.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 			list.bottomAnchor.constraint(equalTo: text.topAnchor, constant: -6),
 			text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
 			text.trailingAnchor.constraint(equalTo: list.trailingAnchor, constant: -8),
@@ -174,12 +205,20 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		])
 	}
 
+	/// The file list gets `delta` wider (narrower when negative), at least wide enough for its buttons
+	/// and at most so wide that the preview keeps some room.
+	private func resizeList(by delta: CGFloat) {
+		let room = max(Self.minListWidth, view.bounds.width - 360)
+		listWidth.constant = min(max(Self.minListWidth, listWidth.constant + delta), room)
+	}
+
 	/// Puts the keyboard focus on the commit message.
 	func focus() { view.window?.makeFirstResponder(message) }
 
 	/// Stops a running command when the project closes.
 	func stop() {
 		running?.token.cancel()
+		previewWindow?.close()
 		closePreview(note: "")
 	}
 
@@ -275,6 +314,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		message.isEditable = isRepository && running == nil
 		amend.isEnabled = ready
 		stageAllButton.isEnabled = ready && state.changes.contains(where: Self.stagesWithAll)
+		unstageAllButton.isEnabled = ready && state.changes.contains { $0.staging != .none }
 		cancelButton.isHidden = running == nil
 		branchButton.isEnabled = ready
 		fetchButton.isEnabled = ready && !branches.remotes.isEmpty
@@ -374,6 +414,10 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 
 	@objc private func stageAll(_ sender: Any?) {
 		stage(state.changes.filter(Self.stagesWithAll))
+	}
+
+	@objc private func unstageAll(_ sender: Any?) {
+		unstage(state.changes.filter { $0.staging != .none })
 	}
 
 	@objc private func toggle(_ sender: NSButton) {
@@ -616,7 +660,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	/// Git › Cherry-Pick…
 	/// Windows that run Git close when the project goes back to Restricted Mode.
 	private func closeCommandWindows() {
-		let windows = [stashWindow?.window, cherryPickWindow?.window, rebaseWindow?.window]
+		let windows = [stashWindow?.window, cherryPickWindow?.window, rebaseWindow?.window, previewWindow]
 		for window in windows { window?.close() }
 	}
 
@@ -939,20 +983,50 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			self?.showPreview()
 			self?.filesChanged()
 		}
-		made.translatesAutoresizingMaskIntoConstraints = false
-		previewArea.addSubview(made)
-		NSLayoutConstraint.activate([
-			made.topAnchor.constraint(equalTo: previewArea.topAnchor),
-			made.leadingAnchor.constraint(equalTo: previewArea.leadingAnchor),
-			made.trailingAnchor.constraint(equalTo: previewArea.trailingAnchor),
-			made.bottomAnchor.constraint(equalTo: previewArea.bottomAnchor),
-		])
+		made.onPopOut = previewWindow == nil ? { [weak self] in self?.popOutPreview() } : nil
+		place(made, in: previewWindow == nil ? previewArea : windowArea)
+		previewWindow?.title = file.lastPathComponent
 		preview = made
 		return made
 	}
 
+	private func place(_ made: CommitDiffView, in area: NSView) {
+		made.removeFromSuperview()
+		made.translatesAutoresizingMaskIntoConstraints = false
+		area.addSubview(made)
+		NSLayoutConstraint.activate([
+			made.topAnchor.constraint(equalTo: area.topAnchor),
+			made.leadingAnchor.constraint(equalTo: area.leadingAnchor),
+			made.trailingAnchor.constraint(equalTo: area.trailingAnchor),
+			made.bottomAnchor.constraint(equalTo: area.bottomAnchor),
+		])
+	}
+
+	/// The preview of the chosen file in a window of its own, which follows the choice in the list.
+	private func popOutPreview() {
+		guard let preview, previewWindow == nil else { return }
+		let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 720),
+		                      styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
+		window.isReleasedWhenClosed = false
+		window.minSize = NSSize(width: 600, height: 300)
+		window.title = preview.change.path.split(separator: "/").last.map(String.init) ?? preview.change.path
+		windowArea.translatesAutoresizingMaskIntoConstraints = true
+		windowArea.autoresizingMask = [.width, .height]
+		let content = NSView()
+		window.contentView = content
+		windowArea.frame = content.bounds.insetBy(dx: 8, dy: 8)
+		content.addSubview(windowArea)
+		window.delegate = self
+		previewWindow = window
+		place(preview, in: windowArea)
+		preview.onPopOut = nil
+		previewNote.stringValue = Strings.git.inWindow
+		window.center()
+		window.makeKeyAndOrderFront(nil)
+	}
+
 	private func closePreview(note: String) {
-		previewNote.stringValue = note
+		previewNote.stringValue = note.isEmpty && previewWindow != nil ? Strings.git.inWindow : note
 		unsaved.removeAll { !$0.isEdited }
 		if let preview, !preview.close(), let document = preview.document { unsaved.append(document) }
 		preview = nil
@@ -1215,4 +1289,37 @@ private final class BranchNameFilter: NSObject, NSTextFieldDelegate {
 		let caret = min(GitBranchName.sanitized(before, final: false).utf16.count, name.utf16.count)
 		editor.setSelectedRange(NSRange(location: caret, length: 0))
 	}
+}
+
+extension GitPanel: NSWindowDelegate {
+	/// The preview goes back beside the list.
+	func windowWillClose(_ notification: Notification) {
+		guard let window = notification.object as? NSWindow, window === previewWindow else { return }
+		previewWindow = nil
+		window.delegate = nil
+		if let preview {
+			place(preview, in: previewArea)
+			preview.onPopOut = { [weak self] in self?.popOutPreview() }
+		}
+		previewNote.stringValue = ""
+	}
+}
+
+/// The thin strip at the right edge of the file list that is dragged to change its width.
+private final class ListResizeHandle: NSView {
+	var onDrag: ((CGFloat) -> Void)?
+	var onEnd: (() -> Void)?
+	private var last: CGFloat = 0
+
+	override func resetCursorRects() { addCursorRect(bounds, cursor: .resizeLeftRight) }
+
+	override func mouseDown(with event: NSEvent) { last = event.locationInWindow.x }
+
+	override func mouseDragged(with event: NSEvent) {
+		let x = event.locationInWindow.x
+		onDrag?(x - last)
+		last = x
+	}
+
+	override func mouseUp(with event: NSEvent) { onEnd?() }
 }
