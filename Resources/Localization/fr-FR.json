@@ -1081,7 +1081,7 @@
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
-		"notes": "Les onglets de fichiers passent à la ligne, les noms ne sont plus coupés.\nChaque onglet porte l’icône de son type de fichier.\nUn clic droit ferme tous les onglets enregistrés.",
+		"notes": "La liste des fichiers du panneau Git se redimensionne en tirant sur son bord.\nL’aperçu d’un fichier s’ouvre dans une fenêtre séparée.\nDes flèches sautent d’une modification à l’autre dans l’aperçu.\nTout retirer sort tous les fichiers du prochain commit.\nFetch, Pull et Push ont des icônes.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
 		"readOnlyLocation": "Le dossier de l’app est en lecture seule pour vous, la mise à jour est donc installée dans ~/Applications. Le mot de passe administrateur n’est demandé que si cela échoue.",
 		"releasePage": "Ouvrir la page de la version",

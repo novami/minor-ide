@@ -1148,7 +1148,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Záložky souborů pokračují na dalších řádcích, názvy se už neusekávají.\nKaždá záložka má ikonu typu souboru.\nPravým tlačítkem zavřete všechny záložky bez neuložených změn.",
+		"notes": "Seznam souborů v panelu Git jde zúžit i rozšířit tažením za okraj.\nNáhled souboru se otevře v samostatném okně.\nŠipky v náhledu přeskakují mezi změnami.\nZrušit vše vyřadí všechny soubory z příštího commitu.\nFetch, Pull a Push mají ikony.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",

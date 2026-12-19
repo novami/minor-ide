@@ -1148,7 +1148,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Karty plików przechodzą do kolejnych wierszy, więc nazwy nie są już ucinane.\nKażda karta ma ikonę typu pliku.\nPrawym przyciskiem zamkniesz wszystkie zapisane karty.",
+		"notes": "Listę plików w panelu Git można zwężać i poszerzać przeciągnięciem krawędzi.\nPodgląd pliku otwiera się w osobnym oknie.\nStrzałki w podglądzie przeskakują między zmianami.\nWycofaj wszystko wyjmuje wszystkie pliki z następnego commitu.\nFetch, Pull i Push mają ikony.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",

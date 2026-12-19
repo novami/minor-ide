@@ -2,9 +2,15 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.9.0 - 2026-12-19
 
-- The right panel has the same sidebar look as the left one.
+- The right panel has the same sidebar look as the left one, opaque and without the line at its left edge.
+- The file list of the Git panel is resized by dragging its right edge.
+- The preview of a file in the Git panel opens in a separate window with the last commit and the current working file side by side.
+- Arrows in the preview jump to the previous and the next change and are dimmed where they would not move.
+- Remove All takes every file out of the next commit, Include All is translated.
+- Fetch, Pull and Push have icons.
+- Fixed: the database tree no longer starts under an empty line below the buttons.
 
 ## 0.8.0 - 2026-12-17
 
