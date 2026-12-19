@@ -1271,7 +1271,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "File tabs continue on further rows, so names are no longer cut off.\nEach tab has the icon of its file type.\nA right click closes all tabs without unsaved changes.",
+		"notes": "The file list of the Git panel is resized by dragging its edge.\nThe preview of a file opens in a separate window.\nArrows jump between changes in the preview.\nRemove All takes every file out of the next commit.\nFetch, Pull and Push have icons.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",
