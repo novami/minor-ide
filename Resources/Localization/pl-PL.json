@@ -547,6 +547,13 @@
 		"message": "Opis commita",
 		"branchName": "Nazwa gałęzi",
 		"committed": "Ostatni commit",
+		"working": "Aktualny plik roboczy",
+		"previousChange": "Poprzednia zmiana",
+		"nextChange": "Następna zmiana",
+		"openInWindow": "Otwórz w osobnym oknie",
+		"stageAll": "Uwzględnij wszystko",
+		"unstageAll": "Wycofaj wszystko",
+		"inWindow": "Wyświetlono w osobnym oknie",
 		"unversioned": "Pliki niewersjonowane",
 		"newBranch": "Nowa gałąź",
 		"createBranch": "Utwórz gałąź"

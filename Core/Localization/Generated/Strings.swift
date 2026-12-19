@@ -69,10 +69,8 @@ nonisolated extension L10n {
 				"git.renamed",
 				"git.showDiff",
 				"git.stage",
-				"git.stageAll",
 				"git.unstage",
 				"git.untracked",
-				"git.working",
 				"run.menu",
 				"run.runAgain",
 				"run.runFile",
@@ -584,6 +582,11 @@ nonisolated extension L10n {
 			"clean": "no changes",
 			"commit": "Commit",
 			"committed": "Last commit",
+			"working": "Current working file",
+			"previousChange": "Previous Change",
+			"nextChange": "Next Change",
+			"openInWindow": "Open in Separate Window",
+			"inWindow": "Shown in a separate window",
 			"committing": "Committing…",
 			"conflicted": "Conflict",
 			"createBranch": "Create Branch",
@@ -631,10 +634,10 @@ nonisolated extension L10n {
 			"showDiff": "Compare with Last Commit",
 			"stage": "Include in Commit",
 			"stageAll": "Include All",
+			"unstageAll": "Remove All",
 			"stagedCount": "{staged} of {count} in the commit",
 			"unstage": "Remove from Commit",
 			"untracked": "Untracked",
-			"working": "Current",
 			"unversioned": "Unversioned Files"
 		},
 		"gitGutter": {
@@ -1794,6 +1797,7 @@ nonisolated public enum Strings {
 		public static var fetching: String { L10n.string("git.fetching") }
 		public static var history: String { L10n.string("git.history") }
 		public static func inCommit(name: some CustomStringConvertible) -> String { L10n.string("git.inCommit", ["name": .text(String(describing: name))]) }
+		public static var inWindow: String { L10n.string("git.inWindow") }
 		public static var merge: String { L10n.string("git.merge") }
 		public static var mergeDetail: String { L10n.string("git.mergeDetail") }
 		public static func mergeQuestion(name: some CustomStringConvertible, current: some CustomStringConvertible) -> String { L10n.string("git.mergeQuestion", ["name": .text(String(describing: name)), "current": .text(String(describing: current))]) }
@@ -1801,6 +1805,7 @@ nonisolated public enum Strings {
 		public static var modified: String { L10n.string("git.modified") }
 		public static var newBranch: String { L10n.string("git.newBranch") }
 		public static var newBranchDetail: String { L10n.string("git.newBranchDetail") }
+		public static var nextChange: String { L10n.string("git.nextChange") }
 		public static var noDiff: String { L10n.string("git.noDiff") }
 		public static var noHistory: String { L10n.string("git.noHistory") }
 		public static var noRepository: String { L10n.string("git.noRepository") }
@@ -1808,7 +1813,9 @@ nonisolated public enum Strings {
 		public static var noRepositoryTitle: String { L10n.string("git.noRepositoryTitle") }
 		public static var notCommitted: String { L10n.string("git.notCommitted") }
 		public static var openFile: String { L10n.string("git.openFile") }
+		public static var openInWindow: String { L10n.string("git.openInWindow") }
 		public static var panelEmpty: String { L10n.string("git.panelEmpty") }
+		public static var previousChange: String { L10n.string("git.previousChange") }
 		public static func publishTo(remote: some CustomStringConvertible) -> String { L10n.string("git.publishTo", ["remote": .text(String(describing: remote))]) }
 		public static var pull: String { L10n.string("git.pull") }
 		public static var pulling: String { L10n.string("git.pulling") }
@@ -1823,6 +1830,7 @@ nonisolated public enum Strings {
 		public static var stageAll: String { L10n.string("git.stageAll") }
 		public static func stagedCount(staged: some CustomStringConvertible, count: some CustomStringConvertible) -> String { L10n.string("git.stagedCount", ["staged": .text(String(describing: staged)), "count": .text(String(describing: count))]) }
 		public static var unstage: String { L10n.string("git.unstage") }
+		public static var unstageAll: String { L10n.string("git.unstageAll") }
 		public static var untracked: String { L10n.string("git.untracked") }
 		public static var unversioned: String { L10n.string("git.unversioned") }
 		public static var working: String { L10n.string("git.working") }

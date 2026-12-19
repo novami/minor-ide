@@ -500,6 +500,13 @@
 		"message": "Message du commit",
 		"branchName": "Nom de la branche",
 		"committed": "Dernier commit",
+		"working": "Fichier de travail actuel",
+		"previousChange": "Modification précédente",
+		"nextChange": "Modification suivante",
+		"openInWindow": "Ouvrir dans une fenêtre séparée",
+		"stageAll": "Tout inclure",
+		"unstageAll": "Tout retirer",
+		"inWindow": "Affiché dans une fenêtre séparée",
 		"unversioned": "Fichiers non versionnés",
 		"newBranch": "Nouvelle branche",
 		"createBranch": "Créer la branche"

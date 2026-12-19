@@ -82,7 +82,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			let sidebar = ProjectSidebar(project: project)
 			self.sidebar = sidebar
 			let split = NSSplitViewController()
-			split.splitView = VisibleDividerSplitView()
+			split.splitView = VisibleDividerSplitView(hidesLastDivider: true)
 			split.splitView.isVertical = true // a custom split view defaults to stacked panes
 			split.splitView.dividerStyle = .thin
 			let side = NSViewController()
@@ -1360,5 +1360,21 @@ extension DocumentWindow {
 
 /// A split view whose dividers are easier to see than the system's faint line.
 final class VisibleDividerSplitView: NSSplitView {
+	/// The line left of the right panel is not drawn, its material already sets it apart.
+	private let hidesLastDivider: Bool
+
+	init(hidesLastDivider: Bool = false) {
+		self.hidesLastDivider = hidesLastDivider
+		super.init(frame: .zero)
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("not supported") }
+
 	override var dividerColor: NSColor { MinorStyle.divider }
+
+	override func drawDivider(in rect: NSRect) {
+		if hidesLastDivider, subviews.count > 2, rect.minX > subviews[1].frame.minX { return }
+		super.drawDivider(in: rect)
+	}
 }

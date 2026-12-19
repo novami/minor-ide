@@ -475,6 +475,13 @@
 		"message": "コミットメッセージ",
 		"branchName": "ブランチ名",
 		"committed": "最新のコミット",
+		"working": "現在の作業ファイル",
+		"previousChange": "前の変更",
+		"nextChange": "次の変更",
+		"openInWindow": "別ウインドウで開く",
+		"stageAll": "すべて含める",
+		"unstageAll": "すべて除外",
+		"inWindow": "別ウインドウに表示中",
 		"unversioned": "バージョン管理外のファイル",
 		"newBranch": "新規ブランチ",
 		"createBranch": "ブランチを作成"
