@@ -21,6 +21,19 @@ final class PanelView: NSView {
 	/// The width of the picker with its titles, and whether it shows icons only for lack of it.
 	private var titledWidth: CGFloat = 0
 	private var compact = false
+	/// Draws the window background instead of letting the sidebar material show through.
+	var solidBackground = false {
+		didSet { wantsLayer = solidBackground; needsDisplay = true }
+	}
+
+	override var wantsUpdateLayer: Bool { solidBackground }
+
+	override func updateLayer() {
+		guard solidBackground else { return }
+		effectiveAppearance.performAsCurrentDrawingAppearance {
+			layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+		}
+	}
 
 	/// `leading` puts the section picker at the leading edge instead of the middle. `hide` is
 	/// sent up the responder chain by the Hide button at the trailing edge of the header, nil
@@ -180,6 +193,7 @@ extension PanelView {
 			        emptyText: Strings.panel.serversEmpty),
 		], label: Strings.panel.rightPanel, defaultsKey: "InspectorSection", leading: true, hide: nil)
 		panel.setContent(at: 1) { project.serverBrowser.view }
+		panel.solidBackground = true
 		return panel
 	}
 

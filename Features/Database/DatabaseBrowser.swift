@@ -59,6 +59,9 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	private let message = NSTextField(wrappingLabelWithString: "")
 	private let outline = ResultsOutline()
 	private let scroll = NSScrollView()
+	/// The tree starts under the message, or at the top while there is none.
+	private lazy var scrollBelowMessage = scroll.topAnchor.constraint(equalTo: message.bottomAnchor, constant: 4)
+	private lazy var scrollAtTop = scroll.topAnchor.constraint(equalTo: schema.topAnchor)
 	private var opened: DatabaseTarget?
 	private var groups: [GroupItem] = []
 	private var tables: [TableItem] { groups.flatMap(\.tables) }
@@ -81,6 +84,8 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		message.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		message.textColor = .secondaryLabelColor
 		message.isSelectable = true
+		message.isHidden = true
+		scrollAtTop.isActive = true
 		let column = NSTableColumn(identifier: .init("schema"))
 		outline.addTableColumn(column)
 		outline.outlineTableColumn = column
@@ -114,7 +119,6 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 			message.topAnchor.constraint(equalTo: schema.topAnchor),
 			message.leadingAnchor.constraint(equalTo: schema.leadingAnchor, constant: 10),
 			message.trailingAnchor.constraint(equalTo: schema.trailingAnchor, constant: -10),
-			scroll.topAnchor.constraint(equalTo: message.bottomAnchor, constant: 4),
 			scroll.leadingAnchor.constraint(equalTo: schema.leadingAnchor),
 			scroll.trailingAnchor.constraint(equalTo: schema.trailingAnchor),
 			scroll.bottomAnchor.constraint(equalTo: schema.bottomAnchor),
@@ -245,6 +249,9 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	private func show(_ text: String, isError: Bool = false) {
 		message.stringValue = text
+		message.isHidden = text.isEmpty
+		scrollBelowMessage.isActive = !text.isEmpty
+		scrollAtTop.isActive = text.isEmpty
 		message.textColor = isError ? .systemRed : .secondaryLabelColor
 	}
 
