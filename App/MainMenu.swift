@@ -154,6 +154,7 @@ enum MainMenu {
 			m.item(Strings.menu.showBookmarks, #selector(DocumentWindow.showBookmarks(_:)))
 			m.addItem(.separator())
 			m.item(Strings.menu.showOutline, #selector(DocumentWindow.showOutline(_:)))
+			m.item(Strings.menu.showTypeHierarchy, #selector(DocumentWindow.showTypeHierarchy(_:)), "h", .control)
 			m.item(Strings.menu.showTodos, #selector(DocumentWindow.showTodos(_:)))
 			m.item(Strings.phpstan.analyzeProject, #selector(DocumentWindow.analyzeProject(_:)))
 		}

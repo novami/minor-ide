@@ -800,6 +800,7 @@ nonisolated extension L10n {
 			"showParameterInfo": "Show Parameter Info",
 			"showProblems": "Show Problems",
 			"showSidebar": "Show Sidebar",
+			"showTypeHierarchy": "Type Hierarchy",
 			"splitSideBySide": "Split Editor Side by Side",
 			"splitTopBottom": "Split Editor Top and Bottom",
 			"trustProject": "Trust Project…",
@@ -842,10 +843,13 @@ nonisolated extension L10n {
 			"databasesEmpty": "Connections to MySQL, MariaDB, PostgreSQL and SQLite databases will appear here.",
 			"hideBottomPanel": "Hide Bottom Panel",
 			"hideRightPanel": "Hide Right Panel",
+			"hierarchy": "Type Hierarchy",
+			"hierarchyEmpty": "Put the caret in a PHP class, interface or trait and choose Navigate › Type Hierarchy.",
 			"languageServers": "Language Servers",
 			"languageServersEmpty": "The state and log of gopls will appear here.",
 			"noBookmarks": "No Bookmarks",
 			"noDatabases": "No Databases",
+			"noHierarchy": "No Type Hierarchy",
 			"noLanguageServers": "No Language Servers",
 			"noOutline": "No Outline",
 			"noProblems": "No Problems",
@@ -865,6 +869,8 @@ nonisolated extension L10n {
 			"serversEmpty": "Files on servers connected over SSH or SFTP will appear here.",
 			"showBottomPanel": "Show Bottom Panel",
 			"showRightPanel": "Show Right Panel",
+			"subtypes": "Subtypes",
+			"supertypes": "Supertypes",
 			"terminal": "Terminal",
 			"terminalEmpty": "A terminal in the project folder will appear here.",
 			"tests": "Tests",
@@ -2002,6 +2008,7 @@ nonisolated public enum Strings {
 		public static var showProblems: String { L10n.string("menu.showProblems") }
 		public static var showSidebar: String { L10n.string("menu.showSidebar") }
 		public static var showTodos: String { L10n.string("menu.showTodos") }
+		public static var showTypeHierarchy: String { L10n.string("menu.showTypeHierarchy") }
 		public static var splitSideBySide: String { L10n.string("menu.splitSideBySide") }
 		public static var splitTopBottom: String { L10n.string("menu.splitTopBottom") }
 		public static var toggleBookmark: String { L10n.string("menu.toggleBookmark") }
@@ -2036,10 +2043,13 @@ nonisolated public enum Strings {
 		public static var databasesEmpty: String { L10n.string("panel.databasesEmpty") }
 		public static var hideBottomPanel: String { L10n.string("panel.hideBottomPanel") }
 		public static var hideRightPanel: String { L10n.string("panel.hideRightPanel") }
+		public static var hierarchy: String { L10n.string("panel.hierarchy") }
+		public static var hierarchyEmpty: String { L10n.string("panel.hierarchyEmpty") }
 		public static var languageServers: String { L10n.string("panel.languageServers") }
 		public static var languageServersEmpty: String { L10n.string("panel.languageServersEmpty") }
 		public static var noBookmarks: String { L10n.string("panel.noBookmarks") }
 		public static var noDatabases: String { L10n.string("panel.noDatabases") }
+		public static var noHierarchy: String { L10n.string("panel.noHierarchy") }
 		public static var noLanguageServers: String { L10n.string("panel.noLanguageServers") }
 		public static var noOutline: String { L10n.string("panel.noOutline") }
 		public static var noProblems: String { L10n.string("panel.noProblems") }
@@ -2059,6 +2069,8 @@ nonisolated public enum Strings {
 		public static var serversEmpty: String { L10n.string("panel.serversEmpty") }
 		public static var showBottomPanel: String { L10n.string("panel.showBottomPanel") }
 		public static var showRightPanel: String { L10n.string("panel.showRightPanel") }
+		public static var subtypes: String { L10n.string("panel.subtypes") }
+		public static var supertypes: String { L10n.string("panel.supertypes") }
 		public static var terminal: String { L10n.string("panel.terminal") }
 		public static var terminalEmpty: String { L10n.string("panel.terminalEmpty") }
 		public static var tests: String { L10n.string("panel.tests") }
