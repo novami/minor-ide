@@ -30,6 +30,8 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 	public var fontSize: Double?
 	/// UI language as a locale code ("cs-CZ"), nil or "system" follows the system. Applies after a restart.
 	public var language: String?
+	/// Keyboard shortcuts of the menus: "standard" or "phpstorm" (standard unless set).
+	public var keymap: String?
 
 	public init() {}
 
@@ -44,6 +46,7 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 		if case .string(let f)? = value["font_family"], !f.isEmpty { fontFamily = f }
 		if case .number(let n)? = value["font_size"], n > 0 { fontSize = n }
 		if case .string(let l)? = value["language"], !l.isEmpty { language = l }
+		if case .string(let k)? = value["keymap"] { keymap = k }
 		if case .object(let sections)? = value["format"] {
 			for (section, props) in sections {
 				guard case .object(let p) = props else { continue }

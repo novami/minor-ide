@@ -1137,6 +1137,9 @@ nonisolated extension L10n {
 			"indentWith": "Indent with",
 			"invalidSettingsFile": "settings.json is not valid JSON. Fix it in the editor. Until then these settings can’t be changed here.",
 			"keep": "Keep",
+			"keymap": "Keyboard shortcuts",
+			"keymapInfo": "Moves the shortcuts of the menus to those of PhpStorm's macOS keymap, for example ⌘D duplicates a line, ⌃R runs and F8 steps over. A shortcut that collides is removed from the other command, which stays in the menu and in Find Action.",
+			"keymapStandard": "MinorIDE",
 			"language": "Language",
 			"languageInfo": "The language of menus and windows. It changes after MinorIDE restarts.",
 			"languageOverrideInfo": "Overrides All Languages for this language.",
@@ -2325,6 +2328,9 @@ nonisolated public enum Strings {
 		public static var indentWith: String { L10n.string("settings.indentWith") }
 		public static var invalidSettingsFile: String { L10n.string("settings.invalidSettingsFile") }
 		public static var keep: String { L10n.string("settings.keep") }
+		public static var keymap: String { L10n.string("settings.keymap") }
+		public static var keymapInfo: String { L10n.string("settings.keymapInfo") }
+		public static var keymapStandard: String { L10n.string("settings.keymapStandard") }
 		public static var language: String { L10n.string("settings.language") }
 		public static var languageInfo: String { L10n.string("settings.languageInfo") }
 		public static var languageOverrideInfo: String { L10n.string("settings.languageOverrideInfo") }

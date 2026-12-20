@@ -49,7 +49,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		}
 	}
 
+	/// Switches the keyboard shortcuts of the menus (Settings › General, or settings.json).
+	func setKeymap(_ keymap: Keymap) {
+		Keymap.current = keymap
+		NSApp.mainMenu = MainMenu.build(target: self)
+	}
+
 	func applicationDidFinishLaunching(_ notification: Notification) {
+		Keymap.current = SettingsFile.load(SettingsFile.userURL)?.keymap.flatMap(Keymap.init(rawValue:)) ?? .standard
 		NSApp.mainMenu = MainMenu.build(target: self)
 		let args = CommandLine.arguments.dropFirst()
 		WindowFrameKeeper.enabled = !utilityMode
@@ -286,6 +293,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		EditorView.wrapsLines = settings?.wrapLines ?? false
 		EditorView.showsStickyLines = settings?.stickyLines ?? true
 		EditorView.showsBlameColumn = settings?.blameColumn ?? false
+		let keymap = settings?.keymap.flatMap(Keymap.init(rawValue:)) ?? .standard
+		if keymap != Keymap.current { (NSApp.delegate as? AppDelegate)?.setKeymap(keymap) }
 		EditorView.blameAuthor = settings?.blameAuthor.flatMap(EditorView.BlameAuthor.init(rawValue:)) ?? .name
 		var size = settings?.fontSize
 #if DEBUG

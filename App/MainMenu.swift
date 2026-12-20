@@ -244,6 +244,7 @@ enum MainMenu {
 			m.item(Strings.about.supportMinoride.withEllipsis, #selector(AppDelegate.showSupport(_:)), target: target)
 			NSApp.helpMenu = m // AppKit adds the menu search field
 		}
+		Keymap.current.apply(to: main)
 		return main
 	}
 }
