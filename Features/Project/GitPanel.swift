@@ -113,6 +113,8 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		NotificationCenter.default.addObserver(self, selector: #selector(listResized), name: NSView.frameDidChangeNotification,
 		                                       object: list.contentView)
 		list.autohidesScrollers = true
+		list.scrollerStyle = .overlay // no corner square where both scrollers meet
+		list.borderType = .bezelBorder // same frame as the message field below
 		list.drawsBackground = false
 
 		let text = messageScroll
@@ -162,7 +164,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		NSLayoutConstraint.activate([
 			header.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
 			header.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			header.trailingAnchor.constraint(lessThanOrEqualTo: list.trailingAnchor, constant: -8),
+			header.trailingAnchor.constraint(lessThanOrEqualTo: list.trailingAnchor),
 			branchButton.widthAnchor.constraint(lessThanOrEqualToConstant: 240),
 			status.centerYAnchor.constraint(equalTo: stageAllButton.centerYAnchor),
 			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
@@ -170,9 +172,9 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			unstageAllButton.centerYAnchor.constraint(equalTo: stageAllButton.centerYAnchor),
 			unstageAllButton.trailingAnchor.constraint(equalTo: stageAllButton.leadingAnchor, constant: -4),
 			stageAllButton.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 6),
-			stageAllButton.trailingAnchor.constraint(equalTo: list.trailingAnchor, constant: -8),
+			stageAllButton.trailingAnchor.constraint(equalTo: list.trailingAnchor),
 			list.topAnchor.constraint(equalTo: stageAllButton.bottomAnchor, constant: 6),
-			list.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			list.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
 			listWidth,
 			list.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, multiplier: 0.7),
 			handle.leadingAnchor.constraint(equalTo: list.trailingAnchor),
@@ -181,7 +183,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			handle.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 			list.bottomAnchor.constraint(equalTo: text.topAnchor, constant: -6),
 			text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			text.trailingAnchor.constraint(equalTo: list.trailingAnchor, constant: -8),
+			text.trailingAnchor.constraint(equalTo: list.trailingAnchor),
 			text.heightAnchor.constraint(equalToConstant: 40), // two lines
 			text.bottomAnchor.constraint(equalTo: commitButton.topAnchor, constant: -6),
 			previewArea.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
