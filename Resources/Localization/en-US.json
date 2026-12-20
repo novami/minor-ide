@@ -1271,7 +1271,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "The file list of the Git panel is resized by dragging its edge.\nThe preview of a file opens in a separate window.\nArrows jump between changes in the preview.\nRemove All takes every file out of the next commit.\nFetch, Pull and Push have icons.",
+		"notes": "Opening a folder, a file or a cloned repository works again, in 0.9.0 the project window did not appear.\nThe welcome window closes as soon as the project opens.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",

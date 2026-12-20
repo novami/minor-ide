@@ -1080,7 +1080,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Die Dateiliste im Git-Bereich lässt sich am Rand ziehen und in der Breite ändern.\nDie Vorschau einer Datei öffnet sich in einem eigenen Fenster.\nPfeile springen in der Vorschau zwischen den Änderungen.\nAlle entfernen nimmt alle Dateien aus dem nächsten Commit.\nFetch, Pull und Push haben Symbole.",
+		"notes": "Das Öffnen eines Ordners, einer Datei oder eines geklonten Repositorys funktioniert wieder, in 0.9.0 erschien das Projektfenster nicht.\nDas Willkommensfenster schließt sich, sobald das Projekt geöffnet ist.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",
