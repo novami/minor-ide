@@ -75,8 +75,10 @@ nonisolated extension GitTool {
 	}
 
 	/// The lines of a file as on disk, each with the commit that last changed it.
-	public func blame(path: String, in root: URL) -> Result<[GitBlameLine], GitFailure> {
-		checked(["--literal-pathspecs", "blame", "--porcelain", "--", path], in: root, timeout: 60).map(Self.parseBlame)
+	/// Blame of the file on disk, or of its committed version when `revision` is given.
+	public func blame(path: String, revision: String? = nil, in root: URL) -> Result<[GitBlameLine], GitFailure> {
+		checked(["--literal-pathspecs", "blame", "--porcelain"] + (revision.map { [$0] } ?? []) + ["--", path],
+		        in: root, timeout: 60).map(Self.parseBlame)
 	}
 
 	static func parseBlame(_ data: Data) -> [GitBlameLine] {

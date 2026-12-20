@@ -1118,6 +1118,8 @@ nonisolated extension L10n {
 			"general": "General",
 			"indentSize": "Indent size",
 			"indentWith": "Indent with",
+			"inlineBlame": "Show who changed the line",
+			"inlineBlameInfo": "The author, age and subject of the commit that last changed the line with the caret appear dimmed after its text.",
 			"invalidSettingsFile": "settings.json is not valid JSON. Fix it in the editor. Until then these settings can’t be changed here.",
 			"keep": "Keep",
 			"language": "Language",
@@ -2289,6 +2291,8 @@ nonisolated public enum Strings {
 		public static var general: String { L10n.string("settings.general") }
 		public static var indentSize: String { L10n.string("settings.indentSize") }
 		public static var indentWith: String { L10n.string("settings.indentWith") }
+		public static var inlineBlame: String { L10n.string("settings.inlineBlame") }
+		public static var inlineBlameInfo: String { L10n.string("settings.inlineBlameInfo") }
 		public static var invalidSettingsFile: String { L10n.string("settings.invalidSettingsFile") }
 		public static var keep: String { L10n.string("settings.keep") }
 		public static var language: String { L10n.string("settings.language") }

@@ -214,6 +214,17 @@ struct GeneralSettingsView: View {
 					.font(.callout).foregroundStyle(.secondary)
 			}
 			.disabled(store.unreadable)
+			Section {
+				Toggle(Strings.settings.inlineBlame, isOn: Binding(
+					get: { store.file.inlineBlame ?? true },
+					set: { on in
+						store.set(nil, "inline_blame", .bool(on))
+						EditorView.showsInlineBlame = on
+					}))
+				Text(Strings.settings.inlineBlameInfo)
+					.font(.callout).foregroundStyle(.secondary)
+			}
+			.disabled(store.unreadable)
 			SettingsFileSection(store: store)
 		}
 		.formStyle(.grouped)

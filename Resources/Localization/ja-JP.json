@@ -899,6 +899,8 @@
 		"general": "一般",
 		"indentSize": "インデント幅",
 		"indentWith": "インデントの種類",
+		"inlineBlame": "行の変更者を表示",
+		"inlineBlameInfo": "カーソル行を最後に変更したコミットの作成者、経過時間、件名を、行末に薄く表示します。",
 		"invalidSettingsFile": "settings.jsonは有効なJSONではありません。エディタで修正してください。修正するまで、これらの設定はここで変更できません。",
 		"keep": "維持",
 		"language": "言語",

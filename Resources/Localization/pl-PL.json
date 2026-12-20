@@ -992,6 +992,8 @@
 		"general": "Ogólne",
 		"indentSize": "Rozmiar wcięcia",
 		"indentWith": "Wcinaj za pomocą",
+		"inlineBlame": "Pokaż autora wiersza",
+		"inlineBlameInfo": "Autor, wiek i temat commita, który ostatnio zmienił wiersz z kursorem, pojawiają się przygaszone za jego tekstem.",
 		"invalidSettingsFile": "settings.json nie jest poprawnym JSON-em. Popraw go w edytorze. Do tego czasu tych ustawień nie można tu zmieniać.",
 		"keep": "Zachowaj",
 		"language": "Język",

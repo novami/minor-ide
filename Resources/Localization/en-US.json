@@ -1114,6 +1114,8 @@
 		"general": "General",
 		"indentSize": "Indent size",
 		"indentWith": "Indent with",
+		"inlineBlame": "Show who changed the line",
+		"inlineBlameInfo": "The author, age and subject of the commit that last changed the line with the caret appear dimmed after its text.",
 		"invalidSettingsFile": "settings.json is not valid JSON. Fix it in the editor. Until then these settings can’t be changed here.",
 		"keep": "Keep",
 		"language": "Language",

@@ -931,6 +931,8 @@
 		"general": "Général",
 		"indentSize": "Taille de l’indentation",
 		"indentWith": "Indenter avec",
+		"inlineBlame": "Afficher l’auteur de la ligne",
+		"inlineBlameInfo": "L’auteur, l’ancienneté et l’objet du commit qui a modifié en dernier la ligne du curseur apparaissent en grisé après son texte.",
 		"invalidSettingsFile": "settings.json n’est pas un JSON valide. Corrigez-le dans l’éditeur. D’ici là, ces réglages ne peuvent pas être modifiés ici.",
 		"keep": "Conserver",
 		"language": "Langue",

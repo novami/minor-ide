@@ -168,7 +168,13 @@ final class Project {
 		watch()
 		refreshGitHead()
 		sweepTemporaryFiles()
+		// Turning the inline blame on loads the blame of the open files.
+		blameObserver = NotificationCenter.default.addObserver(forName: .editorInlineBlameDidChange, object: nil, queue: .main) { [weak self] _ in
+			MainActor.assumeIsolated { self?.refreshGitBases() }
+		}
 	}
+
+	private var blameObserver: NSObjectProtocol?
 
 	/// Copies made for tools in a container, left in the project by an instance that ended.
 	private func sweepTemporaryFiles() {
@@ -289,6 +295,7 @@ final class Project {
 	func loadGitBase(_ doc: FileDocument) {
 		guard let url = doc.url, containsResolved(url), isTrusted, gitHead != nil else {
 			if doc.text.gitBase != nil { doc.text.gitBase = nil }
+			if !doc.text.blame.isEmpty { doc.text.blame = [] }
 			return
 		}
 		Task {
@@ -296,7 +303,17 @@ final class Project {
 			let data = await Task.detached(priority: .utility) { git.headContents(of: url) }.value
 			guard doc.url == url, self.isTrusted else { return }
 			let charset = doc.format.charset
-			doc.text.gitBase = data.map { LineChanges.lines(TextFile.load($0, fallback: charset).text) }
+			let base = data.map { LineChanges.lines(TextFile.load($0, fallback: charset).text) }
+			doc.text.gitBase = base
+			// Blame of HEAD for the inline blame, not for huge files (git blame is slow there).
+			guard EditorView.showsInlineBlame, let base, base.count <= 20_000 else { return doc.text.blame = [] }
+			let blame = await Task.detached(priority: .utility) { () -> [GitBlameLine] in
+				guard let root = git.repositoryRoot(of: url.deletingLastPathComponent()),
+				      let path = GitHistoryWindow.repositoryPath(of: url, root: root) else { return [] }
+				return (try? git.blame(path: path, revision: "HEAD", in: root).get()) ?? []
+			}.value
+			guard doc.url == url, self.isTrusted, doc.text.gitBase?.count == base.count else { return }
+			doc.text.blame = blame.count == base.count ? blame : []
 		}
 	}
 

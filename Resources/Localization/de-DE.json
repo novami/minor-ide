@@ -930,6 +930,8 @@
 		"general": "Allgemein",
 		"indentSize": "Einrückungsgröße",
 		"indentWith": "Einrücken mit",
+		"inlineBlame": "Autor der Zeile anzeigen",
+		"inlineBlameInfo": "Autor, Alter und Betreff des Commits, der die Zeile mit dem Cursor zuletzt geändert hat, erscheinen gedimmt hinter ihrem Text.",
 		"invalidSettingsFile": "settings.json ist kein gültiges JSON. Korrigieren Sie die Datei im Editor. Bis dahin können diese Einstellungen hier nicht geändert werden.",
 		"keep": "Beibehalten",
 		"language": "Sprache",

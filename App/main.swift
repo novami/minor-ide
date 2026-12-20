@@ -261,6 +261,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		let settings = SettingsFile.load(SettingsFile.userURL)
 		EditorView.wrapsLines = settings?.wrapLines ?? false
 		EditorView.showsStickyLines = settings?.stickyLines ?? true
+		EditorView.showsInlineBlame = settings?.inlineBlame ?? true
 		var size = settings?.fontSize
 #if DEBUG
 		size = ProcessInfo.processInfo.environment["MINORIDE_FONT_SIZE"].flatMap(Double.init) ?? size

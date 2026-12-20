@@ -295,6 +295,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 			if !foldedHeaders.isEmpty { drawFoldPlaceholders(ctx, lines: shown) }
 			if !document.diagnosticMarks.isEmpty { drawDiagnostics(ctx, lines: first...last) }
 			if linkRange != nil { drawLink(ctx, lines: first...last) }
+			drawInlineBlame(ctx, lines: first...last)
 		}
 		if !markedText.isEmpty, visible.contains(selections.primary) { drawMarkedText(ctx, at: caret) }
 		let keep = (first - 300)...(max(first, last) + 300)

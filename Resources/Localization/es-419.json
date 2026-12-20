@@ -930,6 +930,8 @@
 		"general": "General",
 		"indentSize": "Tamaño de sangría",
 		"indentWith": "Sangrar con",
+		"inlineBlame": "Mostrar quién cambió la línea",
+		"inlineBlameInfo": "El autor, la antigüedad y el asunto del commit que cambió por última vez la línea del cursor aparecen atenuados tras su texto.",
 		"invalidSettingsFile": "settings.json no es un JSON válido. Corrígelo en el editor. Hasta entonces no se pueden cambiar aquí estos ajustes.",
 		"keep": "Conservar",
 		"language": "Idioma",

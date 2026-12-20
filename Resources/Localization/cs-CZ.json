@@ -992,6 +992,8 @@
 		"general": "Obecné",
 		"indentSize": "Velikost odsazení",
 		"indentWith": "Odsazení",
+		"inlineBlame": "Zobrazit autora řádku",
+		"inlineBlameInfo": "Autor, stáří a předmět commitu, který naposledy změnil řádek s kurzorem, se zobrazí tlumeně za jeho textem.",
 		"invalidSettingsFile": "settings.json není platný JSON. Opravte ho v editoru. Do té doby tu nastavení nejde měnit.",
 		"keep": "Ponechat",
 		"language": "Jazyk",
