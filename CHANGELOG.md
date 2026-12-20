@@ -2,6 +2,15 @@
 
 All notable changes are listed here.
 
+## 0.10.0 - 2026-12-20
+
+- Git › Annotate with Git Blame adds a column left of the line numbers with the author and date of the commit that last changed each line. Settings choose the name, the email or both.
+- Search Everywhere (Shift twice, or Navigate) looks for files, symbols and menu commands at once, with tabs for each and one ranking.
+- Type Hierarchy (⌃H) lists the parents and the descendants of the PHP type at the caret in the bottom panel.
+- PHP debugging with Xdebug 3 and an own DBGp client: Debug File starts PHP with Xdebug pointed at the IDE, Listen for Xdebug Connections waits for scripts started elsewhere, and a Compose service of the project works too. Breakpoints with conditions, stepping, the stack, variables and watches share the panel with the Go debugger.
+- The Xdebug section of the bottom panel checks PHP, the extension, the port and the connection from PHP, and offers the settings to copy.
+- Settings › General can switch the menu shortcuts to those of PhpStorm.
+
 ## 0.9.1 - 2026-12-20
 
 - Fixed: opening a folder, a file or a cloned repository works again, in 0.9.0 the project window did not appear.
