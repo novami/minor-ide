@@ -408,24 +408,30 @@ nonisolated extension L10n {
 			"argumentsTitle": "Arguments of the program in {folder}",
 			"argumentsUnclosed": "A quote or a backslash is left open.",
 			"breakpointRejected": "Breakpoint at {file}:{line} was not set: {message}",
+			"cannotPause": "Xdebug cannot interrupt a running script.",
 			"condition": "Breakpoint Condition…",
 			"conditionFailed": "Breakpoint condition failed: {message}",
 			"conditionHint": "Go expression, e.g. i > 10. Empty for none",
 			"conditionTitle": "Stop at line {line} when",
+			"connectionClosed": "Xdebug closed the connection.",
 			"ended": "The program ended.",
 			"exited": "The program exited with status {status}.",
 			"failed": "Debugging did not start.",
 			"file": "Debug File",
 			"frames": "Frames",
 			"goroutine": "Goroutine",
+			"listen": "Listen for Xdebug Connections",
 			"noCalls": "Calling functions of the program is not supported.",
+			"noProgram": "No program is connected.",
 			"notFound": "dlv not found. Install it with: go install github.com/go-delve/delve/cmd/dlv@latest",
 			"output": "Program Output",
 			"panel": "Debug",
-			"panelEmpty": "Debug a Go file or its tests from the Run menu. Click a line number to set a breakpoint.",
+			"panelEmpty": "Debug a Go or PHP file from the Run menu, or listen for Xdebug. Click a line number to set a breakpoint.",
 			"panicked": "Panic: {message}",
 			"pause": "Pause",
 			"paused": "Paused.",
+			"phpNotFound": "php not found. Install it with: brew install php",
+			"portBusy": "Port {port} is in use. Another debugger may be listening, or Xdebug is set to another port.",
 			"rememberArguments": "Remember and show in the Debug panel",
 			"removeWatch": "Remove Watch",
 			"resume": "Continue",
@@ -445,7 +451,10 @@ nonisolated extension L10n {
 			"toggleBreakpoint": "Toggle Breakpoint",
 			"value": "Value",
 			"variables": "Variables",
-			"withArguments": "Debug with Arguments…"
+			"waitingForXdebug": "Waiting for Xdebug on port {port}…",
+			"withArguments": "Debug with Arguments…",
+			"xdebugException": "Exception: {message}",
+			"xdebugSilent": "Xdebug has not connected. Check that the Xdebug extension is installed and that xdebug.mode includes debug. The Xdebug section of the bottom panel checks this."
 		},
 		"docker": {
 			"containers": "Containers",
@@ -572,6 +581,7 @@ nonisolated extension L10n {
 			"abortMergeQuestion": "Abort the merge?",
 			"added": "Added",
 			"amend": "Amend last commit",
+			"annotate": "Annotate with Git Blame",
 			"blame": "Blame",
 			"blameAuthor": "Author",
 			"blameDate": "Date",
@@ -800,6 +810,7 @@ nonisolated extension L10n {
 			"showParameterInfo": "Show Parameter Info",
 			"showProblems": "Show Problems",
 			"showSidebar": "Show Sidebar",
+			"showTypeHierarchy": "Type Hierarchy",
 			"splitSideBySide": "Split Editor Side by Side",
 			"splitTopBottom": "Split Editor Top and Bottom",
 			"trustProject": "Trust Project…",
@@ -842,10 +853,13 @@ nonisolated extension L10n {
 			"databasesEmpty": "Connections to MySQL, MariaDB, PostgreSQL and SQLite databases will appear here.",
 			"hideBottomPanel": "Hide Bottom Panel",
 			"hideRightPanel": "Hide Right Panel",
+			"hierarchy": "Type Hierarchy",
+			"hierarchyEmpty": "Put the caret in a PHP class, interface or trait and choose Navigate › Type Hierarchy.",
 			"languageServers": "Language Servers",
 			"languageServersEmpty": "The state and log of gopls will appear here.",
 			"noBookmarks": "No Bookmarks",
 			"noDatabases": "No Databases",
+			"noHierarchy": "No Type Hierarchy",
 			"noLanguageServers": "No Language Servers",
 			"noOutline": "No Outline",
 			"noProblems": "No Problems",
@@ -854,6 +868,7 @@ nonisolated extension L10n {
 			"noTerminal": "No Terminal",
 			"noTestResults": "No Test Results",
 			"noUsages": "No Usages",
+			"noXdebug": "No Xdebug Check",
 			"outline": "Outline",
 			"outlineEmpty": "Declarations of the open PHP or Go file will appear here.",
 			"problems": "Problems",
@@ -865,12 +880,16 @@ nonisolated extension L10n {
 			"serversEmpty": "Files on servers connected over SSH or SFTP will appear here.",
 			"showBottomPanel": "Show Bottom Panel",
 			"showRightPanel": "Show Right Panel",
+			"subtypes": "Subtypes",
+			"supertypes": "Supertypes",
 			"terminal": "Terminal",
 			"terminalEmpty": "A terminal in the project folder will appear here.",
 			"tests": "Tests",
 			"testsEmpty": "Failures of tests started from the Run menu will appear here.",
 			"usages": "Usages",
-			"usagesEmpty": "Usages of a symbol found with Navigate › Find Usages will appear here."
+			"usagesEmpty": "Usages of a symbol found with Navigate › Find Usages will appear here.",
+			"xdebug": "Xdebug",
+			"xdebugEmpty": "Choose Run › Check Xdebug Setup… to see how Xdebug is set up for this project."
 		},
 		"phpSyntax": {
 			"expected": "Expected “{token}”.",
@@ -928,6 +947,10 @@ nonisolated extension L10n {
 		},
 		"quickOpen": {
 			"fileName": "File name",
+			"filterActions": "Actions",
+			"filterAll": "All",
+			"filterFiles": "Files",
+			"filterSymbols": "Symbols",
 			"findAction": "Find Action",
 			"goToSymbol": "Go to Symbol",
 			"matchingFiles": "Matching files",
@@ -937,6 +960,7 @@ nonisolated extension L10n {
 			"openQuickly": "Open Quickly",
 			"recentFiles": "Recent Files",
 			"results": "Results",
+			"searchEverywhere": "Search Everywhere",
 			"typeToSearch": "Type a name"
 		},
 		"rebase": {
@@ -1103,6 +1127,11 @@ nonisolated extension L10n {
 			"automatic": "Automatic",
 			"automaticFontInfo": "Automatic uses Menlo with a display without Retina, which keeps accents sharp, and the system monospaced font otherwise.",
 			"autosaveInfo": "Edited files are saved when you switch to another tab, window or app, except files that changed on disk meanwhile. Every save is kept in Local History.",
+			"blameAuthor": "Author in Git blame",
+			"blameAuthorBoth": "Name and email",
+			"blameAuthorEmail": "Email",
+			"blameAuthorInfo": "What the blame column shows of the author of each line. Turn the column on with Git › Annotate with Git Blame.",
+			"blameAuthorName": "Name",
 			"codingStandard": "Coding standard",
 			"codingStandardInfo": "Default follows the language’s standard, such as PSR-12 for PHP and gofmt for Go. A file’s own line endings, .editorconfig and project settings take precedence.",
 			"default": "Default",
@@ -1120,6 +1149,9 @@ nonisolated extension L10n {
 			"indentWith": "Indent with",
 			"invalidSettingsFile": "settings.json is not valid JSON. Fix it in the editor. Until then these settings can’t be changed here.",
 			"keep": "Keep",
+			"keymap": "Keyboard shortcuts",
+			"keymapInfo": "Moves the shortcuts of the menus to those of PhpStorm's macOS keymap, for example ⌘D duplicates a line, ⌃R runs and F8 steps over. A shortcut that collides is removed from the other command, which stays in the menu and in Find Action.",
+			"keymapStandard": "MinorIDE",
 			"language": "Language",
 			"languageInfo": "The language of menus and windows. It changes after MinorIDE restarts.",
 			"languageOverrideInfo": "Overrides All Languages for this language.",
@@ -1336,6 +1368,32 @@ nonisolated extension L10n {
 			"unsupportedCharacters": "“{name}” contains characters that {encoding} can’t store, such as “{character}”.",
 			"unsupportedCharactersInfo": "Saving in {encoding} would replace them with question marks. Save in UTF-8 instead, or remove them.",
 			"untitled": "Untitled"
+		},
+		"xdebug": {
+			"check": "Check Again",
+			"checking": "Checking…",
+			"connectionFailed": "PHP could not reach {host}:{port}. In Docker use host.docker.internal and, on Linux, extra_hosts: host.docker.internal:host-gateway.",
+			"connectionOk": "PHP reached MinorIDE at {host}:{port}.",
+			"connectionTitle": "Connection from PHP",
+			"copySettings": "Copy Settings",
+			"extensionMissing": "The Xdebug extension is not loaded. Install it with pecl install xdebug, then add zend_extension=xdebug to {ini}.",
+			"extensionOk": "Xdebug {version} is loaded",
+			"extensionOld": "Xdebug {version} is too old, MinorIDE needs Xdebug 3. Update it with pecl install xdebug.",
+			"inService": "in the service {service}",
+			"menu": "Check Xdebug Setup…",
+			"modeNo": "xdebug.mode is “{mode}”. Debug File sets it for its own run, but requests from a browser need xdebug.mode=debug.",
+			"modeOk": "xdebug.mode includes debug",
+			"notTrusted": "Xdebug is checked in trusted projects only.",
+			"onThisMac": "on this Mac",
+			"phpMissing": "php was not found. Install it with brew install php, or choose a Compose service in File › Toolchains.",
+			"phpNotRunning": "PHP did not run in the service. Start the service and check that it has php.",
+			"phpOk": "PHP {version} {location}",
+			"portBusy": "In use. Another debugger or program may be listening.",
+			"portFree": "Free.",
+			"portOurs": "MinorIDE listens on this port.",
+			"portTitle": "Port {port}",
+			"settingsHint": "Settings for php.ini or a file in conf.d:",
+			"verify": "Verify Connection"
 		}
 	}
 
@@ -1633,17 +1691,21 @@ nonisolated public enum Strings {
 		public static func argumentsTitle(folder: some CustomStringConvertible) -> String { L10n.string("debug.argumentsTitle", ["folder": .text(String(describing: folder))]) }
 		public static var argumentsUnclosed: String { L10n.string("debug.argumentsUnclosed") }
 		public static func breakpointRejected(file: some CustomStringConvertible, line: some CustomStringConvertible, message: some CustomStringConvertible) -> String { L10n.string("debug.breakpointRejected", ["file": .text(String(describing: file)), "line": .text(String(describing: line)), "message": .text(String(describing: message))]) }
+		public static var cannotPause: String { L10n.string("debug.cannotPause") }
 		public static var condition: String { L10n.string("debug.condition") }
 		public static func conditionFailed(message: some CustomStringConvertible) -> String { L10n.string("debug.conditionFailed", ["message": .text(String(describing: message))]) }
 		public static var conditionHint: String { L10n.string("debug.conditionHint") }
 		public static func conditionTitle(line: some CustomStringConvertible) -> String { L10n.string("debug.conditionTitle", ["line": .text(String(describing: line))]) }
+		public static var connectionClosed: String { L10n.string("debug.connectionClosed") }
 		public static var ended: String { L10n.string("debug.ended") }
 		public static func exited(status: some CustomStringConvertible) -> String { L10n.string("debug.exited", ["status": .text(String(describing: status))]) }
 		public static var failed: String { L10n.string("debug.failed") }
 		public static var file: String { L10n.string("debug.file") }
 		public static var frames: String { L10n.string("debug.frames") }
 		public static var goroutine: String { L10n.string("debug.goroutine") }
+		public static var listen: String { L10n.string("debug.listen") }
 		public static var noCalls: String { L10n.string("debug.noCalls") }
+		public static var noProgram: String { L10n.string("debug.noProgram") }
 		public static var notFound: String { L10n.string("debug.notFound") }
 		public static var output: String { L10n.string("debug.output") }
 		public static var panel: String { L10n.string("debug.panel") }
@@ -1651,6 +1713,8 @@ nonisolated public enum Strings {
 		public static func panicked(message: some CustomStringConvertible) -> String { L10n.string("debug.panicked", ["message": .text(String(describing: message))]) }
 		public static var pause: String { L10n.string("debug.pause") }
 		public static var paused: String { L10n.string("debug.paused") }
+		public static var phpNotFound: String { L10n.string("debug.phpNotFound") }
+		public static func portBusy(port: some CustomStringConvertible) -> String { L10n.string("debug.portBusy", ["port": .text(String(describing: port))]) }
 		public static var rememberArguments: String { L10n.string("debug.rememberArguments") }
 		public static var removeWatch: String { L10n.string("debug.removeWatch") }
 		public static var resume: String { L10n.string("debug.resume") }
@@ -1670,7 +1734,10 @@ nonisolated public enum Strings {
 		public static var toggleBreakpoint: String { L10n.string("debug.toggleBreakpoint") }
 		public static var value: String { L10n.string("debug.value") }
 		public static var variables: String { L10n.string("debug.variables") }
+		public static func waitingForXdebug(port: some CustomStringConvertible) -> String { L10n.string("debug.waitingForXdebug", ["port": .text(String(describing: port))]) }
 		public static var withArguments: String { L10n.string("debug.withArguments") }
+		public static func xdebugException(message: some CustomStringConvertible) -> String { L10n.string("debug.xdebugException", ["message": .text(String(describing: message))]) }
+		public static var xdebugSilent: String { L10n.string("debug.xdebugSilent") }
 	}
 	nonisolated public enum docker {
 		public static var buildAnyway: String { L10n.string("docker.buildAnyway") }
@@ -1770,6 +1837,7 @@ nonisolated public enum Strings {
 		public static var abortMergeQuestion: String { L10n.string("git.abortMergeQuestion") }
 		public static var added: String { L10n.string("git.added") }
 		public static var amend: String { L10n.string("git.amend") }
+		public static var annotate: String { L10n.string("git.annotate") }
 		public static var blame: String { L10n.string("git.blame") }
 		public static var blameAuthor: String { L10n.string("git.blameAuthor") }
 		public static var blameDate: String { L10n.string("git.blameDate") }
@@ -2000,6 +2068,7 @@ nonisolated public enum Strings {
 		public static var showProblems: String { L10n.string("menu.showProblems") }
 		public static var showSidebar: String { L10n.string("menu.showSidebar") }
 		public static var showTodos: String { L10n.string("menu.showTodos") }
+		public static var showTypeHierarchy: String { L10n.string("menu.showTypeHierarchy") }
 		public static var splitSideBySide: String { L10n.string("menu.splitSideBySide") }
 		public static var splitTopBottom: String { L10n.string("menu.splitTopBottom") }
 		public static var toggleBookmark: String { L10n.string("menu.toggleBookmark") }
@@ -2034,10 +2103,13 @@ nonisolated public enum Strings {
 		public static var databasesEmpty: String { L10n.string("panel.databasesEmpty") }
 		public static var hideBottomPanel: String { L10n.string("panel.hideBottomPanel") }
 		public static var hideRightPanel: String { L10n.string("panel.hideRightPanel") }
+		public static var hierarchy: String { L10n.string("panel.hierarchy") }
+		public static var hierarchyEmpty: String { L10n.string("panel.hierarchyEmpty") }
 		public static var languageServers: String { L10n.string("panel.languageServers") }
 		public static var languageServersEmpty: String { L10n.string("panel.languageServersEmpty") }
 		public static var noBookmarks: String { L10n.string("panel.noBookmarks") }
 		public static var noDatabases: String { L10n.string("panel.noDatabases") }
+		public static var noHierarchy: String { L10n.string("panel.noHierarchy") }
 		public static var noLanguageServers: String { L10n.string("panel.noLanguageServers") }
 		public static var noOutline: String { L10n.string("panel.noOutline") }
 		public static var noProblems: String { L10n.string("panel.noProblems") }
@@ -2046,6 +2118,7 @@ nonisolated public enum Strings {
 		public static var noTerminal: String { L10n.string("panel.noTerminal") }
 		public static var noTestResults: String { L10n.string("panel.noTestResults") }
 		public static var noUsages: String { L10n.string("panel.noUsages") }
+		public static var noXdebug: String { L10n.string("panel.noXdebug") }
 		public static var outline: String { L10n.string("panel.outline") }
 		public static var outlineEmpty: String { L10n.string("panel.outlineEmpty") }
 		public static var problems: String { L10n.string("panel.problems") }
@@ -2057,12 +2130,16 @@ nonisolated public enum Strings {
 		public static var serversEmpty: String { L10n.string("panel.serversEmpty") }
 		public static var showBottomPanel: String { L10n.string("panel.showBottomPanel") }
 		public static var showRightPanel: String { L10n.string("panel.showRightPanel") }
+		public static var subtypes: String { L10n.string("panel.subtypes") }
+		public static var supertypes: String { L10n.string("panel.supertypes") }
 		public static var terminal: String { L10n.string("panel.terminal") }
 		public static var terminalEmpty: String { L10n.string("panel.terminalEmpty") }
 		public static var tests: String { L10n.string("panel.tests") }
 		public static var testsEmpty: String { L10n.string("panel.testsEmpty") }
 		public static var usages: String { L10n.string("panel.usages") }
 		public static var usagesEmpty: String { L10n.string("panel.usagesEmpty") }
+		public static var xdebug: String { L10n.string("panel.xdebug") }
+		public static var xdebugEmpty: String { L10n.string("panel.xdebugEmpty") }
 	}
 	nonisolated public enum phpSyntax {
 		public static func expected(token: some CustomStringConvertible) -> String { L10n.string("phpSyntax.expected", ["token": .text(String(describing: token))]) }
@@ -2108,6 +2185,10 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum quickOpen {
 		public static var fileName: String { L10n.string("quickOpen.fileName") }
+		public static var filterActions: String { L10n.string("quickOpen.filterActions") }
+		public static var filterAll: String { L10n.string("quickOpen.filterAll") }
+		public static var filterFiles: String { L10n.string("quickOpen.filterFiles") }
+		public static var filterSymbols: String { L10n.string("quickOpen.filterSymbols") }
 		public static var findAction: String { L10n.string("quickOpen.findAction") }
 		public static var goToSymbol: String { L10n.string("quickOpen.goToSymbol") }
 		public static var matchingFiles: String { L10n.string("quickOpen.matchingFiles") }
@@ -2117,6 +2198,7 @@ nonisolated public enum Strings {
 		public static var openQuickly: String { L10n.string("quickOpen.openQuickly") }
 		public static var recentFiles: String { L10n.string("quickOpen.recentFiles") }
 		public static var results: String { L10n.string("quickOpen.results") }
+		public static var searchEverywhere: String { L10n.string("quickOpen.searchEverywhere") }
 		public static var typeToSearch: String { L10n.string("quickOpen.typeToSearch") }
 	}
 	nonisolated public enum rebase {
@@ -2274,6 +2356,11 @@ nonisolated public enum Strings {
 		public static var automatic: String { L10n.string("settings.automatic") }
 		public static var automaticFontInfo: String { L10n.string("settings.automaticFontInfo") }
 		public static var autosaveInfo: String { L10n.string("settings.autosaveInfo") }
+		public static var blameAuthor: String { L10n.string("settings.blameAuthor") }
+		public static var blameAuthorBoth: String { L10n.string("settings.blameAuthorBoth") }
+		public static var blameAuthorEmail: String { L10n.string("settings.blameAuthorEmail") }
+		public static var blameAuthorInfo: String { L10n.string("settings.blameAuthorInfo") }
+		public static var blameAuthorName: String { L10n.string("settings.blameAuthorName") }
 		public static var codingStandard: String { L10n.string("settings.codingStandard") }
 		public static var codingStandardInfo: String { L10n.string("settings.codingStandardInfo") }
 		public static var `default`: String { L10n.string("settings.default") }
@@ -2291,6 +2378,9 @@ nonisolated public enum Strings {
 		public static var indentWith: String { L10n.string("settings.indentWith") }
 		public static var invalidSettingsFile: String { L10n.string("settings.invalidSettingsFile") }
 		public static var keep: String { L10n.string("settings.keep") }
+		public static var keymap: String { L10n.string("settings.keymap") }
+		public static var keymapInfo: String { L10n.string("settings.keymapInfo") }
+		public static var keymapStandard: String { L10n.string("settings.keymapStandard") }
 		public static var language: String { L10n.string("settings.language") }
 		public static var languageInfo: String { L10n.string("settings.languageInfo") }
 		public static var languageOverrideInfo: String { L10n.string("settings.languageOverrideInfo") }
@@ -2495,5 +2585,31 @@ nonisolated public enum Strings {
 		public static func unsupportedCharacters(name: some CustomStringConvertible, encoding: some CustomStringConvertible, character: some CustomStringConvertible) -> String { L10n.string("window.unsupportedCharacters", ["name": .text(String(describing: name)), "encoding": .text(String(describing: encoding)), "character": .text(String(describing: character))]) }
 		public static func unsupportedCharactersInfo(encoding: some CustomStringConvertible) -> String { L10n.string("window.unsupportedCharactersInfo", ["encoding": .text(String(describing: encoding))]) }
 		public static var untitled: String { L10n.string("window.untitled") }
+	}
+	nonisolated public enum xdebug {
+		public static var check: String { L10n.string("xdebug.check") }
+		public static var checking: String { L10n.string("xdebug.checking") }
+		public static func connectionFailed(host: some CustomStringConvertible, port: some CustomStringConvertible) -> String { L10n.string("xdebug.connectionFailed", ["host": .text(String(describing: host)), "port": .text(String(describing: port))]) }
+		public static func connectionOk(host: some CustomStringConvertible, port: some CustomStringConvertible) -> String { L10n.string("xdebug.connectionOk", ["host": .text(String(describing: host)), "port": .text(String(describing: port))]) }
+		public static var connectionTitle: String { L10n.string("xdebug.connectionTitle") }
+		public static var copySettings: String { L10n.string("xdebug.copySettings") }
+		public static func extensionMissing(ini: some CustomStringConvertible) -> String { L10n.string("xdebug.extensionMissing", ["ini": .text(String(describing: ini))]) }
+		public static func extensionOk(version: some CustomStringConvertible) -> String { L10n.string("xdebug.extensionOk", ["version": .text(String(describing: version))]) }
+		public static func extensionOld(version: some CustomStringConvertible) -> String { L10n.string("xdebug.extensionOld", ["version": .text(String(describing: version))]) }
+		public static func inService(service: some CustomStringConvertible) -> String { L10n.string("xdebug.inService", ["service": .text(String(describing: service))]) }
+		public static var menu: String { L10n.string("xdebug.menu") }
+		public static func modeNo(mode: some CustomStringConvertible) -> String { L10n.string("xdebug.modeNo", ["mode": .text(String(describing: mode))]) }
+		public static var modeOk: String { L10n.string("xdebug.modeOk") }
+		public static var notTrusted: String { L10n.string("xdebug.notTrusted") }
+		public static var onThisMac: String { L10n.string("xdebug.onThisMac") }
+		public static var phpMissing: String { L10n.string("xdebug.phpMissing") }
+		public static var phpNotRunning: String { L10n.string("xdebug.phpNotRunning") }
+		public static func phpOk(version: some CustomStringConvertible, location: some CustomStringConvertible) -> String { L10n.string("xdebug.phpOk", ["version": .text(String(describing: version)), "location": .text(String(describing: location))]) }
+		public static var portBusy: String { L10n.string("xdebug.portBusy") }
+		public static var portFree: String { L10n.string("xdebug.portFree") }
+		public static var portOurs: String { L10n.string("xdebug.portOurs") }
+		public static func portTitle(port: some CustomStringConvertible) -> String { L10n.string("xdebug.portTitle", ["port": .text(String(describing: port))]) }
+		public static var settingsHint: String { L10n.string("xdebug.settingsHint") }
+		public static var verify: String { L10n.string("xdebug.verify") }
 	}
 }

@@ -450,7 +450,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		switch bottomPanel?.selected {
 		case PanelView.searchSection: project?.findInFiles.focus(query: nil)
 		case PanelView.languageServersSection, PanelView.usagesSection, PanelView.problemsSection,
-		     PanelView.testsSection, PanelView.querySection, PanelView.outlineSection: break
+		     PanelView.testsSection, PanelView.querySection, PanelView.outlineSection, PanelView.hierarchySection, PanelView.xdebugSection: break
 		case PanelView.bookmarksSection: project?.bookmarks.focus()
 		case PanelView.debugSection: project?.debugPanel.focus()
 		case PanelView.gitSection: project?.git.focus()
@@ -677,6 +677,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.setContent(at: PanelView.languageServersSection) { project.languageServersPanel.view }
 		bottomPanel.setContent(at: PanelView.outlineSection) { project.outline.view }
 		bottomPanel.setContent(at: PanelView.bookmarksSection) { project.bookmarks.view }
+		bottomPanel.setContent(at: PanelView.hierarchySection) { project.hierarchy.view }
+		bottomPanel.setContent(at: PanelView.xdebugSection) { project.xdebug.view }
 		project.outline.show(document)
 	}
 
@@ -764,6 +766,26 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		project?.outline.focus()
 	}
 
+	/// Navigate › Type Hierarchy (⌃H): the parents and descendants of the PHP type at the caret.
+	@objc func showTypeHierarchy(_ sender: Any?) {
+		guard let project, let bottomPanel, let item = panels?.bottom else { return }
+		attachTerminal()
+		bottomPanel.select(PanelView.hierarchySection)
+		if item.isCollapsed { togglePanel(item) }
+		let pane = focusedPane
+		project.hierarchy.show(pane.document, at: pane.editor.caret)
+		project.hierarchy.focus()
+	}
+
+	/// Run › Check Xdebug Setup…: the Xdebug section of the bottom panel, which checks PHP.
+	@objc func showXdebugCheck(_ sender: Any?) {
+		guard let project, let bottomPanel, let item = panels?.bottom else { return }
+		attachTerminal()
+		bottomPanel.select(PanelView.xdebugSection)
+		if item.isCollapsed { togglePanel(item) }
+		project.xdebug.run(verify: false)
+	}
+
 	/// Navigate › Next Bookmark (F3) / Previous Bookmark (⇧F3), on into other files after the last one.
 	@objc func nextBookmark(_ sender: Any?) { goToBookmark(forward: true) }
 	@objc func previousBookmark(_ sender: Any?) { goToBookmark(forward: false) }
@@ -815,6 +837,9 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 
 	/// Navigate › Go to Symbol (⌥⌘O): classes, functions and members by name.
 	@objc func goToSymbol(_ sender: Any?) { showQuickOpen(.symbols) }
+
+	/// Navigate › Search Everywhere (Shift twice): files, symbols and actions in one list.
+	@objc func searchEverywhere(_ sender: Any?) { showQuickOpen(.everything) }
 
 	/// Help › Find Action (⇧⌘A): any enabled menu command by name.
 	@objc func findAction(_ sender: Any?) { showQuickOpen(.actions) }
@@ -888,6 +913,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(formatCode(_:)): return focusedPane.codeActions?.canFormat ?? false
 		case #selector(navigateBack(_:)): return project?.jumps.canGoBack ?? false
 		case #selector(nextProblem(_:)), #selector(previousProblem(_:)): return focusedPane.editor.document.hasDiagnostics
+		case #selector(showTypeHierarchy(_:)):
+			return project != nil && focusedPane.document.url.map { PHPAutoload.isPHP($0.path) } == true
 		case #selector(showProblems(_:)), #selector(showOutline(_:)), #selector(showTodos(_:)), #selector(showBookmarks(_:)),
 		     #selector(nextBookmark(_:)), #selector(previousBookmark(_:)): return project != nil
 		case #selector(analyzeProject(_:)):
@@ -898,7 +925,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(showRecentFiles(_:)): return project != nil
 		case #selector(showLocalHistory(_:)):
 			return document.url != nil && FileDocument.history != nil
-		case #selector(openQuickly(_:)), #selector(goToSymbol(_:)), #selector(findAction(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)), #selector(showDocker(_:)):
+		case #selector(openQuickly(_:)), #selector(searchEverywhere(_:)), #selector(goToSymbol(_:)), #selector(findAction(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)), #selector(showDocker(_:)):
 			return project != nil
 		case #selector(showToolchains(_:)): return project?.isTrusted == true
 		case #selector(newSQLQuery(_:)), #selector(showSQLHistory(_:)): return project != nil
@@ -919,7 +946,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			return document.url != nil
 		case #selector(compareWithBranch(_:)), #selector(showGitHistory(_:)), #selector(showRepositoryHistory(_:)), #selector(showGitBlame(_:)):
 			return gitFileURL != nil
-		default: return validateRunItem(item.action) ?? validateDebugItem(item.action) ?? true
+		default: return validateRunItem(item.action) ?? validateDebugItem(item.action, item: item) ?? true
 		}
 		return true
 	}

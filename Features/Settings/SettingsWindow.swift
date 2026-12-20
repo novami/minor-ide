@@ -145,6 +145,20 @@ struct GeneralSettingsView: View {
 					.font(.callout).foregroundStyle(.secondary)
 			}
 			Section {
+				Picker(Strings.settings.keymap, selection: Binding(
+					get: { Keymap(rawValue: store.file.keymap ?? "") ?? .standard },
+					set: { choice in
+						store.set(nil, "keymap", .string(choice.rawValue))
+						(NSApp.delegate as? AppDelegate)?.setKeymap(choice)
+					})) {
+					Text(Strings.settings.keymapStandard).tag(Keymap.standard)
+					Text("PhpStorm").tag(Keymap.phpStorm)
+				}
+				Text(Strings.settings.keymapInfo)
+					.font(.callout).foregroundStyle(.secondary)
+			}
+			.disabled(store.unreadable)
+			Section {
 				Picker(Strings.settings.language, selection: Binding(
 					get: { AppLanguage.preference(store.file) ?? "" },
 					set: { code in
@@ -211,6 +225,21 @@ struct GeneralSettingsView: View {
 						EditorView.showsStickyLines = on
 					}))
 				Text(Strings.settings.pinEnclosingLinesInfo)
+					.font(.callout).foregroundStyle(.secondary)
+			}
+			.disabled(store.unreadable)
+			Section {
+				Picker(Strings.settings.blameAuthor, selection: Binding(
+					get: { EditorView.BlameAuthor(rawValue: store.file.blameAuthor ?? "") ?? .name },
+					set: { choice in
+						store.set(nil, "blame_author", .string(choice.rawValue))
+						EditorView.blameAuthor = choice
+					})) {
+					Text(Strings.settings.blameAuthorName).tag(EditorView.BlameAuthor.name)
+					Text(Strings.settings.blameAuthorEmail).tag(EditorView.BlameAuthor.email)
+					Text(Strings.settings.blameAuthorBoth).tag(EditorView.BlameAuthor.both)
+				}
+				Text(Strings.settings.blameAuthorInfo)
 					.font(.callout).foregroundStyle(.secondary)
 			}
 			.disabled(store.unreadable)

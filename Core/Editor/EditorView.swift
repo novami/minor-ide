@@ -48,6 +48,9 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	public private(set) var lineHeight: CGFloat
 	private(set) var ascent: CGFloat
 	private(set) var gutterWidth: CGFloat
+	/// Width of the Git blame column left of the gutter, 0 while it is off or has nothing to show.
+	var annotateWidth: CGFloat = 0
+	var blameObserver: NSObjectProtocol?
 	let textInset: CGFloat = 8
 	private(set) var newlineWidth: CGFloat
 	private var markedText = ""
@@ -203,6 +206,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		document.attach(self)
 		observeWrapSetting()
 		observeFontSetting()
+		observeBlameSetting()
 		observeContrastSetting()
 	}
 

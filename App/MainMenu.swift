@@ -133,6 +133,7 @@ enum MainMenu {
 			m.item(Strings.menu.back, #selector(DocumentWindow.navigateBack(_:)), left, [.command, .control])
 			m.item(Strings.menu.forward, #selector(DocumentWindow.navigateForward(_:)), right, [.command, .control])
 			m.item(Strings.quickOpen.recentFiles.withEllipsis, #selector(DocumentWindow.showRecentFiles(_:)), "e", [.command, .control])
+			m.item(Strings.quickOpen.searchEverywhere.withEllipsis, #selector(DocumentWindow.searchEverywhere(_:)))
 			m.item(Strings.quickOpen.goToSymbol.withEllipsis, #selector(DocumentWindow.goToSymbol(_:)), "o", [.command, .option])
 			m.addItem(.separator())
 			m.item(Strings.menu.jumpToDefinition, #selector(DocumentWindow.jumpToDefinition(_:)), "b")
@@ -154,6 +155,7 @@ enum MainMenu {
 			m.item(Strings.menu.showBookmarks, #selector(DocumentWindow.showBookmarks(_:)))
 			m.addItem(.separator())
 			m.item(Strings.menu.showOutline, #selector(DocumentWindow.showOutline(_:)))
+			m.item(Strings.menu.showTypeHierarchy, #selector(DocumentWindow.showTypeHierarchy(_:)), "h", .control)
 			m.item(Strings.menu.showTodos, #selector(DocumentWindow.showTodos(_:)))
 			m.item(Strings.phpstan.analyzeProject, #selector(DocumentWindow.analyzeProject(_:)))
 		}
@@ -177,6 +179,8 @@ enum MainMenu {
 			m.item(Strings.debug.testFile, #selector(DocumentWindow.debugFileTests(_:)), "y", [.command, .option])
 			m.item(Strings.debug.testAtCursor, #selector(DocumentWindow.debugTestAtCursor(_:)))
 			m.item(Strings.debug.withArguments, #selector(DocumentWindow.debugWithArguments(_:)))
+			m.item(Strings.debug.listen, #selector(DocumentWindow.debugListen(_:)))
+			m.item(Strings.xdebug.menu, #selector(DocumentWindow.showXdebugCheck(_:)))
 			m.item(Strings.debug.resume, #selector(DocumentWindow.debugContinue(_:)), "y", [.command, .control])
 			m.item(Strings.debug.pause, #selector(DocumentWindow.debugPause(_:)))
 			m.item(Strings.debug.stepOver, #selector(DocumentWindow.debugStepOver(_:)), functionKeyString(NSF6FunctionKey), [])
@@ -220,6 +224,7 @@ enum MainMenu {
 			m.item(Strings.git.history.withEllipsis, #selector(DocumentWindow.showGitHistory(_:)))
 			m.item(Strings.git.repositoryHistory.withEllipsis, #selector(DocumentWindow.showRepositoryHistory(_:)))
 			m.item(Strings.git.blame.withEllipsis, #selector(DocumentWindow.showGitBlame(_:)))
+			m.item(Strings.git.annotate, #selector(AppDelegate.toggleBlameColumn(_:)), target: target)
 			m.item(Strings.compare.withBranch.withEllipsis, #selector(DocumentWindow.compareWithBranch(_:)))
 		}
 
@@ -241,6 +246,7 @@ enum MainMenu {
 			m.item(Strings.about.supportMinoride.withEllipsis, #selector(AppDelegate.showSupport(_:)), target: target)
 			NSApp.helpMenu = m // AppKit adds the menu search field
 		}
+		Keymap.current.apply(to: main)
 		return main
 	}
 }

@@ -218,6 +218,11 @@ public final class TextDocument {
 
 	/// Changed lines against `gitBase`, recomputed off the main thread shortly after edits.
 	public private(set) var gitChanges: [LineChange] = []
+
+	/// Who last changed each line of `gitBase` (blame of HEAD), for the inline blame. Empty hides it.
+	public var blame: [GitBlameLine] = [] {
+		didSet { for view in views { view.refreshAnnotateColumn() } }
+	}
 	private var gitGeneration = 0
 
 	private func scheduleGitDiff(delay: Duration) {

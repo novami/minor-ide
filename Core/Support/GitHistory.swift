@@ -14,6 +14,8 @@ nonisolated public struct GitCommit: Equatable, Sendable {
 nonisolated public struct GitBlameLine: Equatable, Sendable {
 	public let hash: String
 	public let author: String
+	/// Without the angle brackets.
+	public let email: String
 	public let date: Date
 	public let summary: String
 	public let text: String
@@ -75,24 +77,28 @@ nonisolated extension GitTool {
 	}
 
 	/// The lines of a file as on disk, each with the commit that last changed it.
-	public func blame(path: String, in root: URL) -> Result<[GitBlameLine], GitFailure> {
-		checked(["--literal-pathspecs", "blame", "--porcelain", "--", path], in: root, timeout: 60).map(Self.parseBlame)
+	/// Blame of the file on disk, or of its committed version when `revision` is given.
+	public func blame(path: String, revision: String? = nil, in root: URL) -> Result<[GitBlameLine], GitFailure> {
+		checked(["--literal-pathspecs", "blame", "--porcelain"] + (revision.map { [$0] } ?? []) + ["--", path],
+		        in: root, timeout: 60).map(Self.parseBlame)
 	}
 
 	static func parseBlame(_ data: Data) -> [GitBlameLine] {
-		struct Info { var author = "", summary = "", time: TimeInterval = 0 }
+		struct Info { var author = "", email = "", summary = "", time: TimeInterval = 0 }
 		var infos: [String: Info] = [:]
 		var lines: [GitBlameLine] = []
 		var hash = ""
 		for line in String(decoding: data, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: false) {
 			if line.hasPrefix("\t") {
 				let info = infos[hash] ?? Info()
-				lines.append(GitBlameLine(hash: hash, author: info.author, date: Date(timeIntervalSince1970: info.time),
+				lines.append(GitBlameLine(hash: hash, author: info.author, email: info.email, date: Date(timeIntervalSince1970: info.time),
 				                          summary: info.summary, text: String(line.dropFirst())))
 			} else if let first = line.split(separator: " ").first, first.count == 40, first.allSatisfy(\.isHexDigit) {
 				hash = String(first)
 			} else if line.hasPrefix("author ") {
 				infos[hash, default: Info()].author = String(line.dropFirst(7))
+			} else if line.hasPrefix("author-mail ") {
+				infos[hash, default: Info()].email = String(line.dropFirst(12)).trimmingCharacters(in: CharacterSet(charactersIn: "<>"))
 			} else if line.hasPrefix("author-time "), let time = TimeInterval(line.dropFirst(12)) {
 				infos[hash, default: Info()].time = time
 			} else if line.hasPrefix("summary ") {

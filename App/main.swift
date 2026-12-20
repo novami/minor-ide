@@ -26,7 +26,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	/// Editor of the most recently opened window (snapshot runs use it).
 	var editor: EditorView! { documents.last?.editor }
 
+	/// Shift pressed twice in a row, with no key between, opens Search Everywhere (as in PhpStorm).
+	private func installSearchEverywhereGesture() {
+		var lastPress: TimeInterval = 0
+		NSEvent.addLocalMonitorForEvents(matching: [.flagsChanged, .keyDown, .leftMouseDown]) { event in
+			guard event.type == .flagsChanged else {
+				lastPress = 0
+				return event
+			}
+			let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+			if flags == .shift {
+				if event.timestamp - lastPress < 0.4 {
+					lastPress = 0
+					NSApp.sendAction(#selector(DocumentWindow.searchEverywhere(_:)), to: nil, from: nil)
+				} else {
+					lastPress = event.timestamp
+				}
+			} else if !flags.isEmpty {
+				lastPress = 0
+			}
+			return event
+		}
+	}
+
+	/// Switches the keyboard shortcuts of the menus (Settings › General, or settings.json).
+	func setKeymap(_ keymap: Keymap) {
+		Keymap.current = keymap
+		NSApp.mainMenu = MainMenu.build(target: self)
+	}
+
 	func applicationDidFinishLaunching(_ notification: Notification) {
+		Keymap.current = SettingsFile.load(SettingsFile.userURL)?.keymap.flatMap(Keymap.init(rawValue:)) ?? .standard
 		NSApp.mainMenu = MainMenu.build(target: self)
 		let args = CommandLine.arguments.dropFirst()
 		WindowFrameKeeper.enabled = !utilityMode
@@ -35,6 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		if runUtility(args) { return }
 #endif
 		Self.loadEditorSettings()
+		if !utilityMode { installSearchEverywhereGesture() }
 		if !utilityMode { AppUpdates.updater.startAutomaticChecks() }
 		// The automatic font follows the displays being connected or removed.
 		NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in
@@ -261,6 +292,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		let settings = SettingsFile.load(SettingsFile.userURL)
 		EditorView.wrapsLines = settings?.wrapLines ?? false
 		EditorView.showsStickyLines = settings?.stickyLines ?? true
+		EditorView.showsBlameColumn = settings?.blameColumn ?? false
+		let keymap = settings?.keymap.flatMap(Keymap.init(rawValue:)) ?? .standard
+		if keymap != Keymap.current { (NSApp.delegate as? AppDelegate)?.setKeymap(keymap) }
+		EditorView.blameAuthor = settings?.blameAuthor.flatMap(EditorView.BlameAuthor.init(rawValue:)) ?? .name
 		var size = settings?.fontSize
 #if DEBUG
 		size = ProcessInfo.processInfo.environment["MINORIDE_FONT_SIZE"].flatMap(Double.init) ?? size
@@ -284,6 +319,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		let url = SettingsFile.userURL
 		try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
 		if let data = try? SettingsFile.updating(try? Data(contentsOf: url), section: nil, key: "sticky_lines", value: .bool(EditorView.showsStickyLines)) {
+			try? data.write(to: url, options: .atomic)
+		}
+	}
+
+	/// Git › Annotate with Git Blame: the blame column in every editor, kept in settings.json.
+	@objc func toggleBlameColumn(_ sender: Any?) {
+		EditorView.showsBlameColumn.toggle()
+		let url = SettingsFile.userURL
+		try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+		if let data = try? SettingsFile.updating(try? Data(contentsOf: url), section: nil, key: "blame_column", value: .bool(EditorView.showsBlameColumn)) {
 			try? data.write(to: url, options: .atomic)
 		}
 	}
@@ -571,6 +616,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		}
 		if item.action == #selector(toggleStickyLines(_:)) {
 			item.state = EditorView.showsStickyLines ? .on : .off
+			return true
+		}
+		if item.action == #selector(toggleBlameColumn(_:)) {
+			item.state = EditorView.showsBlameColumn ? .on : .off
 			return true
 		}
 		if item.action == #selector(quitTogglingKeepWindows(_:)) {

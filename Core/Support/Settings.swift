@@ -21,11 +21,19 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 	public var wrapLines: Bool?
 	/// Pin the lines that open the enclosing blocks at the top of editors (on unless set).
 	public var stickyLines: Bool?
+	/// Git blame column left of the line numbers (off unless set).
+	public var blameColumn: Bool?
+	/// What the blame column shows of the author: "name", "email" or "both" (name unless set).
+	public var blameAuthor: String?
 	/// Editor font family and size (system monospaced, 13 unless set).
 	public var fontFamily: String?
 	public var fontSize: Double?
 	/// UI language as a locale code ("cs-CZ"), nil or "system" follows the system. Applies after a restart.
 	public var language: String?
+	/// Keyboard shortcuts of the menus: "standard" or "phpstorm" (standard unless set).
+	public var keymap: String?
+	/// The port Xdebug connects to (9003, the Xdebug 3 default, unless set).
+	public var xdebugPort: Int?
 
 	public init() {}
 
@@ -35,9 +43,13 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 		if case .bool(let b)? = value["auto_save"] { autoSave = b }
 		if case .bool(let b)? = value["wrap_lines"] { wrapLines = b }
 		if case .bool(let b)? = value["sticky_lines"] { stickyLines = b }
+		if case .bool(let b)? = value["blame_column"] { blameColumn = b }
+		if case .string(let a)? = value["blame_author"] { blameAuthor = a }
 		if case .string(let f)? = value["font_family"], !f.isEmpty { fontFamily = f }
 		if case .number(let n)? = value["font_size"], n > 0 { fontSize = n }
 		if case .string(let l)? = value["language"], !l.isEmpty { language = l }
+		if case .string(let k)? = value["keymap"] { keymap = k }
+		if case .number(let n)? = value["xdebug_port"], n >= 1024, n <= 65_535 { xdebugPort = Int(n) }
 		if case .object(let sections)? = value["format"] {
 			for (section, props) in sections {
 				guard case .object(let p) = props else { continue }

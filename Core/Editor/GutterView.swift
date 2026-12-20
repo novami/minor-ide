@@ -15,6 +15,7 @@ public final class GutterView: NSRulerView {
 		scroll.verticalRulerView = gutter
 		scroll.hasVerticalRuler = true
 		scroll.rulersVisible = true
+		editor.refreshAnnotateColumn() // a new pane of a file that has blame already
 		return gutter
 	}
 
@@ -24,7 +25,7 @@ public final class GutterView: NSRulerView {
 		clientView = editor
 		reservedThicknessForMarkers = 0
 		reservedThicknessForAccessoryView = 0
-		ruleThickness = editor.gutterWidth
+		ruleThickness = editor.gutterWidth + editor.annotateWidth
 		editor.gutter = self
 		// Views do not clip by default since macOS 14: the ruler's layer would grow over the
 		// text and its background would cover the editor.
@@ -43,13 +44,17 @@ public final class GutterView: NSRulerView {
 	public override func setFrameSize(_ newSize: NSSize) {
 		super.setFrameSize(newSize)
 		removeAllToolTips()
-		addToolTip(NSRect(x: Self.dotColumn.lowerBound, y: 0, width: Self.dotColumn.upperBound - Self.dotColumn.lowerBound, height: newSize.height),
+		let annotate = editor?.annotateWidth ?? 0
+		addToolTip(NSRect(x: 0, y: 0, width: annotate, height: newSize.height), owner: self, userData: nil)
+		addToolTip(NSRect(x: annotate + Self.dotColumn.lowerBound, y: 0, width: Self.dotColumn.upperBound - Self.dotColumn.lowerBound, height: newSize.height),
 		           owner: self, userData: nil)
 	}
 
 	@objc func view(_ view: NSView, stringForToolTip tag: NSView.ToolTipTag, point: NSPoint, userData data: UnsafeMutableRawPointer?) -> String {
 		guard let editor else { return "" }
-		return editor.diagnosticMessages(line: editor.line(atY: convert(point, to: editor).y)) ?? ""
+		let line = editor.line(atY: convert(point, to: editor).y)
+		if point.x < editor.annotateWidth { return editor.blameDescription(line: line) ?? "" }
+		return editor.diagnosticMessages(line: line) ?? ""
 	}
 	public override var isOpaque: Bool { true }
 
@@ -65,7 +70,9 @@ public final class GutterView: NSRulerView {
 	/// removes a breakpoint.
 	public override func mouseDown(with event: NSEvent) {
 		guard let editor else { return }
-		let point = convert(event.locationInWindow, from: nil)
+		var point = convert(event.locationInWindow, from: nil)
+		if point.x < editor.annotateWidth { return }
+		point.x -= editor.annotateWidth
 		if point.x <= EditorView.gitBarWidth + 4 {
 			let y = convert(point, to: editor).y
 			if let change = editor.gitChange(atY: y) { return editor.showGitChange(change, from: self, at: point.y) }
@@ -74,7 +81,7 @@ public final class GutterView: NSRulerView {
 			let line = editor.line(atY: convert(point, to: editor).y)
 			if let d = editor.worstDiagnostics(lines: line...line)[line] { return editor.activate(d) }
 		}
-		guard point.x >= bounds.width - 14 else {
+		guard point.x >= bounds.width - editor.annotateWidth - 14 else {
 			let y = convert(point, to: editor).y
 			// Not below the last line.
 			guard editor.document.allowsBreakpoints, y < CGFloat(editor.rowCount) * editor.lineHeight else {
@@ -121,9 +128,12 @@ public final class GutterView: NSRulerView {
 		let inEditor = convert(dirtyRect, to: editor)
 		ctx.saveGState()
 		ctx.translateBy(x: 0, y: dirtyRect.minY - inEditor.minY)
-		editor.drawBreakpoints(ctx, in: inEditor, width: bounds.width)
+		let annotate = editor.annotateWidth
+		editor.drawAnnotations(ctx, in: inEditor, width: annotate)
+		ctx.translateBy(x: annotate, y: 0)
+		editor.drawBreakpoints(ctx, in: inEditor, width: bounds.width - annotate)
 		editor.drawBookmarks(ctx, in: inEditor)
-		editor.drawLineNumbers(ctx, in: inEditor, rightEdge: bounds.width - 15)
+		editor.drawLineNumbers(ctx, in: inEditor, rightEdge: bounds.width - annotate - 15)
 		editor.drawGitChanges(ctx, in: inEditor)
 		editor.drawDiagnosticMarks(ctx, in: inEditor)
 		ctx.restoreGState()
