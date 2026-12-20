@@ -68,7 +68,13 @@ Design decisions:
   Formatting is done by external tools (DressCode, PHP CS Fixer), the app has no PHP formatter of its own.
 - Go: own LSP client and `gopls`.
 - Go debugging: own DAP client and Delve (`dlv dap`) over a Unix socket in a private folder, so no
-  network port opens. Interactive PHP debugging (Xdebug) comes later.
+  network port opens.
+- PHP debugging: own DBGp client for Xdebug 3 (no library). Debug File starts `php` with Xdebug
+  pointed at a free loopback port (also in the Compose service chosen as the project's PHP, with
+  paths mapped from its mounts). Listen for Xdebug Connections waits for scripts started elsewhere on
+  `127.0.0.1:9003` (`xdebug_port` in settings.json), one connection at a time. Nothing listens in
+  Restricted Mode, and the Xdebug section of the bottom panel checks PHP, the extension, the port and
+  the connection from PHP.
 - PHP and Go toolchains: existing installations are detected (Homebrew, `/usr/local`, asdf, mise, `~/sdk`, PATH) and a trusted project can choose among them, MinorIDE
   downloads no PHP, a missing one is only suggested (`brew install php`). Project settings live in `.minoride/` inside the project, trust decisions outside it.
 - Project search stays the Swift implementation without an index.
@@ -77,7 +83,7 @@ Design decisions:
 ## Roadmap
 
 Done: editor, Go with gopls and Delve, PHP (parser, index, diagnostics, PHPStan, formatting), Nette, Latte and NEON, run and tests, Git, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL with SSH tunnels. Next: manual testing of the first release.
-After the first release: Xdebug, Redis, Node.js tooling, more languages.
+After the first release: Redis, Node.js tooling, more languages.
 
 ## Dependencies
 
