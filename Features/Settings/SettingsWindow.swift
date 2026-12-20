@@ -215,13 +215,17 @@ struct GeneralSettingsView: View {
 			}
 			.disabled(store.unreadable)
 			Section {
-				Toggle(Strings.settings.inlineBlame, isOn: Binding(
-					get: { store.file.inlineBlame ?? true },
-					set: { on in
-						store.set(nil, "inline_blame", .bool(on))
-						EditorView.showsInlineBlame = on
-					}))
-				Text(Strings.settings.inlineBlameInfo)
+				Picker(Strings.settings.blameAuthor, selection: Binding(
+					get: { EditorView.BlameAuthor(rawValue: store.file.blameAuthor ?? "") ?? .name },
+					set: { choice in
+						store.set(nil, "blame_author", .string(choice.rawValue))
+						EditorView.blameAuthor = choice
+					})) {
+					Text(Strings.settings.blameAuthorName).tag(EditorView.BlameAuthor.name)
+					Text(Strings.settings.blameAuthorEmail).tag(EditorView.BlameAuthor.email)
+					Text(Strings.settings.blameAuthorBoth).tag(EditorView.BlameAuthor.both)
+				}
+				Text(Strings.settings.blameAuthorInfo)
 					.font(.callout).foregroundStyle(.secondary)
 			}
 			.disabled(store.unreadable)

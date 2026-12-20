@@ -30,11 +30,11 @@ final class GitGutterTests: XCTestCase {
 		XCTAssertEqual(doc.rope.string, committed)
 	}
 
-	func testInlineBlameFollowsLineShifts() async {
+	func testBlameFollowsLineShifts() async {
 		let committed = "a\nb\nc\nd"
 		let doc = TextDocument(text: committed)
 		let editor = EditorView(document: doc)
-		doc.blame = ["a", "b", "c", "d"].map { GitBlameLine(hash: "1234abcd", author: $0, date: Date(), summary: "s", text: $0) }
+		doc.blame = ["a", "b", "c", "d"].map { GitBlameLine(hash: "1234abcd", author: $0, email: "", date: Date(), summary: "s", text: $0) }
 		doc.gitBase = LineChanges.lines(committed)
 		await waitForChanges(doc, count: 0)
 		XCTAssertEqual(editor.blameLine(2)?.author, "c")

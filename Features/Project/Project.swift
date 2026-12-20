@@ -168,8 +168,8 @@ final class Project {
 		watch()
 		refreshGitHead()
 		sweepTemporaryFiles()
-		// Turning the inline blame on loads the blame of the open files.
-		blameObserver = NotificationCenter.default.addObserver(forName: .editorInlineBlameDidChange, object: nil, queue: .main) { [weak self] _ in
+		// Turning the blame column on loads the blame of the open files.
+		blameObserver = NotificationCenter.default.addObserver(forName: .editorBlameDidChange, object: nil, queue: .main) { [weak self] _ in
 			MainActor.assumeIsolated { self?.refreshGitBases() }
 		}
 	}
@@ -305,8 +305,8 @@ final class Project {
 			let charset = doc.format.charset
 			let base = data.map { LineChanges.lines(TextFile.load($0, fallback: charset).text) }
 			doc.text.gitBase = base
-			// Blame of HEAD for the inline blame, not for huge files (git blame is slow there).
-			guard EditorView.showsInlineBlame, let base, base.count <= 20_000 else { return doc.text.blame = [] }
+			// Blame of HEAD for the blame column, not for huge files (git blame is slow there).
+			guard EditorView.showsBlameColumn, let base, base.count <= 20_000 else { return doc.text.blame = [] }
 			let blame = await Task.detached(priority: .utility) { () -> [GitBlameLine] in
 				guard let root = git.repositoryRoot(of: url.deletingLastPathComponent()),
 				      let path = GitHistoryWindow.repositoryPath(of: url, root: root) else { return [] }

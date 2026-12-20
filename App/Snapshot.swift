@@ -323,6 +323,20 @@ extension AppDelegate {
 				try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-window.png")))
 			}
 		}
+		// MINORIDE_BLAME=name|email|both shows the blame column with made-up commits (every 3rd line a new one).
+		if let style = ProcessInfo.processInfo.environment["MINORIDE_BLAME"] {
+			let doc = editor.document
+			doc.gitBase = LineChanges.lines(doc.rope.string)
+			doc.blame = (0..<doc.rope.lineCount).map { line in
+				let who = ["Michal Novák", "Jana Králová", "Petr Svoboda"][line / 3 % 3]
+				return GitBlameLine(hash: String(format: "%040x", line / 3 + 1), author: who, email: who.lowercased().prefix(5) + "@example.com",
+				                    date: Date(timeIntervalSinceNow: -Double(line / 3 + 1) * 86_400 * 9), summary: "commit \(line / 3)", text: "")
+			}
+			EditorView.blameAuthor = EditorView.BlameAuthor(rawValue: style) ?? .name
+			EditorView.showsBlameColumn = true
+			RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+			print("blame column", editor.annotateWidth, doc.blame.count)
+		}
 		// MINORIDE_FOLD=<line> folds the region headed by that line (1-based).
 		if let line = ProcessInfo.processInfo.environment["MINORIDE_FOLD"].flatMap(Int.init) { editor.toggleFold(atLine: line - 1) }
 		if let line = ProcessInfo.processInfo.environment["MINORIDE_SCROLL"].flatMap(Int.init) {

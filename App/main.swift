@@ -285,7 +285,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		let settings = SettingsFile.load(SettingsFile.userURL)
 		EditorView.wrapsLines = settings?.wrapLines ?? false
 		EditorView.showsStickyLines = settings?.stickyLines ?? true
-		EditorView.showsInlineBlame = settings?.inlineBlame ?? true
+		EditorView.showsBlameColumn = settings?.blameColumn ?? false
+		EditorView.blameAuthor = settings?.blameAuthor.flatMap(EditorView.BlameAuthor.init(rawValue:)) ?? .name
 		var size = settings?.fontSize
 #if DEBUG
 		size = ProcessInfo.processInfo.environment["MINORIDE_FONT_SIZE"].flatMap(Double.init) ?? size
@@ -309,6 +310,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		let url = SettingsFile.userURL
 		try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
 		if let data = try? SettingsFile.updating(try? Data(contentsOf: url), section: nil, key: "sticky_lines", value: .bool(EditorView.showsStickyLines)) {
+			try? data.write(to: url, options: .atomic)
+		}
+	}
+
+	/// Git › Annotate with Git Blame: the blame column in every editor, kept in settings.json.
+	@objc func toggleBlameColumn(_ sender: Any?) {
+		EditorView.showsBlameColumn.toggle()
+		let url = SettingsFile.userURL
+		try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+		if let data = try? SettingsFile.updating(try? Data(contentsOf: url), section: nil, key: "blame_column", value: .bool(EditorView.showsBlameColumn)) {
 			try? data.write(to: url, options: .atomic)
 		}
 	}
@@ -596,6 +607,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		}
 		if item.action == #selector(toggleStickyLines(_:)) {
 			item.state = EditorView.showsStickyLines ? .on : .off
+			return true
+		}
+		if item.action == #selector(toggleBlameColumn(_:)) {
+			item.state = EditorView.showsBlameColumn ? .on : .off
 			return true
 		}
 		if item.action == #selector(quitTogglingKeepWindows(_:)) {

@@ -572,6 +572,7 @@ nonisolated extension L10n {
 			"abortMergeQuestion": "Abort the merge?",
 			"added": "Added",
 			"amend": "Amend last commit",
+			"annotate": "Annotate with Git Blame",
 			"blame": "Blame",
 			"blameAuthor": "Author",
 			"blameDate": "Date",
@@ -1110,6 +1111,11 @@ nonisolated extension L10n {
 			"automatic": "Automatic",
 			"automaticFontInfo": "Automatic uses Menlo with a display without Retina, which keeps accents sharp, and the system monospaced font otherwise.",
 			"autosaveInfo": "Edited files are saved when you switch to another tab, window or app, except files that changed on disk meanwhile. Every save is kept in Local History.",
+			"blameAuthor": "Author in Git blame",
+			"blameAuthorBoth": "Name and email",
+			"blameAuthorEmail": "Email",
+			"blameAuthorInfo": "What the blame column shows of the author of each line. Turn the column on with Git › Annotate with Git Blame.",
+			"blameAuthorName": "Name",
 			"codingStandard": "Coding standard",
 			"codingStandardInfo": "Default follows the language’s standard, such as PSR-12 for PHP and gofmt for Go. A file’s own line endings, .editorconfig and project settings take precedence.",
 			"default": "Default",
@@ -1125,8 +1131,6 @@ nonisolated extension L10n {
 			"general": "General",
 			"indentSize": "Indent size",
 			"indentWith": "Indent with",
-			"inlineBlame": "Show who changed the line",
-			"inlineBlameInfo": "The author, age and subject of the commit that last changed the line with the caret appear dimmed after its text.",
 			"invalidSettingsFile": "settings.json is not valid JSON. Fix it in the editor. Until then these settings can’t be changed here.",
 			"keep": "Keep",
 			"language": "Language",
@@ -1779,6 +1783,7 @@ nonisolated public enum Strings {
 		public static var abortMergeQuestion: String { L10n.string("git.abortMergeQuestion") }
 		public static var added: String { L10n.string("git.added") }
 		public static var amend: String { L10n.string("git.amend") }
+		public static var annotate: String { L10n.string("git.annotate") }
 		public static var blame: String { L10n.string("git.blame") }
 		public static var blameAuthor: String { L10n.string("git.blameAuthor") }
 		public static var blameDate: String { L10n.string("git.blameDate") }
@@ -2290,6 +2295,11 @@ nonisolated public enum Strings {
 		public static var automatic: String { L10n.string("settings.automatic") }
 		public static var automaticFontInfo: String { L10n.string("settings.automaticFontInfo") }
 		public static var autosaveInfo: String { L10n.string("settings.autosaveInfo") }
+		public static var blameAuthor: String { L10n.string("settings.blameAuthor") }
+		public static var blameAuthorBoth: String { L10n.string("settings.blameAuthorBoth") }
+		public static var blameAuthorEmail: String { L10n.string("settings.blameAuthorEmail") }
+		public static var blameAuthorInfo: String { L10n.string("settings.blameAuthorInfo") }
+		public static var blameAuthorName: String { L10n.string("settings.blameAuthorName") }
 		public static var codingStandard: String { L10n.string("settings.codingStandard") }
 		public static var codingStandardInfo: String { L10n.string("settings.codingStandardInfo") }
 		public static var `default`: String { L10n.string("settings.default") }
@@ -2305,8 +2315,6 @@ nonisolated public enum Strings {
 		public static var general: String { L10n.string("settings.general") }
 		public static var indentSize: String { L10n.string("settings.indentSize") }
 		public static var indentWith: String { L10n.string("settings.indentWith") }
-		public static var inlineBlame: String { L10n.string("settings.inlineBlame") }
-		public static var inlineBlameInfo: String { L10n.string("settings.inlineBlameInfo") }
 		public static var invalidSettingsFile: String { L10n.string("settings.invalidSettingsFile") }
 		public static var keep: String { L10n.string("settings.keep") }
 		public static var language: String { L10n.string("settings.language") }

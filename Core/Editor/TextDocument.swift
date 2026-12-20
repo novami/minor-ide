@@ -221,7 +221,7 @@ public final class TextDocument {
 
 	/// Who last changed each line of `gitBase` (blame of HEAD), for the inline blame. Empty hides it.
 	public var blame: [GitBlameLine] = [] {
-		didSet { for view in views { view.needsDisplay = true } }
+		didSet { for view in views { view.refreshAnnotateColumn() } }
 	}
 	private var gitGeneration = 0
 

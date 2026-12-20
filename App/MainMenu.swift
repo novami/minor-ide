@@ -222,6 +222,7 @@ enum MainMenu {
 			m.item(Strings.git.history.withEllipsis, #selector(DocumentWindow.showGitHistory(_:)))
 			m.item(Strings.git.repositoryHistory.withEllipsis, #selector(DocumentWindow.showRepositoryHistory(_:)))
 			m.item(Strings.git.blame.withEllipsis, #selector(DocumentWindow.showGitBlame(_:)))
+			m.item(Strings.git.annotate, #selector(AppDelegate.toggleBlameColumn(_:)), target: target)
 			m.item(Strings.compare.withBranch.withEllipsis, #selector(DocumentWindow.compareWithBranch(_:)))
 		}
 

@@ -65,7 +65,7 @@ extension EditorView {
 	public func setFont(_ font: NSFont) {
 		guard font != self.font else { return }
 		adoptFont(font)
-		gutter?.ruleThickness = gutterWidth
+		refreshAnnotateColumn()
 		gutter?.needsDisplay = true
 		rebuildDisplay()
 		updateSize()
