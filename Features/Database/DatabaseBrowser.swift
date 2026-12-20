@@ -85,7 +85,6 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		message.textColor = .secondaryLabelColor
 		message.isSelectable = true
 		message.isHidden = true
-		scrollAtTop.isActive = true
 		let column = NSTableColumn(identifier: .init("schema"))
 		outline.addTableColumn(column)
 		outline.outlineTableColumn = column
@@ -122,6 +121,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 			scroll.leadingAnchor.constraint(equalTo: schema.leadingAnchor),
 			scroll.trailingAnchor.constraint(equalTo: schema.trailingAnchor),
 			scroll.bottomAnchor.constraint(equalTo: schema.bottomAnchor),
+			scrollAtTop, // both views are in `schema` by now, an earlier activation throws
 		])
 
 		func button(_ symbol: String, _ label: String, _ action: Selector) -> NSButton {
