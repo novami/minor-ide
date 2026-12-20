@@ -91,10 +91,9 @@ extension EditorView {
 			}
 			width = min(ceil(width) + 4, Self.maxColumnWidth) + 2 * Self.columnPadding
 		}
-		if width != annotateWidth {
-			annotateWidth = width
-			gutter?.ruleThickness = gutterWidth + width
-		}
+		annotateWidth = width
+		// Also when only the font changed: the gutter's own width follows it.
+		gutter?.ruleThickness = gutterWidth + width
 		gutter?.needsDisplay = true
 	}
 

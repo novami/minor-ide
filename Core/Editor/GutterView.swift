@@ -15,6 +15,7 @@ public final class GutterView: NSRulerView {
 		scroll.verticalRulerView = gutter
 		scroll.hasVerticalRuler = true
 		scroll.rulersVisible = true
+		editor.refreshAnnotateColumn() // a new pane of a file that has blame already
 		return gutter
 	}
 
