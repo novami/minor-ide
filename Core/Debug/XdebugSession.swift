@@ -131,7 +131,7 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 
 	// MARK: Accepting
 
-	private static func listen(port: UInt16) -> (Int32, UInt16)? {
+	static func listen(port: UInt16) -> (Int32, UInt16)? {
 		let descriptor = socket(AF_INET, SOCK_STREAM, 0)
 		guard descriptor >= 0 else { return nil }
 		_ = fcntl(descriptor, F_SETFD, FD_CLOEXEC)

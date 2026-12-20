@@ -868,6 +868,7 @@ nonisolated extension L10n {
 			"noTerminal": "No Terminal",
 			"noTestResults": "No Test Results",
 			"noUsages": "No Usages",
+			"noXdebug": "No Xdebug Check",
 			"outline": "Outline",
 			"outlineEmpty": "Declarations of the open PHP or Go file will appear here.",
 			"problems": "Problems",
@@ -886,7 +887,9 @@ nonisolated extension L10n {
 			"tests": "Tests",
 			"testsEmpty": "Failures of tests started from the Run menu will appear here.",
 			"usages": "Usages",
-			"usagesEmpty": "Usages of a symbol found with Navigate › Find Usages will appear here."
+			"usagesEmpty": "Usages of a symbol found with Navigate › Find Usages will appear here.",
+			"xdebug": "Xdebug",
+			"xdebugEmpty": "Choose Run › Check Xdebug Setup… to see how Xdebug is set up for this project."
 		},
 		"phpSyntax": {
 			"expected": "Expected “{token}”.",
@@ -1365,6 +1368,32 @@ nonisolated extension L10n {
 			"unsupportedCharacters": "“{name}” contains characters that {encoding} can’t store, such as “{character}”.",
 			"unsupportedCharactersInfo": "Saving in {encoding} would replace them with question marks. Save in UTF-8 instead, or remove them.",
 			"untitled": "Untitled"
+		},
+		"xdebug": {
+			"check": "Check Again",
+			"checking": "Checking…",
+			"connectionFailed": "PHP could not reach {host}:{port}. In Docker use host.docker.internal and, on Linux, extra_hosts: host.docker.internal:host-gateway.",
+			"connectionOk": "PHP reached MinorIDE at {host}:{port}.",
+			"connectionTitle": "Connection from PHP",
+			"copySettings": "Copy Settings",
+			"extensionMissing": "The Xdebug extension is not loaded. Install it with pecl install xdebug, then add zend_extension=xdebug to {ini}.",
+			"extensionOk": "Xdebug {version} is loaded",
+			"extensionOld": "Xdebug {version} is too old, MinorIDE needs Xdebug 3. Update it with pecl install xdebug.",
+			"inService": "in the service {service}",
+			"menu": "Check Xdebug Setup…",
+			"modeNo": "xdebug.mode is “{mode}”. Debug File sets it for its own run, but requests from a browser need xdebug.mode=debug.",
+			"modeOk": "xdebug.mode includes debug",
+			"notTrusted": "Xdebug is checked in trusted projects only.",
+			"onThisMac": "on this Mac",
+			"phpMissing": "php was not found. Install it with brew install php, or choose a Compose service in File › Toolchains.",
+			"phpNotRunning": "PHP did not run in the service. Start the service and check that it has php.",
+			"phpOk": "PHP {version} {location}",
+			"portBusy": "In use. Another debugger or program may be listening.",
+			"portFree": "Free.",
+			"portOurs": "MinorIDE listens on this port.",
+			"portTitle": "Port {port}",
+			"settingsHint": "Settings for php.ini or a file in conf.d:",
+			"verify": "Verify Connection"
 		}
 	}
 
@@ -2089,6 +2118,7 @@ nonisolated public enum Strings {
 		public static var noTerminal: String { L10n.string("panel.noTerminal") }
 		public static var noTestResults: String { L10n.string("panel.noTestResults") }
 		public static var noUsages: String { L10n.string("panel.noUsages") }
+		public static var noXdebug: String { L10n.string("panel.noXdebug") }
 		public static var outline: String { L10n.string("panel.outline") }
 		public static var outlineEmpty: String { L10n.string("panel.outlineEmpty") }
 		public static var problems: String { L10n.string("panel.problems") }
@@ -2108,6 +2138,8 @@ nonisolated public enum Strings {
 		public static var testsEmpty: String { L10n.string("panel.testsEmpty") }
 		public static var usages: String { L10n.string("panel.usages") }
 		public static var usagesEmpty: String { L10n.string("panel.usagesEmpty") }
+		public static var xdebug: String { L10n.string("panel.xdebug") }
+		public static var xdebugEmpty: String { L10n.string("panel.xdebugEmpty") }
 	}
 	nonisolated public enum phpSyntax {
 		public static func expected(token: some CustomStringConvertible) -> String { L10n.string("phpSyntax.expected", ["token": .text(String(describing: token))]) }
@@ -2553,5 +2585,31 @@ nonisolated public enum Strings {
 		public static func unsupportedCharacters(name: some CustomStringConvertible, encoding: some CustomStringConvertible, character: some CustomStringConvertible) -> String { L10n.string("window.unsupportedCharacters", ["name": .text(String(describing: name)), "encoding": .text(String(describing: encoding)), "character": .text(String(describing: character))]) }
 		public static func unsupportedCharactersInfo(encoding: some CustomStringConvertible) -> String { L10n.string("window.unsupportedCharactersInfo", ["encoding": .text(String(describing: encoding))]) }
 		public static var untitled: String { L10n.string("window.untitled") }
+	}
+	nonisolated public enum xdebug {
+		public static var check: String { L10n.string("xdebug.check") }
+		public static var checking: String { L10n.string("xdebug.checking") }
+		public static func connectionFailed(host: some CustomStringConvertible, port: some CustomStringConvertible) -> String { L10n.string("xdebug.connectionFailed", ["host": .text(String(describing: host)), "port": .text(String(describing: port))]) }
+		public static func connectionOk(host: some CustomStringConvertible, port: some CustomStringConvertible) -> String { L10n.string("xdebug.connectionOk", ["host": .text(String(describing: host)), "port": .text(String(describing: port))]) }
+		public static var connectionTitle: String { L10n.string("xdebug.connectionTitle") }
+		public static var copySettings: String { L10n.string("xdebug.copySettings") }
+		public static func extensionMissing(ini: some CustomStringConvertible) -> String { L10n.string("xdebug.extensionMissing", ["ini": .text(String(describing: ini))]) }
+		public static func extensionOk(version: some CustomStringConvertible) -> String { L10n.string("xdebug.extensionOk", ["version": .text(String(describing: version))]) }
+		public static func extensionOld(version: some CustomStringConvertible) -> String { L10n.string("xdebug.extensionOld", ["version": .text(String(describing: version))]) }
+		public static func inService(service: some CustomStringConvertible) -> String { L10n.string("xdebug.inService", ["service": .text(String(describing: service))]) }
+		public static var menu: String { L10n.string("xdebug.menu") }
+		public static func modeNo(mode: some CustomStringConvertible) -> String { L10n.string("xdebug.modeNo", ["mode": .text(String(describing: mode))]) }
+		public static var modeOk: String { L10n.string("xdebug.modeOk") }
+		public static var notTrusted: String { L10n.string("xdebug.notTrusted") }
+		public static var onThisMac: String { L10n.string("xdebug.onThisMac") }
+		public static var phpMissing: String { L10n.string("xdebug.phpMissing") }
+		public static var phpNotRunning: String { L10n.string("xdebug.phpNotRunning") }
+		public static func phpOk(version: some CustomStringConvertible, location: some CustomStringConvertible) -> String { L10n.string("xdebug.phpOk", ["version": .text(String(describing: version)), "location": .text(String(describing: location))]) }
+		public static var portBusy: String { L10n.string("xdebug.portBusy") }
+		public static var portFree: String { L10n.string("xdebug.portFree") }
+		public static var portOurs: String { L10n.string("xdebug.portOurs") }
+		public static func portTitle(port: some CustomStringConvertible) -> String { L10n.string("xdebug.portTitle", ["port": .text(String(describing: port))]) }
+		public static var settingsHint: String { L10n.string("xdebug.settingsHint") }
+		public static var verify: String { L10n.string("xdebug.verify") }
 	}
 }

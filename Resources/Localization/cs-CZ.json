@@ -773,6 +773,7 @@
 		"noTerminal": "Žádný terminál",
 		"noTestResults": "Žádné výsledky testů",
 		"noUsages": "Žádná použití",
+		"noXdebug": "Žádná kontrola Xdebugu",
 		"outline": "Osnova",
 		"outlineEmpty": "Zde se zobrazí deklarace otevřeného souboru PHP nebo Go.",
 		"problems": "Problémy",
@@ -791,7 +792,9 @@
 		"tests": "Testy",
 		"testsEmpty": "Tady se zobrazí neúspěšné testy spuštěné z nabídky Run.",
 		"usages": "Použití",
-		"usagesEmpty": "Zde se zobrazí použití symbolu nalezená přes Navigace › Najít použití."
+		"usagesEmpty": "Zde se zobrazí použití symbolu nalezená přes Navigace › Najít použití.",
+		"xdebug": "Xdebug",
+		"xdebugEmpty": "Zvolte Spustit › Zkontrolovat nastavení Xdebugu…, abyste viděli, jak je Xdebug v tomto projektu nastavený."
 	},
 	"problems": {
 		"errorCount": {
@@ -1301,5 +1304,31 @@
 		},
 		"importClass": "Importovat {name}",
 		"removeImport": "Odstranit nepoužitý import {name}"
+	},
+	"xdebug": {
+		"check": "Zkontrolovat znovu",
+		"checking": "Kontroluji…",
+		"connectionFailed": "PHP se nepodařilo připojit na {host}:{port}. V Dockeru použijte host.docker.internal a na Linuxu extra_hosts: host.docker.internal:host-gateway.",
+		"connectionOk": "PHP se připojilo k MinorIDE na {host}:{port}.",
+		"connectionTitle": "Spojení z PHP",
+		"copySettings": "Kopírovat nastavení",
+		"extensionMissing": "Rozšíření Xdebug není načtené. Nainstalujte ho příkazem pecl install xdebug a přidejte zend_extension=xdebug do {ini}.",
+		"extensionOk": "Xdebug {version} je načtený",
+		"extensionOld": "Xdebug {version} je příliš starý, MinorIDE potřebuje Xdebug 3. Aktualizujte ho příkazem pecl install xdebug.",
+		"inService": "ve službě {service}",
+		"menu": "Zkontrolovat nastavení Xdebugu…",
+		"modeNo": "xdebug.mode je „{mode}“. Ladit soubor si ho nastaví pro svůj běh, ale požadavky z prohlížeče potřebují xdebug.mode=debug.",
+		"modeOk": "xdebug.mode obsahuje debug",
+		"notTrusted": "Xdebug se kontroluje jen v důvěryhodných projektech.",
+		"onThisMac": "na tomto Macu",
+		"phpMissing": "php nenalezen. Nainstalujte ho příkazem brew install php, nebo vyberte službu Compose v Soubor › Toolchainy.",
+		"phpNotRunning": "PHP ve službě nespustilo. Spusťte službu a zkontrolujte, že má php.",
+		"phpOk": "PHP {version} {location}",
+		"portBusy": "Obsazený. Může na něm naslouchat jiný ladicí nástroj nebo program.",
+		"portFree": "Volný.",
+		"portOurs": "Na tomto portu naslouchá MinorIDE.",
+		"portTitle": "Port {port}",
+		"settingsHint": "Nastavení pro php.ini nebo soubor v conf.d:",
+		"verify": "Ověřit spojení"
 	}
 }

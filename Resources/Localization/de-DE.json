@@ -723,6 +723,7 @@
 		"noTerminal": "Kein Terminal",
 		"noTestResults": "Keine Testergebnisse",
 		"noUsages": "Keine Verwendungen",
+		"noXdebug": "Keine Xdebug-Prüfung",
 		"outline": "Gliederung",
 		"outlineEmpty": "Hier erscheinen die Deklarationen der geöffneten PHP- oder Go-Datei.",
 		"problems": "Probleme",
@@ -741,7 +742,9 @@
 		"tests": "Tests",
 		"testsEmpty": "Fehlschläge von Tests, die über das Menü „Run“ gestartet wurden, erscheinen hier.",
 		"usages": "Verwendungen",
-		"usagesEmpty": "Verwendungen eines Symbols, das mit Navigieren › Verwendungen suchen gefunden wurde, erscheinen hier."
+		"usagesEmpty": "Verwendungen eines Symbols, das mit Navigieren › Verwendungen suchen gefunden wurde, erscheinen hier.",
+		"xdebug": "Xdebug",
+		"xdebugEmpty": "Wählen Sie Ausführen › Xdebug-Einrichtung prüfen …, um zu sehen, wie Xdebug für dieses Projekt eingerichtet ist."
 	},
 	"problems": {
 		"errorCount": {
@@ -1229,5 +1232,31 @@
 		},
 		"importClass": "{name} importieren",
 		"removeImport": "Ungenutzten Import {name} entfernen"
+	},
+	"xdebug": {
+		"check": "Erneut prüfen",
+		"checking": "Prüfe …",
+		"connectionFailed": "PHP konnte {host}:{port} nicht erreichen. In Docker host.docker.internal verwenden, unter Linux zusätzlich extra_hosts: host.docker.internal:host-gateway.",
+		"connectionOk": "PHP hat MinorIDE unter {host}:{port} erreicht.",
+		"connectionTitle": "Verbindung von PHP",
+		"copySettings": "Einstellungen kopieren",
+		"extensionMissing": "Die Xdebug-Erweiterung ist nicht geladen. Installieren Sie sie mit pecl install xdebug und fügen Sie zend_extension=xdebug zu {ini} hinzu.",
+		"extensionOk": "Xdebug {version} ist geladen",
+		"extensionOld": "Xdebug {version} ist zu alt, MinorIDE braucht Xdebug 3. Aktualisieren Sie mit pecl install xdebug.",
+		"inService": "im Service {service}",
+		"menu": "Xdebug-Einrichtung prüfen …",
+		"modeNo": "xdebug.mode ist „{mode}“. Datei debuggen setzt es für den eigenen Lauf, Browser-Anfragen brauchen aber xdebug.mode=debug.",
+		"modeOk": "xdebug.mode enthält debug",
+		"notTrusted": "Xdebug wird nur in vertrauenswürdigen Projekten geprüft.",
+		"onThisMac": "auf diesem Mac",
+		"phpMissing": "php wurde nicht gefunden. Installieren Sie es mit brew install php oder wählen Sie in Datei › Toolchains einen Compose-Service.",
+		"phpNotRunning": "PHP lief im Service nicht. Starten Sie den Service und prüfen Sie, ob php vorhanden ist.",
+		"phpOk": "PHP {version} {location}",
+		"portBusy": "Belegt. Ein anderer Debugger oder ein anderes Programm hört vielleicht zu.",
+		"portFree": "Frei.",
+		"portOurs": "MinorIDE hört auf diesem Port.",
+		"portTitle": "Port {port}",
+		"settingsHint": "Einstellungen für php.ini oder eine Datei in conf.d:",
+		"verify": "Verbindung prüfen"
 	}
 }

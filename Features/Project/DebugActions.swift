@@ -40,6 +40,7 @@ extension DocumentWindow {
 		let isPaused = if case .paused = state { true } else { false }
 		switch action {
 		case #selector(debugFile(_:)): return debugTarget(tests: false) != nil || phpFile != nil
+		case #selector(showXdebugCheck(_:)): return project?.isTrusted == true
 		case #selector(debugListen(_:)):
 			item?.state = project?.debugger.isListening == true ? .on : .off
 			return project?.isTrusted == true && (state == .idle || project?.debugger.isListening == true)

@@ -202,7 +202,7 @@ extension PanelView {
 	/// changes, Docker, SQL results and the language servers.
 	static let terminalSection = 0, searchSection = 1, usagesSection = 2, problemsSection = 3, testsSection = 4,
 	           debugSection = 5, gitSection = 6, dockerSection = 7, querySection = 8,
-	           languageServersSection = 9, outlineSection = 10, bookmarksSection = 11, hierarchySection = 12
+	           languageServersSection = 9, outlineSection = 10, bookmarksSection = 11, hierarchySection = 12, xdebugSection = 13
 
 	static func bottom() -> PanelView {
 		PanelView(sections: [
@@ -245,6 +245,9 @@ extension PanelView {
 			Section(title: Strings.panel.hierarchy, symbol: "point.3.connected.trianglepath.dotted",
 			        emptyTitle: Strings.panel.noHierarchy,
 			        emptyText: Strings.panel.hierarchyEmpty),
+			Section(title: Strings.panel.xdebug, symbol: "ladybug",
+			        emptyTitle: Strings.panel.noXdebug,
+			        emptyText: Strings.panel.xdebugEmpty),
 		], label: Strings.panel.bottomPanel, defaultsKey: "BottomPanelSection", leading: true,
 		   hide: (#selector(DocumentWindow.toggleBottomPanel(_:)), "chevron.down", Strings.panel.hideBottomPanel))
 	}

@@ -20,6 +20,7 @@ import AppKit
 //        MINORIDE_GIT_PANEL=<changed file> with --snapshot <png> <repository> shows the Git section, clicks
 //        a check box, types in the preview, opens the untracked group and the New Branch sheet, saving
 //        <png>-1.png to -5.png.
+//        MINORIDE_XDEBUG=1|2 with --snapshot <png> <folder> saves the Xdebug section after its checks (2 also verifies)
 //        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
 //        MINORIDE_QUICKOPEN_MODE=symbols|actions|everything uses Go to Symbol or Find Action instead
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
@@ -304,6 +305,32 @@ extension AppDelegate {
 				RunLoop.main.run(until: Date().addingTimeInterval(0.1))
 				print("find in project:", project.findInFiles.statusText)
 				for row in project.findInFiles.rowsForSnapshot.prefix(12) { print("  ", row) }
+			}
+			// MINORIDE_XDEBUG=1 opens the Xdebug section and waits for its checks (verify with =2).
+			if let mode = ProcessInfo.processInfo.environment["MINORIDE_XDEBUG"], let doc = documents.last, let project = doc.project {
+				try? project.setTrusted(true)
+				doc.showXdebugCheck(nil)
+				if mode == "2" { project.xdebug.run(verify: true) }
+				let deadline = Date().addingTimeInterval(30)
+				RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+				while project.xdebug.isChecking && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+				RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+				// The section alone in a window with a solid background, as it looks in the panel.
+				let standalone = XdebugPanel(project: project)
+				standalone.run(verify: mode == "2")
+				while standalone.isChecking && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+				let host = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 780, height: 340), styleMask: [.titled], backing: .buffered, defer: false)
+				let box = NSView(frame: host.contentLayoutRect)
+				box.wantsLayer = true
+				box.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+				standalone.view.frame = box.bounds
+				box.addSubview(standalone.view)
+				host.contentView = box
+				host.displayIfNeeded()
+				if let rep = box.bitmapImageRepForCachingDisplay(in: box.bounds) {
+					box.cacheDisplay(in: box.bounds, to: rep)
+					try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-xdebug.png")))
+				}
 			}
 			if let query = ProcessInfo.processInfo.environment["MINORIDE_QUICKOPEN"], let doc = documents.last {
 				switch ProcessInfo.processInfo.environment["MINORIDE_QUICKOPEN_MODE"] {

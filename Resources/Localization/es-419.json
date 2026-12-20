@@ -723,6 +723,7 @@
 		"noTerminal": "Sin terminal",
 		"noTestResults": "Sin resultados de pruebas",
 		"noUsages": "Sin usos",
+		"noXdebug": "Sin comprobación de Xdebug",
 		"outline": "Esquema",
 		"outlineEmpty": "Aquí aparecerán las declaraciones del archivo PHP o Go abierto.",
 		"problems": "Problemas",
@@ -741,7 +742,9 @@
 		"tests": "Pruebas",
 		"testsEmpty": "Aquí aparecerán los fallos de las pruebas iniciadas desde el menú Run.",
 		"usages": "Usos",
-		"usagesEmpty": "Aquí aparecerán los usos de un símbolo encontrados con Navegar › Buscar usos."
+		"usagesEmpty": "Aquí aparecerán los usos de un símbolo encontrados con Navegar › Buscar usos.",
+		"xdebug": "Xdebug",
+		"xdebugEmpty": "Elige Ejecutar › Comprobar configuración de Xdebug… para ver cómo está configurado Xdebug en este proyecto."
 	},
 	"problems": {
 		"errorCount": {
@@ -1229,5 +1232,31 @@
 		},
 		"importClass": "Importar {name}",
 		"removeImport": "Quitar la importación sin usar {name}"
+	},
+	"xdebug": {
+		"check": "Comprobar de nuevo",
+		"checking": "Comprobando…",
+		"connectionFailed": "PHP no pudo llegar a {host}:{port}. En Docker usa host.docker.internal y, en Linux, extra_hosts: host.docker.internal:host-gateway.",
+		"connectionOk": "PHP llegó a MinorIDE en {host}:{port}.",
+		"connectionTitle": "Conexión desde PHP",
+		"copySettings": "Copiar configuración",
+		"extensionMissing": "La extensión Xdebug no está cargada. Instálala con pecl install xdebug y agrega zend_extension=xdebug a {ini}.",
+		"extensionOk": "Xdebug {version} está cargado",
+		"extensionOld": "Xdebug {version} es demasiado antiguo, MinorIDE necesita Xdebug 3. Actualízalo con pecl install xdebug.",
+		"inService": "en el servicio {service}",
+		"menu": "Comprobar configuración de Xdebug…",
+		"modeNo": "xdebug.mode es “{mode}”. Depurar archivo lo establece para su propia ejecución, pero las solicitudes del navegador necesitan xdebug.mode=debug.",
+		"modeOk": "xdebug.mode incluye debug",
+		"notTrusted": "Xdebug se comprueba solo en proyectos de confianza.",
+		"onThisMac": "en este Mac",
+		"phpMissing": "No se encontró php. Instálalo con brew install php o elige un servicio de Compose en Archivo › Toolchains.",
+		"phpNotRunning": "PHP no se ejecutó en el servicio. Inicia el servicio y comprueba que tenga php.",
+		"phpOk": "PHP {version} {location}",
+		"portBusy": "En uso. Otro depurador o programa puede estar escuchando.",
+		"portFree": "Libre.",
+		"portOurs": "MinorIDE escucha en este puerto.",
+		"portTitle": "Puerto {port}",
+		"settingsHint": "Configuración para php.ini o un archivo en conf.d:",
+		"verify": "Verificar conexión"
 	}
 }

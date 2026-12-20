@@ -450,7 +450,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		switch bottomPanel?.selected {
 		case PanelView.searchSection: project?.findInFiles.focus(query: nil)
 		case PanelView.languageServersSection, PanelView.usagesSection, PanelView.problemsSection,
-		     PanelView.testsSection, PanelView.querySection, PanelView.outlineSection, PanelView.hierarchySection: break
+		     PanelView.testsSection, PanelView.querySection, PanelView.outlineSection, PanelView.hierarchySection, PanelView.xdebugSection: break
 		case PanelView.bookmarksSection: project?.bookmarks.focus()
 		case PanelView.debugSection: project?.debugPanel.focus()
 		case PanelView.gitSection: project?.git.focus()
@@ -678,6 +678,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.setContent(at: PanelView.outlineSection) { project.outline.view }
 		bottomPanel.setContent(at: PanelView.bookmarksSection) { project.bookmarks.view }
 		bottomPanel.setContent(at: PanelView.hierarchySection) { project.hierarchy.view }
+		bottomPanel.setContent(at: PanelView.xdebugSection) { project.xdebug.view }
 		project.outline.show(document)
 	}
 
@@ -774,6 +775,15 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		let pane = focusedPane
 		project.hierarchy.show(pane.document, at: pane.editor.caret)
 		project.hierarchy.focus()
+	}
+
+	/// Run › Check Xdebug Setup…: the Xdebug section of the bottom panel, which checks PHP.
+	@objc func showXdebugCheck(_ sender: Any?) {
+		guard let project, let bottomPanel, let item = panels?.bottom else { return }
+		attachTerminal()
+		bottomPanel.select(PanelView.xdebugSection)
+		if item.isCollapsed { togglePanel(item) }
+		project.xdebug.run(verify: false)
 	}
 
 	/// Navigate › Next Bookmark (F3) / Previous Bookmark (⇧F3), on into other files after the last one.

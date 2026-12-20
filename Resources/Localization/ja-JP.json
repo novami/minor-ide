@@ -698,6 +698,7 @@
 		"noTerminal": "ターミナルなし",
 		"noTestResults": "テスト結果なし",
 		"noUsages": "使用箇所なし",
+		"noXdebug": "Xdebug の確認なし",
 		"outline": "アウトライン",
 		"outlineEmpty": "開いている PHP または Go ファイルの宣言がここに表示されます。",
 		"problems": "問題",
@@ -716,7 +717,9 @@
 		"tests": "テスト",
 		"testsEmpty": "「実行」メニューから開始したテストの失敗がここに表示されます。",
 		"usages": "使用箇所",
-		"usagesEmpty": "ナビゲート › 使用箇所を検索で見つけたシンボルの使用箇所がここに表示されます。"
+		"usagesEmpty": "ナビゲート › 使用箇所を検索で見つけたシンボルの使用箇所がここに表示されます。",
+		"xdebug": "Xdebug",
+		"xdebugEmpty": "実行 › Xdebug の設定を確認… を選ぶと、このプロジェクトの Xdebug の設定を確認できます。"
 	},
 	"problems": {
 		"errorCount": {
@@ -1193,5 +1196,31 @@
 		},
 		"importClass": "{name}をインポート",
 		"removeImport": "未使用のインポート{name}を削除"
+	},
+	"xdebug": {
+		"check": "もう一度確認",
+		"checking": "確認中…",
+		"connectionFailed": "PHP は {host}:{port} に到達できませんでした。Docker では host.docker.internal を使い、Linux では extra_hosts: host.docker.internal:host-gateway も指定してください。",
+		"connectionOk": "PHP は {host}:{port} の MinorIDE に到達しました。",
+		"connectionTitle": "PHP からの接続",
+		"copySettings": "設定をコピー",
+		"extensionMissing": "Xdebug 拡張が読み込まれていません。pecl install xdebug でインストールし、{ini} に zend_extension=xdebug を追加してください。",
+		"extensionOk": "Xdebug {version} が読み込まれています",
+		"extensionOld": "Xdebug {version} は古すぎます。MinorIDE には Xdebug 3 が必要です。pecl install xdebug で更新してください。",
+		"inService": "サービス {service}",
+		"menu": "Xdebug の設定を確認…",
+		"modeNo": "xdebug.mode は「{mode}」です。ファイルをデバッグは自身の実行用に設定しますが、ブラウザからのリクエストには xdebug.mode=debug が必要です。",
+		"modeOk": "xdebug.mode に debug が含まれています",
+		"notTrusted": "Xdebug の確認は信頼済みのプロジェクトでのみ行います。",
+		"onThisMac": "この Mac",
+		"phpMissing": "php が見つかりません。brew install php でインストールするか、ファイル › ツールチェーンで Compose のサービスを選んでください。",
+		"phpNotRunning": "サービスで PHP が実行されませんでした。サービスを起動し、php があるか確認してください。",
+		"phpOk": "PHP {version}（{location}）",
+		"portBusy": "使用中です。別のデバッガやプログラムが待機している可能性があります。",
+		"portFree": "空いています。",
+		"portOurs": "MinorIDE がこのポートで待機しています。",
+		"portTitle": "ポート {port}",
+		"settingsHint": "php.ini または conf.d のファイル用の設定:",
+		"verify": "接続を確認"
 	}
 }
