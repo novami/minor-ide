@@ -1,0 +1,67 @@
+import Foundation
+
+/// What a debug session tells the debugger, whichever program is behind it (Delve for Go, Xdebug for PHP).
+nonisolated public enum DebugEvent: Sendable, Equatable {
+	case output(String)
+	/// The program stands: `thread` is the goroutine that stopped it, `message` says why
+	/// for a panic or an exception.
+	case stopped(thread: Int, reason: String, message: String?)
+	/// Xdebug listens and no program has connected yet (also again after a script ended).
+	case waiting(port: Int)
+	/// A program connected and runs.
+	case connected
+	/// Sent once. Nothing comes after it.
+	case ended(exitCode: Int?)
+}
+
+nonisolated public struct DebugFrame: Sendable, Equatable {
+	public let id: Int
+	public let function: String
+	public let file: URL?
+	/// 1-based.
+	public let line: Int
+
+	public init(id: Int, function: String, file: URL?, line: Int) {
+		(self.id, self.function, self.file, self.line) = (id, function, file, line)
+	}
+}
+
+nonisolated public struct DebugVariable: Sendable, Equatable {
+	public let name: String
+	public let value: String
+	/// Asks for the children; 0 without any.
+	public let reference: Int
+
+	public init(name: String, value: String, reference: Int) {
+		(self.name, self.value, self.reference) = (name, value, reference)
+	}
+}
+
+/// A breakpoint the program did not set.
+nonisolated public struct DebugRejected: Sendable, Equatable {
+	/// 1-based.
+	public let line: Int
+	public let message: String
+
+	public init(line: Int, message: String) { (self.line, self.message) = (line, message) }
+}
+
+nonisolated public enum DebugStep: String, Sendable {
+	case resume = "continue"
+	case over = "next"
+	case into = "stepIn"
+	case out = "stepOut"
+}
+
+/// What the debugger needs of a session, so that Go and PHP share the panel.
+nonisolated public protocol DebugBackend: AnyObject, Sendable {
+	func setBreakpoints(_ file: URL, _ breakpoints: [Breakpoint]) async throws -> [DebugRejected]
+	func stack(thread: Int) async throws -> [DebugFrame]
+	func variables(frame: Int) async throws -> [DebugVariable]
+	func variables(reference: Int) async throws -> [DebugVariable]
+	func evaluate(_ expression: String, frame: Int) async throws -> DebugVariable
+	func step(_ step: DebugStep, thread: Int) async throws
+	func pause(thread: Int) async throws
+	func stop()
+	func terminate()
+}

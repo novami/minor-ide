@@ -3,47 +3,15 @@ import Foundation
 /// One debug session: a `dlv dap` process of its own, reached through a Unix socket in a
 /// private folder (no network port), which also receives the built program.
 nonisolated public final class DelveSession: @unchecked Sendable {
-	public enum Event: Sendable, Equatable {
-		case output(String)
-		/// The program stands: `thread` is the goroutine that stopped it, `message` says why
-		/// for a panic.
-		case stopped(thread: Int, reason: String, message: String?)
-		/// Sent once. Nothing comes after it.
-		case ended(exitCode: Int?)
-	}
-
-	public struct Frame: Sendable, Equatable {
-		public let id: Int
-		public let function: String
-		public let file: URL?
-		/// 1-based.
-		public let line: Int
-	}
-
-	public struct Variable: Sendable, Equatable {
-		public let name: String
-		public let value: String
-		/// Asks for the children; 0 without any.
-		public let reference: Int
-	}
+	public typealias Event = DebugEvent
+	public typealias Frame = DebugFrame
+	public typealias Variable = DebugVariable
+	public typealias Rejected = DebugRejected
+	public typealias Step = DebugStep
 
 	public struct Goroutine: Sendable, Equatable {
 		public let id: Int
 		public let name: String
-	}
-
-	/// A breakpoint Delve did not set.
-	public struct Rejected: Sendable, Equatable {
-		/// 1-based.
-		public let line: Int
-		public let message: String
-	}
-
-	public enum Step: String, Sendable {
-		case resume = "continue"
-		case over = "next"
-		case into = "stepIn"
-		case out = "stepOut"
 	}
 
 	private let process: Process
@@ -336,3 +304,5 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 		var text: String { lock.withLock { String(decoding: data, as: UTF8.self) } }
 	}
 }
+
+extension DelveSession: DebugBackend {}

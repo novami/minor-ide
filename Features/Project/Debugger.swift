@@ -1,6 +1,7 @@
 import AppKit
 
-/// The debugging of a project's Go code: its breakpoints and at most one Delve session.
+/// The debugging of a project's Go and PHP code: its breakpoints and at most one session, Delve for Go
+/// and Xdebug for PHP.
 @MainActor
 final class Debugger {
 	enum State: Equatable {
@@ -27,7 +28,9 @@ final class Debugger {
 	var onOutput: ((String) -> Void)?
 	var onClear: (() -> Void)?
 
-	private var session: DelveSession?
+	private var session: DebugBackend?
+	/// Xdebug listens for programs that connect, which no Stop of a script ends.
+	private(set) var isListening = false
 	private var relay: Relay?
 	/// Grows with every start, stop and resume: answers to earlier requests are dropped.
 	private var generation = 0
@@ -59,7 +62,8 @@ final class Debugger {
 
 	/// Shows the stored breakpoints in an opened Go file and takes new ones.
 	func attach(_ document: FileDocument) {
-		guard !document.text.allowsBreakpoints, let url = document.url, url.pathExtension.lowercased() == "go" else { return }
+		guard !document.text.allowsBreakpoints, let url = document.url,
+		      ["go", "php"].contains(url.pathExtension.lowercased()) else { return }
 		document.text.allowsBreakpoints = true
 		document.text.setBreakpoints(store.breakpoints(of: url))
 		document.text.onBreakpointChange = { [weak self, weak document] in
@@ -111,7 +115,7 @@ final class Debugger {
 				self.session = session
 				self.relay = relay
 				var breakpoints: [URL: [Breakpoint]] = [:]
-				for path in store.all.keys where FileManager.default.fileExists(atPath: path) {
+				for path in store.all.keys where path.hasSuffix(".go") && FileManager.default.fileExists(atPath: path) {
 					let url = URL(fileURLWithPath: path)
 					breakpoints[url] = self.breakpoints(of: url)
 				}
@@ -138,6 +142,93 @@ final class Debugger {
 	func stop() {
 		guard state != .idle else { return }
 		finish(Strings.debug.stopped)
+	}
+
+	// MARK: PHP
+
+	enum PHPRun {
+		case file(URL, arguments: [String])
+		/// Waits for Xdebug connections from anywhere (a browser request, a container).
+		case listen
+	}
+
+	/// Starts an Xdebug session: the PHP file under the debugger, or only listening.
+	func start(php run: PHPRun) {
+		guard project.isTrusted else { return }
+		stop()
+		generation += 1
+		let current = generation
+		state = .starting
+		status = Strings.debug.starting
+		changedWhileStarting = []
+		endedWhileStarting = nil
+		onClear?()
+		if case .listen = run { isListening = true }
+		onChange?()
+		Task {
+			let (login, environment) = await project.toolEnvironment()
+			guard current == generation, project.isTrusted else { return }
+			do {
+				let (launch, mappings) = try await phpLaunch(run, login: login, environment: environment)
+				guard current == generation, project.isTrusted else { return }
+				let relay = Relay()
+				let port: UInt16
+				if case .listen = run { port = UInt16(SettingsFile.load(SettingsFile.userURL)?.xdebugPort ?? 9003) } else { port = 0 }
+				let session = XdebugSession(port: port, mappings: mappings, launch: launch) { [weak owner = self] event in
+					relay.add(event) { events in
+						MainActor.assumeIsolated {
+							for event in events { owner?.handle(event, from: relay) }
+						}
+					}
+				}
+				self.session = session
+				self.relay = relay
+				var breakpoints: [URL: [Breakpoint]] = [:]
+				for path in store.all.keys where path.hasSuffix(".php") && FileManager.default.fileExists(atPath: path) {
+					let url = URL(fileURLWithPath: path)
+					breakpoints[url] = self.breakpoints(of: url)
+				}
+				try await session.start(breakpoints: breakpoints)
+				guard self.session === session else { return }
+				// Listening keeps the waiting state its own event set.
+				if state == .starting, !isListening {
+					state = .running
+					status = Strings.common.running
+				}
+				onChange?()
+			} catch {
+				guard current == generation else { return }
+				fail((error as? XdebugSession.Failure)?.message ?? error.localizedDescription)
+			}
+		}
+	}
+
+	/// The settings that make PHP connect to the IDE without any configuration file.
+	nonisolated private static func xdebugFlags(host: String, port: Int) -> [String] {
+		["-dxdebug.mode=debug", "-dxdebug.start_with_request=yes", "-dxdebug.client_host=" + host, "-dxdebug.client_port=" + String(port)]
+	}
+
+	/// How PHP is started: here, or in the Compose service the project chose. Listening starts nothing.
+	private func phpLaunch(_ run: PHPRun, login: LoginEnvironment, environment: [String: String]) async throws
+		-> (launch: (@Sendable (Int) -> XdebugSession.Launch)?, mappings: [PathMapping]) {
+		guard case .file(let file, let arguments) = run else { return (nil, []) }
+		let root = project.url
+		if project.phpService != nil {
+			switch await project.phpContainer(login: login, environment: environment) {
+			case .failure(let failure): throw XdebugSession.Failure(message: failure.message)
+			case .success(let container):
+				return ({ port in
+					XdebugSession.Launch(executable: container.docker,
+					                     arguments: container.arguments("php", Self.xdebugFlags(host: "host.docker.internal", port: port) + [file.path] + arguments, terminal: false),
+					                     directory: root, environment: environment)
+				}, container.pathMappings)
+			}
+		}
+		guard let php = login.which("php") else { throw XdebugSession.Failure(message: Strings.debug.phpNotFound) }
+		return ({ port in
+			XdebugSession.Launch(executable: php, arguments: Self.xdebugFlags(host: "127.0.0.1", port: port) + [file.path] + arguments, directory: root,
+			                     environment: environment)
+		}, [])
 	}
 
 	/// For the end of the application.
@@ -177,6 +268,8 @@ final class Debugger {
 			state = .paused(thread: thread)
 			if reason != "exception" {
 				status = Strings.debug.paused
+			} else if session is XdebugSession {
+				status = Strings.debug.xdebugException(message: message ?? "")
 			} else if let message, DelveSession.isConditionError(message) {
 				status = Strings.debug.conditionFailed(message: message)
 				write(status + "\n")
@@ -186,7 +279,21 @@ final class Debugger {
 			clearStop()
 			onChange?()
 			loadStack(thread: thread)
-			loadGoroutines()
+			if session is DelveSession { loadGoroutines() }
+		case .waiting(let port):
+			// Listening: no program yet, or the last one ended.
+			if state != .idle {
+				if case .paused = state { clearStop() }
+				state = .starting
+				status = Strings.debug.waitingForXdebug(port: port)
+				onChange?()
+			}
+		case .connected:
+			generation += 1
+			clearStop()
+			state = .running
+			status = Strings.common.running
+			onChange?()
 		case .ended(let code):
 			// After a failed start the start itself reports why.
 			if state == .starting {
@@ -205,6 +312,7 @@ final class Debugger {
 		generation += 1
 		let old = session
 		session = nil
+		isListening = false
 		relay = nil
 		state = .idle
 		status = message
@@ -271,7 +379,7 @@ final class Debugger {
 	}
 
 	private func loadGoroutines() {
-		guard let session else { return }
+		guard let session = session as? DelveSession else { return }
 		Task {
 			let found = (try? await session.goroutines()) ?? []
 			// Of this stop, whichever of its goroutines is shown by now.

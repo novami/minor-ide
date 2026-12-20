@@ -38,6 +38,13 @@ nonisolated public struct PHPContainer: Equatable, Sendable {
 		return holding.max { $0.source.count < $1.source.count }.map { $0.target + path.dropFirst($0.source.count) }
 	}
 
+	/// The folders of this Mac that the service sees, for Xdebug to name its files.
+	public var pathMappings: [PathMapping] {
+		var found = mounts.map { PathMapping(local: $0.source, remote: $0.target) }
+		found.append(PathMapping(local: Self.resolved(root.path), remote: directory))
+		return found
+	}
+
 	/// Where the container has a file of the project, nil when it does not.
 	public func containerPath(_ path: String) -> String? {
 		if path == root.path { return directory }

@@ -179,6 +179,7 @@ enum MainMenu {
 			m.item(Strings.debug.testFile, #selector(DocumentWindow.debugFileTests(_:)), "y", [.command, .option])
 			m.item(Strings.debug.testAtCursor, #selector(DocumentWindow.debugTestAtCursor(_:)))
 			m.item(Strings.debug.withArguments, #selector(DocumentWindow.debugWithArguments(_:)))
+			m.item(Strings.debug.listen, #selector(DocumentWindow.debugListen(_:)))
 			m.item(Strings.debug.resume, #selector(DocumentWindow.debugContinue(_:)), "y", [.command, .control])
 			m.item(Strings.debug.pause, #selector(DocumentWindow.debugPause(_:)))
 			m.item(Strings.debug.stepOver, #selector(DocumentWindow.debugStepOver(_:)), functionKeyString(NSF6FunctionKey), [])

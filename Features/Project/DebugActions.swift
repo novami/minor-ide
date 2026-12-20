@@ -18,6 +18,15 @@ extension DocumentWindow {
 		askArguments(for: target, text: text, remember: !store.isPrivate(target.directory, mode: target.mode))
 	}
 
+	/// Run › Listen for Xdebug Connections: waits for PHP of a browser request or a container.
+	@objc func debugListen(_ sender: Any?) {
+		guard let project, project.isTrusted else { return }
+		if project.debugger.isListening { return project.debugger.stop() }
+		guard saveBeforeRun(project) else { return }
+		showDebugger()
+		project.debugger.start(php: .listen)
+	}
+
 	@objc func debugContinue(_ sender: Any?) { project?.debugger.step(.resume) }
 	@objc func debugPause(_ sender: Any?) { project?.debugger.pause() }
 	@objc func debugStepOver(_ sender: Any?) { project?.debugger.step(.over) }
@@ -26,11 +35,14 @@ extension DocumentWindow {
 	@objc func debugStop(_ sender: Any?) { project?.debugger.stop() }
 
 	/// Whether a debugging item applies, nil for other actions.
-	func validateDebugItem(_ action: Selector?) -> Bool? {
+	func validateDebugItem(_ action: Selector?, item: NSMenuItem? = nil) -> Bool? {
 		let state = project?.debugger.state ?? .idle
 		let isPaused = if case .paused = state { true } else { false }
 		switch action {
-		case #selector(debugFile(_:)): return debugTarget(tests: false) != nil
+		case #selector(debugFile(_:)): return debugTarget(tests: false) != nil || phpFile != nil
+		case #selector(debugListen(_:)):
+			item?.state = project?.debugger.isListening == true ? .on : .off
+			return project?.isTrusted == true && (state == .idle || project?.debugger.isListening == true)
 		case #selector(debugFileTests(_:)): return debugTarget(tests: true) != nil
 		case #selector(debugTestAtCursor(_:)): return testAtCursor() != nil
 		case #selector(debugWithArguments(_:)): return argumentsTarget() != nil
@@ -41,6 +53,13 @@ extension DocumentWindow {
 		case #selector(debugStop(_:)): return state != .idle
 		default: return nil
 		}
+	}
+
+	/// The PHP file of the editor, when it is the project's and debugging is allowed.
+	private var phpFile: URL? {
+		guard let project, project.isTrusted, let url = document.url, project.contains(url),
+		      url.pathExtension.lowercased() == "php" else { return nil }
+		return url
 	}
 
 	private func debugTarget(tests: Bool) -> DebugTarget? {
@@ -65,6 +84,10 @@ extension DocumentWindow {
 	}
 
 	private func debug(tests: Bool) {
+		if !tests, let file = phpFile, let project, saveBeforeRun(project) {
+			showDebugger()
+			return project.debugger.start(php: .file(file, arguments: []))
+		}
 		guard let target = debugTarget(tests: tests) else { return }
 		if tests { return debug(target) }
 		let store = DebugArguments()
