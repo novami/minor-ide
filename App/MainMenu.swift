@@ -133,6 +133,7 @@ enum MainMenu {
 			m.item(Strings.menu.back, #selector(DocumentWindow.navigateBack(_:)), left, [.command, .control])
 			m.item(Strings.menu.forward, #selector(DocumentWindow.navigateForward(_:)), right, [.command, .control])
 			m.item(Strings.quickOpen.recentFiles.withEllipsis, #selector(DocumentWindow.showRecentFiles(_:)), "e", [.command, .control])
+			m.item(Strings.quickOpen.searchEverywhere.withEllipsis, #selector(DocumentWindow.searchEverywhere(_:)))
 			m.item(Strings.quickOpen.goToSymbol.withEllipsis, #selector(DocumentWindow.goToSymbol(_:)), "o", [.command, .option])
 			m.addItem(.separator())
 			m.item(Strings.menu.jumpToDefinition, #selector(DocumentWindow.jumpToDefinition(_:)), "b")

@@ -943,6 +943,7 @@ nonisolated extension L10n {
 			"openQuickly": "Open Quickly",
 			"recentFiles": "Recent Files",
 			"results": "Results",
+			"searchEverywhere": "Search Everywhere",
 			"typeToSearch": "Type a name"
 		},
 		"rebase": {
@@ -2131,6 +2132,7 @@ nonisolated public enum Strings {
 		public static var openQuickly: String { L10n.string("quickOpen.openQuickly") }
 		public static var recentFiles: String { L10n.string("quickOpen.recentFiles") }
 		public static var results: String { L10n.string("quickOpen.results") }
+		public static var searchEverywhere: String { L10n.string("quickOpen.searchEverywhere") }
 		public static var typeToSearch: String { L10n.string("quickOpen.typeToSearch") }
 	}
 	nonisolated public enum rebase {

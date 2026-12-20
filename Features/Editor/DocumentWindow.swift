@@ -828,6 +828,9 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	/// Navigate › Go to Symbol (⌥⌘O): classes, functions and members by name.
 	@objc func goToSymbol(_ sender: Any?) { showQuickOpen(.symbols) }
 
+	/// Navigate › Search Everywhere (Shift twice): files, symbols and actions in one list.
+	@objc func searchEverywhere(_ sender: Any?) { showQuickOpen(.everything) }
+
 	/// Help › Find Action (⇧⌘A): any enabled menu command by name.
 	@objc func findAction(_ sender: Any?) { showQuickOpen(.actions) }
 
@@ -912,7 +915,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(showRecentFiles(_:)): return project != nil
 		case #selector(showLocalHistory(_:)):
 			return document.url != nil && FileDocument.history != nil
-		case #selector(openQuickly(_:)), #selector(goToSymbol(_:)), #selector(findAction(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)), #selector(showDocker(_:)):
+		case #selector(openQuickly(_:)), #selector(searchEverywhere(_:)), #selector(goToSymbol(_:)), #selector(findAction(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)), #selector(showDocker(_:)):
 			return project != nil
 		case #selector(showToolchains(_:)): return project?.isTrusted == true
 		case #selector(newSQLQuery(_:)), #selector(showSQLHistory(_:)): return project != nil

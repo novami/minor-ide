@@ -7,7 +7,10 @@ import MinorUI
 /// lists recent files, symbols (Go to Symbol) and menu commands (Find Action).
 @MainActor
 final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSSearchFieldDelegate {
-	enum Mode { case files, recentFiles, symbols, actions }
+	enum Mode { case files, recentFiles, symbols, actions, everything }
+
+	/// Where a result list comes from, so Search Everywhere can keep the three apart while they arrive.
+	private enum Source { case files, symbols, actions }
 
 	/// One result: an icon, a title with the matched characters in bold and a detail line.
 	struct Row {
@@ -49,7 +52,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		becomesKeyOnlyIfNeeded = false
 		for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] { standardWindowButton(button)?.isHidden = true }
 		setAccessibilityLabel(title(for: mode))
-		if mode == .actions { actions = Self.menuCommands() }
+		if mode == .actions || mode == .everything { actions = Self.menuCommands() }
 
 		let background = NSVisualEffectView()
 		background.material = .menu
@@ -107,6 +110,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		case .recentFiles: Strings.quickOpen.recentFiles
 		case .symbols: Strings.quickOpen.goToSymbol
 		case .actions: Strings.quickOpen.findAction
+		case .everything: Strings.quickOpen.searchEverywhere
 		}
 	}
 
@@ -145,6 +149,11 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		case .files, .recentFiles: searchFiles(text)
 		case .symbols: searchSymbols(text)
 		case .actions: show(searchActions(text), empty: text.isEmpty ? Strings.quickOpen.typeToSearch : Strings.quickOpen.noMatches)
+		case .everything:
+			sections = [:]
+			searchFiles(text)
+			searchSymbols(text)
+			show(searchActions(text), empty: "", from: .actions)
 		}
 	}
 
@@ -168,7 +177,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 			DispatchQueue.main.async { [weak panel = self] in
 				guard let panel, gen == panel.generation else { return }
 				panel.show(found.map { panel.fileRow($0.path, query: q) },
-				           empty: q.isEmpty ? Strings.quickOpen.noRecentFiles : Strings.quickOpen.noMatchingFiles)
+				           empty: q.isEmpty ? Strings.quickOpen.noRecentFiles : Strings.quickOpen.noMatchingFiles, from: .files)
 			}
 		}
 	}
@@ -186,7 +195,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 
 	/// PHP from the project's index, Go from gopls when it runs.
 	private func searchSymbols(_ query: String) {
-		guard !query.isEmpty else { return show([], empty: Strings.quickOpen.typeToSearch) }
+		guard !query.isEmpty else { return show([], empty: Strings.quickOpen.typeToSearch, from: .symbols) }
 		let gen = generation
 		if project.php != nil { return searchSymbols(query, generation: gen) }
 		// The index starts with the first PHP file opened, or here when the project has one.
@@ -235,7 +244,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 				rows.append((fuzzy.score(FuzzyPath(symbol.name)) ?? 0, row))
 			}
 			rows.sort { $0.score > $1.score }
-			show(rows.prefix(200).map(\.row), empty: Strings.quickOpen.noMatches)
+			show(rows.prefix(200).map(\.row), empty: Strings.quickOpen.noMatches, from: .symbols)
 		}
 	}
 
@@ -319,6 +328,17 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		if flags.contains(.shift) { text += "⇧" }
 		if flags.contains(.command) { text += "⌘" }
 		return text + item.keyEquivalent.uppercased()
+	}
+
+	/// What each source found for the current text (Search Everywhere only).
+	private var sections: [Source: [Row]] = [:]
+
+	/// Shows what one source found. Search Everywhere lists files, then symbols, then actions, each cut short.
+	private func show(_ found: [Row], empty message: String, from source: Source) {
+		guard mode == .everything else { return show(found, empty: message) }
+		sections[source] = found
+		let all = (sections[.files] ?? []).prefix(8) + (sections[.symbols] ?? []).prefix(8) + (sections[.actions] ?? []).prefix(6)
+		show(Array(all), empty: field.stringValue.isEmpty ? Strings.quickOpen.typeToSearch : Strings.quickOpen.noMatches)
 	}
 
 	private func show(_ found: [Row], empty message: String) {

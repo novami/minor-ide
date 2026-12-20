@@ -26,6 +26,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	/// Editor of the most recently opened window (snapshot runs use it).
 	var editor: EditorView! { documents.last?.editor }
 
+	/// Shift pressed twice in a row, with no key between, opens Search Everywhere (as in PhpStorm).
+	private func installSearchEverywhereGesture() {
+		var lastPress: TimeInterval = 0
+		NSEvent.addLocalMonitorForEvents(matching: [.flagsChanged, .keyDown, .leftMouseDown]) { event in
+			guard event.type == .flagsChanged else {
+				lastPress = 0
+				return event
+			}
+			let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+			if flags == .shift {
+				if event.timestamp - lastPress < 0.4 {
+					lastPress = 0
+					NSApp.sendAction(#selector(DocumentWindow.searchEverywhere(_:)), to: nil, from: nil)
+				} else {
+					lastPress = event.timestamp
+				}
+			} else if !flags.isEmpty {
+				lastPress = 0
+			}
+			return event
+		}
+	}
+
 	func applicationDidFinishLaunching(_ notification: Notification) {
 		NSApp.mainMenu = MainMenu.build(target: self)
 		let args = CommandLine.arguments.dropFirst()
@@ -35,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		if runUtility(args) { return }
 #endif
 		Self.loadEditorSettings()
+		if !utilityMode { installSearchEverywhereGesture() }
 		if !utilityMode { AppUpdates.updater.startAutomaticChecks() }
 		// The automatic font follows the displays being connected or removed.
 		NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in
