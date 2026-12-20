@@ -345,11 +345,11 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 
 	public func evaluate(_ expression: String, frame: Int) async throws -> DebugVariable {
 		let connection = try requireConnection()
-		var response = try await connection.send("eval", frame > 0 ? [("d", String(frame))] : [], data: expression)
-		// A version without the depth option runs it in the top frame.
-		if frame > 0, let failure = DBGp.failure(in: response), failure.code == 3 {
-			response = try await connection.send("eval", [], data: expression)
-		}
+		// `eval` always runs in the top frame. Another frame answers for variables and their parts only,
+		// the way `property_get` reads them there.
+		let response = frame > 0
+			? try await connection.send("property_get", [("n", expression), ("d", String(frame)), ("c", "0")])
+			: try await connection.send("eval", [], data: expression)
 		if let failure = DBGp.failure(in: response) { throw failure }
 		guard let node = response.child(named: "property") else { return DebugVariable(name: expression, value: "", reference: 0) }
 		let property = DBGp.property(node)
