@@ -32,6 +32,8 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		let matched: String
 		/// Search Everywhere: the kind of result, shown at the right.
 		var category = ""
+		/// How well the query matched, on the scale of `FuzzyQuery`. All of Search Everywhere ranks by it.
+		var score = 0
 		let choose: @MainActor (_ split: DocumentWindow?) -> Void
 	}
 
@@ -201,18 +203,18 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 			}
 			DispatchQueue.main.async { [weak panel = self] in
 				guard let panel, gen == panel.generation else { return }
-				panel.show(found.map { panel.fileRow($0.path, query: q) },
+				panel.show(found.map { panel.fileRow($0.path, query: q, score: $0.score) },
 				           empty: q.isEmpty ? Strings.quickOpen.noRecentFiles : Strings.quickOpen.noMatchingFiles, from: .files)
 			}
 		}
 	}
 
-	private func fileRow(_ path: String, query: String) -> Row {
+	private func fileRow(_ path: String, query: String, score: Int) -> Row {
 		let url = project.url.appendingPathComponent(path)
 		let slash = path.lastIndex(of: "/")
 		let line = line
 		return Row(title: slash.map { String(path[path.index(after: $0)...]) } ?? path,
-		           detail: slash.map { String(path[..<$0]) } ?? "", icon: .file(url.lastPathComponent), matched: query) { [weak owner] split in
+		           detail: slash.map { String(path[..<$0]) } ?? "", icon: .file(url.lastPathComponent), matched: query, score: score) { [weak owner] split in
 			if split == nil { owner?.recordJump() }
 			(NSApp.delegate as? AppDelegate)?.open(url, line: line, inSplitOf: split)
 		}
@@ -251,7 +253,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 				let url = match.path.hasPrefix("/") ? URL(fileURLWithPath: match.path) : root.appendingPathComponent(match.path)
 				let range = Int(match.nameRange.lowerBound)..<Int(match.nameRange.upperBound)
 				let row = Row(title: match.name, detail: Self.detail(match.container, url, root), icon: .symbol(Self.icon(match.kind)),
-				              matched: member) { [weak owner] split in
+				              matched: member, score: match.score) { [weak owner] split in
 					if split == nil { owner?.recordJump() }
 					(NSApp.delegate as? AppDelegate)?.open(url, range: range, inSplitOf: split)
 				}
@@ -261,12 +263,13 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 			for symbol in go.prefix(100) {
 				guard let url = symbol.location.url else { continue }
 				let line = symbol.location.range.start.line
+				let score = fuzzy.score(FuzzyPath(symbol.name)) ?? 0
 				let row = Row(title: symbol.name, detail: Self.detail(symbol.container, url, root), icon: .symbol(Self.icon(lsp: symbol.kind)),
-				              matched: member) { [weak owner] split in
+				              matched: member, score: score) { [weak owner] split in
 					if split == nil { owner?.recordJump() }
 					(NSApp.delegate as? AppDelegate)?.open(url, line: line, inSplitOf: split)
 				}
-				rows.append((fuzzy.score(FuzzyPath(symbol.name)) ?? 0, row))
+				rows.append((score, row))
 			}
 			rows.sort { $0.score > $1.score }
 			show(rows.prefix(200).map(\.row), empty: Strings.quickOpen.noMatches, from: .symbols)
@@ -316,7 +319,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 			guard let action = item.action, let score = q.score(FuzzyPath(item.title), &scratch) else { continue }
 			let shortcut = Self.shortcut(item)
 			let row = Row(title: item.title, detail: shortcut.isEmpty ? path : path + "   " + shortcut, icon: .symbol("command"),
-			              matched: query) { [weak owner] _ in
+			              matched: query, score: score) { [weak owner] _ in
 				owner?.window.makeKeyAndOrderFront(nil)
 				NSApp.sendAction(action, to: item.target, from: item)
 			}
@@ -379,8 +382,26 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 				return row
 			}
 		}
-		let list = filter.map { tagged($0, 100) } ?? tagged(.files, 8) + tagged(.symbols, 8) + tagged(.actions, 6)
+		let list = filter.map { tagged($0, 100) } ?? Self.blend(Source.allCases.map { tagged($0, 12) }, query: field.stringValue)
 		show(list, empty: field.stringValue.isEmpty ? Strings.quickOpen.typeToSearch : Strings.quickOpen.noMatches)
+	}
+
+	/// The best results of all sources in one list. Every source scores with `FuzzyQuery`, so the score is
+	/// divided by what the query itself would score (a perfect match is about 1) and long and short queries
+	/// compare alike. Ties go to the shorter title, then to files before symbols before actions.
+	static func blend(_ groups: [[Row]], query: String, limit: Int = 20) -> [Row] {
+		let text = query.trimmingCharacters(in: .whitespaces)
+		// Without a query there is no match to rank: recent files keep their order.
+		if text.isEmpty { return Array(groups.flatMap { $0 }.prefix(limit)) }
+		let best = Double(max(1, FuzzyQuery(text).score(FuzzyPath(text)) ?? 1))
+		let ranked = groups.enumerated().flatMap { order, rows in
+			rows.map { (quality: min(1, Double($0.score) / best), order: order, row: $0) }
+		}
+		return ranked.sorted {
+			if $0.quality != $1.quality { return $0.quality > $1.quality }
+			if $0.row.title.count != $1.row.title.count { return $0.row.title.count < $1.row.title.count }
+			return $0.order < $1.order
+		}.prefix(limit).map(\.row)
 	}
 
 	@objc private func filterChanged(_ sender: Any?) {
