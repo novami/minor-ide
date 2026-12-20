@@ -931,6 +931,10 @@
 	},
 	"quickOpen": {
 		"fileName": "File name",
+		"filterActions": "Actions",
+		"filterAll": "All",
+		"filterFiles": "Files",
+		"filterSymbols": "Symbols",
 		"findAction": "Find Action",
 		"goToSymbol": "Go to Symbol",
 		"matchingFiles": "Matching files",

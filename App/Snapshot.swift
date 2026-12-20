@@ -21,7 +21,7 @@ import AppKit
 //        a check box, types in the preview, opens the untracked group and the New Branch sheet, saving
 //        <png>-1.png to -5.png.
 //        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
-//        MINORIDE_QUICKOPEN_MODE=symbols|actions uses Go to Symbol or Find Action instead
+//        MINORIDE_QUICKOPEN_MODE=symbols|actions|everything uses Go to Symbol or Find Action instead
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
 
 extension AppDelegate {
@@ -309,6 +309,7 @@ extension AppDelegate {
 				switch ProcessInfo.processInfo.environment["MINORIDE_QUICKOPEN_MODE"] {
 				case "symbols": doc.goToSymbol(nil)
 				case "actions": doc.findAction(nil)
+				case "everything": doc.searchEverywhere(nil)
 				default: doc.openQuickly(nil)
 				}
 				let panel = window.childWindows?.compactMap { $0 as? QuickOpenPanel }.first
@@ -317,6 +318,11 @@ extension AppDelegate {
 				while panel?.rowsForSnapshot.isEmpty != false && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
 				print("quick open", NSStringFromRect(panel?.frame ?? .zero), "in", NSStringFromRect(window.frame))
 				for row in panel?.rowsForSnapshot ?? [] { print("  ", row) }
+				if let content = panel?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+					panel?.displayIfNeeded()
+					content.cacheDisplay(in: content.bounds, to: rep)
+					try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-quickopen.png")))
+				}
 			}
 			if let content = window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
 				content.cacheDisplay(in: content.bounds, to: rep)

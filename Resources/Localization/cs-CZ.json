@@ -808,6 +808,10 @@
 	},
 	"quickOpen": {
 		"fileName": "Název souboru",
+		"filterActions": "Akce",
+		"filterAll": "Vše",
+		"filterFiles": "Soubory",
+		"filterSymbols": "Symboly",
 		"findAction": "Najít akci",
 		"goToSymbol": "Přejít na symbol",
 		"matchingFiles": "Nalezené soubory",

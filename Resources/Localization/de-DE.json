@@ -752,6 +752,10 @@
 	},
 	"quickOpen": {
 		"fileName": "Dateiname",
+		"filterActions": "Aktionen",
+		"filterAll": "Alle",
+		"filterFiles": "Dateien",
+		"filterSymbols": "Symbole",
 		"findAction": "Aktion suchen",
 		"goToSymbol": "Gehe zu Symbol",
 		"matchingFiles": "Passende Dateien",

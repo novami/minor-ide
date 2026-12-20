@@ -724,6 +724,10 @@
 	},
 	"quickOpen": {
 		"fileName": "ファイル名",
+		"filterActions": "アクション",
+		"filterAll": "すべて",
+		"filterFiles": "ファイル",
+		"filterSymbols": "シンボル",
 		"findAction": "アクションを検索",
 		"goToSymbol": "シンボルへ移動",
 		"matchingFiles": "一致するファイル",

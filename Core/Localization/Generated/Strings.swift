@@ -935,6 +935,10 @@ nonisolated extension L10n {
 		},
 		"quickOpen": {
 			"fileName": "File name",
+			"filterActions": "Actions",
+			"filterAll": "All",
+			"filterFiles": "Files",
+			"filterSymbols": "Symbols",
 			"findAction": "Find Action",
 			"goToSymbol": "Go to Symbol",
 			"matchingFiles": "Matching files",
@@ -2128,6 +2132,10 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum quickOpen {
 		public static var fileName: String { L10n.string("quickOpen.fileName") }
+		public static var filterActions: String { L10n.string("quickOpen.filterActions") }
+		public static var filterAll: String { L10n.string("quickOpen.filterAll") }
+		public static var filterFiles: String { L10n.string("quickOpen.filterFiles") }
+		public static var filterSymbols: String { L10n.string("quickOpen.filterSymbols") }
 		public static var findAction: String { L10n.string("quickOpen.findAction") }
 		public static var goToSymbol: String { L10n.string("quickOpen.goToSymbol") }
 		public static var matchingFiles: String { L10n.string("quickOpen.matchingFiles") }

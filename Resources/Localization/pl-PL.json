@@ -808,6 +808,10 @@
 	},
 	"quickOpen": {
 		"fileName": "Nazwa pliku",
+		"filterActions": "Akcje",
+		"filterAll": "Wszystko",
+		"filterFiles": "Pliki",
+		"filterSymbols": "Symbole",
 		"findAction": "Znajdź akcję",
 		"goToSymbol": "Przejdź do symbolu",
 		"matchingFiles": "Pasujące pliki",

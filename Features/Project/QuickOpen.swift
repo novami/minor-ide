@@ -10,7 +10,17 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 	enum Mode { case files, recentFiles, symbols, actions, everything }
 
 	/// Where a result list comes from, so Search Everywhere can keep the three apart while they arrive.
-	private enum Source { case files, symbols, actions }
+	private enum Source: Int, CaseIterable {
+		case files, symbols, actions
+
+		var title: String {
+			switch self {
+			case .files: Strings.quickOpen.filterFiles
+			case .symbols: Strings.quickOpen.filterSymbols
+			case .actions: Strings.quickOpen.filterActions
+			}
+		}
+	}
 
 	/// One result: an icon, a title with the matched characters in bold and a detail line.
 	struct Row {
@@ -20,6 +30,8 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		let icon: Icon
 		/// What the query matched, for the bold characters of the title.
 		let matched: String
+		/// Search Everywhere: the kind of result, shown at the right.
+		var category = ""
 		let choose: @MainActor (_ split: DocumentWindow?) -> Void
 	}
 
@@ -29,6 +41,8 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 	private let table = NSTableView()
 	private let scroll = NSScrollView()
 	private let empty = NSTextField(labelWithString: "")
+	/// Search Everywhere: All, Files, Symbols, Actions.
+	private let filters = NSSegmentedControl()
 	private var results: [Row] = []
 	private var line: Int?
 	private var generation = 0
@@ -86,7 +100,16 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		empty.textColor = .secondaryLabelColor
 		empty.alignment = .center
 
-		for v in [field, scroll, empty] as [NSView] {
+		filters.segmentCount = Source.allCases.count + 1
+		for (i, title) in ([Strings.quickOpen.filterAll] + Source.allCases.map(\.title)).enumerated() { filters.setLabel(title, forSegment: i) }
+		filters.segmentStyle = .rounded
+		filters.controlSize = .small
+		filters.selectedSegment = 0
+		filters.target = self
+		filters.action = #selector(filterChanged(_:))
+		filters.isHidden = mode != .everything
+		filters.setAccessibilityLabel(Strings.quickOpen.searchEverywhere)
+		for v in [field, filters, scroll, empty] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			background.addSubview(v)
 		}
@@ -94,13 +117,15 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 			field.topAnchor.constraint(equalTo: background.topAnchor, constant: 14),
 			field.leadingAnchor.constraint(equalTo: background.leadingAnchor, constant: 14),
 			field.trailingAnchor.constraint(equalTo: background.trailingAnchor, constant: -14),
-			scroll.topAnchor.constraint(equalTo: field.bottomAnchor, constant: 8),
+			filters.topAnchor.constraint(equalTo: field.bottomAnchor, constant: 8),
+			filters.leadingAnchor.constraint(equalTo: background.leadingAnchor, constant: 14),
 			scroll.leadingAnchor.constraint(equalTo: background.leadingAnchor, constant: 6),
 			scroll.trailingAnchor.constraint(equalTo: background.trailingAnchor, constant: -6),
 			scroll.bottomAnchor.constraint(equalTo: background.bottomAnchor, constant: -6),
 			empty.centerXAnchor.constraint(equalTo: scroll.centerXAnchor),
 			empty.centerYAnchor.constraint(equalTo: scroll.centerYAnchor),
 		])
+		scroll.topAnchor.constraint(equalTo: (mode == .everything ? filters : field).bottomAnchor, constant: mode == .everything ? 6 : 8).isActive = true
 		search()
 	}
 
@@ -337,8 +362,36 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 	private func show(_ found: [Row], empty message: String, from source: Source) {
 		guard mode == .everything else { return show(found, empty: message) }
 		sections[source] = found
-		let all = (sections[.files] ?? []).prefix(8) + (sections[.symbols] ?? []).prefix(8) + (sections[.actions] ?? []).prefix(6)
-		show(Array(all), empty: field.stringValue.isEmpty ? Strings.quickOpen.typeToSearch : Strings.quickOpen.noMatches)
+		showSections()
+	}
+
+	/// The tab chosen in Search Everywhere: nil for All.
+	private var filter: Source? {
+		filters.selectedSegment > 0 ? Source(rawValue: filters.selectedSegment - 1) : nil
+	}
+
+	/// All lists a few results of every source, a tab all of its source.
+	private func showSections() {
+		func tagged(_ source: Source, _ limit: Int) -> [Row] {
+			(sections[source] ?? []).prefix(limit).map { row in
+				var row = row
+				row.category = source.title
+				return row
+			}
+		}
+		let list = filter.map { tagged($0, 100) } ?? tagged(.files, 8) + tagged(.symbols, 8) + tagged(.actions, 6)
+		show(list, empty: field.stringValue.isEmpty ? Strings.quickOpen.typeToSearch : Strings.quickOpen.noMatches)
+	}
+
+	@objc private func filterChanged(_ sender: Any?) {
+		showSections()
+		makeFirstResponder(field)
+	}
+
+	private func cycleFilter(_ delta: Int) {
+		let count = filters.segmentCount
+		filters.selectedSegment = (filters.selectedSegment + delta + count) % count
+		filterChanged(nil)
 	}
 
 	private func show(_ found: [Row], empty message: String) {
@@ -351,7 +404,8 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		empty.stringValue = message
 		empty.isHidden = !found.isEmpty
 		let rows = CGFloat(min(max(found.count, 1), Self.maxRows))
-		let height = 14 + field.fittingSize.height + 8 + rows * Self.rowHeight + 6
+		let filtersHeight = mode == .everything ? filters.fittingSize.height + 6 : 0
+		let height = 14 + field.fittingSize.height + 8 + filtersHeight + rows * Self.rowHeight + 6
 		var f = frame
 		f.origin.y += f.height - height
 		f.size.height = height
@@ -376,6 +430,8 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		case #selector(NSResponder.moveDown(_:)): moveSelection(1)
 		case #selector(NSResponder.insertNewline(_:)): openSelected(nil)
 		case #selector(NSResponder.cancelOperation(_:)): close()
+		case #selector(NSResponder.insertTab(_:)) where mode == .everything: cycleFilter(1)
+		case #selector(NSResponder.insertBacktab(_:)) where mode == .everything: cycleFilter(-1)
 		default: return false
 		}
 		return true
@@ -415,6 +471,8 @@ private final class QuickOpenCell: NSTableCellView {
 	private let icon = NSImageView()
 	private let name = NSTextField(labelWithString: "")
 	private let folder = NSTextField(labelWithString: "")
+	/// The kind of result at the right (Search Everywhere).
+	private let category = NSTextField(labelWithString: "")
 
 	init() {
 		super.init(frame: .zero)
@@ -422,7 +480,10 @@ private final class QuickOpenCell: NSTableCellView {
 		folder.lineBreakMode = .byTruncatingMiddle
 		folder.font = MinorMetrics.detailFont
 		folder.textColor = .secondaryLabelColor
-		for v in [icon, name, folder] as [NSView] {
+		category.font = MinorMetrics.detailFont
+		category.textColor = .tertiaryLabelColor
+		category.setContentCompressionResistancePriority(.required, for: .horizontal)
+		for v in [icon, name, folder, category] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			addSubview(v)
 		}
@@ -432,10 +493,12 @@ private final class QuickOpenCell: NSTableCellView {
 			icon.widthAnchor.constraint(equalToConstant: 24),
 			icon.heightAnchor.constraint(equalToConstant: 24),
 			name.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 8),
-			name.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -8),
+			category.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
+			category.centerYAnchor.constraint(equalTo: centerYAnchor),
+			name.trailingAnchor.constraint(lessThanOrEqualTo: category.leadingAnchor, constant: -8),
 			name.topAnchor.constraint(equalTo: topAnchor, constant: 2),
 			folder.leadingAnchor.constraint(equalTo: name.leadingAnchor),
-			folder.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -8),
+			folder.trailingAnchor.constraint(lessThanOrEqualTo: category.leadingAnchor, constant: -8),
 			folder.topAnchor.constraint(equalTo: name.bottomAnchor),
 		])
 		imageView = icon
@@ -464,6 +527,7 @@ private final class QuickOpenCell: NSTableCellView {
 		}
 		name.attributedStringValue = text
 		folder.stringValue = row.detail
+		category.stringValue = row.category
 		setAccessibilityLabel(row.detail.isEmpty ? row.title : row.title + ", " + row.detail)
 	}
 }
