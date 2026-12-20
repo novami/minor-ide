@@ -1080,7 +1080,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "La lista de archivos del panel Git cambia de ancho arrastrando su borde.\nLa vista previa de un archivo se abre en una ventana aparte.\nLas flechas saltan entre los cambios de la vista previa.\nQuitar todo saca todos los archivos del próximo commit.\nFetch, Pull y Push tienen iconos.",
+		"notes": "Abrir una carpeta, un archivo o un repositorio clonado vuelve a funcionar, en 0.9.0 no aparecía la ventana del proyecto.\nLa ventana de bienvenida se cierra en cuanto se abre el proyecto.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",

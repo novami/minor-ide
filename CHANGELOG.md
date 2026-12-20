@@ -2,6 +2,10 @@
 
 All notable changes are listed here.
 
+## 0.9.1 - 2026-12-20
+
+- Fixed: opening a folder, a file or a cloned repository works again, in 0.9.0 the project window did not appear.
+
 ## 0.9.0 - 2026-12-19
 
 - The right panel has the same sidebar look as the left one, opaque and without the line at its left edge.
