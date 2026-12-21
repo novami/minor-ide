@@ -205,7 +205,14 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 			guard check === token else { return }
 			var result: Result<Data, GitFailure> = .failure(GitFailure(message: ""))
 			if let git, isAllowed() {
-				result = await Task.detached(priority: .userInitiated) { git.reachRemote(url, in: root, cancel: token) }.value
+				let reach: @Sendable () -> Result<Data, GitFailure> = { git.reachRemote(url, in: root, cancel: token) }
+				result = await Task.detached(priority: .userInitiated, operation: reach).value
+				// An SSH server not known yet: ask about its key and try once more.
+				if case .failure(let failure) = result, failure.message.contains("Host key verification failed"),
+				   let login = SSHLogin(gitAddress: url), check === token,
+				   await trustHost(login, environment: git.environment, cancel: token), isAllowed() {
+					result = await Task.detached(priority: .userInitiated, operation: reach).value
+				}
 			}
 			// Cancelled, or another sheet is open by now.
 			guard check === token else { return }
@@ -215,11 +222,21 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 			case .success:
 				window.endSheet(form.sheet, returnCode: .alertFirstButtonReturn)
 			case .failure(let failure):
-				let line = failure.message.split(whereSeparator: \.isNewline).first.map(String.init)
+				let line = failure.message.split(whereSeparator: \.isNewline)
+					// A changed key is reported in a frame of "@".
+					.first { !$0.hasPrefix("@") }.map(String.init)
 				form.problem.stringValue = line.map { Strings.remotes.unreachable(message: $0) } ?? Strings.remotes.noAnswer
 				form.problem.toolTip = failure.message
 			}
 		}
+	}
+
+	private func trustHost(_ login: SSHLogin, environment: [String: String], cancel: CancelToken) async -> Bool {
+		let sheet = form?.sheet
+		let trusted = try? await SSHForward.trustHost(login, environment: environment, cancel: cancel) { prompt in
+			await SSHPromptAlert.ask(prompt, connection: login.host, over: sheet) != nil
+		}
+		return trusted ?? false
 	}
 
 	private func setChecking(_ checking: Bool) {

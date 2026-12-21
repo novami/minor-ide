@@ -26,6 +26,14 @@ final class SSHPromptTests: XCTestCase {
 		XCTAssertNil(SSHRoute(hops: [jump, .init(account: "me@jump", port: "23")]).key("q"))
 	}
 
+	func testReadsTheLoginOfAGitAddress() {
+		let ssh = SSHLogin(gitAddress: "ssh://git@example.invalid:2222/team/app.git")
+		XCTAssertEqual([ssh?.host, ssh?.user], ["example.invalid", "git"])
+		XCTAssertEqual(ssh?.port, 2222)
+		XCTAssertEqual(SSHLogin(gitAddress: "work:team/app.git")?.host, "work")
+		XCTAssertNil(SSHLogin(gitAddress: "https://example.invalid/app.git"))
+	}
+
 	func testBuildsArguments() throws {
 		let tunnel = DatabaseConnection.SSHTunnel(host: "-oProxyCommand=x", user: "me")
 		let arguments = try SSHForward.arguments(tunnel, socket: "/tmp/s", host: "::1", port: 5432)
@@ -209,6 +217,26 @@ final class SSHForwardTests: XCTestCase {
 		XCTAssertNotNil(nowhere.channelFailure)
 		refused.cancel()
 		nowhere.close()
+	}
+
+	func testAddsAnUnknownHostKeyOnlyWhenConfirmed() async throws {
+		let login = try XCTUnwrap(SSHLogin(gitAddress: "git@127.0.0.1:team/app.git"))
+		let known = folder.appendingPathComponent("known_hosts").path
+		func trust(_ answer: Bool) async throws -> Bool {
+			try await SSHForward.trustHost(login, environment: [:], cancel: CancelToken(), executable: wrapper) {
+				XCTAssertEqual($0.kind, .hostKey)
+				return answer
+			}
+		}
+		let declined = try await trust(false)
+		XCTAssertFalse(declined)
+		XCTAssertFalse(FileManager.default.fileExists(atPath: known))
+		let confirmed = try await trust(true)
+		XCTAssertTrue(confirmed)
+		XCTAssertTrue(try String(contentsOfFile: known, encoding: .utf8).contains("ssh-ed25519"))
+		// Known by now, nothing is asked.
+		let again = try await trust(true)
+		XCTAssertFalse(again)
 	}
 
 	func testSharedConnectionRunsCommandsAndEnds() async throws {
