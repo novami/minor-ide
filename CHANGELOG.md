@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.11.0 - 2026-12-21
 
 - Git › Push To… pushes the current branch to a chosen remote and branch, and can set it as the upstream.
 - Push has the shortcut ⇧⌘K in the standard keymap too.

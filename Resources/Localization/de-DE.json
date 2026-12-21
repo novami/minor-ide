@@ -1128,7 +1128,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Git › Mit Git Blame annotieren zeigt, wer welche Zeile geändert hat.\nÜberall suchen (zweimal Shift) findet Dateien, Symbole und Befehle.\nDie Typhierarchie (⌃H) zeigt Eltern und Nachfahren eines PHP-Typs.\nPHP debuggen mit Xdebug 3, samt Prüfung der Einrichtung.\nIn den Einstellungen lassen sich die Tastenkürzel von PhpStorm wählen.",
+		"notes": "Git › Push nach… überträgt einen Branch an das gewählte Remote unter dem gewählten Namen.\nGit › Remotes… fügt Remotes hinzu und entfernt sie.\nPush hat in jeder Tastenbelegung den Kurzbefehl ⇧⌘K.\nEin eingefügter Branchname verliert die Bindestriche am Ende.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",
