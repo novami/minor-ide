@@ -79,6 +79,15 @@ nonisolated public enum GitAddress {
 		return nil
 	}
 
+	/// The address for display: a password or token written into it is left out.
+	public static func withoutSecret(_ address: String) -> String {
+		guard var parts = URLComponents(string: address), let scheme = parts.scheme?.lowercased(),
+		      parts.password != nil || scheme.hasPrefix("http") && parts.user != nil else { return address }
+		if scheme.hasPrefix("http") { parts.user = nil }
+		parts.password = nil
+		return parts.string ?? address
+	}
+
 	/// "https://host/owner/repo.git" → "repo".
 	public static func folderName(for address: String) -> String {
 		var s = address.trimmingCharacters(in: .whitespaces)

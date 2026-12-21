@@ -66,6 +66,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private var compareWindows: [CompareWindow] = []
 	private var conflictWindows: [ConflictWindow] = []
 	private var stashWindow: StashWindow?
+	private(set) var remotesWindow: RemotesWindow?
 	private var cherryPickWindow: CherryPickWindow?
 	private var rebaseWindow: RebaseWindow?
 
@@ -710,7 +711,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	/// Git › Cherry-Pick…
 	/// Windows that run Git close when the project goes back to Restricted Mode.
 	private func closeCommandWindows() {
-		let windows = [stashWindow?.window, cherryPickWindow?.window, rebaseWindow?.window, previewWindow]
+		let windows = [stashWindow?.window, remotesWindow?.window, cherryPickWindow?.window, rebaseWindow?.window, previewWindow]
 		for window in windows { window?.close() }
 	}
 
@@ -810,6 +811,16 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		stashes.onChange = { [weak self] in self?.refresh() }
 		stashes.onClose = { [weak self] in self?.stashWindow = nil }
 		stashWindow = stashes
+	}
+
+	/// Git › Remotes…
+	@objc func showRemotes(_ sender: Any?) {
+		guard project.isTrusted, isRepository, let root else { return }
+		if let remotesWindow { return remotesWindow.window.makeKeyAndOrderFront(nil) }
+		let remotes = RemotesWindow(root: root)
+		remotes.onChange = { [weak self] in self?.refresh() }
+		remotes.onClose = { [weak self] in self?.remotesWindow = nil }
+		remotesWindow = remotes
 	}
 
 	@objc private func discard(_ sender: Any?) {

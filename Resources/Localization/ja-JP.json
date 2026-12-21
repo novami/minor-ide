@@ -840,6 +840,15 @@
 		"moveClassUnknown": "このプロジェクトのクラス、インターフェース、トレイト、列挙型にカーソルを置いてください。",
 		"someFilesFailed": "一部のファイルを変更できませんでした。"
 	},
+	"remotes": {
+		"addRemote": "リモートを追加",
+		"address": "アドレス（https または ssh）",
+		"none": "このリポジトリにはまだリモートがありません。",
+		"remove": "削除",
+		"removeDetail": "ここに保存されたそのブランチと、それを指す upstream も削除されます。サーバー上は何も変わりません。",
+		"removeQuestion": "リモート「{name}」を削除しますか？",
+		"title": "リモート"
+	},
 	"run": {
 		"noTests": "MinorIDEで実行できるテストがプロジェクトにありません。",
 		"notFound": "{tool}が見つかりません。インストールするか、PATHに追加してください。",

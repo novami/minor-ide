@@ -7,6 +7,7 @@ All notable changes are listed here.
 - Git › Push To… pushes the current branch to a chosen remote and branch, and can set it as the upstream.
 - Push has the shortcut ⇧⌘K in the standard keymap too.
 - A branch name pasted into New Branch loses its trailing hyphens at once.
+- Git › Remotes… lists the remotes of the repository with their addresses, adds one and removes one.
 
 ## 0.10.0 - 2026-12-20
 

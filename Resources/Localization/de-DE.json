@@ -871,6 +871,15 @@
 		"moveClassUnknown": "Setzen Sie den Cursor auf eine Klasse, ein Interface, einen Trait oder ein Enum dieses Projekts.",
 		"someFilesFailed": "Einige Dateien konnten nicht geändert werden."
 	},
+	"remotes": {
+		"addRemote": "Remote hinzufügen",
+		"address": "Adresse (https oder ssh)",
+		"none": "Das Repository hat noch kein Remote.",
+		"remove": "Entfernen",
+		"removeDetail": "Die lokal gespeicherten Branches und die darauf zeigenden Upstreams werden ebenfalls entfernt. Auf dem Server ändert sich nichts.",
+		"removeQuestion": "Remote „{name}“ entfernen?",
+		"title": "Remotes"
+	},
 	"run": {
 		"noTests": "Das Projekt enthält keine Tests, die MinorIDE ausführen kann.",
 		"notFound": "{tool} nicht gefunden. Installieren Sie es oder fügen Sie es Ihrem PATH hinzu.",
