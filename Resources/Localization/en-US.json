@@ -1050,6 +1050,15 @@
 		"moveClassUnknown": "Place the caret on a class, interface, trait or enum of this project.",
 		"someFilesFailed": "Some files could not be changed."
 	},
+	"remotes": {
+		"addRemote": "Add Remote",
+		"address": "Address (https or ssh)",
+		"none": "The repository has no remote yet.",
+		"remove": "Remove",
+		"removeDetail": "Its branches kept here and the upstreams pointing to them are removed too. Nothing changes on the server.",
+		"removeQuestion": "Remove the remote “{name}”?",
+		"title": "Remotes"
+	},
 	"run": {
 		"menu": "Run",
 		"noTests": "The project has no tests that MinorIDE can run.",

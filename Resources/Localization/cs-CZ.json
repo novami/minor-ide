@@ -933,6 +933,15 @@
 		"moveClassUnknown": "Umístěte kurzor na třídu, rozhraní, trait nebo enum tohoto projektu.",
 		"someFilesFailed": "Některé soubory nešlo změnit."
 	},
+	"remotes": {
+		"addRemote": "Přidat vzdálený repozitář",
+		"address": "Adresa (https nebo ssh)",
+		"none": "Repozitář zatím nemá žádný vzdálený repozitář.",
+		"remove": "Odebrat",
+		"removeDetail": "Odeberou se i jeho místně uložené větve a upstreamy, které na ně ukazují. Na serveru se nic nezmění.",
+		"removeQuestion": "Odebrat vzdálený repozitář „{name}“?",
+		"title": "Vzdálené repozitáře"
+	},
 	"run": {
 		"noTests": "Projekt nemá testy, které MinorIDE umí spustit.",
 		"notFound": "Program {tool} nebyl nalezen. Nainstalujte ho nebo ho přidejte do PATH.",

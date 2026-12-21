@@ -933,6 +933,15 @@
 		"moveClassUnknown": "Ustaw kursor na klasie, interfejsie, trait lub enum tego projektu.",
 		"someFilesFailed": "Nie udało się zmienić niektórych plików."
 	},
+	"remotes": {
+		"addRemote": "Dodaj zdalne repozytorium",
+		"address": "Adres (https lub ssh)",
+		"none": "Repozytorium nie ma jeszcze zdalnego repozytorium.",
+		"remove": "Usuń",
+		"removeDetail": "Zostaną też usunięte zapisane tu jego gałęzie i wskazujące na nie upstreamy. Na serwerze nic się nie zmieni.",
+		"removeQuestion": "Usunąć zdalne repozytorium „{name}”?",
+		"title": "Zdalne repozytoria"
+	},
 	"run": {
 		"noTests": "Projekt nie ma testów, które MinorIDE potrafi uruchomić.",
 		"notFound": "Nie znaleziono {tool}. Zainstaluj go lub dodaj do PATH.",

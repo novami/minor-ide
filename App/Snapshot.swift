@@ -18,8 +18,8 @@ import AppKit
 //        MINORIDE_OPEN=<file>:<file> and MINORIDE_TABS=1 with MINORIDE_INSPECTOR open tabs, switch and
 //        close the saved ones
 //        MINORIDE_GIT_PANEL=<changed file> with --snapshot <png> <repository> shows the Git section, clicks
-//        a check box, types in the preview, opens the untracked group and the New Branch and Push To sheets, saving
-//        <png>-1.png to -6.png.
+//        a check box, types in the preview, opens the untracked group and the New Branch and Push To sheets and Remotes, saving
+//        <png>-1.png to -7.png.
 //        MINORIDE_XDEBUG=1|2 with --snapshot <png> <folder> saves the Xdebug section after its checks (2 also verifies)
 //        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
 //        MINORIDE_QUICKOPEN_MODE=symbols|actions|everything uses Go to Symbol or Find Action instead
@@ -267,6 +267,14 @@ extension AppDelegate {
 		try? rep.representation(using: .png, properties: [:])?
 			.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-6.png")))
 		doc.window.endSheet(push, returnCode: .cancel)
+		wait()
+		project.git.showRemotes(nil)
+		wait()
+		guard let remotes = project.git.remotesWindow?.window.contentView,
+		      let list = remotes.bitmapImageRepForCachingDisplay(in: remotes.bounds) else { return print("no remotes") }
+		remotes.cacheDisplay(in: remotes.bounds, to: list)
+		try? list.representation(using: .png, properties: [:])?
+			.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-7.png")))
 	}
 
 	/// MINORIDE_GIT=<changed file at the root of a repository> opens Repository History, Interactive

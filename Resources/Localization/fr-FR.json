@@ -872,6 +872,15 @@
 		"moveClassUnknown": "Placez le curseur sur une classe, une interface, un trait ou une énumération de ce projet.",
 		"someFilesFailed": "Certains fichiers n’ont pas pu être modifiés."
 	},
+	"remotes": {
+		"addRemote": "Ajouter un dépôt distant",
+		"address": "Adresse (https ou ssh)",
+		"none": "Le dépôt n’a pas encore de dépôt distant.",
+		"remove": "Supprimer",
+		"removeDetail": "Ses branches conservées ici et les upstreams qui les désignent sont aussi supprimés. Rien ne change sur le serveur.",
+		"removeQuestion": "Supprimer le dépôt distant « {name} » ?",
+		"title": "Dépôts distants"
+	},
 	"run": {
 		"noTests": "Le projet ne contient aucun test que MinorIDE puisse exécuter.",
 		"notFound": "{tool} introuvable. Installez-le ou ajoutez-le à votre PATH.",

@@ -1054,6 +1054,15 @@ nonisolated extension L10n {
 			"moveClassUnknown": "Place the caret on a class, interface, trait or enum of this project.",
 			"someFilesFailed": "Some files could not be changed."
 		},
+		"remotes": {
+			"addRemote": "Add Remote",
+			"address": "Address (https or ssh)",
+			"none": "The repository has no remote yet.",
+			"remove": "Remove",
+			"removeDetail": "Its branches kept here and the upstreams pointing to them are removed too. Nothing changes on the server.",
+			"removeQuestion": "Remove the remote “{name}”?",
+			"title": "Remotes"
+		},
 		"run": {
 			"menu": "Run",
 			"noTests": "The project has no tests that MinorIDE can run.",
@@ -2289,6 +2298,15 @@ nonisolated public enum Strings {
 		public static func moveClassTitle(name: some CustomStringConvertible) -> String { L10n.string("refactor.moveClassTitle", ["name": .text(String(describing: name))]) }
 		public static var moveClassUnknown: String { L10n.string("refactor.moveClassUnknown") }
 		public static var someFilesFailed: String { L10n.string("refactor.someFilesFailed") }
+	}
+	nonisolated public enum remotes {
+		public static var addRemote: String { L10n.string("remotes.addRemote") }
+		public static var address: String { L10n.string("remotes.address") }
+		public static var none: String { L10n.string("remotes.none") }
+		public static var remove: String { L10n.string("remotes.remove") }
+		public static var removeDetail: String { L10n.string("remotes.removeDetail") }
+		public static func removeQuestion(name: some CustomStringConvertible) -> String { L10n.string("remotes.removeQuestion", ["name": .text(String(describing: name))]) }
+		public static var title: String { L10n.string("remotes.title") }
 	}
 	nonisolated public enum run {
 		public static var menu: String { L10n.string("run.menu") }

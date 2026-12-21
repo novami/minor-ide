@@ -22,6 +22,11 @@ nonisolated public struct GitChange: Equatable, Sendable {
 	public var canDiscard: Bool { kind != .conflicted && !isSubmodule && !path.hasSuffix("/") }
 }
 
+nonisolated public struct GitRemote: Equatable, Sendable {
+	public let name: String
+	public let address: String
+}
+
 nonisolated public struct GitStatus: Equatable, Sendable {
 	public var changes: [GitChange] = []
 	/// Nil with a detached HEAD.
@@ -341,6 +346,25 @@ nonisolated extension GitTool {
 	                 cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
 		checked(["push", "-q"] + (setUpstream ? ["-u"] : []) + ["--", remote, "refs/heads/" + branch + ":refs/heads/" + target],
 		        in: root, timeout: 600, cancel: cancel)
+	}
+
+	/// The remotes with the address they are fetched from.
+	public func remoteList(in root: URL) -> [GitRemote] {
+		guard let out = try? checked(["remote", "-v"], in: root).get() else { return [] }
+		return String(decoding: out, as: UTF8.self).split(separator: "\n").compactMap { line in
+			let parts = line.split(separator: "\t", maxSplits: 1)
+			guard parts.count == 2, let end = parts[1].range(of: " (fetch)") else { return nil }
+			return GitRemote(name: String(parts[0]), address: String(parts[1][..<end.lowerBound]))
+		}
+	}
+
+	public func addRemote(_ name: String, address: String, in root: URL) -> Result<Data, GitFailure> {
+		checked(["remote", "add", "--", name, address], in: root)
+	}
+
+	/// Also drops the remote's branches kept here and the upstreams that point to them.
+	public func removeRemote(_ name: String, in root: URL) -> Result<Data, GitFailure> {
+		checked(["remote", "remove", "--", name], in: root)
 	}
 
 	public func lastMessage(in root: URL) -> String? {
