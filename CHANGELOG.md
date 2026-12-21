@@ -2,6 +2,10 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- Clone, Fetch, Pull and Push ask about the key of an SSH server not in `known_hosts` yet and add it once confirmed.
+
 ## 0.12.0 - 2026-12-21
 
 - Git › Remotes… edits the name and the address of a remote, in a smaller window.

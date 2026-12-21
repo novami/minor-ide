@@ -348,6 +348,17 @@ nonisolated extension GitTool {
 		        in: root, timeout: 600, cancel: cancel)
 	}
 
+	/// Every address the remotes are fetched from or pushed to, each once.
+	public func remoteAddresses(in root: URL) -> [String] {
+		guard let out = try? checked(["remote", "-v"], in: root).get() else { return [] }
+		let addresses = String(decoding: out, as: UTF8.self).split(separator: "\n").compactMap { line -> String? in
+			let parts = line.split(separator: "\t", maxSplits: 1)
+			guard parts.count == 2, let end = parts[1].range(of: " (", options: .backwards) else { return nil }
+			return String(parts[1][..<end.lowerBound])
+		}
+		return addresses.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+	}
+
 	/// The remotes with the address they are fetched from.
 	public func remoteList(in root: URL) -> [GitRemote] {
 		guard let out = try? checked(["remote", "-v"], in: root).get() else { return [] }

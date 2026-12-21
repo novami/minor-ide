@@ -167,14 +167,21 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 			guard let git = await ToolsModel.shared.gitTool() else {
 				return finish(nil, error: Strings.clone.gitNotInstalled, destination: destination)
 			}
-			let result = await Task.detached(priority: .userInitiated) {
+			let clone: @Sendable () -> ToolProcess.Output? = {
 				// No hooks or transports that run commands; "--" so the address is never an option.
 				git.run(["-c", "protocol.ext.allow=never", "-c", "core.hooksPath=/dev/null", "clone", "--progress", "--", url, destination.path],
 				        in: parent, timeout: 3600, onStderr: { data in
 				        	let text = String(decoding: data, as: UTF8.self)
 				        	Task { @MainActor in sink.owner?.showProgress(text) }
 				        }, cancel: token)
-			}.value
+			}
+			var result = await Task.detached(priority: .userInitiated, operation: clone).value
+			// An SSH server not known yet: ask about its key and try once more.
+			if let failed = result, failed.status != 0, !token.isCancelled,
+			   String(decoding: failed.stderr, as: UTF8.self).contains(SSHPromptAlert.unknownHostKey),
+			   await SSHPromptAlert.trustHosts(of: [url], environment: git.environment, cancel: token, over: panel) {
+				result = await Task.detached(priority: .userInitiated, operation: clone).value
+			}
 			let error: String? = switch result {
 			case nil: Strings.clone.gitNotStarted
 			case let r? where r.status != 0:
