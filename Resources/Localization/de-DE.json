@@ -1133,7 +1133,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "In einem Worktree oder Submodul bemerkt der Git-Bereich git add.\nEr bemerkt auch einen Commit außerhalb der App.\nPush nach… behält Akzente und Zeichen wie # im angebotenen Branchnamen.",
+		"notes": "Git › Remotes… ändert Name und Adresse eines Remotes.\nEine neue Adresse wird nur gespeichert, wenn der Server antwortet.\nDer Schlüssel eines unbekannten SSH-Servers wird nach Bestätigung hinzugefügt.\nRemotes zeigen das Favicon ihres Servers.\nMenüs und der Git-Bereich haben Symbole.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",
