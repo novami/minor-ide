@@ -1180,7 +1180,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Otwieranie folderu, pliku lub sklonowanego repozytorium znów działa, w wersji 0.9.0 okno projektu się nie pojawiało.\nOkno powitalne zamyka się, gdy tylko projekt się otworzy.",
+		"notes": "Git › Adnotuj przez Git Blame pokazuje, kto zmienił każdy wiersz.\nSzukaj wszędzie (dwa razy Shift) znajduje pliki, symbole i polecenia.\nHierarchia typów (⌃H) pokazuje rodziców i potomków typu PHP.\nDebugowanie PHP przez Xdebug 3 ze sprawdzeniem jego konfiguracji.\nW ustawieniach można wybrać skróty klawiszowe z PhpStorma.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",

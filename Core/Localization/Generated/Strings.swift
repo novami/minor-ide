@@ -1307,7 +1307,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Opening a folder, a file or a cloned repository works again, in 0.9.0 the project window did not appear.\nThe welcome window closes as soon as the project opens.",
+			"notes": "Git › Annotate with Git Blame shows who changed each line.\nSearch Everywhere (Shift twice) finds files, symbols and commands.\nType Hierarchy (⌃H) shows the parents and descendants of a PHP type.\nPHP debugging with Xdebug 3, including a check of its setup.\nSettings offer the PhpStorm keyboard shortcuts.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
