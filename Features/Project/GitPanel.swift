@@ -520,7 +520,8 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		field.setAccessibilityLabel(Strings.git.branchName)
 		let filter = BranchNameFilter()
 		field.delegate = filter
-		filter.previous = field.stringValue
+		let suggested = field.stringValue
+		filter.previous = suggested
 		let target = NSStackView(views: [remotes, NSTextField(labelWithString: "/"), field])
 		field.widthAnchor.constraint(equalToConstant: 200).isActive = true
 		let upstream = NSButton(checkboxWithTitle: Strings.git.setUpstream, target: nil, action: nil)
@@ -544,7 +545,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		alert.beginSheetModal(for: window) { [weak self] response in
 			// The filter lives as long as the sheet.
 			_ = filter
-			let name = GitBranchName.sanitized(field.stringValue)
+			let name = GitBranchName.chosen(field.stringValue, suggested: suggested)
 			guard response == .alertFirstButtonReturn, !name.isEmpty, let remote = remotes.titleOfSelectedItem, let self else { return }
 			let setUpstream = upstream.state == .on && name == branch
 			perform(Strings.git.pushing) { $0.push(branch, to: remote, branch: name, setUpstream: setUpstream, in: $1, cancel: $2) }
@@ -818,6 +819,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		guard project.isTrusted, isRepository, let root else { return }
 		if let remotesWindow { return remotesWindow.window.makeKeyAndOrderFront(nil) }
 		let remotes = RemotesWindow(root: root)
+		remotes.isAllowed = { [weak self] in self?.project.isTrusted == true }
 		remotes.onChange = { [weak self] in self?.refresh() }
 		remotes.onClose = { [weak self] in self?.remotesWindow = nil }
 		remotesWindow = remotes

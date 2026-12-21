@@ -317,6 +317,8 @@ final class GitBranchNameTests: XCTestCase {
 		XCTAssertEqual(GitBranchName.sanitized("  Úprava (příliš) žlutého _- kůňě!\n"), "Uprava-prilis-zluteho-kune")
 		XCTAssertEqual(GitBranchName.sanitized("/feature//-x..y.lock"), "feature/x.y")
 		XCTAssertEqual(GitBranchName.sanitized("fix -", final: false), "fix-")
+		XCTAssertEqual(GitBranchName.chosen("úprava#1", suggested: "úprava#1"), "úprava#1")
+		XCTAssertEqual(GitBranchName.chosen("úprava 2", suggested: "úprava"), "uprava-2")
 		XCTAssertFalse(GitBranchName.isPaste(from: "fix", to: "fix-"))
 		XCTAssertTrue(GitBranchName.isPaste(from: "", to: "fix - "))
 		XCTAssertTrue(GitBranchName.isPaste(from: "main", to: "fix-"))
