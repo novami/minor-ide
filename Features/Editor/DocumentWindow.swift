@@ -1216,7 +1216,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		alert.beginSheetModal(for: window) { [weak self] response in
 			guard response == .alertFirstButtonReturn, let self else { return }
 			project.rename(field.stringValue)
-			self.updateTitle()
+			// Every window of the project shows the name, not only this one.
+			(NSApp.delegate as? AppDelegate)?.documents.filter { $0.project === project }.forEach { $0.updateTitle() }
 		}
 	}
 
@@ -1236,7 +1237,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		let isConsole = isSQL && doc.url == nil
 		let name = isConsole ? Strings.database.sqlConsole : doc.url?.lastPathComponent ?? project?.name ?? Strings.window.untitled
 		updateSQLBar(isSQL)
-		window.title = name
+		// Only the Dock menu, the Window menu and Mission Control show this, to tell projects apart.
+		window.title = project.map { doc.url == nil && !isConsole ? $0.name : "\($0.name) — \(name)" } ?? name
 		titleLabel.stringValue = name
 		titleLabel.toolTip = doc.url?.path ?? project?.url.path
 		statusBar.update()
