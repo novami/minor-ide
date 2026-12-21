@@ -2,6 +2,11 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- Git › Remotes… edits the name and the address of a remote, in a smaller window.
+- Menus, context menus, the buttons of the Git section and empty panels have icons.
+
 ## 0.11.1 - 2026-12-21
 
 - Fixed: in a Git worktree or submodule the Git section did not notice `git add` or a commit made outside the application, so an added file stayed among the unversioned ones.

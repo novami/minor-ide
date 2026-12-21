@@ -110,6 +110,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			item.target = self
 			item.representedObject = format
 		}
+		MenuIcons.apply(to: menu)
 		table.menu = menu
 		let scroll = resultScroll
 		scroll.documentView = table

@@ -144,8 +144,9 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		branchButton.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		branchButton.setAccessibilityLabel(Strings.git.branch)
 		branchButton.setContentCompressionResistancePriority(.defaultLow + 1, for: .horizontal)
-		for (button, symbol) in [(fetchButton, "arrow.triangle.2.circlepath"), (pullButton, "arrow.down.to.line"),
-		                         (pushButton, "arrow.up.to.line")] {
+		for (button, symbol) in [(fetchButton, MenuIcons.fetch), (pullButton, "arrow.down.to.line"),
+		                         (pushButton, "arrow.up.to.line"), (stageAllButton, "plus.square"),
+		                         (unstageAllButton, "minus.square"), (commitButton, "checkmark")] {
 			button.image = NSImage.symbol(symbol, nil)
 			button.imagePosition = .imageLeading
 		}
@@ -619,6 +620,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			menu.addItem(.separator())
 			_ = add(Strings.cherryPick.abort, #selector(abortCherryPick(_:)))
 		}
+		MenuIcons.apply(to: menu)
 		branchButton.menu = menu
 	}
 
@@ -898,6 +900,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		add(Strings.git.unstage, #selector(unstageItem(_:)), enabled: !busy && changes.contains { $0.staging != .none })
 		menu.addItem(.separator())
 		add(Strings.git.discard.withEllipsis, #selector(discard(_:)), enabled: !busy && changes.contains(where: \.canDiscard))
+		MenuIcons.apply(to: menu)
 	}
 
 	@objc private func stageItem(_ sender: Any?) { stage(targetChanges.filter { $0.staging != .full }) }

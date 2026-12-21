@@ -936,6 +936,8 @@
 	"remotes": {
 		"addRemote": "Dodaj zdalne repozytorium",
 		"address": "Adres (https lub ssh)",
+		"edit": "Edytuj…",
+		"editRemote": "Edytuj zdalne repozytorium",
 		"none": "Repozytorium nie ma jeszcze zdalnego repozytorium.",
 		"remove": "Usuń",
 		"removeDetail": "Zostaną też usunięte zapisane tu jego gałęzie i wskazujące na nie upstreamy. Na serwerze nic się nie zmieni.",

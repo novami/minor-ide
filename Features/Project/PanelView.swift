@@ -138,7 +138,8 @@ final class PanelView: NSView {
 				content.trailingAnchor.constraint(equalTo: body.trailingAnchor),
 			])
 		} else {
-			let empty = Self.emptyState(title: sections[index].emptyTitle, text: sections[index].emptyText)
+			let empty = Self.emptyState(title: sections[index].emptyTitle, text: sections[index].emptyText,
+			                           symbol: sections[index].symbol)
 			empty.translatesAutoresizingMaskIntoConstraints = false
 			body.addSubview(empty)
 			NSLayoutConstraint.activate([
@@ -162,7 +163,8 @@ final class PanelView: NSView {
 	@objc private func picked(_ sender: NSSegmentedControl) { select(sender.selectedSegment) }
 
 	/// An empty state: what belongs here and, optionally, a button that adds it.
-	static func emptyState(title titleText: String, text emptyText: String, button: NSButton? = nil) -> NSView {
+	static func emptyState(title titleText: String, text emptyText: String, symbol: String? = nil,
+	                       button: NSButton? = nil) -> NSView {
 		let title = NSTextField(labelWithString: titleText)
 		title.font = .systemFont(ofSize: NSFont.systemFontSize + 2, weight: .semibold)
 		title.textColor = .secondaryLabelColor
@@ -173,6 +175,13 @@ final class PanelView: NSView {
 		stack.orientation = .vertical
 		stack.alignment = .centerX
 		stack.spacing = 4
+		if let symbol {
+			let icon = NSImageView(image: NSImage.symbol(symbol, nil))
+			icon.symbolConfiguration = .init(pointSize: 30, weight: .regular)
+			icon.contentTintColor = .tertiaryLabelColor
+			stack.insertArrangedSubview(icon, at: 0)
+			stack.setCustomSpacing(10, after: icon)
+		}
 		if let button {
 			stack.addArrangedSubview(button)
 			stack.setCustomSpacing(12, after: text)

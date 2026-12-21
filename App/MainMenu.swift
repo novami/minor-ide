@@ -249,6 +249,7 @@ enum MainMenu {
 			NSApp.helpMenu = m // AppKit adds the menu search field
 		}
 		Keymap.current.apply(to: main)
+		MenuIcons.apply(to: main)
 		return main
 	}
 }

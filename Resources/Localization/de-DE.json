@@ -874,6 +874,8 @@
 	"remotes": {
 		"addRemote": "Remote hinzufügen",
 		"address": "Adresse (https oder ssh)",
+		"edit": "Bearbeiten …",
+		"editRemote": "Remote bearbeiten",
 		"none": "Das Repository hat noch kein Remote.",
 		"remove": "Entfernen",
 		"removeDetail": "Die lokal gespeicherten Branches und die darauf zeigenden Upstreams werden ebenfalls entfernt. Auf dem Server ändert sich nichts.",

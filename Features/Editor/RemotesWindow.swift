@@ -1,7 +1,7 @@
 import AppKit
 import MinorUI
 
-/// Git › Remotes…: the remotes of the repository with their addresses, to add or remove one.
+/// Git › Remotes…: the remotes of the repository with their addresses, to add, edit or remove one.
 @MainActor
 final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate, NSTextFieldDelegate {
 	let window: NSWindow
@@ -13,20 +13,21 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 	private let root: URL
 	private var remotes: [GitRemote] = []
 	private let table = NSTableView()
-	private let addButton = NSButton(title: Strings.common.add.withEllipsis, target: nil, action: nil)
-	private let removeButton = NSButton(title: Strings.remotes.remove, target: nil, action: nil)
+	private let addButton = NSButton(image: NSImage.symbol("plus", Strings.common.add), target: nil, action: nil)
+	private let removeButton = NSButton(image: NSImage.symbol("minus", Strings.remotes.remove), target: nil, action: nil)
+	private let editButton = NSButton(title: Strings.remotes.edit, target: nil, action: nil)
 	private let emptyLabel = NSTextField(wrappingLabelWithString: Strings.remotes.none)
-	/// The fields of the open Add sheet.
-	private var form: (name: NSTextField, address: NSTextField, problem: NSTextField, confirm: NSButton)?
+	/// The fields of the open Add or Edit sheet.
+	private var form: (name: NSTextField, address: NSTextField, problem: NSTextField, confirm: NSButton, editing: GitRemote?)?
 
 	init(root: URL) {
 		self.root = root
-		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 320),
+		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 180),
 		                  styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
 		super.init()
 		window.title = Strings.remotes.title
 		window.isReleasedWhenClosed = false
-		window.contentMinSize = NSSize(width: 420, height: 220)
+		window.contentMinSize = NSSize(width: 340, height: 160)
 		table.addTableColumn(NSTableColumn(identifier: .init("remote")))
 		table.headerView = nil
 		MinorMetrics.twoLineList.apply(to: table)
@@ -38,34 +39,41 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 		list.hasVerticalScroller = true
 		list.autohidesScrollers = true
 		list.borderType = .bezelBorder
-		for (button, action) in [(addButton, #selector(add(_:))), (removeButton, #selector(remove(_:)))] {
+		table.target = self
+		table.doubleAction = #selector(rowOpened(_:))
+		addButton.toolTip = Strings.common.add
+		removeButton.toolTip = Strings.remotes.remove
+		editButton.image = NSImage.symbol("pencil", nil)
+		editButton.imagePosition = .imageLeading
+		for (button, action) in [(addButton, #selector(add(_:))), (removeButton, #selector(remove(_:))),
+		                         (editButton, #selector(edit(_:)))] {
 			button.target = self
 			button.action = action
 		}
 		emptyLabel.textColor = .secondaryLabelColor
 		emptyLabel.alignment = .center
-		let bar = NSStackView(views: [removeButton, addButton])
+		let bar = NSStackView(views: [addButton, removeButton, editButton])
 		let content = NSView()
 		for view in [list, bar, emptyLabel] as [NSView] {
 			view.translatesAutoresizingMaskIntoConstraints = false
 			content.addSubview(view)
 		}
 		NSLayoutConstraint.activate([
-			list.topAnchor.constraint(equalTo: content.topAnchor, constant: 16),
-			list.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
-			list.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
-			bar.topAnchor.constraint(equalTo: list.bottomAnchor, constant: 12),
-			bar.trailingAnchor.constraint(equalTo: list.trailingAnchor),
-			bar.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -16),
+			list.topAnchor.constraint(equalTo: content.topAnchor, constant: 10),
+			list.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 12),
+			list.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -12),
+			bar.topAnchor.constraint(equalTo: list.bottomAnchor, constant: 8),
+			bar.leadingAnchor.constraint(equalTo: list.leadingAnchor),
+			bar.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -10),
 			emptyLabel.centerXAnchor.constraint(equalTo: list.centerXAnchor),
 			emptyLabel.centerYAnchor.constraint(equalTo: list.centerYAnchor),
-			emptyLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 360)
+			emptyLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 320)
 		])
 		window.contentView = content
 		window.delegate = self
 		window.center()
 		emptyLabel.isHidden = true
-		removeButton.isEnabled = false
+		updateButtons()
 		reload()
 		window.makeKeyAndOrderFront(nil)
 		window.makeFirstResponder(table)
@@ -78,7 +86,7 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 			remotes = await Task.detached(priority: .userInitiated) { git.remoteList(in: root) }.value
 			table.reloadData()
 			emptyLabel.isHidden = !remotes.isEmpty
-			removeButton.isEnabled = table.selectedRow >= 0
+			updateButtons()
 		}
 	}
 
@@ -97,11 +105,23 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 		}
 	}
 
-	@objc private func add(_ sender: Any?) {
-		let name = NSTextField(string: remotes.isEmpty ? "origin" : "")
+	@objc private func add(_ sender: Any?) { ask(nil) }
+
+	@objc private func edit(_ sender: Any?) {
+		if remotes.indices.contains(table.selectedRow) { ask(remotes[table.selectedRow]) }
+	}
+
+	@objc private func rowOpened(_ sender: Any?) {
+		if remotes.indices.contains(table.clickedRow) { ask(remotes[table.clickedRow]) }
+	}
+
+	/// The sheet of a new remote, or of the one being edited.
+	private func ask(_ remote: GitRemote?) {
+		let shown = remote.map { GitAddress.withoutSecret($0.address) } ?? ""
+		let name = NSTextField(string: remote?.name ?? (remotes.isEmpty ? "origin" : ""))
 		name.placeholderString = Strings.common.name
 		name.setAccessibilityLabel(Strings.common.name)
-		let address = NSTextField(string: "")
+		let address = NSTextField(string: shown)
 		address.placeholderString = Strings.remotes.address
 		address.setAccessibilityLabel(Strings.remotes.address)
 		let problem = NSTextField(wrappingLabelWithString: "")
@@ -116,27 +136,38 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 		name.delegate = self
 		address.delegate = self
 		let alert = NSAlert()
-		alert.messageText = Strings.remotes.addRemote
+		alert.messageText = remote == nil ? Strings.remotes.addRemote : Strings.remotes.editRemote
 		alert.accessoryView = stack
-		let confirm = alert.addButton(withTitle: Strings.common.add)
+		let confirm = alert.addButton(withTitle: remote == nil ? Strings.common.add : Strings.common.save)
 		alert.addButton(withTitle: Strings.common.cancel)
-		alert.window.initialFirstResponder = remotes.isEmpty ? address : name
-		form = (name, address, problem, confirm)
+		alert.window.initialFirstResponder = remote != nil || remotes.isEmpty ? address : name
+		form = (name, address, problem, confirm, remote)
 		validate()
 		alert.beginSheetModal(for: window) { [weak self] response in
 			guard let self else { return }
 			form = nil
-			let title = GitBranchName.sanitized(name.stringValue)
+			let typed = name.stringValue
+			// An existing name is kept as it is, even one the sheet would not allow for a new remote.
+			let title = typed == remote?.name ? typed : GitBranchName.sanitized(typed)
 			let url = address.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-			guard response == .alertFirstButtonReturn, !title.isEmpty, GitAddress.isValid(url) else { return }
-			run { $0.addRemote(title, address: url, in: $1) }
+			// An unchanged address is not written back: it may be shortened for display.
+			let changed = url != shown
+			guard response == .alertFirstButtonReturn, !title.isEmpty, !changed || GitAddress.isValid(url) else { return }
+			guard let remote else { return run { $0.addRemote(title, address: url, in: $1) } }
+			guard changed || title != remote.name else { return }
+			run { git, root in
+				var result: Result<Data, GitFailure> = .success(Data())
+				if title != remote.name { result = git.renameRemote(remote.name, to: title, in: root) }
+				if changed, case .success = result { result = git.setRemoteAddress(url, of: title, in: root) }
+				return result
+			}
 		}
 	}
 
 	func controlTextDidChange(_ note: Notification) {
 		if let field = note.object as? NSTextField, field === form?.name {
 			let name = GitBranchName.sanitized(field.stringValue, final: false)
-			if name != field.stringValue { field.stringValue = name }
+			if name != field.stringValue, field.stringValue != form?.editing?.name { field.stringValue = name }
 		}
 		validate()
 	}
@@ -144,9 +175,12 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 	private func validate() {
 		guard let form else { return }
 		let address = form.address.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-		let name = GitBranchName.sanitized(form.name.stringValue)
-		let taken = remotes.contains { $0.name == name }
-		let problem = GitAddress.problem(address)
+		let typed = form.name.stringValue
+		let kept = typed == form.editing?.name
+		let name = kept ? typed : GitBranchName.sanitized(typed)
+		let taken = !kept && remotes.contains { $0.name == name }
+		let unchanged = form.editing.map { address == GitAddress.withoutSecret($0.address) } ?? false
+		let problem = unchanged ? nil : GitAddress.problem(address)
 		form.problem.stringValue = if taken {
 			Strings.common.alreadyExists(name: name)
 		} else if address.isEmpty {
@@ -178,30 +212,68 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 
 	func numberOfRows(in tableView: NSTableView) -> Int { remotes.count }
 
-	func tableViewSelectionDidChange(_ notification: Notification) { removeButton.isEnabled = table.selectedRow >= 0 }
+	func tableViewSelectionDidChange(_ notification: Notification) { updateButtons() }
+
+	/// Remove and Edit, and the pencil of the selected row, follow the selection.
+	private func updateButtons() {
+		let selected = table.selectedRow
+		removeButton.isEnabled = selected >= 0
+		editButton.isEnabled = selected >= 0
+		table.enumerateAvailableRowViews { view, row in
+			(view.view(atColumn: 0) as? RemoteCell)?.pencil.isHidden = row != selected
+		}
+	}
 
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
 		let remote = remotes[row]
-		let name = NSTextField(labelWithString: remote.name)
-		name.font = MinorMetrics.twoLineList.font
-		let address = NSTextField(labelWithString: GitAddress.withoutSecret(remote.address))
-		address.font = MinorMetrics.detailFont
-		address.textColor = .secondaryLabelColor
-		address.lineBreakMode = .byTruncatingMiddle
-		address.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-		let stack = NSStackView(views: [name, address])
+		let cell = RemoteCell(name: remote.name, address: GitAddress.withoutSecret(remote.address))
+		cell.pencil.target = self
+		cell.pencil.action = #selector(edit(_:))
+		cell.pencil.isHidden = row != tableView.selectedRow
+		return cell
+	}
+}
+
+/// A remote's name above its address, between an icon and the pencil of the selected row.
+private final class RemoteCell: NSTableCellView {
+	let pencil = NSButton(image: NSImage.symbol("pencil", Strings.remotes.editRemote), target: nil, action: nil)
+
+	init(name: String, address: String) {
+		super.init(frame: .zero)
+		let icon = NSImageView(image: NSImage.symbol("network", nil))
+		let title = NSTextField(labelWithString: name)
+		title.font = MinorMetrics.twoLineList.font
+		let detail = NSTextField(labelWithString: address)
+		detail.font = MinorMetrics.detailFont
+		detail.textColor = .secondaryLabelColor
+		detail.lineBreakMode = .byTruncatingMiddle
+		detail.toolTip = address
+		detail.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+		let stack = NSStackView(views: [title, detail])
 		stack.orientation = .vertical
 		stack.alignment = .leading
 		stack.spacing = 1
-		stack.translatesAutoresizingMaskIntoConstraints = false
-		let cell = NSTableCellView()
-		cell.addSubview(stack)
+		pencil.isBordered = false
+		pencil.toolTip = Strings.remotes.editRemote
+		for view in [icon, stack, pencil] as [NSView] {
+			view.translatesAutoresizingMaskIntoConstraints = false
+			addSubview(view)
+		}
 		NSLayoutConstraint.activate([
-			stack.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 6),
-			stack.trailingAnchor.constraint(lessThanOrEqualTo: cell.trailingAnchor, constant: -6),
-			stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor)
+			icon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
+			icon.widthAnchor.constraint(equalToConstant: 18),
+			icon.centerYAnchor.constraint(equalTo: centerYAnchor),
+			stack.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 6),
+			stack.trailingAnchor.constraint(lessThanOrEqualTo: pencil.leadingAnchor, constant: -6),
+			stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+			pencil.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+			pencil.widthAnchor.constraint(equalToConstant: 18),
+			pencil.centerYAnchor.constraint(equalTo: centerYAnchor)
 		])
-		cell.textField = name
-		return cell
+		textField = title
+		imageView = icon
 	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError("not supported") }
 }
