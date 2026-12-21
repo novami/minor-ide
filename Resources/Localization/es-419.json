@@ -1128,7 +1128,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Git › Anotar con Git Blame muestra quién cambió cada línea.\nBuscar en todas partes (Shift dos veces) encuentra archivos, símbolos y comandos.\nLa jerarquía de tipos (⌃H) muestra los padres y descendientes de un tipo PHP.\nDepuración de PHP con Xdebug 3, con una comprobación de su configuración.\nLos ajustes ofrecen los atajos de teclado de PhpStorm.",
+		"notes": "Git › Push a… envía una rama al remoto y con el nombre que elijas.\nGit › Remotos… agrega y elimina remotos.\nPush tiene el atajo ⇧⌘K en todos los mapas de teclado.\nUn nombre de rama pegado pierde los guiones finales.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",

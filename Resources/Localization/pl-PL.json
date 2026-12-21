@@ -1196,7 +1196,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Git › Adnotuj przez Git Blame pokazuje, kto zmienił każdy wiersz.\nSzukaj wszędzie (dwa razy Shift) znajduje pliki, symbole i polecenia.\nHierarchia typów (⌃H) pokazuje rodziców i potomków typu PHP.\nDebugowanie PHP przez Xdebug 3 ze sprawdzeniem jego konfiguracji.\nW ustawieniach można wybrać skróty klawiszowe z PhpStorma.",
+		"notes": "Git › Push do… wysyła gałąź do wybranego repozytorium pod wybraną nazwą.\nGit › Zdalne repozytoria… dodaje je i usuwa.\nPush ma skrót ⇧⌘K w każdej mapie klawiszy.\nWklejona nazwa gałęzi traci końcowe myślniki.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
