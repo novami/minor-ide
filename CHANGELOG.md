@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.12.0 - 2026-12-21
 
 - Git › Remotes… edits the name and the address of a remote, in a smaller window.
 - Git › Remotes… asks about the key of an SSH server not in `known_hosts` yet and adds it once confirmed.
