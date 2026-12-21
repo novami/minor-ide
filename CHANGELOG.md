@@ -2,6 +2,10 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- Fixed: in a Git worktree or submodule the Git section did not notice `git add` or a commit made outside the application, so an added file stayed among the unversioned ones.
+
 ## 0.11.0 - 2026-12-21
 
 - Git › Push To… pushes the current branch to a chosen remote and branch, and can set it as the upstream.

@@ -20,6 +20,8 @@ final class Project {
 	/// The checked-out branch, nil in Restricted Mode or outside a repository.
 	private(set) var gitHead: GitHead?
 	private var watcher: FileWatcher?
+	/// The Git directory of a worktree or submodule, which lies outside the folder.
+	private var gitWatcher: FileWatcher?
 	private let trust: ProjectTrust
 	/// Every file of the project, for Open Quickly.
 	let paths: PathIndex
@@ -268,6 +270,17 @@ final class Project {
 
 	private func watch() {
 		watcher = FileWatcher(paths: [url.path]) { [weak self] paths in self?.changed(paths) }
+		guard let git = GitHead.gitDirectory(for: url, within: url), !git.path.hasPrefix(url.standardizedFileURL.path + "/") else { return }
+		gitWatcher = FileWatcher(paths: [git.path]) { [weak self] paths in self?.gitChanged(paths) }
+	}
+
+	/// `git add` or a commit there touches no file of the project.
+	private func gitChanged(_ paths: [String]) {
+		madeGit?.filesChanged()
+		if paths.contains(where: { $0.hasSuffix("/HEAD") }) {
+			refreshGitHead()
+			refreshGitBases()
+		}
 	}
 
 	/// Stops the watch. The project must not be used for events afterwards.
@@ -379,5 +392,7 @@ final class Project {
 		madeTerminal?.stop()
 		watcher?.stop()
 		watcher = nil
+		gitWatcher?.stop()
+		gitWatcher = nil
 	}
 }
