@@ -636,6 +636,13 @@ nonisolated extension L10n {
 			"pull": "Pull",
 			"pulling": "Pulling…",
 			"push": "Push",
+			"pushTo": "Push To",
+			"pushToDetail": "“{name}” is pushed to this branch of the remote, never by force.",
+			"setUpstream": "Set as the upstream of the branch",
+			"setUpstreamSameName": "Only a branch of the same name can be the upstream, otherwise Git refuses a plain push.",
+			"remote": "Remote",
+			"noRemote": "The repository has no remote.",
+			"pushNoBranch": "Switch to a branch before pushing.",
 			"pushing": "Pushing…",
 			"renamed": "Renamed",
 			"repositoryHistory": "Repository History",
@@ -1876,6 +1883,7 @@ nonisolated public enum Strings {
 		public static var nextChange: String { L10n.string("git.nextChange") }
 		public static var noDiff: String { L10n.string("git.noDiff") }
 		public static var noHistory: String { L10n.string("git.noHistory") }
+		public static var noRemote: String { L10n.string("git.noRemote") }
 		public static var noRepository: String { L10n.string("git.noRepository") }
 		public static var noRepositoryHistory: String { L10n.string("git.noRepositoryHistory") }
 		public static var noRepositoryTitle: String { L10n.string("git.noRepositoryTitle") }
@@ -1888,10 +1896,16 @@ nonisolated public enum Strings {
 		public static var pull: String { L10n.string("git.pull") }
 		public static var pulling: String { L10n.string("git.pulling") }
 		public static var push: String { L10n.string("git.push") }
+		public static var pushNoBranch: String { L10n.string("git.pushNoBranch") }
+		public static var pushTo: String { L10n.string("git.pushTo") }
+		public static func pushToDetail(name: some CustomStringConvertible) -> String { L10n.string("git.pushToDetail", ["name": .text(String(describing: name))]) }
 		public static var pushing: String { L10n.string("git.pushing") }
+		public static var remote: String { L10n.string("git.remote") }
 		public static var renamed: String { L10n.string("git.renamed") }
 		public static var repositoryHistory: String { L10n.string("git.repositoryHistory") }
 		public static var restricted: String { L10n.string("git.restricted") }
+		public static var setUpstream: String { L10n.string("git.setUpstream") }
+		public static var setUpstreamSameName: String { L10n.string("git.setUpstreamSameName") }
 		public static var showChanges: String { L10n.string("git.showChanges") }
 		public static var showDiff: String { L10n.string("git.showDiff") }
 		public static var stage: String { L10n.string("git.stage") }

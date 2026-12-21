@@ -3,6 +3,13 @@ import Foundation
 /// Turns any text into a name Git accepts for a branch: letters without diacritics, digits,
 /// "/", ".", "-" and "_". Anything else becomes "-", and separators never repeat.
 nonisolated public enum GitBranchName {
+	/// Whether more than one character arrived in one edit, as typing never does.
+	public static func isPaste(from old: String, to new: String) -> Bool {
+		let start = zip(old, new).prefix { $0 == $1 }.count
+		let end = zip(old.dropFirst(start).reversed(), new.dropFirst(start).reversed()).prefix { $0 == $1 }.count
+		return new.count - start - end > 1
+	}
+
 	/// `final` also drops what a name cannot end with. While typing it stays, more may follow.
 	public static func sanitized(_ text: String, final: Bool = true) -> String {
 		let latin = text.applyingTransform(StringTransform("Any-Latin; Latin-ASCII"), reverse: false) ?? text

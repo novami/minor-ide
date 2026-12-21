@@ -2,6 +2,12 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- Git › Push To… pushes the current branch to a chosen remote and branch, and can set it as the upstream.
+- Push has the shortcut ⇧⌘K in the standard keymap too.
+- A branch name pasted into New Branch loses its trailing hyphens at once.
+
 ## 0.10.0 - 2026-12-20
 
 - Git › Annotate with Git Blame adds a column left of the line numbers with the author and date of the commit that last changed each line. Settings choose the name, the email or both.
