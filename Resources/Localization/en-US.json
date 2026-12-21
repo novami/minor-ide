@@ -1319,7 +1319,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "Git › Annotate with Git Blame shows who changed each line.\nSearch Everywhere (Shift twice) finds files, symbols and commands.\nType Hierarchy (⌃H) shows the parents and descendants of a PHP type.\nPHP debugging with Xdebug 3, including a check of its setup.\nSettings offer the PhpStorm keyboard shortcuts.",
+		"notes": "Git › Push To… pushes a branch to the remote and name you choose.\nGit › Remotes… adds and removes remotes.\nPush has the shortcut ⇧⌘K in every keymap.\nA pasted branch name loses its trailing hyphens.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",
