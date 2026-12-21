@@ -5,6 +5,7 @@ All notable changes are listed here.
 ## Unreleased
 
 - Git › Remotes… edits the name and the address of a remote, in a smaller window.
+- Git › Remotes… saves a new or changed address only when its server answers, and shows the favicon of each server.
 - Menus, context menus, the buttons of the Git section and empty panels have icons.
 
 ## 0.11.1 - 2026-12-21

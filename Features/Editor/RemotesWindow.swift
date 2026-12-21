@@ -2,6 +2,7 @@ import AppKit
 import MinorUI
 
 /// Git › Remotes…: the remotes of the repository with their addresses, to add, edit or remove one.
+/// A new address is saved only when its server answers.
 @MainActor
 final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate, NSTextFieldDelegate {
 	let window: NSWindow
@@ -18,7 +19,11 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 	private let editButton = NSButton(title: Strings.remotes.edit, target: nil, action: nil)
 	private let emptyLabel = NSTextField(wrappingLabelWithString: Strings.remotes.none)
 	/// The fields of the open Add or Edit sheet.
-	private var form: (name: NSTextField, address: NSTextField, problem: NSTextField, confirm: NSButton, editing: GitRemote?)?
+	private var form: (name: NSTextField, address: NSTextField, problem: NSTextField, confirm: NSButton, editing: GitRemote?, sheet: NSWindow)?
+	/// The running connection check of the sheet.
+	private var check: CancelToken?
+	/// Icons of the servers asked since the window opened, nil for one without a usable icon.
+	private var icons: [URL: NSImage?] = [:]
 
 	init(root: URL) {
 		self.root = root
@@ -87,6 +92,18 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 			table.reloadData()
 			emptyLabel.isHidden = !remotes.isEmpty
 			updateButtons()
+			loadIcons()
+		}
+	}
+
+	private func loadIcons() {
+		for url in Set(remotes.compactMap { Favicon.url(for: $0.address) }) where icons[url] == nil {
+			icons.updateValue(nil, forKey: url)
+			Task { [weak self] in
+				guard let image = await Favicon.load(url), let self else { return }
+				icons[url] = NSImage(cgImage: image, size: NSSize(width: 16, height: 16))
+				table.reloadData()
+			}
 		}
 	}
 
@@ -131,7 +148,7 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 		stack.orientation = .vertical
 		stack.alignment = .leading
 		for field in [name, address, problem] { field.widthAnchor.constraint(equalToConstant: 340).isActive = true }
-		problem.heightAnchor.constraint(equalToConstant: 32).isActive = true
+		problem.heightAnchor.constraint(equalToConstant: 48).isActive = true
 		stack.frame.size = stack.fittingSize
 		name.delegate = self
 		address.delegate = self
@@ -141,11 +158,17 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 		let confirm = alert.addButton(withTitle: remote == nil ? Strings.common.add : Strings.common.save)
 		alert.addButton(withTitle: Strings.common.cancel)
 		alert.window.initialFirstResponder = remote != nil || remotes.isEmpty ? address : name
-		form = (name, address, problem, confirm, remote)
+		form = (name, address, problem, confirm, remote, alert.window)
+		// The button does not close the sheet by itself, the server is asked first.
+		confirm.target = self
+		confirm.action = #selector(confirmSheet(_:))
+		confirm.keyEquivalent = "\r"
 		validate()
 		alert.beginSheetModal(for: window) { [weak self] response in
 			guard let self else { return }
 			form = nil
+			check?.cancel()
+			check = nil
 			let typed = name.stringValue
 			// An existing name is kept as it is, even one the sheet would not allow for a new remote.
 			let title = typed == remote?.name ? typed : GitBranchName.sanitized(typed)
@@ -162,6 +185,47 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 				return result
 			}
 		}
+	}
+
+	/// Ends the sheet once the server of a new or changed address answered.
+	@objc private func confirmSheet(_ sender: Any?) {
+		guard let form, check == nil else { return }
+		let url = form.address.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+		let unchanged = form.editing.map { url == GitAddress.withoutSecret($0.address) } ?? false
+		guard !unchanged else { return window.endSheet(form.sheet, returnCode: .alertFirstButtonReturn) }
+		guard GitAddress.isValid(url) else { return }
+		let token = CancelToken()
+		check = token
+		setChecking(true)
+		form.problem.stringValue = Strings.remotes.checking
+		form.problem.toolTip = nil
+		let root = root
+		Task {
+			let git = await ToolsModel.shared.gitTool()
+			guard check === token else { return }
+			var result: Result<Data, GitFailure> = .failure(GitFailure(message: ""))
+			if let git, isAllowed() {
+				result = await Task.detached(priority: .userInitiated) { git.reachRemote(url, in: root, cancel: token) }.value
+			}
+			// Cancelled, or another sheet is open by now.
+			guard check === token else { return }
+			check = nil
+			setChecking(false)
+			switch result {
+			case .success:
+				window.endSheet(form.sheet, returnCode: .alertFirstButtonReturn)
+			case .failure(let failure):
+				let line = failure.message.split(whereSeparator: \.isNewline).first.map(String.init)
+				form.problem.stringValue = line.map { Strings.remotes.unreachable(message: $0) } ?? Strings.remotes.noAnswer
+				form.problem.toolTip = failure.message
+			}
+		}
+	}
+
+	private func setChecking(_ checking: Bool) {
+		form?.name.isEnabled = !checking
+		form?.address.isEnabled = !checking
+		form?.confirm.isEnabled = !checking
 	}
 
 	func controlTextDidChange(_ note: Notification) {
@@ -226,7 +290,8 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
 		let remote = remotes[row]
-		let cell = RemoteCell(name: remote.name, address: GitAddress.withoutSecret(remote.address))
+		let cell = RemoteCell(name: remote.name, address: GitAddress.withoutSecret(remote.address),
+		                      favicon: Favicon.url(for: remote.address).flatMap { icons[$0] }.flatMap { $0 })
 		cell.pencil.target = self
 		cell.pencil.action = #selector(edit(_:))
 		cell.pencil.isHidden = row != tableView.selectedRow
@@ -238,9 +303,15 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 private final class RemoteCell: NSTableCellView {
 	let pencil = NSButton(image: NSImage.symbol("pencil", Strings.remotes.editRemote), target: nil, action: nil)
 
-	init(name: String, address: String) {
+	init(name: String, address: String, favicon: NSImage?) {
 		super.init(frame: .zero)
-		let icon = NSImageView(image: NSImage.symbol("network", nil))
+		let icon = NSImageView(image: favicon ?? NSImage.symbol("network", nil))
+		if favicon != nil {
+			// Many favicons are dark on a transparent ground.
+			icon.wantsLayer = true
+			icon.layer?.backgroundColor = NSColor.white.cgColor
+			icon.layer?.cornerRadius = 4
+		}
 		let title = NSTextField(labelWithString: name)
 		title.font = MinorMetrics.twoLineList.font
 		let detail = NSTextField(labelWithString: address)
@@ -262,6 +333,7 @@ private final class RemoteCell: NSTableCellView {
 		NSLayoutConstraint.activate([
 			icon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
 			icon.widthAnchor.constraint(equalToConstant: 18),
+			icon.heightAnchor.constraint(equalToConstant: 18),
 			icon.centerYAnchor.constraint(equalTo: centerYAnchor),
 			stack.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 6),
 			stack.trailingAnchor.constraint(lessThanOrEqualTo: pencil.leadingAnchor, constant: -6),

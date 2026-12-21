@@ -875,13 +875,16 @@
 	"remotes": {
 		"addRemote": "Ajouter un dépôt distant",
 		"address": "Adresse (https ou ssh)",
+		"checking": "Vérification de la connexion…",
 		"edit": "Modifier…",
 		"editRemote": "Modifier le dépôt distant",
+		"noAnswer": "Le serveur n’a pas répondu.",
 		"none": "Le dépôt n’a pas encore de dépôt distant.",
 		"remove": "Supprimer",
 		"removeDetail": "Ses branches conservées ici et les upstreams qui les désignent sont aussi supprimés. Rien ne change sur le serveur.",
 		"removeQuestion": "Supprimer le dépôt distant « {name} » ?",
-		"title": "Dépôts distants"
+		"title": "Dépôts distants",
+		"unreachable": "Connexion impossible : {message}"
 	},
 	"run": {
 		"noTests": "Le projet ne contient aucun test que MinorIDE puisse exécuter.",

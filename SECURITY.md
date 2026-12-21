@@ -123,5 +123,8 @@ verifies, `known_hosts` confirmation, secrets only through stdin or askpass) and
   data) and, with fixed scripts, to copy the output of `go test` into its report, to pass the
   questions of `ssh` and their answers through pipes and to end `ssh` with the app.
 - Hardened runtime without exceptions (`disable-library-validation`, `allow-jit` and similar are forbidden).
-- Network access only for update checks (can be turned off) and what the user asks for.
+- Network access only for update checks (can be turned off) and what the user asks for. Git ›
+  Remotes… asks the server of a new address with `git ls-remote` before it saves it, and loads
+  `https://<host>/favicon.ico` of each remote: without cookies, size limited, bitmap formats only,
+  nothing kept on disk.
 - Parsers of untrusted input never trap and have size or time limits.

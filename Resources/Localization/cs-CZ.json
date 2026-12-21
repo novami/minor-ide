@@ -936,13 +936,16 @@
 	"remotes": {
 		"addRemote": "Přidat vzdálený repozitář",
 		"address": "Adresa (https nebo ssh)",
+		"checking": "Ověřuje se připojení…",
 		"edit": "Upravit…",
 		"editRemote": "Upravit vzdálený repozitář",
+		"noAnswer": "Server neodpověděl.",
 		"none": "Repozitář zatím nemá žádný vzdálený repozitář.",
 		"remove": "Odebrat",
 		"removeDetail": "Odeberou se i jeho místně uložené větve a upstreamy, které na ně ukazují. Na serveru se nic nezmění.",
 		"removeQuestion": "Odebrat vzdálený repozitář „{name}“?",
-		"title": "Vzdálené repozitáře"
+		"title": "Vzdálené repozitáře",
+		"unreachable": "Nelze se připojit: {message}"
 	},
 	"run": {
 		"noTests": "Projekt nemá testy, které MinorIDE umí spustit.",

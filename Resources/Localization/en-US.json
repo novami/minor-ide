@@ -1053,13 +1053,16 @@
 	"remotes": {
 		"addRemote": "Add Remote",
 		"address": "Address (https or ssh)",
+		"checking": "Checking the connection…",
 		"edit": "Edit…",
 		"editRemote": "Edit Remote",
+		"noAnswer": "The server did not answer.",
 		"none": "The repository has no remote yet.",
 		"remove": "Remove",
 		"removeDetail": "Its branches kept here and the upstreams pointing to them are removed too. Nothing changes on the server.",
 		"removeQuestion": "Remove the remote “{name}”?",
-		"title": "Remotes"
+		"title": "Remotes",
+		"unreachable": "Cannot connect: {message}"
 	},
 	"run": {
 		"menu": "Run",

@@ -1057,13 +1057,16 @@ nonisolated extension L10n {
 		"remotes": {
 			"addRemote": "Add Remote",
 			"address": "Address (https or ssh)",
+			"checking": "Checking the connection…",
 			"edit": "Edit…",
 			"editRemote": "Edit Remote",
+			"noAnswer": "The server did not answer.",
 			"none": "The repository has no remote yet.",
 			"remove": "Remove",
 			"removeDetail": "Its branches kept here and the upstreams pointing to them are removed too. Nothing changes on the server.",
 			"removeQuestion": "Remove the remote “{name}”?",
-			"title": "Remotes"
+			"title": "Remotes",
+			"unreachable": "Cannot connect: {message}"
 		},
 		"run": {
 			"menu": "Run",
@@ -2304,13 +2307,16 @@ nonisolated public enum Strings {
 	nonisolated public enum remotes {
 		public static var addRemote: String { L10n.string("remotes.addRemote") }
 		public static var address: String { L10n.string("remotes.address") }
+		public static var checking: String { L10n.string("remotes.checking") }
 		public static var edit: String { L10n.string("remotes.edit") }
 		public static var editRemote: String { L10n.string("remotes.editRemote") }
+		public static var noAnswer: String { L10n.string("remotes.noAnswer") }
 		public static var none: String { L10n.string("remotes.none") }
 		public static var remove: String { L10n.string("remotes.remove") }
 		public static var removeDetail: String { L10n.string("remotes.removeDetail") }
 		public static func removeQuestion(name: some CustomStringConvertible) -> String { L10n.string("remotes.removeQuestion", ["name": .text(String(describing: name))]) }
 		public static var title: String { L10n.string("remotes.title") }
+		public static func unreachable(message: some CustomStringConvertible) -> String { L10n.string("remotes.unreachable", ["message": .text(String(describing: message))]) }
 	}
 	nonisolated public enum run {
 		public static var menu: String { L10n.string("run.menu") }
