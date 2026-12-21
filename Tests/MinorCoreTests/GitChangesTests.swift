@@ -148,6 +148,10 @@ final class GitChangesTests: XCTestCase {
 		status = try git.status(in: root).get()
 		XCTAssertEqual([status.ahead, status.behind], [1, 0])
 		_ = try git.push(in: root).get()
+		_ = try git.push("topic", to: "origin", branch: "review/topic", setUpstream: false, in: root).get()
+		XCTAssertTrue(git.branches(in: root).remote.contains("origin/review/topic"))
+		XCTAssertEqual(try git.status(in: root).get().upstream, "origin/topic")
+		XCTAssertEqual(git.run(["push", "-q", "origin", ":review/topic"], in: root)?.status, 0)
 		XCTAssertEqual(git.run(["reset", "-q", "--hard", "HEAD~1"], in: root)?.status, 0)
 		_ = try git.fetch(in: root).get()
 		XCTAssertEqual(try git.status(in: root).get().behind, 1)
@@ -304,5 +308,8 @@ final class GitBranchNameTests: XCTestCase {
 		XCTAssertEqual(GitBranchName.sanitized("  Úprava (příliš) žlutého _- kůňě!\n"), "Uprava-prilis-zluteho-kune")
 		XCTAssertEqual(GitBranchName.sanitized("/feature//-x..y.lock"), "feature/x.y")
 		XCTAssertEqual(GitBranchName.sanitized("fix -", final: false), "fix-")
+		XCTAssertFalse(GitBranchName.isPaste(from: "fix", to: "fix-"))
+		XCTAssertTrue(GitBranchName.isPaste(from: "", to: "fix - "))
+		XCTAssertTrue(GitBranchName.isPaste(from: "main", to: "fix-"))
 	}
 }

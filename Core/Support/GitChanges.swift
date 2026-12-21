@@ -335,6 +335,14 @@ nonisolated extension GitTool {
 		return checked(["push", "-q"] + target, in: root, timeout: 600, cancel: cancel)
 	}
 
+	/// Pushes the local branch to a chosen branch of a remote, never by force: full ref names
+	/// leave no way to a forced update or a deletion.
+	public func push(_ branch: String, to remote: String, branch target: String, setUpstream: Bool, in root: URL,
+	                 cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
+		checked(["push", "-q"] + (setUpstream ? ["-u"] : []) + ["--", remote, "refs/heads/" + branch + ":refs/heads/" + target],
+		        in: root, timeout: 600, cancel: cancel)
+	}
+
 	public func lastMessage(in root: URL) -> String? {
 		guard let out = try? checked(["log", "-1", "--format=%B"], in: root).get() else { return nil }
 		return String(decoding: out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)

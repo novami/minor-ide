@@ -54,7 +54,6 @@ enum Keymap: String, CaseIterable {
 		Binding(#selector(DocumentWindow.debugStepOut(_:)), f8, .shift),
 		// Git
 		Binding(#selector(DocumentWindow.gitPull(_:)), "t", .command),
-		Binding(#selector(DocumentWindow.gitPush(_:)), "k", [.command, .shift]),
 	]
 
 	/// Puts this keymap's shortcuts on the items of a freshly built menu bar.

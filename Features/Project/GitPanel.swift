@@ -502,6 +502,54 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		perform(Strings.git.pushing) { $0.push(publish: target, in: $1, cancel: $2) }
 	}
 
+	/// Git › Push To…: the remote and branch are chosen, the upstream changes only when asked.
+	@objc func pushTo(_ sender: Any?) {
+		guard let window = view.window, project.isTrusted, isRepository, !busy else { return }
+		guard let branch = state.branch else { return show(Strings.git.pushNoBranch, detail: "") }
+		guard let fallback = publishRemote ?? branches.remotes.first else { return show(Strings.git.noRemote, detail: "") }
+		// A remote's name may hold slashes, so the longest one that fits wins.
+		let upstreamRemote = state.upstream.flatMap { upstream in
+			branches.remotes.filter { upstream.hasPrefix($0 + "/") }.max { $0.count < $1.count }
+		}
+		let remotes = NSPopUpButton()
+		remotes.addItems(withTitles: branches.remotes)
+		remotes.selectItem(withTitle: upstreamRemote ?? fallback)
+		remotes.setAccessibilityLabel(Strings.git.remote)
+		let field = NSTextField(string: upstreamRemote.flatMap { remote in state.upstream.map { String($0.dropFirst(remote.count + 1)) } } ?? branch)
+		field.setAccessibilityLabel(Strings.git.branchName)
+		let filter = BranchNameFilter()
+		field.delegate = filter
+		filter.previous = field.stringValue
+		let target = NSStackView(views: [remotes, NSTextField(labelWithString: "/"), field])
+		field.widthAnchor.constraint(equalToConstant: 200).isActive = true
+		let upstream = NSButton(checkboxWithTitle: Strings.git.setUpstream, target: nil, action: nil)
+		// Git's plain push refuses an upstream of another name, so only the same name can become one.
+		upstream.toolTip = Strings.git.setUpstreamSameName
+		let allowUpstream: () -> Void = { [weak field, weak upstream] in upstream?.isEnabled = field?.stringValue == branch }
+		allowUpstream()
+		filter.changed = allowUpstream
+		upstream.state = state.upstream == nil && upstream.isEnabled ? .on : .off
+		let form = NSStackView(views: [target, upstream])
+		form.orientation = .vertical
+		form.alignment = .leading
+		form.frame.size = form.fittingSize
+		let alert = NSAlert()
+		alert.messageText = Strings.git.pushTo
+		alert.informativeText = Strings.git.pushToDetail(name: branch)
+		alert.accessoryView = form
+		alert.addButton(withTitle: Strings.git.push)
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.window.initialFirstResponder = field
+		alert.beginSheetModal(for: window) { [weak self] response in
+			// The filter lives as long as the sheet.
+			_ = filter
+			let name = GitBranchName.sanitized(field.stringValue)
+			guard response == .alertFirstButtonReturn, !name.isEmpty, let remote = remotes.titleOfSelectedItem, let self else { return }
+			let setUpstream = upstream.state == .on && name == branch
+			perform(Strings.git.pushing) { $0.push(branch, to: remote, branch: name, setUpstream: setUpstream, in: $1, cancel: $2) }
+		}
+	}
+
 	/// Git changes files on disk: edited ones are saved first, so it sees them and keeps them.
 	private func saveProject() -> Bool {
 		guard let name = project.saveEditedFiles() else { return true }
@@ -1280,11 +1328,24 @@ final class GitChangeCell: NSTableCellView {
 
 /// Keeps the field of a new branch to a name Git accepts, typed or pasted.
 private final class BranchNameFilter: NSObject, NSTextFieldDelegate {
+	/// Runs after each edit, with the name already cleaned.
+	var changed: (() -> Void)?
+	/// The text before the last edit, to tell a paste from typing.
+	var previous = ""
+
 	func controlTextDidChange(_ note: Notification) {
+		defer {
+			previous = (note.object as? NSTextField)?.stringValue ?? ""
+			changed?()
+		}
 		guard let field = note.object as? NSTextField, let editor = field.currentEditor() as? NSTextView,
 		      !editor.hasMarkedText() else { return }
 		let text = field.stringValue
-		let name = GitBranchName.sanitized(text, final: false)
+		var name = GitBranchName.sanitized(text, final: false)
+		// A pasted name loses its trailing hyphens at once, a typed one may still go on.
+		if GitBranchName.isPaste(from: previous, to: text) {
+			while name.hasSuffix("-") { name.removeLast() }
+		}
 		guard name != text else { return }
 		let before = (text as NSString).substring(to: min(editor.selectedRange().location, (text as NSString).length))
 		field.stringValue = name
