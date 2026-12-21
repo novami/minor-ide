@@ -1201,7 +1201,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "W worktree i submodule sekcja Git zauważa git add.\nZauważa też commit wykonany poza aplikacją.\nPush do… zachowuje w proponowanej nazwie gałęzi znaki diakrytyczne i znaki takie jak #.",
+		"notes": "Git › Zdalne repozytoria… pozwala zmienić nazwę i adres.\nNowy adres jest zapisywany tylko, gdy serwer odpowiada.\nKlucz nieznanego serwera SSH jest dodawany po potwierdzeniu.\nPrzy repozytoriach widać ikonę serwera.\nMenu i sekcja Git mają ikony.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",

@@ -1324,7 +1324,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "In a Git worktree or submodule the Git section notices git add.\nIt also notices a commit made outside the application.\nPush To… keeps accents and characters like # in the offered branch name.",
+		"notes": "Git › Remotes… edits the name and the address of a remote.\nA new address is saved only when its server answers.\nThe key of an unknown SSH server is added after you confirm it.\nRemotes show the favicon of their server.\nMenus and the Git section have icons.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",
