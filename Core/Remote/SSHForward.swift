@@ -100,6 +100,45 @@ nonisolated struct SSHRoute: Equatable {
 	}
 }
 
+/// Where an SSH Git address signs in.
+nonisolated public struct SSHLogin: Equatable, Sendable {
+	public let host: String
+	public let user: String?
+	public let port: Int?
+
+	/// nil for an address that does not use SSH.
+	public init?(gitAddress address: String) {
+		if address.lowercased().hasPrefix("ssh://") {
+			guard let parts = URLComponents(string: address), let host = parts.host else { return nil }
+			self.host = host.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+			user = parts.user
+			port = parts.port
+		} else {
+			// scp-like: [user@]host:path
+			guard !address.contains("://"), let colon = address.firstIndex(of: ":"), !address[..<colon].contains("/") else { return nil }
+			var parts = address[..<colon].split(separator: "@", omittingEmptySubsequences: false).map(String.init)
+			host = parts.removeLast()
+			user = parts.isEmpty ? nil : parts.joined(separator: "@")
+			port = nil
+		}
+		guard !host.isEmpty else { return nil }
+	}
+
+	/// No method of signing in, so nothing but the host key is ever asked. A connection shared
+	/// by the configuration is not used, it would skip the check of the key.
+	var arguments: [String] {
+		let options = [
+			"StrictHostKeyChecking=ask", "BatchMode=no", "PreferredAuthentications=none", "ControlMaster=no",
+			"ControlPath=none", "ForkAfterAuthentication=no", "ForwardAgent=no", "ForwardX11=no",
+			"PermitLocalCommand=no", "ClearAllForwardings=yes", "ConnectTimeout=15",
+		]
+		var arguments = ["-T"] + options.flatMap { ["-o", $0] }
+		if let port { arguments += ["-p", String(port)] }
+		if let user { arguments += ["-l", user] }
+		return arguments + ["--", host, "true"]
+	}
+}
+
 /// A tunnel to a database server through the system `ssh`: a Unix socket in a private folder,
 /// forwarded to the server. `~/.ssh/config`, `known_hosts` and the agent apply. Questions of
 /// `ssh` come through an askpass script and two named pipes, so no answer is ever in an
@@ -224,6 +263,48 @@ nonisolated public final class SSHForward: Sendable {
 	                        ask: @Sendable (SSHPrompt) async -> SSHAnswer?) async throws -> SSHForward {
 		try await start(executable, environment: environment, secrets: secrets, ask: ask) {
 			try arguments(tunnel, socket: $0, host: host, port: port)
+		}
+	}
+
+	/// Lets the user add the unknown host key of an SSH login to `known_hosts`: `ssh` asks its own
+	/// question, writes the key once it is confirmed and leaves without signing in. False when the
+	/// user declined or `ssh` asked nothing about a key (a changed key is never offered).
+	public static func trustHost(_ login: SSHLogin, environment: [String: String], cancel: CancelToken,
+	                             executable: String = "/usr/bin/ssh",
+	                             ask: @Sendable (SSHPrompt) async -> Bool) async throws -> Bool {
+		let folder = try privateFolder()
+		let ssh = SSHProcess(folder: folder)
+		defer { ssh.stop(after: 0) }
+		let script = folder + "/askpass"
+		try Data(askpass.utf8).write(to: URL(fileURLWithPath: script))
+		guard chmod(script, 0o700) == 0 else { throw posixError() }
+		let prompts = try Pipe(folder + "/prompt")
+		let answers = try Pipe(folder + "/answer")
+		var environment = environment
+		environment["SSH_ASKPASS"] = script
+		environment["SSH_ASKPASS_REQUIRE"] = "force"
+		try ssh.start(executable, login.arguments, environment)
+		var trusted = false
+		var deadline = ContinuousClock.now + timeout
+		while true {
+			// Read before the prompt: `ssh` may have ended right after asking.
+			let running = ssh.process.isRunning
+			if cancel.isCancelled { return false }
+			if let text = prompts.next() {
+				let prompt = SSHPrompt(text)
+				// Nothing else is answered, a password least of all.
+				guard prompt.kind == .hostKey, await ask(prompt), !cancel.isCancelled else {
+					return trusted
+				}
+				answers.write("yes\n")
+				trusted = true
+				deadline = .now + timeout
+			} else if !running {
+				return trusted
+			} else if ContinuousClock.now > deadline {
+				return trusted
+			}
+			try await Task.sleep(for: .milliseconds(50))
 		}
 	}
 

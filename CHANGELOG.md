@@ -5,6 +5,7 @@ All notable changes are listed here.
 ## Unreleased
 
 - Git › Remotes… edits the name and the address of a remote, in a smaller window.
+- Git › Remotes… asks about the key of an SSH server not in `known_hosts` yet and adds it once confirmed.
 - Git › Remotes… saves a new or changed address only when its server answers, and shows the favicon of each server.
 - Menus, context menus, the buttons of the Git section and empty panels have icons.
 

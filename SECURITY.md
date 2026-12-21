@@ -126,5 +126,6 @@ verifies, `known_hosts` confirmation, secrets only through stdin or askpass) and
 - Network access only for update checks (can be turned off) and what the user asks for. Git ›
   Remotes… asks the server of a new address with `git ls-remote` before it saves it, and loads
   `https://<host>/favicon.ico` of each remote: without cookies, size limited, bitmap formats only,
-  nothing kept on disk.
+  nothing kept on disk. The unknown key of an SSH server is added to `known_hosts` only after the user
+  confirms its fingerprint.
 - Parsers of untrusted input never trap and have size or time limits.

@@ -4,7 +4,7 @@ import AppKit
 @MainActor
 enum SSHPromptAlert {
 	/// nil when the user gives up.
-	static func ask(_ prompt: SSHPrompt, connection: String) async -> SSHAnswer? {
+	static func ask(_ prompt: SSHPrompt, connection: String, over parent: NSWindow? = nil) async -> SSHAnswer? {
 		let alert = NSAlert()
 		let field = NSSecureTextField(frame: NSRect(x: 0, y: 28, width: 280, height: 24))
 		let remember = NSButton(checkboxWithTitle: Strings.database.rememberSecret, target: nil, action: nil)
@@ -34,7 +34,7 @@ enum SSHPromptAlert {
 		}
 		alert.addButton(withTitle: Strings.common.cancel)
 		let response: NSApplication.ModalResponse
-		if let window = NSApp.keyWindow ?? NSApp.mainWindow, window.attachedSheet == nil {
+		if let window = parent ?? NSApp.keyWindow ?? NSApp.mainWindow, window.attachedSheet == nil {
 			response = await alert.beginSheetModal(for: window)
 		} else {
 			response = alert.runModal()
