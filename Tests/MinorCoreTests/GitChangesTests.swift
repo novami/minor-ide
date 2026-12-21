@@ -241,6 +241,17 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertEqual(GitAddress.withoutSecret("ssh://git@example.invalid/a.git"), "ssh://git@example.invalid/a.git")
 	}
 
+	func testRemoteIsReachedAndItsFaviconFound() throws {
+		try write("a.txt", "one\n")
+		_ = try git.reachRemote(root.path, in: root).get()
+		XCTAssertThrowsError(try git.reachRemote(root.path + "/missing", in: root).get())
+		XCTAssertEqual(Favicon.url(for: "git@github.com:team/app.git")?.absoluteString, "https://github.com/favicon.ico")
+		XCTAssertEqual(Favicon.url(for: "ssh://git@git.example.invalid:2222/a.git")?.absoluteString,
+		               "https://git.example.invalid/favicon.ico")
+		XCTAssertNil(Favicon.url(for: "work:team/app.git"))
+		XCTAssertNil(Favicon.image(Data("<svg/>".utf8)))
+	}
+
 	func testStashPushListApplyAndDrop() throws {
 		try write("a.txt", "one\n")
 		try git.stage(["a.txt"], in: root).get()

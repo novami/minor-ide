@@ -362,6 +362,11 @@ nonisolated extension GitTool {
 		checked(["remote", "add", "--", name, address], in: root)
 	}
 
+	/// Whether the server answers and lets the user read the repository.
+	public func reachRemote(_ address: String, in root: URL, cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
+		checked(["ls-remote", "--quiet", "--", address, "HEAD"], in: root, timeout: 20, cancel: cancel)
+	}
+
 	/// Also renames the remote's branches kept here and moves the upstreams to them.
 	public func renameRemote(_ name: String, to newName: String, in root: URL) -> Result<Data, GitFailure> {
 		checked(["remote", "rename", "--", name, newName], in: root)

@@ -874,13 +874,16 @@
 	"remotes": {
 		"addRemote": "Remote hinzufügen",
 		"address": "Adresse (https oder ssh)",
+		"checking": "Verbindung wird geprüft …",
 		"edit": "Bearbeiten …",
 		"editRemote": "Remote bearbeiten",
+		"noAnswer": "Der Server hat nicht geantwortet.",
 		"none": "Das Repository hat noch kein Remote.",
 		"remove": "Entfernen",
 		"removeDetail": "Die lokal gespeicherten Branches und die darauf zeigenden Upstreams werden ebenfalls entfernt. Auf dem Server ändert sich nichts.",
 		"removeQuestion": "Remote „{name}“ entfernen?",
-		"title": "Remotes"
+		"title": "Remotes",
+		"unreachable": "Keine Verbindung: {message}"
 	},
 	"run": {
 		"noTests": "Das Projekt enthält keine Tests, die MinorIDE ausführen kann.",

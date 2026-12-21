@@ -843,13 +843,16 @@
 	"remotes": {
 		"addRemote": "リモートを追加",
 		"address": "アドレス（https または ssh）",
+		"checking": "接続を確認しています…",
 		"edit": "編集…",
 		"editRemote": "リモートを編集",
+		"noAnswer": "サーバが応答しませんでした。",
 		"none": "このリポジトリにはまだリモートがありません。",
 		"remove": "削除",
 		"removeDetail": "ここに保存されたそのブランチと、それを指す upstream も削除されます。サーバー上は何も変わりません。",
 		"removeQuestion": "リモート「{name}」を削除しますか？",
-		"title": "リモート"
+		"title": "リモート",
+		"unreachable": "接続できません: {message}"
 	},
 	"run": {
 		"noTests": "MinorIDEで実行できるテストがプロジェクトにありません。",
