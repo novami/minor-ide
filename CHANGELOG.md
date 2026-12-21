@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.11.1 - 2026-12-21
 
 - Fixed: in a Git worktree or submodule the Git section did not notice `git add` or a commit made outside the application, so an added file stayed among the unversioned ones.
 - Fixed: Git › Push To… pushed to another branch when the offered name had accents or characters like `#`.

@@ -1128,7 +1128,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Git › Push nach… überträgt einen Branch an das gewählte Remote unter dem gewählten Namen.\nGit › Remotes… fügt Remotes hinzu und entfernt sie.\nPush hat in jeder Tastenbelegung den Kurzbefehl ⇧⌘K.\nEin eingefügter Branchname verliert die Bindestriche am Ende.",
+		"notes": "In einem Worktree oder Submodul bemerkt der Git-Bereich git add.\nEr bemerkt auch einen Commit außerhalb der App.\nPush nach… behält Akzente und Zeichen wie # im angebotenen Branchnamen.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",

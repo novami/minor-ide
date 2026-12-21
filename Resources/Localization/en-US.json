@@ -1319,7 +1319,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "Git › Push To… pushes a branch to the remote and name you choose.\nGit › Remotes… adds and removes remotes.\nPush has the shortcut ⇧⌘K in every keymap.\nA pasted branch name loses its trailing hyphens.",
+		"notes": "In a Git worktree or submodule the Git section notices git add.\nIt also notices a commit made outside the application.\nPush To… keeps accents and characters like # in the offered branch name.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",
