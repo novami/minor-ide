@@ -1196,7 +1196,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Git › Push do… odešle větev do repozitáře a pod jménem, které vyberete.\nGit › Vzdálené repozitáře… je přidává a odebírá.\nPush má zkratku ⇧⌘K v každé klávesové mapě.\nVložený název větve přijde o koncové pomlčky.",
+		"notes": "Ve worktree a submodulu si Git sekce všimne příkazu git add.\nVšimne si i commitu udělaného mimo aplikaci.\nPush do… zachová v nabídnutém názvu větve diakritiku i znaky jako #.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",

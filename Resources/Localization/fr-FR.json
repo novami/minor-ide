@@ -1129,7 +1129,7 @@
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
-		"notes": "Git › Push vers… envoie une branche au dépôt distant et sous le nom choisis.\nGit › Dépôts distants… les ajoute et les supprime.\nPush a le raccourci ⇧⌘K dans tous les jeux de raccourcis.\nUn nom de branche collé perd ses tirets finaux.",
+		"notes": "Dans un worktree ou un sous-module, la section Git remarque git add.\nElle remarque aussi un commit fait hors de l’application.\nPush vers… conserve les accents et les caractères comme # dans le nom de branche proposé.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
 		"readOnlyLocation": "Le dossier de l’app est en lecture seule pour vous, la mise à jour est donc installée dans ~/Applications. Le mot de passe administrateur n’est demandé que si cela échoue.",
 		"releasePage": "Ouvrir la page de la version",
