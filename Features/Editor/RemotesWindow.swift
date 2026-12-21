@@ -6,6 +6,8 @@ import MinorUI
 final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate, NSTextFieldDelegate {
 	let window: NSWindow
 	var onClose: (() -> Void)?
+	/// Asked before a command: a sheet may outlive the project's trust.
+	var isAllowed: () -> Bool = { false }
 	/// Called after the repository changed.
 	var onChange: (() -> Void)?
 	private let root: URL
@@ -83,7 +85,7 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 	private func run(_ command: @escaping @Sendable (GitTool, URL) -> Result<Data, GitFailure>) {
 		let root = root
 		Task {
-			guard let git = await ToolsModel.shared.gitTool() else { return }
+			guard let git = await ToolsModel.shared.gitTool(), isAllowed() else { return }
 			let result = await Task.detached(priority: .userInitiated) { command(git, root) }.value
 			if case .failure(let failure) = result {
 				let alert = NSAlert()

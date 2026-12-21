@@ -3,6 +3,12 @@ import Foundation
 /// Turns any text into a name Git accepts for a branch: letters without diacritics, digits,
 /// "/", ".", "-" and "_". Anything else becomes "-", and separators never repeat.
 nonisolated public enum GitBranchName {
+	/// The name to use for a field filled in with `suggested`: left as it is, it is an existing
+	/// branch that Git accepts (`úprava`, `fix#12`) and must not be rewritten into another one.
+	public static func chosen(_ text: String, suggested: String) -> String {
+		text == suggested ? text : sanitized(text)
+	}
+
 	/// Whether more than one character arrived in one edit, as typing never does.
 	public static func isPaste(from old: String, to new: String) -> Bool {
 		let start = zip(old, new).prefix { $0 == $1 }.count

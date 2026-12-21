@@ -32,4 +32,4 @@ Lists and tables take their sizes and fonts from `MinorMetrics` (package `MinorU
 
 ## Performance
 
-Changes to the editing path must stay within budget (M2 reference hardware): key press to commit p99 < 8 ms, relex of a line < 1 ms, open a 10 MB file < 300 ms, PHP parse of a common file < 2 ms, open by name < 50 ms, idle memory < 50 MB. `BudgetBenchmarkTests` checks them in a Release build (the command is in the file). Language intelligence, databases and Docker start lazily. Lists are virtualized, UI updates from background work are coalesced.
+Changes to the editing path must stay within budget (M2 reference hardware): key press to commit p99 < 8 ms, relex of a line < 1 ms, open a 10 MB file < 300 ms, PHP parse of a common file < 2 ms, open by name < 50 ms, idle memory < 50 MB (the lowest of five launches, none above 65 MB). `BudgetBenchmarkTests` checks them in a Release build (the command is in the file). Language intelligence, databases and Docker start lazily. Lists are virtualized, UI updates from background work are coalesced.
