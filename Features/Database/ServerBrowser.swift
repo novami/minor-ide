@@ -345,6 +345,7 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		}
 		menu.addItem(.separator())
 		add(Strings.server.copyRemotePath, #selector(copyPath(_:)))
+		MenuIcons.apply(to: menu)
 	}
 
 	@objc private func copyPath(_ sender: Any?) {

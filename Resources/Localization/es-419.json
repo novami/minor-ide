@@ -874,6 +874,8 @@
 	"remotes": {
 		"addRemote": "Agregar remoto",
 		"address": "Dirección (https o ssh)",
+		"edit": "Editar…",
+		"editRemote": "Editar remoto",
 		"none": "El repositorio todavía no tiene ningún remoto.",
 		"remove": "Eliminar",
 		"removeDetail": "También se eliminan sus ramas guardadas aquí y los upstreams que apuntan a ellas. En el servidor no cambia nada.",

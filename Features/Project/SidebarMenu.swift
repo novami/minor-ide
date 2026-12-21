@@ -41,6 +41,7 @@ extension ProjectSidebar: NSMenuDelegate {
 		add(Strings.common.showInFinder, #selector(showInFinder(_:)))
 		add(Strings.sidebar.copyPath, #selector(copyPath(_:)))
 		add(Strings.sidebar.copyRelativePath, #selector(copyRelativePath(_:)))
+		MenuIcons.apply(to: menu)
 	}
 
 	@objc private func findInFolder(_ sender: Any?) {

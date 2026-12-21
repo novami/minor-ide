@@ -337,6 +337,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		speech.submenu = NSMenu(title: Strings.window.speech)
 		speech.menuOrEmpty.item(Strings.window.startSpeaking, #selector(EditorView.startSpeaking(_:)))
 		speech.menuOrEmpty.item(Strings.window.stopSpeaking, #selector(EditorView.stopSpeaking(_:)))
+		MenuIcons.apply(to: menu)
 		return menu
 	}
 

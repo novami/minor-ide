@@ -875,6 +875,8 @@
 	"remotes": {
 		"addRemote": "Ajouter un dépôt distant",
 		"address": "Adresse (https ou ssh)",
+		"edit": "Modifier…",
+		"editRemote": "Modifier le dépôt distant",
 		"none": "Le dépôt n’a pas encore de dépôt distant.",
 		"remove": "Supprimer",
 		"removeDetail": "Ses branches conservées ici et les upstreams qui les désignent sont aussi supprimés. Rien ne change sur le serveur.",

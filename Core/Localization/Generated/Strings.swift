@@ -1057,6 +1057,8 @@ nonisolated extension L10n {
 		"remotes": {
 			"addRemote": "Add Remote",
 			"address": "Address (https or ssh)",
+			"edit": "Edit…",
+			"editRemote": "Edit Remote",
 			"none": "The repository has no remote yet.",
 			"remove": "Remove",
 			"removeDetail": "Its branches kept here and the upstreams pointing to them are removed too. Nothing changes on the server.",
@@ -2302,6 +2304,8 @@ nonisolated public enum Strings {
 	nonisolated public enum remotes {
 		public static var addRemote: String { L10n.string("remotes.addRemote") }
 		public static var address: String { L10n.string("remotes.address") }
+		public static var edit: String { L10n.string("remotes.edit") }
+		public static var editRemote: String { L10n.string("remotes.editRemote") }
 		public static var none: String { L10n.string("remotes.none") }
 		public static var remove: String { L10n.string("remotes.remove") }
 		public static var removeDetail: String { L10n.string("remotes.removeDetail") }

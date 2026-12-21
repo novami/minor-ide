@@ -84,6 +84,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		others.representedObject = window
 		others.isEnabled = (owner?.tabbedWindows?.count ?? 0) > 1
 		menu.addItem(withTitle: Strings.window.closeSavedTabs, action: #selector(closeSaved(_:)), keyEquivalent: "").target = self
+		MenuIcons.apply(to: menu)
 	}
 
 	@objc private func closeTab(_ sender: NSMenuItem) {

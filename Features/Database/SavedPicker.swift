@@ -56,6 +56,7 @@ struct SavedList {
 	let addTitle: String
 	let emptyTitle: String
 	let emptyText: String
+	let symbol: String
 
 	/// The project's own items first (only in a trusted project), then those for all projects.
 	@MainActor static func scopes(_ project: Project) -> [SavedScope] {
@@ -212,7 +213,9 @@ final class SavedPicker: NSView {
 		guard rows.isEmpty else { return }
 		let button = NSButton(title: list.addTitle, target: self, action: #selector(add(_:)))
 		button.bezelColor = .controlAccentColor
-		let state = PanelView.emptyState(title: list.emptyTitle, text: list.emptyText, button: button)
+		button.image = NSImage.symbol("plus", nil)
+		button.imagePosition = .imageLeading
+		let state = PanelView.emptyState(title: list.emptyTitle, text: list.emptyText, symbol: list.symbol, button: button)
 		state.translatesAutoresizingMaskIntoConstraints = false
 		addSubview(state)
 		NSLayoutConstraint.activate([
@@ -312,7 +315,8 @@ extension SavedList {
 		placeholder: Strings.savedList.chooseDatabase,
 		addTitle: Strings.database.addDatabase.withEllipsis,
 		emptyTitle: Strings.panel.noDatabases,
-		emptyText: Strings.panel.databasesEmpty)
+		emptyText: Strings.panel.databasesEmpty,
+		symbol: "cylinder.split.1x2")
 
 	@MainActor static let servers = SavedList(
 		load: { project in
@@ -341,5 +345,6 @@ extension SavedList {
 		placeholder: Strings.savedList.chooseServer,
 		addTitle: Strings.server.addServer.withEllipsis,
 		emptyTitle: Strings.panel.noServers,
-		emptyText: Strings.panel.serversEmpty)
+		emptyText: Strings.panel.serversEmpty,
+		symbol: "server.rack")
 }

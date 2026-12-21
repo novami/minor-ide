@@ -229,10 +229,13 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertFalse(failure.message.isEmpty)
 	}
 
-	func testRemotesAreAddedAndRemoved() throws {
+	func testRemotesAreAddedEditedAndRemoved() throws {
 		_ = try git.addRemote("backup", address: "git@example.invalid:team/app.git", in: root).get()
 		XCTAssertEqual(git.remoteList(in: root), [GitRemote(name: "backup", address: "git@example.invalid:team/app.git")])
-		_ = try git.removeRemote("backup", in: root).get()
+		_ = try git.renameRemote("backup", to: "mirror", in: root).get()
+		_ = try git.setRemoteAddress("git@example.invalid:team/new.git", of: "mirror", in: root).get()
+		XCTAssertEqual(git.remoteList(in: root), [GitRemote(name: "mirror", address: "git@example.invalid:team/new.git")])
+		_ = try git.removeRemote("mirror", in: root).get()
 		XCTAssertEqual(git.remoteList(in: root), [])
 		XCTAssertEqual(GitAddress.withoutSecret("https://me:token@example.invalid/a.git"), "https://example.invalid/a.git")
 		XCTAssertEqual(GitAddress.withoutSecret("ssh://git@example.invalid/a.git"), "ssh://git@example.invalid/a.git")

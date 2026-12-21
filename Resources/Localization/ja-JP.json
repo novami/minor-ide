@@ -843,6 +843,8 @@
 	"remotes": {
 		"addRemote": "リモートを追加",
 		"address": "アドレス（https または ssh）",
+		"edit": "編集…",
+		"editRemote": "リモートを編集",
 		"none": "このリポジトリにはまだリモートがありません。",
 		"remove": "削除",
 		"removeDetail": "ここに保存されたそのブランチと、それを指す upstream も削除されます。サーバー上は何も変わりません。",

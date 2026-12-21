@@ -362,6 +362,16 @@ nonisolated extension GitTool {
 		checked(["remote", "add", "--", name, address], in: root)
 	}
 
+	/// Also renames the remote's branches kept here and moves the upstreams to them.
+	public func renameRemote(_ name: String, to newName: String, in root: URL) -> Result<Data, GitFailure> {
+		checked(["remote", "rename", "--", name, newName], in: root)
+	}
+
+	/// A separately set push address stays as it is.
+	public func setRemoteAddress(_ address: String, of name: String, in root: URL) -> Result<Data, GitFailure> {
+		checked(["remote", "set-url", "--", name, address], in: root)
+	}
+
 	/// Also drops the remote's branches kept here and the upstreams that point to them.
 	public func removeRemote(_ name: String, in root: URL) -> Result<Data, GitFailure> {
 		checked(["remote", "remove", "--", name], in: root)

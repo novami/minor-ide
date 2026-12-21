@@ -649,6 +649,7 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 			item.target = self
 			item.isEnabled = button.isEnabled
 		}
+		MenuIcons.apply(to: menu)
 	}
 
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
