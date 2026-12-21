@@ -1196,7 +1196,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Git › Push do… wysyła gałąź do wybranego repozytorium pod wybraną nazwą.\nGit › Zdalne repozytoria… dodaje je i usuwa.\nPush ma skrót ⇧⌘K w każdej mapie klawiszy.\nWklejona nazwa gałęzi traci końcowe myślniki.",
+		"notes": "W worktree i submodule sekcja Git zauważa git add.\nZauważa też commit wykonany poza aplikacją.\nPush do… zachowuje w proponowanej nazwie gałęzi znaki diakrytyczne i znaki takie jak #.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
