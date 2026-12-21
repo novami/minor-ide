@@ -4,8 +4,9 @@ import AppKit
 /// and in every context menu. Items without an entry stay without an icon.
 @MainActor
 enum MenuIcons {
-	static let formatCode = "text.alignleft"
-	static let fetch = "arrow.down.circle.dotted"
+	static let formatCode = "wand.and.sparkles"
+	/// Not an SF Symbol: the arrow of Pull with a dashed shaft, which has none.
+	static let fetch = "fetch.dashed"
 
 	static let symbols: [String: String] = [
 		// Application and File
@@ -77,15 +78,45 @@ enum MenuIcons {
 			if let submenu = item.submenu {
 				let actions = Set(submenu.items.compactMap(\.action))
 				if actions.count == 1, let symbol = symbol(for: actions.first) {
-					item.image = NSImage.symbol(symbol, nil)
+					item.image = image(symbol)
 					continue
 				}
 				apply(to: submenu)
 			} else if let symbol = symbol(for: item.action) {
-				item.image = NSImage.symbol(symbol, nil)
+				item.image = image(symbol)
 			}
 		}
 	}
+
+	/// The image of an entry of `symbols`.
+	static func image(_ name: String) -> NSImage {
+		name == fetch ? dashedArrow : NSImage.symbol(name, nil)
+	}
+
+	private static let dashedArrow: NSImage = {
+		let image = NSImage(size: NSSize(width: 12, height: 14), flipped: true) { _ in
+			func stroke(_ points: [NSPoint], dashed: Bool = false) {
+				let path = NSBezierPath()
+				path.move(to: points[0])
+				points.dropFirst().forEach(path.line(to:))
+				path.lineWidth = 1.3
+				path.lineCapStyle = .round
+				path.lineJoinStyle = .round
+				if dashed {
+					path.lineCapStyle = .butt
+					path.setLineDash([1.7, 1.6], count: 2, phase: 0)
+				}
+				path.stroke()
+			}
+			NSColor.black.setStroke()
+			stroke([NSPoint(x: 6, y: 0), NSPoint(x: 6, y: 9)], dashed: true)
+			stroke([NSPoint(x: 2.2, y: 5.8), NSPoint(x: 6, y: 9.6), NSPoint(x: 9.8, y: 5.8)])
+			stroke([NSPoint(x: 1.5, y: 12.8), NSPoint(x: 10.5, y: 12.8)])
+			return true
+		}
+		image.isTemplate = true
+		return image
+	}()
 
 	private static func symbol(for action: Selector?) -> String? {
 		action.flatMap { symbols[NSStringFromSelector($0)] }

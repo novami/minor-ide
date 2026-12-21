@@ -147,7 +147,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		for (button, symbol) in [(fetchButton, MenuIcons.fetch), (pullButton, "arrow.down.to.line"),
 		                         (pushButton, "arrow.up.to.line"), (stageAllButton, "plus.square"),
 		                         (unstageAllButton, "minus.square"), (commitButton, "checkmark")] {
-			button.image = NSImage.symbol(symbol, nil)
+			button.image = MenuIcons.image(symbol)
 			button.imagePosition = .imageLeading
 		}
 		let header = NSStackView(views: [branchButton, fetchButton, pullButton, pushButton, cancelButton])
