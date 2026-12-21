@@ -350,7 +350,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 
 	/// Runs a command that changes the repository, shows its failure and reads the status again.
 	private func perform<T: Sendable>(_ command: @escaping @Sendable (GitTool, URL) -> Result<T, GitFailure>,
-	                                  success: (() -> Void)? = nil) {
+	                                  success: (() -> Void)? = nil, remote: CancelToken? = nil) {
 		guard project.isTrusted, !busy, let root else { return }
 		busy = true
 		update()
@@ -358,7 +358,16 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			let git = await ToolsModel.shared.gitTool()
 			var result: Result<T, GitFailure>?
 			if let git, project.isTrusted {
-				result = await Task.detached(priority: .userInitiated) { command(git, root) }.value
+				let run: @Sendable () -> Result<T, GitFailure> = { command(git, root) }
+				result = await Task.detached(priority: .userInitiated, operation: run).value
+				// An SSH server not known yet: ask about its key and try once more.
+				if let remote, case .failure(let failure) = result, failure.message.contains(SSHPromptAlert.unknownHostKey) {
+					let addresses = await Task.detached { git.remoteAddresses(in: root) }.value
+					if await SSHPromptAlert.trustHosts(of: addresses, environment: git.environment, cancel: remote, over: view.window),
+					   project.isTrusted {
+						result = await Task.detached(priority: .userInitiated, operation: run).value
+					}
+				}
 			}
 			let cancelled = running?.token.isCancelled == true
 			busy = false
@@ -375,13 +384,13 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	}
 
 	/// A command that may take long, with Cancel and `title` as the status.
-	private func perform<T: Sendable>(_ title: String,
+	private func perform<T: Sendable>(_ title: String, reachesRemote: Bool = false,
 	                                  _ command: @escaping @Sendable (GitTool, URL, CancelToken) -> Result<T, GitFailure>,
 	                                  success: (() -> Void)? = nil) {
 		guard project.isTrusted, !busy, root != nil else { return }
 		let token = CancelToken()
 		running = (title, token)
-		perform({ command($0, $1, token) }, success: success)
+		perform({ command($0, $1, token) }, success: success, remote: reachesRemote ? token : nil)
 	}
 
 	@objc private func cancelCommand(_ sender: Any?) { running?.token.cancel() }
@@ -488,12 +497,12 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	}
 
 	@objc func fetch(_ sender: Any?) {
-		perform(Strings.git.fetching) { $0.fetch(in: $1, cancel: $2) }
+		perform(Strings.git.fetching, reachesRemote: true) { $0.fetch(in: $1, cancel: $2) }
 	}
 
 	@objc func pull(_ sender: Any?) {
 		guard saveProject() else { return }
-		perform(Strings.git.pulling) { $0.pull(in: $1, cancel: $2) }
+		perform(Strings.git.pulling, reachesRemote: true) { $0.pull(in: $1, cancel: $2) }
 	}
 
 	@objc func push(_ sender: Any?) {
@@ -501,7 +510,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		// Without a remote or a branch Git says what is missing.
 		if state.upstream == nil, let remote = publishRemote, let branch = state.branch { publish = (remote, branch) }
 		let target = publish
-		perform(Strings.git.pushing) { $0.push(publish: target, in: $1, cancel: $2) }
+		perform(Strings.git.pushing, reachesRemote: true) { $0.push(publish: target, in: $1, cancel: $2) }
 	}
 
 	/// Git › Push To…: the remote and branch are chosen, the upstream changes only when asked.
@@ -549,7 +558,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			let name = GitBranchName.chosen(field.stringValue, suggested: suggested)
 			guard response == .alertFirstButtonReturn, !name.isEmpty, let remote = remotes.titleOfSelectedItem, let self else { return }
 			let setUpstream = upstream.state == .on && name == branch
-			perform(Strings.git.pushing) { $0.push(branch, to: remote, branch: name, setUpstream: setUpstream, in: $1, cancel: $2) }
+			perform(Strings.git.pushing, reachesRemote: true) { $0.push(branch, to: remote, branch: name, setUpstream: setUpstream, in: $1, cancel: $2) }
 		}
 	}
 

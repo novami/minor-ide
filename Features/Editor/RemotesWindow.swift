@@ -208,9 +208,9 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 				let reach: @Sendable () -> Result<Data, GitFailure> = { git.reachRemote(url, in: root, cancel: token) }
 				result = await Task.detached(priority: .userInitiated, operation: reach).value
 				// An SSH server not known yet: ask about its key and try once more.
-				if case .failure(let failure) = result, failure.message.contains("Host key verification failed"),
-				   let login = SSHLogin(gitAddress: url), check === token,
-				   await trustHost(login, environment: git.environment, cancel: token), isAllowed() {
+				if case .failure(let failure) = result, failure.message.contains(SSHPromptAlert.unknownHostKey), check === token,
+				   await SSHPromptAlert.trustHosts(of: [url], environment: git.environment, cancel: token, over: form.sheet),
+				   isAllowed() {
 					result = await Task.detached(priority: .userInitiated, operation: reach).value
 				}
 			}
@@ -229,14 +229,6 @@ final class RemotesWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 				form.problem.toolTip = failure.message
 			}
 		}
-	}
-
-	private func trustHost(_ login: SSHLogin, environment: [String: String], cancel: CancelToken) async -> Bool {
-		let sheet = form?.sheet
-		let trusted = try? await SSHForward.trustHost(login, environment: environment, cancel: cancel) { prompt in
-			await SSHPromptAlert.ask(prompt, connection: login.host, over: sheet) != nil
-		}
-		return trusted ?? false
 	}
 
 	private func setChecking(_ checking: Bool) {

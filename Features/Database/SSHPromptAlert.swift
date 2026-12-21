@@ -3,6 +3,27 @@ import AppKit
 /// Asks the user what an SSH tunnel needs to know.
 @MainActor
 enum SSHPromptAlert {
+	/// What `ssh` says when it refuses a server whose key it does not know (or that changed).
+	nonisolated static let unknownHostKey = "Host key verification failed"
+
+	/// Asks about the unknown key of every SSH server among `addresses`. True when one was
+	/// added to `known_hosts`, so the command is worth another try.
+	static func trustHosts(of addresses: [String], environment: [String: String], cancel: CancelToken,
+	                       over parent: NSWindow?) async -> Bool {
+		var logins: [SSHLogin] = []
+		for login in addresses.compactMap({ SSHLogin(gitAddress: $0) }) where !logins.contains(login) {
+			logins.append(login)
+		}
+		var added = false
+		for login in logins where !cancel.isCancelled {
+			let trusted = try? await SSHForward.trustHost(login, environment: environment, cancel: cancel) { prompt in
+				await ask(prompt, connection: login.host, over: parent) != nil
+			}
+			if trusted == true { added = true }
+		}
+		return added
+	}
+
 	/// nil when the user gives up.
 	static func ask(_ prompt: SSHPrompt, connection: String, over parent: NSWindow? = nil) async -> SSHAnswer? {
 		let alert = NSAlert()
