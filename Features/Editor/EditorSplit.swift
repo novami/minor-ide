@@ -275,6 +275,15 @@ extension DocumentWindow {
 				guard let self, let doc else { return nil }
 				return project?.phpChangeSignature(for: doc)
 			}
+			codeActions.localInline = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpInline(for: doc)
+			}
+			codeActions.localDeletion = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpSafeDelete(for: doc)
+			}
+			codeActions.showUsages = { [weak self] name, search in self?.showUsages(name, search) }
 			codeActions.localActions = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
 				return project?.phpQuickActions(for: doc)

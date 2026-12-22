@@ -694,7 +694,9 @@
 		"previousBookmark": "前のブックマーク",
 		"showBookmarks": "ブックマークを表示",
 		"moveClass": "クラスを移動…",
-		"changeSignature": "シグネチャを変更…"
+		"changeSignature": "シグネチャを変更…",
+		"inlineVariable": "変数をインライン化",
+		"safeDelete": "安全に削除…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -863,6 +865,29 @@
 		"moveClassTargetExists": "新しい場所にはすでにファイルがあります。",
 		"moveClassTitle": "「{name}」を移動",
 		"moveClassUnknown": "このプロジェクトのクラス、インターフェース、トレイト、列挙型にカーソルを置いてください。",
+		"inlineNoVariable": "関数またはメソッドのローカル変数にカーソルを置いてください。",
+		"inlineNotOnce": "変数は独立した文で一度だけ代入され、その後変更されない必要があります。",
+		"inlineReference": "変数が参照渡し、クロージャ、文字列、または名前で使われているため、値に置き換えられません。",
+		"inlineOutside": "変数が代入より前、または代入したブロックの外で使われています。",
+		"inlineOrder": "値が変わる可能性があるか、評価時に何らかの処理を行います。直後の文で必ず最初に評価される1か所にのみ移動できます。",
+		"inlineUnused": "変数は代入後に使われていません。行は手動で削除できます。",
+		"inlineComment": "代入内のコメントが失われます。移動してからやり直してください。",
+		"safeDeleteUnknown": "宣言されているクラス、関数、メソッド、プロパティ、定数の名前にカーソルを置いてください。",
+		"safeDeletePromoted": "このプロパティはコンストラクタの引数で宣言されています。「シグネチャを変更」を使ってください。",
+		"safeDeleteOutsideProject": "プロジェクトの外で宣言されています。",
+		"safeDeleteTitle": "“{name}”を削除しますか?",
+		"safeDeleteUsages": {
+			"other": "{count}か所で使われており、動作しなくなります。"
+		},
+		"safeDeletePossible": {
+			"other": "{count}か所で使われている可能性があります。削除する前に確認してください。"
+		},
+		"safeDeleteImplicit": "PHP、フレームワーク、パッケージ、テストランナーが、プロジェクト内に名前が現れないまま呼び出す可能性があります。",
+		"safeDeleteRunTime": "実行時に組み立てられる名前は見つけられません。",
+		"safeDeleteFile": "ファイル“{name}”はほかに何も宣言していないため、ゴミ箱に移動します。",
+		"safeDeleteShow": "使用箇所を表示",
+		"safeDeleteButton": "削除",
+		"safeDeleteAnyway": "それでも削除",
 		"someFilesFailed": "一部のファイルを変更できませんでした。"
 	},
 	"remotes": {

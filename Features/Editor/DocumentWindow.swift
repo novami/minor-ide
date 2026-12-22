@@ -838,6 +838,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	@objc func moveClass(_ sender: Any?) { focusedPane.codeActions?.moveClass() }
 	@objc func changeSignature(_ sender: Any?) { focusedPane.codeActions?.changeSignature() }
 	@objc func extractVariable(_ sender: Any?) { focusedPane.codeActions?.extractVariable() }
+	@objc func inlineVariable(_ sender: Any?) { focusedPane.codeActions?.inlineVariable() }
+	@objc func safeDelete(_ sender: Any?) { focusedPane.codeActions?.safeDelete() }
 	@objc func formatCode(_ sender: Any?) { focusedPane.codeActions?.format() }
 
 	/// Navigate › Next Problem (F2) / Previous Problem (⇧F2) in the focused file, with its message.
@@ -1065,6 +1067,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(moveClass(_:)): return focusedPane.codeActions?.canMoveClass ?? false
 		case #selector(changeSignature(_:)): return focusedPane.codeActions?.canChangeSignature ?? false
 		case #selector(extractVariable(_:)): return focusedPane.codeActions?.canExtractVariable ?? false
+		case #selector(inlineVariable(_:)): return focusedPane.codeActions?.canInlineVariable ?? false
+		case #selector(safeDelete(_:)): return focusedPane.codeActions?.canSafeDelete ?? false
 		case #selector(formatCode(_:)): return focusedPane.codeActions?.canFormat ?? false
 		case #selector(navigateBack(_:)): return project?.jumps.canGoBack ?? false
 		case #selector(nextProblem(_:)), #selector(previousProblem(_:)): return focusedPane.editor.document.hasDiagnostics

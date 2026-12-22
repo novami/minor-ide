@@ -197,7 +197,7 @@ nonisolated public struct PHPRename: Sendable {
 		return Plan(name: new, edits: new == name ? [:] : places, moves: moves)
 	}
 
-	private static func kind(of symbol: PHPSymbol.Kind) -> Kind {
+	static func kind(of symbol: PHPSymbol.Kind) -> Kind {
 		switch symbol {
 		case .classType, .interfaceType, .traitType, .enumType: .type
 		case .function: .function
@@ -209,7 +209,7 @@ nonisolated public struct PHPRename: Sendable {
 	}
 
 	/// The nodes that access a member of this kind.
-	private static func accesses(_ kind: Kind) -> Set<PHPNodeKind> {
+	static func accesses(_ kind: Kind) -> Set<PHPNodeKind> {
 		switch kind {
 		case .method: [.methodCall, .staticCall]
 		case .property: [.propertyFetch, .staticPropertyFetch]

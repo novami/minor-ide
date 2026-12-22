@@ -718,7 +718,9 @@
 		"previousBookmark": "Vorheriges Lesezeichen",
 		"showBookmarks": "Lesezeichen anzeigen",
 		"moveClass": "Klasse verschieben…",
-		"changeSignature": "Signatur ändern…"
+		"changeSignature": "Signatur ändern…",
+		"inlineVariable": "Variable inline einsetzen",
+		"safeDelete": "Sicher löschen…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -894,6 +896,31 @@
 		"moveClassTargetExists": "Am neuen Ort existiert bereits eine Datei.",
 		"moveClassTitle": "„{name}“ verschieben",
 		"moveClassUnknown": "Setzen Sie den Cursor auf eine Klasse, ein Interface, einen Trait oder ein Enum dieses Projekts.",
+		"inlineNoVariable": "Setzen Sie den Cursor auf eine lokale Variable einer Funktion oder Methode.",
+		"inlineNotOnce": "Die Variable muss genau einmal durch eine eigene Anweisung zugewiesen werden und darf sich später nicht ändern.",
+		"inlineReference": "Die Variable wird per Referenz, in einer Closure, in einer Zeichenkette oder über ihren Namen verwendet, daher kann ihr Wert dort nicht stehen.",
+		"inlineOutside": "Die Variable wird vor der Zuweisung oder außerhalb des zuweisenden Blocks verwendet.",
+		"inlineOrder": "Der Wert kann sich ändern oder bewirkt bei der Auswertung etwas. Er kann nur an eine Stelle der direkt folgenden Anweisung, an der er immer zuerst ausgewertet wird.",
+		"inlineUnused": "Die Variable wird nach der Zuweisung nicht verwendet. Sie können die Zeile von Hand löschen.",
+		"inlineComment": "Ein Kommentar in der Zuweisung ginge verloren. Verschieben Sie ihn und versuchen Sie es erneut.",
+		"safeDeleteUnknown": "Setzen Sie den Cursor auf den Namen einer Klasse, Funktion, Methode, Eigenschaft oder Konstante in ihrer Deklaration.",
+		"safeDeletePromoted": "Diese Eigenschaft wird durch einen Konstruktorparameter deklariert. Verwenden Sie „Signatur ändern“.",
+		"safeDeleteOutsideProject": "Die Deklaration liegt außerhalb des Projekts.",
+		"safeDeleteTitle": "„{name}“ löschen?",
+		"safeDeleteUsages": {
+			"one": "{count} Stelle verwendet dies und würde nicht mehr funktionieren.",
+			"other": "{count} Stellen verwenden dies und würden nicht mehr funktionieren."
+		},
+		"safeDeletePossible": {
+			"one": "{count} Stelle verwendet dies möglicherweise. Prüfen Sie sie vor dem Löschen.",
+			"other": "{count} Stellen verwenden dies möglicherweise. Prüfen Sie sie vor dem Löschen."
+		},
+		"safeDeleteImplicit": "PHP, ein Framework, ein Paket oder ein Testprogramm kann dies aufrufen, ohne dass der Name im Projekt vorkommt.",
+		"safeDeleteRunTime": "Erst zur Laufzeit zusammengesetzte Namen können nicht gefunden werden.",
+		"safeDeleteFile": "Die Datei „{name}“ deklariert sonst nichts und wird in den Papierkorb gelegt.",
+		"safeDeleteShow": "Verwendungen anzeigen",
+		"safeDeleteButton": "Löschen",
+		"safeDeleteAnyway": "Trotzdem löschen",
 		"someFilesFailed": "Einige Dateien konnten nicht geändert werden."
 	},
 	"remotes": {

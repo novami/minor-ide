@@ -718,7 +718,9 @@
 		"previousBookmark": "Marcador anterior",
 		"showBookmarks": "Mostrar marcadores",
 		"moveClass": "Mover clase…",
-		"changeSignature": "Cambiar firma…"
+		"changeSignature": "Cambiar firma…",
+		"inlineVariable": "Integrar variable",
+		"safeDelete": "Eliminar de forma segura…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -894,6 +896,31 @@
 		"moveClassTargetExists": "Ya existe un archivo en la nueva ubicación.",
 		"moveClassTitle": "Mover “{name}”",
 		"moveClassUnknown": "Coloca el cursor sobre una clase, interfaz, trait o enum de este proyecto.",
+		"inlineNoVariable": "Coloca el cursor sobre una variable local de una función o un método.",
+		"inlineNotOnce": "La variable debe asignarse exactamente una vez, con una instrucción propia, y no cambiar después.",
+		"inlineReference": "La variable se usa por referencia, en un closure, en una cadena o por su nombre, así que su valor no puede ir ahí.",
+		"inlineOutside": "La variable se usa antes de la asignación o fuera del bloque que la asigna.",
+		"inlineOrder": "El valor puede cambiar o hace algo al evaluarse. Solo puede moverse a un lugar de la instrucción inmediatamente siguiente, donde siempre se evalúe primero.",
+		"inlineUnused": "La variable no se usa después de la asignación. Puedes borrar la línea a mano.",
+		"inlineComment": "Se perdería un comentario dentro de la asignación. Muévelo e inténtalo de nuevo.",
+		"safeDeleteUnknown": "Coloca el cursor sobre el nombre de una clase, función, método, propiedad o constante en su declaración.",
+		"safeDeletePromoted": "Un parámetro del constructor declara esta propiedad. Usa Cambiar firma.",
+		"safeDeleteOutsideProject": "La declaración está fuera del proyecto.",
+		"safeDeleteTitle": "¿Eliminar “{name}”?",
+		"safeDeleteUsages": {
+			"one": "{count} lugar lo usa y dejaría de funcionar.",
+			"other": "{count} lugares lo usan y dejarían de funcionar."
+		},
+		"safeDeletePossible": {
+			"one": "{count} lugar podría usarlo. Revísalo antes de eliminar.",
+			"other": "{count} lugares podrían usarlo. Revísalos antes de eliminar."
+		},
+		"safeDeleteImplicit": "PHP, un framework, un paquete o un ejecutor de pruebas puede llamarlo sin que su nombre aparezca en el proyecto.",
+		"safeDeleteRunTime": "Los nombres formados durante la ejecución no se pueden encontrar.",
+		"safeDeleteFile": "El archivo “{name}” no declara nada más y se moverá a la papelera.",
+		"safeDeleteShow": "Mostrar usos",
+		"safeDeleteButton": "Eliminar",
+		"safeDeleteAnyway": "Eliminar de todos modos",
 		"someFilesFailed": "No se pudieron modificar algunos archivos."
 	},
 	"remotes": {

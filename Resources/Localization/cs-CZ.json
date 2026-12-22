@@ -766,7 +766,9 @@
 		"previousBookmark": "Předchozí záložka",
 		"showBookmarks": "Zobrazit záložky",
 		"moveClass": "Přesunout třídu…",
-		"changeSignature": "Změnit signaturu…"
+		"changeSignature": "Změnit signaturu…",
+		"inlineVariable": "Vložit hodnotu proměnné",
+		"safeDelete": "Bezpečně smazat…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -956,6 +958,35 @@
 		"moveClassTargetExists": "Na novém místě už soubor existuje.",
 		"moveClassTitle": "Přesunout „{name}“",
 		"moveClassUnknown": "Umístěte kurzor na třídu, rozhraní, trait nebo enum tohoto projektu.",
+		"inlineNoVariable": "Umístěte kurzor na místní proměnnou funkce nebo metody.",
+		"inlineNotOnce": "Proměnná musí být přiřazena právě jednou, samostatným příkazem, a později se neměnit.",
+		"inlineReference": "Proměnná se používá odkazem, v uzávěru, v řetězci nebo podle jména, takže tam její hodnota stát nemůže.",
+		"inlineOutside": "Proměnná se používá před přiřazením nebo mimo blok, který ji přiřazuje.",
+		"inlineOrder": "Hodnota se může změnit nebo při vyhodnocení něco dělá. Přesunout ji lze jen na jedno místo v hned následujícím příkazu, kde se vždy vyhodnotí jako první.",
+		"inlineUnused": "Proměnná se po přiřazení nepoužívá. Řádek můžete smazat ručně.",
+		"inlineComment": "Komentář uvnitř přiřazení by se ztratil. Přesuňte ho a zkuste to znovu.",
+		"safeDeleteUnknown": "Umístěte kurzor na název třídy, funkce, metody, vlastnosti nebo konstanty v místě deklarace.",
+		"safeDeletePromoted": "Tuto vlastnost deklaruje parametr konstruktoru. Použijte Změnit signaturu.",
+		"safeDeleteOutsideProject": "Deklarace je mimo projekt.",
+		"safeDeleteTitle": "Smazat „{name}“?",
+		"safeDeleteUsages": {
+			"one": "{count} místo ji používá a přestalo by fungovat.",
+			"few": "{count} místa ji používají a přestala by fungovat.",
+			"many": "{count} místa ji používá a přestalo by fungovat.",
+			"other": "{count} míst ji používá a přestalo by fungovat."
+		},
+		"safeDeletePossible": {
+			"one": "{count} místo ji možná používá. Před smazáním ho zkontrolujte.",
+			"few": "{count} místa ji možná používají. Před smazáním je zkontrolujte.",
+			"many": "{count} místa ji možná používá. Před smazáním je zkontrolujte.",
+			"other": "{count} míst ji možná používá. Před smazáním je zkontrolujte."
+		},
+		"safeDeleteImplicit": "PHP, framework, balíček nebo spouštěč testů ji může volat, aniž by se její název v projektu objevil.",
+		"safeDeleteRunTime": "Názvy složené až za běhu nelze najít.",
+		"safeDeleteFile": "Soubor „{name}“ nic jiného nedeklaruje a přesune se do koše.",
+		"safeDeleteShow": "Zobrazit použití",
+		"safeDeleteButton": "Smazat",
+		"safeDeleteAnyway": "Přesto smazat",
 		"someFilesFailed": "Některé soubory nešlo změnit."
 	},
 	"remotes": {

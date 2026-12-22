@@ -20,6 +20,19 @@ typealias LocalRename = @MainActor (Int, Rope) async throws -> PreparedRename
 /// The quick actions at a byte offset of a file's current text.
 typealias LocalQuickActions = @MainActor (Int, Rope) async -> [PHPQuickActions.Action]
 
+/// The changes that put the value of the variable at a byte offset in its place.
+typealias LocalInline = @MainActor (Int, Rope) async throws -> [(range: Range<Int>, text: String)]
+
+/// A declaration about to be deleted, and what may still use it.
+struct PreparedDeletion {
+	let plan: PHPSafeDelete
+	let usages: [NavigationTarget]
+	let possible: [NavigationTarget]
+}
+
+/// Looks for what uses the declaration at a byte offset of a file's current text.
+typealias LocalDeletion = @MainActor (Int, Rope) async throws -> PreparedDeletion
+
 /// Documentation of the name at a byte offset of a file's current text.
 typealias LocalHover = @MainActor (Int, Rope) async -> Markup?
 
@@ -125,6 +138,33 @@ extension Project {
 				title: Strings.refactor.changeSignatureTitle(name: prepared.change.name), label: Strings.refactor.changeSignatureField,
 				hint: Strings.refactor.changeSignatureHint, button: Strings.refactor.changeSignatureButton,
 				field: prepared.change.list, allowsEmpty: true))
+		}
+	}
+
+	/// Inline Variable in a PHP file, which needs no index to be complete.
+	func phpInline(for doc: FileDocument) -> LocalInline? {
+		guard let context = phpContext(for: doc) else { return nil }
+		return { offset, rope in
+			let query = context.query()
+			return try await Task.detached(priority: .userInitiated) {
+				try PHPQuery.explaining {
+					try PHPInlineVariable.prepare(at: offset, source: rope.allBytes, path: query.path, index: query.index) {
+						query.source(of: $0, asked: rope)
+					}.edits
+				}
+			}.value
+		}
+	}
+
+	/// Safe Delete of a declaration in a PHP file of this project.
+	func phpSafeDelete(for doc: FileDocument) -> LocalDeletion? {
+		guard let context = phpContext(for: doc) else { return nil }
+		return { offset, rope in
+			let files = await context.referencingFiles()
+			let query = context.query()
+			return try await Task.detached(priority: .userInitiated) {
+				try PHPQuery.explaining { try query.safeDelete(at: offset, in: rope, files: files) }
+			}.value
 		}
 	}
 
@@ -399,11 +439,23 @@ nonisolated private struct PHPQuery: Sendable {
 		let found = PHPUsages.find(at: offset, source: rope.allBytes, path: path, index: index, files: files) {
 			texts.stored($0)?.allBytes
 		}
-		return found.compactMap { usage in
+		return targets(of: found, &texts)
+	}
+
+	private func targets(of usages: [PHPUsages.Usage], _ texts: inout PHPTexts) -> [NavigationTarget] {
+		usages.compactMap { usage in
 			let range = Int(usage.range.lowerBound)..<Int(usage.range.upperBound)
 			guard let text = texts.keptStored(usage.path), range.upperBound <= text.byteCount else { return nil }
 			return NavigationTarget(url: url(of: usage.path), bytes: range, in: text)
 		}
+	}
+
+	func safeDelete(at offset: Int, in rope: Rope, files: [String]) throws -> PreparedDeletion {
+		var texts = PHPTexts(self, rope)
+		let plan = try PHPSafeDelete.prepare(at: offset, source: rope.allBytes, path: path, index: index, files: files) { [texts] in
+			texts.stored($0)?.allBytes
+		}
+		return PreparedDeletion(plan: plan, usages: targets(of: plan.usages, &texts), possible: targets(of: plan.possible, &texts))
 	}
 
 	func row(_ item: PHPCallHierarchy.Item, at place: Range<Int32>?, _ texts: inout PHPTexts) -> PHPCalls.Row {
@@ -515,6 +567,30 @@ nonisolated private struct PHPQuery: Sendable {
 	static func indexPath(_ url: URL, in paths: PathIndex) -> String {
 		let absolute = url.standardizedFileURL.path
 		return paths.relative(absolute) ?? absolute
+	}
+}
+
+nonisolated extension PHPInlineVariable.Refusal: PHPRefusal {
+	var message: String {
+		switch self {
+		case .noVariable: Strings.refactor.inlineNoVariable
+		case .notOnce: Strings.refactor.inlineNotOnce
+		case .reference: Strings.refactor.inlineReference
+		case .outside: Strings.refactor.inlineOutside
+		case .order: Strings.refactor.inlineOrder
+		case .unused: Strings.refactor.inlineUnused
+		case .comment: Strings.refactor.inlineComment
+		}
+	}
+}
+
+nonisolated extension PHPSafeDelete.Refusal: PHPRefusal {
+	var message: String {
+		switch self {
+		case .unknown: Strings.refactor.safeDeleteUnknown
+		case .promoted: Strings.refactor.safeDeletePromoted
+		case .outsideProject: Strings.refactor.safeDeleteOutsideProject
+		}
 	}
 }
 
