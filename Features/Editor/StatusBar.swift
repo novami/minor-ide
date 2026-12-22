@@ -17,7 +17,7 @@ final class StatusBar: NSView {
 	private let restricted = StatusBar.button()
 	/// gopls progress, start, crash or a missing install (hidden while it runs idle).
 	private let languageServer = NSButton()
-	/// Shows or hides the bottom panel (project windows only). Lit while it is shown.
+	/// Shows or hides the bottom panel (project windows only).
 	private let bottomPanel = NSButton()
 	private let path = PathBar()
 	/// Errors and warnings of the project, hidden when there are none.
@@ -54,7 +54,9 @@ final class StatusBar: NSView {
 		restricted.toolTip = Strings.statusBar.restrictedModeHint
 
 		bottomPanel.image = NSImage(systemSymbolName: "rectangle.bottomthird.inset.filled", accessibilityDescription: Strings.panel.bottomPanel)
-		bottomPanel.setButtonType(.toggle)
+		bottomPanel.setButtonType(.momentaryChange)
+		bottomPanel.symbolConfiguration = .init(pointSize: 14, weight: .regular)
+		bottomPanel.contentTintColor = .secondaryLabelColor
 		bottomPanel.isBordered = false
 		bottomPanel.controlSize = .small
 		bottomPanel.target = self
@@ -97,7 +99,7 @@ final class StatusBar: NSView {
 			row.leadingAnchor.constraint(equalTo: leadingAnchor),
 			row.trailingAnchor.constraint(equalTo: trailingAnchor),
 			row.bottomAnchor.constraint(equalTo: bottomAnchor),
-			heightAnchor.constraint(equalToConstant: 24),
+			heightAnchor.constraint(equalToConstant: 30),
 		])
 		setContentHuggingPriority(.required, for: .vertical)
 		setAccessibilityElement(true)
@@ -146,16 +148,18 @@ final class StatusBar: NSView {
 		problems.isHidden = errors + warnings == 0
 		problemsDivider.isHidden = problems.isHidden
 		let title = NSMutableAttributedString()
+		let font = NSFont.systemFont(ofSize: 12, weight: .medium)
 		for (count, severity) in [(errors, EditorDiagnostic.Severity.error), (warnings, .warning)] where count > 0 {
-			let color = EditorDiagnostic(range: 0..<0, severity: severity, message: "").color
 			let icon = NSTextAttachment()
-			icon.image = NSImage(systemSymbolName: HoverController.severitySymbol(severity).0, accessibilityDescription: nil)?
-				.withSymbolConfiguration(.init(pointSize: NSFont.smallSystemFontSize, weight: .regular).applying(.init(paletteColors: [.white, color]))) // one colour would hide the mark
-			if title.length > 0 { title.append(NSAttributedString(string: "  ")) }
+			if let image = HoverController.severityIcon(severity, size: 15) {
+				icon.image = image
+				icon.bounds = NSRect(x: 0, y: ((font.capHeight - image.size.height) / 2).rounded(), width: image.size.width, height: image.size.height)
+			}
+			if title.length > 0 { title.append(NSAttributedString(string: "   ")) }
 			title.append(NSAttributedString(attachment: icon))
 			title.append(NSAttributedString(string: " \(count)"))
 		}
-		title.addAttributes([.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize), .foregroundColor: NSColor.secondaryLabelColor],
+		title.addAttributes([.font: font, .foregroundColor: NSColor.labelColor],
 		                    range: NSRange(location: 0, length: title.length))
 		problems.attributedTitle = title
 		problems.setAccessibilityLabel([errors > 0 ? Strings.problems.errorCount(count: errors) : "",
@@ -295,9 +299,8 @@ final class StatusBar: NSView {
 	/// Called by the window whenever the bottom panel is shown or hidden.
 	func setBottomPanelShown(_ shown: Bool) {
 		bottomPanel.isHidden = owner?.project == nil
-		bottomPanel.state = shown ? .on : .off
-		bottomPanel.contentTintColor = shown ? .controlAccentColor : .secondaryLabelColor
 		bottomPanel.toolTip = shown ? Strings.panel.hideBottomPanel : Strings.panel.showBottomPanel
+		bottomPanel.setAccessibilityLabel(bottomPanel.toolTip)
 	}
 
 	/// The bottom panel button in window coordinates, nil when hidden (snapshot checks).

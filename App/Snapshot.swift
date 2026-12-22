@@ -470,6 +470,7 @@ extension AppDelegate {
 				for row in project.findInFiles.rowsForSnapshot.prefix(12) { print("  ", row) }
 			}
 			if let section = ProcessInfo.processInfo.environment["MINORIDE_PANEL"], let doc = documents.last, let project = doc.project {
+				NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
 				RunLoop.main.run(until: Date().addingTimeInterval(2)) // the index
 				switch section {
 				case "problems": doc.showProblems(nil)

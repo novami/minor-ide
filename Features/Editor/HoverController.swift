@@ -204,9 +204,7 @@ extension HoverController {
 		let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
 		for (i, d) in problems.enumerated() {
 			if i > 0 { out.append(NSAttributedString(string: "\n")) }
-			let (symbol, label) = severitySymbol(d.severity)
-			if let image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)?
-				.withSymbolConfiguration(.init(pointSize: font.pointSize, weight: .regular).applying(.init(paletteColors: [d.color]))) {
+			if let image = severityIcon(d.severity, size: font.pointSize) {
 				let attachment = NSTextAttachment()
 				attachment.image = image
 				attachment.bounds = CGRect(x: 0, y: font.descender + 1, width: image.size.width, height: image.size.height)
@@ -232,10 +230,30 @@ extension HoverController {
 		return out
 	}
 
+	/// The symbol of a severity. Its mark stands out from the shape: white on red and blue, black on
+	/// orange. Drawn, because a symbol in the title of a button takes the color of the text.
+	static func severityIcon(_ severity: EditorDiagnostic.Severity, size: CGFloat) -> NSImage? {
+		let color = EditorDiagnostic(range: 0..<0, severity: severity, message: "").color
+		let colors: [NSColor] = switch severity {
+		case .error, .information: [.white, color]
+		case .warning: [.black, color]
+		case .hint: [color]
+		}
+		let (name, label) = severitySymbol(severity)
+		guard let symbol = NSImage(systemSymbolName: name, accessibilityDescription: label)?
+			.withSymbolConfiguration(.init(pointSize: size, weight: .semibold).applying(.init(paletteColors: colors))) else { return nil }
+		let image = NSImage(size: symbol.size, flipped: false) { rect in
+			symbol.draw(in: rect)
+			return true
+		}
+		image.accessibilityDescription = label
+		return image
+	}
+
 	/// SF Symbol and spoken name of a severity.
 	static func severitySymbol(_ severity: EditorDiagnostic.Severity) -> (String, String) {
 		switch severity {
-		case .error: ("exclamationmark.octagon.fill", Strings.hover.error)
+		case .error: ("exclamationmark.circle.fill", Strings.hover.error)
 		case .warning: ("exclamationmark.triangle.fill", Strings.hover.warning)
 		case .information: ("info.circle.fill", Strings.hover.information)
 		case .hint: ("lightbulb", Strings.hover.hint)

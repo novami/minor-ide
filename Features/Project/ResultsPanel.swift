@@ -136,11 +136,8 @@ class ResultsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
 
 	/// Shows the icon of a severity, returns its name for VoiceOver.
 	static func showIcon(of severity: EditorDiagnostic.Severity, in cell: NSTableCellView) -> String {
-		let (symbol, label) = HoverController.severitySymbol(severity)
-		let color = EditorDiagnostic(range: 0..<0, severity: severity, message: "").color
-		cell.imageView?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)?
-			.withSymbolConfiguration(.init(paletteColors: [color]))
-		return label
+		cell.imageView?.image = HoverController.severityIcon(severity, size: 14)
+		return HoverController.severitySymbol(severity).1
 	}
 
 	/// A title followed by a grey detail.
