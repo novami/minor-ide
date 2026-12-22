@@ -50,6 +50,9 @@
 		"title": "Cherry-Pick"
 	},
 	"clone": {
+		"clone": "Klonen",
+		"repository": "Repository",
+		"title": "Git-Repository klonen",
 		"alreadyExistsFolder": "„{name}“ existiert in diesem Ordner bereits.",
 		"cancelling": "Wird abgebrochen…",
 		"cloneFailed": "Das Klonen ist fehlgeschlagen.",
@@ -321,6 +324,23 @@
 		"writeTransactionRefused": "Schreiben ist nicht erlaubt: Die zum Schreiben geöffnete Transaktion wurde zurückgerollt."
 	},
 	"debug": {
+		"frames": "Frames",
+		"removeWatch": "Überwachung entfernen",
+		"show": "Debugger anzeigen",
+		"condition": "Haltepunktbedingung…",
+		"toggleBreakpoint": "Haltepunkt ein/aus",
+		"stop": "Debugging beenden",
+		"stepOut": "Herausspringen",
+		"stepInto": "Hineinspringen",
+		"stepOver": "Überspringen",
+		"pause": "Anhalten",
+		"resume": "Fortsetzen",
+		"withArguments": "Mit Argumenten debuggen…",
+		"testAtCursor": "Test am Cursor debuggen",
+		"testFile": "Tests dieses Pakets debuggen",
+		"file": "Datei debuggen",
+		"start": "Debuggen",
+		"panel": "Debugging",
 		"addWatch": "Ausdruck beobachten",
 		"arguments": "Argumente",
 		"argumentsDetail": "Durch Leerzeichen getrennt, Anführungszeichen halten Leerzeichen zusammen. Eine Zeile, die wie ein Passwort oder Token aussieht, wird nicht gesichert und gilt bis zum Beenden.",
@@ -346,7 +366,7 @@
 		"paused": "Angehalten.",
 		"phpNotFound": "php nicht gefunden. Installieren Sie es mit: brew install php",
 		"portBusy": "Port {port} ist belegt. Ein anderer Debugger hört vielleicht zu, oder Xdebug ist auf einen anderen Port eingestellt.",
-		"rememberArguments": "Merken und im Bereich „Debug“ anzeigen",
+		"rememberArguments": "Merken und im Bereich „Debugging“ anzeigen",
 		"startedWith": "Argumente: {arguments}",
 		"starting": "Wird erstellt…",
 		"stopped": "Debugging beendet.",
@@ -359,6 +379,7 @@
 		"xdebugSilent": "Xdebug hat sich nicht verbunden. Prüfen Sie, ob die Xdebug-Erweiterung installiert ist und xdebug.mode debug enthält. Der Bereich Xdebug im unteren Panel prüft das."
 	},
 	"docker": {
+		"showServices": "Docker-Services",
 		"containers": "Container",
 		"containersRunning": {
 			"one": "{running} von {count} Container läuft",
@@ -474,6 +495,7 @@
 		"reformat": "Neu formatieren"
 	},
 	"git": {
+		"history": "Verlauf",
 		"abortMergeDetail": "Die Dateien kehren in den Zustand vor der Zusammenführung zurück.",
 		"abortMergeQuestion": "Zusammenführung abbrechen?",
 		"annotate": "Mit Git Blame annotieren",
@@ -632,6 +654,7 @@
 		"sideBySide": "Nebeneinander"
 	},
 	"menu": {
+		"code": "Code",
 		"aboutMinoride": "Über MinorIDE",
 		"back": "Zurück",
 		"bringAllToFront": "Alle nach vorne bringen",
@@ -650,7 +673,6 @@
 		"findUsages": "Verwendungen suchen",
 		"fold": "Falten",
 		"foldAll": "Alle falten",
-		"format": "Format",
 		"formatCode": "Code formatieren",
 		"forward": "Vorwärts",
 		"fourSpaces": "4 Leerzeichen",
@@ -729,6 +751,7 @@
 		}
 	},
 	"panel": {
+		"panels": "Bereiche",
 		"bookmarks": "Lesezeichen",
 		"bookmarksEmpty": "Mit „Lesezeichen umschalten“ markierte Zeilen erscheinen hier.",
 		"bottomPanel": "Unterer Bereich",
@@ -938,6 +961,11 @@
 		"unreachable": "Keine Verbindung: {message}"
 	},
 	"run": {
+		"runAgain": "Erneut ausführen",
+		"testFile": "Diese Datei testen",
+		"runTests": "Tests ausführen",
+		"runFile": "Datei ausführen",
+		"menu": "Ausführen",
 		"noTests": "Das Projekt enthält keine Tests, die MinorIDE ausführen kann.",
 		"notFound": "{tool} nicht gefunden. Installieren Sie es oder fügen Sie es Ihrem PATH hinzu.",
 		"notRunnable": "Diese Datei kann nicht ausgeführt werden.",
@@ -1180,6 +1208,7 @@
 		"running": "Tests laufen…"
 	},
 	"toolchains": {
+		"menu": "Toolchains…",
 		"defaultFromPath": "Standard aus PATH",
 		"info": "Gilt für PHP-Deklarationen, PHPStan und gopls in diesem Projekt. Ein Docker-Service führt auch PHP-Dateien, Tests und Composer aus. Gespeichert in .minoride/local.json, gilt nicht für das Terminal.",
 		"missing": "Nicht installiert: {path}",
@@ -1356,7 +1385,7 @@
 		"modeOk": "xdebug.mode enthält debug",
 		"notTrusted": "Xdebug wird nur in vertrauenswürdigen Projekten geprüft.",
 		"onThisMac": "auf diesem Mac",
-		"phpMissing": "php wurde nicht gefunden. Installieren Sie es mit brew install php oder wählen Sie in Datei › Toolchains einen Compose-Service.",
+		"phpMissing": "php wurde nicht gefunden. Installieren Sie es mit brew install php oder wählen Sie in Ablage › Toolchains einen Compose-Service.",
 		"phpNotRunning": "PHP lief im Service nicht. Starten Sie den Service und prüfen Sie, ob php vorhanden ist.",
 		"phpOk": "PHP {version} {location}",
 		"portBusy": "Belegt. Ein anderer Debugger oder ein anderes Programm hört vielleicht zu.",

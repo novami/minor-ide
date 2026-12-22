@@ -12,9 +12,6 @@ nonisolated extension L10n {
 			},
 			"menuCase": "title",
 			"keepEnglish": [
-				"clone.clone",
-				"clone.repository",
-				"clone.title",
 				"completion.constant",
 				"completion.field",
 				"completion.function",
@@ -26,25 +23,7 @@ nonisolated extension L10n {
 				"completion.variable",
 				"database.rollBack",
 				"database.setNull",
-				"debug.condition",
-				"debug.file",
-				"debug.frames",
 				"debug.goroutine",
-				"debug.panel",
-				"debug.pause",
-				"debug.removeWatch",
-				"debug.resume",
-				"debug.show",
-				"debug.start",
-				"debug.stepInto",
-				"debug.stepOut",
-				"debug.stepOver",
-				"debug.stop",
-				"debug.testAtCursor",
-				"debug.testFile",
-				"debug.toggleBreakpoint",
-				"debug.withArguments",
-				"docker.showServices",
 				"format.lineEndingCR",
 				"format.lineEndingCRLF",
 				"format.lineEndingLF",
@@ -60,7 +39,6 @@ nonisolated extension L10n {
 				"git.detached",
 				"git.discard",
 				"git.fetch",
-				"git.history",
 				"git.merge",
 				"git.modified",
 				"git.noRepositoryTitle",
@@ -70,13 +48,7 @@ nonisolated extension L10n {
 				"git.showDiff",
 				"git.stage",
 				"git.unstage",
-				"git.untracked",
-				"run.menu",
-				"run.runAgain",
-				"run.runFile",
-				"run.runTests",
-				"run.testFile",
-				"toolchains.menu"
+				"git.untracked"
 			]
 		},
 		"about": {
@@ -768,6 +740,7 @@ nonisolated extension L10n {
 			"sideBySide": "Side by Side"
 		},
 		"menu": {
+			"code": "Code",
 			"aboutMinoride": "About MinorIDE",
 			"back": "Back",
 			"bringAllToFront": "Bring All to Front",
@@ -786,7 +759,6 @@ nonisolated extension L10n {
 			"findUsages": "Find Usages",
 			"fold": "Fold",
 			"foldAll": "Fold All",
-			"format": "Format",
 			"formatCode": "Format Code",
 			"forward": "Forward",
 			"fourSpaces": "4 Spaces",
@@ -874,6 +846,7 @@ nonisolated extension L10n {
 			"unexpectedLineEnd": "Unexpected end of line."
 		},
 		"panel": {
+			"panels": "Panels",
 			"bookmarks": "Bookmarks",
 			"bookmarksEmpty": "Lines marked with Toggle Bookmark will appear here.",
 			"bottomPanel": "Bottom Panel",
@@ -2135,6 +2108,7 @@ nonisolated public enum Strings {
 		public static var clearMenu: String { L10n.string("menu.clearMenu") }
 		public static var close: String { L10n.string("menu.close") }
 		public static var closeEditorSplit: String { L10n.string("menu.closeEditorSplit") }
+		public static var code: String { L10n.string("menu.code") }
 		public static var codeFolding: String { L10n.string("menu.codeFolding") }
 		public static var commentSelection: String { L10n.string("menu.commentSelection") }
 		public static var duplicateLine: String { L10n.string("menu.duplicateLine") }
@@ -2147,7 +2121,6 @@ nonisolated public enum Strings {
 		public static var findUsages: String { L10n.string("menu.findUsages") }
 		public static var fold: String { L10n.string("menu.fold") }
 		public static var foldAll: String { L10n.string("menu.foldAll") }
-		public static var format: String { L10n.string("menu.format") }
 		public static var formatCode: String { L10n.string("menu.formatCode") }
 		public static var forward: String { L10n.string("menu.forward") }
 		public static var fourSpaces: String { L10n.string("menu.fourSpaces") }
@@ -2262,6 +2235,7 @@ nonisolated public enum Strings {
 		public static var noXdebug: String { L10n.string("panel.noXdebug") }
 		public static var outline: String { L10n.string("panel.outline") }
 		public static var outlineEmpty: String { L10n.string("panel.outlineEmpty") }
+		public static var panels: String { L10n.string("panel.panels") }
 		public static var problems: String { L10n.string("panel.problems") }
 		public static var problemsEmpty: String { L10n.string("panel.problemsEmpty") }
 		public static var rightPanel: String { L10n.string("panel.rightPanel") }

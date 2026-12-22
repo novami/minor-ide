@@ -8,9 +8,6 @@
 		},
 		"menuCase": "title",
 		"keepEnglish": [
-			"clone.clone",
-			"clone.repository",
-			"clone.title",
 			"completion.constant",
 			"completion.field",
 			"completion.function",
@@ -22,25 +19,7 @@
 			"completion.variable",
 			"database.rollBack",
 			"database.setNull",
-			"debug.condition",
-			"debug.file",
-			"debug.frames",
 			"debug.goroutine",
-			"debug.panel",
-			"debug.pause",
-			"debug.removeWatch",
-			"debug.resume",
-			"debug.show",
-			"debug.start",
-			"debug.stepInto",
-			"debug.stepOut",
-			"debug.stepOver",
-			"debug.stop",
-			"debug.testAtCursor",
-			"debug.testFile",
-			"debug.toggleBreakpoint",
-			"debug.withArguments",
-			"docker.showServices",
 			"format.lineEndingCR",
 			"format.lineEndingCRLF",
 			"format.lineEndingLF",
@@ -56,7 +35,6 @@
 			"git.detached",
 			"git.discard",
 			"git.fetch",
-			"git.history",
 			"git.merge",
 			"git.modified",
 			"git.noRepositoryTitle",
@@ -66,13 +44,7 @@
 			"git.showDiff",
 			"git.stage",
 			"git.unstage",
-			"git.untracked",
-			"run.menu",
-			"run.runAgain",
-			"run.runFile",
-			"run.runTests",
-			"run.testFile",
-			"toolchains.menu"
+			"git.untracked"
 		]
 	},
 	"about": {
@@ -764,6 +736,7 @@
 		"sideBySide": "Side by Side"
 	},
 	"menu": {
+		"code": "Code",
 		"aboutMinoride": "About MinorIDE",
 		"back": "Back",
 		"bringAllToFront": "Bring All to Front",
@@ -782,7 +755,6 @@
 		"findUsages": "Find Usages",
 		"fold": "Fold",
 		"foldAll": "Fold All",
-		"format": "Format",
 		"formatCode": "Format Code",
 		"forward": "Forward",
 		"fourSpaces": "4 Spaces",
@@ -870,6 +842,7 @@
 		"unexpectedLineEnd": "Unexpected end of line."
 	},
 	"panel": {
+		"panels": "Panels",
 		"bookmarks": "Bookmarks",
 		"bookmarksEmpty": "Lines marked with Toggle Bookmark will appear here.",
 		"bottomPanel": "Bottom Panel",

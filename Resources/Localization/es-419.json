@@ -50,6 +50,9 @@
 		"title": "Cherry-pick"
 	},
 	"clone": {
+		"clone": "Clonar",
+		"repository": "Repositorio",
+		"title": "Clonar repositorio de Git",
 		"alreadyExistsFolder": "“{name}” ya existe en esta carpeta.",
 		"cancelling": "Cancelando…",
 		"cloneFailed": "No se pudo clonar.",
@@ -321,6 +324,23 @@
 		"writeTransactionRefused": "No se permite escribir: la transacción abierta para escritura se revirtió."
 	},
 	"debug": {
+		"frames": "Marcos",
+		"removeWatch": "Eliminar expresión observada",
+		"show": "Mostrar depurador",
+		"condition": "Condición del punto de interrupción…",
+		"toggleBreakpoint": "Alternar punto de interrupción",
+		"stop": "Detener depuración",
+		"stepOut": "Paso afuera",
+		"stepInto": "Paso adentro",
+		"stepOver": "Paso por encima",
+		"pause": "Pausar",
+		"resume": "Continuar",
+		"withArguments": "Depurar con argumentos…",
+		"testAtCursor": "Depurar prueba en el cursor",
+		"testFile": "Depurar pruebas de este paquete",
+		"file": "Depurar archivo",
+		"start": "Depurar",
+		"panel": "Depuración",
 		"addWatch": "Observar una expresión",
 		"arguments": "Argumentos",
 		"argumentsDetail": "Separados por espacios, las comillas mantienen juntos los espacios. Una línea que parezca una contraseña o un token no se guarda y dura hasta que salgas.",
@@ -346,7 +366,7 @@
 		"paused": "En pausa.",
 		"phpNotFound": "No se encontró php. Instálalo con: brew install php",
 		"portBusy": "El puerto {port} está en uso. Otro depurador puede estar escuchando, o Xdebug usa otro puerto.",
-		"rememberArguments": "Recordar y mostrar en el panel Debug",
+		"rememberArguments": "Recordar y mostrar en el panel Depuración",
 		"startedWith": "Argumentos: {arguments}",
 		"starting": "Compilando…",
 		"stopped": "Se detuvo la depuración.",
@@ -359,6 +379,7 @@
 		"xdebugSilent": "Xdebug no se conectó. Comprueba que la extensión Xdebug esté instalada y que xdebug.mode incluya debug. La sección Xdebug del panel inferior lo comprueba."
 	},
 	"docker": {
+		"showServices": "Servicios de Docker",
 		"containers": "Contenedores",
 		"containersRunning": {
 			"one": "{running} de {count} contenedor en ejecución",
@@ -474,6 +495,7 @@
 		"reformat": "Reformatear"
 	},
 	"git": {
+		"history": "Historial",
 		"abortMergeDetail": "Los archivos vuelven a su estado anterior a la fusión.",
 		"abortMergeQuestion": "¿Cancelar la fusión?",
 		"annotate": "Anotar con Git Blame",
@@ -632,6 +654,7 @@
 		"sideBySide": "Lado a lado"
 	},
 	"menu": {
+		"code": "Código",
 		"aboutMinoride": "Acerca de MinorIDE",
 		"back": "Atrás",
 		"bringAllToFront": "Traer todo al frente",
@@ -650,7 +673,6 @@
 		"findUsages": "Buscar usos",
 		"fold": "Plegar",
 		"foldAll": "Plegar todo",
-		"format": "Formato",
 		"formatCode": "Formatear código",
 		"forward": "Adelante",
 		"fourSpaces": "4 espacios",
@@ -729,6 +751,7 @@
 		}
 	},
 	"panel": {
+		"panels": "Paneles",
 		"bookmarks": "Marcadores",
 		"bookmarksEmpty": "Aquí aparecerán las líneas marcadas con Alternar marcador.",
 		"bottomPanel": "Panel inferior",
@@ -938,6 +961,11 @@
 		"unreachable": "No se puede conectar: {message}"
 	},
 	"run": {
+		"runAgain": "Ejecutar de nuevo",
+		"testFile": "Probar este archivo",
+		"runTests": "Ejecutar pruebas",
+		"runFile": "Ejecutar archivo",
+		"menu": "Ejecutar",
 		"noTests": "El proyecto no tiene pruebas que MinorIDE pueda ejecutar.",
 		"notFound": "No se encontró {tool}. Instálalo o añádelo a tu PATH.",
 		"notRunnable": "Este archivo no se puede ejecutar.",
@@ -1180,6 +1208,7 @@
 		"running": "Ejecutando pruebas…"
 	},
 	"toolchains": {
+		"menu": "Toolchains…",
 		"defaultFromPath": "Predeterminado del PATH",
 		"info": "Se aplica a las declaraciones de PHP, PHPStan y gopls de este proyecto. Un servicio de Docker también ejecuta archivos PHP, pruebas y Composer. Se guarda en .minoride/local.json y no afecta al terminal.",
 		"missing": "No instalado: {path}",
