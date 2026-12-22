@@ -527,14 +527,13 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		remotes.addItems(withTitles: branches.remotes)
 		remotes.selectItem(withTitle: upstreamRemote ?? fallback)
 		remotes.setAccessibilityLabel(Strings.git.remote)
-		let field = NSTextField(string: upstreamRemote.flatMap { remote in state.upstream.map { String($0.dropFirst(remote.count + 1)) } } ?? branch)
-		field.setAccessibilityLabel(Strings.git.branchName)
+		let field = Self.branchNameField(upstreamRemote.flatMap { remote in state.upstream.map { String($0.dropFirst(remote.count + 1)) } } ?? branch)
 		let filter = BranchNameFilter()
 		field.delegate = filter
 		let suggested = field.stringValue
 		filter.previous = suggested
 		let target = NSStackView(views: [remotes, NSTextField(labelWithString: "/"), field])
-		field.widthAnchor.constraint(equalToConstant: 200).isActive = true
+		field.widthAnchor.constraint(equalToConstant: 360).isActive = true
 		let upstream = NSButton(checkboxWithTitle: Strings.git.setUpstream, target: nil, action: nil)
 		// Git's plain push refuses an upstream of another name, so only the same name can become one.
 		upstream.toolTip = Strings.git.setUpstreamSameName
@@ -680,16 +679,25 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		}
 	}
 
+	/// One line that scrolls sideways. A plain field wraps a long name at its hyphens and shows only one of the lines.
+	static func branchNameField(_ name: String) -> NSTextField {
+		let field = NSTextField(string: name)
+		field.usesSingleLineMode = true
+		field.cell?.wraps = false
+		field.cell?.isScrollable = true
+		field.placeholderString = Strings.git.branchName
+		field.setAccessibilityLabel(Strings.git.branchName)
+		return field
+	}
+
 	/// Asks for the name of a branch in a sheet, cleaned as it is typed.
 	private func askBranchName(_ title: String, detail: String, initial: String = "", button: String, then command: @escaping (String) -> Void) {
 		guard let window = view.window, project.isTrusted, isRepository, !busy else { return }
 		let alert = NSAlert()
 		alert.messageText = title
 		alert.informativeText = detail
-		let field = NSTextField(string: initial)
-		field.frame = NSRect(x: 0, y: 0, width: 360, height: 24)
-		field.setAccessibilityLabel(Strings.git.branchName)
-		field.placeholderString = Strings.git.branchName
+		let field = Self.branchNameField(initial)
+		field.frame = NSRect(x: 0, y: 0, width: 520, height: 24)
 		let filter = BranchNameFilter()
 		filter.previous = initial
 		field.delegate = filter

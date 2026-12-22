@@ -61,8 +61,8 @@ extension DocumentWindow: NSToolbarItemValidation {
 			return
 		}
 		item.isHidden = false
-		let title = Self.shortened(head.label, to: branchTitleWidth, font: branchButton.font) + "  ▾"
-		if branchButton.title != title { branchButton.title = title }
+		let title = Self.branchTitle(Self.shortened(head.label, to: branchTitleWidth, font: branchButton.font), font: branchButton.font)
+		if branchButton.title != title.string { branchButton.attributedTitle = title }
 		let description = switch head {
 		case .branch(let name): Strings.statusBar.gitBranch(branch: name)
 		case .detached(let hash): Strings.statusBar.detachedHead(commit: hash)
@@ -72,9 +72,21 @@ extension DocumentWindow: NSToolbarItemValidation {
 		branchButton.setAccessibilityLabel(description)
 	}
 
+	/// The name and an arrow that says the button opens a menu.
+	private static func branchTitle(_ name: String, font: NSFont?) -> NSAttributedString {
+		let font = font ?? .systemFont(ofSize: NSFont.systemFontSize)
+		let title = NSMutableAttributedString(string: name + "  ")
+		let arrow = NSTextAttachment()
+		arrow.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)?
+			.withSymbolConfiguration(.init(pointSize: font.pointSize, weight: .bold))
+		title.append(NSAttributedString(attachment: arrow))
+		title.addAttributes([.font: font, .foregroundColor: NSColor.labelColor], range: NSRange(location: 0, length: title.length))
+		return title
+	}
+
 	/// What the other buttons leave over the editor. The toolbar moves items that do not fit into a menu.
 	private var branchTitleWidth: CGFloat {
-		var taken: CGFloat = 470 // Back, Forward, the actions and the icon and edges of the button itself
+		var taken: CGFloat = 476 // Back, Forward, the actions and the icon and edges of the button itself
 		if isSidebarCollapsed { // its buttons stand over the editor
 			taken += Self.toolbarWidthBesideTitle + min(titleLabel.intrinsicContentSize.width, Self.maxTitleWidth)
 		}

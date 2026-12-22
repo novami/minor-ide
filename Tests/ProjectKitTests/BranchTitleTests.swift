@@ -4,6 +4,14 @@ import XCTest
 
 @MainActor
 final class BranchTitleTests: XCTestCase {
+	func testNameFieldStaysOnOneLine() {
+		let name = String(repeating: "long-branch-name-", count: 20)
+		let field = GitPanel.branchNameField(name)
+		XCTAssertEqual(field.stringValue, name)
+		XCTAssertEqual(field.cell?.wraps, false)
+		XCTAssertEqual(field.cell?.isScrollable, true)
+	}
+
 	func testLongNameLosesItsMiddle() {
 		let font = NSFont.systemFont(ofSize: 13)
 		XCTAssertEqual(DocumentWindow.shortened("main", to: 120, font: font), "main")
