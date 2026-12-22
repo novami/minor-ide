@@ -380,6 +380,14 @@ extension AppDelegate {
 		NSApp.appearance = NSAppearance(named: .aqua)
 		documents.last?.window.setContentSize(NSSize(width: 1300, height: 800))
 		documents.last?.checkTerminalFocus()
+		// Every item of View › Panels shows its section.
+		@MainActor func items(_ menu: NSMenu) -> [NSMenuItem] { menu.items.flatMap { [$0] + ($0.submenu.map(items) ?? []) } }
+		for item in items(NSApp.mainMenu ?? NSMenu()) where [#selector(DocumentWindow.showBottomSection(_:)), #selector(DocumentWindow.showRightSection(_:))].contains(item.action) {
+			guard let doc = documents.last, doc.validateMenuItem(item) else { return print("disabled", item.title) }
+			_ = doc.perform(item.action, with: item)
+			wait(0.3)
+			print("panel", item.title, doc.shownSections, doc.window.firstResponder.map { String(describing: Swift.type(of: $0)) } ?? "none")
+		}
 		ServerConnector.ssh = ssh
 		let server = RemoteServer(name: "Test server", host: "127.0.0.1")
 		try? Servers.store(.project(project.url)).save(server)

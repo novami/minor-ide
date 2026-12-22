@@ -412,7 +412,6 @@ nonisolated extension L10n {
 			"rememberArguments": "Remember and show in the Debug panel",
 			"removeWatch": "Remove Watch",
 			"resume": "Continue",
-			"show": "Show Debugger",
 			"start": "Debug",
 			"startedWith": "Arguments: {arguments}",
 			"starting": "Building…",
@@ -494,7 +493,6 @@ nonisolated extension L10n {
 				"other": "{running} of {count} services run"
 			},
 			"services": "Services",
-			"showServices": "Docker Services",
 			"buildAnyway": "Build Anyway",
 			"startAnyway": "Start Anyway",
 			"working": "Working…"
@@ -802,8 +800,7 @@ nonisolated extension L10n {
 			"showCallHierarchy": "Call Hierarchy",
 			"showCompletions": "Show Completions",
 			"showDocumentation": "Show Documentation",
-			"showOutline": "Show Outline",
-			"showTodos": "Show TODOs",
+			"showTodos": "TODO",
 			"showParameterInfo": "Show Parameter Info",
 			"showProblems": "Show Problems",
 			"showSidebar": "Show Sidebar",
@@ -824,7 +821,6 @@ nonisolated extension L10n {
 			"toggleBookmark": "Toggle Bookmark",
 			"nextBookmark": "Next Bookmark",
 			"previousBookmark": "Previous Bookmark",
-			"showBookmarks": "Show Bookmarks",
 			"moveClass": "Move Class…",
 			"changeSignature": "Change Signature…",
 			"inlineVariable": "Inline Variable",
@@ -1803,7 +1799,6 @@ nonisolated public enum Strings {
 		public static var rememberArguments: String { L10n.string("debug.rememberArguments") }
 		public static var removeWatch: String { L10n.string("debug.removeWatch") }
 		public static var resume: String { L10n.string("debug.resume") }
-		public static var show: String { L10n.string("debug.show") }
 		public static var start: String { L10n.string("debug.start") }
 		public static func startedWith(arguments: some CustomStringConvertible) -> String { L10n.string("debug.startedWith", ["arguments": .text(String(describing: arguments))]) }
 		public static var starting: String { L10n.string("debug.starting") }
@@ -1868,7 +1863,6 @@ nonisolated public enum Strings {
 		public static func riskUnconfined(option: some CustomStringConvertible) -> String { L10n.string("docker.riskUnconfined", ["option": .text(String(describing: option))]) }
 		public static func runningCount(count: Int, running: some CustomStringConvertible) -> String { L10n.string("docker.runningCount", count: count, ["running": .text(String(describing: running))]) }
 		public static var services: String { L10n.string("docker.services") }
-		public static var showServices: String { L10n.string("docker.showServices") }
 		public static var startAnyway: String { L10n.string("docker.startAnyway") }
 		public static var working: String { L10n.string("docker.working") }
 	}
@@ -2166,11 +2160,9 @@ nonisolated public enum Strings {
 		public static var setUpFormatter: String { L10n.string("menu.setUpFormatter") }
 		public static var settings: String { L10n.string("menu.settings") }
 		public static var showAll: String { L10n.string("menu.showAll") }
-		public static var showBookmarks: String { L10n.string("menu.showBookmarks") }
 		public static var showCallHierarchy: String { L10n.string("menu.showCallHierarchy") }
 		public static var showCompletions: String { L10n.string("menu.showCompletions") }
 		public static var showDocumentation: String { L10n.string("menu.showDocumentation") }
-		public static var showOutline: String { L10n.string("menu.showOutline") }
 		public static var showParameterInfo: String { L10n.string("menu.showParameterInfo") }
 		public static var showProblems: String { L10n.string("menu.showProblems") }
 		public static var showSidebar: String { L10n.string("menu.showSidebar") }

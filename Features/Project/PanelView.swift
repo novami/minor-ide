@@ -200,17 +200,21 @@ final class PanelView: NSView {
 extension PanelView {
 	/// Right panel (a trailing sidebar item): saved databases and server browsers (phases 6 and 6b fill them).
 	static func inspector(project: Project) -> PanelView {
-		let panel = PanelView(sections: [
+		let panel = PanelView(sections: rightSections, label: Strings.panel.rightPanel, defaultsKey: "InspectorSection", leading: true, hide: nil)
+		panel.setContent(at: 1) { project.serverBrowser.view }
+		panel.solidBackground = true
+		return panel
+	}
+
+	static var rightSections: [Section] {
+		[
 			Section(title: Strings.common.database, symbol: "cylinder.split.1x2",
 			        emptyTitle: Strings.panel.noDatabases,
 			        emptyText: Strings.panel.databasesEmpty),
 			Section(title: Strings.panel.server, symbol: "server.rack",
 			        emptyTitle: Strings.panel.noServers,
 			        emptyText: Strings.panel.serversEmpty),
-		], label: Strings.panel.rightPanel, defaultsKey: "InspectorSection", leading: true, hide: nil)
-		panel.setContent(at: 1) { project.serverBrowser.view }
-		panel.solidBackground = true
-		return panel
+		]
 	}
 
 	/// Bottom panel: the project's terminal, Find in Project, usages, problems, test results, the
@@ -221,8 +225,9 @@ extension PanelView {
 	           languageServersSection = 9, outlineSection = 10, bookmarksSection = 11, hierarchySection = 12, xdebugSection = 13,
 	           callsSection = 14
 
-	static func bottom() -> PanelView {
-		PanelView(sections: [
+	/// In the order of the numbers above, for the panel and for View › Panels.
+	static var bottomSections: [Section] {
+		[
 			Section(title: Strings.panel.terminal, symbol: "terminal",
 			        emptyTitle: Strings.panel.noTerminal,
 			        emptyText: Strings.panel.terminalEmpty),
@@ -268,7 +273,11 @@ extension PanelView {
 			Section(title: Strings.panel.callHierarchy, symbol: "arrow.left.arrow.right",
 			        emptyTitle: Strings.panel.noCallHierarchy,
 			        emptyText: Strings.panel.callHierarchyEmpty),
-		], label: Strings.panel.bottomPanel, defaultsKey: "BottomPanelSection", leading: true,
+		]
+	}
+
+	static func bottom() -> PanelView {
+		PanelView(sections: bottomSections, label: Strings.panel.bottomPanel, defaultsKey: "BottomPanelSection", leading: true,
 		   hide: (#selector(DocumentWindow.toggleBottomPanel(_:)), "chevron.down", Strings.panel.hideBottomPanel))
 	}
 }

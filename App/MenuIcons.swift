@@ -31,7 +31,7 @@ enum MenuIcons {
 		"navigateBack:": "chevron.left", "navigateForward:": "chevron.right", "showRecentFiles:": "clock",
 		"searchEverywhere:": "magnifyingglass", "goToSymbol:": "number", "jumpToDefinition:": "arrow.right.to.line",
 		"jumpToImplementation:": "arrow.down.right", "findUsages:": "scope", "goToLine:": "arrow.right",
-		"showProblems:": "exclamationmark.triangle", "toggleBookmark:": "bookmark", "showBookmarks:": "bookmark.fill",
+		"showProblems:": "exclamationmark.triangle", "toggleBookmark:": "bookmark",
 		"showOutline:": "list.bullet.indent", "showCallHierarchy:": "arrow.left.arrow.right", "showTodos:": "checklist", "analyzeProject:": "stethoscope",
 		// Refactor
 		"showQuickActions:": "lightbulb", "renameSymbol:": "pencil",
@@ -41,7 +41,7 @@ enum MenuIcons {
 		"debugTestAtCursor:": "ladybug", "debugListen:": "antenna.radiowaves.left.and.right",
 		"debugContinue:": "forward", "debugPause:": "pause", "debugStepOver:": "arrow.uturn.forward",
 		"debugStepInto:": "arrow.down.to.line", "debugStepOut:": "arrow.up.to.line", "debugStop:": "stop",
-		"toggleBreakpoint:": "record.circle", "showDocker:": "shippingbox",
+		"toggleBreakpoint:": "record.circle",
 		"up:": "arrow.up.circle", "startContainers:": "play", "stopClicked:": "stop",
 		"restartClicked:": "arrow.clockwise", "buildServices:": "hammer", "logs:": "doc.plaintext",
 		"shell:": "terminal", "remove:": "trash",

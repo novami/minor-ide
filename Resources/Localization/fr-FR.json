@@ -327,7 +327,6 @@
 	"debug": {
 		"frames": "Cadres",
 		"removeWatch": "Supprimer l’expression surveillée",
-		"show": "Afficher le débogueur",
 		"condition": "Condition du point d’arrêt…",
 		"toggleBreakpoint": "Activer/désactiver le point d’arrêt",
 		"stop": "Arrêter le débogage",
@@ -380,7 +379,6 @@
 		"xdebugSilent": "Xdebug ne s’est pas connecté. Vérifiez que l’extension Xdebug est installée et que xdebug.mode contient debug. La section Xdebug du panneau du bas le vérifie."
 	},
 	"docker": {
-		"showServices": "Services Docker",
 		"containers": "Conteneurs",
 		"containersRunning": {
 			"one": "{running} sur {count} conteneur en cours",
@@ -717,8 +715,7 @@
 		"showCallHierarchy": "Hiérarchie des appels",
 		"showCompletions": "Afficher les complétions",
 		"showDocumentation": "Afficher la documentation",
-		"showOutline": "Afficher la structure",
-		"showTodos": "Afficher les TODO",
+		"showTodos": "TODO",
 		"showParameterInfo": "Afficher les infos sur les paramètres",
 		"showProblems": "Afficher les problèmes",
 		"showSidebar": "Afficher la barre latérale",
@@ -739,7 +736,6 @@
 		"toggleBookmark": "Activer/désactiver le signet",
 		"nextBookmark": "Signet suivant",
 		"previousBookmark": "Signet précédent",
-		"showBookmarks": "Afficher les signets",
 		"moveClass": "Déplacer la classe…",
 		"changeSignature": "Modifier la signature…",
 		"inlineVariable": "Intégrer la variable",
@@ -798,7 +794,7 @@
 		"terminal": "Terminal",
 		"terminalEmpty": "Un terminal dans le dossier du projet apparaîtra ici.",
 		"tests": "Tests",
-		"testsEmpty": "Les échecs des tests lancés depuis le menu Run apparaîtront ici.",
+		"testsEmpty": "Les échecs des tests lancés depuis le menu Exécuter apparaîtront ici.",
 		"uncertainCall": "incertain",
 		"usages": "Utilisations",
 		"usagesEmpty": "Les utilisations d’un symbole trouvées avec Navigation › Rechercher les utilisations apparaîtront ici.",

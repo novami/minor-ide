@@ -354,7 +354,6 @@
 	"debug": {
 		"frames": "Ramki",
 		"removeWatch": "Usuń obserwowane wyrażenie",
-		"show": "Pokaż debuger",
 		"condition": "Warunek punktu przerwania…",
 		"toggleBreakpoint": "Przełącz punkt przerwania",
 		"stop": "Zatrzymaj debugowanie",
@@ -407,7 +406,6 @@
 		"xdebugSilent": "Xdebug się nie połączył. Sprawdź, czy rozszerzenie Xdebug jest zainstalowane, a xdebug.mode zawiera debug. Sprawdza to sekcja Xdebug w dolnym panelu."
 	},
 	"docker": {
-		"showServices": "Usługi Dockera",
 		"containers": "Kontenery",
 		"containersRunning": {
 			"one": "{running} z {count} kontenera działa",
@@ -764,8 +762,7 @@
 		"showCallHierarchy": "Hierarchia wywołań",
 		"showCompletions": "Pokaż podpowiedzi",
 		"showDocumentation": "Pokaż dokumentację",
-		"showOutline": "Pokaż konspekt",
-		"showTodos": "Pokaż TODO",
+		"showTodos": "TODO",
 		"showParameterInfo": "Pokaż informacje o parametrach",
 		"showProblems": "Pokaż problemy",
 		"showSidebar": "Pokaż pasek boczny",
@@ -786,7 +783,6 @@
 		"toggleBookmark": "Przełącz zakładkę",
 		"nextBookmark": "Następna zakładka",
 		"previousBookmark": "Poprzednia zakładka",
-		"showBookmarks": "Pokaż zakładki",
 		"moveClass": "Przenieś klasę…",
 		"changeSignature": "Zmień sygnaturę…",
 		"inlineVariable": "Wstaw wartość zmiennej",
@@ -847,7 +843,7 @@
 		"terminal": "Terminal",
 		"terminalEmpty": "Tutaj pojawi się terminal w folderze projektu.",
 		"tests": "Testy",
-		"testsEmpty": "Tutaj pojawią się błędy testów uruchomionych z menu Run.",
+		"testsEmpty": "Tutaj pojawią się błędy testów uruchomionych z menu Uruchom.",
 		"uncertainCall": "niepewne",
 		"usages": "Użycia",
 		"usagesEmpty": "Tutaj pojawią się użycia symbolu znalezione przez Nawigacja › Znajdź użycia.",

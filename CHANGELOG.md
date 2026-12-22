@@ -34,7 +34,7 @@ All notable changes are listed here.
 - Fixed: An upload broken in the middle could replace the file on the server with a part of it.
 - The section buttons of the bottom and right panel are larger, and the terminal tabs, the button adding one and the file tabs have the same height.
 - The Window menu and the menu of the Dock icon list every project once, with the file in front, not all its open files.
-- The menus are sorted by what they do. The new Code menu has completion, comments, lines, formatting and PHPStan, View › Panels opens the sections of the bottom panel, and longer menus are divided into groups. Every command and shortcut is kept.
+- The menus are sorted by what they do. The new Code menu has completion, comments, lines, formatting and PHPStan, View › Panels opens every section of the bottom and right panel, and longer menus are divided into groups. Every command and shortcut is kept.
 - Fixed: The Run menu, debugging, cloning and the file history of Git were in English in every language.
 - A click on the Terminal section of the bottom panel puts the cursor into the terminal.
 

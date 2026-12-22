@@ -326,7 +326,6 @@
 	"debug": {
 		"frames": "Marcos",
 		"removeWatch": "Eliminar expresión observada",
-		"show": "Mostrar depurador",
 		"condition": "Condición del punto de interrupción…",
 		"toggleBreakpoint": "Alternar punto de interrupción",
 		"stop": "Detener depuración",
@@ -379,7 +378,6 @@
 		"xdebugSilent": "Xdebug no se conectó. Comprueba que la extensión Xdebug esté instalada y que xdebug.mode incluya debug. La sección Xdebug del panel inferior lo comprueba."
 	},
 	"docker": {
-		"showServices": "Servicios de Docker",
 		"containers": "Contenedores",
 		"containersRunning": {
 			"one": "{running} de {count} contenedor en ejecución",
@@ -716,8 +714,7 @@
 		"showCallHierarchy": "Jerarquía de llamadas",
 		"showCompletions": "Mostrar sugerencias",
 		"showDocumentation": "Mostrar documentación",
-		"showOutline": "Mostrar esquema",
-		"showTodos": "Mostrar TODO",
+		"showTodos": "TODO",
 		"showParameterInfo": "Mostrar información de parámetros",
 		"showProblems": "Mostrar problemas",
 		"showSidebar": "Mostrar barra lateral",
@@ -738,7 +735,6 @@
 		"toggleBookmark": "Alternar marcador",
 		"nextBookmark": "Marcador siguiente",
 		"previousBookmark": "Marcador anterior",
-		"showBookmarks": "Mostrar marcadores",
 		"moveClass": "Mover clase…",
 		"changeSignature": "Cambiar firma…",
 		"inlineVariable": "Integrar variable",
@@ -797,7 +793,7 @@
 		"terminal": "Terminal",
 		"terminalEmpty": "Aquí aparecerá un terminal en la carpeta del proyecto.",
 		"tests": "Pruebas",
-		"testsEmpty": "Aquí aparecerán los fallos de las pruebas iniciadas desde el menú Run.",
+		"testsEmpty": "Aquí aparecerán los fallos de las pruebas iniciadas desde el menú Ejecutar.",
 		"uncertainCall": "incierto",
 		"usages": "Usos",
 		"usagesEmpty": "Aquí aparecerán los usos de un símbolo encontrados con Navegar › Buscar usos.",
