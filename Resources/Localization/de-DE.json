@@ -1138,7 +1138,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Git › Remotes… ändert Name und Adresse eines Remotes.\nEine neue Adresse wird nur gespeichert, wenn der Server antwortet.\nDer Schlüssel eines unbekannten SSH-Servers wird nach Bestätigung hinzugefügt.\nRemotes zeigen das Favicon ihres Servers.\nMenüs und der Git-Bereich haben Symbole.",
+		"notes": "Die Symbolleiste hat Knöpfe für Git, Ausführen und Tests und zeigt wartende Commits.\nDie Statusleiste zeigt einen anklickbaren Pfad zur Schreibmarke.\nDie Sprache lässt sich je Datei oder Dateiendung ändern.\nEin Rechtsklick auf eine Zeilennummer kopiert den Pfad mit Zeile.\nKlonen, Fetch, Pull und Push fragen nach dem Schlüssel unbekannter SSH-Server.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",

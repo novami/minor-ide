@@ -13,6 +13,14 @@ final class PathBar: NSStackView {
 
 	weak var owner: DocumentWindow?
 	private var segments: [Segment] = []
+	/// What the segments were made for: a caret moving within its line changes nothing.
+	private var shown: Shown?
+
+	private struct Shown: Equatable {
+		var url: URL?
+		var line, version: Int
+		var language: String?
+	}
 
 	private static let languages: Set<String> = ["php", "go", "js", "jsx", "mjs", "ts", "tsx"]
 	/// The declarations menu reads every line, longer files get none.
@@ -35,7 +43,12 @@ final class PathBar: NSStackView {
 
 	func update() {
 		guard let owner else { return }
-		let new = fileSegments(owner) + declarationSegments(owner.focusedPane.editor, url: owner.document.url)
+		let editor = owner.focusedPane.editor
+		let now = Shown(url: owner.document.url, line: editor.rope.line(containing: editor.selections.primary.head),
+		                version: editor.document.version, language: editor.document.language?.name)
+		guard now != shown else { return }
+		shown = now
+		let new = fileSegments(owner) + declarationSegments(editor, url: owner.document.url)
 		guard new != segments else { return }
 		segments = new
 		views.forEach { removeView($0) }

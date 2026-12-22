@@ -2,20 +2,18 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.13.0 - 2026-12-22
 
-- Fixed: The problem icons of the status bar show their exclamation mark, and errors use one instead of a cross.
-- The status bar has the path on the left and problems, position, language and format on the right, divided into groups.
-- Pull and Push in the toolbar show the number of commits waiting.
+- The toolbar of a project window has Back, Forward, the Git branch, Run File, Run Tests, Fetch, Pull, Push, Commit, Format Code and Find. Pull and Push show the number of commits waiting.
+- The status bar shows a clickable path to the file, class and function at the cursor on the left, and problems, position, language and format on the right.
 - The language of a file can be changed in the status bar, for that file or for every file with its extension.
 - A right click on a line number copies the file path with the line number.
-- The toolbar of a project window has Back, Forward, the Git branch, Run File, Run Tests, Fetch, Pull, Push, Commit, Format Code and Find.
-- The status bar shows a clickable path to the file, class and function at the cursor instead of the Git branch.
 - The line number column is only as wide as the line numbers need.
 - The toolbar above the sidebar shows the project name instead of the file name, and the sidebar is never narrower than the buttons above it.
+- Clone, Fetch, Pull and Push ask about the key of an SSH server not in `known_hosts` yet and add it once confirmed.
 - Fixed: A maximized window is maximized again after restarting the application.
 - Fixed: The window list of the Dock and the Window menu shows the project name before the file name.
-- Clone, Fetch, Pull and Push ask about the key of an SSH server not in `known_hosts` yet and add it once confirmed.
+- Fixed: The problem icons of the status bar show their exclamation mark, and errors use one instead of a cross.
 
 ## 0.12.0 - 2026-12-21
 
