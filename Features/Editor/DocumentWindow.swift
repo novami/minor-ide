@@ -29,7 +29,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	/// The branch in the toolbar of a project window.
 	let branchButton = NSButton()
 	private var panelSplitViews: [NSSplitView] = []
-	private var bottomPanel: PanelView?
+	private(set) var bottomPanel: PanelView?
 	private var rightPanel: PanelView?
 	private var rightPanelButton: NSButton?
 	private var animatingPanels = 0
