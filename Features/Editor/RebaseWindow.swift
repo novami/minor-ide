@@ -4,9 +4,7 @@ import MinorUI
 /// Git › Interactive Rebase…: the last commits of the branch, to reorder and to pick, reword,
 /// squash, fixup or drop, then replay.
 @MainActor
-final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate, NSTextViewDelegate {
-	let window: NSWindow
-	var onClose: (() -> Void)?
+final class RebaseWindow: ListDetailWindow, NSTextViewDelegate {
 	/// Called with the commit to replay on and the plan.
 	var onStart: ((String, GitRebaseTodo) -> Void)?
 	private let root: URL
@@ -19,31 +17,19 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 	private var token = 0
 	private let stepper = NSStepper()
 	private let countField = NSTextField(labelWithString: "")
-	private let table = NSTableView()
-	private let detail: NSTextView
 	private let message = NSTextView()
 	private let messageBox = NSStackView()
 	private let notice = NSTextField(wrappingLabelWithString: "")
-	private let upButton = NSButton()
-	private let downButton = NSButton()
-	private let startButton = NSButton()
+	private lazy var upButton = button(Strings.interactiveRebase.moveUp, #selector(moveUp(_:)))
+	private lazy var downButton = button(Strings.interactiveRebase.moveDown, #selector(moveDown(_:)))
+	private lazy var startButton = button(Strings.interactiveRebase.start, #selector(start(_:)))
 	private static let actions = GitRebaseTodo.Action.allCases
 
 	init(root: URL, branch: String, upstream: String?, count: Int) {
 		self.root = root
 		self.upstream = upstream
-		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 980, height: 660),
-		                  styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-		let scroll = DiffTextView.scrollableTextView()
-		detail = scroll.documentView as? NSTextView ?? NSTextView()
-		super.init()
-		window.title = Strings.interactiveRebase.title
-		window.subtitle = branch
-		window.isReleasedWhenClosed = false
-		detail.isEditable = false
-		detail.textContainerInset = NSSize(width: 6, height: 8)
-		detail.setAccessibilityLabel(Strings.compare.comparison)
-
+		super.init(title: Strings.interactiveRebase.title, subtitle: branch, height: 660,
+		           label: Strings.interactiveRebase.title, listWidth: 460)
 		stepper.minValue = 1
 		stepper.maxValue = Double(GitTool.maxRebaseCommits)
 		stepper.integerValue = max(1, min(count, GitTool.maxRebaseCommits))
@@ -53,19 +39,6 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 		let label = NSTextField(labelWithString: Strings.interactiveRebase.commits)
 		let top = NSStackView(views: [label, countField, stepper])
 		top.spacing = 8
-
-		table.addTableColumn(NSTableColumn(identifier: .init("commit")))
-		table.headerView = nil
-		table.style = .sourceList
-		MinorMetrics.twoLineList.apply(to: table)
-		table.dataSource = self
-		table.delegate = self
-		table.setAccessibilityLabel(Strings.interactiveRebase.title)
-		let list = NSScrollView()
-		list.documentView = table
-		list.hasVerticalScroller = true
-		list.autohidesScrollers = true
-		list.drawsBackground = false
 
 		message.isRichText = false
 		message.isAutomaticQuoteSubstitutionEnabled = false
@@ -86,31 +59,8 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 		messageBox.addArrangedSubview(messageScroll)
 		messageScroll.widthAnchor.constraint(equalTo: messageBox.widthAnchor).isActive = true
 		messageBox.isHidden = true
-		let right = NSStackView(views: [scroll, messageBox])
-		right.orientation = .vertical
-		right.spacing = 8
-		right.edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 6, right: 6)
-		messageBox.widthAnchor.constraint(equalTo: right.widthAnchor, constant: -6).isActive = true
 
-		let split = NSSplitView()
-		split.isVertical = true
-		split.dividerStyle = .thin
-		split.addArrangedSubview(list)
-		split.addArrangedSubview(right)
-		split.setHoldingPriority(.defaultHigh, forSubviewAt: 0)
-		list.widthAnchor.constraint(greaterThanOrEqualToConstant: 460).isActive = true
-
-		upButton.title = Strings.interactiveRebase.moveUp
-		upButton.target = self
-		upButton.action = #selector(moveUp(_:))
-		downButton.title = Strings.interactiveRebase.moveDown
-		downButton.target = self
-		downButton.action = #selector(moveDown(_:))
-		startButton.title = Strings.interactiveRebase.start
-		startButton.target = self
-		startButton.action = #selector(start(_:))
 		startButton.keyEquivalent = "\r"
-		for button in [upButton, downButton, startButton] { button.bezelStyle = .push }
 		notice.textColor = .secondaryLabelColor
 		notice.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		let bottom = NSStackView(views: [upButton, downButton, notice, startButton])
@@ -119,28 +69,9 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 		// Takes the free room, so Start stays at the right edge.
 		notice.setContentHuggingPriority(.init(1), for: .horizontal)
 
-		let content = NSView()
-		for view in [top, split, bottom] as [NSView] {
-			view.translatesAutoresizingMaskIntoConstraints = false
-			content.addSubview(view)
-		}
-		NSLayoutConstraint.activate([
-			top.topAnchor.constraint(equalTo: content.topAnchor, constant: 10),
-			top.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 12),
-			split.topAnchor.constraint(equalTo: top.bottomAnchor, constant: 10),
-			split.leadingAnchor.constraint(equalTo: content.leadingAnchor),
-			split.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-			bottom.topAnchor.constraint(equalTo: split.bottomAnchor, constant: 12),
-			bottom.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 12),
-			bottom.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
-			bottom.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -16),
-		])
-		window.contentView = content
-		window.delegate = self
-		window.center()
+		layOut(top: top, extra: messageBox, bottom: bottom, bottomFills: true)
 		reload()
-		window.makeKeyAndOrderFront(nil)
-		window.makeFirstResponder(table)
+		show()
 	}
 
 	// MARK: Loading
@@ -209,25 +140,18 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 		downButton.isEnabled = row >= 0 && row < entries.count - 1
 	}
 
-	private func showSelected() {
+	override func showSelected() {
 		update()
 		let row = table.selectedRow
 		guard entries.indices.contains(row) else {
-			detail.string = ""
 			messageBox.isHidden = true
-			return
+			return clearDetail()
 		}
 		let entry = entries[row]
 		messageBox.isHidden = entry.action != .reword
 		if entry.action == .reword { message.string = entry.message }
 		let (root, hash) = (root, entry.hash)
-		Task {
-			guard let git = await ToolsModel.shared.gitTool() else { return }
-			let text = await Task.detached(priority: .userInitiated) { try? git.show(hash, in: root).get() }.value
-			guard table.selectedRow == row, entries.indices.contains(row), entries[row].hash == hash else { return }
-			detail.textStorage?.setAttributedString(DiffText.patch(text ?? ""))
-			detail.scrollToBeginningOfDocument(nil)
-		}
+		showPatch { try? $0.show(hash, in: root).get() }
 	}
 
 	// MARK: Changes
@@ -286,15 +210,11 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 		}
 	}
 
-	func windowWillClose(_ notification: Notification) { onClose?() }
-
 	// MARK: Table
 
-	func numberOfRows(in tableView: NSTableView) -> Int { entries.count }
+	override var rowCount: Int { entries.count }
 
-	func tableViewSelectionDidChange(_ notification: Notification) { showSelected() }
-
-	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+	override func cell(row: Int) -> NSView? {
 		let entry = entries[row]
 		let popup = NSPopUpButton(frame: .zero, pullsDown: false)
 		popup.addItems(withTitles: Self.actions.map(Self.title))
@@ -316,16 +236,7 @@ final class RebaseWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NST
 		hash.textColor = .secondaryLabelColor
 		let stack = NSStackView(views: [popup, hash, subject])
 		stack.spacing = 8
-		let cell = NSTableCellView()
-		stack.translatesAutoresizingMaskIntoConstraints = false
-		cell.addSubview(stack)
-		NSLayoutConstraint.activate([
-			stack.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 6),
-			stack.trailingAnchor.constraint(lessThanOrEqualTo: cell.trailingAnchor, constant: -6),
-			stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-		])
-		cell.textField = subject
-		return cell
+		return Self.cell(stack, textField: subject)
 	}
 
 	private static func title(_ action: GitRebaseTodo.Action) -> String {

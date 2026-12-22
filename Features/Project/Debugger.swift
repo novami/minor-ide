@@ -483,8 +483,7 @@ final class Debugger {
 		guard let document = FileDocument.document(for: url) else { return }
 		document.text.showExecution(line: frame.line - 1)
 		marked = document.text
-		let views = document.text.views
-		(views.first { $0.window?.isKeyWindow == true } ?? views.first)?.reveal(line: frame.line - 1)
+		document.text.frontView?.reveal(line: frame.line - 1)
 	}
 
 	private var frontWindow: DocumentWindow? {

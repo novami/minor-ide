@@ -654,7 +654,7 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 
 	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
 		let id = NSUserInterfaceItemIdentifier("DockerRow")
-		let cell = tableView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? FindInFiles.cell(id, icon: true)
+		let cell = tableView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? ResultsPanel.cell(id, icon: true)
 		let name: String, details: [String]
 		let symbol: String, color: NSColor
 		switch mode {

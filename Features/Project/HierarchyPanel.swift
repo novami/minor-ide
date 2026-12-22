@@ -4,13 +4,10 @@ import MinorUI
 /// Type Hierarchy: a section of the bottom panel with the parents and the descendants of the PHP
 /// type at the caret, from the index. Return or a double click opens a type, a click only shows it.
 @MainActor
-final class HierarchyPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
-	let view = NSView()
-	private let status = NSTextField(labelWithString: "")
-	private let outline = ResultsOutline()
+final class HierarchyPanel: ResultsPanel {
 	private unowned let project: Project
 
-	nonisolated private final class Node {
+	private final class Node: ResultRow {
 		let title: String
 		let kind: PHPSymbol.Kind?
 		let url: URL?
@@ -21,6 +18,8 @@ final class HierarchyPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
 		init(title: String, kind: PHPSymbol.Kind? = nil, url: URL? = nil, range: Range<Int>? = nil, children: [Node] = [], isGroup: Bool = false) {
 			(self.title, self.kind, self.url, self.range, self.children, self.isGroup) = (title, kind, url, range, children, isGroup)
 		}
+		var childCount: Int { children.count }
+		func child(_ index: Int) -> any ResultRow { children[index] }
 	}
 
 	private var nodes: [Node] = []
@@ -28,19 +27,9 @@ final class HierarchyPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
 
 	init(project: Project) {
 		self.project = project
-		super.init()
-		outline.dataSource = self
-		outline.delegate = self
-		outline.target = self
-		outline.action = #selector(rowClicked(_:))
-		outline.doubleAction = #selector(rowOpened(_:))
-		outline.onReturn = { [weak self] in self?.openSelected(record: true) }
-		outline.setAccessibilityLabel(Strings.panel.hierarchy)
-		outline.embed(in: view, below: status, column: "type")
+		super.init(label: Strings.panel.hierarchy)
 		status.stringValue = Strings.panel.hierarchyEmpty
 	}
-
-	func focus() { view.window?.makeFirstResponder(outline) }
 
 	/// Shows the hierarchy of the type at `offset` of the document, or says there is none.
 	func show(_ doc: FileDocument, at offset: Int) {
@@ -73,7 +62,7 @@ final class HierarchyPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
 			}
 			guard let self, gen == generation else { return }
 			guard let (name, up, down) = result else { return apply(nil, Strings.panel.noHierarchy) }
-			func convert(_ node: PHPTypeHierarchy.Node) -> Node {
+			@MainActor func convert(_ node: PHPTypeHierarchy.Node) -> Node {
 				let file = node.path.map { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : root.appendingPathComponent($0) }
 				return Node(title: node.name, kind: node.kind, url: file,
 				            range: node.nameRange.map { Int($0.lowerBound)..<Int($0.upperBound)}, children: node.children.map(convert))
@@ -86,44 +75,29 @@ final class HierarchyPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
 
 	private func apply(_ groups: [Node]?, _ message: String) {
 		nodes = groups ?? []
-		outline.reloadData()
-		outline.expandItem(nil, expandChildren: true)
+		reloadRows()
 		status.stringValue = message
 	}
 
 	// MARK: Opening
 
-	@objc private func rowClicked(_ sender: Any?) {
-		guard outline.clickedRow >= 0 else { return }
-		openSelected(record: false)
-	}
+	/// Types lie in other files, passing them with the arrow keys would open each.
+	override var followsArrows: Bool { false }
 
-	@objc private func rowOpened(_ sender: Any?) { openSelected(record: true) }
-
-	private func openSelected(record: Bool) {
+	override func openSelected(focusEditor: Bool, record: Bool) {
 		guard let node = outline.item(atRow: outline.selectedRow) as? Node, let url = node.url, let range = node.range else { return }
-		if record { (view.window?.delegate as? DocumentWindow)?.recordJump() }
+		if focusEditor { recordJump() }
 		(NSApp.delegate as? AppDelegate)?.open(url, range: range)
 	}
 
 	// MARK: Outline
 
-	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
-		(item as? Node)?.children.count ?? nodes.count
-	}
+	override var rowCount: Int { nodes.count }
+	override func row(_ index: Int) -> any ResultRow { nodes[index] }
 
-	func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
-		(item as? Node)?.children[index] ?? nodes[index]
-	}
-
-	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
-		!((item as? Node)?.children.isEmpty ?? true)
-	}
-
-	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
-		guard let node = item as? Node else { return nil }
-		let id = NSUserInterfaceItemIdentifier("TypeRow")
-		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? FindInFiles.cell(id, icon: true)
+	override func cell(for row: any ResultRow) -> NSView? {
+		guard let node = row as? Node else { return nil }
+		let cell = cell("TypeRow", icon: true)
 		let symbol = switch node.kind {
 		case .interfaceType: "i.square"
 		case .traitType: "t.square"

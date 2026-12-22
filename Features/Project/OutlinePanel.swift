@@ -5,15 +5,13 @@ import MinorUI
 /// tab in front. Selecting a row shows it in the editor, Return or a double click also moves
 /// the focus there. The list follows the edits after a short pause.
 @MainActor
-final class OutlinePanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
-	let view = NSView()
-	private let status = NSTextField(labelWithString: "")
-	private let outline = ResultsOutline()
-
-	private final class Node {
+final class OutlinePanel: ResultsPanel {
+	private final class Node: ResultRow {
 		let item: FileOutline.Item
 		let children: [Node]
 		init(_ item: FileOutline.Item) { self.item = item; children = item.children.map(Node.init) }
+		var childCount: Int { children.count }
+		func child(_ index: Int) -> any ResultRow { children[index] }
 	}
 
 	private var nodes: [Node] = []
@@ -21,9 +19,8 @@ final class OutlinePanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelega
 	private var observer: NSObjectProtocol?
 	private var generation = 0
 
-	override init() {
-		super.init()
-		build()
+	init() {
+		super.init(label: Strings.panel.outline)
 		status.stringValue = Strings.panel.outlineEmpty
 		observer = NotificationCenter.default.addObserver(forName: FileDocument.textDidChange, object: nil, queue: .main) { [weak self] note in
 			guard let doc = note.object as? FileDocument else { return }
@@ -63,23 +60,9 @@ final class OutlinePanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelega
 
 	private func apply(_ items: [FileOutline.Item]?) {
 		nodes = (items ?? []).map(Node.init)
-		outline.reloadData()
-		outline.expandItem(nil, expandChildren: true)
+		reloadRows()
 		status.stringValue = items == nil ? Strings.panel.outlineEmpty : nodes.isEmpty ? Strings.panel.noOutline : ""
 	}
-
-	private func build() {
-		outline.dataSource = self
-		outline.delegate = self
-		outline.target = self
-		outline.action = #selector(rowClicked(_:))
-		outline.doubleAction = #selector(rowOpened(_:))
-		outline.onReturn = { [weak self] in self?.openSelected(focusEditor: true) }
-		outline.setAccessibilityLabel(Strings.panel.outline)
-		outline.embed(in: view, below: status, column: "declaration")
-	}
-
-	func focus() { view.window?.makeFirstResponder(outline) }
 
 #if DEBUG
 	var rowsForSnapshot: [String] {
@@ -91,43 +74,22 @@ final class OutlinePanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelega
 
 	// MARK: Opening
 
-	@objc private func rowClicked(_ sender: Any?) {
-		guard outline.clickedRow >= 0 else { return }
-		openSelected(focusEditor: false)
-	}
-
-	@objc private func rowOpened(_ sender: Any?) { openSelected(focusEditor: true) }
-
-	func outlineViewSelectionDidChange(_ notification: Notification) {
-		if NSApp.currentEvent?.type == .keyDown { openSelected(focusEditor: false, record: false) }
-	}
-
-	private func openSelected(focusEditor: Bool, record: Bool = true) {
+	override func openSelected(focusEditor: Bool, record: Bool) {
 		guard let node = outline.item(atRow: outline.selectedRow) as? Node, let doc = document,
-		      let editor = doc.text.views.first(where: { $0.window?.isKeyWindow == true }) ?? doc.text.views.first else { return }
-		if record { (view.window?.delegate as? DocumentWindow)?.recordJump() }
+		      let editor = doc.text.frontView else { return }
+		if record { recordJump() }
 		editor.reveal(node.item.range.clamped(to: 0..<doc.text.rope.byteCount))
 		if focusEditor { editor.window?.makeFirstResponder(editor) }
 	}
 
 	// MARK: Outline
 
-	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
-		(item as? Node)?.children.count ?? nodes.count
-	}
+	override var rowCount: Int { nodes.count }
+	override func row(_ index: Int) -> any ResultRow { nodes[index] }
 
-	func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
-		(item as? Node)?.children[index] ?? nodes[index]
-	}
-
-	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
-		!((item as? Node)?.children.isEmpty ?? true)
-	}
-
-	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
-		guard let node = item as? Node else { return nil }
-		let id = NSUserInterfaceItemIdentifier("DeclarationRow")
-		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? FindInFiles.cell(id, icon: true)
+	override func cell(for row: any ResultRow) -> NSView? {
+		guard let node = row as? Node else { return nil }
+		let cell = cell("DeclarationRow", icon: true)
 		let symbol = switch node.item.kind {
 		case .type: "cube"
 		case .function: "function"

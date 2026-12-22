@@ -78,6 +78,11 @@ public final class TextDocument {
 	private var viewRefs: [WeakView] = []
 	/// Editors showing this document, in the order they were attached.
 	public var views: [EditorView] { viewRefs.compactMap(\.view) }
+	/// The editor in the key window, else the first one.
+	public var frontView: EditorView? {
+		let views = views
+		return views.first { $0.window?.isKeyWindow == true } ?? views.first
+	}
 
 	public init(text: String) {
 		rope = Rope(text)
