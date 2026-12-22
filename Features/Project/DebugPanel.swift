@@ -101,6 +101,7 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		let menu = NSMenu()
 		menu.addItem(withTitle: Strings.debug.removeWatch, action: #selector(removeWatch(_:)), keyEquivalent: "").target = self
 		variables.menu = menu
+		watchField.keepOnOneLine()
 		watchField.placeholderString = Strings.debug.addWatch
 		watchField.setAccessibilityLabel(Strings.debug.addWatch)
 		watchField.controlSize = .small

@@ -11,6 +11,10 @@ final class BranchTitleTests: XCTestCase {
 		field.keepOnOneLine()
 		XCTAssertEqual(field.cell?.wraps, false)
 		XCTAssertEqual(field.cell?.isScrollable, true)
+		XCTAssertTrue(field.usesSingleLineMode)
+		field.keepOnOneLine(keepingLineBreaks: true)
+		XCTAssertFalse(field.usesSingleLineMode)
+		XCTAssertEqual(field.cell?.wraps, false)
 	}
 
 	func testLongNameLosesItsMiddle() {

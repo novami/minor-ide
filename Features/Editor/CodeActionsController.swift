@@ -416,6 +416,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		let title = NSTextField(labelWithString: style?.title ?? Strings.codeActions.renameSymbol(name: name))
 		title.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
 		title.lineBreakMode = .byTruncatingMiddle
+		field.keepOnOneLine(keepingLineBreaks: true) // a default value of a parameter can have several lines
 		field.stringValue = style?.field ?? name
 		field.font = .monospacedSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
 		field.delegate = self

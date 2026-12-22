@@ -120,6 +120,7 @@ final class BreakpointTests: XCTestCase {
 		let controller = BreakpointConditionController(editor: editor, line: 2, popover: nil)
 		controller.loadViewIfNeeded()
 		let field = try XCTUnwrap(controller.view.subviews.lazy.compactMap { $0 as? NSTextField }.first { $0.isEditable })
+		XCTAssertEqual(field.cell?.wraps, false)
 		field.stringValue = " i > 1 "
 		// Return in the field.
 		controller.perform(try XCTUnwrap(field.action), with: field)
