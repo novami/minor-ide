@@ -142,14 +142,17 @@ nonisolated extension L10n {
 				"one": "{count} change",
 				"other": "{count} changes"
 			},
+			"createConfiguration": "Create configuration file {name}",
 			"declaredOutsideProject": "It is declared outside the project, so it cannot be renamed.",
 			"fileChanged": "The file changed in the meantime. Try again.",
 			"fileChangedNamed": "“{name}” changed in the meantime. Try again.",
 			"fileOperationsUnsupported": "The change creates, renames or deletes files, which MinorIDE does not do yet.",
 			"fileRenamed": "“{name}” will be renamed to “{newName}”.",
+			"formatterChangedCode": "The formatter would change the code itself, so the file stays as it is.",
 			"formatterNoResult": "The formatter did not finish.",
 			"formatterNotFound": "No PHP formatter was found. Install DressCode or PHP CS Fixer in the project or on this Mac.",
 			"formatterReturnedOverlappingChanges": "The formatter returned overlapping changes.",
+			"formatterTemplate": "The file mixes PHP with HTML. The built-in formatter works only with files that contain nothing but PHP.",
 			"formatterUnprocessedFile": "The formatter could not process the file. Check it for syntax errors.",
 			"invalidName": "This is not a valid name.",
 			"lookingForChanges": "Looking for changes…",
@@ -161,6 +164,8 @@ nonisolated extension L10n {
 			"rename": "Rename",
 			"renameSymbol": "Rename “{name}”",
 			"reservedName": "PHP gives this name a special meaning.",
+			"setUpFormatterInfo": "MinorIDE runs “composer require --dev” in the project. It downloads the formatter from Packagist and changes composer.json and composer.lock.",
+			"setUpFormatterMissing": "The project has a configuration for a formatter that is not installed. MinorIDE runs “composer require --dev” in the project. It downloads the formatter from Packagist and changes composer.json and composer.lock.",
 			"typeNewName": "Type the new name.",
 			"uncertainPlaces": {
 				"one": "{count} place with the same name may or may not refer to it and stays unchanged.",
@@ -819,6 +824,7 @@ nonisolated extension L10n {
 			"selectAllOccurrences": "Select All Occurrences",
 			"selectNextOccurrence": "Select Next Occurrence",
 			"services": "Services",
+			"setUpFormatter": "Set Up PHP Formatter",
 			"settings": "Settings…",
 			"showAll": "Show All",
 			"showCallHierarchy": "Call Hierarchy",
@@ -1503,14 +1509,17 @@ nonisolated public enum Strings {
 	nonisolated public enum codeActions {
 		public static var cannotRename: String { L10n.string("codeActions.cannotRename") }
 		public static func changeCount(count: Int) -> String { L10n.string("codeActions.changeCount", count: count) }
+		public static func createConfiguration(name: some CustomStringConvertible) -> String { L10n.string("codeActions.createConfiguration", ["name": .text(String(describing: name))]) }
 		public static var declaredOutsideProject: String { L10n.string("codeActions.declaredOutsideProject") }
 		public static var fileChanged: String { L10n.string("codeActions.fileChanged") }
 		public static func fileChangedNamed(name: some CustomStringConvertible) -> String { L10n.string("codeActions.fileChangedNamed", ["name": .text(String(describing: name))]) }
 		public static var fileOperationsUnsupported: String { L10n.string("codeActions.fileOperationsUnsupported") }
 		public static func fileRenamed(name: some CustomStringConvertible, newName: some CustomStringConvertible) -> String { L10n.string("codeActions.fileRenamed", ["name": .text(String(describing: name)), "newName": .text(String(describing: newName))]) }
+		public static var formatterChangedCode: String { L10n.string("codeActions.formatterChangedCode") }
 		public static var formatterNoResult: String { L10n.string("codeActions.formatterNoResult") }
 		public static var formatterNotFound: String { L10n.string("codeActions.formatterNotFound") }
 		public static var formatterReturnedOverlappingChanges: String { L10n.string("codeActions.formatterReturnedOverlappingChanges") }
+		public static var formatterTemplate: String { L10n.string("codeActions.formatterTemplate") }
 		public static var formatterUnprocessedFile: String { L10n.string("codeActions.formatterUnprocessedFile") }
 		public static var invalidName: String { L10n.string("codeActions.invalidName") }
 		public static var lookingForChanges: String { L10n.string("codeActions.lookingForChanges") }
@@ -1522,6 +1531,8 @@ nonisolated public enum Strings {
 		public static var rename: String { L10n.string("codeActions.rename") }
 		public static func renameSymbol(name: some CustomStringConvertible) -> String { L10n.string("codeActions.renameSymbol", ["name": .text(String(describing: name))]) }
 		public static var reservedName: String { L10n.string("codeActions.reservedName") }
+		public static var setUpFormatterInfo: String { L10n.string("codeActions.setUpFormatterInfo") }
+		public static var setUpFormatterMissing: String { L10n.string("codeActions.setUpFormatterMissing") }
 		public static var typeNewName: String { L10n.string("codeActions.typeNewName") }
 		public static func uncertainPlaces(count: Int) -> String { L10n.string("codeActions.uncertainPlaces", count: count) }
 	}
@@ -2121,6 +2132,7 @@ nonisolated public enum Strings {
 		public static var selectAllOccurrences: String { L10n.string("menu.selectAllOccurrences") }
 		public static var selectNextOccurrence: String { L10n.string("menu.selectNextOccurrence") }
 		public static var services: String { L10n.string("menu.services") }
+		public static var setUpFormatter: String { L10n.string("menu.setUpFormatter") }
 		public static var settings: String { L10n.string("menu.settings") }
 		public static var showAll: String { L10n.string("menu.showAll") }
 		public static var showBookmarks: String { L10n.string("menu.showBookmarks") }

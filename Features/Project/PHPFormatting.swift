@@ -4,19 +4,53 @@ import Foundation
 /// whether it is about to be saved and the time limit.
 typealias LocalFormat = @MainActor (_ text: String, _ onSave: Bool, _ timeout: Double) async throws -> String?
 
-extension Project {
-	/// The formatter of a PHP file of a trusted project.
-	func phpFormatter(for doc: FileDocument) -> LocalFormat? {
-		guard isTrusted, let file = doc.url, contains(file), Language.id(forFile: file.lastPathComponent) == "php" else { return nil }
-		return { [weak self] text, onSave, timeout in
-			guard let self else { return nil }
+@MainActor
+enum PHPFormatting {
+	/// The project is configured for a formatter that is not installed.
+	struct Missing: LocalizedError {
+		var errorDescription: String? { Strings.codeActions.formatterNotFound }
+	}
+
+	/// What formats a PHP file: the formatter of its trusted project, else the app itself. nil in
+	/// Restricted Mode when the project has a configuration, which only its formatter can follow.
+	static func formatter(for doc: FileDocument, in project: Project?) -> LocalFormat? {
+		guard let file = doc.url, Language.id(forFile: file.lastPathComponent) == "php" else { return nil }
+		let unit = doc.format.indentUnit
+		guard let project, project.contains(file) else { return builtIn(unit) }
+		guard project.isTrusted else { return PHPFormatter.configuration(in: project.url) == nil ? builtIn(unit) : nil }
+		return { [weak project] text, onSave, timeout in
+			guard let project else { return nil }
 			// Libraries keep their style when saved.
-			if onSave, paths.relative(file.standardizedFileURL.path)?.split(separator: "/").contains("vendor") == true { return nil }
-			return try await formatPHP(text, file: file, onSave: onSave, timeout: timeout)
+			if onSave, project.paths.relative(file.standardizedFileURL.path)?.split(separator: "/").contains("vendor") == true { return nil }
+			if await project.usesBuiltInPHPFormatter() { return try await builtIn(unit)(text, onSave, timeout) }
+			return try await project.formatPHP(text, file: file, onSave: onSave, timeout: timeout)
 		}
 	}
 
-	private func formatPHP(_ text: String, file: URL, onSave: Bool, timeout: Double) async throws -> String? {
+	/// PSR-12 with the indentation of the file, only when asked for and never on save.
+	private static func builtIn(_ unit: String) -> LocalFormat {
+		{ text, onSave, _ in
+			if onSave { return nil }
+			switch await Task.detached(priority: .userInitiated, operation: { PHPLayout.format(text, unit: unit) }).value {
+			case .success(let formatted): return formatted
+			case .failure(.syntaxError): throw RPCError(code: 0, message: Strings.codeActions.formatterUnprocessedFile)
+			case .failure(.template): throw RPCError(code: 0, message: Strings.codeActions.formatterTemplate)
+			case .failure(.changedCode): throw RPCError(code: 0, message: Strings.codeActions.formatterChangedCode)
+			}
+		}
+	}
+}
+
+extension Project {
+	/// Whether the project has neither a configuration nor a formatter. In a container only the
+	/// project's own copy counts.
+	fileprivate func usesBuiltInPHPFormatter() async -> Bool {
+		guard PHPFormatter.configuration(in: url) == nil else { return false }
+		let (login, _) = await toolEnvironment()
+		return PHPFormatter.plan(root: url, which: phpService == nil ? login.which : { _ in nil }) == nil
+	}
+
+	fileprivate func formatPHP(_ text: String, file: URL, onSave: Bool, timeout: Double) async throws -> String? {
 		let (login, environment) = await toolEnvironment()
 		var container: PHPContainer?
 		if phpService != nil {
@@ -29,7 +63,7 @@ extension Project {
 		guard isTrusted else { return nil }
 		let installed = container == nil ? login.which : { $0 }
 		guard let plan = PHPFormatter.plan(root: url, which: installed) else {
-			throw RPCError(code: 0, message: Strings.codeActions.formatterNotFound)
+			throw PHPFormatting.Missing()
 		}
 		let root = url, service = container
 		let result = await withCheckedContinuation { done in

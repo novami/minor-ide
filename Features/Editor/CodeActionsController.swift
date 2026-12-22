@@ -237,6 +237,9 @@ final class CodeActionController {
 			do {
 				try await self?.format(range: selection.isEmpty ? nil : selection.range)
 			} catch is CancellationError {
+			} catch is PHPFormatting.Missing {
+				// The project has a configuration for a tool that is not there.
+				(self?.editor?.window?.delegate as? DocumentWindow)?.setUpPHPFormatter(nil)
 			} catch {
 				WorkspaceEditor.report(Self.message(error), in: self?.editor?.window)
 			}

@@ -84,6 +84,7 @@ enum MainMenu {
 
 		main.add(submenu: Strings.menu.format) { m in
 			m.item(Strings.menu.formatCode, #selector(DocumentWindow.formatCode(_:)), "l", [.command, .option])
+			m.item(Strings.menu.setUpFormatter.withEllipsis, #selector(DocumentWindow.setUpPHPFormatter(_:)))
 			m.addItem(.separator())
 			let eol = m.item(Strings.settings.lineEndings.titleCased, nil)
 			eol.submenu = NSMenu()

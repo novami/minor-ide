@@ -12,6 +12,8 @@ All notable changes are listed here.
 - The sidebar button in the toolbar is highlighted while the sidebar is shown, like the one of the right panel.
 - Fixed: The rename and sidebar buttons stand right after the project name when the sidebar is hidden, and follow its edge when it slides.
 - Call Hierarchy (⌃⌥H) lists who calls the PHP function or method at the caret and what it calls, level by level in the bottom panel. Calls on objects of an unknown type, or through a parent or an interface, are marked as uncertain.
+- Format Code (⌥⌘L) works without a formatter: the app formats PHP files by PSR-12 itself, with the indentation of the file, also outside a project and in Restricted Mode. It changes only whitespace and the case of keywords. A project with a formatter or its configuration is formatted by that as before.
+- Format › Set Up PHP Formatter… installs PHP CS Fixer or DressCode in the project with Composer and creates its configuration. It also opens when the project has a configuration but not the formatter.
 - The bracket or quote at the cursor and its counterpart are highlighted.
 - Fixed: Opening a file in a new tab no longer makes the toolbar, the file tabs and the project tree flicker. The tree keeps its position and the panels their size between tabs.
 - Fixed: Deleting the open database, or restricting the project it belongs to, no longer quits the application.
