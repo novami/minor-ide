@@ -10,7 +10,7 @@ All notable changes are listed here.
 - The dialogs that ask for a name have wider fields.
 - Fixed: Long text in the dialogs for a new branch, a stash, a version name, cloning, databases, servers and SSH passwords, in the replacement and file mask of the project search, in watches, breakpoint conditions and the sheets of the refactorings scrolls sideways instead of wrapping out of sight.
 - The toolbar buttons of the left and right panel look the same whether the panel is shown or hidden, as in other Mac applications.
-- Fixed: The rename and sidebar buttons stand right after the project name when the sidebar is hidden, and follow its edge when it slides.
+- The project name and its rename button are over the editor, before Back and Forward. The sidebar button stays at the edge of the sidebar, also while it slides.
 - Call Hierarchy (⌃⌥H) lists who calls the PHP function or method at the caret and what it calls, level by level in the bottom panel. Calls on objects of an unknown type, or through a parent or an interface, are marked as uncertain.
 - Format Code (⌥⌘L) works without a formatter: the app formats PHP files by PSR-12 itself, with the indentation of the file, also outside a project and in Restricted Mode. It changes only whitespace and the case of keywords. A project with a formatter or its configuration is formatted by that as before.
 - Refactor › Inline Variable (⌥⌘N) puts the value of a PHP variable where it is used and removes the assignment. It refuses places where the value could change or run at another time.

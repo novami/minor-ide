@@ -34,8 +34,10 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	private var rightPanelButton: NSButton?
 	private var sidebarButton: NSButton?
 	private weak var projectSplit: ProjectSplitController?
-	/// Holds the buttons after the project's name at the sidebar's edge.
 	private lazy var titleWidth = titleLabel.widthAnchor.constraint(equalToConstant: 0)
+	/// Holds the sidebar button at the sidebar's edge.
+	private let sidebarSpace = NSView()
+	private lazy var sidebarSpaceWidth = sidebarSpace.widthAnchor.constraint(equalToConstant: 1)
 	private var animatingPanels = 0
 	/// Position and size: one per project (its tabs share the frame), one for loose files.
 	private var frameKeeper: WindowFrameKeeper!
@@ -452,7 +454,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 
 	@objc private func panelsResized(_ notification: Notification) {
-		updateTitleWidth()
+		updateSidebarSpace()
 		if animatingPanels == 0 {
 			updatePanelButtons()
 			updateBranchButton()
@@ -1053,7 +1055,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 				MainActor.assumeIsolated {
 					self?.animatingPanels -= 1
 					self?.updatePanelButtons()
-					self?.updateTitleWidth()
+					self?.updateSidebarSpace()
 					self?.updateBranchButton()
 				}
 			}
@@ -1416,7 +1418,6 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		window.title = project.map { doc.url == nil && !isConsole ? $0.name : "\($0.name) — \(name)" } ?? name
 		titleLabel.stringValue = project?.name ?? name
 		titleLabel.toolTip = project?.url.path ?? doc.url?.path
-		fitSidebarToTitle()
 		updateTitleWidth()
 		statusBar.update()
 		window.representedURL = doc.url
@@ -1427,28 +1428,20 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		NotificationCenter.default.post(name: .fileTabsDidChange, object: nil)
 	}
 
-	/// The sidebar is never narrower than the toolbar items above it (window buttons, project
-	/// name, rename and sidebar buttons), so their right edge stays on the sidebar's edge.
-	private func fitSidebarToTitle() {
-		guard let side = panels?.side else { return }
-		let title = min(ceil(titleLabel.intrinsicContentSize.width), Self.maxTitleWidth)
-		let width = max(180, title + Self.toolbarWidthBesideTitle)
-		guard side.minimumThickness != width else { return }
-		side.minimumThickness = width
-		if !side.isCollapsed, side.viewController.view.frame.width < width {
-			panelSplitViews.first?.setPosition(width, ofDividerAt: 0)
-		}
+	/// As wide as its text with a margin, up to a limit.
+	private func updateTitleWidth() {
+		let width = max(28, min(ceil(titleLabel.intrinsicContentSize.width) + 12, Self.maxTitleWidth)) // the toolbar centers a narrower item
+		if titleWidth.constant != width { titleWidth.constant = width }
 	}
 
-	/// The name fills the sidebar's width that the window buttons and the two buttons after it leave.
-	/// It follows the edge also while the sidebar slides. Next to a hidden one it is only as wide as its text,
-	/// so the buttons stand right after it. A flexible space would spread there.
-	private func updateTitleWidth() {
+	/// The empty item before the sidebar button fills what the window buttons leave of the sidebar,
+	/// so the button follows its edge also while the sidebar slides. A flexible space would spread
+	/// next to a hidden sidebar.
+	private func updateSidebarSpace() {
 		guard let split = panelSplitViews.first, split.arrangedSubviews.count > 1 else { return }
 		let edge = isSidebarCollapsed && animatingPanels == 0 ? 0 : split.arrangedSubviews[1].frame.minX - split.dividerThickness
-		let text = max(28, min(ceil(titleLabel.intrinsicContentSize.width), Self.maxTitleWidth)) // the toolbar centers a narrower item
-		let width = max(text, edge - Self.toolbarWidthBesideTitle)
-		if titleWidth.constant != width { titleWidth.constant = width }
+		let width = max(1, edge - Self.toolbarWidthBesideSpace)
+		if sidebarSpaceWidth.constant != width { sidebarSpaceWidth.constant = width }
 	}
 
 	// MARK: Closing
@@ -1528,8 +1521,10 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 
 extension DocumentWindow {
 	static let maxTitleWidth: CGFloat = 220
-	static let toolbarWidthBesideTitle: CGFloat = 182
+	/// The window buttons and the sidebar button.
+	static let toolbarWidthBesideSpace: CGFloat = 146
 	static let findItem = NSToolbarItem.Identifier("find")
+	static let sidebarSpaceItem = NSToolbarItem.Identifier("sidebarSpace")
 	static let titleItem = NSToolbarItem.Identifier("title")
 	static let sidebarItem = NSToolbarItem.Identifier("sidebar")
 	static let rightPanelItem = NSToolbarItem.Identifier("rightPanel")
@@ -1538,8 +1533,8 @@ extension DocumentWindow {
 
 	func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 		project == nil ? [.flexibleSpace, Self.findItem]
-			: [Self.titleItem, Self.renameProjectItem, Self.sidebarItem, // buttons at the sidebar's right edge
-			   .sidebarTrackingSeparator, Self.backItem, Self.forwardItem, Self.branchItem, .flexibleSpace,
+			: [Self.sidebarSpaceItem, Self.sidebarItem, .sidebarTrackingSeparator,
+			   Self.titleItem, Self.renameProjectItem, .space, Self.backItem, Self.forwardItem, Self.branchItem, .flexibleSpace,
 			   Self.runItem, Self.testsItem, Self.fetchItem, Self.pullItem, Self.pushItem, Self.commitItem,
 			   Self.formatItem, Self.findItem,
 			   Self.rightSeparatorItem, .flexibleSpace, Self.rightPanelItem]
@@ -1570,9 +1565,18 @@ extension DocumentWindow {
 			// The system's inspector separator follows only an inspector item.
 			return NSTrackingSeparatorToolbarItem(identifier: id, splitView: split, dividerIndex: 1)
 		}
+		if id == Self.sidebarSpaceItem {
+			updateSidebarSpace()
+			sidebarSpaceWidth.isActive = true
+			let item = NSToolbarItem(itemIdentifier: id)
+			item.view = sidebarSpace
+			item.isBordered = false
+			return item
+		}
 		if id == Self.titleItem {
 			titleLabel.font = .titleBarFont(ofSize: 15)
 			titleLabel.lineBreakMode = .byTruncatingMiddle
+			titleLabel.alignment = .center
 			titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 			titleLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
 			updateTitleWidth()
