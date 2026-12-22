@@ -4,6 +4,9 @@ import AppKit
 /// asked in alerts, and the saved password given only to the question of its own account.
 @MainActor
 enum ServerConnector {
+	/// Another one only in a check of the running application (`--snapshot`).
+	static var ssh = "/usr/bin/ssh"
+
 	/// The server whose login `server` uses, nil when its link is broken.
 	static func login(of server: RemoteServer, project: Project) -> RemoteServer? {
 		server.endpoint(among: SavedList.scopes(project).flatMap { Servers.store($0).load() } + [server])
@@ -24,7 +27,7 @@ enum ServerConnector {
 		let (_, environment) = await ToolsModel.shared.processEnvironment()
 		let name = server.name, answer = secret
 		let account = login.user.isEmpty ? nil : login.user + "@" + login.host
-		return try await RemoteLink.open(login, environment: environment) { prompt in
+		return try await RemoteLink.open(login, environment: environment, executable: ssh) { prompt in
 			// Only the question of the account the server names is answered without asking.
 			if prompt.kind == .password, login.usesPassword, let answer, !answer.isEmpty, let account,
 			   prompt.text.hasPrefix(account + "'s password") {

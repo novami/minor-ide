@@ -171,6 +171,10 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		window.closesPane = { [weak self] in self?.closeFocusedPane() ?? false }
 		NotificationCenter.default.addObserver(self, selector: #selector(documentStateChanged(_:)),
 		                                       name: FileDocument.stateDidChange, object: nil)
+		bottomPanel?.onPick = { [weak self] section in
+			if section == PanelView.terminalSection { self?.focusTerminal() }
+		}
+		NotificationCenter.default.addObserver(self, selector: #selector(remoteFilesChanged(_:)), name: .remoteFilesDidChange, object: nil)
 		NotificationCenter.default.addObserver(self, selector: #selector(documentReplaced(_:)),
 		                                       name: FileDocument.didReplace, object: nil)
 #if DEBUG
@@ -287,7 +291,10 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	/// Title, edited dot and disk bars follow the files of the panes.
 	@objc private func documentStateChanged(_ notification: Notification) {
 		guard let doc = notification.object as? FileDocument, panes.contains(where: { $0.document === doc }) else { return }
-		for pane in panes where pane.document === doc { updateBanner(pane) }
+		for pane in panes where pane.document === doc {
+			updateBanner(pane)
+			updateRemoteBar(pane)
+		}
 		updateTitle()
 	}
 
@@ -483,6 +490,18 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 
 #if DEBUG
+	/// Snapshot check: a click on the Terminal section puts the focus into the terminal.
+	func checkTerminalFocus() {
+		guard let bottomPanel, let picker = bottomPanel.subviews.lazy.compactMap({ $0 as? NSSegmentedControl }).first else { return }
+		panels?.bottom.isCollapsed = false
+		for section in [PanelView.problemsSection, PanelView.terminalSection] {
+			window.makeFirstResponder(find.editor)
+			picker.selectedSegment = section
+			picker.sendAction(picker.action, to: picker.target)
+			print("section", section, "focus", window.firstResponder.map { String(describing: Swift.type(of: $0)) } ?? "none")
+		}
+	}
+
 	/// Snapshot check: the status bar's bottom panel button stays visible inside the window with
 	/// the bottom panel collapsed, also in a small window. Prints one line per window size.
 	func checkBottomPanelButton() {
@@ -1101,6 +1120,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			return project?.gitHead != nil // set only in a trusted repository
 		case #selector(showDeletedFiles(_:)):
 			return project != nil && FileDocument.history != nil
+		case #selector(uploadToServer(_:)):
+			return project?.isTrusted == true && document.url != nil
 		case #selector(compareWithFile(_:)):
 			return document.url != nil
 		case #selector(compareWithBranch(_:)), #selector(showGitHistory(_:)), #selector(showRepositoryHistory(_:)), #selector(showGitBlame(_:)):
@@ -1325,14 +1346,14 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		return write(doc, to: chosen)
 	}
 
-	private func write(_ doc: FileDocument, to url: URL) -> Bool {
+	func write(_ doc: FileDocument, to url: URL) -> Bool {
 		if let char = TextFile.firstUnencodable(doc.text.rope.string, charset: doc.format.charset) {
 			askToSaveAsUTF8(doc, to: url, char: char)
 			return false // the sheet saves (or not) when answered
 		}
 		do {
 			try doc.write(to: url)
-			NSDocumentController.shared.noteNewRecentDocumentURL(url)
+			if RemoteCopy(at: url) == nil { NSDocumentController.shared.noteNewRecentDocumentURL(url) }
 			return true
 		} catch {
 			NSAlert(error: error).beginSheetModal(for: window)
@@ -1436,13 +1457,14 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 
 	/// An edited file asks before it closes with its last editor.
 	func needsConfirm(_ doc: FileDocument, closing editors: [EditorView]) -> Bool {
-		doc.isEdited && doc.text.views.allSatisfy { view in editors.contains { $0 === view } }
+		(doc.isEdited || project?.remoteFiles.hasChanges(doc) == true) && doc.text.views.allSatisfy { view in editors.contains { $0 === view } }
 	}
 
 	/// HIG save dialog as a sheet: Save (default) / Cancel / Don't Save. Completion gets true
 	/// when the file may close.
 	func confirmSave(_ doc: FileDocument, _ completion: @escaping (Bool) -> Void) {
 		if let url = doc.url { focus(url) }
+		if project?.remoteFiles.copy(of: doc) != nil { return confirmUpload(doc, completion) }
 		let alert = NSAlert()
 		alert.messageText = Strings.window.saveChangesQuestion(name: doc.url?.lastPathComponent ?? Strings.window.untitled)
 		alert.informativeText = Strings.window.changesLostIfNotSaved
@@ -1495,7 +1517,10 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 
 	/// Editors of a closed window stop following their files at once (the file may stay open elsewhere).
 	func windowWillClose(_ notification: Notification) {
-		for pane in panes { pane.document.text.detach(pane.editor) }
+		for pane in panes {
+			pane.document.text.detach(pane.editor)
+			project?.remoteFiles.closed(pane.document)
+		}
 		NotificationCenter.default.post(name: .fileTabsDidChange, object: nil)
 		project?.languageServers.scheduleSync()
 	}

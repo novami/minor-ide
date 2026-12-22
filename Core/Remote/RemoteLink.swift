@@ -92,18 +92,68 @@ nonisolated public final class RemoteLink: Sendable {
 		}
 	}
 
-	/// The content of a file, nil when it cannot be read or is larger than `limit`.
-	public func read(_ path: String, limit: Int = 16 << 20) async -> Data? {
-		guard let output = await run("cat -- \(Self.word(path))", timeout: 60, limit: limit), output.status == 0 else { return nil }
-		return output.stdout
+	/// What reading a file gave.
+	public enum Reading: Sendable, Equatable {
+		case content(Data)
+		case missing
+		/// Also a file larger than the limit.
+		case failed
 	}
 
-	/// Replaces the content of a file on the server. The data goes to a temporary file first, so a
-	/// broken transfer leaves the file as it was, and the file keeps its permissions.
-	public func write(_ path: String, _ data: Data) async -> Bool {
-		let file = Self.word(path), temporary = Self.word(path + ".minoride-upload")
-		let command = "cat > \(temporary) && cat \(temporary) > \(file); rc=$?; rm -f \(temporary); exit $rc"
-		return await run(command, input: data, timeout: 120)?.status == 0
+	/// Tells the state a command found on the server from failures of the command and of `ssh`.
+	private static let differs: Int32 = 9
+
+	public func read(_ path: String, limit: Int = 16 << 20) async -> Reading {
+		let file = Self.word(path)
+		guard let output = await run("[ -e \(file) ] || exit \(Self.differs); cat -- \(file)", timeout: 60, limit: limit) else { return .failed }
+		return output.status == 0 ? .content(output.stdout) : output.status == Self.differs ? .missing : .failed
+	}
+
+	public enum Writing: Sendable, Equatable {
+		case written
+		/// The file is not what the caller expected. Nothing was written.
+		case changed
+		/// With the last words of the server.
+		case failed(String)
+	}
+
+	/// Writes a file on the server, only while its content is still `expected` (nil: while there is
+	/// no such file, its folder is made too). The data goes to a private temporary file of the server
+	/// first and is checked there, so a broken transfer leaves the file as it was. The file is
+	/// written in place, so it keeps its owner, permissions and links to it.
+	public func write(_ path: String, _ data: Data, expecting expected: Data?) async -> Writing {
+		let command = await Task.detached { Self.writeCommand(path, data, expecting: expected) }.value
+		guard let output = await run(command, input: data, timeout: 300) else { return .failed("") }
+		switch output.status {
+		case 0: return .written
+		case Self.differs: return .changed
+		default:
+			let words = String(decoding: output.stderr, as: UTF8.self).split(whereSeparator: \.isNewline).suffix(2)
+			return .failed(words.joined(separator: "\n"))
+		}
+	}
+
+	/// The comparison and the write are one command, so hardly any time is left for a change in between.
+	static func writeCommand(_ path: String, _ data: Data, expecting expected: Data?) -> String {
+		// A missing file has the sum " ", as `sum` prints it.
+		let old = expected.map(PosixChecksum.sum) ?? " ", new = PosixChecksum.sum(data)
+		let check = expected == nil
+			? "[ ! -e \"$f\" ] && [ ! -L \"$f\" ] || exit \(differs); mkdir -p -- \"$(dirname -- \"$f\")\" || exit 1"
+			: "[ -f \"$f\" ] && [ \"$(sum \"$f\")\" = '\(old)' ] || exit \(differs)"
+		return """
+		sum() { set -- $(cksum 2>/dev/null < "$1"); echo "$1 $2"; }
+		f=\(word(path))
+		t=$(mktemp) || exit 1
+		trap 'rm -f "$t"' EXIT
+		trap 'exit 1' HUP INT TERM
+		cat > "$t" && [ "$(sum "$t")" = '\(new)' ] || exit 1
+		\(check)
+		cat "$t" > "$f" && [ "$(sum "$f")" = '\(new)' ] && exit 0
+		[ "$(sum "$f" 2>/dev/null)" = '\(old)' ] && exit 1
+		trap - EXIT
+		echo "$t" >&2
+		exit 1
+		"""
 	}
 
 	/// The remote shell of `rsync` (`-e`): through the open connection when there is a socket,

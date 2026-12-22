@@ -160,7 +160,13 @@ final class PanelView: NSView {
 		if selected == index, content().superview !== body { select(index) }
 	}
 
-	@objc private func picked(_ sender: NSSegmentedControl) { select(sender.selectedSegment) }
+	/// After the user clicked a section.
+	var onPick: ((Int) -> Void)?
+
+	@objc private func picked(_ sender: NSSegmentedControl) {
+		select(sender.selectedSegment)
+		onPick?(sender.selectedSegment)
+	}
 
 	/// An empty state: what belongs here and, optionally, a button that adds it.
 	static func emptyState(title titleText: String, text emptyText: String, symbol: String? = nil,

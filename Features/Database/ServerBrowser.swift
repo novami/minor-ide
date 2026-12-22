@@ -2,8 +2,8 @@ import AppKit
 import MinorUI
 
 /// The Server section of the right panel: a choice of the saved servers, and under it the files of
-/// the one that is open, as a tree read through its shared SSH connection. A file can be compared
-/// with its local counterpart (the server's local folder maps to its remote folder), downloaded
+/// the one that is open, as a tree read through its shared SSH connection. A file can be edited
+/// (see `RemoteFiles`), compared with its local counterpart (the server's local folder maps to its remote folder), downloaded
 /// or uploaded, and a folder synchronized with rsync in a terminal tab.
 @MainActor
 final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, NSMenuDelegate {
@@ -58,7 +58,7 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self
-		outline.doubleAction = #selector(compare(_:))
+		outline.doubleAction = #selector(openClicked(_:))
 		let menu = NSMenu()
 		menu.delegate = self
 		outline.menu = menu
@@ -297,6 +297,8 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		if node.isFolder {
 			add(Strings.server.syncRsync.withEllipsis, #selector(sync(_:)))
 		} else {
+			add(Strings.server.editOnServer, #selector(editOnServer(_:)))
+			menu.addItem(.separator())
 			add(Strings.server.compareWithLocal.withEllipsis, #selector(compare(_:)))
 			add(Strings.server.downloadToLocal, #selector(download(_:)))
 			add(Strings.server.uploadFromLocal, #selector(upload(_:)))
@@ -327,20 +329,43 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		return inside && (resolved == base || resolved.hasPrefix(base + "/")) ? url : nil
 	}
 
+	/// The open server and the path on it that a local file is mapped to, nil outside the local folder.
+	func remote(of file: URL) -> (server: RemoteServer, path: String)? {
+		guard let server, !root.isEmpty else { return nil }
+		let folder = server.localFolderURL(in: project.url).path, path = file.standardizedFileURL.path
+		guard path.hasPrefix(folder == "/" ? "/" : folder + "/") else { return nil }
+		return (server, (root == "/" ? "" : root) + "/" + path.dropFirst(folder == "/" ? 1 : folder.count + 1))
+	}
+
+	/// The running connection of a server that is open here.
+	func openLink(of id: UUID) -> RemoteLink? {
+		server?.id == id && link?.isRunning == true ? link : nil
+	}
+
+	/// A double click opens a folder and edits a file.
+	@objc private func openClicked(_ sender: Any?) {
+		guard let node = clicked else { return }
+		if node.isFolder { return outline.isItemExpanded(node) ? outline.collapseItem(node) : outline.expandItem(node) }
+		editOnServer(sender)
+	}
+
+	@objc private func editOnServer(_ sender: Any?) {
+		guard project.isTrusted, let node = clicked, !node.isFolder, let server, let window = view.window else { return }
+		project.remoteFiles.edit(node.path, on: server, over: window)
+	}
+
 	private func text(_ data: Data) -> String? {
 		data.contains(0) ? nil : String(data: data, encoding: .utf8)
 	}
 
 	@objc private func compare(_ sender: Any?) {
-		guard project.isTrusted, let node = clicked else { return }
-		// A double click opens a folder and compares a file.
-		if node.isFolder { return outline.isItemExpanded(node) ? outline.collapseItem(node) : outline.expandItem(node) }
+		guard project.isTrusted, let node = clicked, !node.isFolder else { return }
 		guard let local = localURL(of: node), FileManager.default.fileExists(atPath: local.path) else {
 			return alert(Strings.server.noLocalFile(name: node.name))
 		}
 		Task { [self] in
 			guard let link = await ensureLink() else { return }
-			guard let remote = await link.read(node.path), let remoteText = text(remote),
+			guard case .content(let remote) = await link.read(node.path), let remoteText = text(remote),
 			      let data = BoundedRead.data(local, limit: 16 << 20), let localText = text(data) else {
 				return alert(Strings.server.notComparable(name: node.name))
 			}
@@ -357,7 +382,7 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		let exists = FileManager.default.fileExists(atPath: local.path)
 		confirm(exists ? Strings.server.replaceLocalQuestion(name: node.name) : nil, detail: nil, button: Strings.server.downloadToLocal) { [self] in
 			Task {
-				guard let link = await ensureLink(), let data = await link.read(node.path, limit: 256 << 20) else {
+				guard let link = await ensureLink(), case .content(let data) = await link.read(node.path, limit: 256 << 20) else {
 					return alert(Strings.server.notComparable(name: node.name))
 				}
 				do {
@@ -371,17 +396,11 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	}
 
 	@objc private func upload(_ sender: Any?) {
-		guard project.isTrusted, let node = clicked, !node.isFolder, let server else { return }
-		guard let local = localURL(of: node), let data = BoundedRead.data(local, limit: 256 << 20) else {
+		guard project.isTrusted, let node = clicked, !node.isFolder, let window = view.window else { return }
+		guard let local = localURL(of: node), FileManager.default.fileExists(atPath: local.path) else {
 			return alert(Strings.server.noLocalFile(name: node.name))
 		}
-		confirm(Strings.server.replaceRemoteQuestion(name: node.name),
-		        detail: server.production ? Strings.server.productionWrites : nil, button: Strings.server.uploadFromLocal) { [self] in
-			Task {
-				guard let link = await ensureLink() else { return }
-				if await !link.write(node.path, data) { alert(Strings.server.uploadFailed(name: node.name)) }
-			}
-		}
+		project.remoteFiles.uploadLocal(local, over: window)
 	}
 
 	// MARK: rsync

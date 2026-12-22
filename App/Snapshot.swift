@@ -22,6 +22,9 @@ import AppKit
 //        MINORIDE_GIT_PANEL=<changed file> with --snapshot <png> <repository> shows the Git section, clicks
 //        a check box, types in the preview, opens the untracked group and the New Branch and Push To sheets and Remotes, saving
 //        <png>-1.png to -7.png.
+//        MINORIDE_REMOTE=<ssh>:<file> with --snapshot <png> <folder> edits a file of a server through that ssh,
+//        changes it there meanwhile, uploads over the comparison and saves the bar and the sheets. Also
+//        prints what has the focus after a click on the Terminal section
 //        MINORIDE_XDEBUG=1|2 with --snapshot <png> <folder> saves the Xdebug section after its checks (2 also verifies)
 //        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
 //        MINORIDE_QUICKOPEN_MODE=symbols|actions|everything uses Go to Symbol or Find Action instead
@@ -77,6 +80,8 @@ extension AppDelegate {
 			}
 			if let file = ProcessInfo.processInfo.environment["MINORIDE_OPEN_CHECK"] {
 				snapshotOpening(URL(fileURLWithPath: file), to: args[args.startIndex + 1])
+			} else if let remote = ProcessInfo.processInfo.environment["MINORIDE_REMOTE"]?.split(separator: ":").map(String.init), remote.count == 2 {
+				snapshotRemote(ssh: remote[0], file: remote[1], to: args[args.startIndex + 1])
 			} else if let file = ProcessInfo.processInfo.environment["MINORIDE_GIT_PANEL"] {
 				snapshotGitPanel(selecting: file, to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_SIDEBAR"] != nil {
@@ -331,6 +336,87 @@ extension AppDelegate {
 		remotes.cacheDisplay(in: remotes.bounds, to: list)
 		try? list.representation(using: .png, properties: [:])?
 			.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-7.png")))
+	}
+
+	/// The file is on this Mac, so the check can change it behind the back of the editor.
+	private func snapshotRemote(ssh: String, file: String, to path: String) {
+		guard let project = documents.last?.project, (try? project.setTrusted(true)) != nil else { return }
+		defer { try? project.setTrusted(false) }
+		func wait(_ seconds: Double = 2) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+		func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
+			(view as? V).map { [$0] } ?? view.subviews.flatMap { all(type, in: $0) }
+		}
+		let url = URL(fileURLWithPath: file)
+		func onServer() -> String { (try? String(contentsOf: url, encoding: .utf8)) ?? "missing" }
+		func change(_ old: String, _ new: String) { try? onServer().replacingOccurrences(of: old, with: new).write(to: url, atomically: false, encoding: .utf8) }
+		func type(_ old: String, _ new: String) {
+			guard let doc = documents.last else { return }
+			let text = doc.document.text.rope.string
+			guard let range = text.range(of: old) else { return print("no", old) }
+			let start = text.utf8.distance(from: text.startIndex, to: range.lowerBound)
+			doc.editor.replace([(start..<start + old.utf8.count, new)])
+		}
+		func save(_ step: String) {
+			guard let doc = documents.last else { return }
+			let sheet = doc.window.attachedSheet
+			guard let content = (sheet ?? doc.window).contentView else { return }
+			print("==", step, "|", doc.window.title, "| sheet", sheet != nil, "|", all(NSTextField.self, in: content).map(\.stringValue).filter { !$0.isEmpty }.suffix(12))
+			let bar = doc.panes.last?.remoteBar
+			print("bar", bar.map { all(NSTextField.self, in: $0).map(\.stringValue) } ?? [], "server:", onServer().debugDescription)
+			guard let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
+			content.appearance = NSAppearance(named: .aqua)
+			content.cacheDisplay(in: content.bounds, to: rep)
+			try? rep.representation(using: .png, properties: [:])?
+				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
+		}
+		func press(_ title: String) {
+			guard let content = documents.last?.window.attachedSheet?.contentView,
+			      let button = all(NSButton.self, in: content).first(where: { $0.title == title }) else { return print("no button", title) }
+			button.performClick(nil)
+		}
+		NSApp.appearance = NSAppearance(named: .aqua)
+		documents.last?.window.setContentSize(NSSize(width: 1300, height: 800))
+		documents.last?.checkTerminalFocus()
+		ServerConnector.ssh = ssh
+		let server = RemoteServer(name: "Test server", host: "127.0.0.1")
+		try? Servers.store(.project(project.url)).save(server)
+		guard let window = documents.last?.window else { return }
+		project.remoteFiles.edit(file, on: server, over: window)
+		wait(5)
+		save("opened")
+		type("two", "two of mine")
+		wait(1)
+		save("edited")
+		change("nine", "nine of the server")
+		documents.last?.uploadToServer(nil)
+		wait(3)
+		save("changed")
+		change("five", "five of the server")
+		if let content = documents.last?.window.attachedSheet?.contentView, let text = all(BandTextView.self, in: content).first(where: \.isEditable) {
+			documents.last?.window.attachedSheet?.makeFirstResponder(text)
+			text.setSelectedRange(NSRange(location: 0, length: 0))
+			text.insertText("typed in the comparison\n", replacementRange: NSRange(location: NSNotFound, length: 0))
+			wait(1)
+			text.undo(nil)
+			print("undone", text.realLines().first?.text ?? "")
+			text.redo(nil)
+			print("redone", text.realLines().first?.text ?? "")
+		}
+		press(Strings.server.upload)
+		wait(3)
+		save("again")
+		press(Strings.server.upload)
+		wait(3)
+		save("uploaded")
+		type("one", "one, later")
+		wait(1)
+		documents.last?.window.performClose(nil)
+		wait(1)
+		save("closing")
+		let copy = documents.last?.document.url
+		press(Strings.server.upload)
+		wait(3)
+		print("closed", documents.last?.document.url != copy, "copy left", copy.map { FileManager.default.fileExists(atPath: $0.path) } ?? false, onServer().debugDescription)
 	}
 
 	/// MINORIDE_GIT=<changed file at the root of a repository> opens Repository History, Interactive

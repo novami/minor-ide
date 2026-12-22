@@ -74,6 +74,14 @@ so another server or key never receives it. Text
 a server asks on its own is never taken for a host key question. `ssh` runs under a fixed script
 that ends it when the app quits or crashes.
 
+## Files on servers
+
+A file edited on a server has a copy in `~/Library/Application Support/MinorIDE/Remote`, in a folder only the user can
+enter. The copy is removed when its editor closes with nothing left to upload. Its saved versions, and versions of the
+server replaced over a comparison, stay in Local History like those of other files. An upload goes through a private
+temporary file of the server and replaces the file only while its checksum is the one last read. The checksum tells
+accidental changes, not forged ones, and a moment between the check and the write remains.
+
 ## Temporary files and caches
 
 Temporary files carry the number of the process that made them. They are removed after use. What a crash or a quit left
@@ -109,9 +117,7 @@ Git configuration allows. Passwords come only from the SSH agent or a Git creden
 
 ## Planned
 
-Not built yet. Each needs its protection and test when it is: transfers to saved servers (TLS that always
-verifies, `known_hosts` confirmation, secrets only through stdin or askpass) and run configurations
-(off in Restricted Mode).
+Not built yet, and needs its protection and test when it is: run configurations (off in Restricted Mode).
 
 ## Code rules
 
