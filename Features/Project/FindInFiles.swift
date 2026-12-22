@@ -62,6 +62,7 @@ final class FindInFiles: ResultsPanel, NSSearchFieldDelegate {
 		field.sendsSearchStringImmediately = false
 		field.target = self
 		field.action = #selector(searchNow(_:))
+		replaceField.keepOnOneLine(keepingLineBreaks: true)
 		replaceField.placeholderString = Strings.find.replaceField
 		replaceField.setAccessibilityLabel(Strings.find.replaceField)
 		replaceButton.title = Strings.find.replaceAll.withEllipsis
@@ -73,6 +74,7 @@ final class FindInFiles: ResultsPanel, NSSearchFieldDelegate {
 		scopeButton.target = self
 		scopeButton.action = #selector(optionsChanged(_:))
 		scopeButton.setAccessibilityLabel(Strings.findInFiles.scopeProject)
+		maskField.keepOnOneLine()
 		maskField.placeholderString = Strings.findInFiles.fileMask
 		maskField.setAccessibilityLabel(Strings.findInFiles.fileMask)
 		maskField.delegate = self

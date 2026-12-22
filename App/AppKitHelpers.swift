@@ -29,8 +29,9 @@ extension NSMenuItem {
 
 extension NSTextField {
 	/// Scrolls long text sideways. A field made with `init(frame:)` wraps it and shows only one of the lines.
-	func keepOnOneLine() {
-		usesSingleLineMode = true
+	/// Line breaks of a pasted or edited text turn into spaces unless they are kept.
+	func keepOnOneLine(keepingLineBreaks: Bool = false) {
+		usesSingleLineMode = !keepingLineBreaks
 		cell?.wraps = false
 		cell?.isScrollable = true
 	}

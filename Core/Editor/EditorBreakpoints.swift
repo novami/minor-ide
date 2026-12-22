@@ -169,6 +169,7 @@ final class BreakpointConditionController: NSViewController {
 		let label = NSTextField(labelWithString: Strings.debug.conditionTitle(line: line + 1))
 		label.font = .boldSystemFont(ofSize: NSFont.smallSystemFontSize)
 		field.stringValue = editor?.document.breakpoints.first { $0.line == line }?.condition ?? ""
+		field.keepOnOneLine()
 		field.placeholderString = Strings.debug.conditionHint
 		field.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
 		field.setAccessibilityLabel(label.stringValue)
