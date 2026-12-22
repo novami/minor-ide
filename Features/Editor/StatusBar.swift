@@ -1,8 +1,8 @@
 import AppKit
 
-/// Bar under the editor (plan: UX › Stavový řádek): Restricted Mode, the path to the caret, problems and cursor
-/// position on the left, each a button. Language, line endings, indentation and encoding (each a menu
-/// that changes it) on the right. Shows the focused pane's file.
+/// Bar under the editor (plan: UX › Stavový řádek). On the left the bottom panel button, Restricted
+/// Mode and the path to the caret. On the right problems, cursor position, language, indentation,
+/// line endings and encoding (the last four menus that change them). Shows the focused pane's file.
 @MainActor
 final class StatusBar: NSView {
 	weak var owner: DocumentWindow? {
@@ -22,6 +22,9 @@ final class StatusBar: NSView {
 	private let path = PathBar()
 	/// Errors and warnings of the project, hidden when there are none.
 	private let problems = StatusBar.button()
+	/// Before the path, and after the problems: hidden with what they set apart.
+	private let pathDivider = StatusBar.divider()
+	private let problemsDivider = StatusBar.divider()
 	private var updatePending = false
 
 	init() {
@@ -33,7 +36,8 @@ final class StatusBar: NSView {
 			label.textColor = .secondaryLabelColor
 			label.lineBreakMode = .byTruncatingTail
 		}
-		position.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+		// The path gives way before the position.
+		position.setContentCompressionResistancePriority(.defaultLow + 200, for: .horizontal)
 		position.toolTip = Strings.menu.goToLine
 		position.target = self
 		position.action = #selector(goToLine(_:))
@@ -41,6 +45,7 @@ final class StatusBar: NSView {
 		problems.target = self
 		problems.action = #selector(showProblems(_:))
 		problems.isHidden = true
+		problemsDivider.isHidden = true
 		restricted.title = Strings.statusBar.restrictedMode
 		restricted.image = NSImage(systemSymbolName: "shield.lefthalf.filled", accessibilityDescription: nil)
 		restricted.contentTintColor = .systemOrange
@@ -67,14 +72,16 @@ final class StatusBar: NSView {
 		languageServer.action = #selector(languageServerClicked(_:))
 		languageServer.isHidden = true
 
-		let right = NSStackView(views: [languageServer, readOnly, language, lineEnding, indentation, encoding])
-		right.spacing = 10
-		right.setHuggingPriority(.required, for: .horizontal)
-		// Takes the free width, so the file's format stays at the right edge.
+		// Takes the free width, so what holds for the file stays at the right edge.
 		let space = NSView()
 		space.setContentHuggingPriority(.init(1), for: .horizontal)
 		space.setContentCompressionResistancePriority(.init(1), for: .horizontal)
-		let row = NSStackView(views: [bottomPanel, restricted, path, problems, position, space, right])
+		// Left: where the caret is. Right: the file's state, position, language and format.
+		let format = NSStackView(views: [indentation, lineEnding, encoding])
+		format.spacing = 10
+		format.setHuggingPriority(.required, for: .horizontal)
+		let row = NSStackView(views: [bottomPanel, restricted, pathDivider, path, space, languageServer, readOnly,
+		                              problems, problemsDivider, position, Self.divider(), language, Self.divider(), format])
 		row.distribution = .fill
 		row.spacing = 12
 		row.edgeInsets = NSEdgeInsets(top: 0, left: 10, bottom: 0, right: 6)
@@ -109,6 +116,15 @@ final class StatusBar: NSView {
 			.filter { !$0.isEmpty }.joined(separator: " | ")
 	}
 
+	/// A short vertical line between groups.
+	private static func divider() -> NSBox {
+		let box = NSBox()
+		box.boxType = .separator
+		box.widthAnchor.constraint(equalToConstant: 1).isActive = true
+		box.heightAnchor.constraint(equalToConstant: 12).isActive = true
+		return box
+	}
+
 	/// A borderless button that looks like the labels of the bar.
 	private static func button() -> NSButton {
 		let button = NSButton()
@@ -128,6 +144,7 @@ final class StatusBar: NSView {
 
 	func setProblems(errors: Int, warnings: Int) {
 		problems.isHidden = errors + warnings == 0
+		problemsDivider.isHidden = problems.isHidden
 		let title = NSMutableAttributedString()
 		for (count, severity) in [(errors, EditorDiagnostic.Severity.error), (warnings, .warning)] where count > 0 {
 			let color = EditorDiagnostic(range: 0..<0, severity: severity, message: "").color
@@ -193,6 +210,7 @@ final class StatusBar: NSView {
 		}
 		language.isEnabled = !doc.text.isSimplified
 		restricted.isHidden = owner.project.map { $0.isTrusted } ?? true
+		pathDivider.isHidden = owner.project == nil // nothing before the path of a loose file
 		readOnly.isHidden = !doc.text.isReadOnly
 		readOnly.toolTip = doc.isLossy ? Strings.statusBar.undecodableReadOnly : Strings.statusBar.largeFileReadOnly
 		lineEnding.isEnabled = !doc.text.isReadOnly

@@ -22,6 +22,7 @@ final class PathBar: NSStackView {
 	init() {
 		super.init(frame: .zero)
 		spacing = 4
+		// Narrower than its content it drops whole segments (`setVisibilityPriority`).
 		setClippingResistancePriority(.defaultLow, for: .horizontal)
 		setHuggingPriority(.defaultLow - 1, for: .horizontal)
 	}
@@ -37,9 +38,15 @@ final class PathBar: NSStackView {
 		let new = fileSegments(owner) + declarationSegments(owner.focusedPane.editor, url: owner.document.url)
 		guard new != segments else { return }
 		segments = new
-		views.forEach { $0.removeFromSuperview() }
+		views.forEach { removeView($0) }
 		for (index, segment) in new.enumerated() {
-			if index > 0 { addArrangedSubview(label("›")) }
+			// The leftmost give way first, each with the arrow after it. The last one stays.
+			let priority = index == new.count - 1 ? NSStackView.VisibilityPriority.mustHold : .init(Float(500 + index))
+			if index > 0 {
+				let arrow = label("›")
+				addArrangedSubview(arrow)
+				setVisibilityPriority(.init(Float(499 + index)), for: arrow)
+			}
 			let button = NSButton(title: segment.title, target: self, action: #selector(showMenu(_:)))
 			button.isBordered = false
 			button.controlSize = .small
@@ -47,9 +54,9 @@ final class PathBar: NSStackView {
 			button.contentTintColor = .secondaryLabelColor
 			button.lineBreakMode = .byTruncatingTail
 			button.tag = index
-			// The leftmost give way first.
-			button.setContentCompressionResistancePriority(.init(Float(300 + index)), for: .horizontal)
+			button.setContentCompressionResistancePriority(index == new.count - 1 ? .defaultLow - 1 : .defaultHigh, for: .horizontal)
 			addArrangedSubview(button)
+			setVisibilityPriority(priority, for: button)
 		}
 	}
 
