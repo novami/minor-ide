@@ -69,6 +69,17 @@ final class FileSearcherTests: XCTestCase {
 		do { _ = try await run(root, FileSearchOptions(query: "(", regex: true)); XCTFail("expected an error") } catch {}
 	}
 
+	/// A pattern that backtracks without end stops with its task, not after minutes of a busy processor.
+	func testSlowPatternIsCancelled() async throws {
+		let root = try project(["a.txt": String(repeating: "a", count: 200) + "b"])
+		let search = Task.detached { try await FileSearcher.search(root: root, FileSearchOptions(query: "(a|aa)+$", regex: true)) { _ in } }
+		try await Task.sleep(for: .milliseconds(300))
+		let cancelled = Date()
+		search.cancel()
+		_ = try? await search.value
+		XCTAssertLessThan(Date().timeIntervalSince(cancelled), 5)
+	}
+
 	func testLimitAndSkip() async throws {
 		let root = try project(["a.txt": "x x x x", "b.txt": "x"])
 		var o = FileSearchOptions(query: "x", caseSensitive: true)

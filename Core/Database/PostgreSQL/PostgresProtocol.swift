@@ -8,18 +8,15 @@ nonisolated enum PostgresProtocol {
 
 	/// Reads the big-endian fields of a message in order.
 	struct Reader {
-		let bytes: [UInt8]
-		var offset = 0
+		private var bytes: ByteReader
 
-		init(_ bytes: [UInt8]) { self.bytes = bytes }
+		init(_ bytes: [UInt8]) { self.bytes = ByteReader(bytes) }
 
-		var remaining: Int { bytes.count - offset }
+		var remaining: Int { bytes.remaining }
 
-		mutating func take(_ count: Int) throws -> ArraySlice<UInt8> {
-			guard count >= 0, count <= remaining else { throw ProtocolViolation() }
-			defer { offset += count }
-			return bytes[offset..<offset + count]
-		}
+		mutating func take(_ count: Int) throws -> ArraySlice<UInt8> { try bytes.take(count) }
+
+		mutating func rest() -> ArraySlice<UInt8> { bytes.rest() }
 
 		mutating func int16() throws -> Int { try take(2).reduce(0) { $0 << 8 | Int($1) } }
 
@@ -27,16 +24,7 @@ nonisolated enum PostgresProtocol {
 
 		mutating func int32() throws -> Int { Int(Int32(bitPattern: try uint32())) }
 
-		mutating func string() throws -> String {
-			guard let end = bytes[offset...].firstIndex(of: 0) else { throw ProtocolViolation() }
-			defer { offset = end + 1 }
-			return String(decoding: bytes[offset..<end], as: UTF8.self)
-		}
-
-		mutating func rest() -> ArraySlice<UInt8> {
-			defer { offset = bytes.count }
-			return bytes[offset...]
-		}
+		mutating func string() throws -> String { String(decoding: try bytes.nullTerminated(), as: UTF8.self) }
 	}
 
 	// MARK: Messages of the client

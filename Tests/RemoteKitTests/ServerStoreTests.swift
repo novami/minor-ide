@@ -87,6 +87,11 @@ final class ServerStoreTests: XCTestCase {
 		try store.save(web)
 		try XCTAssertEqual(String(contentsOf: ignore, encoding: .utf8), "local.json\n")
 
+		let latin = Data([0x23, 0xE9, 0x0A]) // not UTF-8, so not ours to rewrite
+		try latin.write(to: ignore)
+		try store.save(web)
+		try XCTAssertEqual(Data(contentsOf: ignore), latin)
+
 		try "{ broken".write(to: local, atomically: true, encoding: .utf8)
 		XCTAssertTrue(store.load().isEmpty)
 		XCTAssertThrowsError(try store.save(web))

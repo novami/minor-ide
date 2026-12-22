@@ -95,7 +95,7 @@ nonisolated public enum PHPHover {
 	private static func clean(_ comment: String) -> String? {
 		var body = comment.dropFirst(3)
 		if body.hasSuffix("*/") { body = body.dropLast(2) }
-		let lines = body.split(separator: "\n", omittingEmptySubsequences: false).map { line -> String in
+		let lines = body.textLines.map { line -> String in
 			var rest = line.drop { $0 == " " || $0 == "\t" }
 			if rest.first == "*" { rest = rest.dropFirst() }
 			if rest.first == " " { rest = rest.dropFirst() }

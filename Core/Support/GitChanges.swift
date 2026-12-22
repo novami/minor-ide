@@ -156,8 +156,7 @@ nonisolated public struct GitFailure: Error, Equatable, Sendable {
 nonisolated extension GitTool {
 	/// The root of the working tree containing `folder`, nil outside a repository.
 	public func repositoryRoot(of folder: URL) -> URL? {
-		guard let out = try? checked(["rev-parse", "--show-toplevel"], in: folder).get() else { return nil }
-		let path = String(decoding: out, as: UTF8.self).trimmingCharacters(in: .newlines)
+		let path = text(["rev-parse", "--show-toplevel"], in: folder)?.trimmingCharacters(in: .newlines) ?? ""
 		return path.isEmpty ? nil : URL(fileURLWithPath: path, isDirectory: true)
 	}
 
@@ -167,8 +166,8 @@ nonisolated extension GitTool {
 
 	/// Commits to push and to pull (as of the last fetch), nil without an upstream.
 	public func syncCounts(in root: URL) -> (ahead: Int, behind: Int)? {
-		guard let out = try? checked(["rev-list", "--left-right", "--count", "HEAD...@{upstream}"], in: root).get() else { return nil }
-		let counts = String(decoding: out, as: UTF8.self).split(whereSeparator: \.isWhitespace).compactMap { Int($0) }
+		guard let out = text(["rev-list", "--left-right", "--count", "HEAD...@{upstream}"], in: root) else { return nil }
+		let counts = out.split(whereSeparator: \.isWhitespace).compactMap { Int($0) }
 		return counts.count == 2 ? (counts[0], counts[1]) : nil
 	}
 
@@ -235,12 +234,8 @@ nonisolated extension GitTool {
 	}
 
 	public func branches(in root: URL) -> GitBranches {
-		func lines(_ arguments: [String]) -> [String] {
-			guard let out = try? checked(arguments, in: root).get() else { return [] }
-			return String(decoding: out, as: UTF8.self).split(separator: "\n").map(String.init)
-		}
-		return GitBranches(refs: lines(["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"]),
-		                   remotes: lines(["remote"]))
+		GitBranches(refs: lines(["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"], in: root),
+		            remotes: lines(["remote"], in: root))
 	}
 
 	/// Git refuses when local changes would be overwritten.
@@ -284,8 +279,7 @@ nonisolated extension GitTool {
 	/// How many commits of the remote branch the current one would rewrite by a rebase onto
 	/// `name`: those already pushed.
 	public func pushedCommitsRewritten(onto name: String, upstream: String, in root: URL) -> Int {
-		guard let out = try? checked(["rev-list", "--count", "refs/heads/" + name + "..refs/remotes/" + upstream, "--"], in: root).get() else { return 0 }
-		return Int(String(decoding: out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
+		commitCount(["refs/heads/" + name + "..refs/remotes/" + upstream], in: root) ?? 0
 	}
 
 	public func abortMerge(in root: URL) -> Result<Data, GitFailure> {
@@ -302,8 +296,7 @@ nonisolated extension GitTool {
 	}
 
 	public func stashList(in root: URL) -> [GitStash] {
-		guard let out = try? checked(["stash", "list", "--format=%gd%x1f%gs%x1f%ct"], in: root).get() else { return [] }
-		return String(decoding: out, as: UTF8.self).split(separator: "\n").compactMap { line in
+		lines(["stash", "list", "--format=%gd%x1f%gs%x1f%ct"], in: root).compactMap { line in
 			let parts = line.split(separator: "\u{1f}", omittingEmptySubsequences: false)
 			guard parts.count == 3, let time = TimeInterval(parts[2]) else { return nil }
 			return GitStash(ref: String(parts[0]), message: String(parts[1]), date: Date(timeIntervalSince1970: time))
@@ -318,9 +311,11 @@ nonisolated extension GitTool {
 	/// The changes of a stash as a patch, with its untracked files when it has any.
 	public func stashPatch(_ ref: String, in root: URL) -> Result<Data, GitFailure> {
 		guard Self.isStashRef(ref) else { return .failure(GitFailure(message: "")) }
-		let full = checked(["stash", "show", "-p", "--include-untracked", ref], in: root)
+		// Plain text, and no program configured in the repository runs.
+		let show = ["stash", "show", "-p", "--no-color", "--no-ext-diff", "--no-textconv"]
+		let full = checked(show + ["--include-untracked", ref], in: root)
 		if case .success = full { return full }
-		return checked(["stash", "show", "-p", ref], in: root)
+		return checked(show + [ref], in: root)
 	}
 
 	public enum StashAction: String, Sendable { case apply, pop, drop }
@@ -357,8 +352,7 @@ nonisolated extension GitTool {
 
 	/// Every address the remotes are fetched from or pushed to, each once.
 	public func remoteAddresses(in root: URL) -> [String] {
-		guard let out = try? checked(["remote", "-v"], in: root).get() else { return [] }
-		let addresses = String(decoding: out, as: UTF8.self).split(separator: "\n").compactMap { line -> String? in
+		let addresses = lines(["remote", "-v"], in: root).compactMap { line -> String? in
 			let parts = line.split(separator: "\t", maxSplits: 1)
 			guard parts.count == 2, let end = parts[1].range(of: " (", options: .backwards) else { return nil }
 			return String(parts[1][..<end.lowerBound])
@@ -368,8 +362,7 @@ nonisolated extension GitTool {
 
 	/// The remotes with the address they are fetched from.
 	public func remoteList(in root: URL) -> [GitRemote] {
-		guard let out = try? checked(["remote", "-v"], in: root).get() else { return [] }
-		return String(decoding: out, as: UTF8.self).split(separator: "\n").compactMap { line in
+		lines(["remote", "-v"], in: root).compactMap { line in
 			let parts = line.split(separator: "\t", maxSplits: 1)
 			guard parts.count == 2, let end = parts[1].range(of: " (fetch)") else { return nil }
 			return GitRemote(name: String(parts[0]), address: String(parts[1][..<end.lowerBound]))
@@ -401,8 +394,7 @@ nonisolated extension GitTool {
 	}
 
 	public func lastMessage(in root: URL) -> String? {
-		guard let out = try? checked(["log", "-1", "--format=%B"], in: root).get() else { return nil }
-		return String(decoding: out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+		text(["log", "-1", "--format=%B"], in: root)?.trimmingCharacters(in: .whitespacesAndNewlines)
 	}
 
 	/// The committed content of a file, nil when HEAD has none.
@@ -414,6 +406,22 @@ nonisolated extension GitTool {
 	public func contents(path: String, at ref: String, in root: URL) -> Data? {
 		guard !ref.hasPrefix("-") else { return nil }
 		return try? checked(["cat-file", "blob", ref + ":" + path], in: root).get()
+	}
+
+	/// What a command wrote, nil when it failed.
+	func text(_ arguments: [String], in root: URL) -> String? {
+		(try? checked(arguments, in: root).get()).map { String(decoding: $0, as: UTF8.self) }
+	}
+
+	/// The lines of `text` that are not empty, none when the command failed.
+	func lines(_ arguments: [String], in root: URL) -> [String] {
+		(text(arguments, in: root) ?? "").split(separator: "\n").map(String.init)
+	}
+
+	/// How many commits `rev-list` finds, nil when it failed.
+	func commitCount(_ arguments: [String], in root: URL) -> Int? {
+		text(["rev-list", "--count"] + arguments + ["--"], in: root)
+			.flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
 	}
 
 	func checked(_ arguments: [String], in directory: URL, timeout: TimeInterval = 30, input: Data? = nil,

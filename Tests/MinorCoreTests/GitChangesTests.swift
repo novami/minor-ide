@@ -215,6 +215,10 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertEqual(blame.map(\.text), ["one", "two", "three"])
 		XCTAssertEqual(blame.prefix(2).map(\.summary), ["first", "second"])
 		XCTAssertEqual(blame.map(\.isCommitted), [true, true, false])
+
+		// CRLF is one `Character` in Swift.
+		try commit("one\r\ntwo\r\n", "third")
+		XCTAssertEqual(try git.blame(path: "a.txt", in: root).get().map(\.text), ["one", "two"])
 	}
 
 	func testConflictAndCommitFailure() throws {
@@ -267,7 +271,11 @@ final class GitChangesTests: XCTestCase {
 		let list = git.stashList(in: root)
 		XCTAssertEqual(list.map(\.ref), ["stash@{0}"])
 		XCTAssertTrue(list[0].message.hasSuffix("my work"))
-		XCTAssertTrue(String(decoding: try git.stashPatch("stash@{0}", in: root).get(), as: UTF8.self).contains("+two"))
+		// The user's Git may color its output and use an external diff.
+		for (key, value) in [("color.ui", "always"), ("diff.external", "false")] {
+			XCTAssertEqual(git.run(["config", key, value], in: root)?.status, 0)
+		}
+		XCTAssertTrue(String(decoding: try git.stashPatch("stash@{0}", in: root).get(), as: UTF8.self).contains("\n+two\n"))
 		try git.stash(.apply, "stash@{0}", in: root).get()
 		XCTAssertEqual(read("a.txt"), "two\n")
 		XCTAssertFalse(GitTool.isStashRef("--all"))

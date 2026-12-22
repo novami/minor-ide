@@ -12,6 +12,8 @@ nonisolated public enum ToolProcess {
 
 	/// How long a tool asked to end may take before it is killed.
 	private static let killAfter: TimeInterval = 1
+	/// The same after Cancel. Longer, Git removes its lock files first.
+	private static let killCancelledAfter: TimeInterval = 5
 
 	/// Waits for the tool (call off the main thread). nil when it could not start, ran out of
 	/// time or wrote more than `limit` bytes. `onOutput` and `onError` get the output as it comes.
@@ -47,13 +49,19 @@ nonisolated public enum ToolProcess {
 				while true {
 					let data = pipe.fileHandleForReading.availableData
 					if data.isEmpty { break }
-					if !collected.add(data, toError: isError) { kill(pid, SIGKILL) }
+					// Only while it runs: a helper may write on when the number belongs to another process.
+					if !collected.add(data, toError: isError), process.isRunning { kill(pid, SIGKILL) }
 					report?(data)
 				}
 				readers.leave()
 			}
 		}
-		cancel?.onCancel { process.terminate() }
+		cancel?.onCancel {
+			process.terminate()
+			DispatchQueue.global().asyncAfter(deadline: .now() + killCancelledAfter) {
+				if process.isRunning { kill(pid, SIGKILL) }
+			}
+		}
 		if done.wait(timeout: .now() + timeout) == .timedOut {
 			process.terminate()
 			// Interactive shells ignore the request.

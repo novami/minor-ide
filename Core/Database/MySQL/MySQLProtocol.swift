@@ -30,21 +30,17 @@ nonisolated enum MySQLProtocol {
 	/// utf8mb4_general_ci.
 	private static let charset: UInt8 = 45
 
-
 	/// Reads the fields of a packet in order.
 	struct Reader {
-		let bytes: [UInt8]
-		var offset = 0
+		private var bytes: ByteReader
 
-		init(_ bytes: [UInt8]) { self.bytes = bytes }
+		init(_ bytes: [UInt8]) { self.bytes = ByteReader(bytes) }
 
-		var remaining: Int { bytes.count - offset }
+		mutating func take(_ count: Int) throws -> ArraySlice<UInt8> { try bytes.take(count) }
 
-		mutating func take(_ count: Int) throws -> ArraySlice<UInt8> {
-			guard count >= 0, count <= remaining else { throw ProtocolViolation() }
-			defer { offset += count }
-			return bytes[offset..<offset + count]
-		}
+		mutating func nullTerminated() throws -> ArraySlice<UInt8> { try bytes.nullTerminated() }
+
+		mutating func rest() -> ArraySlice<UInt8> { bytes.rest() }
 
 		mutating func integer(_ size: Int) throws -> UInt64 {
 			try take(size).reversed().reduce(0) { $0 << 8 | UInt64($1) }
@@ -64,19 +60,8 @@ nonisolated enum MySQLProtocol {
 
 		mutating func lengthEncodedBytes() throws -> ArraySlice<UInt8>? {
 			guard let length = try lengthEncoded() else { return nil }
-			guard length <= UInt64(remaining) else { throw ProtocolViolation() }
+			guard length <= UInt64(bytes.remaining) else { throw ProtocolViolation() }
 			return try take(Int(length))
-		}
-
-		mutating func nullTerminated() throws -> ArraySlice<UInt8> {
-			guard let end = bytes[offset...].firstIndex(of: 0) else { throw ProtocolViolation() }
-			defer { offset = end + 1 }
-			return bytes[offset..<end]
-		}
-
-		mutating func rest() -> ArraySlice<UInt8> {
-			defer { offset = bytes.count }
-			return bytes[offset...]
 		}
 	}
 

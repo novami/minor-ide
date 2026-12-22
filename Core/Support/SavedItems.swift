@@ -95,7 +95,14 @@ nonisolated struct SettingsStoreFile {
 	/// Personal settings stay out of the repository: `.minoride/.gitignore` lists `local.json`.
 	private func ignoreLocalSettings(in folder: URL) throws {
 		let ignore = folder.appendingPathComponent(".gitignore")
-		let current = (try? String(contentsOf: ignore, encoding: .utf8)) ?? ""
+		let current: String
+		if let text = BoundedRead.text(ignore) {
+			current = text
+		} else {
+			// One that cannot be read is left alone, writing would replace what it holds.
+			guard !FileManager.default.fileExists(atPath: ignore.path) else { return }
+			current = ""
+		}
 		let lines = current.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
 		guard !lines.contains("local.json"), !lines.contains("/local.json") else { return }
 		let text = current.isEmpty || current.hasSuffix("\n") ? current : current + "\n"

@@ -275,14 +275,7 @@ nonisolated public final class SSHForward: Sendable {
 		let folder = try privateFolder()
 		let ssh = SSHProcess(folder: folder)
 		defer { ssh.stop(after: 0) }
-		let script = folder + "/askpass"
-		try Data(askpass.utf8).write(to: URL(fileURLWithPath: script))
-		guard chmod(script, 0o700) == 0 else { throw posixError() }
-		let prompts = try Pipe(folder + "/prompt")
-		let answers = try Pipe(folder + "/answer")
-		var environment = environment
-		environment["SSH_ASKPASS"] = script
-		environment["SSH_ASKPASS_REQUIRE"] = "force"
+		let (prompts, answers, environment) = try questions(in: folder, environment)
 		try ssh.start(executable, login.arguments, environment)
 		var trusted = false
 		var deadline = ContinuousClock.now + timeout
@@ -315,14 +308,7 @@ nonisolated public final class SSHForward: Sendable {
 		let socket = folder + "/s"
 		let ssh = SSHProcess(folder: folder)
 		do {
-			let script = folder + "/askpass"
-			try Data(askpass.utf8).write(to: URL(fileURLWithPath: script))
-			guard chmod(script, 0o700) == 0 else { throw posixError() }
-			let prompts = try Pipe(folder + "/prompt")
-			let answers = try Pipe(folder + "/answer")
-			var environment = environment
-			environment["SSH_ASKPASS"] = script
-			environment["SSH_ASKPASS_REQUIRE"] = "force"
+			let (prompts, answers, environment) = try questions(in: folder, environment)
 			let arguments = try build(socket)
 			try ssh.start(executable, arguments, environment)
 			// Resolved at the first password question.
@@ -376,6 +362,17 @@ nonisolated public final class SSHForward: Sendable {
 		}
 	}
 
+	/// Puts the askpass script and its two pipes into `folder`, and names the script in the
+	/// environment for `ssh`.
+	private static func questions(in folder: String, _ environment: [String: String]) throws
+		-> (prompts: Pipe, answers: Pipe, environment: [String: String]) {
+		let script = folder + "/askpass"
+		try Data(askpass.utf8).write(to: URL(fileURLWithPath: script))
+		guard chmod(script, 0o700) == 0 else { throw posixError() }
+		let settings = ["SSH_ASKPASS": script, "SSH_ASKPASS_REQUIRE": "force"]
+		return (try Pipe(folder + "/prompt"), try Pipe(folder + "/answer"), environment.merging(settings) { $1 })
+	}
+
 	/// A folder only this user can enter. Its path is short enough for a socket.
 	private static func privateFolder() throws -> String {
 		guard let path = TemporaryFiles.makeFolder() else { throw posixError() }
@@ -393,7 +390,7 @@ nonisolated public final class SSHForward: Sendable {
 
 		init(_ path: String) throws {
 			guard mkfifo(path, 0o600) == 0 else { throw SSHForward.posixError() }
-			descriptor = Darwin.open(path, O_RDWR | O_NONBLOCK)
+			descriptor = Darwin.open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC)
 			guard descriptor >= 0 else { throw SSHForward.posixError() }
 		}
 

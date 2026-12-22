@@ -88,7 +88,7 @@ nonisolated extension GitTool {
 		var infos: [String: Info] = [:]
 		var lines: [GitBlameLine] = []
 		var hash = ""
-		for line in String(decoding: data, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: false) {
+		for line in String(decoding: data, as: UTF8.self).textLines {
 			if line.hasPrefix("\t") {
 				let info = infos[hash] ?? Info()
 				lines.append(GitBlameLine(hash: hash, author: info.author, email: info.email, date: Date(timeIntervalSince1970: info.time),

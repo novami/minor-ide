@@ -181,8 +181,13 @@ nonisolated struct Matcher: Sendable {
 		guard let regex, let text = String(validatingUTF8Data: data) else { return out } // invalid UTF-8: not text
 		let ns = text as NSString
 		let ascii = ns.length == b.count
-		regex.enumerateMatches(in: text, range: NSRange(location: 0, length: ns.length)) { m, _, stop in
-			guard let r = m?.range, r.length > 0 else { return }
+		// Progress reports come without a match. A pattern that backtracks for minutes can be cancelled in them.
+		regex.enumerateMatches(in: text, options: .reportProgress, range: NSRange(location: 0, length: ns.length)) { m, _, stop in
+			guard let r = m?.range else {
+				if Task.isCancelled { stop.pointee = true }
+				return
+			}
+			guard r.length > 0 else { return }
 			if ascii {
 				out.append(r.location..<r.location + r.length)
 			} else {

@@ -64,7 +64,7 @@ nonisolated public final class MySQLSession: DatabaseSession {
 			database: options.database, plugin: plugin))
 		var switched = false
 		while true {
-			let reply = try await transport.read()
+			let reply = try await transport.read(limit: MySQLProtocol.greetingLimit)
 			switch reply.first {
 			case 0x00:
 				return

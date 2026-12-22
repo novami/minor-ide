@@ -11,6 +11,8 @@ final class DBGpTests: XCTestCase {
 		XCTAssertTrue(buffer.isEmpty)
 		var junk = Data("GET / HTTP/1.1\0".utf8)
 		XCTAssertNil(DBGp.packets(from: &junk))
+		var endless = Data("GET / HTTP/1.1".utf8)
+		XCTAssertNil(DBGp.packets(from: &endless))
 	}
 
 	func testCommandsQuoteWhatNeedsIt() {

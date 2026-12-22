@@ -19,6 +19,8 @@ nonisolated public enum DBGp {
 			found.append(Data(buffer[body..<(body + length)]))
 			buffer.removeSubrange(buffer.startIndex...(body + length))
 		}
+		// No length is this long. Something else is talking and could fill the memory.
+		if buffer.count > 10, !buffer.prefix(11).contains(0) { return nil }
 		return found
 	}
 
