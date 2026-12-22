@@ -6,7 +6,8 @@ All notable changes are listed here.
 
 - The branch menu has a submenu for every branch: switch, pull (also a branch that is not checked out), merge, rebase, rename, delete and copy the name. A click on a branch no longer switches to it at once.
 - A branch Git refuses to delete because it is not merged, as after a squash merge, can be deleted after a second question that says how many commits are nowhere else.
-- The branch in the toolbar gets as much room as the window has, on one line.
+- The branch in the toolbar gets as much room as the window has, on one line, and a clearer arrow.
+- Fixed: A long branch name scrolls in the dialogs for a new branch, rename and push instead of wrapping out of sight. The fields are wider.
 - The bracket or quote at the cursor and its counterpart are highlighted.
 - Fixed: Opening a file in a new tab no longer makes the toolbar, the file tabs and the project tree flicker. The tree keeps its position and the panels their size between tabs.
 - Fixed: Deleting the open database, or restricting the project it belongs to, no longer quits the application.

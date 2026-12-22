@@ -301,7 +301,7 @@ extension AppDelegate {
 		guard let sheet = doc.window.attachedSheet, let content = sheet.contentView,
 		      let field = all(NSTextField.self, in: content).first(where: \.isEditable) else { return print("no sheet") }
 		sheet.makeFirstResponder(field)
-		(field.currentEditor() as? NSTextView)?.insertText("Oprava (žlutý kůň) _ [2]", replacementRange: NSRange(location: NSNotFound, length: 0))
+		(field.currentEditor() as? NSTextView)?.insertText("Oprava (žlutý kůň) _ [2] with a long name that does not fit into the field of the sheet and has to scroll sideways", replacementRange: NSRange(location: NSNotFound, length: 0))
 		wait()
 		print("branch field", field.stringValue, "buttons", all(NSButton.self, in: content).map(\.title))
 		if let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
