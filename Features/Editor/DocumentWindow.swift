@@ -194,6 +194,9 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			self?.updateBranchButton()
 			self?.window.toolbar?.validateVisibleItems()
 		}
+		project?.onSyncChange.append { [weak self] in self?.updateSyncBadges() }
+		project?.refreshSyncCounts()
+		updateSyncBadges()
 		project?.testResults.onOutcomeChange.append { [weak self] in self?.updateTestsButton() }
 		project?.languageServers.onUpdate.append { [weak self] in self?.statusBar.updateLanguageServer() }
 		statusBar.updateLanguageServer()
@@ -356,6 +359,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		revealInSidebar()
 		documents.forEach { $0.checkDisk() }
 		project?.refreshGitHead()
+		project?.refreshSyncCounts()
 		project?.madeGit?.filesChanged() // a commit or checkout while away
 		if let url { project?.noteOpened(url) }
 	}

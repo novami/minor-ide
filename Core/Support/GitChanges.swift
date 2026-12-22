@@ -165,6 +165,13 @@ nonisolated extension GitTool {
 		checked(["status", "--porcelain=v2", "--branch", "-z", "--untracked-files=all"], in: root).map(GitStatus.parse)
 	}
 
+	/// Commits to push and to pull (as of the last fetch), nil without an upstream.
+	public func syncCounts(in root: URL) -> (ahead: Int, behind: Int)? {
+		guard let out = try? checked(["rev-list", "--left-right", "--count", "HEAD...@{upstream}"], in: root).get() else { return nil }
+		let counts = String(decoding: out, as: UTF8.self).split(whereSeparator: \.isWhitespace).compactMap { Int($0) }
+		return counts.count == 2 ? (counts[0], counts[1]) : nil
+	}
+
 	/// Adds the files as they are on disk (a removed one is removed from the index).
 	public func stage(_ paths: [String], in root: URL) -> Result<Data, GitFailure> {
 		checked(["--literal-pathspecs", "add", "-A", "--"] + paths, in: root)
