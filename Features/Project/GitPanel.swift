@@ -679,12 +679,9 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		}
 	}
 
-	/// One line that scrolls sideways. A plain field wraps a long name at its hyphens and shows only one of the lines.
 	static func branchNameField(_ name: String) -> NSTextField {
 		let field = NSTextField(string: name)
-		field.usesSingleLineMode = true
-		field.cell?.wraps = false
-		field.cell?.isScrollable = true
+		field.keepOnOneLine()
 		field.placeholderString = Strings.git.branchName
 		field.setAccessibilityLabel(Strings.git.branchName)
 		return field
@@ -871,14 +868,16 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		let alert = NSAlert()
 		alert.messageText = Strings.stash.stashChanges
 		alert.informativeText = Strings.stash.detail
-		let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24))
+		let field = NSTextField(frame: .zero)
+		field.keepOnOneLine()
+		field.widthAnchor.constraint(equalToConstant: 420).isActive = true
 		field.placeholderString = Strings.stash.message
 		field.setAccessibilityLabel(Strings.stash.message)
 		let untracked = NSButton(checkboxWithTitle: Strings.stash.includeUntracked, target: nil, action: nil)
 		let stack = NSStackView(views: [field, untracked])
 		stack.orientation = .vertical
 		stack.alignment = .leading
-		stack.frame.size = NSSize(width: 300, height: 56)
+		stack.frame.size = NSSize(width: 420, height: 56)
 		alert.accessoryView = stack
 		alert.addButton(withTitle: Strings.stash.stash)
 		alert.addButton(withTitle: Strings.common.cancel)

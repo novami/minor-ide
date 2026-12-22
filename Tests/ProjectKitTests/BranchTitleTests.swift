@@ -5,9 +5,10 @@ import XCTest
 @MainActor
 final class BranchTitleTests: XCTestCase {
 	func testNameFieldStaysOnOneLine() {
-		let name = String(repeating: "long-branch-name-", count: 20)
-		let field = GitPanel.branchNameField(name)
-		XCTAssertEqual(field.stringValue, name)
+		// AppKit wraps in a field made this way.
+		let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
+		XCTAssertEqual(field.cell?.wraps, true)
+		field.keepOnOneLine()
 		XCTAssertEqual(field.cell?.wraps, false)
 		XCTAssertEqual(field.cell?.isScrollable, true)
 	}

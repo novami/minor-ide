@@ -27,6 +27,15 @@ extension NSMenuItem {
 	var menuOrEmpty: NSMenu { submenu ?? NSMenu() }
 }
 
+extension NSTextField {
+	/// Scrolls long text sideways. A field made with `init(frame:)` wraps it and shows only one of the lines.
+	func keepOnOneLine() {
+		usesSingleLineMode = true
+		cell?.wraps = false
+		cell?.isScrollable = true
+	}
+}
+
 extension NSView {
 	/// Whether the mouse is over the visible part of the view.
 	var isUnderMouse: Bool {

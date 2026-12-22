@@ -21,6 +21,7 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 	override init() {
 		panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 520, height: 200), styleMask: [.titled], backing: .buffered, defer: true)
 		super.init()
+		for field in [address, name] { field.keepOnOneLine() }
 		address.placeholderString = "https://github.com/owner/repository.git"
 		address.delegate = self
 		address.setAccessibilityLabel(Strings.clone.repositoryAddress)

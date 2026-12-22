@@ -47,7 +47,7 @@ extension CodeActionController {
 		alert.messageText = Strings.menu.extractMethod.replacingOccurrences(of: "…", with: "")
 		alert.informativeText = problem ?? Strings.refactor.extractMethodName
 		let field = NSTextField(string: name ?? plan.suggestedName)
-		field.frame = NSRect(x: 0, y: 0, width: 260, height: 24)
+		field.frame = NSRect(x: 0, y: 0, width: 360, height: 24)
 		alert.accessoryView = field
 		alert.addButton(withTitle: Strings.common.ok)
 		alert.addButton(withTitle: Strings.common.cancel)
