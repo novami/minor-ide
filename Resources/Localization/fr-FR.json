@@ -51,6 +51,9 @@
 		"title": "Cherry-pick"
 	},
 	"clone": {
+		"clone": "Cloner",
+		"repository": "Dépôt",
+		"title": "Cloner un dépôt Git",
 		"alreadyExistsFolder": "« {name} » existe déjà dans ce dossier.",
 		"cancelling": "Annulation…",
 		"cloneFailed": "Le clonage a échoué.",
@@ -322,6 +325,23 @@
 		"writeTransactionRefused": "L’écriture n’est pas autorisée : la transaction ouverte en écriture a été annulée."
 	},
 	"debug": {
+		"frames": "Cadres",
+		"removeWatch": "Supprimer l’expression surveillée",
+		"show": "Afficher le débogueur",
+		"condition": "Condition du point d’arrêt…",
+		"toggleBreakpoint": "Activer/désactiver le point d’arrêt",
+		"stop": "Arrêter le débogage",
+		"stepOut": "Pas à pas sortant",
+		"stepInto": "Pas à pas détaillé",
+		"stepOver": "Pas à pas principal",
+		"pause": "Suspendre",
+		"resume": "Continuer",
+		"withArguments": "Déboguer avec des arguments…",
+		"testAtCursor": "Déboguer le test au curseur",
+		"testFile": "Déboguer les tests de ce paquet",
+		"file": "Déboguer le fichier",
+		"start": "Déboguer",
+		"panel": "Débogage",
 		"addWatch": "Surveiller une expression",
 		"arguments": "Arguments",
 		"argumentsDetail": "Séparés par des espaces, les guillemets regroupent les espaces. Une ligne qui ressemble à un mot de passe ou à un jeton n’est pas enregistrée et dure jusqu’à la fermeture de l’application.",
@@ -347,7 +367,7 @@
 		"paused": "En pause.",
 		"phpNotFound": "php introuvable. Installez-le avec : brew install php",
 		"portBusy": "Le port {port} est utilisé. Un autre débogueur écoute peut-être, ou Xdebug utilise un autre port.",
-		"rememberArguments": "Mémoriser et afficher dans le panneau Debug",
+		"rememberArguments": "Mémoriser et afficher dans le panneau Débogage",
 		"startedWith": "Arguments : {arguments}",
 		"starting": "Compilation…",
 		"stopped": "Débogage arrêté.",
@@ -360,6 +380,7 @@
 		"xdebugSilent": "Xdebug ne s’est pas connecté. Vérifiez que l’extension Xdebug est installée et que xdebug.mode contient debug. La section Xdebug du panneau du bas le vérifie."
 	},
 	"docker": {
+		"showServices": "Services Docker",
 		"containers": "Conteneurs",
 		"containersRunning": {
 			"one": "{running} sur {count} conteneur en cours",
@@ -475,6 +496,7 @@
 		"reformat": "Reformater"
 	},
 	"git": {
+		"history": "Historique",
 		"abortMergeDetail": "Les fichiers retrouvent leur état d’avant la fusion.",
 		"abortMergeQuestion": "Annuler la fusion ?",
 		"annotate": "Annoter avec Git Blame",
@@ -633,6 +655,7 @@
 		"sideBySide": "Côte à côte"
 	},
 	"menu": {
+		"code": "Code",
 		"aboutMinoride": "À propos de MinorIDE",
 		"back": "Précédent",
 		"bringAllToFront": "Tout ramener au premier plan",
@@ -651,7 +674,6 @@
 		"findUsages": "Rechercher les utilisations",
 		"fold": "Replier",
 		"foldAll": "Tout replier",
-		"format": "Format",
 		"formatCode": "Formater le code",
 		"forward": "Suivant",
 		"fourSpaces": "4 espaces",
@@ -730,6 +752,7 @@
 		}
 	},
 	"panel": {
+		"panels": "Panneaux",
 		"bookmarks": "Signets",
 		"bookmarksEmpty": "Les lignes marquées avec « Activer/désactiver le signet » apparaîtront ici.",
 		"bottomPanel": "Panneau du bas",
@@ -742,7 +765,7 @@
 		"hideRightPanel": "Masquer le panneau de droite",
 		"hideSidebar": "Masquer la barre latérale",
 		"hierarchy": "Hiérarchie des types",
-		"hierarchyEmpty": "Placez le curseur dans une classe, une interface ou un trait PHP et choisissez Naviguer › Hiérarchie des types.",
+		"hierarchyEmpty": "Placez le curseur dans une classe, une interface ou un trait PHP et choisissez Navigation › Hiérarchie des types.",
 		"languageServers": "Serveurs de langage",
 		"languageServersEmpty": "L’état et le journal de gopls apparaîtront ici.",
 		"noBookmarks": "Aucun signet",
@@ -939,6 +962,11 @@
 		"unreachable": "Connexion impossible : {message}"
 	},
 	"run": {
+		"runAgain": "Exécuter à nouveau",
+		"testFile": "Tester ce fichier",
+		"runTests": "Exécuter les tests",
+		"runFile": "Exécuter le fichier",
+		"menu": "Exécuter",
 		"noTests": "Le projet ne contient aucun test que MinorIDE puisse exécuter.",
 		"notFound": "{tool} introuvable. Installez-le ou ajoutez-le à votre PATH.",
 		"notRunnable": "Ce fichier ne peut pas être exécuté.",
@@ -1181,6 +1209,7 @@
 		"running": "Exécution des tests…"
 	},
 	"toolchains": {
+		"menu": "Toolchains…",
 		"defaultFromPath": "Par défaut depuis le PATH",
 		"info": "S’applique aux déclarations PHP, à PHPStan et à gopls dans ce projet. Un service Docker exécute aussi les fichiers PHP, les tests et Composer. Enregistré dans .minoride/local.json, non utilisé par le terminal.",
 		"missing": "Non installé : {path}",

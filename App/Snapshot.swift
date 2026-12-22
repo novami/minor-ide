@@ -139,10 +139,12 @@ extension AppDelegate {
 		if ProcessInfo.processInfo.environment["MINORIDE_TABS"] != nil, let content = doc.window.contentView,
 		   let strip = all(FileTabStrip.self, in: content).first, let first = doc.window.tabbedWindows?.first {
 			wait()
+			func listed() -> [String] { NSApp.windowsMenu?.items.filter { $0.target is NSWindow }.map(\.title) ?? [] }
+			print("window menu", listed())
 			let tab = strip.subviews.first { $0.menu != nil }
 			_ = tab?.accessibilityPerformPress()
 			wait()
-			print("selected first", first.tabGroup?.selectedWindow === first)
+			print("selected first", first.tabGroup?.selectedWindow === first, "window menu", listed())
 			(first.delegate as? DocumentWindow)?.editor.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
 			print("edited", first.isDocumentEdited, (first.delegate as? DocumentWindow)?.document.isEdited ?? false)
 			doc.window.makeKeyAndOrderFront(nil)
@@ -154,6 +156,7 @@ extension AppDelegate {
 				menu.performActionForItem(at: menu.items.count - 1)
 			}
 			wait()
+			print("window menu", listed())
 			print("left", documents.map { $0.window.tab.title ?? "" }, "edited", documents.map(\.window.isDocumentEdited))
 			save(first.contentView?.superview, "closed")
 			(first.delegate as? DocumentWindow)?.document.discardChanges()

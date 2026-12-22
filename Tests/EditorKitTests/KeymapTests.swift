@@ -39,4 +39,15 @@ final class KeymapTests: XCTestCase {
 		XCTAssertEqual(phpStorm.first { $0.action == #selector(DocumentWindow.useSelectionForFind(_:)) }?.keyEquivalent, "")
 		XCTAssertEqual(key(#selector(DocumentWindow.formatCode(_:)), in: phpStorm), key(#selector(DocumentWindow.formatCode(_:)), in: standard))
 	}
+
+	func testGroupsOfTheMenusAreNotEmpty() {
+		@MainActor func check(_ menu: NSMenu) {
+			XCTAssertFalse(menu.items.first?.isSeparatorItem == true || menu.items.last?.isSeparatorItem == true, menu.title)
+			for (item, next) in zip(menu.items, menu.items.dropFirst()) {
+				XCTAssertFalse(item.isSeparatorItem && next.isSeparatorItem, menu.title)
+			}
+			menu.items.compactMap(\.submenu).filter { !$0.items.isEmpty }.forEach(check)
+		}
+		check(MainMenu.build(target: AppDelegate()))
+	}
 }

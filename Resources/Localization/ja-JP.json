@@ -48,6 +48,9 @@
 		"title": "チェリーピック"
 	},
 	"clone": {
+		"clone": "クローン",
+		"repository": "リポジトリ",
+		"title": "Gitリポジトリをクローン",
 		"alreadyExistsFolder": "「{name}」はこのフォルダにすでに存在します。",
 		"cancelling": "キャンセル中…",
 		"cloneFailed": "クローンに失敗しました。",
@@ -307,6 +310,23 @@
 		"writeTransactionRefused": "書き込みは許可されていません。書き込み用に開いたトランザクションはロールバックされました。"
 	},
 	"debug": {
+		"frames": "フレーム",
+		"removeWatch": "ウォッチ式を削除",
+		"show": "デバッガを表示",
+		"condition": "ブレークポイントの条件…",
+		"toggleBreakpoint": "ブレークポイントを切り替え",
+		"stop": "デバッグを停止",
+		"stepOut": "ステップアウト",
+		"stepInto": "ステップイン",
+		"stepOver": "ステップオーバー",
+		"pause": "一時停止",
+		"resume": "続行",
+		"withArguments": "引数を指定してデバッグ…",
+		"testAtCursor": "カーソル位置のテストをデバッグ",
+		"testFile": "このパッケージのテストをデバッグ",
+		"file": "ファイルをデバッグ",
+		"start": "デバッグ開始",
+		"panel": "デバッグ",
 		"addWatch": "式をウォッチ",
 		"arguments": "引数",
 		"argumentsDetail": "スペースで区切ります。スペースを含める場合は引用符で囲みます。パスワードやトークンのように見える行は保存されず、終了するまでのみ有効です。",
@@ -345,6 +365,7 @@
 		"xdebugSilent": "Xdebug が接続しませんでした。Xdebug 拡張がインストールされ、xdebug.mode に debug が含まれているか確認してください。下部パネルの Xdebug セクションで確認できます。"
 	},
 	"docker": {
+		"showServices": "Dockerサービス",
 		"containers": "コンテナ",
 		"containersRunning": {
 			"other": "{count}個中{running}個のコンテナが実行中"
@@ -369,7 +390,7 @@
 		"notRunning": "Dockerが起動していません。起動してから更新してください。",
 		"panelEmpty": "プロジェクトのComposeファイルのサービスがここに表示されます。",
 		"phpIn": "Dockerサービス{name}",
-		"phpNoService": "Composeファイルにサービス{name}が宣言されていません。File › Toolchains… でPHPをもう一度選択してください。",
+		"phpNoService": "Composeファイルにサービス{name}が宣言されていません。ファイル › ツールチェーン… でPHPをもう一度選択してください。",
 		"phpNotMounted": "サービス{name}はプロジェクトフォルダをマウントしていないため、そのPHPはプロジェクトを扱えません。",
 		"phpRestricted": "コンテナ内のPHPは制限モードでは使用できません。",
 		"remove": "削除",
@@ -451,6 +472,7 @@
 		"reformat": "整形し直す"
 	},
 	"git": {
+		"history": "履歴",
 		"abortMergeDetail": "ファイルはマージ前の状態に戻ります。",
 		"abortMergeQuestion": "マージを中止しますか？",
 		"annotate": "Git Blame で注釈",
@@ -608,6 +630,7 @@
 		"sideBySide": "並べて表示"
 	},
 	"menu": {
+		"code": "コード",
 		"aboutMinoride": "MinorIDEについて",
 		"back": "戻る",
 		"bringAllToFront": "すべてを手前に移動",
@@ -626,7 +649,6 @@
 		"findUsages": "使用箇所を検索",
 		"fold": "折りたたむ",
 		"foldAll": "すべて折りたたむ",
-		"format": "フォーマット",
 		"formatCode": "コードをフォーマット",
 		"forward": "進む",
 		"fourSpaces": "スペース4個",
@@ -704,6 +726,7 @@
 		}
 	},
 	"panel": {
+		"panels": "パネル",
 		"bookmarks": "ブックマーク",
 		"bookmarksEmpty": "「ブックマークを切り替え」で付けた行がここに表示されます。",
 		"bottomPanel": "下部パネル",
@@ -716,7 +739,7 @@
 		"hideRightPanel": "右パネルを隠す",
 		"hideSidebar": "サイドバーを隠す",
 		"hierarchy": "型の階層",
-		"hierarchyEmpty": "PHP のクラス、インターフェース、トレイトにカーソルを置いて、移動 › 型の階層 を選びます。",
+		"hierarchyEmpty": "PHP のクラス、インターフェース、トレイトにカーソルを置いて、ナビゲート › 型の階層 を選びます。",
 		"languageServers": "言語サーバ",
 		"languageServersEmpty": "goplsの状態とログがここに表示されます。",
 		"noBookmarks": "ブックマークなし",
@@ -905,6 +928,11 @@
 		"unreachable": "接続できません: {message}"
 	},
 	"run": {
+		"runAgain": "再実行",
+		"testFile": "このファイルをテスト",
+		"runTests": "テストを実行",
+		"runFile": "ファイルを実行",
+		"menu": "実行",
 		"noTests": "MinorIDEで実行できるテストがプロジェクトにありません。",
 		"notFound": "{tool}が見つかりません。インストールするか、PATHに追加してください。",
 		"notRunnable": "このファイルは実行できません。",
@@ -1144,6 +1172,7 @@
 		"running": "テストを実行中…"
 	},
 	"toolchains": {
+		"menu": "ツールチェーン…",
 		"defaultFromPath": "PATHの既定",
 		"info": "このプロジェクトのPHP宣言、PHPStan、goplsに適用されます。Dockerサービスは、PHPファイル、テスト、Composerも実行します。.minoride/local.jsonに保存され、ターミナルでは使用されません。",
 		"missing": "インストールされていません: {path}",

@@ -54,6 +54,9 @@
 		"title": "Cherry-pick"
 	},
 	"clone": {
+		"clone": "Klonuj",
+		"repository": "Repozytorium",
+		"title": "Klonuj repozytorium Git",
 		"alreadyExistsFolder": "„{name}” już istnieje w tym folderze.",
 		"folderName": "Nazwa folderu",
 		"cloneFailed": "Klonowanie się nie powiodło.",
@@ -349,6 +352,23 @@
 		"writeTransactionRefused": "Zapis nie jest dozwolony: transakcja otwarta do zapisu została wycofana."
 	},
 	"debug": {
+		"frames": "Ramki",
+		"removeWatch": "Usuń obserwowane wyrażenie",
+		"show": "Pokaż debuger",
+		"condition": "Warunek punktu przerwania…",
+		"toggleBreakpoint": "Przełącz punkt przerwania",
+		"stop": "Zatrzymaj debugowanie",
+		"stepOut": "Krok na zewnątrz",
+		"stepInto": "Krok do środka",
+		"stepOver": "Krok ponad",
+		"pause": "Wstrzymaj",
+		"resume": "Kontynuuj",
+		"withArguments": "Debuguj z argumentami…",
+		"testAtCursor": "Debuguj test przy kursorze",
+		"testFile": "Debuguj testy tego pakietu",
+		"file": "Debuguj plik",
+		"start": "Debuguj",
+		"panel": "Debugowanie",
 		"addWatch": "Obserwuj wyrażenie",
 		"arguments": "Argumenty",
 		"argumentsDetail": "Oddzielone spacjami, cudzysłowy łączą fragmenty ze spacjami. Wiersz wyglądający jak hasło lub token nie jest zapisywany i obowiązuje do zakończenia programu.",
@@ -374,7 +394,7 @@
 		"paused": "Wstrzymano.",
 		"phpNotFound": "Nie znaleziono php. Zainstaluj go poleceniem: brew install php",
 		"portBusy": "Port {port} jest zajęty. Może na nim nasłuchiwać inny debugger albo Xdebug ma ustawiony inny port.",
-		"rememberArguments": "Zapamiętaj i pokaż w panelu Debug",
+		"rememberArguments": "Zapamiętaj i pokaż w panelu Debugowanie",
 		"startedWith": "Argumenty: {arguments}",
 		"starting": "Budowanie…",
 		"stopped": "Debugowanie zatrzymane.",
@@ -387,6 +407,7 @@
 		"xdebugSilent": "Xdebug się nie połączył. Sprawdź, czy rozszerzenie Xdebug jest zainstalowane, a xdebug.mode zawiera debug. Sprawdza to sekcja Xdebug w dolnym panelu."
 	},
 	"docker": {
+		"showServices": "Usługi Dockera",
 		"containers": "Kontenery",
 		"containersRunning": {
 			"one": "{running} z {count} kontenera działa",
@@ -520,6 +541,7 @@
 		"reformat": "Sformatuj"
 	},
 	"git": {
+		"history": "Historia",
 		"abortMergeDetail": "Pliki wrócą do stanu sprzed scalania.",
 		"abortMergeQuestion": "Przerwać scalanie?",
 		"annotate": "Adnotuj przez Git Blame",
@@ -680,6 +702,7 @@
 		"sideBySide": "Obok siebie"
 	},
 	"menu": {
+		"code": "Kod",
 		"aboutMinoride": "O MinorIDE",
 		"back": "Wstecz",
 		"bringAllToFront": "Przenieś wszystko na wierzch",
@@ -698,7 +721,6 @@
 		"findUsages": "Znajdź użycia",
 		"fold": "Zwiń",
 		"foldAll": "Zwiń wszystko",
-		"format": "Format",
 		"formatCode": "Formatuj kod",
 		"forward": "Dalej",
 		"fourSpaces": "4 spacje",
@@ -779,6 +801,7 @@
 		}
 	},
 	"panel": {
+		"panels": "Panele",
 		"bookmarks": "Zakładki",
 		"bookmarksEmpty": "Tutaj pojawią się wiersze oznaczone poleceniem Przełącz zakładkę.",
 		"bottomPanel": "Dolny panel",
@@ -1004,6 +1027,11 @@
 		"unreachable": "Nie można się połączyć: {message}"
 	},
 	"run": {
+		"runAgain": "Uruchom ponownie",
+		"testFile": "Testuj ten plik",
+		"runTests": "Uruchom testy",
+		"runFile": "Uruchom plik",
+		"menu": "Uruchom",
 		"noTests": "Projekt nie ma testów, które MinorIDE potrafi uruchomić.",
 		"notFound": "Nie znaleziono {tool}. Zainstaluj go lub dodaj do PATH.",
 		"notRunnable": "Tego pliku nie można uruchomić.",
@@ -1252,6 +1280,7 @@
 		"running": "Uruchamianie testów…"
 	},
 	"toolchains": {
+		"menu": "Toolchainy…",
 		"defaultFromPath": "Domyślny z PATH",
 		"info": "Dotyczy deklaracji PHP, PHPStan i gopls w tym projekcie. Usługa Docker uruchamia też pliki PHP, testy i Composera. Zapisane w .minoride/local.json, nieużywane przez terminal.",
 		"missing": "Nie zainstalowano: {path}",
