@@ -218,11 +218,22 @@ final class GitChangesTests: XCTestCase {
 		_ = try git.createBranch("topic", in: root).get()
 		try commit("b.txt", "topic\n")
 		_ = try git.switchBranch("main", in: root).get()
-		XCTAssertThrowsError(try git.deleteBranch("topic", in: root).get())
+		XCTAssertEqual(try git.deleteBranch("topic", in: root).get()?.onlyHere, 1)
+		XCTAssertEqual(git.branches(in: root).local, ["main", "topic"])
 		_ = try git.merge("topic", in: root).get()
 		XCTAssertEqual(read("b.txt"), "topic\n")
 		_ = try git.deleteBranch("topic", in: root).get()
 		XCTAssertEqual(git.branches(in: root).local, ["main"])
+
+		// Unmerged commits go only when confirmed, and only those the user saw.
+		_ = try git.createBranch("squashed", in: root).get()
+		try commit("c.txt", "c\n")
+		_ = try git.switchBranch("main", in: root).get()
+		let unmerged = try XCTUnwrap(git.deleteBranch("squashed", in: root).get())
+		XCTAssertThrowsError(try git.deleteUnmergedBranch("squashed", at: "0000", in: root).get())
+		_ = try git.deleteUnmergedBranch("squashed", at: unmerged.commit, in: root).get()
+		XCTAssertEqual(git.branches(in: root).local, ["main"])
+		XCTAssertThrowsError(try git.deleteBranch("main", in: root).get()) // checked out
 
 		// A conflict stays open until it is aborted.
 		_ = try git.createBranch("one", in: root).get()
