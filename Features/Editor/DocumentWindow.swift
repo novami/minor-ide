@@ -587,7 +587,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		switch bottomPanel?.selected {
 		case PanelView.searchSection: project?.findInFiles.focus(query: nil)
 		case PanelView.languageServersSection, PanelView.usagesSection, PanelView.problemsSection,
-		     PanelView.testsSection, PanelView.querySection, PanelView.outlineSection, PanelView.hierarchySection, PanelView.xdebugSection: break
+		     PanelView.testsSection, PanelView.querySection, PanelView.outlineSection, PanelView.hierarchySection, PanelView.xdebugSection,
+		     PanelView.callsSection: break
 		case PanelView.bookmarksSection: project?.bookmarks.focus()
 		case PanelView.debugSection: project?.debugPanel.focus()
 		case PanelView.gitSection: project?.git.focus()
@@ -818,6 +819,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.setContent(at: PanelView.bookmarksSection) { project.bookmarks.view }
 		bottomPanel.setContent(at: PanelView.hierarchySection) { project.hierarchy.view }
 		bottomPanel.setContent(at: PanelView.xdebugSection) { project.xdebug.view }
+		bottomPanel.setContent(at: PanelView.callsSection) { project.calls.view }
 		project.outline.show(document)
 	}
 
@@ -914,6 +916,17 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		let pane = focusedPane
 		project.hierarchy.show(pane.document, at: pane.editor.caret)
 		project.hierarchy.focus()
+	}
+
+	/// Navigate › Call Hierarchy (⌃⌥H): the callers and callees of the PHP function at the caret.
+	@objc func showCallHierarchy(_ sender: Any?) {
+		guard let project, let bottomPanel, let item = panels?.bottom else { return }
+		attachTerminal()
+		bottomPanel.select(PanelView.callsSection)
+		if item.isCollapsed { togglePanel(item) }
+		let pane = focusedPane
+		project.calls.show(pane.document, at: pane.editor.caret)
+		project.calls.focus()
 	}
 
 	/// Run › Check Xdebug Setup…: the Xdebug section of the bottom panel, which checks PHP.
@@ -1055,7 +1068,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(formatCode(_:)): return focusedPane.codeActions?.canFormat ?? false
 		case #selector(navigateBack(_:)): return project?.jumps.canGoBack ?? false
 		case #selector(nextProblem(_:)), #selector(previousProblem(_:)): return focusedPane.editor.document.hasDiagnostics
-		case #selector(showTypeHierarchy(_:)):
+		case #selector(showTypeHierarchy(_:)), #selector(showCallHierarchy(_:)):
 			return project != nil && focusedPane.document.url.map { PHPAutoload.isPHP($0.path) } == true
 		case #selector(showProblems(_:)), #selector(showOutline(_:)), #selector(showTodos(_:)), #selector(showBookmarks(_:)),
 		     #selector(nextBookmark(_:)), #selector(previousBookmark(_:)): return project != nil

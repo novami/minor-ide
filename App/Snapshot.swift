@@ -25,7 +25,7 @@ import AppKit
 //        MINORIDE_XDEBUG=1|2 with --snapshot <png> <folder> saves the Xdebug section after its checks (2 also verifies)
 //        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
 //        MINORIDE_QUICKOPEN_MODE=symbols|actions|everything uses Go to Symbol or Find Action instead
-//        MINORIDE_PANEL=problems|outline|hierarchy|usages with --snapshot <png> <folder> and MINORIDE_OPEN shows
+//        MINORIDE_PANEL=problems|outline|hierarchy|calls|usages with --snapshot <png> <folder> and MINORIDE_OPEN shows
 //        that section for the file
 //        MINORIDE_SIDEBAR=1 with --snapshot <png> <folder> hides and shows the sidebar and prints where the toolbar
 //        items are meanwhile
@@ -389,6 +389,15 @@ extension AppDelegate {
 				case "problems": doc.showProblems(nil)
 				case "outline": doc.showOutline(nil)
 				case "hierarchy": doc.showTypeHierarchy(nil)
+				case "calls":
+					// MINORIDE_CARET=<byte> says where, one more level is opened.
+					let caret = ProcessInfo.processInfo.environment["MINORIDE_CARET"].flatMap(Int.init) ?? 0
+					doc.editor.reveal(caret..<caret)
+					doc.showCallHierarchy(nil)
+					RunLoop.main.run(until: Date().addingTimeInterval(2))
+					project.calls.expandForSnapshot()
+					RunLoop.main.run(until: Date().addingTimeInterval(2))
+					for row in project.calls.rowsForSnapshot { print("  ", row) }
 				default:
 					doc.showProblems(nil)
 					doc.bottomPanel?.select(PanelView.usagesSection)

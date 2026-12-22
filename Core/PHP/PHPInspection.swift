@@ -22,6 +22,9 @@ nonisolated public struct PHPInspection: Equatable, Sendable {
 		let unknown = unknownNames ? inspector.unknown() : []
 		return (inspector.unusedImports() + unknown).sorted { $0.range.lowerBound < $1.range.lowerBound }
 	}
+
+	/// Written like calls, but part of the language.
+	static let constructs: Set<String> = ["__halt_compiler", "die", "empty", "eval", "exit", "isset", "list", "unset"]
 }
 
 nonisolated private struct PHPInspector {
@@ -29,8 +32,6 @@ nonisolated private struct PHPInspector {
 		"array", "bool", "callable", "false", "float", "int", "iterable", "mixed", "never", "null", "object",
 		"parent", "self", "static", "string", "true", "void",
 	]
-	/// Written like calls, but part of the language.
-	private static let constructs: Set<String> = ["__halt_compiler", "die", "empty", "eval", "exit", "isset", "list", "unset"]
 	/// Code asking for a name may run without it.
 	private static let guards: Set<String> = [
 		"class_exists", "enum_exists", "function_exists", "interface_exists", "is_callable", "trait_exists",
@@ -139,7 +140,7 @@ nonisolated private struct PHPInspector {
 		guard let callee = tree.children(of: node).first, tree.nodes[callee].kind == .name else { return }
 		let text = tree.text(of: callee)
 		let short = PHPNameScope.plain(text).lowercased()
-		guard !Self.constructs.contains(short) else { return }
+		guard !PHPInspection.constructs.contains(short) else { return }
 		if Self.guards.contains(short), let list = tree.child(node, .argumentList),
 		   let value = tree.children(of: list).first {
 			addGuard(value)

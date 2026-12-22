@@ -386,6 +386,7 @@ final class Project {
 	private(set) lazy var usages = UsagesPanel(project: self)
 	private(set) lazy var outline = OutlinePanel()
 	private(set) lazy var hierarchy = HierarchyPanel(project: self)
+	private(set) lazy var calls = CallHierarchyPanel(project: self)
 	private(set) lazy var xdebug = XdebugPanel(project: self)
 	private(set) lazy var bookmarks = Bookmarks(project: self)
 	private(set) lazy var problems = ProblemsPanel(project: self)
