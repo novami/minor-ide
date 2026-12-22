@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.14.0 - 2026-12-22
 
 - The branch menu has a submenu for every branch: switch, pull (also a branch that is not checked out), merge, rebase, rename, delete and copy the name. A click on a branch no longer switches to it at once.
 - A branch Git refuses to delete because it is not merged, as after a squash merge, can be deleted after a second question that says how many commits are nowhere else.

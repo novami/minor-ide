@@ -1340,7 +1340,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "V horní liště jsou tlačítka Gitu, spuštění a testů i počty čekajících commitů.\nStavová lišta ukazuje klikací cestu ke kurzoru.\nJazyk souboru jde změnit pro jeden soubor nebo pro celou příponu.\nPravý klik na číslo řádku zkopíruje cestu i s řádkem.\nKlonování, Fetch, Pull a Push se zeptají na klíč neznámého serveru SSH.",
+		"notes": "Soubory na serveru jde upravovat a nahrát zpět s kontrolou, zda je mezitím nezměnil někdo jiný.\nDo commitu jde vybrat jednotlivé řádky.\nHledat všude najde i text v souborech a ukáže okolní kód.\nZáložky a strom projektu mají barvy podle Gitu.\nPHP se formátuje podle PSR-12 i bez formátovače.\nPro PHP přibyla hierarchie volání, vložení hodnoty proměnné a bezpečné smazání.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",

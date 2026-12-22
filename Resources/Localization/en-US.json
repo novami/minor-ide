@@ -1403,7 +1403,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "The toolbar has Git, run and test buttons and shows waiting commits.\nThe status bar shows a clickable path to the cursor.\nThe language of a file can be changed per file or extension.\nA right click on a line number copies the path with the line.\nSSH keys of unknown servers are offered for Clone, Fetch, Pull and Push.",
+		"notes": "Files on a server can be edited and uploaded, with a check for changes made there by others.\nSingle lines can go into a commit.\nSearch Everywhere also finds text in files and shows the code around it.\nFile tabs and the project tree are coloured by Git status.\nPHP is formatted by PSR-12 even without a formatter.\nPHP has a call hierarchy, Inline Variable and Safe Delete.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",
