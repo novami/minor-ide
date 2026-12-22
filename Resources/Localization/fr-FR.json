@@ -1139,7 +1139,7 @@
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
-		"notes": "Git › Dépôts distants… modifie le nom et l’adresse d’un dépôt.\nUne nouvelle adresse n’est enregistrée que si le serveur répond.\nLa clé d’un serveur SSH inconnu est ajoutée après confirmation.\nLes dépôts distants affichent le favicon de leur serveur.\nLes menus et la section Git ont des icônes.",
+		"notes": "La barre d’outils réunit Git, exécution et tests et affiche les commits en attente.\nLa barre d’état montre un chemin cliquable jusqu’au curseur.\nLe langage se change par fichier ou par extension.\nUn clic droit sur un numéro de ligne copie le chemin avec la ligne.\nCloner, Fetch, Pull et Push demandent la clé d’un serveur SSH inconnu.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
 		"readOnlyLocation": "Le dossier de l’app est en lecture seule pour vous, la mise à jour est donc installée dans ~/Applications. Le mot de passe administrateur n’est demandé que si cela échoue.",
 		"releasePage": "Ouvrir la page de la version",
