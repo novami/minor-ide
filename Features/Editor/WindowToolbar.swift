@@ -73,6 +73,20 @@ extension DocumentWindow: NSToolbarItemValidation {
 		branchButton.setAccessibilityLabel(description)
 	}
 
+	/// Pull and Push carry the number of waiting commits.
+	func updateSyncBadges() {
+		guard let counts = project?.syncCounts else { return }
+		for item in window.toolbar?.items ?? [] {
+			let count: Int
+			switch item.itemIdentifier {
+			case Self.pullItem: count = counts.behind
+			case Self.pushItem: count = counts.ahead
+			default: continue
+			}
+			item.badge = count > 0 ? .count(count) : nil
+		}
+	}
+
 	/// The tests button turns green or red after a run.
 	func updateTestsButton() {
 		guard let item = window.toolbar?.items.first(where: { $0.itemIdentifier == Self.testsItem }) else { return }

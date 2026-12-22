@@ -4,6 +4,7 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Pull and Push in the toolbar show the number of commits waiting.
 - The language of a file can be changed in the status bar, for that file or for every file with its extension.
 - A right click on a line number copies the file path with the line number.
 - The toolbar of a project window has Back, Forward, the Git branch, Run File, Run Tests, Fetch, Pull, Push, Commit, Format Code and Find.

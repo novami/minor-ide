@@ -211,6 +211,37 @@ final class Project {
 		guard head != gitHead else { return }
 		gitHead = head
 		for handler in onGitHeadChange { handler() }
+		refreshSyncCounts()
+	}
+
+	/// Commits waiting to be pushed and pulled, for the toolbar.
+	private(set) var syncCounts = (ahead: 0, behind: 0)
+	var onSyncChange: [() -> Void] = []
+	private var countingSync = false
+	private var recountSync = false
+
+	/// Counts them again. Git runs only in a trusted repository (`gitHead` is set only there).
+	func refreshSyncCounts() {
+		guard gitHead != nil else { return setSyncCounts((0, 0)) }
+		guard !countingSync else { return recountSync = true }
+		countingSync = true
+		let folder = url
+		Task {
+			let git = await ToolsModel.shared.gitTool()
+			let counts = await Task.detached(priority: .utility) { git?.syncCounts(in: folder) }.value
+			countingSync = false
+			setSyncCounts(gitHead != nil ? counts ?? (0, 0) : (0, 0))
+			if recountSync {
+				recountSync = false
+				refreshSyncCounts()
+			}
+		}
+	}
+
+	private func setSyncCounts(_ counts: (ahead: Int, behind: Int)) {
+		guard counts != syncCounts else { return }
+		syncCounts = counts
+		for handler in onSyncChange { handler() }
 	}
 
 	/// The folder name unless the user renamed the project. Kept in UserDefaults, not in the project.
@@ -255,6 +286,7 @@ final class Project {
 		// A commit, checkout or reset moved HEAD or a branch: the change gutters compare anew.
 		if paths.contains(where: { $0.contains("/.git/") && ($0.hasSuffix("/HEAD") || $0.contains("/.git/refs/") || $0.hasSuffix("/packed-refs")) }) {
 			refreshGitBases()
+			refreshSyncCounts()
 		}
 		var folders: [FileNode] = []
 		for path in paths {
@@ -277,6 +309,9 @@ final class Project {
 	/// `git add` or a commit there touches no file of the project.
 	private func gitChanged(_ paths: [String]) {
 		madeGit?.filesChanged()
+		if paths.contains(where: { $0.hasSuffix("/HEAD") || $0.contains("/refs/") || $0.hasSuffix("/packed-refs") }) {
+			refreshSyncCounts()
+		}
 		if paths.contains(where: { $0.hasSuffix("/HEAD") }) {
 			refreshGitHead()
 			refreshGitBases()

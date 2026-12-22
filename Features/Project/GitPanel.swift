@@ -379,6 +379,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			}
 			update()
 			project.refreshGitHead()
+			project.refreshSyncCounts()
 			refresh()
 		}
 	}
