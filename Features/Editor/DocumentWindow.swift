@@ -24,7 +24,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	private(set) var sidebar: ProjectSidebar?
 	/// Split items of a project window: sidebar, right panel (a trailing sidebar item), bottom panel.
 	private var panels: (side: NSSplitViewItem, inspector: NSSplitViewItem, bottom: NSSplitViewItem)?
-	/// The name of the file or project in the toolbar of a project window.
+	/// The project's name in the toolbar of a project window.
 	let titleLabel = NSTextField(labelWithString: "")
 	private var panelSplitViews: [NSSplitView] = []
 	private var bottomPanel: PanelView?
@@ -1239,8 +1239,9 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		updateSQLBar(isSQL)
 		// Only the Dock menu, the Window menu and Mission Control show this, to tell projects apart.
 		window.title = project.map { doc.url == nil && !isConsole ? $0.name : "\($0.name) — \(name)" } ?? name
-		titleLabel.stringValue = name
-		titleLabel.toolTip = doc.url?.path ?? project?.url.path
+		titleLabel.stringValue = project?.name ?? name
+		titleLabel.toolTip = project?.url.path ?? doc.url?.path
+		fitSidebarToTitle()
 		statusBar.update()
 		window.representedURL = doc.url
 		window.tab.title = isConsole ? name : project.map { doc.url == nil ? $0.name : name } ?? name
@@ -1248,6 +1249,19 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		let edited = panes.contains { $0.document.isEdited }
 		if window.isDocumentEdited != edited { window.isDocumentEdited = edited }
 		NotificationCenter.default.post(name: .fileTabsDidChange, object: nil)
+	}
+
+	/// The sidebar is never narrower than the toolbar items above it (window buttons, project
+	/// name, rename and sidebar buttons), so their right edge stays on the sidebar's edge.
+	private func fitSidebarToTitle() {
+		guard let side = panels?.side else { return }
+		let title = min(ceil(titleLabel.intrinsicContentSize.width), Self.maxTitleWidth)
+		let width = max(180, title + Self.toolbarWidthBesideTitle)
+		guard side.minimumThickness != width else { return }
+		side.minimumThickness = width
+		if !side.isCollapsed, side.viewController.view.frame.width < width {
+			panelSplitViews.first?.setPosition(width, ofDividerAt: 0)
+		}
 	}
 
 	// MARK: Closing
@@ -1322,6 +1336,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 // MARK: Toolbar
 
 extension DocumentWindow {
+	static let maxTitleWidth: CGFloat = 220
+	static let toolbarWidthBesideTitle: CGFloat = 188
 	static let findItem = NSToolbarItem.Identifier("find")
 	static let titleItem = NSToolbarItem.Identifier("title")
 	static let rightPanelItem = NSToolbarItem.Identifier("rightPanel")
@@ -1360,7 +1376,7 @@ extension DocumentWindow {
 		if id == Self.titleItem {
 			titleLabel.font = .titleBarFont(ofSize: 15)
 			titleLabel.lineBreakMode = .byTruncatingMiddle
-			titleLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 220).isActive = true
+			titleLabel.widthAnchor.constraint(lessThanOrEqualToConstant: Self.maxTitleWidth).isActive = true
 			titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 			let item = NSToolbarItem(itemIdentifier: id)
 			item.view = titleLabel
