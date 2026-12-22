@@ -599,6 +599,7 @@
 		"fetching": "Fetching…",
 		"history": "History",
 		"inCommit": "Include {name} in the commit",
+		"lineInCommit": "Include this line in the commit. A click with Shift also takes the lines from the last clicked one.",
 		"merge": "Merge",
 		"mergeDetail": "Files with conflicts stay open for you to resolve, then commit to finish the merge.",
 		"mergeQuestion": "Merge “{name}” into “{current}”?",

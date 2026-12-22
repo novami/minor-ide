@@ -1,12 +1,15 @@
 import AppKit
 
 /// The preview of one change in the Git section: the committed text left, the file itself
-/// right in an editor, and between them a check box per changed place for the next commit.
+/// right in an editor, and between them a check box per changed place for the next commit. A place
+/// with more lines also has a smaller one for each of them, beside its line.
 /// What is typed is saved after a short pause, then `onSaved` asks for the new differences.
 @MainActor
 final class CommitDiffView: NSView {
 	let change: GitChange
 	var onToggle: ((PartialStage.Region) -> Void)?
+	/// Only these lines of a place are to be in the commit.
+	var onChoose: ((PartialStage.Lines, PartialStage.Region) -> Void)?
 	var onSaved: (() -> Void)?
 	/// Moves the preview into a window of its own, nil hides the button (it already is in one).
 	var onPopOut: (() -> Void)? {
@@ -24,6 +27,29 @@ final class CommitDiffView: NSView {
 	private let popOutButton = NSButton()
 	private var regions: [PartialStage.Region] = []
 	private var checks: [NSButton] = []
+	/// The lines of a region that can be chosen and that are in the commit.
+	private struct Choice {
+		let region: PartialStage.Region
+		let all: PartialStage.Lines
+		var chosen: PartialStage.Lines
+	}
+
+	private struct Line: Equatable {
+		let region: Int
+		let isOld: Bool
+		let number: Int
+	}
+
+	/// By the region, none for one line or one replaced by one.
+	private var choices: [Int: Choice] = [:]
+	/// Check boxes of the visible lines only, a new file may have thousands.
+	private var lineChecks: [NSButton] = []
+	private var shownLines: [Line] = []
+	/// Where a Shift-click starts.
+	private var lastLine: Line?
+	/// The last choice is on its way to Git, another one would be lost.
+	private var isChoosing = false
+	private lazy var gutterWidth = gutter.widthAnchor.constraint(equalToConstant: 24)
 	private var baseText: String?
 	private var syncing = false
 	private var edits = 0
@@ -84,7 +110,7 @@ final class CommitDiffView: NSView {
 			gutter.topAnchor.constraint(equalTo: leftScroll.topAnchor),
 			gutter.bottomAnchor.constraint(equalTo: bottomAnchor),
 			gutter.leadingAnchor.constraint(equalTo: leftScroll.trailingAnchor),
-			gutter.widthAnchor.constraint(equalToConstant: 24),
+			gutterWidth,
 			rightScroll.topAnchor.constraint(equalTo: leftScroll.topAnchor),
 			rightScroll.bottomAnchor.constraint(equalTo: bottomAnchor),
 			rightScroll.leadingAnchor.constraint(equalTo: gutter.trailingAnchor),
@@ -148,6 +174,8 @@ final class CommitDiffView: NSView {
 			left.setSelections(SelectionSet(caret: 0))
 			DispatchQueue.main.async { [weak self] in self?.showFirstChange() }
 		}
+		if regions.map(\.working) != stage.regions.map(\.working) { lastLine = nil }
+		if selectable { updateChoices(stage) }
 		regions = stage.regions
 		left.changeBands = bands(left, \.base, .systemRed)
 		right.changeBands = bands(right, \.working, .systemGreen)
@@ -173,12 +201,49 @@ final class CommitDiffView: NSView {
 		updateNavigation()
 	}
 
+	private func updateChoices(_ stage: PartialStage) {
+		var made: [Int: Choice] = [:]
+		for (index, region) in stage.regions.enumerated() where max(region.base.count, region.working.count) > 1 {
+			let known = choices.values.first { $0.region.base == region.base && $0.region.working == region.working }?.chosen
+			guard let chosen = stage.chosenLines(region, known: known) else { continue }
+			made[index] = Choice(region: region, all: stage.changedLines(region), chosen: chosen)
+		}
+		choices = made
+		isChoosing = false
+		gutterWidth.constant = made.isEmpty ? 24 : 60
+	}
+
 	private func bands(_ editor: EditorView, _ side: KeyPath<PartialStage.Region, Range<Int>>,
 	                   _ color: NSColor) -> [(lines: Range<Int>, color: NSColor)] {
 		regions.map { region in
 			let lines = region[keyPath: side]
 			let count = editor.rope.lineCount
 			return (min(lines.lowerBound, count)..<min(lines.upperBound, count), color.withAlphaComponent(0.18))
+		}
+	}
+
+	/// Shift takes all lines from the last clicked one along.
+	@objc private func lineToggled(_ sender: NSButton) {
+		guard !isChoosing, shownLines.indices.contains(sender.tag) else { return }
+		let line = shownLines[sender.tag]
+		guard var choice = choices[line.region] else { return }
+		var range = line.number...line.number
+		if NSApp.currentEvent?.modifierFlags.contains(.shift) == true, let lastLine, lastLine.region == line.region, lastLine.isOld == line.isOld {
+			range = min(line.number, lastLine.number)...max(line.number, lastLine.number)
+		}
+		let side: WritableKeyPath<PartialStage.Lines, Set<Int>> = line.isOld ? \.removed : \.added
+		let lines = choice.all[keyPath: side].filter(range.contains)
+		if sender.state == .on { choice.chosen[keyPath: side].formUnion(lines) } else { choice.chosen[keyPath: side].subtract(lines) }
+		lastLine = line
+		choices[line.region] = choice
+		isChoosing = true
+		placeLineChecks()
+		onChoose?(choice.chosen, choice.region)
+		// Nothing came back when the command could not run.
+		DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+			guard let self, isChoosing else { return }
+			isChoosing = false
+			onSaved?()
 		}
 	}
 
@@ -217,7 +282,46 @@ final class CommitDiffView: NSView {
 			let line = min(region.working.lowerBound, right.rope.lineCount - 1)
 			let y = gutter.convert(NSPoint(x: 0, y: right.y(ofLine: max(0, line))), from: right).y
 			check.sizeToFit()
-			check.setFrameOrigin(NSPoint(x: 4, y: y + (right.lineHeight - check.frame.height) / 2))
+			let x = (gutterWidth.constant - check.frame.width) / 2
+			check.setFrameOrigin(NSPoint(x: x, y: y + (right.lineHeight - check.frame.height) / 2))
+		}
+		placeLineChecks()
+	}
+
+	/// Removed lines have theirs on the left, added ones on the right.
+	private func placeLineChecks() {
+		shownLines = []
+		var origins: [CGFloat] = []
+		for (scroll, editor, isOld) in [(leftScroll, left, true), (rightScroll, right, false)] where !choices.isEmpty {
+			let bounds = scroll.contentView.bounds
+			let visible = editor.line(atY: max(0, bounds.minY))..<editor.line(atY: max(0, bounds.maxY)) + 1
+			for (index, choice) in choices.sorted(by: { $0.key < $1.key }) {
+				let lines = isOld ? choice.all.removed : choice.all.added
+				let range = (isOld ? choice.region.base : choice.region.working).clamped(to: visible)
+				for number in range where lines.contains(number) {
+					shownLines.append(Line(region: index, isOld: isOld, number: number))
+					origins.append(gutter.convert(NSPoint(x: 0, y: editor.y(ofLine: number)), from: editor).y)
+				}
+			}
+		}
+		while lineChecks.count < shownLines.count {
+			let check = NSButton(checkboxWithTitle: "", target: self, action: #selector(lineToggled(_:)))
+			check.controlSize = .mini
+			check.tag = lineChecks.count
+			check.toolTip = Strings.git.lineInCommit
+			check.sizeToFit()
+			gutter.addSubview(check)
+			lineChecks.append(check)
+		}
+		for (index, check) in lineChecks.enumerated() {
+			check.isHidden = index >= shownLines.count
+			guard !check.isHidden, let choice = choices[shownLines[index].region] else { continue }
+			let line = shownLines[index]
+			check.state = (line.isOld ? choice.chosen.removed : choice.chosen.added).contains(line.number) ? .on : .off
+			check.isEnabled = !isChoosing
+			check.setAccessibilityLabel(Strings.git.inCommit(name: change.path + ":" + String(line.number + 1)))
+			check.setFrameOrigin(NSPoint(x: line.isOld ? 2 : gutterWidth.constant - check.frame.width - 2,
+			                             y: origins[index] + (right.lineHeight - check.frame.height) / 2))
 		}
 	}
 

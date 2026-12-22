@@ -603,6 +603,7 @@ nonisolated extension L10n {
 			"fetching": "Fetching…",
 			"history": "History",
 			"inCommit": "Include {name} in the commit",
+			"lineInCommit": "Include this line in the commit. A click with Shift also takes the lines from the last clicked one.",
 			"merge": "Merge",
 			"mergeDetail": "Files with conflicts stay open for you to resolve, then commit to finish the merge.",
 			"mergeQuestion": "Merge “{name}” into “{current}”?",
@@ -1965,6 +1966,7 @@ nonisolated public enum Strings {
 		public static var history: String { L10n.string("git.history") }
 		public static func inCommit(name: some CustomStringConvertible) -> String { L10n.string("git.inCommit", ["name": .text(String(describing: name))]) }
 		public static var inWindow: String { L10n.string("git.inWindow") }
+		public static var lineInCommit: String { L10n.string("git.lineInCommit") }
 		public static var merge: String { L10n.string("git.merge") }
 		public static var mergeDetail: String { L10n.string("git.mergeDetail") }
 		public static func mergeInto(current: some CustomStringConvertible) -> String { L10n.string("git.mergeInto", ["current": .text(String(describing: current))]) }

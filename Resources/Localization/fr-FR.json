@@ -517,6 +517,7 @@
 		},
 		"failed": "La commande Git a échoué.",
 		"inCommit": "Inclure {name} dans le commit",
+		"lineInCommit": "Inclure cette ligne dans le commit. Un clic avec Maj prend aussi les lignes depuis la dernière cliquée.",
 		"mergeDetail": "Les fichiers en conflit restent ouverts pour être résolus, puis un commit termine la fusion.",
 		"mergeQuestion": "Fusionner « {name} » dans « {current} » ?",
 		"newBranchDetail": "La branche part du commit actuel et emporte les modifications non validées.",

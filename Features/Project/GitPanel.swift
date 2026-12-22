@@ -1138,6 +1138,10 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 				guard let self, save([change]) else { return }
 				perform { $0.toggle(region, of: change, in: $1) }
 			}
+			shown.onChoose = { [weak self] lines, region in
+				guard let self, save([change]) else { return }
+				perform { $0.choose(lines, of: region, of: change, in: $1) }
+			}
 			shown.show(stage, selectable: change.kind != .conflicted && !busy)
 		}
 	}

@@ -564,6 +564,7 @@
 		},
 		"failed": "Příkaz Gitu selhal.",
 		"inCommit": "Zahrnout {name} do commitu",
+		"lineInCommit": "Zahrnout tento řádek do commitu. Kliknutí se Shiftem vezme i řádky od naposledy kliknutého.",
 		"mergeDetail": "Soubory s konflikty zůstanou k vyřešení, sloučení dokončíte commitem.",
 		"mergeQuestion": "Sloučit „{name}“ do „{current}“?",
 		"newBranchDetail": "Větev začne na současném commitu a vezme s sebou necommitnuté změny.",
