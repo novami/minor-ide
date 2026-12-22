@@ -31,7 +31,7 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	private let tree = NSView()
 	private let message = NSTextField(wrappingLabelWithString: "")
 	private let outline = ResultsOutline()
-	private let scroll = NSScrollView()
+	private let scroll = FilledScrollView()
 	/// The server that is open as saved, where it is saved, and the server whose login it uses.
 	private var server: RemoteServer?
 	private var login: RemoteServer?

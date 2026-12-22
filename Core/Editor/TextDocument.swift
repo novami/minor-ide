@@ -217,13 +217,30 @@ public final class TextDocument {
 	/// file, Restricted Mode).
 	public var gitBase: [Substring]? {
 		didSet {
-			if gitBase == nil { gitChanges = [] }
+			if gitBase == nil { gitChanges = [] } else { newFileKind = nil }
+			gitKindChanged()
 			scheduleGitDiff(delay: .zero)
 		}
 	}
 
 	/// Changed lines against `gitBase`, recomputed off the main thread shortly after edits.
 	public private(set) var gitChanges: [LineChange] = []
+
+	/// A file HEAD does not have: `.untracked` or `.added`, nil for an ignored one and outside a repository.
+	public var newFileKind: GitChange.Kind? {
+		didSet { gitKindChanged() }
+	}
+
+	/// How the text differs from the last commit, unsaved changes included.
+	public var gitKind: GitChange.Kind? { gitChanges.isEmpty ? newFileKind : .modified }
+	public var onGitKindChange: (() -> Void)?
+	private var knownGitKind: GitChange.Kind?
+
+	private func gitKindChanged() {
+		guard gitKind != knownGitKind else { return }
+		knownGitKind = gitKind
+		onGitKindChange?()
+	}
 
 	/// Who last changed each line of `gitBase` (blame of HEAD), for the inline blame. Empty hides it.
 	public var blame: [GitBlameLine] = [] {
@@ -244,6 +261,7 @@ public final class TextDocument {
 			}.value
 			guard generation == gitGeneration else { return }
 			gitChanges = changes
+			gitKindChanged()
 			for view in views { view.gutter?.needsDisplay = true }
 		}
 	}

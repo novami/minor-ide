@@ -173,6 +173,14 @@ nonisolated extension GitTool {
 		checked(["status", "--porcelain=v2", "--branch", "-z", "--untracked-files=all"], in: root).map(GitStatus.parse)
 	}
 
+	/// How a file that HEAD does not have stands in Git, nil for an ignored one. Unlike `status` it never
+	/// writes the index, so it can follow its changes.
+	public func newFileKind(of file: URL) -> GitChange.Kind? {
+		let arguments = ["--literal-pathspecs", "ls-files", "-t", "--cached", "--others", "--exclude-standard", "--", file.lastPathComponent]
+		guard let tag = text(arguments, in: file.deletingLastPathComponent())?.first else { return nil }
+		return tag == "?" ? .untracked : .added
+	}
+
 	/// Commits to push and to pull (as of the last fetch), nil without an upstream.
 	public func syncCounts(in root: URL) -> (ahead: Int, behind: Int)? {
 		guard let out = text(["rev-list", "--left-right", "--count", "HEAD...@{upstream}"], in: root) else { return nil }

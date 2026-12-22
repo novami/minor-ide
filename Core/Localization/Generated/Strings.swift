@@ -956,13 +956,18 @@ nonisolated extension L10n {
 			"filterAll": "All",
 			"filterFiles": "Files",
 			"filterSymbols": "Symbols",
+			"filterText": "Text",
 			"findAction": "Find Action",
 			"goToSymbol": "Go to Symbol",
+			"hintFilter": "Next Group",
+			"hintOpen": "Open",
+			"hintSplit": "Open in Split",
 			"matchingFiles": "Matching files",
 			"noMatches": "No matches",
 			"noMatchingFiles": "No matching files",
 			"noRecentFiles": "No recent files",
 			"openQuickly": "Open Quickly",
+			"placeholder": "File, symbol, command or text",
 			"recentFiles": "Recent Files",
 			"results": "Results",
 			"searchEverywhere": "Search Everywhere",
@@ -2317,13 +2322,18 @@ nonisolated public enum Strings {
 		public static var filterAll: String { L10n.string("quickOpen.filterAll") }
 		public static var filterFiles: String { L10n.string("quickOpen.filterFiles") }
 		public static var filterSymbols: String { L10n.string("quickOpen.filterSymbols") }
+		public static var filterText: String { L10n.string("quickOpen.filterText") }
 		public static var findAction: String { L10n.string("quickOpen.findAction") }
 		public static var goToSymbol: String { L10n.string("quickOpen.goToSymbol") }
+		public static var hintFilter: String { L10n.string("quickOpen.hintFilter") }
+		public static var hintOpen: String { L10n.string("quickOpen.hintOpen") }
+		public static var hintSplit: String { L10n.string("quickOpen.hintSplit") }
 		public static var matchingFiles: String { L10n.string("quickOpen.matchingFiles") }
 		public static var noMatches: String { L10n.string("quickOpen.noMatches") }
 		public static var noMatchingFiles: String { L10n.string("quickOpen.noMatchingFiles") }
 		public static var noRecentFiles: String { L10n.string("quickOpen.noRecentFiles") }
 		public static var openQuickly: String { L10n.string("quickOpen.openQuickly") }
+		public static var placeholder: String { L10n.string("quickOpen.placeholder") }
 		public static var recentFiles: String { L10n.string("quickOpen.recentFiles") }
 		public static var results: String { L10n.string("quickOpen.results") }
 		public static var searchEverywhere: String { L10n.string("quickOpen.searchEverywhere") }

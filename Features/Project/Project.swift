@@ -285,6 +285,7 @@ final class Project {
 		php?.changed(paths)
 		phpstan.filesChanged(paths)
 		madeGit?.filesChanged()
+		refreshNewFiles(paths)
 		if paths.contains(where: { $0.hasSuffix("/HEAD") }) { refreshGitHead() }
 		// A commit, checkout or reset moved HEAD or a branch: the change gutters compare anew.
 		if paths.contains(where: { $0.contains("/.git/") && ($0.hasSuffix("/HEAD") || $0.contains("/.git/refs/") || $0.hasSuffix("/packed-refs")) }) {
@@ -312,6 +313,7 @@ final class Project {
 	/// `git add` or a commit there touches no file of the project.
 	private func gitChanged(_ paths: [String]) {
 		madeGit?.filesChanged()
+		refreshNewFiles(paths)
 		if paths.contains(where: { $0.hasSuffix("/HEAD") || $0.contains("/refs/") || $0.hasSuffix("/packed-refs") }) {
 			refreshSyncCounts()
 		}
@@ -346,16 +348,22 @@ final class Project {
 	func loadGitBase(_ doc: FileDocument) {
 		guard let url = doc.url, containsResolved(url), isTrusted, gitHead != nil else {
 			if doc.text.gitBase != nil { doc.text.gitBase = nil }
+			if doc.text.newFileKind != nil { doc.text.newFileKind = nil }
 			if !doc.text.blame.isEmpty { doc.text.blame = [] }
 			return
 		}
+		doc.text.onGitKindChange = { NotificationCenter.default.post(name: .fileTabsDidChange, object: nil) }
 		Task {
 			guard let git = await ToolsModel.shared.gitTool() else { return }
-			let data = await Task.detached(priority: .utility) { git.headContents(of: url) }.value
+			let (data, newKind) = await Task.detached(priority: .utility) {
+				let data = git.headContents(of: url)
+				return (data, data == nil ? git.newFileKind(of: url) : nil)
+			}.value
 			guard doc.url == url, self.isTrusted else { return }
 			let charset = doc.format.charset
 			let base = data.map { LineChanges.lines(TextFile.load($0, fallback: charset).text) }
 			doc.text.gitBase = base
+			if doc.text.newFileKind != newKind { doc.text.newFileKind = newKind }
 			// Blame of HEAD for the blame column, not for huge files (git blame is slow there).
 			guard EditorView.showsBlameColumn, let base, base.count <= 20_000 else { return doc.text.blame = [] }
 			let blame = await Task.detached(priority: .utility) { () -> [GitBlameLine] in
@@ -378,6 +386,23 @@ final class Project {
 			guard let self else { return }
 			gitBasesPending = false
 			for doc in FileDocument.all { loadGitBase(doc) }
+		}
+	}
+
+	private var newFilesPending = false
+
+	/// Open files that HEAD does not have: `git add` or the first save changed how they stand in Git.
+	private func refreshNewFiles(_ paths: [String]) {
+		let isIndex = paths.contains { $0.hasSuffix("/index") }
+		let changed = Set(paths)
+		guard gitHead != nil, !newFilesPending, FileDocument.all.contains(where: { doc in
+			doc.text.gitBase == nil && doc.url.map { isIndex || changed.contains($0.path) } == true
+		}) else { return }
+		newFilesPending = true
+		DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+			guard let self else { return }
+			newFilesPending = false
+			for doc in FileDocument.all where doc.text.gitBase == nil && doc.url.map(contains) == true { loadGitBase(doc) }
 		}
 	}
 

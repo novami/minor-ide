@@ -29,6 +29,7 @@ import AppKit
 //        server through that ssh, and answers the question about files not uploaded when quitting
 //        MINORIDE_XDEBUG=1|2 with --snapshot <png> <folder> saves the Xdebug section after its checks (2 also verifies)
 //        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
+//        MINORIDE_QUICKOPEN_DARK=0|1 chooses its appearance
 //        MINORIDE_QUICKOPEN_MODE=symbols|actions|everything uses Go to Symbol or Find Action instead
 //        MINORIDE_PANEL=problems|outline|hierarchy|calls|usages with --snapshot <png> <folder> and MINORIDE_OPEN shows
 //        that section for the file
@@ -677,9 +678,15 @@ extension AppDelegate {
 				panel?.typeForSnapshot(query)
 				let deadline = Date().addingTimeInterval(8)
 				while panel?.rowsForSnapshot.isEmpty != false && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+				RunLoop.main.run(until: Date().addingTimeInterval(2)) // the other sources
 				print("quick open", NSStringFromRect(panel?.frame ?? .zero), "in", NSStringFromRect(window.frame))
 				for row in panel?.rowsForSnapshot ?? [] { print("  ", row) }
+				if let panel, let content = panel.contentView { // header beside the tabs, footer hint, empty footer
+					let points = [NSPoint(x: 500, y: panel.frame.height - 45), NSPoint(x: 40, y: 13), NSPoint(x: 600, y: 13)]
+					print("drags", panel.isMovable, panel.isMovableByWindowBackground, points.map { content.hitTest($0)?.mouseDownCanMoveWindow ?? false })
+				}
 				if let content = panel?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+					if let place = ProcessInfo.processInfo.environment["MINORIDE_QUICKOPEN_DARK"] { panel?.appearance = NSAppearance(named: place == "0" ? .aqua : .darkAqua) }
 					panel?.displayIfNeeded()
 					content.cacheDisplay(in: content.bounds, to: rep)
 					try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-quickopen.png")))

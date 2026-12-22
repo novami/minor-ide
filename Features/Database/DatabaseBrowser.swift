@@ -58,7 +58,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	private let schema = NSView()
 	private let message = NSTextField(wrappingLabelWithString: "")
 	private let outline = ResultsOutline()
-	private let scroll = NSScrollView()
+	private let scroll = FilledScrollView()
 	/// The tree starts under the message, or at the top while there is none.
 	private lazy var scrollBelowMessage = scroll.topAnchor.constraint(equalTo: message.bottomAnchor, constant: 4)
 	private lazy var scrollAtTop = scroll.topAnchor.constraint(equalTo: schema.topAnchor)

@@ -154,7 +154,7 @@ final class SideBySideView: NSView {
 
 	static let lineHeight: CGFloat = 16
 	static let inset: CGFloat = 4
-	private let left = NSScrollView(), right = NSScrollView()
+	private let left = FilledScrollView(), right = FilledScrollView()
 	private let leftText: BandTextView, rightText: BandTextView
 	private let gutter = ChangeGutter()
 	private let leftLabel: NSTextField, rightLabel: NSTextField

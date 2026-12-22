@@ -3,7 +3,7 @@ import MinorUI
 
 /// The project's files as a source list. A click on a file opens it. Folders load lazily.
 @MainActor
-final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineViewDelegate {
+final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutlineViewDelegate {
 	let project: Project
 	let outline: NSOutlineView = SidebarOutline()
 	/// Opens a file (the window puts it in a tab).

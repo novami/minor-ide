@@ -14,7 +14,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private var tree: [GitNode] = []
 	private var collapsed: Set<String> = [GitNode.unversioned]
 	private var rebuilding = false
-	private let listScroll = NSScrollView()
+	private let listScroll = FilledScrollView()
 	private let messageScroll = NSTextView.scrollableTextView()
 	/// The preview of the selected change, and what stands there without one.
 	private var preview: CommitDiffView?
@@ -114,7 +114,6 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		NotificationCenter.default.addObserver(self, selector: #selector(listResized), name: NSView.frameDidChangeNotification,
 		                                       object: list.contentView)
 		list.autohidesScrollers = true
-		list.scrollerStyle = .overlay // no corner square where both scrollers meet
 		list.borderType = .bezelBorder // same frame as the message field below
 		list.drawsBackground = false
 
@@ -1314,7 +1313,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		return cell
 	}
 
-	private static func look(_ kind: GitChange.Kind) -> (String, String, NSColor) {
+	static func look(_ kind: GitChange.Kind) -> (String, String, NSColor) {
 		switch kind {
 		case .modified: ("M", Strings.git.modified, .systemBlue)
 		case .added: ("A", Strings.git.added, .systemGreen)

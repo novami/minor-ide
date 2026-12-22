@@ -33,6 +33,10 @@ All notable changes are listed here.
 - File › Upload to Server… uploads a file of the project to its place on the open server, after showing what differs there.
 - Git › Upload Changed Files… and the button in Repository History compare the changed files, or those of a commit, with the server and upload the chosen ones at once. A file with a change on the server that is not in Git is marked and opens a comparison before it is replaced. Nothing is deleted on the server.
 - Single lines can go into a commit: in the Git section a changed place with more lines has a check box beside each of them. A click with Shift takes all lines from the last clicked one.
+- The name in a file tab has the colour of the Git section when the file differs from the last commit: blue for a changed file, green for an added one, red for one not in Git yet.
+- Fixed: No empty square where two always visible scroll bars meet. The list of changes in the Git section follows the setting of the system for showing scroll bars.
+- Search Everywhere also finds text in the files of the project. A found line and a symbol show their code with the line before and after.
+- Search Everywhere, Open Quickly, Go to Symbol and Find Action have a smaller search field and one line per result, so more of them fit. The keys that work there are listed at the bottom. The panel can be dragged and opens where it was left.
 - Quitting asks about files of servers with changes that are not uploaded.
 - Fixed: An upload broken in the middle could replace the file on the server with a part of it.
 - The section buttons of the bottom and right panel are larger, and the terminal tabs, the button adding one and the file tabs have the same height.

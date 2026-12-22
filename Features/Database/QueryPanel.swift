@@ -42,7 +42,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	private var runningSession: (any DatabaseSession)?
 	/// The last statement left a transaction open on this connection.
 	private var transaction: DatabaseTarget?
-	private let resultScroll = NSScrollView()
+	private let resultScroll = FilledScrollView()
 	/// In place of an empty grid: what is missing, a connection or a statement to run.
 	private var emptyState: (view: NSView, noConnection: Bool)?
 

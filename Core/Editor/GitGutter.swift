@@ -140,7 +140,7 @@ private final class GitChangeController: NSViewController {
 			text.textContainer?.containerSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
 			text.isHorizontallyResizable = true
 			text.setAccessibilityLabel(Strings.gitGutter.committedLines)
-			let scroll = NSScrollView()
+			let scroll = FilledScrollView()
 			scroll.documentView = text
 			scroll.hasVerticalScroller = true
 			scroll.hasHorizontalScroller = true
