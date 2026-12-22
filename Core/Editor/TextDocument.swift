@@ -63,6 +63,7 @@ public final class TextDocument {
 		didSet {
 			highlighter = language.map { SyntaxHighlighter(lexer: $0.lexer, lineCount: rope.lineCount) }
 			languageDidChange(from: oldValue)
+			for view in views { view.languageDidChange() }
 		}
 	}
 	public var highlighter: SyntaxHighlighter? {

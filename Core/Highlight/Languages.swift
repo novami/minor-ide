@@ -23,6 +23,11 @@ nonisolated public struct SyntaxLanguage: Sendable {
 
 	static let codeBrackets: [(open: UInt8, close: UInt8)] = [(0x28, 0x29), (0x5B, 0x5D), (0x7B, 0x7D)]
 
+	/// Those a file can be set to.
+	public static var all: [SyntaxLanguage] {
+		[php, latte, neon, go, javascript, json, html, css, sql, yaml, shell, markdown, dockerfile, makefile, env]
+	}
+
 	public static let go = SyntaxLanguage(name: "Go", lexer: GoLexer(), comment: .line("//"), brackets: codeBrackets,
 	                                quotes: [0x22, 0x27, 0x60], indentAfterColon: false, commentAtState: nil)
 	public static let json = SyntaxLanguage(name: "JSON", lexer: JSONLexer(), comment: .line("//"), brackets: codeBrackets,
@@ -61,7 +66,9 @@ nonisolated public struct SyntaxLanguage: Sendable {
 
 /// Language of a file, chosen by extension (and a few file names).
 nonisolated public enum Languages {
+	/// The user's choice, otherwise by the name.
 	public static func language(forPath path: String) -> SyntaxLanguage? {
+		if let chosen = LanguageChoices.choice(forPath: path) { return chosen.language }
 		let name = path.split(separator: "/").last.map(String.init) ?? path
 		let parts = name.split(separator: ".")
 		let ext = parts.count > 1 ? (parts.last ?? "").lowercased() : ""

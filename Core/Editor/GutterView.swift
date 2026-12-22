@@ -92,13 +92,16 @@ public final class GutterView: NSRulerView {
 		editor.toggleFold(atLine: editor.line(atY: convert(point, to: editor).y))
 	}
 
-	/// The breakpoint commands of the line under the pointer.
+	/// The path with the line, and the breakpoint commands, of the line under the pointer.
 	public override func menu(for event: NSEvent) -> NSMenu? {
-		guard let editor, editor.document.allowsBreakpoints else { return super.menu(for: event) }
+		guard let editor else { return super.menu(for: event) }
 		let y = convert(convert(event.locationInWindow, from: nil), to: editor).y
 		guard y < CGFloat(editor.rowCount) * editor.lineHeight else { return nil }
 		let line = editor.line(atY: y)
 		let menu = NSMenu()
+		for item in editor.lineMenuItems?(line) ?? [] { menu.addItem(item) }
+		guard editor.document.allowsBreakpoints else { return menu.items.isEmpty ? super.menu(for: event) : menu }
+		if !menu.items.isEmpty { menu.addItem(.separator()) }
 		for (title, action) in [(Strings.debug.toggleBreakpoint, #selector(toggleBreakpointOfItem(_:))),
 		                        (Strings.debug.condition, #selector(editConditionOfItem(_:)))] {
 			let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")

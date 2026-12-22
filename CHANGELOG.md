@@ -4,6 +4,10 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- The language of a file can be changed in the status bar, for that file or for every file with its extension.
+- A right click on a line number copies the file path with the line number.
+- The toolbar of a project window has Back, Forward, the Git branch, Run File, Run Tests, Fetch, Pull, Push, Commit, Format Code and Find.
+- The status bar shows a clickable path to the file, class and function at the cursor instead of the Git branch.
 - The line number column is only as wide as the line numbers need.
 - The toolbar above the sidebar shows the project name instead of the file name, and the sidebar is never narrower than the buttons above it.
 - Fixed: A maximized window is maximized again after restarting the application.
