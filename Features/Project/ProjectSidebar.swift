@@ -40,6 +40,8 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 		autohidesScrollers = true
 		drawsBackground = false
 		project.onChange.append { [weak self] folder in self?.reload(folder) }
+		project.fileKinds.onChange.append { [weak self] in self?.updateColors() }
+		NotificationCenter.default.addObserver(self, selector: #selector(updateColors), name: .fileTabsDidChange, object: nil)
 		installMenu()
 		restoreExpansion()
 		contentView.postsBoundsChangedNotifications = true
@@ -88,6 +90,19 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 		if !project.rootCollapsed { outline.expandItem(project.root) }
 		expand(project.root)
 		updateWidth()
+	}
+
+	/// The files changed since the last commit have the colours of the Git section.
+	@objc private func updateColors() {
+		let rows = outline.rows(in: outline.visibleRect)
+		for row in rows.lowerBound..<rows.upperBound {
+			(outline.view(atColumn: 0, row: row, makeIfNecessary: false) as? TreeCell)?.gitColor = color(outline.item(atRow: row) as? FileNode)
+		}
+	}
+
+	private func color(_ node: FileNode?) -> NSColor? {
+		guard let node, !node.isDirectory else { return nil }
+		return project.fileKinds.kind(of: node.url).map { GitPanel.look($0).2 }
 	}
 
 	private func reload(_ folder: FileNode) {
@@ -177,8 +192,8 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
 		guard let node = item as? FileNode else { return nil }
 		let id = NSUserInterfaceItemIdentifier("cell")
-		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? {
-			let c = NSTableCellView()
+		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? TreeCell ?? {
+			let c = TreeCell()
 			c.identifier = id
 			let image = NSImageView()
 			let text = NSTextField(labelWithString: "")
@@ -203,6 +218,7 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 		cell.textField?.stringValue = node.name
 		if let image = cell.imageView { FileIcon.show(node.name, isDirectory: node.isDirectory, in: image, pointSize: TreeRow.symbolSize) }
 		cell.textField?.font = node === project.root ? TreeRow.boldFont : TreeRow.font
+		cell.gitColor = color(node)
 		cell.toolTip = node === project.root ? project.url.path : nil
 		return cell
 	}
@@ -218,6 +234,19 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 		guard !restoring, let node = notification.userInfo?["NSObject"] as? FileNode else { return }
 		if node === project.root { project.rootCollapsed = true } else { project.expanded.remove(node.url) }
 	}
+}
+
+private final class TreeCell: NSTableCellView {
+	/// nil is the usual colour, which a chosen row always has: it would not stand out on its background.
+	var gitColor: NSColor? {
+		didSet { updateColor() }
+	}
+
+	override var backgroundStyle: NSView.BackgroundStyle {
+		didSet { updateColor() }
+	}
+
+	private func updateColor() { textField?.textColor = backgroundStyle == .emphasized ? .labelColor : gitColor ?? .labelColor }
 }
 
 /// The source list sizes a cell to the visible width, this one to the column, so a long name

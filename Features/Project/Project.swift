@@ -213,6 +213,7 @@ final class Project {
 		let head = isTrusted ? GitHead.read(for: url, within: url) : nil
 		guard head != gitHead else { return }
 		gitHead = head
+		fileKinds.refresh()
 		for handler in onGitHeadChange { handler() }
 		refreshSyncCounts()
 	}
@@ -286,6 +287,7 @@ final class Project {
 		phpstan.filesChanged(paths)
 		madeGit?.filesChanged()
 		refreshNewFiles(paths)
+		fileKinds.refresh()
 		if paths.contains(where: { $0.hasSuffix("/HEAD") }) { refreshGitHead() }
 		// A commit, checkout or reset moved HEAD or a branch: the change gutters compare anew.
 		if paths.contains(where: { $0.contains("/.git/") && ($0.hasSuffix("/HEAD") || $0.contains("/.git/refs/") || $0.hasSuffix("/packed-refs")) }) {
@@ -314,6 +316,7 @@ final class Project {
 	private func gitChanged(_ paths: [String]) {
 		madeGit?.filesChanged()
 		refreshNewFiles(paths)
+		fileKinds.refresh()
 		if paths.contains(where: { $0.hasSuffix("/HEAD") || $0.contains("/refs/") || $0.hasSuffix("/packed-refs") }) {
 			refreshSyncCounts()
 		}
@@ -389,6 +392,8 @@ final class Project {
 		}
 	}
 
+	/// The Git colours of the project's tree.
+	private(set) lazy var fileKinds = GitFileKinds(project: self)
 	private var newFilesPending = false
 
 	/// Open files that HEAD does not have: `git add` or the first save changed how they stand in Git.
