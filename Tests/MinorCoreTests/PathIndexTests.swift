@@ -42,6 +42,14 @@ final class PathIndexTests: XCTestCase {
 		XCTAssertTrue(index.search("").isEmpty)
 		XCTAssertEqual(index.search("m").map(\.path), ["b/main.go"])
 		XCTAssertEqual(index.search("x").map(\.path), ["c/d/x.php"])
+
+		// Files and a folder in one batch, a new name next to a removed one stays.
+		try fm.moveItem(at: root.appendingPathComponent("c/d"), to: root.appendingPathComponent("c/dd"))
+		try fm.removeItem(at: root.appendingPathComponent("b/main.go"))
+		fm.createFile(atPath: root.appendingPathComponent("b/new.go").path, contents: Data())
+		index.update(changed: ["c/d", "c/d/x.php", "c/dd", "b/main.go", "b/new.go"].map { root.appendingPathComponent($0).path })
+		await withCheckedContinuation { c in index.whenReady { c.resume() } }
+		XCTAssertEqual(Set(index.trackedFiles()), ["c/dd/x.php", "b/new.go"])
 	}
 
 	func testSearchesTwentyThousandPathsQuickly() {

@@ -2,6 +2,18 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- Fixed: Deleting the open database, or restricting the project it belongs to, no longer quits the application.
+- Fixed: Changes and blame of files with Windows line endings are shown line by line.
+- Fixed: The change of a stash is readable when Git is set to always color its output.
+- Fixed: Cancel ends a tool that does not react to it, and a search with a slow regular expression.
+- Fixed: Removing or switching thousands of files no longer keeps the file index busy for seconds.
+- Fixed: A `.minoride/.gitignore` that is not in UTF-8 is left as it is.
+- Security: Programs in the terminal get no open files, pipes or connections of the application.
+- Security: The terminal does not accept control characters disguised as longer UTF-8 sequences.
+- Security: The debugger refuses a connection that does not speak the protocol of Xdebug before it fills the memory.
+
 ## 0.13.0 - 2026-12-22
 
 - The toolbar of a project window has Back, Forward, the Git branch, Run File, Run Tests, Fetch, Pull, Push, Commit, Format Code and Find. Pull and Push show the number of commits waiting.

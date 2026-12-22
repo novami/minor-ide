@@ -6,22 +6,21 @@ import MinorUI
 /// or a double click also moves the focus there. Places in open files follow their edits
 /// (anchors), so the list and the jumps stay right while you change the code.
 @MainActor
-final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
-	let view = NSView()
+final class UsagesPanel: ResultsPanel {
 	private let project: Project
-	private let status = NSTextField(labelWithString: "")
-	private let outline = ResultsOutline()
 
-	private final class FileItem {
+	private final class FileItem: ResultRow {
 		let url: URL
 		let path: String
 		var lines: [LineItem] = []
 		/// The open document whose anchors the lines follow.
 		weak var doc: FileDocument?
 		init(_ url: URL, _ path: String) { self.url = url; self.path = path }
+		var childCount: Int { lines.count }
+		func child(_ index: Int) -> any ResultRow { lines[index] }
 	}
 
-	@MainActor private final class LineItem {
+	private final class LineItem: ResultRow {
 		unowned let file: FileItem
 		let found: NavigationTarget
 		var anchors: (start: AnchorID, end: AnchorID)?
@@ -44,8 +43,7 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 
 	init(project: Project) {
 		self.project = project
-		super.init()
-		build()
+		super.init(label: Strings.panel.usages)
 		status.stringValue = Strings.usages.emptyHint
 		observer = NotificationCenter.default.addObserver(forName: FileDocument.textDidChange, object: nil, queue: .main) { [weak self] note in
 			guard let doc = note.object as? FileDocument else { return }
@@ -87,44 +85,6 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 		}
 	}
 
-	private func build() {
-		status.textColor = .secondaryLabelColor
-		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-		status.lineBreakMode = .byTruncatingTail
-		status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-		let column = NSTableColumn(identifier: .init("usage"))
-		outline.addTableColumn(column)
-		outline.outlineTableColumn = column
-		outline.headerView = nil
-		outline.style = .plain
-		MinorMetrics.list.apply(to: outline)
-		outline.dataSource = self
-		outline.delegate = self
-		outline.target = self
-		outline.action = #selector(rowClicked(_:))
-		outline.doubleAction = #selector(rowOpened(_:))
-		outline.onReturn = { [weak self] in self?.openSelected(focusEditor: true) }
-		outline.setAccessibilityLabel(Strings.panel.usages)
-		let scroll = NSScrollView()
-		scroll.documentView = outline
-		scroll.hasVerticalScroller = true
-		scroll.autohidesScrollers = true
-		scroll.drawsBackground = false
-		for v in [status, scroll] as [NSView] {
-			v.translatesAutoresizingMaskIntoConstraints = false
-			view.addSubview(v)
-		}
-		NSLayoutConstraint.activate([
-			status.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
-			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			status.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8),
-			scroll.topAnchor.constraint(equalTo: status.bottomAnchor, constant: 6),
-			scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-			scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-		])
-	}
-
 	/// Runs `search` and lists what it finds, nil from it means the server did not answer.
 	func show(_ name: String, _ search: @escaping @MainActor () async -> [NavigationTarget]?) {
 		generation += 1
@@ -154,8 +114,7 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 				file.lines.append(LineItem(file, target))
 			}
 			files.forEach(track)
-			outline.reloadData()
-			outline.expandItem(nil, expandChildren: true)
+			reloadRows()
 			status.stringValue = found.isEmpty ? Strings.usages.noUsagesOf(name: name)
 				: Strings.usages.title(name: name, summary: Strings.usages.usageCount(count: found.count) + " " + Strings.common.inFiles(count: files.count))
 			NSAccessibility.post(element: status, notification: .valueChanged)
@@ -164,7 +123,6 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 
 #if DEBUG
 	// Snapshot mode.
-	var statusText: String { status.stringValue }
 	var rowsForSnapshot: [String] {
 		(0..<outline.numberOfRows).map { row in
 			switch outline.item(atRow: row) {
@@ -178,19 +136,7 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 
 	// MARK: Opening
 
-	@objc private func rowClicked(_ sender: Any?) {
-		guard outline.clickedRow >= 0 else { return }
-		openSelected(focusEditor: false)
-	}
-
-	@objc private func rowOpened(_ sender: Any?) { openSelected(focusEditor: true) }
-
-	func outlineViewSelectionDidChange(_ notification: Notification) {
-		// Browsing with the arrow keys is not a jump of its own (Back returns to where it began).
-		if NSApp.currentEvent?.type == .keyDown { openSelected(focusEditor: false, record: false) }
-	}
-
-	private func openSelected(focusEditor: Bool, record: Bool = true) {
+	override func openSelected(focusEditor: Bool, record: Bool) {
 		let line: LineItem
 		switch outline.item(atRow: outline.selectedRow) {
 		case let l as LineItem: line = l
@@ -199,13 +145,9 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 			line = first
 		default: return
 		}
-		guard let app = NSApp.delegate as? AppDelegate else { return }
-		if record { (view.window?.delegate as? DocumentWindow)?.recordJump() }
-		let url = line.file.url
-		app.open(url, from: project)
+		guard let (doc, editor) = open(line.file.url, from: project, record: record) else { return }
 		let wasTracked = line.file.doc != nil
 		track(line.file)
-		guard let doc = line.file.doc, let editor = doc.text.views.first(where: { $0.window?.isKeyWindow == true }) ?? doc.text.views.first else { return }
 		var range = line.target.range
 		// Opened earlier and edited before this list knew it: the nearest occurrence of the name.
 		let found = line.target.line
@@ -214,46 +156,21 @@ final class UsagesPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegat
 			let near = doc.text.rope.ranges(of: marked, wholeWord: true)
 			if let best = near.min(by: { abs($0.lowerBound - range.lowerBound) < abs($1.lowerBound - range.lowerBound) }) { range = best }
 		}
-		editor.reveal(range)
-		if focusEditor {
-			editor.window?.makeFirstResponder(editor)
-		} else {
-			// The panel moves with the tab in front. Keep browsing usages there.
-			DispatchQueue.main.async { [weak self] in
-				guard let self, let window = view.window else { return }
-				window.makeFirstResponder(outline)
-			}
-		}
+		reveal(range, in: editor, focusEditor: focusEditor)
 	}
 
 	// MARK: Outline
 
-	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
-		if item == nil { return files.count }
-		return (item as? FileItem)?.lines.count ?? 0
-	}
+	override var rowCount: Int { files.count }
+	override func row(_ index: Int) -> any ResultRow { files[index] }
 
-	func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
-		if let f = item as? FileItem { return f.lines[index] }
-		return files[index]
-	}
-
-	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool { item is FileItem }
-
-	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
-		let id = NSUserInterfaceItemIdentifier(item is FileItem ? "FileRow" : "LineRow")
-		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? FindInFiles.cell(id, icon: item is FileItem)
-		if let f = item as? FileItem {
-			if let image = cell.imageView { FileIcon.show(f.url.lastPathComponent, in: image) }
-			let text = NSMutableAttributedString(string: f.url.lastPathComponent, attributes: [.font: MinorMetrics.list.boldFont])
-			let folder = (f.path as NSString).deletingLastPathComponent
-			let rest = (folder.isEmpty ? "" : "  " + folder) + "  ·  " + Strings.common.lineCount(count: f.lines.count)
-			text.append(NSAttributedString(string: rest, attributes: [.font: MinorMetrics.list.font, .foregroundColor: NSColor.secondaryLabelColor]))
-			cell.textField?.attributedStringValue = text
-			cell.setAccessibilityLabel(f.path)
-		} else if let l = item as? LineItem {
-			cell.textField?.attributedStringValue = FindInFiles.lineText(l.target.line)
+	override func cell(for row: any ResultRow) -> NSView? {
+		if let f = row as? FileItem {
+			return fileCell(path: f.path, count: Strings.common.lineCount(count: f.lines.count))
 		}
+		guard let l = row as? LineItem else { return nil }
+		let cell = cell("LineRow", icon: false)
+		cell.textField?.attributedStringValue = FindInFiles.lineText(l.target.line)
 		return cell
 	}
 }

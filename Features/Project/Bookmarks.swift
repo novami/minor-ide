@@ -45,15 +45,12 @@ struct BookmarkStop: Equatable {
 /// panel. Selecting a row shows the line, Return or a double click also moves the focus
 /// there, Delete removes the bookmark.
 @MainActor
-final class Bookmarks: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
-	let view = NSView()
-	private let status = NSTextField(labelWithString: "")
-	private let outline = ResultsOutline()
+final class Bookmarks: ResultsPanel {
 	private unowned let project: Project
 	private let store: BookmarkStore
 	private var observer: (any NSObjectProtocol)?
 
-	private final class Entry {
+	private final class Entry: ResultRow {
 		let stop: BookmarkStop
 		let title: String
 		init(_ stop: BookmarkStop, title: String) { self.stop = stop; self.title = title }
@@ -64,8 +61,8 @@ final class Bookmarks: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate 
 	init(project: Project) {
 		self.project = project
 		store = BookmarkStore(project: project.url)
-		super.init()
-		build()
+		super.init(label: Strings.panel.bookmarks)
+		outline.onDelete = { [weak self] in self?.removeSelected() }
 		reload()
 		observer = NotificationCenter.default.addObserver(forName: FileDocument.didSave, object: nil, queue: .main) { [weak self] note in
 			guard let document = note.object as? FileDocument else { return }
@@ -142,30 +139,11 @@ final class Bookmarks: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate 
 
 	// MARK: View
 
-	private func build() {
-		outline.dataSource = self
-		outline.delegate = self
-		outline.target = self
-		outline.action = #selector(rowClicked(_:))
-		outline.doubleAction = #selector(rowOpened(_:))
-		outline.onReturn = { [weak self] in self?.openSelected(focusEditor: true) }
-		outline.onDelete = { [weak self] in self?.removeSelected() }
-		outline.setAccessibilityLabel(Strings.panel.bookmarks)
-		outline.embed(in: view, below: status, column: "bookmark")
-	}
+	override var followsArrows: Bool { false }
 
-	func focus() { view.window?.makeFirstResponder(outline) }
-
-	@objc private func rowClicked(_ sender: Any?) {
-		guard outline.clickedRow >= 0 else { return }
-		openSelected(focusEditor: false)
-	}
-
-	@objc private func rowOpened(_ sender: Any?) { openSelected(focusEditor: true) }
-
-	private func openSelected(focusEditor: Bool) {
+	override func openSelected(focusEditor: Bool, record: Bool) {
 		guard let entry = outline.item(atRow: outline.selectedRow) as? Entry else { return }
-		(view.window?.delegate as? DocumentWindow)?.recordJump()
+		if record { recordJump() }
 		go(to: entry.stop)
 		if !focusEditor { focus() }
 	}
@@ -183,16 +161,12 @@ final class Bookmarks: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate 
 
 	// MARK: Outline
 
-	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int { item == nil ? entries.count : 0 }
+	override var rowCount: Int { entries.count }
+	override func row(_ index: Int) -> any ResultRow { entries[index] }
 
-	func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any { entries[index] }
-
-	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool { false }
-
-	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
-		guard let entry = item as? Entry else { return nil }
-		let id = NSUserInterfaceItemIdentifier("BookmarkRow")
-		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? FindInFiles.cell(id, icon: true)
+	override func cell(for row: any ResultRow) -> NSView? {
+		guard let entry = row as? Entry else { return nil }
+		let cell = cell("BookmarkRow", icon: true)
 		cell.imageView?.image = NSImage(systemSymbolName: "bookmark.fill", accessibilityDescription: nil)
 		cell.imageView?.contentTintColor = .systemPurple
 		cell.textField?.stringValue = entry.title

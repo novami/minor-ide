@@ -107,7 +107,8 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 	/// Whether anything is declared inside the namespace.
 	func hasNamespace(_ name: String) -> Bool {
 		let prefix = name.lowercased() + "\\"
-		return lock.withLock { paths.keys.contains { $0.name.lowercased().hasPrefix(prefix) } }
+		// Keys have the namespace in lowercase.
+		return lock.withLock { paths.keys.contains { $0.name.hasPrefix(prefix) } }
 	}
 
 	/// Types, functions and constants of `spaces` whose name without the namespace passes `matches`.

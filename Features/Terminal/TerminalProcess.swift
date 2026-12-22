@@ -45,9 +45,14 @@ nonisolated final class TerminalProcess: @unchecked Sendable {
 		var none = sigset_t()
 		sigemptyset(&none)
 
+		let descriptors = max(min(getdtablesize(), 65536), 3)
+
 		let pid = forkpty(&fd, nil, nil, &window)
 		if pid < 0 { return nil }
 		if pid == 0 {
+			// Pipes and sockets of the app (an answer to `ssh`, a debugged program) are none of the
+			// program's business, and it would keep them open. Marked, as closing a guarded one crashes.
+			for descriptor in 3..<descriptors { _ = fcntl(descriptor, F_SETFD, FD_CLOEXEC) }
 			// Signals ignored or blocked by the app would carry over to the program.
 			for signal in 1..<NSIG where signal != SIGKILL && signal != SIGSTOP { _ = sigaction(signal, &reset, nil) }
 			_ = sigprocmask(SIG_SETMASK, &none, nil)

@@ -72,21 +72,28 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 		if absolute.contains(where: { $0.hasSuffix("/.gitignore") }) { return build() }
 		queue.async { [self] in
 			let fm = FileManager.default
+			var present: [(path: String, isFolder: Bool)] = []
+			/// What is gone or read again. A checkout brings thousands of paths, so the index is
+			/// searched for the content of folders once for all of them.
+			var dropped: Set<String> = [], folders: Set<String> = []
 			for path in absolute {
 				guard let rel = relative(path), !rel.isEmpty, !isHidden(rel) else { continue }
 				var isDir: ObjCBool = false
 				let exists = fm.fileExists(atPath: path, isDirectory: &isDir)
-				lock.withLock {
-					paths[rel] = nil
-					if !exists || isDir.boolValue {
-						let prefix = rel + "/"
-						for key in paths.keys where key.hasPrefix(prefix) { paths[key] = nil }
-					}
-					snapshot = nil
-				}
-				guard exists else { continue }
-				let ignored = ignore.isIgnored(rel, isDirectory: isDir.boolValue)
-				if isDir.boolValue {
+				dropped.insert(rel)
+				if !exists || isDir.boolValue { folders.insert(rel) }
+				if exists { present.append((rel, isDir.boolValue)) }
+			}
+			lock.withLock {
+				// A known file has nothing below it.
+				let searched = Set(folders.lazy.filter { self.paths[$0] == nil }.map { $0[...] })
+				if !searched.isEmpty { dropped.formUnion(paths.keys.filter { Self.isInside($0, searched) }) }
+				for rel in dropped { paths[rel] = nil }
+				snapshot = nil
+			}
+			for (rel, isFolder) in present {
+				let ignored = ignore.isIgnored(rel, isDirectory: isFolder)
+				if isFolder {
 					guard !(ignored && skipsIgnored(rel)) else { continue }
 					var found: [String: Entry] = [:]
 					walk(rel, ignored: ignored) { found[$0.fuzzy.path] = $0 }
@@ -97,10 +104,21 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 				} else {
 					lock.withLock {
 						if paths.count < Self.limit { paths[rel] = Entry(fuzzy: FuzzyPath(rel), ignored: ignored) }
+						snapshot = nil
 					}
 				}
 			}
 		}
+	}
+
+	/// Whether `path` lies in one of `folders`, at any depth.
+	static func isInside(_ path: String, _ folders: Set<Substring>) -> Bool {
+		var end = path.startIndex
+		while let slash = path[end...].firstIndex(of: "/") {
+			if folders.contains(path[..<slash]) { return true }
+			end = path.index(after: slash)
+		}
+		return false
 	}
 
 	/// Best matches for `query`, best first. `recent` are relative paths of recently used files,

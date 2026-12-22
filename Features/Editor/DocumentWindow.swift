@@ -29,7 +29,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	/// The branch in the toolbar of a project window.
 	let branchButton = NSButton()
 	private var panelSplitViews: [NSSplitView] = []
-	private var bottomPanel: PanelView?
+	private(set) var bottomPanel: PanelView?
 	private var rightPanel: PanelView?
 	private var rightPanelButton: NSButton?
 	private var animatingPanels = 0
@@ -1225,7 +1225,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		alert.addButton(withTitle: Strings.common.cancel)
 		alert.window.initialFirstResponder = field
 		alert.beginSheetModal(for: window) { [weak self] response in
-			guard response == .alertFirstButtonReturn, let self else { return }
+			guard response == .alertFirstButtonReturn, self != nil else { return }
 			project.rename(field.stringValue)
 			// Every window of the project shows the name, not only this one.
 			(NSApp.delegate as? AppDelegate)?.documents.filter { $0.project === project }.forEach { $0.updateTitle() }

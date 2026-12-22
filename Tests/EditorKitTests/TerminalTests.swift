@@ -40,6 +40,34 @@ final class TerminalTests: XCTestCase {
 		XCTAssertEqual(s.grid[0].cells[3].scalar, 0xE9)
 	}
 
+	/// A line feed written in three bytes is no text to copy.
+	func testOverlongUTF8IsReplaced() {
+		let s = TerminalScreen(cols: 10, rows: 4)
+		var parser = TerminalParser()
+		parser.feed([0x61, 0xE0, 0x80, 0x8A, 0x62], into: s)
+		XCTAssertEqual(row(s, 0), "a\u{FFFD}b")
+	}
+
+	/// A program in the terminal gets no pipe or socket of the app.
+	func testProgramInheritsNoDescriptors() throws {
+		final class Box: @unchecked Sendable {
+			let lock = NSLock()
+			var bytes: [UInt8] = []
+		}
+		var pipes: [Int32] = [0, 0]
+		XCTAssertEqual(pipe(&pipes), 0) // without close-on-exec
+		defer { pipes.forEach { close($0) } }
+		let box = Box()
+		let ended = expectation(description: "exit")
+		let command = "[ -e /dev/fd/\(pipes[0]) ] || [ -e /dev/fd/\(pipes[1]) ] && printf open || printf closed"
+		let process = TerminalProcess(executable: "/bin/sh", arguments: ["sh", "-c", command], environment: ["TERM=xterm"],
+		                              directory: "/", size: (80, 24),
+		                              onOutput: { b in box.lock.withLock { box.bytes += b } }, onExit: { _ in ended.fulfill() })
+		XCTAssertNotNil(process)
+		wait(for: [ended], timeout: 10)
+		XCTAssertEqual(String(decoding: box.lock.withLock { box.bytes }, as: UTF8.self), "closed")
+	}
+
 	func testAlternateScreenKeepsTheMainOne() {
 		let s = screen("main\u{1B}[?1049h\u{1B}[2Jalt\u{1B}[?1049l")
 		XCTAssertEqual(row(s, 0), "main")

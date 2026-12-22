@@ -96,11 +96,7 @@ nonisolated extension GitTool {
 			return .failure(.notAncestor)
 		}
 		let range = base + "..HEAD"
-		func count(_ extra: [String]) -> Int? {
-			guard let out = try? checked(["rev-list", "--count"] + extra + [range, "--"], in: root).get() else { return nil }
-			return Int(String(decoding: out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines))
-		}
-		guard let merges = count(["--merges"]), let all = count([]) else { return .failure(.failed) }
+		guard let merges = commitCount(["--merges", range], in: root), let all = commitCount([range], in: root) else { return .failure(.failed) }
 		guard merges == 0 else { return .failure(.hasMerges) }
 		guard all > 0 else { return .failure(.noCommits) }
 		guard all <= Self.maxRebaseCommits else { return .failure(.tooMany) }
@@ -115,20 +111,15 @@ nonisolated extension GitTool {
 	/// How many of the commits after `base` are already on the remote branch `upstream` (`origin/main`).
 	public func pushedCommits(since base: String, upstream: String, in root: URL) -> Int {
 		guard GitRebaseTodo.isHash(base) else { return 0 }
-		func count(_ arguments: [String]) -> Int? {
-			guard let out = try? checked(["rev-list", "--count"] + arguments + ["--"], in: root).get() else { return nil }
-			return Int(String(decoding: out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines))
-		}
-		guard let all = count([base + "..HEAD"]),
-		      let local = count(["^" + base, "^refs/remotes/" + upstream, "HEAD"]) else { return 0 }
+		guard let all = commitCount([base + "..HEAD"], in: root),
+		      let local = commitCount(["^" + base, "^refs/remotes/" + upstream, "HEAD"], in: root) else { return 0 }
 		return max(0, all - local)
 	}
 
 	/// The whole message of a commit.
 	public func message(of hash: String, in root: URL) -> String? {
-		guard GitRebaseTodo.isHash(hash),
-		      let out = try? checked(["log", "-1", "--format=%B", hash, "--"], in: root).get() else { return nil }
-		return String(decoding: out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+		guard GitRebaseTodo.isHash(hash) else { return nil }
+		return text(["log", "-1", "--format=%B", hash, "--"], in: root)?.trimmingCharacters(in: .whitespacesAndNewlines)
 	}
 
 	/// Replays the commits after `base` as the plan says. A conflict stops it and leaves the rebase open,

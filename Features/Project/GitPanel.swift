@@ -284,7 +284,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			}
 			if !refreshAgain, let after = afterRefresh {
 				afterRefresh = nil
-				DispatchQueue.main.async(execute: after)
+				DispatchQueue.main.async { after() }
 			}
 			if refreshAgain {
 				refreshAgain = false
@@ -678,7 +678,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		guard let name = sender.representedObject as? String, let current = state.branch, let window = view.window,
 		      project.isTrusted, !busy, !isMerging, !isCherryPicking, let root else { return }
 		let upstream = state.upstream
-		Task {
+		Task { [self] in
 			var pushed = 0
 			if let upstream, let git = await ToolsModel.shared.gitTool() {
 				pushed = await Task.detached(priority: .userInitiated) { git.pushedCommitsRewritten(onto: name, upstream: upstream, in: root) }.value
@@ -1034,7 +1034,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		guard let change, project.isTrusted, let root, !change.path.hasSuffix("/"), !change.isSubmodule else {
 			return closePreview(note: "")
 		}
-		Task {
+		Task { [self] in
 			guard let git = await ToolsModel.shared.gitTool(), project.isTrusted else { return }
 			let stage = await Task.detached(priority: .userInitiated) { git.partialStage(of: change, in: root) }.value
 			guard token == diffToken, project.isTrusted else { return }

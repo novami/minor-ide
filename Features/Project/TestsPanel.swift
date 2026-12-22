@@ -4,20 +4,19 @@ import MinorUI
 /// Tests: a section of the bottom panel with the failed tests of the last test run, by
 /// command. Selecting one shows its line, Return or a double click also moves the focus there.
 @MainActor
-final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
-	let view = NSView()
+final class TestsPanel: ResultsPanel {
 	private let project: Project
-	private let status = NSTextField(labelWithString: "")
-	private let outline = ResultsOutline()
 
-	private final class RunItem {
+	private final class RunItem: ResultRow {
 		let title: String
 		var isRunning = true
 		var failures: [FailureItem] = []
 		init(_ title: String) { self.title = title }
+		var childCount: Int { failures.count }
+		func child(_ index: Int) -> any ResultRow { failures[index] }
 	}
 
-	private final class FailureItem {
+	private final class FailureItem: ResultRow {
 		/// Nil for a run that failed without naming a test.
 		let failure: TestFailure?
 		init(_ failure: TestFailure?) { self.failure = failure }
@@ -40,47 +39,8 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 
 	init(project: Project) {
 		self.project = project
-		super.init()
-		build()
+		super.init(label: Strings.panel.tests)
 		reload()
-	}
-
-	private func build() {
-		status.textColor = .secondaryLabelColor
-		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-		status.lineBreakMode = .byTruncatingTail
-		status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-		let column = NSTableColumn(identifier: .init("failure"))
-		outline.addTableColumn(column)
-		outline.outlineTableColumn = column
-		outline.headerView = nil
-		outline.style = .plain
-		MinorMetrics.list.apply(to: outline)
-		outline.dataSource = self
-		outline.delegate = self
-		outline.target = self
-		outline.action = #selector(rowClicked(_:))
-		outline.doubleAction = #selector(rowOpened(_:))
-		outline.onReturn = { [weak self] in self?.openSelected(focusEditor: true) }
-		outline.setAccessibilityLabel(Strings.panel.tests)
-		let scroll = NSScrollView()
-		scroll.documentView = outline
-		scroll.hasVerticalScroller = true
-		scroll.autohidesScrollers = true
-		scroll.drawsBackground = false
-		for v in [status, scroll] as [NSView] {
-			v.translatesAutoresizingMaskIntoConstraints = false
-			view.addSubview(v)
-		}
-		NSLayoutConstraint.activate([
-			status.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
-			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			status.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8),
-			scroll.topAnchor.constraint(equalTo: status.bottomAnchor, constant: 6),
-			scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-			scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-		])
 	}
 
 	/// Forgets the earlier run.
@@ -138,14 +98,10 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 			.showTestResults()
 	}
 
-	/// Puts the keyboard focus on the list.
-	func focus() { view.window?.makeFirstResponder(outline) }
-
 	private func reload() {
 		defer { for handler in onOutcomeChange { handler() } }
 		rows = runs.filter { !$0.failures.isEmpty }
-		outline.reloadData()
-		outline.expandItem(nil, expandChildren: true)
+		reloadRows()
 		let old = status.stringValue
 		let count = runs.flatMap(\.failures).count { $0.failure != nil }
 		var parts: [String] = []
@@ -164,87 +120,49 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 
 	// MARK: Opening
 
-	@objc private func rowClicked(_ sender: Any?) {
-		guard outline.clickedRow >= 0 else { return }
-		openSelected(focusEditor: false)
-	}
-
-	@objc private func rowOpened(_ sender: Any?) { openSelected(focusEditor: true) }
-
-	func outlineViewSelectionDidChange(_ notification: Notification) {
-		if NSApp.currentEvent?.type == .keyDown { openSelected(focusEditor: false, record: false) }
-	}
-
-	private func openSelected(focusEditor: Bool, record: Bool = true) {
+	override func openSelected(focusEditor: Bool, record: Bool) {
 		guard let failure = (outline.item(atRow: outline.selectedRow) as? FailureItem)?.failure,
 		      let url = failure.file, let line = failure.line, FileManager.default.fileExists(atPath: url.path),
-		      let app = NSApp.delegate as? AppDelegate else { return }
-		if record { (view.window?.delegate as? DocumentWindow)?.recordJump() }
-		app.open(url, from: project)
-		guard let doc = FileDocument.document(for: url),
-		      let editor = doc.text.views.first(where: { $0.window?.isKeyWindow == true }) ?? doc.text.views.first else { return }
+		      let (doc, editor) = open(url, from: project, record: record) else { return }
 		// The file may have become shorter since the run.
-		let rope = doc.text.rope
-		let start = rope.byteOffset(of: Position(line: max(line - 1, 0), character: 0),
-		                            encoding: project.languageServers.positionEncoding)
-		editor.reveal(start..<start)
-		if focusEditor {
-			editor.window?.makeFirstResponder(editor)
-		} else {
-			DispatchQueue.main.async { [weak self] in
-				guard let self, let window = view.window else { return }
-				window.makeFirstResponder(outline)
-			}
-		}
+		let start = doc.text.rope.byteOffset(of: Position(line: max(line - 1, 0), character: 0),
+		                                     encoding: project.languageServers.positionEncoding)
+		reveal(start..<start, in: editor, focusEditor: focusEditor)
 	}
 
 	// MARK: Outline
 
-	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
-		if item == nil { return rows.count }
-		return (item as? RunItem)?.failures.count ?? 0
-	}
+	override var rowCount: Int { rows.count }
+	override func row(_ index: Int) -> any ResultRow { rows[index] }
 
-	func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
-		if let run = item as? RunItem { return run.failures[index] }
-		return rows[index]
-	}
-
-	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool { item is RunItem }
-
-	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
-		let id = NSUserInterfaceItemIdentifier(item is RunItem ? "RunRow" : "FailureRow")
-		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? FindInFiles.cell(id, icon: true)
-		let font = MinorMetrics.list.font
-		let secondary: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.secondaryLabelColor]
-		if let run = item as? RunItem {
+	override func cell(for row: any ResultRow) -> NSView? {
+		if let run = row as? RunItem {
+			let cell = cell("RunRow", icon: true)
 			cell.imageView?.image = NSImage(systemSymbolName: "checklist", accessibilityDescription: nil)
-			let text = NSMutableAttributedString(string: run.title,
-			                                     attributes: [.font: MinorMetrics.list.boldFont])
 			let count = run.failures.count { $0.failure != nil }
-			if count > 0 { text.append(NSAttributedString(string: "  ·  " + Strings.common.failureCount(count: count), attributes: secondary)) }
-			cell.textField?.attributedStringValue = text
-			cell.toolTip = nil
+			cell.textField?.attributedStringValue = Self.text(
+				run.title, bold: true, detail: count > 0 ? "  ·  " + Strings.common.failureCount(count: count) : "")
 			cell.setAccessibilityLabel(run.title)
-		} else if let item = item as? FailureItem {
-			let (symbol, label) = HoverController.severitySymbol(.error)
-			let color = EditorDiagnostic(range: 0..<0, severity: .error, message: "").color
-			cell.imageView?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)?
-				.withSymbolConfiguration(.init(paletteColors: [color]))
-			let failure = item.failure
-			let name = failure?.name ?? Strings.testResults.runFailed
-			let message = failure?.message.split(separator: "\n").first.map(String.init) ?? ""
-			let text = NSMutableAttributedString(string: name, attributes: [.font: font])
-			var detail = message.isEmpty ? "" : "  " + message
-			var place = ""
-			if let file = failure?.file, let line = failure?.line { place = file.lastPathComponent + ":" + String(line) }
-			// The place before the message, which may be cut off.
-			if !place.isEmpty { detail = "  " + place + detail }
-			text.append(NSAttributedString(string: detail, attributes: secondary))
-			cell.textField?.attributedStringValue = text
-			cell.toolTip = failure?.message
-			cell.setAccessibilityLabel([name, message, place].filter { !$0.isEmpty }.joined(separator: ", "))
+			return cell
 		}
+		guard let failure = (row as? FailureItem)?.failure else {
+			let cell = cell("FailureRow", icon: true)
+			_ = Self.showIcon(of: .error, in: cell)
+			cell.textField?.attributedStringValue = Self.text(Strings.testResults.runFailed, detail: "")
+			cell.toolTip = nil
+			cell.setAccessibilityLabel(Strings.testResults.runFailed)
+			return cell
+		}
+		let cell = cell("FailureRow", icon: true)
+		_ = Self.showIcon(of: .error, in: cell)
+		let message = failure.message.split(separator: "\n").first.map(String.init) ?? ""
+		var place = ""
+		if let file = failure.file, let line = failure.line { place = file.lastPathComponent + ":" + String(line) }
+		// The place before the message, which may be cut off.
+		let detail = [place, message].filter { !$0.isEmpty }.map { "  " + $0 }.joined()
+		cell.textField?.attributedStringValue = Self.text(failure.name, detail: detail)
+		cell.toolTip = failure.message
+		cell.setAccessibilityLabel([failure.name, message, place].filter { !$0.isEmpty }.joined(separator: ", "))
 		return cell
 	}
 }

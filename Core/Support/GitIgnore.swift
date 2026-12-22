@@ -44,6 +44,8 @@ nonisolated public struct GitIgnore: Sendable {
 
 	/// true = ignored, false = explicitly not ignored (`!`), nil = no pattern matches.
 	public func match(_ relativePath: String, isDirectory: Bool) -> Bool? {
+		// Most folders have no patterns, and a walk asks for every path in each of them.
+		guard !rules.isEmpty else { return nil }
 		let path = Array(relativePath.unicodeScalars)[...]
 		let name = path.lastIndex(of: "/").map { path[($0 + 1)...] } ?? path
 		for rule in rules.reversed() {

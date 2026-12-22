@@ -5,20 +5,19 @@ import MinorUI
 /// the language server and the PHP syntax check by file. Problems of open files follow their
 /// edits. Selecting one shows it in the editor, Return or a double click also moves the focus there.
 @MainActor
-final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
-	let view = NSView()
+final class ProblemsPanel: ResultsPanel {
 	private let project: Project
-	private let status = NSTextField(labelWithString: "")
-	private let outline = ResultsOutline()
 
-	private final class FileItem {
+	private final class FileItem: ResultRow {
 		let url: URL
 		let path: String
 		var problems: [ProblemItem] = []
 		init(_ url: URL, _ path: String) { self.url = url; self.path = path }
+		var childCount: Int { problems.count }
+		func child(_ index: Int) -> any ResultRow { problems[index] }
 	}
 
-	private final class ProblemItem {
+	private final class ProblemItem: ResultRow {
 		unowned let file: FileItem
 		let severity: EditorDiagnostic.Severity
 		let message: String
@@ -50,8 +49,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 
 	init(project: Project) {
 		self.project = project
-		super.init()
-		build()
+		super.init(label: Strings.panel.problems)
 		project.languageServers.onProblems.append { [weak self] in self?.scheduleReload() }
 		project.phpstan.onChange.append { [weak self] in self?.scheduleReload() }
 		observers.append(NotificationCenter.default.addObserver(forName: FileDocument.textDidChange, object: nil, queue: .main) { [weak self] note in
@@ -64,44 +62,6 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 			MainActor.assumeIsolated { self?.scheduleReload() }
 		})
 		reload()
-	}
-
-	private func build() {
-		status.textColor = .secondaryLabelColor
-		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-		status.lineBreakMode = .byTruncatingTail
-		status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-		let column = NSTableColumn(identifier: .init("problem"))
-		outline.addTableColumn(column)
-		outline.outlineTableColumn = column
-		outline.headerView = nil
-		outline.style = .plain
-		MinorMetrics.list.apply(to: outline)
-		outline.dataSource = self
-		outline.delegate = self
-		outline.target = self
-		outline.action = #selector(rowClicked(_:))
-		outline.doubleAction = #selector(rowOpened(_:))
-		outline.onReturn = { [weak self] in self?.openSelected(focusEditor: true) }
-		outline.setAccessibilityLabel(Strings.panel.problems)
-		let scroll = NSScrollView()
-		scroll.documentView = outline
-		scroll.hasVerticalScroller = true
-		scroll.autohidesScrollers = true
-		scroll.drawsBackground = false
-		for v in [status, scroll] as [NSView] {
-			v.translatesAutoresizingMaskIntoConstraints = false
-			view.addSubview(v)
-		}
-		NSLayoutConstraint.activate([
-			status.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
-			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			status.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8),
-			scroll.topAnchor.constraint(equalTo: status.bottomAnchor, constant: 6),
-			scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-			scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-		])
 	}
 
 	/// Reloads once after the current burst (a publish per file, typing).
@@ -161,8 +121,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		// Keep the selected problem selected.
 		let selected = (outline.item(atRow: outline.selectedRow) as? ProblemItem).map { ($0.file.url, $0.line, $0.message) }
 		files = byURL.values.sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
-		outline.reloadData()
-		outline.expandItem(nil, expandChildren: true)
+		reloadRows()
 		if let selected, let item = files.first(where: { $0.url == selected.0 })?.problems.first(where: { $0.line == selected.1 && $0.message == selected.2 }) {
 			outline.selectRowIndexes([outline.row(forItem: item)], byExtendingSelection: false)
 		}
@@ -212,7 +171,6 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 
 #if DEBUG
 	// Snapshot mode.
-	var statusText: String { status.stringValue }
 	var rowsForSnapshot: [String] {
 		(0..<outline.numberOfRows).map { row in
 			switch outline.item(atRow: row) {
@@ -226,18 +184,7 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 
 	// MARK: Opening
 
-	@objc private func rowClicked(_ sender: Any?) {
-		guard outline.clickedRow >= 0 else { return }
-		openSelected(focusEditor: false)
-	}
-
-	@objc private func rowOpened(_ sender: Any?) { openSelected(focusEditor: true) }
-
-	func outlineViewSelectionDidChange(_ notification: Notification) {
-		if NSApp.currentEvent?.type == .keyDown { openSelected(focusEditor: false, record: false) }
-	}
-
-	private func openSelected(focusEditor: Bool, record: Bool = true) {
+	override func openSelected(focusEditor: Bool, record: Bool) {
 		let problem: ProblemItem
 		switch outline.item(atRow: outline.selectedRow) {
 		case let p as ProblemItem: problem = p
@@ -246,72 +193,36 @@ final class ProblemsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 			problem = first
 		default: return
 		}
-		guard let app = NSApp.delegate as? AppDelegate else { return }
-		if record { (view.window?.delegate as? DocumentWindow)?.recordJump() }
-		app.open(problem.file.url, from: project)
-		guard let doc = FileDocument.document(for: problem.file.url),
-		      let editor = doc.text.views.first(where: { $0.window?.isKeyWindow == true }) ?? doc.text.views.first else { return }
-		let rope = doc.text.rope
+		guard let (doc, editor) = open(problem.file.url, from: project, record: record) else { return }
 		let start: Int
 		if let range = problem.range {
 			start = range.lowerBound
 		} else if let lsp = problem.lspRange {
-			start = rope.byteOffset(of: lsp.start, encoding: project.languageServers.positionEncoding)
+			start = doc.text.rope.byteOffset(of: lsp.start, encoding: project.languageServers.positionEncoding)
 		} else {
 			return
 		}
-		editor.reveal(start..<start)
-		if focusEditor {
-			editor.window?.makeFirstResponder(editor)
-		} else {
-			DispatchQueue.main.async { [weak self] in
-				guard let self, let window = view.window else { return }
-				window.makeFirstResponder(outline)
-			}
-		}
+		reveal(start..<start, in: editor, focusEditor: focusEditor)
 	}
 
 	// MARK: Outline
 
-	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
-		if item == nil { return files.count }
-		return (item as? FileItem)?.problems.count ?? 0
-	}
+	override var rowCount: Int { files.count }
+	override func row(_ index: Int) -> any ResultRow { files[index] }
 
-	func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
-		if let f = item as? FileItem { return f.problems[index] }
-		return files[index]
-	}
-
-	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool { item is FileItem }
-
-	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
-		let id = NSUserInterfaceItemIdentifier(item is FileItem ? "FileRow" : "ProblemRow")
-		let cell = outlineView.makeView(withIdentifier: id, owner: self) as? NSTableCellView ?? FindInFiles.cell(id, icon: true)
-		let font = MinorMetrics.list.font
-		if let f = item as? FileItem {
-			if let image = cell.imageView { FileIcon.show(f.url.lastPathComponent, in: image) }
-			let text = NSMutableAttributedString(string: f.url.lastPathComponent, attributes: [.font: MinorMetrics.list.boldFont])
-			let folder = (f.path as NSString).deletingLastPathComponent
-			let rest = (folder.isEmpty ? "" : "  " + folder) + "  ·  " + Strings.common.problemCount(count: f.problems.count)
-			text.append(NSAttributedString(string: rest, attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
-			cell.textField?.attributedStringValue = text
-			cell.toolTip = nil
-			cell.setAccessibilityLabel(f.path)
-		} else if let p = item as? ProblemItem {
-			let (symbol, label) = HoverController.severitySymbol(p.severity)
-			let color = EditorDiagnostic(range: 0..<0, severity: p.severity, message: "").color
-			cell.imageView?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)?
-				.withSymbolConfiguration(.init(paletteColors: [color]))
-			let message = p.message.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? p.message
-			let text = NSMutableAttributedString(string: message, attributes: [.font: font])
-			var detail = "  " + Strings.problems.lineColumn(line: p.line, column: p.column)
-			if let source = p.source, !source.isEmpty { detail = "  " + source + detail }
-			text.append(NSAttributedString(string: detail, attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
-			cell.textField?.attributedStringValue = text
-			cell.toolTip = p.message
-			cell.setAccessibilityLabel(label + ", " + p.message + ", " + Strings.problems.lineColumn(line: p.line, column: p.column))
+	override func cell(for row: any ResultRow) -> NSView? {
+		if let f = row as? FileItem {
+			return fileCell(path: f.path, count: Strings.common.problemCount(count: f.problems.count))
 		}
+		guard let p = row as? ProblemItem else { return nil }
+		let cell = cell("ProblemRow", icon: true)
+		let label = Self.showIcon(of: p.severity, in: cell)
+		let message = p.message.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? p.message
+		let place = Strings.problems.lineColumn(line: p.line, column: p.column)
+		let source = p.source.flatMap { $0.isEmpty ? nil : "  " + $0 } ?? ""
+		cell.textField?.attributedStringValue = Self.text(message, detail: source + "  " + place)
+		cell.toolTip = p.message
+		cell.setAccessibilityLabel(label + ", " + p.message + ", " + place)
 		return cell
 	}
 }

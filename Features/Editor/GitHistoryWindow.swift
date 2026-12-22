@@ -1,13 +1,10 @@
 import AppKit
-import MinorUI
 
 /// Git › History…: the commits that changed a file, newest first, with the change of the
 /// selected one. Shown for the file open in the editor. Git › Repository History… lists all
 /// the commits of the repository the file is in.
 @MainActor
-final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate {
-	let window: NSWindow
-	var onClose: (() -> Void)?
+final class GitHistoryWindow: ListDetailWindow {
 	private let file: URL
 	private let wholeRepository: Bool
 	private(set) var commits: [GitCommit] = []
@@ -18,78 +15,17 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 	private var git: GitTool?
 	private var root: URL?
 	private var path: String?
-	private var token = 0
-	private let table = NSTableView()
-	private let detail: NSTextView
-	private let emptyLabel = NSTextField(wrappingLabelWithString: Strings.git.noHistory)
-
-	static let dateFormat: DateFormatter = {
-		let f = DateFormatter()
-		f.dateStyle = .medium
-		f.timeStyle = .short
-		return f
-	}()
 
 	init(file: URL, wholeRepository: Bool = false, pageSize: Int = 300) {
 		self.pageSize = pageSize
 		self.file = file
 		self.wholeRepository = wholeRepository
-		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 980, height: 620),
-		                  styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-		let scroll = DiffTextView.scrollableTextView()
-		detail = scroll.documentView as? NSTextView ?? NSTextView()
-		super.init()
-		detail.isEditable = false
-		detail.textContainerInset = NSSize(width: 6, height: 8)
-		detail.setAccessibilityLabel(Strings.compare.comparison)
-
-		table.addTableColumn(NSTableColumn(identifier: .init("commit")))
-		table.headerView = nil
-		table.style = .sourceList
-		MinorMetrics.twoLineList.apply(to: table)
-		table.dataSource = self
-		table.delegate = self
-		table.setAccessibilityLabel(Strings.git.history)
-		let list = NSScrollView()
-		list.documentView = table
-		list.hasVerticalScroller = true
-		list.autohidesScrollers = true
-		list.drawsBackground = false
-
-		let split = NSSplitView()
-		split.isVertical = true
-		split.dividerStyle = .thin
-		split.addArrangedSubview(list)
-		split.addArrangedSubview(scroll)
-		split.setHoldingPriority(.defaultHigh, forSubviewAt: 0)
-		list.widthAnchor.constraint(greaterThanOrEqualToConstant: 240).isActive = true
-		emptyLabel.textColor = .secondaryLabelColor
-		emptyLabel.alignment = .center
+		super.init(title: wholeRepository ? Strings.git.repositoryHistory : file.lastPathComponent,
+		           subtitle: wholeRepository ? "" : Strings.git.history, label: Strings.git.history,
+		           empty: wholeRepository ? Strings.git.noRepositoryHistory : Strings.git.noHistory, listWidth: 240)
 		emptyLabel.isHidden = true
-
-		let content = NSView()
-		for view in [split, emptyLabel] as [NSView] {
-			view.translatesAutoresizingMaskIntoConstraints = false
-			content.addSubview(view)
-		}
-		NSLayoutConstraint.activate([
-			split.leadingAnchor.constraint(equalTo: content.leadingAnchor),
-			split.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-			split.topAnchor.constraint(equalTo: content.topAnchor),
-			split.bottomAnchor.constraint(equalTo: content.bottomAnchor),
-			emptyLabel.centerXAnchor.constraint(equalTo: content.centerXAnchor),
-			emptyLabel.centerYAnchor.constraint(equalTo: content.centerYAnchor),
-			emptyLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 420),
-		])
-		window.contentView = content
-		split.setPosition(320, ofDividerAt: 0)
-		if wholeRepository { emptyLabel.stringValue = Strings.git.noRepositoryHistory }
-		window.title = wholeRepository ? Strings.git.repositoryHistory : file.lastPathComponent
-		window.subtitle = wholeRepository ? "" : Strings.git.history
-		window.isReleasedWhenClosed = false
-		window.delegate = self
-		window.center()
-		window.makeKeyAndOrderFront(nil)
+		layOut(divider: 320)
+		show()
 		load()
 	}
 
@@ -151,54 +87,24 @@ final class GitHistoryWindow: NSObject, NSWindowDelegate, NSTableViewDataSource,
 		}
 	}
 
-	private func showSelected() {
-		token += 1
-		let current = token
-		guard commits.indices.contains(table.selectedRow), let git, let root else { return detail.string = "" }
-		let hash = commits[table.selectedRow].hash
-		let path = path
-		Task {
-			let text = await Task.detached(priority: .userInitiated) { try? git.show(hash, path: path, in: root).get() }.value
-			guard current == token else { return }
-			detail.textStorage?.setAttributedString(DiffText.patch(text ?? ""))
-			detail.scrollToBeginningOfDocument(nil)
-		}
+	override func showSelected() {
+		guard commits.indices.contains(table.selectedRow), let root else { return clearDetail() }
+		let hash = commits[table.selectedRow].hash, path = path
+		showPatch { try? $0.show(hash, path: path, in: root).get() }
 	}
-
-	func windowWillClose(_ notification: Notification) { onClose?() }
 
 	// MARK: Table
 
-	func numberOfRows(in tableView: NSTableView) -> Int { commits.count }
+	override var rowCount: Int { commits.count }
 
-	func tableViewSelectionDidChange(_ notification: Notification) { showSelected() }
-
+	// The selector is spelled out: Swift derives another one for a method the superclass does not have.
+	@objc(tableView:didAddRowView:forRow:)
 	func tableView(_ tableView: NSTableView, didAdd rowView: NSTableRowView, forRow row: Int) {
 		if row == commits.count - 1 { loadMore() }
 	}
 
-	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+	override func cell(row: Int) -> NSView? {
 		let commit = commits[row]
-		let subject = NSTextField(labelWithString: commit.subject)
-		subject.font = MinorMetrics.twoLineList.font
-		subject.lineBreakMode = .byTruncatingTail
-		let info = NSTextField(labelWithString: "\(commit.author) · \(Self.dateFormat.string(from: commit.date)) · \(commit.shortHash)")
-		info.font = MinorMetrics.detailFont
-		info.textColor = .secondaryLabelColor
-		info.lineBreakMode = .byTruncatingTail
-		let stack = NSStackView(views: [subject, info])
-		stack.orientation = .vertical
-		stack.alignment = .leading
-		stack.spacing = 1
-		let cell = NSTableCellView()
-		stack.translatesAutoresizingMaskIntoConstraints = false
-		cell.addSubview(stack)
-		NSLayoutConstraint.activate([
-			stack.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 6),
-			stack.trailingAnchor.constraint(lessThanOrEqualTo: cell.trailingAnchor, constant: -6),
-			stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-		])
-		cell.textField = subject
-		return cell
+		return Self.cell(commit.subject, "\(commit.author) · \(Self.dateFormat.string(from: commit.date)) · \(commit.shortHash)")
 	}
 }

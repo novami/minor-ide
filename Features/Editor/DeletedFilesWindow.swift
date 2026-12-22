@@ -15,13 +15,6 @@ final class DeletedFilesWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 	private let restoreButton = NSButton()
 	private let emptyLabel = NSTextField(wrappingLabelWithString: Strings.localHistory.noDeletedFiles)
 
-	private static let dateFormat: DateFormatter = {
-		let f = DateFormatter()
-		f.dateStyle = .medium
-		f.timeStyle = .short
-		return f
-	}()
-
 	init(folder: URL) {
 		self.folder = folder.standardizedFileURL
 		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 460),
@@ -92,7 +85,7 @@ final class DeletedFilesWindow: NSObject, NSWindowDelegate, NSTableViewDataSourc
 		if tableColumn?.identifier.rawValue == "path" {
 			text = String(file.path.dropFirst(folder.path.count + 1))
 		} else {
-			text = Self.dateFormat.string(from: file.newest.date)
+			text = ListDetailWindow.dateFormat.string(from: file.newest.date)
 		}
 		let field = NSTextField(labelWithString: text)
 		field.font = MinorMetrics.list.font

@@ -99,7 +99,12 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 			self?.processEnded(Int(finished.terminationStatus))
 		}
 		do { try process.run() } catch { throw Failure(message: error.localizedDescription) }
-		lock.withLock { self.process = process }
+		let stopped = lock.withLock {
+			self.process = process
+			return closed
+		}
+		// Stopped while the program was starting: nobody else would end it.
+		if stopped { process.terminate() }
 	}
 
 	private func processEnded(_ code: Int) {
@@ -166,8 +171,6 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 			let client = accept(descriptor, nil, nil)
 			guard client >= 0 else { continue }
 			_ = fcntl(client, F_SETFD, FD_CLOEXEC)
-			var noSignal: Int32 = 1
-			setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &noSignal, socklen_t(MemoryLayout<Int32>.size))
 			let taken = lock.withLock { () -> Connection? in
 				guard connection == nil, !closed else { return nil }
 				let new = Connection(descriptor: client, session: self)
@@ -412,10 +415,9 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 
 	/// The socket of one program: reads packets, matches answers to the commands waiting for them.
 	fileprivate final class Connection: @unchecked Sendable {
-		private let descriptor: Int32
+		private let socket: StreamSocket
 		private weak var session: XdebugSession?
 		private let lock = NSLock()
-		private let writing = NSLock()
 		private var waiting: [Int: CheckedContinuation<DBGp.Node, Error>] = [:]
 		private var counter = 0
 		private var open = true
@@ -423,7 +425,7 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 		private var breakpointIDs: [String: [String]] = [:]
 
 		init(descriptor: Int32, session: XdebugSession) {
-			self.descriptor = descriptor
+			socket = StreamSocket(descriptor)
 			self.session = session
 		}
 
@@ -443,13 +445,10 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 
 		private func read() {
 			var buffer = Data()
-			var chunk = [UInt8](repeating: 0, count: 65_536)
 			var initialized = false
-			while true {
-				let count = Darwin.read(descriptor, &chunk, chunk.count)
-				if count <= 0 { break }
-				buffer.append(chunk, count: count)
-				guard let packets = DBGp.packets(from: &buffer) else { break }
+			socket.read { data in
+				buffer.append(data)
+				guard let packets = DBGp.packets(from: &buffer) else { return false }
 				for packet in packets {
 					guard let node = DBGp.parse(packet) else { continue }
 					if !initialized, node.name == "init" {
@@ -461,8 +460,9 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 						continuation?.resume(returning: node)
 					}
 				}
+				return true
 			}
-			closeAndFail()
+			failWaiting()
 			session?.connectionClosed(self)
 		}
 
@@ -476,7 +476,7 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 				}
 				guard let id else { return continuation.resume(throwing: Failure(message: Strings.debug.connectionClosed)) }
 				let bytes = DBGp.command(name, id: id, arguments.map { (flag: $0.0, value: $0.1) }, data: data)
-				if !write(bytes) {
+				if !socket.write(bytes) {
 					let lost = lock.withLock { waiting.removeValue(forKey: id) }
 					lost?.resume(throwing: Failure(message: Strings.debug.connectionClosed))
 				}
@@ -489,40 +489,22 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 				counter += 1
 				return counter
 			}
-			_ = write(DBGp.command(name, id: id))
-		}
-
-		private func write(_ bytes: Data) -> Bool {
-			writing.withLock {
-				var sent = 0
-				while sent < bytes.count {
-					let count = bytes.withUnsafeBytes { raw in
-						raw.baseAddress.map { Darwin.write(descriptor, $0 + sent, bytes.count - sent) } ?? -1
-					}
-					if count <= 0 { return false }
-					sent += count
-				}
-				return true
-			}
+			_ = socket.write(DBGp.command(name, id: id))
 		}
 
 		func close() {
-			let wasOpen = lock.withLock { () -> Bool in
-				defer { open = false }
-				return open
-			}
+			lock.withLock { open = false }
 			// Ends the blocked read, which then cleans up.
-			if wasOpen { shutdown(descriptor, SHUT_RDWR) }
+			socket.shut()
 		}
 
-		private func closeAndFail() {
+		private func failWaiting() {
 			let pending = lock.withLock { () -> [CheckedContinuation<DBGp.Node, Error>] in
 				open = false
 				defer { waiting = [:] }
 				return Array(waiting.values)
 			}
 			for continuation in pending { continuation.resume(throwing: Failure(message: Strings.debug.connectionClosed)) }
-			Darwin.close(descriptor)
 		}
 	}
 }

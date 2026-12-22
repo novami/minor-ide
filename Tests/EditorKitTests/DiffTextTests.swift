@@ -34,14 +34,16 @@ final class DiffTextTests: XCTestCase {
 
 	/// The technical header is gone, only lines of a hunk are changes and have numbers.
 	func testPatch() {
-		XCTAssertEqual(lines(DiffText.patch(patch)), [
+		let expected = [
 			"- |- a list in the message",
 			"- |q.sql",
 			"- |@@ -4,2 +4,2 @@",
 			"removed 4|-- old comment",
 			"added 4|SELECT name FROM t;",
 			"- 5/5|end",
-		])
+		]
+		XCTAssertEqual(lines(DiffText.patch(patch)), expected)
+		XCTAssertEqual(lines(DiffText.patch(patch.replacingOccurrences(of: "\n", with: "\r\n"))), expected)
 		XCTAssertEqual(DiffText.fileName("diff --git a/old.txt b/new.txt"), "old.txt → new.txt")
 	}
 

@@ -34,7 +34,7 @@ enum DiffText {
 		var lines: [Line] = []
 		var inFile = false, inHunk = false
 		var old: Int?, new: Int?
-		for raw in patch.split(separator: "\n", omittingEmptySubsequences: false) {
+		for raw in patch.textLines {
 			if raw.hasPrefix("diff --") {
 				(inFile, inHunk) = (true, false)
 				lines.append(Line(text: fileName(raw), kind: .file))

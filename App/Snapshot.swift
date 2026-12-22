@@ -23,6 +23,8 @@ import AppKit
 //        MINORIDE_XDEBUG=1|2 with --snapshot <png> <folder> saves the Xdebug section after its checks (2 also verifies)
 //        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
 //        MINORIDE_QUICKOPEN_MODE=symbols|actions|everything uses Go to Symbol or Find Action instead
+//        MINORIDE_PANEL=problems|outline|hierarchy|usages with --snapshot <png> <folder> and MINORIDE_OPEN shows
+//        that section for the file
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
 
 extension AppDelegate {
@@ -278,15 +280,19 @@ extension AppDelegate {
 	}
 
 	/// MINORIDE_GIT=<changed file at the root of a repository> opens Repository History, Interactive
-	/// Rebase and Include Parts in Commit and saves them as <png>-log.png, -rebase.png and -hunks.png.
+	/// Rebase, Cherry-Pick (from its other branches) and Stashes and saves them as <png>-log.png,
+	/// -rebase.png, -pick.png and -stash.png.
 	private func snapshotGitWindows(of file: URL, to path: String) {
 		// Controls drawn into a bitmap have no window behind them, dark text on nothing stays readable.
 		NSApp.appearance = NSAppearance(named: .aqua)
 		let root = file.deletingLastPathComponent()
 		let history = GitHistoryWindow(file: file, wholeRepository: true)
 		let rebase = RebaseWindow(root: root, branch: "main", upstream: nil, count: 3)
+		let heads = (try? FileManager.default.contentsOfDirectory(atPath: root.path + "/.git/refs/heads")) ?? []
+		let picker = CherryPickWindow(root: root, current: "main", branches: heads.filter { $0 != "main" }.sorted())
+		let stashes = StashWindow(root: root)
 		RunLoop.main.run(until: Date().addingTimeInterval(8))
-		for (window, name) in [(history.window, "log"), (rebase.window, "rebase")] {
+		for (window, name) in [(history.window, "log"), (rebase.window, "rebase"), (picker.window, "pick"), (stashes.window, "stash")] {
 			window.displayIfNeeded()
 			guard let content = window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { continue }
 			content.cacheDisplay(in: content.bounds, to: rep)
@@ -322,6 +328,21 @@ extension AppDelegate {
 				RunLoop.main.run(until: Date().addingTimeInterval(0.1))
 				print("find in project:", project.findInFiles.statusText)
 				for row in project.findInFiles.rowsForSnapshot.prefix(12) { print("  ", row) }
+			}
+			if let section = ProcessInfo.processInfo.environment["MINORIDE_PANEL"], let doc = documents.last, let project = doc.project {
+				RunLoop.main.run(until: Date().addingTimeInterval(2)) // the index
+				switch section {
+				case "problems": doc.showProblems(nil)
+				case "outline": doc.showOutline(nil)
+				case "hierarchy": doc.showTypeHierarchy(nil)
+				default:
+					doc.showProblems(nil)
+					doc.bottomPanel?.select(PanelView.usagesSection)
+					let rope = doc.editor.rope
+					let found = doc.url.map { [NavigationTarget(url: $0, bytes: rope.lineRange(0), in: rope)] }
+					project.usages.show("sample") { found }
+				}
+				RunLoop.main.run(until: Date().addingTimeInterval(1))
 			}
 			// MINORIDE_XDEBUG=1 opens the Xdebug section and waits for its checks (verify with =2).
 			if let mode = ProcessInfo.processInfo.environment["MINORIDE_XDEBUG"], let doc = documents.last, let project = doc.project {

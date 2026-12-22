@@ -11,6 +11,8 @@ struct TerminalParser {
 	private var state = State.ground
 	private var utf8Left = 0
 	private var utf8Value: UInt32 = 0
+	/// The smallest character that needs as many bytes as the one being read.
+	private var utf8Least: UInt32 = 0
 	private var params: [Int] = []
 	private var colon: [Bool] = []
 	private var current: Int?
@@ -76,7 +78,11 @@ struct TerminalParser {
 			if b & 0xC0 == 0x80 {
 				utf8Value = utf8Value << 6 | UInt32(b & 0x3F)
 				utf8Left -= 1
-				if utf8Left == 0 { screen.put(Unicode.Scalar(utf8Value) == nil ? 0xFFFD : utf8Value) }
+				if utf8Left == 0 {
+					// Written longer than needed it may hide a control character in the text to copy.
+					let valid = utf8Value >= utf8Least && Unicode.Scalar(utf8Value) != nil
+					screen.put(valid ? utf8Value : 0xFFFD)
+				}
 				return
 			}
 			utf8Left = 0
@@ -84,9 +90,9 @@ struct TerminalParser {
 		}
 		switch b {
 		case 0x20...0x7E: screen.put(UInt32(b))
-		case 0xC2...0xDF: (utf8Left, utf8Value) = (1, UInt32(b & 0x1F))
-		case 0xE0...0xEF: (utf8Left, utf8Value) = (2, UInt32(b & 0x0F))
-		case 0xF0...0xF4: (utf8Left, utf8Value) = (3, UInt32(b & 0x07))
+		case 0xC2...0xDF: (utf8Left, utf8Value, utf8Least) = (1, UInt32(b & 0x1F), 0x80)
+		case 0xE0...0xEF: (utf8Left, utf8Value, utf8Least) = (2, UInt32(b & 0x0F), 0x800)
+		case 0xF0...0xF4: (utf8Left, utf8Value, utf8Least) = (3, UInt32(b & 0x07), 0x10000)
 		case 0x80...0xFF: screen.put(0xFFFD)
 		default: control(b, screen)
 		}

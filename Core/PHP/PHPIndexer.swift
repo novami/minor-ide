@@ -130,6 +130,7 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 
 	private func apply(_ absolute: [String]) {
 		var needsSync = false
+		var gone: Set<Substring> = []
 		for changed in absolute {
 			if isStopped { return }
 			guard let path = paths.relative(changed), !path.isEmpty,
@@ -140,7 +141,7 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 			}
 			var info = stat()
 			if stat(changed, &info) != 0 {
-				removeTree(path)
+				if stamps[path] != nil { forget(path) } else { gone.insert(path[...]) }
 			} else if info.st_mode & S_IFMT == S_IFDIR {
 				// New or renamed folders. Build output in ignored ones does not matter.
 				if autoload.touches(path) || !paths.isIgnored(folder: path) { needsSync = true }
@@ -150,6 +151,8 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 				forget(path)
 			}
 		}
+		// Removed folders with everything below them, in one pass.
+		if !gone.isEmpty { for file in stamps.keys.filter({ PathIndex.isInside($0, gone) }) { forget(file) } }
 		notify()
 		guard needsSync, !syncPending else { return }
 		syncPending = true
@@ -179,13 +182,6 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		guard stamps.removeValue(forKey: path) != nil else { return }
 		index.remove(path)
 		changedIndex = true
-	}
-
-	/// A removed file, or a removed folder with everything below it.
-	private func removeTree(_ path: String) {
-		if stamps[path] != nil { return forget(path) }
-		let prefix = path + "/"
-		for file in stamps.keys.filter({ $0.hasPrefix(prefix) }) { forget(file) }
 	}
 
 	/// PHP files below an autoload folder. The folder may be a link (a path repository).
