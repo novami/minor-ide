@@ -14,6 +14,7 @@ import AppKit
 	private var zoomed = false
 	private var fullScreen = false
 	private var enterFullScreen = false
+	private var zoomAfterShow = false
 
 	init(_ window: NSWindow, name: String) {
 		self.window = window
@@ -47,14 +48,21 @@ import AppKit
 		if !resizable { placement.frame.size = window.frame.size } // its content sets the size
 		window.setFrame(placement.frame(on: Self.displays), display: false)
 		normal = window.frame
-		if placement.zoomed && resizable { window.zoom(nil) }
-		zoomed = window.isZoomed
+		// Zooming a window that is not on screen yet does not take, so it waits for `finishRestore`.
+		zoomAfterShow = placement.zoomed && resizable && !placement.fullScreen
+		zoomed = zoomAfterShow
 		enterFullScreen = placement.fullScreen && resizable
 		return true
 	}
 
 	/// After the window is on screen: back to full screen if it was.
 	func finishRestore() {
+		if zoomAfterShow, let window {
+			zoomAfterShow = false
+			if !window.isZoomed { window.zoom(nil) }
+			zoomed = window.isZoomed
+			save()
+		}
 		guard enterFullScreen, let window, !window.styleMask.contains(.fullScreen) else { return }
 		enterFullScreen = false
 		// Right after ordering front the transition can stall halfway.
