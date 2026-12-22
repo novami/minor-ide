@@ -407,18 +407,37 @@ extension AppDelegate {
 				}
 				RunLoop.main.run(until: Date().addingTimeInterval(1))
 			}
-			// MINORIDE_FORMAT=1 formats the opened file and prints it, =setup saves the setup dialog as <png>-setup.png.
+			// MINORIDE_FORMAT=1 formats the opened file and prints it, =setup saves the setup dialog as <png>-setup.png,
+			// =delete the Safe Delete dialog for the name at MINORIDE_CARET=<byte>.
 			if let mode = ProcessInfo.processInfo.environment["MINORIDE_FORMAT"], let doc = documents.last {
-				if mode == "setup" {
+				if mode == "setup" || mode == "delete" {
 					NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
 					try? doc.project?.setTrusted(true)
+				}
+				if mode == "setup" {
 					doc.setUpPHPFormatter(nil)
+				} else if mode == "delete" {
+					let caret = ProcessInfo.processInfo.environment["MINORIDE_CARET"].flatMap(Int.init) ?? 0
+					doc.editor.reveal(caret..<caret)
+					doc.safeDelete(nil)
 				} else {
 					doc.formatCode(nil)
 				}
 				RunLoop.main.run(until: Date().addingTimeInterval(2))
 				if let sheet = doc.window.attachedSheet, let content = sheet.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+					// The system draws the background of a dialog outside its views.
+					NSGraphicsContext.saveGraphicsState()
+					NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+					NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+						NSColor.windowBackgroundColor.setFill()
+						content.bounds.fill()
+					}
+					NSGraphicsContext.restoreGraphicsState()
 					content.cacheDisplay(in: content.bounds, to: rep)
+					func images(_ view: NSView) -> [NSImageView] { (view as? NSImageView).map { [$0] } ?? view.subviews.flatMap(images) }
+					print("dialog", type(of: sheet), "background", sheet.backgroundColor ?? .clear, "opaque", sheet.isOpaque,
+					      "effects", sheet.contentView?.superview?.subviews.map { String(describing: type(of: $0)) } ?? [],
+					      "images", images(content).map { "\($0.image?.name() ?? "unnamed") \($0.frame.size) hidden \($0.isHiddenOrHasHiddenAncestor)" })
 					try? rep.representation(using: .png, properties: [:])?
 						.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-setup.png")))
 				}
