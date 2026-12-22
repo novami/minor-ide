@@ -1233,6 +1233,11 @@ nonisolated extension L10n {
 			"title": "Stashes"
 		},
 		"statusBar": {
+			"allWithExtension": "All .{fileExtension} Files",
+			"byFileName": "By File Name",
+			"language": "Language",
+			"onlyThisFile": "Only This File",
+			"treatAs": "Treat as {language}?",
 			"cursorCount": {
 				"one": "{count} cursor",
 				"other": "{count} cursors"
@@ -2483,6 +2488,8 @@ nonisolated public enum Strings {
 		public static var title: String { L10n.string("stash.title") }
 	}
 	nonisolated public enum statusBar {
+		public static func allWithExtension(fileExtension: some CustomStringConvertible) -> String { L10n.string("statusBar.allWithExtension", ["fileExtension": .text(String(describing: fileExtension))]) }
+		public static var byFileName: String { L10n.string("statusBar.byFileName") }
 		public static func cursorCount(count: Int) -> String { L10n.string("statusBar.cursorCount", count: count) }
 		public static func detachedHead(commit: some CustomStringConvertible) -> String { L10n.string("statusBar.detachedHead", ["commit": .text(String(describing: commit))]) }
 		public static var encodingHint: String { L10n.string("statusBar.encodingHint") }
@@ -2491,9 +2498,11 @@ nonisolated public enum Strings {
 		public static var goplsStopped: String { L10n.string("statusBar.goplsStopped") }
 		public static func indentSpaces(size: some CustomStringConvertible) -> String { L10n.string("statusBar.indentSpaces", ["size": .text(String(describing: size))]) }
 		public static var installingGopls: String { L10n.string("statusBar.installingGopls") }
+		public static var language: String { L10n.string("statusBar.language") }
 		public static var largeFileReadOnly: String { L10n.string("statusBar.largeFileReadOnly") }
 		public static func lineColumn(line: some CustomStringConvertible, column: some CustomStringConvertible) -> String { L10n.string("statusBar.lineColumn", ["line": .text(String(describing: line)), "column": .text(String(describing: column))]) }
 		public static func mixedLineEndings(lineEnding: some CustomStringConvertible) -> String { L10n.string("statusBar.mixedLineEndings", ["lineEnding": .text(String(describing: lineEnding))]) }
+		public static var onlyThisFile: String { L10n.string("statusBar.onlyThisFile") }
 		public static var readOnly: String { L10n.string("statusBar.readOnly") }
 		public static var restrictedMode: String { L10n.string("statusBar.restrictedMode") }
 		public static var restrictedModeHint: String { L10n.string("statusBar.restrictedModeHint") }
@@ -2502,6 +2511,7 @@ nonisolated public enum Strings {
 		public static var statusBar: String { L10n.string("statusBar.statusBar") }
 		public static func tabWidthValue(width: some CustomStringConvertible) -> String { L10n.string("statusBar.tabWidthValue", ["width": .text(String(describing: width))]) }
 		public static func tabsWithWidth(width: some CustomStringConvertible) -> String { L10n.string("statusBar.tabsWithWidth", ["width": .text(String(describing: width))]) }
+		public static func treatAs(language: some CustomStringConvertible) -> String { L10n.string("statusBar.treatAs", ["language": .text(String(describing: language))]) }
 		public static var undecodableReadOnly: String { L10n.string("statusBar.undecodableReadOnly") }
 	}
 	nonisolated public enum syntax {

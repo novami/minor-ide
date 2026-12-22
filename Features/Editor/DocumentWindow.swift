@@ -26,6 +26,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	private var panels: (side: NSSplitViewItem, inspector: NSSplitViewItem, bottom: NSSplitViewItem)?
 	/// The project's name in the toolbar of a project window.
 	let titleLabel = NSTextField(labelWithString: "")
+	/// The branch in the toolbar of a project window.
+	let branchButton = NSButton()
 	private var panelSplitViews: [NSSplitView] = []
 	private var bottomPanel: PanelView?
 	private var rightPanel: PanelView?
@@ -186,8 +188,13 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			}
 			self?.updateTrustBanner()
 			self?.statusBar.update()
+			self?.updateBranchButton()
 		}
-		project?.onGitHeadChange.append { [weak self] in self?.statusBar.updateGitHead() }
+		project?.onGitHeadChange.append { [weak self] in
+			self?.updateBranchButton()
+			self?.window.toolbar?.validateVisibleItems()
+		}
+		project?.testResults.onOutcomeChange.append { [weak self] in self?.updateTestsButton() }
 		project?.languageServers.onUpdate.append { [weak self] in self?.statusBar.updateLanguageServer() }
 		statusBar.updateLanguageServer()
 		if let problems = project?.problems {
@@ -745,7 +752,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		return rope.byteOffset(ofUTF16: units)
 	}
 
-	/// The branch button of the status bar: the menu of the Git panel.
+	/// The branch button of the toolbar: the menu of the Git panel.
 	func showBranches(from anchor: NSView) {
 		guard let project, project.isTrusted else { return }
 		showGitChanges(nil)
@@ -1347,7 +1354,9 @@ extension DocumentWindow {
 	func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 		project == nil ? [.flexibleSpace, Self.findItem]
 			: [Self.titleItem, .flexibleSpace, Self.renameProjectItem, .toggleSidebar, // buttons at the sidebar's right edge
-			   .sidebarTrackingSeparator, .flexibleSpace, Self.findItem,
+			   .sidebarTrackingSeparator, Self.backItem, Self.forwardItem, Self.branchItem, .flexibleSpace,
+			   Self.runItem, Self.testsItem, Self.fetchItem, Self.pullItem, Self.pushItem, Self.commitItem,
+			   Self.formatItem, Self.findItem,
 			   Self.rightSeparatorItem, .flexibleSpace, Self.rightPanelItem]
 	}
 
@@ -1394,7 +1403,8 @@ extension DocumentWindow {
 			item.isBordered = true
 			return item
 		}
-		guard id == Self.findItem else { return nil }
+		if id == Self.branchItem { return branchToolbarItem() }
+		guard id == Self.findItem else { return actionItem(id) }
 		let item = NSToolbarItem(itemIdentifier: id)
 		item.label = Strings.common.find
 		item.toolTip = Strings.common.find

@@ -1,13 +1,15 @@
 import AppKit
 
-/// Bar under the editor (plan: UX › Stavový řádek): Restricted Mode, Git branch, problems and cursor
+/// Bar under the editor (plan: UX › Stavový řádek): Restricted Mode, the path to the caret, problems and cursor
 /// position on the left, each a button. Language, line endings, indentation and encoding (each a menu
 /// that changes it) on the right. Shows the focused pane's file.
 @MainActor
 final class StatusBar: NSView {
-	weak var owner: DocumentWindow?
+	weak var owner: DocumentWindow? {
+		didSet { path.owner = owner }
+	}
 	private let position = StatusBar.button()
-	private let language = NSTextField(labelWithString: "")
+	private let language = StatusBar.popUp(Strings.statusBar.language)
 	private let readOnly = NSTextField(labelWithString: Strings.statusBar.readOnly)
 	private let lineEnding = StatusBar.popUp(Strings.settings.lineEndings.titleCased)
 	private let indentation = StatusBar.popUp(Strings.format.indentation)
@@ -17,12 +19,7 @@ final class StatusBar: NSView {
 	private let languageServer = NSButton()
 	/// Shows or hides the bottom panel (project windows only). Lit while it is shown.
 	private let bottomPanel = NSButton()
-	/// Checked-out Git branch (trusted project in a repository only).
-	private let branch: NSButton = {
-		let button = PointingButton()
-		StatusBar.style(button)
-		return button
-	}()
+	private let path = PathBar()
 	/// Errors and warnings of the project, hidden when there are none.
 	private let problems = StatusBar.button()
 	private var updatePending = false
@@ -31,7 +28,7 @@ final class StatusBar: NSView {
 		super.init(frame: .zero)
 		let separator = NSBox()
 		separator.boxType = .separator
-		for label in [language, readOnly] {
+		for label in [readOnly] {
 			label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 			label.textColor = .secondaryLabelColor
 			label.lineBreakMode = .byTruncatingTail
@@ -60,12 +57,6 @@ final class StatusBar: NSView {
 		bottomPanel.isHidden = true
 		setBottomPanelShown(false)
 
-		branch.image = NSImage(systemSymbolName: "arrow.triangle.branch", accessibilityDescription: nil)
-		branch.target = self
-		branch.action = #selector(showBranches(_:))
-		branch.isHidden = true
-		branch.setContentCompressionResistancePriority(.defaultLow + 1, for: .horizontal)
-
 		languageServer.isBordered = false
 		languageServer.controlSize = .small
 		languageServer.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
@@ -83,7 +74,7 @@ final class StatusBar: NSView {
 		let space = NSView()
 		space.setContentHuggingPriority(.init(1), for: .horizontal)
 		space.setContentCompressionResistancePriority(.init(1), for: .horizontal)
-		let row = NSStackView(views: [bottomPanel, restricted, branch, problems, position, space, right])
+		let row = NSStackView(views: [bottomPanel, restricted, path, problems, position, space, right])
 		row.distribution = .fill
 		row.spacing = 12
 		row.edgeInsets = NSEdgeInsets(top: 0, left: 10, bottom: 0, right: 6)
@@ -112,8 +103,8 @@ final class StatusBar: NSView {
 
 	/// What the bar shows, for snapshot runs.
 	var summary: String {
-		[restricted.isHidden ? "" : restricted.title, branch.isHidden ? "" : branch.title, position.title,
-		 languageServer.isHidden ? "" : languageServer.title, readOnly.isHidden ? "" : readOnly.stringValue, language.stringValue,
+		[restricted.isHidden ? "" : restricted.title, path.summary, position.title,
+		 languageServer.isHidden ? "" : languageServer.title, readOnly.isHidden ? "" : readOnly.stringValue, language.itemTitle(at: 0),
 		 lineEnding.titleOfSelectedItem ?? lineEnding.itemTitle(at: 0), indentation.itemTitle(at: 0), encoding.itemTitle(at: 0)]
 			.filter { !$0.isEmpty }.joined(separator: " | ")
 	}
@@ -157,7 +148,6 @@ final class StatusBar: NSView {
 
 	@objc private func goToLine(_ sender: Any?) { owner?.goToLine(sender) }
 	@objc private func showProblems(_ sender: Any?) { owner?.showProblems(sender) }
-	@objc private func showBranches(_ sender: NSButton) { owner?.showBranches(from: sender) }
 
 	/// A borderless pull-down: its first item is the title showing the current value.
 	private static func popUp(_ name: String) -> NSPopUpButton {
@@ -184,6 +174,7 @@ final class StatusBar: NSView {
 
 	private func updatePosition() {
 		guard let owner else { return }
+		path.update()
 		let text = Self.position(owner.focusedPane.editor)
 		if position.title != text { position.title = text }
 	}
@@ -192,9 +183,16 @@ final class StatusBar: NSView {
 		guard let owner else { return }
 		let pane = owner.focusedPane, doc = pane.document, format = doc.format
 		updatePosition()
-		language.stringValue = doc.text.language?.name ?? Strings.format.plainText
+		let current = doc.text.language?.name
+		var languages: [(String, Bool, Selector, Any)] = [(Strings.format.plainText, current == nil, #selector(setLanguage(_:)), "")]
+		languages += SyntaxLanguage.all.map { ($0.name, $0.name == current, #selector(setLanguage(_:)), $0.name as Any) }
+		fill(language, title: current ?? Strings.format.plainText, languages)
+		if let url = doc.url, LanguageChoices.choice(forPath: url.path) != nil {
+			language.menu?.addItem(.separator())
+			language.menu?.addItem(withTitle: Strings.statusBar.byFileName, action: #selector(forgetLanguage(_:)), keyEquivalent: "").target = self
+		}
+		language.isEnabled = !doc.text.isSimplified
 		restricted.isHidden = owner.project.map { $0.isTrusted } ?? true
-		updateGitHead()
 		readOnly.isHidden = !doc.text.isReadOnly
 		readOnly.toolTip = doc.isLossy ? Strings.statusBar.undecodableReadOnly : Strings.statusBar.largeFileReadOnly
 		lineEnding.isEnabled = !doc.text.isReadOnly
@@ -250,6 +248,13 @@ final class StatusBar: NSView {
 
 	// MARK: Actions (the focused pane's file)
 
+	@objc private func setLanguage(_ sender: NSMenuItem) {
+		guard let name = sender.representedObject as? String else { return }
+		owner?.chooseLanguage(SyntaxLanguage.all.first { $0.name == name })
+	}
+
+	@objc private func forgetLanguage(_ sender: Any?) { owner?.forgetLanguageChoice() }
+
 	@objc private func setLineEnding(_ sender: NSMenuItem) {
 		guard let raw = sender.representedObject as? String, let value = LineEnding(rawValue: raw) else { return }
 		owner?.setLineEnding(value)
@@ -267,30 +272,6 @@ final class StatusBar: NSView {
 	@objc private func setCharset(_ sender: NSMenuItem) {
 		guard let raw = sender.representedObject as? String, let charset = Charset(rawValue: raw) else { return }
 		owner?.document.setCharset(charset)
-	}
-
-	/// Shows the project's checked-out branch (hidden without one).
-	func updateGitHead() {
-		guard let head = owner?.project?.gitHead else {
-			branch.isHidden = true
-			return
-		}
-		// The arrow says it opens a menu. The one of the small text font is hard to see.
-		let style = NSMutableParagraphStyle()
-		style.lineBreakMode = .byTruncatingTail
-		let title = NSMutableAttributedString(string: head.label + "  ", attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)])
-		title.append(NSAttributedString(string: "▼", attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)]))
-		title.addAttributes([.foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: style], range: NSRange(location: 0, length: title.length))
-		branch.attributedTitle = title
-		branch.isHidden = false
-		switch head {
-		case .branch(let name):
-			branch.toolTip = Strings.statusBar.gitBranch(branch: name)
-			branch.setAccessibilityLabel(Strings.statusBar.gitBranch(branch: name))
-		case .detached(let hash):
-			branch.toolTip = Strings.statusBar.detachedHead(commit: hash)
-			branch.setAccessibilityLabel(Strings.statusBar.detachedHead(commit: head.label))
-		}
 	}
 
 	/// Called by the window whenever the bottom panel is shown or hidden.
@@ -352,9 +333,4 @@ final class StatusBar: NSView {
 	}
 
 	@objc private func trustProject(_ sender: Any?) { owner?.toggleProjectTrust(sender) }
-}
-
-/// A button with the pointing hand, so it reads as something to click.
-private final class PointingButton: NSButton {
-	override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
 }

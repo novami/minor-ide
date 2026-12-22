@@ -1107,6 +1107,11 @@
 		"title": "Stashe"
 	},
 	"statusBar": {
+		"allWithExtension": "Wszystkie pliki .{fileExtension}",
+		"byFileName": "Według nazwy pliku",
+		"language": "Język",
+		"onlyThisFile": "Tylko ten plik",
+		"treatAs": "Traktować jako {language}?",
 		"cursorCount": {
 			"one": "{count} kursor",
 			"few": "{count} kursory",

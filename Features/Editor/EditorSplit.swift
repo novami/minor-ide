@@ -198,6 +198,10 @@ extension DocumentWindow {
 		project?.languageServers.scheduleSync()
 		editor.setAccessibilityLabel(Strings.split.editor)
 		editor.contextMenuProvider = { DocumentWindow.contextMenu(for: $0) }
+		editor.lineMenuItems = { [weak self, weak doc = pane.document] line in
+			guard let self, let url = doc?.url else { return [] }
+			return lineMenuItems(line: line, of: url)
+		}
 		if let services = project?.languageServers {
 			let completion = CompletionController(editor: editor) { [weak services, weak doc = pane.document] in
 				guard let services, let doc else { return nil }

@@ -122,6 +122,7 @@ nonisolated public struct FormatSettings: Equatable, Sendable {
 /// Language ids used for per-language defaults and settings sections.
 nonisolated public enum Language {
 	public static func id(forFile path: String) -> String {
+		if let chosen = LanguageChoices.choice(forPath: path)?.language { return chosen.name.lowercased() }
 		let name = (path as NSString).lastPathComponent.lowercased()
 		switch name {
 		case "makefile", "gnumakefile": return "makefile"

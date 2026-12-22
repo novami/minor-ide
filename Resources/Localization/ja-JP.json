@@ -1014,6 +1014,11 @@
 		"title": "スタッシュ"
 	},
 	"statusBar": {
+		"allWithExtension": "すべての.{fileExtension}ファイル",
+		"byFileName": "ファイル名に従う",
+		"language": "言語",
+		"onlyThisFile": "このファイルのみ",
+		"treatAs": "{language}として扱いますか？",
 		"cursorCount": {
 			"other": "カーソル{count}個"
 		},

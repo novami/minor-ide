@@ -1046,6 +1046,11 @@
 		"title": "Stashes"
 	},
 	"statusBar": {
+		"allWithExtension": "Tous les fichiers .{fileExtension}",
+		"byFileName": "Selon le nom du fichier",
+		"language": "Langage",
+		"onlyThisFile": "Ce fichier uniquement",
+		"treatAs": "Traiter comme {language} ?",
 		"cursorCount": {
 			"one": "{count} curseur",
 			"other": "{count} curseurs"

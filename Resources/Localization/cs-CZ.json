@@ -1107,6 +1107,11 @@
 		"title": "Stashe"
 	},
 	"statusBar": {
+		"allWithExtension": "Všechny soubory .{fileExtension}",
+		"byFileName": "Podle názvu souboru",
+		"language": "Jazyk",
+		"onlyThisFile": "Jen tento soubor",
+		"treatAs": "Zobrazovat jako {language}?",
 		"cursorCount": {
 			"few": "{count} kurzory",
 			"many": "{count} kurzoru",

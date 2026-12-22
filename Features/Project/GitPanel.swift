@@ -575,7 +575,8 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			guard let self, let anchor, anchor.window != nil, branchButton.isEnabled,
 			      let menu = branchButton.menu?.copy() as? NSMenu else { return }
 			menu.removeItem(at: 0) // the title of the pull-down
-			menu.popUp(positioning: nil, at: .zero, in: anchor)
+			// Under the button, not over it.
+			menu.popUp(positioning: nil, at: NSPoint(x: 0, y: anchor.isFlipped ? anchor.bounds.maxY + 4 : -4), in: anchor)
 		}
 		refresh()
 	}

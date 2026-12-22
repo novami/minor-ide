@@ -49,7 +49,7 @@ nonisolated public struct PHPAutoload: Equatable, Sendable {
 	}
 
 	public static func isPHP(_ path: String) -> Bool {
-		path.suffix(4).lowercased() == ".php"
+		path.suffix(4).lowercased() == ".php" || LanguageChoices.choice(forPath: path)?.language?.name == SyntaxLanguage.php.name
 	}
 
 	/// Whether a file is autoloaded: listed itself, or a PHP file below an autoload folder.

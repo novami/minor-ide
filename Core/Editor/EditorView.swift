@@ -216,6 +216,17 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("not supported") }
 
+	/// Lays the colours out again.
+	func languageDidChange() {
+		layoutCache.removeAll()
+		needsDisplay = true
+		gutter?.needsDisplay = true
+		sticky?.needsDisplay = true
+	}
+
+	/// The commands for a line in the gutter's context menu.
+	public var lineMenuItems: ((Int) -> [NSMenuItem])?
+
 	public override var isFlipped: Bool { true }
 	public override var acceptsFirstResponder: Bool { true }
 	public override var isOpaque: Bool { true }

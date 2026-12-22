@@ -23,6 +23,14 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 		init(_ failure: TestFailure?) { self.failure = failure }
 	}
 
+	/// Called when `passed` may have changed.
+	var onOutcomeChange: [() -> Void] = []
+	/// Of the last run, nil before one ends.
+	var passed: Bool? {
+		if runs.isEmpty || runs.contains(where: \.isRunning) { return nil }
+		return runs.allSatisfy(\.failures.isEmpty)
+	}
+
 	/// The commands of the last run, in the order started.
 	private var runs: [RunItem] = []
 	/// Those listed: the ones with failures.
@@ -134,6 +142,7 @@ final class TestsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate
 	func focus() { view.window?.makeFirstResponder(outline) }
 
 	private func reload() {
+		defer { for handler in onOutcomeChange { handler() } }
 		rows = runs.filter { !$0.failures.isEmpty }
 		outline.reloadData()
 		outline.expandItem(nil, expandChildren: true)
