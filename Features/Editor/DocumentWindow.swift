@@ -490,6 +490,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 
 #if DEBUG
+	var shownSections: [Int] { [bottomPanel?.selected ?? -1, rightPanel?.selected ?? -1] }
+
 	/// Snapshot check: a click on the Terminal section puts the focus into the terminal.
 	func checkTerminalFocus() {
 		guard let bottomPanel, let picker = bottomPanel.subviews.lazy.compactMap({ $0 as? NSSegmentedControl }).first else { return }
@@ -602,7 +604,28 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			window.makeFirstResponder(find.editor) // the focus doesn't stay in a hidden panel
 		}
 		togglePanel(item)
-		guard showing else { return } // still collapsed while it slides in
+		if showing { focusBottomSection() } // still collapsed while it slides in
+	}
+
+	/// View › Panels: the section of the bottom panel with the number in the tag.
+	@objc func showBottomSection(_ sender: NSMenuItem) {
+		guard let bottomPanel, let item = panels?.bottom else { return }
+		attachTerminal()
+		bottomPanel.select(sender.tag)
+		if item.isCollapsed { togglePanel(item) }
+		focusBottomSection()
+	}
+
+	/// View › Panels: a section of the right panel.
+	@objc func showRightSection(_ sender: NSMenuItem) {
+		guard let rightPanel, let item = panels?.inspector else { return }
+		attachTerminal()
+		rightPanel.select(sender.tag)
+		if item.isCollapsed { togglePanel(item) }
+	}
+
+	/// The keyboard focus goes into the shown section, where it has something to type into or choose from.
+	private func focusBottomSection() {
 		switch bottomPanel?.selected {
 		case PanelView.searchSection: project?.findInFiles.focus(query: nil)
 		case PanelView.languageServersSection, PanelView.usagesSection, PanelView.problemsSection,
@@ -614,6 +637,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case PanelView.dockerSection: project?.docker.focus()
 		default: focusTerminal(evenIfCollapsed: true)
 		}
+		// The section before went away with the focus, and this one has nothing for it.
+		if window.firstResponder === window { window.makeFirstResponder(find.editor) }
 	}
 
 	/// The Language Servers section of the bottom panel (status bar click).
@@ -711,15 +736,6 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bottomPanel.select(PanelView.gitSection)
 		if item.isCollapsed { togglePanel(item) }
 		project.git.focus()
-	}
-
-	/// Run › Docker Services: the Docker section of the bottom panel.
-	@objc func showDocker(_ sender: Any?) {
-		guard let project, let bottomPanel, let item = panels?.bottom else { return }
-		attachTerminal()
-		bottomPanel.select(PanelView.dockerSection)
-		if item.isCollapsed { togglePanel(item) }
-		project.docker.focus()
 	}
 
 	/// The Git menu's commands, with the panel shown for their progress and messages.
@@ -969,15 +985,6 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		bookmarks.go(to: stop)
 	}
 
-	/// Navigate › Show Bookmarks: the list in the bottom panel.
-	@objc func showBookmarks(_ sender: Any?) {
-		guard let bottomPanel, let item = panels?.bottom else { return }
-		attachTerminal()
-		bottomPanel.select(PanelView.bookmarksSection)
-		if item.isCollapsed { togglePanel(item) }
-		project?.bookmarks.focus()
-	}
-
 	/// Navigate › Analyze Project with PHPStan, or stop the running analysis.
 	@objc func analyzeProject(_ sender: Any?) {
 		guard let analysis = project?.phpstan else { return }
@@ -1093,7 +1100,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(nextProblem(_:)), #selector(previousProblem(_:)): return focusedPane.editor.document.hasDiagnostics
 		case #selector(showTypeHierarchy(_:)), #selector(showCallHierarchy(_:)):
 			return project != nil && focusedPane.document.url.map { PHPAutoload.isPHP($0.path) } == true
-		case #selector(showProblems(_:)), #selector(showOutline(_:)), #selector(showTodos(_:)), #selector(showBookmarks(_:)),
+		case #selector(showProblems(_:)), #selector(showOutline(_:)), #selector(showTodos(_:)), #selector(showBottomSection(_:)), #selector(showRightSection(_:)),
 		     #selector(nextBookmark(_:)), #selector(previousBookmark(_:)): return project != nil
 		case #selector(analyzeProject(_:)):
 			let running = project?.phpstan.isRunning == true
@@ -1103,7 +1110,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		case #selector(showRecentFiles(_:)): return project != nil
 		case #selector(showLocalHistory(_:)):
 			return document.url != nil && FileDocument.history != nil
-		case #selector(openQuickly(_:)), #selector(searchEverywhere(_:)), #selector(goToSymbol(_:)), #selector(findAction(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)), #selector(showDocker(_:)):
+		case #selector(openQuickly(_:)), #selector(searchEverywhere(_:)), #selector(goToSymbol(_:)), #selector(findAction(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)):
 			return project != nil
 		case #selector(showToolchains(_:)): return project?.isTrusted == true
 		case #selector(newSQLQuery(_:)), #selector(showSQLHistory(_:)): return project != nil

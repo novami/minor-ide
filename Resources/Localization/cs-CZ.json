@@ -354,7 +354,6 @@
 	"debug": {
 		"frames": "Rámce",
 		"removeWatch": "Odebrat sledovaný výraz",
-		"show": "Zobrazit ladění",
 		"condition": "Podmínka breakpointu…",
 		"toggleBreakpoint": "Přepnout breakpoint",
 		"stop": "Ukončit ladění",
@@ -407,7 +406,6 @@
 		"xdebugSilent": "Xdebug se nepřipojil. Zkontrolujte, že je rozšíření Xdebug nainstalované a že xdebug.mode obsahuje debug. Ověří to sekce Xdebug ve spodním panelu."
 	},
 	"docker": {
-		"showServices": "Služby Dockeru",
 		"containers": "Kontejnery",
 		"containersRunning": {
 			"one": "{running} z {count} kontejneru běží",
@@ -764,8 +762,7 @@
 		"showCallHierarchy": "Hierarchie volání",
 		"showCompletions": "Zobrazit doplnění",
 		"showDocumentation": "Zobrazit dokumentaci",
-		"showOutline": "Zobrazit osnovu",
-		"showTodos": "Zobrazit TODO",
+		"showTodos": "TODO",
 		"showParameterInfo": "Zobrazit informace o parametrech",
 		"showProblems": "Zobrazit problémy",
 		"showSidebar": "Zobrazit boční panel",
@@ -786,7 +783,6 @@
 		"toggleBookmark": "Přepnout záložku",
 		"nextBookmark": "Další záložka",
 		"previousBookmark": "Předchozí záložka",
-		"showBookmarks": "Zobrazit záložky",
 		"moveClass": "Přesunout třídu…",
 		"changeSignature": "Změnit signaturu…",
 		"inlineVariable": "Vložit hodnotu proměnné",
@@ -847,7 +843,7 @@
 		"terminal": "Terminál",
 		"terminalEmpty": "Tady se zobrazí terminál ve složce projektu.",
 		"tests": "Testy",
-		"testsEmpty": "Tady se zobrazí neúspěšné testy spuštěné z nabídky Run.",
+		"testsEmpty": "Tady se zobrazí neúspěšné testy spuštěné z nabídky Spustit.",
 		"uncertainCall": "nejisté",
 		"usages": "Použití",
 		"usagesEmpty": "Zde se zobrazí použití symbolu nalezená přes Navigace › Najít použití.",

@@ -312,7 +312,6 @@
 	"debug": {
 		"frames": "フレーム",
 		"removeWatch": "ウォッチ式を削除",
-		"show": "デバッガを表示",
 		"condition": "ブレークポイントの条件…",
 		"toggleBreakpoint": "ブレークポイントを切り替え",
 		"stop": "デバッグを停止",
@@ -365,7 +364,6 @@
 		"xdebugSilent": "Xdebug が接続しませんでした。Xdebug 拡張がインストールされ、xdebug.mode に debug が含まれているか確認してください。下部パネルの Xdebug セクションで確認できます。"
 	},
 	"docker": {
-		"showServices": "Dockerサービス",
 		"containers": "コンテナ",
 		"containersRunning": {
 			"other": "{count}個中{running}個のコンテナが実行中"
@@ -692,8 +690,7 @@
 		"showCallHierarchy": "呼び出し階層",
 		"showCompletions": "補完候補を表示",
 		"showDocumentation": "ドキュメントを表示",
-		"showOutline": "アウトラインを表示",
-		"showTodos": "TODOを表示",
+		"showTodos": "TODO",
 		"showParameterInfo": "パラメータ情報を表示",
 		"showProblems": "問題を表示",
 		"showSidebar": "サイドバーを表示",
@@ -714,7 +711,6 @@
 		"toggleBookmark": "ブックマークを切り替え",
 		"nextBookmark": "次のブックマーク",
 		"previousBookmark": "前のブックマーク",
-		"showBookmarks": "ブックマークを表示",
 		"moveClass": "クラスを移動…",
 		"changeSignature": "シグネチャを変更…",
 		"inlineVariable": "変数をインライン化",

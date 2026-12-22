@@ -326,7 +326,6 @@
 	"debug": {
 		"frames": "Frames",
 		"removeWatch": "Überwachung entfernen",
-		"show": "Debugger anzeigen",
 		"condition": "Haltepunktbedingung…",
 		"toggleBreakpoint": "Haltepunkt ein/aus",
 		"stop": "Debugging beenden",
@@ -379,7 +378,6 @@
 		"xdebugSilent": "Xdebug hat sich nicht verbunden. Prüfen Sie, ob die Xdebug-Erweiterung installiert ist und xdebug.mode debug enthält. Der Bereich Xdebug im unteren Panel prüft das."
 	},
 	"docker": {
-		"showServices": "Docker-Services",
 		"containers": "Container",
 		"containersRunning": {
 			"one": "{running} von {count} Container läuft",
@@ -716,8 +714,7 @@
 		"showCallHierarchy": "Aufrufhierarchie",
 		"showCompletions": "Vervollständigungen anzeigen",
 		"showDocumentation": "Dokumentation anzeigen",
-		"showOutline": "Gliederung anzeigen",
-		"showTodos": "TODOs anzeigen",
+		"showTodos": "TODO",
 		"showParameterInfo": "Parameterinfo anzeigen",
 		"showProblems": "Probleme anzeigen",
 		"showSidebar": "Seitenleiste einblenden",
@@ -738,7 +735,6 @@
 		"toggleBookmark": "Lesezeichen umschalten",
 		"nextBookmark": "Nächstes Lesezeichen",
 		"previousBookmark": "Vorheriges Lesezeichen",
-		"showBookmarks": "Lesezeichen anzeigen",
 		"moveClass": "Klasse verschieben…",
 		"changeSignature": "Signatur ändern…",
 		"inlineVariable": "Variable inline einsetzen",
@@ -797,7 +793,7 @@
 		"terminal": "Terminal",
 		"terminalEmpty": "Ein Terminal im Projektordner erscheint hier.",
 		"tests": "Tests",
-		"testsEmpty": "Fehlschläge von Tests, die über das Menü „Run“ gestartet wurden, erscheinen hier.",
+		"testsEmpty": "Fehlschläge von Tests, die über das Menü „Ausführen“ gestartet wurden, erscheinen hier.",
 		"uncertainCall": "unsicher",
 		"usages": "Verwendungen",
 		"usagesEmpty": "Verwendungen eines Symbols, das mit Navigieren › Verwendungen suchen gefunden wurde, erscheinen hier.",

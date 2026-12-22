@@ -120,12 +120,7 @@ enum MainMenu {
 			KeyboardLayout.bind(m.item(Strings.menu.newTerminalTab, #selector(DocumentWindow.newTerminalTab(_:)), "`", [.control, .shift]), keyCode: UInt16(kVK_ANSI_Grave))
 			let panels = m.item(Strings.panel.panels, nil)
 			panels.submenu = NSMenu(title: Strings.panel.panels)
-			panels.menuOrEmpty.item(Strings.menu.showProblems, #selector(DocumentWindow.showProblems(_:)))
-			panels.menuOrEmpty.item(Strings.menu.showOutline, #selector(DocumentWindow.showOutline(_:)))
-			panels.menuOrEmpty.item(Strings.menu.showBookmarks, #selector(DocumentWindow.showBookmarks(_:)))
-			panels.menuOrEmpty.item(Strings.menu.showTodos, #selector(DocumentWindow.showTodos(_:)))
-			panels.menuOrEmpty.item(Strings.debug.show, #selector(DocumentWindow.showDebugger(_:)))
-			panels.menuOrEmpty.item(Strings.docker.showServices, #selector(DocumentWindow.showDocker(_:)))
+			addPanels(to: panels.menuOrEmpty)
 			m.addItem(.separator())
 			m.item(Strings.menu.splitSideBySide, #selector(DocumentWindow.splitEditorSideBySide(_:)))
 			m.item(Strings.menu.splitTopBottom, #selector(DocumentWindow.splitEditorTopAndBottom(_:)))
@@ -269,6 +264,27 @@ enum MainMenu {
 		Keymap.current.apply(to: main)
 		MenuIcons.apply(to: main)
 		return main
+	}
+
+	/// The sections of the bottom panel, then of the right one, named as there. Those a keymap has a
+	/// shortcut for keep a command of their own.
+	private static func addPanels(to menu: NSMenu) {
+		let own: [Int: Selector] = [
+			PanelView.problemsSection: #selector(DocumentWindow.showProblems(_:)),
+			PanelView.outlineSection: #selector(DocumentWindow.showOutline(_:)),
+			PanelView.debugSection: #selector(DocumentWindow.showDebugger(_:)),
+		]
+		func add(_ sections: [PanelView.Section], _ action: (Int) -> Selector) {
+			for (index, section) in sections.enumerated() {
+				let item = menu.item(section.title, action(index))
+				item.tag = index
+				item.image = MenuIcons.image(section.symbol)
+			}
+		}
+		add(PanelView.bottomSections) { own[$0] ?? #selector(DocumentWindow.showBottomSection(_:)) }
+		menu.item(Strings.menu.showTodos, #selector(DocumentWindow.showTodos(_:)))
+		menu.addItem(.separator())
+		add(PanelView.rightSections) { _ in #selector(DocumentWindow.showRightSection(_:)) }
 	}
 }
 
