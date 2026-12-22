@@ -607,6 +607,11 @@ nonisolated extension L10n {
 			"copyBranchName": "Copy Branch Name",
 			"createBranch": "Create Branch",
 			"deleteBranch": "Delete Branch",
+			"deleteAnyway": "Delete Anyway",
+			"unmergedQuestion": "“{name}” is not merged. Delete it anyway?",
+			"unmergedDetail": "Commits that are on no other branch: {count}. After a squash merge their changes may already be in the target branch, Git just cannot tell.",
+			"unmergedElsewhere": "Its commits are also on another branch or on the remote.",
+			"unmergedRestore": "It can be restored for some time with: {command}",
 			"deleteBranchDetail": "Git deletes a branch only when its commits are merged elsewhere.",
 			"deleteBranchQuestion": "Delete the branch “{name}”?",
 			"deleted": "Deleted",
@@ -1883,6 +1888,7 @@ nonisolated public enum Strings {
 		public static var conflicted: String { L10n.string("git.conflicted") }
 		public static var copyBranchName: String { L10n.string("git.copyBranchName") }
 		public static var createBranch: String { L10n.string("git.createBranch") }
+		public static var deleteAnyway: String { L10n.string("git.deleteAnyway") }
 		public static var deleteBranch: String { L10n.string("git.deleteBranch") }
 		public static var deleteBranchDetail: String { L10n.string("git.deleteBranchDetail") }
 		public static func deleteBranchQuestion(name: some CustomStringConvertible) -> String { L10n.string("git.deleteBranchQuestion", ["name": .text(String(describing: name))]) }
@@ -1941,6 +1947,10 @@ nonisolated public enum Strings {
 		public static var stageAll: String { L10n.string("git.stageAll") }
 		public static func stagedCount(staged: some CustomStringConvertible, count: some CustomStringConvertible) -> String { L10n.string("git.stagedCount", ["staged": .text(String(describing: staged)), "count": .text(String(describing: count))]) }
 		public static var switchTo: String { L10n.string("git.switchTo") }
+		public static func unmergedDetail(count: some CustomStringConvertible) -> String { L10n.string("git.unmergedDetail", ["count": .text(String(describing: count))]) }
+		public static var unmergedElsewhere: String { L10n.string("git.unmergedElsewhere") }
+		public static func unmergedQuestion(name: some CustomStringConvertible) -> String { L10n.string("git.unmergedQuestion", ["name": .text(String(describing: name))]) }
+		public static func unmergedRestore(command: some CustomStringConvertible) -> String { L10n.string("git.unmergedRestore", ["command": .text(String(describing: command))]) }
 		public static var unstage: String { L10n.string("git.unstage") }
 		public static var unstageAll: String { L10n.string("git.unstageAll") }
 		public static var untracked: String { L10n.string("git.untracked") }

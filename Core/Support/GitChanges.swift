@@ -141,6 +141,13 @@ nonisolated public struct GitBranches: Equatable, Sendable {
 	}
 }
 
+/// A branch Git did not delete, because its commits are not merged.
+nonisolated public struct GitUnmergedBranch: Equatable, Sendable {
+	public let commit: String
+	/// Commits no other branch has, here or on a remote.
+	public let onlyHere: Int
+}
+
 nonisolated public struct GitStash: Equatable, Sendable {
 	public let ref: String
 	public let message: String
@@ -258,9 +265,29 @@ nonisolated extension GitTool {
 		checked(["switch", "-q", "-c", name], in: root, timeout: 600)
 	}
 
-	/// Deletes a local branch only when its commits are merged elsewhere.
-	public func deleteBranch(_ name: String, in root: URL) -> Result<Data, GitFailure> {
-		checked(["branch", "-d", "--", name], in: root)
+	/// Deletes a local branch only when its commits are merged elsewhere, otherwise says what
+	/// would be lost. Git's own message is translated, so the history is asked instead.
+	public func deleteBranch(_ name: String, in root: URL) -> Result<GitUnmergedBranch?, GitFailure> {
+		let ref = "refs/heads/" + name
+		let result = checked(["branch", "-d", "--", name], in: root)
+		guard case .failure = result, let commit = text(["rev-parse", "--verify", "-q", ref], in: root)?.trimmingCharacters(in: .whitespacesAndNewlines),
+		      // Git compares with the upstream, or with HEAD without one.
+		      let missing = commitCount([ref, "--not", hasUpstream(ref, in: root) ? ref + "@{upstream}" : "HEAD"], in: root), missing > 0,
+		      let onlyHere = commitCount([ref, "--not", "--exclude=" + name, "--branches", "--remotes"], in: root)
+		else { return result.map { _ in nil } }
+		return .success(GitUnmergedBranch(commit: commit, onlyHere: onlyHere))
+	}
+
+	private func hasUpstream(_ ref: String, in root: URL) -> Bool {
+		text(["rev-parse", "--verify", "-q", ref + "@{upstream}"], in: root) != nil
+	}
+
+	/// Deletes a branch with commits merged nowhere, if it still ends with the commit the user was told about.
+	public func deleteUnmergedBranch(_ name: String, at commit: String, in root: URL) -> Result<Data, GitFailure> {
+		let now = checked(["rev-parse", "--verify", "-q", "refs/heads/" + name], in: root)
+		guard case .success(let data) = now, String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) == commit
+		else { return .failure(GitFailure(message: "")) }
+		return checked(["branch", "-D", "--", name], in: root)
 	}
 
 	/// Renames a local branch, which keeps its upstream. Git refuses a name that is taken.

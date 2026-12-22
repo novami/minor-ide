@@ -350,7 +350,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 
 	/// Runs a command that changes the repository, shows its failure and reads the status again.
 	private func perform<T: Sendable>(_ command: @escaping @Sendable (GitTool, URL) -> Result<T, GitFailure>,
-	                                  success: (() -> Void)? = nil, remote: CancelToken? = nil) {
+	                                  success: ((T) -> Void)? = nil, remote: CancelToken? = nil) {
 		guard project.isTrusted, !busy, let root else { return }
 		busy = true
 		update()
@@ -373,7 +373,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			busy = false
 			running = nil
 			switch result {
-			case .success: success?()
+			case .success(let value): success?(value)
 			case .failure(let failure): if !cancelled { report(failure) }
 			case nil: break
 			}
@@ -387,7 +387,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	/// A command that may take long, with Cancel and `title` as the status.
 	private func perform<T: Sendable>(_ title: String, reachesRemote: Bool = false,
 	                                  _ command: @escaping @Sendable (GitTool, URL, CancelToken) -> Result<T, GitFailure>,
-	                                  success: (() -> Void)? = nil) {
+	                                  success: ((T) -> Void)? = nil) {
 		guard project.isTrusted, !busy, root != nil else { return }
 		let token = CancelToken()
 		running = (title, token)
@@ -476,7 +476,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		let isAmend = amend.state == .on
 		guard !text.isEmpty else { return }
 		perform(Strings.git.committing, { $0.commit(message: text, amend: isAmend, in: $1, cancel: $2) },
-		        success: { [weak self] in
+		        success: { [weak self] _ in
 		        	self?.message.string = ""
 		        	self?.ownMessage = ""
 		        	self?.amend.state = .off
@@ -732,7 +732,19 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		guard let name = sender.representedObject as? String else { return }
 		confirm(Strings.git.deleteBranchQuestion(name: name), detail: Strings.git.deleteBranchDetail,
 		        button: Strings.git.deleteBranch, destructive: true) { [weak self] in
-			self?.perform { $0.deleteBranch(name, in: $1) }
+			self?.perform({ $0.deleteBranch(name, in: $1) }, success: { unmerged in
+				if let unmerged { self?.confirmForcedDelete(name, unmerged) }
+			})
+		}
+	}
+
+	/// Git refused the branch. After a squash merge that is usual, so it can still go.
+	private func confirmForcedDelete(_ name: String, _ unmerged: GitUnmergedBranch) {
+		let detail = unmerged.onlyHere > 0 ? Strings.git.unmergedDetail(count: unmerged.onlyHere) : Strings.git.unmergedElsewhere
+		confirm(Strings.git.unmergedQuestion(name: name),
+		        detail: detail + "\n\n" + Strings.git.unmergedRestore(command: "git branch \(name) \(unmerged.commit.prefix(10))"),
+		        button: Strings.git.deleteAnyway, destructive: true) { [weak self] in
+			self?.perform { $0.deleteUnmergedBranch(name, at: unmerged.commit, in: $1) }
 		}
 	}
 
