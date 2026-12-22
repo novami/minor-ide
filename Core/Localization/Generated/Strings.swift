@@ -599,6 +599,12 @@ nonisolated extension L10n {
 			"inWindow": "Shown in a separate window",
 			"committing": "Committing…",
 			"conflicted": "Conflict",
+			"switchTo": "Switch to Branch",
+			"mergeInto": "Merge into “{current}”",
+			"rebaseCurrentOnto": "Rebase Current Branch onto “{name}”",
+			"renameBranch": "Rename Branch",
+			"renameBranchDetail": "Only the local branch gets the new name. The branch on the server keeps its own, Push To publishes the new one.",
+			"copyBranchName": "Copy Branch Name",
 			"createBranch": "Create Branch",
 			"deleteBranch": "Delete Branch",
 			"deleteBranchDetail": "Git deletes a branch only when its commits are merged elsewhere.",
@@ -979,7 +985,6 @@ nonisolated extension L10n {
 			"pushedDetail": "{count} of the commits that change are already on the remote. A push is then refused, because this app never forces one. That has to be done in a terminal.",
 			"question": "Rebase “{current}” onto “{name}”?",
 			"rebase": "Rebase",
-			"rebaseOnto": "Rebase onto",
 			"skip": "Skip Commit",
 			"skipDetail": "Its changes are left out of the rebased branch.",
 			"skipQuestion": "Skip this commit?"
@@ -1876,6 +1881,7 @@ nonisolated public enum Strings {
 		public static var committed: String { L10n.string("git.committed") }
 		public static var committing: String { L10n.string("git.committing") }
 		public static var conflicted: String { L10n.string("git.conflicted") }
+		public static var copyBranchName: String { L10n.string("git.copyBranchName") }
 		public static var createBranch: String { L10n.string("git.createBranch") }
 		public static var deleteBranch: String { L10n.string("git.deleteBranch") }
 		public static var deleteBranchDetail: String { L10n.string("git.deleteBranchDetail") }
@@ -1894,6 +1900,7 @@ nonisolated public enum Strings {
 		public static var inWindow: String { L10n.string("git.inWindow") }
 		public static var merge: String { L10n.string("git.merge") }
 		public static var mergeDetail: String { L10n.string("git.mergeDetail") }
+		public static func mergeInto(current: some CustomStringConvertible) -> String { L10n.string("git.mergeInto", ["current": .text(String(describing: current))]) }
 		public static func mergeQuestion(name: some CustomStringConvertible, current: some CustomStringConvertible) -> String { L10n.string("git.mergeQuestion", ["name": .text(String(describing: name)), "current": .text(String(describing: current))]) }
 		public static var message: String { L10n.string("git.message") }
 		public static var modified: String { L10n.string("git.modified") }
@@ -1919,7 +1926,10 @@ nonisolated public enum Strings {
 		public static var pushTo: String { L10n.string("git.pushTo") }
 		public static func pushToDetail(name: some CustomStringConvertible) -> String { L10n.string("git.pushToDetail", ["name": .text(String(describing: name))]) }
 		public static var pushing: String { L10n.string("git.pushing") }
+		public static func rebaseCurrentOnto(name: some CustomStringConvertible) -> String { L10n.string("git.rebaseCurrentOnto", ["name": .text(String(describing: name))]) }
 		public static var remote: String { L10n.string("git.remote") }
+		public static var renameBranch: String { L10n.string("git.renameBranch") }
+		public static var renameBranchDetail: String { L10n.string("git.renameBranchDetail") }
 		public static var renamed: String { L10n.string("git.renamed") }
 		public static var repositoryHistory: String { L10n.string("git.repositoryHistory") }
 		public static var restricted: String { L10n.string("git.restricted") }
@@ -1930,6 +1940,7 @@ nonisolated public enum Strings {
 		public static var stage: String { L10n.string("git.stage") }
 		public static var stageAll: String { L10n.string("git.stageAll") }
 		public static func stagedCount(staged: some CustomStringConvertible, count: some CustomStringConvertible) -> String { L10n.string("git.stagedCount", ["staged": .text(String(describing: staged)), "count": .text(String(describing: count))]) }
+		public static var switchTo: String { L10n.string("git.switchTo") }
 		public static var unstage: String { L10n.string("git.unstage") }
 		public static var unstageAll: String { L10n.string("git.unstageAll") }
 		public static var untracked: String { L10n.string("git.untracked") }
@@ -2243,7 +2254,6 @@ nonisolated public enum Strings {
 		public static func pushedDetail(count: some CustomStringConvertible) -> String { L10n.string("rebase.pushedDetail", ["count": .text(String(describing: count))]) }
 		public static func question(current: some CustomStringConvertible, name: some CustomStringConvertible) -> String { L10n.string("rebase.question", ["current": .text(String(describing: current)), "name": .text(String(describing: name))]) }
 		public static var rebase: String { L10n.string("rebase.rebase") }
-		public static var rebaseOnto: String { L10n.string("rebase.rebaseOnto") }
 		public static var skip: String { L10n.string("rebase.skip") }
 		public static var skipDetail: String { L10n.string("rebase.skipDetail") }
 		public static var skipQuestion: String { L10n.string("rebase.skipQuestion") }

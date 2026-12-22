@@ -597,24 +597,16 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		_ = add(Strings.git.newBranch.withEllipsis, #selector(newBranch(_:)))
 		if !branches.local.isEmpty { menu.addItem(.separator()) }
 		for name in branches.local {
-			add(name, #selector(pickLocal(_:)), name).state = name == state.branch ? .on : .off
+			let item = menu.addItem(withTitle: name, action: nil, keyEquivalent: "")
+			item.state = name == state.branch ? .on : .off
+			item.submenu = localBranchMenu(name)
 		}
 		if !branches.remote.isEmpty { menu.addItem(.separator()) }
-		for name in branches.remote { _ = add(name, #selector(pickRemote(_:)), name) }
-		let others = branches.local.filter { $0 != state.branch }
-		if !others.isEmpty, state.branch != nil, !isRebasing {
-			menu.addItem(.separator())
-			for (title, action) in [(Strings.git.merge, #selector(mergeBranch(_:))),
-			                        (Strings.rebase.rebaseOnto, #selector(rebaseBranch(_:))),
-			                        (Strings.git.deleteBranch, #selector(deleteBranch(_:)))] {
-				let submenu = NSMenu()
-				for name in others {
-					let item = submenu.addItem(withTitle: name, action: action, keyEquivalent: "")
-					item.target = self
-					item.representedObject = name
-				}
-				menu.addItem(withTitle: title, action: nil, keyEquivalent: "").submenu = submenu
-			}
+		for name in branches.remote {
+			menu.addItem(withTitle: name, action: nil, keyEquivalent: "").submenu = commandMenu(name, [
+				[(Strings.git.switchTo, #selector(pickRemote(_:)), true)],
+				[(Strings.git.copyBranchName, #selector(copyBranchName(_:)), true)],
+			])
 		}
 		if isMerging {
 			menu.addItem(.separator())
@@ -633,6 +625,84 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		}
 		MenuIcons.apply(to: menu)
 		branchButton.menu = menu
+	}
+
+	/// What can be done with one local branch. Nothing happens to it before a command is chosen.
+	private func localBranchMenu(_ name: String) -> NSMenu {
+		let tracked = branches.tracking.contains(name)
+		let copy = (Strings.git.copyBranchName, #selector(copyBranchName(_:)), true)
+		let rename = (Strings.git.renameBranch.withEllipsis, #selector(renameBranch(_:)), !isRebasing)
+		if name == state.branch {
+			return commandMenu(name, [[(Strings.git.pull, #selector(pull(_:)), tracked), (Strings.git.push, #selector(push(_:)), true)],
+			                          [rename, copy]])
+		}
+		let combines = state.branch != nil && !isRebasing
+		return commandMenu(name, [
+			[(Strings.git.switchTo, #selector(pickLocal(_:)), true), (Strings.git.pull, #selector(pullBranch(_:)), tracked)],
+			[(Strings.git.mergeInto(current: state.branch ?? ""), #selector(mergeBranch(_:)), combines),
+			 (Strings.git.rebaseCurrentOnto(name: name), #selector(rebaseBranch(_:)), combines)].filter { _ in state.branch != nil },
+			[rename, copy],
+			[(Strings.git.deleteBranch.withEllipsis, #selector(deleteBranch(_:)), !isRebasing)],
+		])
+	}
+
+	private func commandMenu(_ branch: String, _ groups: [[(title: String, action: Selector, enabled: Bool)]]) -> NSMenu {
+		let menu = NSMenu()
+		menu.autoenablesItems = false
+		for group in groups where !group.isEmpty {
+			if menu.numberOfItems > 0 { menu.addItem(.separator()) }
+			for (title, action, enabled) in group {
+				let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+				item.target = self
+				item.representedObject = branch
+				item.isEnabled = enabled
+			}
+		}
+		return menu
+	}
+
+	@objc private func pullBranch(_ sender: NSMenuItem) {
+		guard let name = sender.representedObject as? String else { return }
+		perform(Strings.git.pulling, reachesRemote: true) { $0.pullBranch(name, in: $1, cancel: $2) }
+	}
+
+	@objc private func copyBranchName(_ sender: NSMenuItem) {
+		guard let name = sender.representedObject as? String else { return }
+		NSPasteboard.general.clearContents()
+		NSPasteboard.general.setString(name, forType: .string)
+	}
+
+	@objc private func renameBranch(_ sender: NSMenuItem) {
+		guard let old = sender.representedObject as? String else { return }
+		askBranchName(Strings.git.renameBranch, detail: Strings.git.renameBranchDetail, initial: old, button: Strings.codeActions.rename) { [weak self] name in
+			guard name != old else { return }
+			self?.perform { $0.renameBranch(old, to: name, in: $1) }
+		}
+	}
+
+	/// Asks for the name of a branch in a sheet, cleaned as it is typed.
+	private func askBranchName(_ title: String, detail: String, initial: String = "", button: String, then command: @escaping (String) -> Void) {
+		guard let window = view.window, project.isTrusted, isRepository, !busy else { return }
+		let alert = NSAlert()
+		alert.messageText = title
+		alert.informativeText = detail
+		let field = NSTextField(string: initial)
+		field.frame = NSRect(x: 0, y: 0, width: 360, height: 24)
+		field.setAccessibilityLabel(Strings.git.branchName)
+		field.placeholderString = Strings.git.branchName
+		let filter = BranchNameFilter()
+		filter.previous = initial
+		field.delegate = filter
+		alert.accessoryView = field
+		alert.addButton(withTitle: button)
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.window.initialFirstResponder = field
+		alert.beginSheetModal(for: window) { response in
+			// The filter lives as long as the sheet.
+			_ = filter
+			let name = GitBranchName.chosen(field.stringValue, suggested: initial)
+			if response == .alertFirstButtonReturn, !name.isEmpty { command(name) }
+		}
 	}
 
 	/// Asks first, then runs the command.
@@ -769,24 +839,8 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	}
 
 	@objc func newBranch(_ sender: Any?) {
-		guard let window = view.window, project.isTrusted, isRepository, !busy else { return }
-		let alert = NSAlert()
-		alert.messageText = Strings.git.newBranch
-		alert.informativeText = Strings.git.newBranchDetail
-		let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
-		field.setAccessibilityLabel(Strings.git.branchName)
-		field.placeholderString = Strings.git.branchName
-		let filter = BranchNameFilter()
-		field.delegate = filter
-		alert.accessoryView = field
-		alert.addButton(withTitle: Strings.git.createBranch)
-		alert.addButton(withTitle: Strings.common.cancel)
-		alert.window.initialFirstResponder = field
-		alert.beginSheetModal(for: window) { [weak self] response in
-			// The filter lives as long as the sheet.
-			_ = filter
-			let name = GitBranchName.sanitized(field.stringValue)
-			guard response == .alertFirstButtonReturn, !name.isEmpty, let self, saveProject() else { return }
+		askBranchName(Strings.git.newBranch, detail: Strings.git.newBranchDetail, button: Strings.git.createBranch) { [weak self] name in
+			guard let self, saveProject() else { return }
 			perform { $0.createBranch(name, in: $1) }
 		}
 	}

@@ -9,6 +9,9 @@ final class Project {
 	var expanded: Set<URL> = []
 	/// The project folder's own row was collapsed.
 	var rootCollapsed = false
+	/// Where the tab in front scrolled the tree and how wide its panels are, so the next one looks the same.
+	var treeScroll: NSPoint?
+	var panelSizes: (side: CGFloat, inspector: CGFloat, bottom: CGFloat)?
 	/// Called with the folders whose children changed (the sidebars reload them).
 	var onChange: [(FileNode) -> Void] = []
 	/// Called with every changed path (open windows compare their files with the disk).

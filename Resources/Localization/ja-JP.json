@@ -501,6 +501,12 @@
 		"inWindow": "別ウインドウに表示中",
 		"unversioned": "バージョン管理外のファイル",
 		"newBranch": "新規ブランチ",
+		"switchTo": "ブランチに切り替え",
+		"mergeInto": "「{current}」にマージ",
+		"rebaseCurrentOnto": "現在のブランチを「{name}」にリベース",
+		"renameBranch": "ブランチ名を変更",
+		"renameBranchDetail": "新しい名前になるのはローカルブランチだけです。サーバ上のブランチの名前は変わりません。「プッシュ先を指定」で新しい名前を公開できます。",
+		"copyBranchName": "ブランチ名をコピー",
 		"createBranch": "ブランチを作成"
 	},
 	"gitGutter": {
@@ -768,7 +774,6 @@
 		"pushedDetail": "変更されるコミットのうち{count}件はすでにリモートにあります。このアプリは強制プッシュをしないため、プッシュは拒否されます。ターミナルで行ってください。",
 		"question": "「{current}」を「{name}」にリベースしますか?",
 		"rebase": "リベース",
-		"rebaseOnto": "リベース先",
 		"skip": "コミットをスキップ",
 		"skipDetail": "その変更はリベース後のブランチに含まれません。",
 		"skipQuestion": "このコミットをスキップしますか?"

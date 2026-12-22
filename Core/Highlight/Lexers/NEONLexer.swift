@@ -7,6 +7,10 @@ nonisolated public struct NEONLexer: Lexer {
 
 	public init() {}
 
+	public func openString(at state: LexState) -> OpenString? {
+		state.mode == Mode.code.rawValue ? nil : .raw
+	}
+
 	public func lex(_ line: ArraySlice<UInt8>, state: inout LexState, tokens: inout [Token]) {
 		var s = LineScanner(line)
 		if state.mode != Mode.code.rawValue {

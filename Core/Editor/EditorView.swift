@@ -126,6 +126,8 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 			}
 		}
 	}
+	/// The bracket or quote at the caret and its counterpart.
+	var pairMarks: [PairMark] = []
 	/// Folded regions as byte ranges (`Rope.foldRange`), sorted by start. Nested folds allowed.
 	public internal(set) var folds: [Range<Int>] = []
 	/// Rows on screen after folding and wrapping.
@@ -307,6 +309,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 			drawFindMatches(ctx, lines: first...last)
 			drawExecutionLine(ctx, lines: first...last)
 			drawSelectionBackground(ctx, visible, lines: first...last)
+			drawPairMarks(ctx, lines: first...last)
 			if let snippetSession { drawSnippetStops(ctx, snippetSession, lines: first...last) }
 			highlighter?.prepare(upTo: last, in: rope)
 			drawText(ctx, rows: rows(inY: dirtyRect.minY, dirtyRect.maxY), highlighter: highlighter, textColor: textColor,

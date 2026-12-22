@@ -61,6 +61,8 @@ enum MenuIcons {
 		"showGitHistory:": "clock", "showRepositoryHistory:": "clock.arrow.circlepath",
 		"showGitBlame:": "person.text.rectangle", "compareWithBranch:": "arrow.left.arrow.right",
 		"mergeBranch:": "arrow.triangle.merge", "rebaseBranch:": "arrow.triangle.pull", "deleteBranch:": "trash",
+		"pickLocal:": "checkmark.circle", "pickRemote:": "checkmark.circle", "pullBranch:": "arrow.down.to.line",
+		"renameBranch:": "pencil", "copyBranchName:": "doc.on.doc", "pull:": "arrow.down.to.line", "push:": "arrow.up.to.line",
 		"abortMerge:": "xmark.circle", "abortRebase:": "xmark.circle", "abortCherryPick:": "xmark.circle",
 		"continueRebase:": "forward", "skipRebase:": "forward.end",
 		"showDiffItem:": "plus.forwardslash.minus", "openFileItem:": "doc", "stageItem:": "plus.square",

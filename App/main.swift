@@ -361,7 +361,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		host.window.addTabbedWindow(doc.window, ordered: .above)
 		doc.showAsTab()
 		// The empty editor a project opens with gives way to the first file.
-		if host.panes.count == 1 && host.url == nil && !host.document.isEdited && host.editor.rope.isEmpty { host.window.close() }
+		if host.panes.count == 1 && host.url == nil && !host.document.isEdited && host.editor.rope.isEmpty {
+			host.window.close()
+			doc.finishFirstFrame()
+		}
 	}
 
 	private func add(_ doc: DocumentWindow) {

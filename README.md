@@ -4,7 +4,7 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 
 ## Features (current)
 
-- Own editor (rope, Core Text rendering, folding, find and replace, local history)
+- Own editor (rope, Core Text rendering, folding, matching brackets and quotes, find and replace, local history)
 - Go: gopls integration (completion, navigation, hover, diagnostics, rename, formatting)
 - PHP, Latte and NEON highlighting and syntax errors (own lexer and parser, no LSP)
 - PHP intelligence from an own index and type inference: completion, jump to definition, hover, find usages, rename, unused imports, unknown classes and functions
@@ -12,7 +12,7 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 - Run menu in trusted projects: the open PHP file or Go package, `go test`, PHPUnit and Nette Tester (all or the open file), Composer install, update and scripts, in terminal tabs. Failed tests listed in the bottom panel with a jump to the line
 - PHPStan in trusted projects with a PHPStan configuration: saved files and, on request, the whole project
 - PHP formatting in trusted projects by DressCode or PHP CS Fixer (the project’s `vendor/bin`, else the one on PATH): ⌥⌘L formats the whole file by the project’s configuration, without one by PSR-12. Format on save (Settings) only with a configuration and only for the files it covers, PHP CS Fixer works on a temporary copy (with PHP in a container in `.minoride/`)
-- Git in trusted projects: changed files with an editable comparison against the last commit, whole files or single changed places in or out of the commit, untracked files in a group of their own, commit and amend, discard (the current version moves to the Trash), branches (switch, create), fetch, fast-forward pull, push, push to a chosen remote branch, remotes (add, remove)
+- Git in trusted projects: changed files with an editable comparison against the last commit, whole files or single changed places in or out of the commit, untracked files in a group of their own, commit and amend, discard (the current version moves to the Trash), branches (switch, create, pull, merge, rebase, rename, delete), fetch, fast-forward pull, push, push to a chosen remote branch, remotes (add, remove)
 - Docker in trusted projects: the services of the project’s Compose file with their state. Up (with a warning for privileged mode, host sharing, a provider program or paths outside the project, also in a build, asked before Up and Build), stop, restart, down (volumes stay), build, logs and a shell in terminal tabs. All containers (start, stop, restart, remove, logs, shell, processor and memory use) and images (remove), removal only after showing what goes away
 - PHP in a container: File › Toolchains… can choose a service of the Compose file as the project’s PHP, PHP files, PHPUnit, Nette Tester, Composer, PHPStan and the built-in declarations then run through `docker compose exec`, with paths mapped from the service’s mounts (the service has to run and mount the project folder)
 - Go debugger (Delve) in trusted projects: breakpoints with conditions, stepping, variables, watches, goroutines, debugging a test at the cursor

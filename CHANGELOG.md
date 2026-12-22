@@ -4,6 +4,10 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- The branch menu has a submenu for every branch: switch, pull (also a branch that is not checked out), merge, rebase, rename, delete and copy the name. A click on a branch no longer switches to it at once.
+- The branch in the toolbar gets as much room as the window has, on one line.
+- The bracket or quote at the cursor and its counterpart are highlighted.
+- Fixed: Opening a file in a new tab no longer makes the toolbar, the file tabs and the project tree flicker. The tree keeps its position and the panels their size between tabs.
 - Fixed: Deleting the open database, or restricting the project it belongs to, no longer quits the application.
 - Fixed: Changes and blame of files with Windows line endings are shown line by line.
 - Fixed: The change of a stash is readable when Git is set to always color its output.

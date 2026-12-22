@@ -55,6 +55,19 @@ nonisolated public struct LexState: Hashable, Sendable {
 nonisolated public protocol Lexer: Sendable {
 	/// Appends the line's tokens in order and leaves `state` at the start of the next line.
 	func lex(_ line: ArraySlice<UInt8>, state: inout LexState, tokens: inout [Token])
+	/// The string a line starts inside of, for `PairMatcher`.
+	func openString(at state: LexState) -> OpenString?
+}
+
+nonisolated public enum OpenString: Sendable, Equatable {
+	/// Ends with this quote.
+	case quoted(UInt8)
+	/// Its quotes are plain text (a heredoc).
+	case raw
+}
+
+nonisolated extension Lexer {
+	public func openString(at state: LexState) -> OpenString? { nil }
 }
 
 /// Byte classes shared by the lexers. Bytes >= 0x80 (UTF-8) count as identifier characters.

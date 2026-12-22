@@ -14,6 +14,10 @@ nonisolated public struct GoLexer: Lexer {
 
 	public init() {}
 
+	public func openString(at state: LexState) -> OpenString? {
+		state.mode == Mode.rawString.rawValue ? .quoted(0x60) : nil
+	}
+
 	public func lex(_ line: ArraySlice<UInt8>, state: inout LexState, tokens: inout [Token]) {
 		var s = LineScanner(line)
 		// Previous keyword: the name after "func" is a function, after "type" a type.

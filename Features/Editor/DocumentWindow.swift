@@ -315,9 +315,41 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	/// Shows a window just added as a tab (the tab group keeps its place, no centring).
 	func showAsTab() {
 		placed = true
+		window.animationBehavior = .none // the tab in front is replaced, no new window appears
+		matchLastTab()
 		window.makeKeyAndOrderFront(nil)
 		window.makeFirstResponder(editor)
+		finishFirstFrame()
 		NotificationCenter.default.post(name: .fileTabsDidChange, object: nil)
+	}
+
+	/// The tabs and the state of the toolbar buttons otherwise come a moment later, which made
+	/// the top of the window flicker with every opened file.
+	func finishFirstFrame() {
+		tabStrip.reload()
+		window.toolbar?.validateVisibleItems()
+		updateBranchButton()
+		window.layoutIfNeeded()
+	}
+
+	/// Every tab is a window of its own: its panels and tree take the look of the tab before it.
+	private func matchLastTab() {
+		applyPanels()
+		window.layoutIfNeeded()
+		if let sizes = project?.panelSizes, let panels, panelSplitViews.count == 2 {
+			let (columns, rows) = (panelSplitViews[0], panelSplitViews[1])
+			func set(_ size: CGFloat, _ item: NSSplitViewItem, _ position: CGFloat, _ divider: Int, _ split: NSSplitView) {
+				let frame = item.viewController.view.frame
+				let current = split.isVertical ? frame.width : frame.height
+				if !item.isCollapsed, size > 0, abs(current - size) >= 1 { split.setPosition(position, ofDividerAt: divider) }
+			}
+			set(sizes.side, panels.side, sizes.side, 0, columns)
+			set(sizes.inspector, panels.inspector, columns.bounds.width - sizes.inspector - columns.dividerThickness, 1, columns)
+			set(sizes.bottom, panels.bottom, rows.bounds.height - sizes.bottom - rows.dividerThickness, 0, rows)
+			window.layoutIfNeeded()
+		}
+		sidebar?.matchLastTab()
+		revealInSidebar()
 	}
 
 	/// Right-click menu of the editor (AppKit adds Services for the selection).
@@ -354,9 +386,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	// MARK: Changes on disk
 
 	func windowDidBecomeKey(_ notification: Notification) {
-		applyPanels()
+		matchLastTab()
 		attachTerminal()
-		revealInSidebar()
 		documents.forEach { $0.checkDisk() }
 		project?.refreshGitHead()
 		project?.refreshSyncCounts()
@@ -407,13 +438,29 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 
 	@objc private func panelsResized(_ notification: Notification) {
-		if animatingPanels == 0 { updatePanelButtons() }
-		guard let panels, window.isKeyWindow else { return }
-		let d = UserDefaults.standard
-		d.set(panels.side.isCollapsed, forKey: Self.panelKeys.side)
-		d.set(panels.inspector.isCollapsed, forKey: Self.panelKeys.inspector)
-		d.set(panels.bottom.isCollapsed, forKey: Self.panelKeys.bottom)
+		if animatingPanels == 0 {
+			updatePanelButtons()
+			updateBranchButton()
+		}
+		guard let panels, window.isFrontTab else { return }
+		if window.isKeyWindow {
+			let d = UserDefaults.standard
+			d.set(panels.side.isCollapsed, forKey: Self.panelKeys.side)
+			d.set(panels.inspector.isCollapsed, forKey: Self.panelKeys.inspector)
+			d.set(panels.bottom.isCollapsed, forKey: Self.panelKeys.bottom)
+		}
+		guard animatingPanels == 0 else { return }
+		// A hidden panel keeps the size it had.
+		var sizes = project?.panelSizes ?? (0, 0, 0)
+		if !panels.side.isCollapsed { sizes.side = panels.side.viewController.view.frame.width }
+		if !panels.inspector.isCollapsed { sizes.inspector = panels.inspector.viewController.view.frame.width }
+		if !panels.bottom.isCollapsed { sizes.bottom = panels.bottom.viewController.view.frame.height }
+		project?.panelSizes = sizes
 	}
+
+	/// Between the side panels.
+	var editorWidth: CGFloat { panelSplitViews.first?.arrangedSubviews.dropFirst().first?.frame.width ?? 0 }
+	var isSidebarCollapsed: Bool { panels?.side.isCollapsed ?? false }
 
 	private func applyPanels() {
 		guard let panels else { return }
@@ -896,6 +943,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 				MainActor.assumeIsolated {
 					self?.animatingPanels -= 1
 					self?.updatePanelButtons()
+					self?.updateBranchButton()
 				}
 			}
 		}
