@@ -1206,7 +1206,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Git › Vzdálené repozitáře… upraví název i adresu.\nNová adresa se uloží, jen když server odpoví.\nKlíč neznámého SSH serveru se po potvrzení přidá.\nU repozitářů se ukazuje ikonka serveru.\nNabídky a sekce Git mají ikonky.",
+		"notes": "V horní liště jsou tlačítka Gitu, spuštění a testů i počty čekajících commitů.\nStavová lišta ukazuje klikací cestu ke kurzoru.\nJazyk souboru jde změnit pro jeden soubor nebo pro celou příponu.\nPravý klik na číslo řádku zkopíruje cestu i s řádkem.\nKlonování, Fetch, Pull a Push se zeptají na klíč neznámého serveru SSH.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",

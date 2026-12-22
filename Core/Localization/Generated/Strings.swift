@@ -1333,7 +1333,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Git › Remotes… edits the name and the address of a remote.\nA new address is saved only when its server answers.\nThe key of an unknown SSH server is added after you confirm it.\nRemotes show the favicon of their server.\nMenus and the Git section have icons.",
+			"notes": "The toolbar has Git, run and test buttons and shows waiting commits.\nThe status bar shows a clickable path to the cursor.\nThe language of a file can be changed per file or extension.\nA right click on a line number copies the path with the line.\nSSH keys of unknown servers are offered for Clone, Fetch, Pull and Push.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",

@@ -1138,7 +1138,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Git › Remotos… edita el nombre y la dirección de un remoto.\nUna dirección nueva se guarda solo si el servidor responde.\nLa clave de un servidor SSH desconocido se agrega cuando la confirmas.\nLos remotos muestran el favicon de su servidor.\nLos menús y la sección Git tienen iconos.",
+		"notes": "La barra de herramientas tiene botones de Git, ejecución y pruebas y muestra los commits pendientes.\nLa barra de estado muestra una ruta interactiva hasta el cursor.\nEl lenguaje se puede cambiar por archivo o por extensión.\nUn clic derecho en el número de línea copia la ruta con la línea.\nClonar, Fetch, Pull y Push preguntan por la clave de un servidor SSH desconocido.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",
