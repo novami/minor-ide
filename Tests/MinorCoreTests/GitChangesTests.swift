@@ -168,6 +168,46 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertThrowsError(try git.createBranch("-f", in: root).get())
 	}
 
+	func testPullAndRenameOfAnotherBranch() throws {
+		func commit(_ text: String) throws {
+			try write("a.txt", text)
+			_ = try git.stage(["a.txt"], in: root).get()
+			_ = try git.commit(message: "c", amend: false, in: root).get()
+		}
+		func head(_ name: String) -> String? {
+			git.run(["rev-parse", name], in: root).map { String(decoding: $0.stdout, as: UTF8.self) }
+		}
+		try commit("one\n")
+		let server = root.appendingPathComponent(".git/server.git")
+		XCTAssertEqual(git.run(["init", "-q", "--bare", server.path], in: root)?.status, 0)
+		XCTAssertEqual(git.run(["remote", "add", "origin", server.path], in: root)?.status, 0)
+		_ = try git.createBranch("topic", in: root).get()
+		try commit("two\n")
+		_ = try git.push(publish: ("origin", "topic"), in: root).get()
+		let pushed = head("topic")
+		XCTAssertEqual(git.run(["reset", "-q", "--hard", "HEAD~1"], in: root)?.status, 0)
+		_ = try git.switchBranch("main", in: root).get()
+		XCTAssertEqual(git.branches(in: root).tracking, ["topic"])
+
+		_ = try git.renameBranch("topic", to: "feature/new", in: root).get()
+		XCTAssertEqual(git.branches(in: root).local, ["feature/new", "main"])
+		XCTAssertThrowsError(try git.renameBranch("feature/new", to: "main", in: root).get())
+
+		// Still follows origin/topic. The checked-out branch and files stay.
+		_ = try git.pullBranch("feature/new", in: root).get()
+		XCTAssertEqual(head("feature/new"), pushed)
+		XCTAssertEqual(read("a.txt"), "one\n")
+		XCTAssertThrowsError(try git.pullBranch("main", in: root).get())
+		// Diverged: nothing is overwritten.
+		_ = try git.switchBranch("feature/new", in: root).get()
+		XCTAssertEqual(git.run(["reset", "-q", "--hard", "HEAD~1"], in: root)?.status, 0)
+		try commit("other\n")
+		let own = head("feature/new")
+		_ = try git.switchBranch("main", in: root).get()
+		XCTAssertThrowsError(try git.pullBranch("feature/new", in: root).get())
+		XCTAssertEqual(head("feature/new"), own)
+	}
+
 	func testMergeAndDeleteBranch() throws {
 		func commit(_ file: String, _ text: String) throws {
 			try write(file, text)

@@ -17,6 +17,8 @@ import AppKit
 //        database or server opened and its settings sheet
 //        MINORIDE_OPEN=<file>:<file> and MINORIDE_TABS=1 with MINORIDE_INSPECTOR open tabs, switch and
 //        close the saved ones
+//        MINORIDE_OPEN_CHECK=<file> with --snapshot <png> <folder> saves the window before, right after and a
+//          second after a file opens in a new tab, and prints what moved
 //        MINORIDE_GIT_PANEL=<changed file> with --snapshot <png> <repository> shows the Git section, clicks
 //        a check box, types in the preview, opens the untracked group and the New Branch and Push To sheets and Remotes, saving
 //        <png>-1.png to -7.png.
@@ -71,7 +73,9 @@ extension AppDelegate {
 			} else {
 				openWindow(text: "snapshot", title: "snapshot")
 			}
-			if let file = ProcessInfo.processInfo.environment["MINORIDE_GIT_PANEL"] {
+			if let file = ProcessInfo.processInfo.environment["MINORIDE_OPEN_CHECK"] {
+				snapshotOpening(URL(fileURLWithPath: file), to: args[args.startIndex + 1])
+			} else if let file = ProcessInfo.processInfo.environment["MINORIDE_GIT_PANEL"] {
 				snapshotGitPanel(selecting: file, to: args[args.startIndex + 1])
 			} else if let section = ProcessInfo.processInfo.environment["MINORIDE_INSPECTOR"].flatMap(Int.init) {
 				snapshotInspector(section: section, to: args[args.startIndex + 1])
@@ -192,6 +196,49 @@ extension AppDelegate {
 	}
 
 	/// Drives the Git section as a user would. The repository is trusted only for this run.
+	/// The new tab must look like the last one from its first frame: same toolbar, tree and panels.
+	/// MINORIDE_OPEN=<file>:<file> opens tabs first.
+	private func snapshotOpening(_ file: URL, to path: String) {
+		guard let project = documents.last?.project, (try? project.setTrusted(true)) != nil else { return }
+		defer { try? project.setTrusted(false) }
+		func wait(_ seconds: Double) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+		func save(_ name: String) {
+			guard let doc = documents.last, let frame = doc.window.contentView?.superview else { return }
+			if let outline = doc.sidebar?.outline, let tree = doc.sidebar {
+				print(name, "tree", NSStringFromRect(tree.convert(tree.bounds, to: nil)), "scroll", NSStringFromPoint(tree.contentView.bounds.origin),
+				      "rows", outline.numberOfRows, "selected", outline.selectedRow)
+			}
+			let branch = doc.branchButton
+			print(name, "window", NSStringFromRect(doc.window.frame), "branch", NSStringFromRect(branch.convert(branch.bounds, to: nil)),
+			      "toolbar", doc.window.toolbar?.visibleItems?.count ?? 0)
+			guard let rep = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) else { return }
+			frame.cacheDisplay(in: frame.bounds, to: rep)
+			try? rep.representation(using: .png, properties: [:])?
+				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(name).png")))
+		}
+		NSApp.appearance = NSAppearance(named: .aqua)
+		documents.last?.window.setContentSize(NSSize(width: 1300, height: 850))
+		for file in ProcessInfo.processInfo.environment["MINORIDE_OPEN"]?.split(separator: ":") ?? [] { open(URL(fileURLWithPath: String(file))) }
+		wait(2)
+		if let tree = documents.last?.sidebar { // the user scrolled the tree
+			tree.contentView.scroll(to: NSPoint(x: 0, y: 150))
+			tree.reflectScrolledClipView(tree.contentView)
+		}
+		wait(1)
+		save("before")
+		let start = Date()
+		open(file)
+		print("opened in", Int(Date().timeIntervalSince(start) * 1000), "ms")
+		save("first")
+		wait(1)
+		save("settled")
+		documents.last?.window.setContentSize(NSSize(width: 1000, height: 700))
+		// The caret next to a bracket shows the pair.
+		if let editor = documents.last?.editor, let brace = editor.rope.bytes(in: 0..<editor.rope.byteCount).firstIndex(of: 0x7B) { editor.moveCaret(to: brace) }
+		wait(1)
+		save("narrow")
+	}
+
 	private func snapshotGitPanel(selecting file: String, to path: String) {
 		guard let doc = documents.last, let project = doc.project, (try? project.setTrusted(true)) != nil else { return }
 		defer { try? project.setTrusted(false) }
@@ -244,6 +291,9 @@ extension AppDelegate {
 			wait()
 			outline.scrollRowToVisible(outline.numberOfRows - 1)
 			save(4)
+		}
+		for item in all(NSPopUpButton.self, in: panel).compactMap(\.menu).flatMap(\.items) {
+			print("branch menu", item.title, item.state == .on ? "(current)" : "", item.submenu?.items.map { $0.isEnabled ? $0.title : "-" + $0.title } ?? [])
 		}
 		// The New Branch sheet, with text pasted into its field.
 		project.git.newBranch(nil)

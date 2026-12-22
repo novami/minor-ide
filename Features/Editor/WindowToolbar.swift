@@ -42,8 +42,6 @@ extension DocumentWindow: NSToolbarItemValidation {
 		branchButton.bezelStyle = .toolbar
 		branchButton.image = NSImage(systemSymbolName: "arrow.triangle.branch", accessibilityDescription: nil)
 		branchButton.imagePosition = .imageLeading
-		branchButton.lineBreakMode = .byTruncatingMiddle
-		branchButton.widthAnchor.constraint(lessThanOrEqualToConstant: 260).isActive = true
 		branchButton.target = self
 		branchButton.action = #selector(branchClicked(_:))
 		let item = NSToolbarItem(itemIdentifier: Self.branchItem)
@@ -63,7 +61,8 @@ extension DocumentWindow: NSToolbarItemValidation {
 			return
 		}
 		item.isHidden = false
-		branchButton.title = head.label + "  ▾"
+		let title = Self.shortened(head.label, to: branchTitleWidth, font: branchButton.font) + "  ▾"
+		if branchButton.title != title { branchButton.title = title }
 		let description = switch head {
 		case .branch(let name): Strings.statusBar.gitBranch(branch: name)
 		case .detached(let hash): Strings.statusBar.detachedHead(commit: hash)
@@ -71,6 +70,29 @@ extension DocumentWindow: NSToolbarItemValidation {
 		item.toolTip = description
 		branchButton.toolTip = description
 		branchButton.setAccessibilityLabel(description)
+	}
+
+	/// What the other buttons leave over the editor. The toolbar moves items that do not fit into a menu.
+	private var branchTitleWidth: CGFloat {
+		var taken: CGFloat = 470 // Back, Forward, the actions and the icon and edges of the button itself
+		if isSidebarCollapsed { // its buttons stand over the editor
+			taken += Self.toolbarWidthBesideTitle + min(titleLabel.intrinsicContentSize.width, Self.maxTitleWidth)
+		}
+		return min(max(editorWidth - taken, 120), 640)
+	}
+
+	/// Cuts the middle out. The button would wrap a long name into two lines instead of truncating it.
+	static func shortened(_ name: String, to width: CGFloat, font: NSFont?) -> String {
+		let attributes: [NSAttributedString.Key: Any] = [.font: font ?? .systemFont(ofSize: NSFont.systemFontSize)]
+		func fits(_ text: String) -> Bool { (text as NSString).size(withAttributes: attributes).width <= width }
+		if fits(name) { return name }
+		// The largest number of kept characters that fits.
+		var low = 2, high = name.count
+		while low < high {
+			let middle = (low + high + 1) / 2
+			if fits(name.prefix((middle + 1) / 2) + "…" + name.suffix(middle / 2)) { low = middle } else { high = middle - 1 }
+		}
+		return name.prefix((low + 1) / 2) + "…" + name.suffix(low / 2)
 	}
 
 	/// Pull and Push carry the number of waiting commits.

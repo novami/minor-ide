@@ -573,6 +573,12 @@
 		"inWindow": "Wyświetlono w osobnym oknie",
 		"unversioned": "Pliki niewersjonowane",
 		"newBranch": "Nowa gałąź",
+		"switchTo": "Przełącz na gałąź",
+		"mergeInto": "Scal z „{current}”",
+		"rebaseCurrentOnto": "Rebase bieżącej gałęzi na „{name}”",
+		"renameBranch": "Zmień nazwę gałęzi",
+		"renameBranchDetail": "Nową nazwę dostaje tylko lokalna gałąź. Gałąź na serwerze zachowuje swoją, nową opublikuje „Push do”.",
+		"copyBranchName": "Kopiuj nazwę gałęzi",
 		"createBranch": "Utwórz gałąź"
 	},
 	"gitGutter": {
@@ -852,7 +858,6 @@
 		"pushedDetail": "{count} zmienianych commitów jest już na zdalnym repozytorium. Push zostanie wtedy odrzucony, bo ta aplikacja nigdy go nie wymusza. Trzeba to zrobić w terminalu.",
 		"question": "Zrobić rebase „{current}” na „{name}”?",
 		"rebase": "Rebase",
-		"rebaseOnto": "Rebase na",
 		"skip": "Pomiń commit",
 		"skipDetail": "Jego zmian nie będzie w przebudowanej gałęzi.",
 		"skipQuestion": "Pominąć ten commit?"

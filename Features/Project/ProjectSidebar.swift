@@ -42,6 +42,32 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 		project.onChange.append { [weak self] folder in self?.reload(folder) }
 		installMenu()
 		restoreExpansion()
+		contentView.postsBoundsChangedNotifications = true
+		NotificationCenter.default.addObserver(self, selector: #selector(scrolled(_:)),
+		                                       name: NSView.boundsDidChangeNotification, object: contentView)
+	}
+
+	@objc private func scrolled(_ notification: Notification) {
+		if window?.isFrontTab == true { project.treeScroll = contentView.bounds.origin }
+	}
+
+	/// Expands and scrolls the tree as it was in the tab in front before this one.
+	func matchLastTab() {
+		restoring = true
+		syncExpansion(of: project.root, expanded: !project.rootCollapsed)
+		restoring = false
+		updateWidth()
+		guard let origin = project.treeScroll, origin != contentView.bounds.origin else { return }
+		contentView.scroll(to: contentView.constrainBoundsRect(NSRect(origin: origin, size: contentView.bounds.size)).origin)
+		reflectScrolledClipView(contentView)
+	}
+
+	private func syncExpansion(of node: FileNode, expanded: Bool) {
+		if outline.isItemExpanded(node) != expanded {
+			if expanded { outline.expandItem(node) } else { outline.collapseItem(node) }
+		}
+		guard expanded else { return }
+		for child in node.children where child.isDirectory { syncExpansion(of: child, expanded: project.expanded.contains(child.url)) }
 	}
 
 	@available(*, unavailable)
@@ -189,7 +215,7 @@ final class ProjectSidebar: NSScrollView, NSOutlineViewDataSource, NSOutlineView
 
 	func outlineViewItemDidCollapse(_ notification: Notification) {
 		updateWidth()
-		guard let node = notification.userInfo?["NSObject"] as? FileNode else { return }
+		guard !restoring, let node = notification.userInfo?["NSObject"] as? FileNode else { return }
 		if node === project.root { project.rootCollapsed = true } else { project.expanded.remove(node.url) }
 	}
 }

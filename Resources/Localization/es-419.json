@@ -525,6 +525,12 @@
 		"inWindow": "Se muestra en una ventana aparte",
 		"unversioned": "Archivos sin versionar",
 		"newBranch": "Rama nueva",
+		"switchTo": "Cambiar a la rama",
+		"mergeInto": "Fusionar en “{current}”",
+		"rebaseCurrentOnto": "Rebase de la rama actual sobre “{name}”",
+		"renameBranch": "Cambiar nombre de la rama",
+		"renameBranchDetail": "Solo la rama local recibe el nombre nuevo. La rama del servidor conserva el suyo, “Push a” publica la nueva.",
+		"copyBranchName": "Copiar nombre de la rama",
 		"createBranch": "Crear rama"
 	},
 	"gitGutter": {
@@ -796,7 +802,6 @@
 		"pushedDetail": "{count} de los commits que cambian ya están en el remoto. Después se rechazará el push, porque esta app nunca lo fuerza. Hay que hacerlo en una terminal.",
 		"question": "¿Hacer rebase de «{current}» sobre «{name}»?",
 		"rebase": "Rebase",
-		"rebaseOnto": "Rebase sobre",
 		"skip": "Omitir commit",
 		"skipDetail": "Sus cambios no entrarán en la rama reconstruida.",
 		"skipQuestion": "¿Omitir este commit?"

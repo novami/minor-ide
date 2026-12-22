@@ -573,6 +573,12 @@
 		"inWindow": "Zobrazeno v samostatném okně",
 		"unversioned": "Neverzované",
 		"newBranch": "Nová větev",
+		"switchTo": "Přepnout na větev",
+		"mergeInto": "Sloučit do „{current}“",
+		"rebaseCurrentOnto": "Rebase aktuální větve na „{name}“",
+		"renameBranch": "Přejmenovat větev",
+		"renameBranchDetail": "Nový název dostane jen místní větev. Větev na serveru si nechá svůj, nový publikuje Push do.",
+		"copyBranchName": "Kopírovat název větve",
 		"createBranch": "Vytvořit větev"
 	},
 	"gitGutter": {
@@ -852,7 +858,6 @@
 		"pushedDetail": "Z měněných commitů je {count} už na vzdáleném repozitáři. Push pak bude odmítnut, protože tato aplikace nikdy nevynucuje. Udělejte ho v terminálu.",
 		"question": "Rebase větve „{current}“ na „{name}“?",
 		"rebase": "Rebase",
-		"rebaseOnto": "Rebase na",
 		"skip": "Přeskočit commit",
 		"skipDetail": "Jeho změny se do přeskládané větve nedostanou.",
 		"skipQuestion": "Přeskočit tento commit?"

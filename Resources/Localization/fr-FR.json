@@ -526,6 +526,12 @@
 		"inWindow": "Affiché dans une fenêtre séparée",
 		"unversioned": "Fichiers non versionnés",
 		"newBranch": "Nouvelle branche",
+		"switchTo": "Basculer sur la branche",
+		"mergeInto": "Fusionner dans « {current} »",
+		"rebaseCurrentOnto": "Rebaser la branche actuelle sur « {name} »",
+		"renameBranch": "Renommer la branche",
+		"renameBranchDetail": "Seule la branche locale prend le nouveau nom. La branche du serveur garde le sien, « Push vers » publie la nouvelle.",
+		"copyBranchName": "Copier le nom de la branche",
 		"createBranch": "Créer la branche"
 	},
 	"gitGutter": {
@@ -797,7 +803,6 @@
 		"pushedDetail": "{count} des commits modifiés sont déjà sur le dépôt distant. Un push sera alors refusé, car cette application ne force jamais. Il faut le faire dans un terminal.",
 		"question": "Rebaser « {current} » sur « {name} » ?",
 		"rebase": "Rebaser",
-		"rebaseOnto": "Rebaser sur",
 		"skip": "Ignorer le commit",
 		"skipDetail": "Ses changements ne seront pas dans la branche rebasée.",
 		"skipQuestion": "Ignorer ce commit ?"

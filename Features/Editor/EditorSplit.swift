@@ -36,6 +36,11 @@ final class EditorWindow: NSWindow {
 	}
 }
 
+extension NSWindow {
+	/// On screen, not behind another tab of its group.
+	var isFrontTab: Bool { isVisible && (tabGroup?.selectedWindow ?? self) === self }
+}
+
 /// One part of a window's editor: a file's editor with the bar for changes on disk above it.
 @MainActor
 final class EditorPane {

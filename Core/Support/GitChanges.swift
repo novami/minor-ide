@@ -121,6 +121,8 @@ nonisolated public struct GitBranches: Equatable, Sendable {
 	/// Branches of remotes without a local one of the same name, as "remote/name".
 	public var remote: [String] = []
 	public var remotes: [String] = []
+	/// Local branches with an upstream, which can be pulled.
+	public var tracking: Set<String> = []
 
 	public init() {}
 
@@ -234,8 +236,11 @@ nonisolated extension GitTool {
 	}
 
 	public func branches(in root: URL) -> GitBranches {
-		GitBranches(refs: lines(["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"], in: root),
-		            remotes: lines(["remote"], in: root))
+		let refs = lines(["for-each-ref", "--format=%(refname)%1f%(upstream)", "refs/heads", "refs/remotes"], in: root)
+			.map { $0.split(separator: "\u{1f}", omittingEmptySubsequences: false).map(String.init) }
+		var branches = GitBranches(refs: refs.compactMap(\.first), remotes: lines(["remote"], in: root))
+		branches.tracking = Set(refs.filter { $0.count == 2 && !$0[1].isEmpty && $0[0].hasPrefix("refs/heads/") }.map { String($0[0].dropFirst(11)) })
+		return branches
 	}
 
 	/// Git refuses when local changes would be overwritten.
@@ -256,6 +261,20 @@ nonisolated extension GitTool {
 	/// Deletes a local branch only when its commits are merged elsewhere.
 	public func deleteBranch(_ name: String, in root: URL) -> Result<Data, GitFailure> {
 		checked(["branch", "-d", "--", name], in: root)
+	}
+
+	/// Renames a local branch, which keeps its upstream. Git refuses a name that is taken.
+	public func renameBranch(_ name: String, to newName: String, in root: URL) -> Result<Data, GitFailure> {
+		checked(["branch", "-m", "--", name, newName], in: root)
+	}
+
+	/// Moves a branch that is not checked out forward to its upstream, without touching any file.
+	/// Without a "+" in the refspec Git refuses when the branches have diverged.
+	public func pullBranch(_ name: String, in root: URL, cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
+		let upstream = lines(["for-each-ref", "--format=%(upstream:remotename)%1f%(upstream:remoteref)", "refs/heads/" + name], in: root)
+			.first?.split(separator: "\u{1f}").map(String.init) ?? []
+		guard upstream.count == 2 else { return .failure(GitFailure(message: "")) }
+		return checked(["fetch", "-q", "--", upstream[0], upstream[1] + ":refs/heads/" + name], in: root, timeout: 600, cancel: cancel)
 	}
 
 	/// Merges a local branch into the current one. Conflicts stay in the files and the merge
