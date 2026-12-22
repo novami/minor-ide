@@ -70,7 +70,8 @@ final class LocalHistoryWindow: ListDetailWindow {
 
 	@objc private func nameVersion(_ sender: Any?) {
 		guard let version = selected else { return }
-		let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
+		let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 420, height: 24))
+		field.keepOnOneLine()
 		field.stringValue = version.label ?? ""
 		let alert = NSAlert()
 		alert.messageText = Strings.localHistory.nameVersionPrompt

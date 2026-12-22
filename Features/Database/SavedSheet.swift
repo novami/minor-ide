@@ -80,7 +80,10 @@ class SavedSheet: NSObject, NSTextFieldDelegate {
 	}
 
 	func follow(fields: [NSTextField]) {
-		for field in fields { field.delegate = self }
+		for field in fields {
+			field.delegate = self
+			field.keepOnOneLine()
+		}
 	}
 
 	@discardableResult

@@ -1267,7 +1267,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		alert.messageText = Strings.window.renameProject
 		alert.informativeText = Strings.window.renameProjectInfo
 		let field = NSTextField(string: project.name)
-		field.frame = NSRect(x: 0, y: 0, width: 260, height: 24)
+		field.frame = NSRect(x: 0, y: 0, width: 360, height: 24)
 		alert.accessoryView = field
 		alert.addButton(withTitle: Strings.common.ok)
 		alert.addButton(withTitle: Strings.common.cancel)

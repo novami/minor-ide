@@ -28,6 +28,7 @@ enum SSHPromptAlert {
 	static func ask(_ prompt: SSHPrompt, connection: String, over parent: NSWindow? = nil) async -> SSHAnswer? {
 		let alert = NSAlert()
 		let field = NSSecureTextField(frame: NSRect(x: 0, y: 28, width: 280, height: 24))
+		field.keepOnOneLine()
 		let remember = NSButton(checkboxWithTitle: Strings.database.rememberSecret, target: nil, action: nil)
 		if prompt.kind == .hostKey {
 			alert.messageText = Strings.database.trustHostQuestion(name: connection)
