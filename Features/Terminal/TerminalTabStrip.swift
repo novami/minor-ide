@@ -4,6 +4,9 @@ import AppKit
 /// button that opens another tab follows the last one.
 @MainActor
 final class TerminalTabStrip: NSView {
+	/// Of the tabs and the add button, as the tabs of files.
+	static let rowHeight = FileTabStrip.rowHeight
+
 	var onSelect: ((Int) -> Void)?
 	var onClose: ((Int) -> Void)?
 	var onAdd: (() -> Void)?
@@ -26,6 +29,7 @@ final class TerminalTabStrip: NSView {
 		add.symbolConfiguration = .init(pointSize: 13, weight: .bold)
 		add.toolTip = Strings.menu.newTerminalTab
 		add.widthAnchor.constraint(equalToConstant: 36).isActive = true
+		add.heightAnchor.constraint(equalToConstant: Self.rowHeight).isActive = true
 		let row = NSStackView(views: [scroll, add])
 		row.spacing = 6
 		row.translatesAutoresizingMaskIntoConstraints = false
@@ -35,7 +39,7 @@ final class TerminalTabStrip: NSView {
 		fit.priority = .defaultLow
 		NSLayoutConstraint.activate([
 			fit,
-			scroll.heightAnchor.constraint(equalToConstant: 22),
+			scroll.heightAnchor.constraint(equalToConstant: TerminalTabStrip.rowHeight),
 			tabs.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
 			tabs.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
 			row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
@@ -102,7 +106,7 @@ final class TerminalTabStrip: NSView {
 				addSubview(v)
 			}
 			NSLayoutConstraint.activate([
-				heightAnchor.constraint(equalToConstant: 22),
+				heightAnchor.constraint(equalToConstant: TerminalTabStrip.rowHeight),
 				title.widthAnchor.constraint(lessThanOrEqualToConstant: 160),
 				title.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
 				title.centerYAnchor.constraint(equalTo: centerYAnchor),

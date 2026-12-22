@@ -45,11 +45,12 @@ final class PanelView: NSView {
 		picker = NSSegmentedControl(labels: sections.map(\.title), trackingMode: .selectOne, target: nil, action: nil)
 		super.init(frame: .zero)
 		for (i, s) in sections.enumerated() {
-			picker.setImage(NSImage(systemSymbolName: s.symbol, accessibilityDescription: s.title), forSegment: i)
+			picker.setImage(NSImage(systemSymbolName: s.symbol, accessibilityDescription: s.title)?
+				.withSymbolConfiguration(.init(pointSize: 14, weight: .regular)), forSegment: i)
 			picker.setImageScaling(.scaleProportionallyDown, forSegment: i)
 		}
 		picker.segmentStyle = .automatic
-		picker.controlSize = .small
+		picker.controlSize = .regular
 		// The titles must not set the narrowest width of the window, or the side panels are pushed out of it.
 		picker.setContentCompressionResistancePriority(.defaultLow - 1, for: .horizontal)
 		picker.target = self

@@ -10,7 +10,7 @@ extension Notification.Name {
 /// for the system's tab bar (`EditorWindow` hides it), which only shortens and hides names.
 @MainActor
 final class FileTabStrip: NSView, NSMenuDelegate {
-	private static let rowHeight: CGFloat = 24
+	static let rowHeight: CGFloat = 24
 	private static let gap: CGFloat = 4
 	private weak var owner: NSWindow?
 	private var tabs: [Tab] = []
