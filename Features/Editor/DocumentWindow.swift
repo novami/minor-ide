@@ -445,11 +445,9 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	private func updatePanelButtons(sideShown: Bool? = nil, rightShown: Bool? = nil, bottomShown: Bool? = nil) {
 		guard let panels else { return }
 		let side = sideShown ?? !panels.side.isCollapsed
-		sidebarButton?.state = side ? .on : .off
-		sidebarButton?.toolTip = side ? Strings.panel.hideSidebar : Strings.menu.showSidebar
+		Self.describe(sidebarButton, side ? Strings.panel.hideSidebar : Strings.menu.showSidebar)
 		let right = rightShown ?? !panels.inspector.isCollapsed
-		rightPanelButton?.state = right ? .on : .off
-		rightPanelButton?.toolTip = right ? Strings.panel.hideRightPanel : Strings.panel.showRightPanel
+		Self.describe(rightPanelButton, right ? Strings.panel.hideRightPanel : Strings.panel.showRightPanel)
 		statusBar.setBottomPanelShown(bottomShown ?? !panels.bottom.isCollapsed)
 	}
 
@@ -1609,11 +1607,17 @@ extension DocumentWindow {
 }
 
 extension DocumentWindow {
-	/// A push-on/push-off button, so the icon shows whether the panel is open.
+	/// What a click on the button of a side panel does now.
+	private static func describe(_ button: NSButton?, _ action: String) {
+		button?.toolTip = action
+		button?.setAccessibilityLabel(action)
+	}
+
+	/// Looks the same with the panel shown and hidden, like the sidebar buttons of the system's applications.
 	private static func panelItem(_ id: NSToolbarItem.Identifier, _ symbol: String, _ label: String) -> (NSToolbarItem, NSButton) {
 		let button = NSButton(image: NSImage.symbol(symbol, label), target: nil, action: nil)
 		button.bezelStyle = .toolbar
-		button.setButtonType(.pushOnPushOff)
+		button.setButtonType(.momentaryPushIn)
 		let item = NSToolbarItem(itemIdentifier: id)
 		item.label = label
 		item.view = button
