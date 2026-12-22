@@ -25,6 +25,8 @@ import AppKit
 //        MINORIDE_REMOTE=<ssh>:<file> with --snapshot <png> <folder> edits a file of a server through that ssh,
 //        changes it there meanwhile, uploads over the comparison and saves the bar and the sheets. Also
 //        prints what has the focus after a click on the Terminal section
+//        MINORIDE_UPLOAD=<ssh>:<folder> with --snapshot <png> <repository> uploads its changed files to a folder of a
+//        server through that ssh, and answers the question about files not uploaded when quitting
 //        MINORIDE_XDEBUG=1|2 with --snapshot <png> <folder> saves the Xdebug section after its checks (2 also verifies)
 //        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
 //        MINORIDE_QUICKOPEN_MODE=symbols|actions|everything uses Go to Symbol or Find Action instead
@@ -82,6 +84,8 @@ extension AppDelegate {
 				snapshotOpening(URL(fileURLWithPath: file), to: args[args.startIndex + 1])
 			} else if let remote = ProcessInfo.processInfo.environment["MINORIDE_REMOTE"]?.split(separator: ":").map(String.init), remote.count == 2 {
 				snapshotRemote(ssh: remote[0], file: remote[1], to: args[args.startIndex + 1])
+			} else if let remote = ProcessInfo.processInfo.environment["MINORIDE_UPLOAD"]?.split(separator: ":").map(String.init), remote.count == 2 {
+				snapshotUpload(ssh: remote[0], folder: remote[1], to: args[args.startIndex + 1])
 			} else if let file = ProcessInfo.processInfo.environment["MINORIDE_GIT_PANEL"] {
 				snapshotGitPanel(selecting: file, to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_SIDEBAR"] != nil {
@@ -428,6 +432,96 @@ extension AppDelegate {
 		press(Strings.server.upload)
 		wait(3)
 		print("closed", documents.last?.document.url != copy, "copy left", copy.map { FileManager.default.fileExists(atPath: $0.path) } ?? false, onServer().debugDescription)
+	}
+
+	/// Git › Upload Changed Files… and the question when quitting. The project is trusted only for this run.
+	private func snapshotUpload(ssh: String, folder: String, to path: String) {
+		guard let doc = documents.last, let project = doc.project, (try? project.setTrusted(true)) != nil else { return }
+		defer { try? project.setTrusted(false) }
+		func wait(_ seconds: Double = 2) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+		func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
+			(view as? V).map { [$0] } ?? view.subviews.flatMap { all(type, in: $0) }
+		}
+		var history: NSWindow?
+		/// The front sheet, also one over a sheet.
+		func sheet() -> NSWindow? {
+			var top = (history ?? documents.last?.window)?.attachedSheet
+			while let next = top?.attachedSheet { top = next }
+			return top
+		}
+		func save(_ step: String) {
+			print("==", step)
+			guard let content = sheet()?.contentView else { return print("no sheet") }
+			if let table = all(NSTableView.self, in: content).first, table.numberOfColumns == 2 {
+				for row in 0..<table.numberOfRows {
+					let box = table.view(atColumn: 0, row: row, makeIfNecessary: true) as? NSButton
+					let state = (table.view(atColumn: 1, row: row, makeIfNecessary: true) as? NSTableCellView)?.textField
+					print(box?.state == .on ? "[x]" : box?.isEnabled == true ? "[ ]" : " - ", box?.title ?? "", "|", state?.stringValue ?? "")
+				}
+			} else {
+				print(all(NSTextField.self, in: content).map(\.stringValue).filter { !$0.isEmpty })
+			}
+			print("buttons", all(NSButton.self, in: content).filter { $0.isEnabled && !$0.title.isEmpty && $0.superview is NSStackView }.map(\.title))
+			content.appearance = NSAppearance(named: .aqua)
+			guard let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
+			content.cacheDisplay(in: content.bounds, to: rep)
+			try? rep.representation(using: .png, properties: [:])?
+				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
+		}
+		func press(_ title: String) {
+			guard let content = sheet()?.contentView,
+			      let button = all(NSButton.self, in: content).first(where: { $0.title.hasPrefix(title) && $0.isEnabled }) else { return print("no button", title) }
+			button.performClick(nil)
+		}
+		NSApp.appearance = NSAppearance(named: .aqua)
+		doc.window.setContentSize(NSSize(width: 1300, height: 800))
+		ServerConnector.ssh = ssh
+		let server = RemoteServer(name: "Test server", host: "127.0.0.1", remotePath: folder)
+		try? Servers.store(.project(project.url)).save(server)
+		wait()
+		doc.gitUploadChanges(nil)
+		wait(6)
+		save("checked")
+		press(Strings.server.upload)
+		wait(4)
+		save("uploaded")
+		if let content = sheet()?.contentView, let table = all(NSTableView.self, in: content).first {
+			for row in 0..<table.numberOfRows {
+				guard let state = (table.view(atColumn: 1, row: row, makeIfNecessary: true) as? NSTableCellView)?.textField, state.stringValue == Strings.server.stateDiffers else { continue }
+				table.selectRowIndexes([row], byExtendingSelection: false)
+				press(Strings.compare.compare)
+				wait(3)
+				save("compared")
+				press(Strings.server.upload)
+				wait(3)
+				save("replaced")
+				break
+			}
+		}
+		press(Strings.menu.close)
+		wait(1)
+		// The files of the last commit, from the history of the repository.
+		open(project.url.appendingPathComponent("src/safe.txt"))
+		documents.last?.showRepositoryHistory(nil)
+		wait(3)
+		history = NSApp.windows.first { $0.delegate is GitHistoryWindow }
+		if let content = history?.contentView { all(NSButton.self, in: content).first { $0.title.hasPrefix(Strings.server.uploadCommit) }?.performClick(nil) }
+		wait(5)
+		save("commit")
+		press(Strings.menu.close)
+		history?.close()
+		history = nil
+		project.remoteFiles.edit(folder + "/quit.txt", on: server, over: doc.window)
+		wait(4)
+		guard let opened = documents.last, let url = opened.document.url else { return }
+		opened.editor.insertText("mine ", replacementRange: NSRange(location: NSNotFound, length: 0))
+		print("saved", opened.write(opened.document, to: url))
+		confirmUploads { print("may quit", $0) }
+		wait(1)
+		save("quit")
+		press(Strings.server.uploadAndQuit)
+		wait(3)
+		confirmUploads { print("may quit without a question", $0) }
 	}
 
 	/// MINORIDE_GIT=<changed file at the root of a repository> opens Repository History, Interactive

@@ -984,7 +984,23 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		add(Strings.git.unstage, #selector(unstageItem(_:)), enabled: !busy && changes.contains { $0.staging != .none })
 		menu.addItem(.separator())
 		add(Strings.git.discard.withEllipsis, #selector(discard(_:)), enabled: !busy && changes.contains(where: \.canDiscard))
+		menu.addItem(.separator())
+		add(Strings.server.uploadToServer.withEllipsis, #selector(uploadItems(_:)))
 		MenuIcons.apply(to: menu)
+	}
+
+	@objc private func uploadItems(_ sender: Any?) { upload(targetChanges) }
+
+	/// Git › Upload Changed Files…
+	@objc func uploadChanges(_ sender: Any?) { upload(state.changes) }
+
+	/// A renamed file still has its earlier name on the server.
+	private func upload(_ changes: [GitChange]) {
+		guard project.isTrusted, let root, let window = view.window else { return }
+		let files = changes.flatMap { change in
+			[UploadFilesSheet.File(path: change.path, isUntracked: change.kind == .untracked)] + (change.original.map { [.init(path: $0)] } ?? [])
+		}
+		UploadFilesSheet.present(files, in: root, project: project, over: window)
 	}
 
 	@objc private func stageItem(_ sender: Any?) { stage(targetChanges.filter { $0.staging != .full }) }

@@ -1118,6 +1118,8 @@ nonisolated extension L10n {
 		},
 		"server": {
 			"addServer": "Add Server",
+			"addServerFirst": "Add a server in the Server section of the right panel first.",
+			"cannotCheck": "The files on the server could not be compared.",
 			"changedBinaryQuestion": "“{name}” changed on the server after you opened it and cannot be compared as text. Replace it?",
 			"chooseKey": "Choose the private key for the server.",
 			"compareHint": "Compare with the version on the server",
@@ -1126,6 +1128,7 @@ nonisolated extension L10n {
 			"copyRemotePath": "Copy Remote Path",
 			"createQuestion": "“{name}” is not on the server yet. Upload it?",
 			"deletedQuestion": "“{name}” was deleted on the server. Upload it again?",
+			"differsInfo": "Files marked as different have a change on the server that is not in Git. A comparison opens before such a file is replaced.",
 			"discardInfo": "The version on the server replaces them. Your version stays in Local History.",
 			"discardMine": "Discard My Changes",
 			"discardQuestion": "Discard your changes in “{name}”?",
@@ -1154,6 +1157,7 @@ nonisolated extension L10n {
 			"productionServer": "Production server",
 			"productionWrites": "This is a production server. Files on it will be overwritten.",
 			"projectFolder": "Project folder",
+			"quitQuestion": "Upload the changes in these files to their servers before quitting?",
 			"reloadHint": "Read the file from the server again",
 			"remoteFolderLabel": "Remote Folder",
 			"replaceLocalQuestion": "Replace the local file “{name}”?",
@@ -1177,13 +1181,27 @@ nonisolated extension L10n {
 			"serverRemoved": "The server is no longer saved in MinorIDE.",
 			"sshConnection": "SSH Connection",
 			"sshKey": "SSH Key",
+			"stateCommitted": "Ready, the server has a version from Git",
+			"stateDeleted": "Deleted here, stays on the server",
+			"stateDiffers": "Different on the server",
+			"stateNew": "New on the server",
+			"stateOutside": "Outside the local folder of the server",
+			"stateSame": "Same as on the server",
+			"stateUnreadable": "Cannot be read on the server",
+			"stateUnsupported": "Not a regular file",
+			"stateUntracked": "New on the server, not in Git",
+			"stateUploaded": "Uploaded",
 			"syncRsync": "Synchronize with rsync",
 			"toUpload": "To upload",
 			"unreadableFolder": "The folder “{folder}” cannot be read.",
 			"upload": "Upload",
+			"uploadAndQuit": "Upload and Quit",
 			"uploadBeforeClosing": "Upload the changes in “{name}” to the server?",
+			"uploadChanged": "Upload Changed Files",
+			"uploadCommit": "Upload Files of This Commit",
 			"uploadedAt": "Same as on the server ({time})",
 			"uploadedTo": "The server “{server}” has this version of “{name}”.",
+			"uploadFiles": "Upload Files to Server",
 			"uploadFromLocal": "Upload Local File",
 			"uploadHint": "Upload the changes to the server",
 			"uploadLater": "Later",
@@ -2445,6 +2463,8 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum server {
 		public static var addServer: String { L10n.string("server.addServer") }
+		public static var addServerFirst: String { L10n.string("server.addServerFirst") }
+		public static var cannotCheck: String { L10n.string("server.cannotCheck") }
 		public static func changedBinaryQuestion(name: some CustomStringConvertible) -> String { L10n.string("server.changedBinaryQuestion", ["name": .text(String(describing: name))]) }
 		public static var chooseKey: String { L10n.string("server.chooseKey") }
 		public static var compareHint: String { L10n.string("server.compareHint") }
@@ -2453,6 +2473,7 @@ nonisolated public enum Strings {
 		public static var copyRemotePath: String { L10n.string("server.copyRemotePath") }
 		public static func createQuestion(name: some CustomStringConvertible) -> String { L10n.string("server.createQuestion", ["name": .text(String(describing: name))]) }
 		public static func deletedQuestion(name: some CustomStringConvertible) -> String { L10n.string("server.deletedQuestion", ["name": .text(String(describing: name))]) }
+		public static var differsInfo: String { L10n.string("server.differsInfo") }
 		public static var discardInfo: String { L10n.string("server.discardInfo") }
 		public static var discardMine: String { L10n.string("server.discardMine") }
 		public static func discardQuestion(name: some CustomStringConvertible) -> String { L10n.string("server.discardQuestion", ["name": .text(String(describing: name))]) }
@@ -2481,6 +2502,7 @@ nonisolated public enum Strings {
 		public static var productionServer: String { L10n.string("server.productionServer") }
 		public static var productionWrites: String { L10n.string("server.productionWrites") }
 		public static var projectFolder: String { L10n.string("server.projectFolder") }
+		public static var quitQuestion: String { L10n.string("server.quitQuestion") }
 		public static var reloadHint: String { L10n.string("server.reloadHint") }
 		public static var remoteFolderLabel: String { L10n.string("server.remoteFolderLabel") }
 		public static func replaceLocalQuestion(name: some CustomStringConvertible) -> String { L10n.string("server.replaceLocalQuestion", ["name": .text(String(describing: name))]) }
@@ -2504,11 +2526,25 @@ nonisolated public enum Strings {
 		public static var serverRemoved: String { L10n.string("server.serverRemoved") }
 		public static var sshConnection: String { L10n.string("server.sshConnection") }
 		public static var sshKey: String { L10n.string("server.sshKey") }
+		public static var stateCommitted: String { L10n.string("server.stateCommitted") }
+		public static var stateDeleted: String { L10n.string("server.stateDeleted") }
+		public static var stateDiffers: String { L10n.string("server.stateDiffers") }
+		public static var stateNew: String { L10n.string("server.stateNew") }
+		public static var stateOutside: String { L10n.string("server.stateOutside") }
+		public static var stateSame: String { L10n.string("server.stateSame") }
+		public static var stateUnreadable: String { L10n.string("server.stateUnreadable") }
+		public static var stateUnsupported: String { L10n.string("server.stateUnsupported") }
+		public static var stateUntracked: String { L10n.string("server.stateUntracked") }
+		public static var stateUploaded: String { L10n.string("server.stateUploaded") }
 		public static var syncRsync: String { L10n.string("server.syncRsync") }
 		public static var toUpload: String { L10n.string("server.toUpload") }
 		public static func unreadableFolder(folder: some CustomStringConvertible) -> String { L10n.string("server.unreadableFolder", ["folder": .text(String(describing: folder))]) }
 		public static var upload: String { L10n.string("server.upload") }
+		public static var uploadAndQuit: String { L10n.string("server.uploadAndQuit") }
 		public static func uploadBeforeClosing(name: some CustomStringConvertible) -> String { L10n.string("server.uploadBeforeClosing", ["name": .text(String(describing: name))]) }
+		public static var uploadChanged: String { L10n.string("server.uploadChanged") }
+		public static var uploadCommit: String { L10n.string("server.uploadCommit") }
+		public static var uploadFiles: String { L10n.string("server.uploadFiles") }
 		public static var uploadFromLocal: String { L10n.string("server.uploadFromLocal") }
 		public static var uploadHint: String { L10n.string("server.uploadHint") }
 		public static var uploadLater: String { L10n.string("server.uploadLater") }

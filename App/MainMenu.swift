@@ -228,6 +228,7 @@ enum MainMenu {
 			m.item(Strings.git.push, #selector(DocumentWindow.gitPush(_:)), "k", [.command, .shift])
 			m.item(Strings.git.pushTo.withEllipsis, #selector(DocumentWindow.gitPushTo(_:)))
 			m.item(Strings.remotes.title.withEllipsis, #selector(DocumentWindow.gitShowRemotes(_:)))
+			m.item(Strings.server.uploadChanged.withEllipsis, #selector(DocumentWindow.gitUploadChanges(_:)))
 			m.addItem(.separator())
 			m.item(Strings.git.newBranch.withEllipsis, #selector(DocumentWindow.gitNewBranch(_:)))
 			m.addItem(.separator())

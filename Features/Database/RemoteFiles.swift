@@ -60,7 +60,7 @@ final class RemoteFiles {
 	}
 
 	/// The connection of a server: the one of the Server section, else one kept here.
-	private func link(for server: RemoteServer) async throws -> RemoteLink {
+	func link(for server: RemoteServer) async throws -> RemoteLink {
 		if let open = project.serverBrowser.openLink(of: server.id) { return open }
 		let login = ServerConnector.login(of: server, project: project)
 		if let kept = links[server.id], kept.link.isRunning, kept.login == login { return kept.link }
@@ -184,6 +184,18 @@ final class RemoteFiles {
 		}
 	}
 
+	/// Uploads one of several files (`UploadFilesSheet`), without a question while the server has
+	/// `base` (nil: no such file). False when the user kept the server's version.
+	func send(_ file: URL, to path: String, on server: RemoteServer, base: Data?, reviewFirst: Bool, over window: NSWindow) async throws -> Bool {
+		guard project.isTrusted, activity(of: file) != .working else { throw CancellationError() }
+		if let doc = FileDocument.document(for: file), doc.isEdited, !doc.autoSave() {
+			throw DatabaseError(Strings.server.saveFirst(name: file.lastPathComponent))
+		}
+		set(.working, file)
+		defer { set(.idle, file) }
+		return try await run(Target(server: server, path: path, file: file, copy: nil), base: base, reviewFirst: reviewFirst, over: window)
+	}
+
 	/// Runs one action on a file at a time and shows how it ended.
 	@discardableResult
 	private func working(on file: URL, over window: NSWindow, _ action: @escaping () async throws -> Bool) async -> Bool {
@@ -301,7 +313,7 @@ final class RemoteFiles {
 	}
 
 	/// Return cancels, nothing is overwritten by accident.
-	private static func ask(_ question: String, detail: String?, button: String, over window: NSWindow) async -> Bool {
+	static func ask(_ question: String, detail: String?, button: String, over window: NSWindow) async -> Bool {
 		let alert = NSAlert()
 		alert.messageText = question
 		alert.informativeText = detail ?? ""

@@ -96,7 +96,7 @@ final class RemoteReview: NSObject {
 	private func update() { onlyMine.isHidden = view == nil || view?.newLines.joined(separator: "\n") == mine }
 
 	func present(over parent: NSWindow) async -> Decision {
-		let size = parent.frame.size
+		let size = (parent.sheetParent ?? parent).frame.size
 		window.setContentSize(NSSize(width: max(760, size.width * 0.92), height: max(360, size.height * 0.85)))
 		return await withCheckedContinuation { continuation in
 			decide = { continuation.resume(returning: $0) }
