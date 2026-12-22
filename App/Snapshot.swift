@@ -27,6 +27,8 @@ import AppKit
 //        MINORIDE_QUICKOPEN_MODE=symbols|actions|everything uses Go to Symbol or Find Action instead
 //        MINORIDE_PANEL=problems|outline|hierarchy|usages with --snapshot <png> <folder> and MINORIDE_OPEN shows
 //        that section for the file
+//        MINORIDE_SIDEBAR=1 with --snapshot <png> <folder> hides and shows the sidebar and prints where the toolbar
+//        items are meanwhile
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
 
 extension AppDelegate {
@@ -77,6 +79,8 @@ extension AppDelegate {
 				snapshotOpening(URL(fileURLWithPath: file), to: args[args.startIndex + 1])
 			} else if let file = ProcessInfo.processInfo.environment["MINORIDE_GIT_PANEL"] {
 				snapshotGitPanel(selecting: file, to: args[args.startIndex + 1])
+			} else if ProcessInfo.processInfo.environment["MINORIDE_SIDEBAR"] != nil {
+				documents.last?.checkSidebarButtons(to: args[args.startIndex + 1])
 			} else if let section = ProcessInfo.processInfo.environment["MINORIDE_INSPECTOR"].flatMap(Int.init) {
 				snapshotInspector(section: section, to: args[args.startIndex + 1])
 			} else {

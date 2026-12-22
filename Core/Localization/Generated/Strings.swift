@@ -871,6 +871,7 @@ nonisolated extension L10n {
 			"databasesEmpty": "Connections to MySQL, MariaDB, PostgreSQL and SQLite databases will appear here.",
 			"hideBottomPanel": "Hide Bottom Panel",
 			"hideRightPanel": "Hide Right Panel",
+			"hideSidebar": "Hide Sidebar",
 			"hierarchy": "Type Hierarchy",
 			"hierarchyEmpty": "Put the caret in a PHP class, interface or trait and choose Navigate › Type Hierarchy.",
 			"languageServers": "Language Servers",
@@ -2157,6 +2158,7 @@ nonisolated public enum Strings {
 		public static var databasesEmpty: String { L10n.string("panel.databasesEmpty") }
 		public static var hideBottomPanel: String { L10n.string("panel.hideBottomPanel") }
 		public static var hideRightPanel: String { L10n.string("panel.hideRightPanel") }
+		public static var hideSidebar: String { L10n.string("panel.hideSidebar") }
 		public static var hierarchy: String { L10n.string("panel.hierarchy") }
 		public static var hierarchyEmpty: String { L10n.string("panel.hierarchyEmpty") }
 		public static var languageServers: String { L10n.string("panel.languageServers") }

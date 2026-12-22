@@ -701,6 +701,7 @@
 		"databasesEmpty": "MySQL、MariaDB、PostgreSQL、SQLiteデータベースへの接続がここに表示されます。",
 		"hideBottomPanel": "下部パネルを隠す",
 		"hideRightPanel": "右パネルを隠す",
+		"hideSidebar": "サイドバーを隠す",
 		"hierarchy": "型の階層",
 		"hierarchyEmpty": "PHP のクラス、インターフェース、トレイトにカーソルを置いて、移動 › 型の階層 を選びます。",
 		"languageServers": "言語サーバ",

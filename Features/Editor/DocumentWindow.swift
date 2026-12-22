@@ -32,6 +32,10 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	private(set) var bottomPanel: PanelView?
 	private var rightPanel: PanelView?
 	private var rightPanelButton: NSButton?
+	private var sidebarButton: NSButton?
+	private weak var projectSplit: ProjectSplitController?
+	/// Holds the buttons after the project's name at the sidebar's edge.
+	private lazy var titleWidth = titleLabel.widthAnchor.constraint(equalToConstant: 0)
 	private var animatingPanels = 0
 	/// Position and size: one per project (its tabs share the frame), one for loose files.
 	private var frameKeeper: WindowFrameKeeper!
@@ -83,7 +87,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 			// Sidebar and editor in a split view controller (HIG sidebar, View › Show Sidebar).
 			let sidebar = ProjectSidebar(project: project)
 			self.sidebar = sidebar
-			let split = NSSplitViewController()
+			let split = ProjectSplitController()
+			projectSplit = split
 			split.splitView = VisibleDividerSplitView(hidesLastDivider: true)
 			split.splitView.isVertical = true // a custom split view defaults to stacked panes
 			split.splitView.dividerStyle = .thin
@@ -157,6 +162,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		}
 		sidebar?.onMoved = { from, to in (NSApp.delegate as? AppDelegate)?.filesMoved(from: from, to: to) }
 		if let url = document.url { sidebar?.reveal(url) }
+		projectSplit?.onToggleSidebar = { [weak self] in self?.toggleSidebarPanel() }
 		observePanels()
 		attachTerminal()
 		window.delegate = self
@@ -428,9 +434,12 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		}
 	}
 
-	/// The right panel's toolbar button and the bottom panel's status bar button follow the panels.
-	private func updatePanelButtons(rightShown: Bool? = nil, bottomShown: Bool? = nil) {
+	/// The toolbar buttons of the side panels and the bottom panel's status bar button follow the panels.
+	private func updatePanelButtons(sideShown: Bool? = nil, rightShown: Bool? = nil, bottomShown: Bool? = nil) {
 		guard let panels else { return }
+		let side = sideShown ?? !panels.side.isCollapsed
+		sidebarButton?.state = side ? .on : .off
+		sidebarButton?.toolTip = side ? Strings.panel.hideSidebar : Strings.menu.showSidebar
 		let right = rightShown ?? !panels.inspector.isCollapsed
 		rightPanelButton?.state = right ? .on : .off
 		rightPanelButton?.toolTip = right ? Strings.panel.hideRightPanel : Strings.panel.showRightPanel
@@ -438,6 +447,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 
 	@objc private func panelsResized(_ notification: Notification) {
+		updateTitleWidth()
 		if animatingPanels == 0 {
 			updatePanelButtons()
 			updateBranchButton()
@@ -492,8 +502,76 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 	}
 #endif
 
+#if DEBUG
+	/// Snapshot check: the edges of the first toolbar items while the sidebar hides and shows again.
+	func checkSidebarButtons(to path: String) {
+		guard let side = panels?.side, let frame = window.contentView?.superview else { return }
+		let key = Self.panelKeys.side
+		let saved = UserDefaults.standard.object(forKey: key)
+		panelSplitViews.forEach { $0.autosaveName = nil } // the settings are shared with the real application
+		defer { UserDefaults.standard.set(saved, forKey: key) }
+		func wait(_ seconds: Double) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+		func viewers(in view: NSView) -> [NSView] {
+			view.className.contains("ToolbarItemViewer") ? [view] : view.subviews.flatMap(viewers)
+		}
+		func report(_ step: String) {
+			let edges = viewers(in: frame).map { $0.convert($0.bounds, to: nil) }.filter { $0.width > 0 }
+				.sorted { $0.minX < $1.minX }.prefix(7).map { "\(Int($0.minX))-\(Int($0.maxX))" }
+			print(step, "sidebar", side.isCollapsed ? "hidden" : "shown", "editor", Int(content.convert(content.bounds, to: nil).minX), "visible", window.occlusionState.contains(.visible), edges.joined(separator: " "))
+		}
+		func save(_ name: String) {
+			guard let rep = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) else { return }
+			frame.cacheDisplay(in: frame.bounds, to: rep)
+			try? rep.representation(using: .png, properties: [:])?
+				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(name).png")))
+		}
+		// The toolbar follows the sidebar only in a window that is shown.
+		window.alphaValue = 0
+		window.orderFrontRegardless()
+		if side.isCollapsed { side.isCollapsed = false }
+		panelSplitViews.first?.setPosition(320, ofDividerAt: 0)
+		wait(1)
+		report("start")
+		save("shown")
+		// The slide needs a display that is on, the end states do not.
+		for collapsed in [true, false] {
+			side.isCollapsed = collapsed
+			wait(0.5)
+			window.layoutIfNeeded()
+			report("at once")
+			save(collapsed ? "at-once-hidden" : "at-once-shown")
+		}
+		let minimum = side.minimumThickness
+		side.minimumThickness = 1
+		for width in [260, 200, 140, 60, 140, 200, 260] as [CGFloat] {
+			panelSplitViews.first?.setPosition(width, ofDividerAt: 0)
+			wait(0.1)
+			report("step")
+		}
+		side.minimumThickness = minimum
+		panelSplitViews.first?.setPosition(320, ofDividerAt: 0)
+		for name in ["hidden", "again"] {
+			NSApp.sendAction(#selector(NSSplitViewController.toggleSidebar(_:)), to: window.contentViewController, from: nil)
+			for _ in 0..<14 {
+				report(name)
+				wait(0.03)
+			}
+			wait(1)
+			window.layoutIfNeeded()
+			report(name + " settled")
+			save(name)
+		}
+	}
+#endif
+
 	@objc func toggleRightPanel(_ sender: Any?) {
 		guard let item = panels?.inspector else { return }
+		togglePanel(item)
+	}
+
+	/// View › Show Sidebar and the toolbar button.
+	private func toggleSidebarPanel() {
+		guard let item = panels?.side else { return }
 		togglePanel(item)
 	}
 
@@ -943,12 +1021,14 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 				MainActor.assumeIsolated {
 					self?.animatingPanels -= 1
 					self?.updatePanelButtons()
+					self?.updateTitleWidth()
 					self?.updateBranchButton()
 				}
 			}
 		}
 		// The buttons switch at once, not after the animation.
-		updatePanelButtons(rightShown: item === panels?.inspector ? !collapse : nil,
+		updatePanelButtons(sideShown: item === panels?.side ? !collapse : nil,
+		                   rightShown: item === panels?.inspector ? !collapse : nil,
 		                   bottomShown: item === panels?.bottom ? !collapse : nil)
 	}
 
@@ -1301,6 +1381,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		titleLabel.stringValue = project?.name ?? name
 		titleLabel.toolTip = project?.url.path ?? doc.url?.path
 		fitSidebarToTitle()
+		updateTitleWidth()
 		statusBar.update()
 		window.representedURL = doc.url
 		window.tab.title = isConsole ? name : project.map { doc.url == nil ? $0.name : name } ?? name
@@ -1321,6 +1402,17 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		if !side.isCollapsed, side.viewController.view.frame.width < width {
 			panelSplitViews.first?.setPosition(width, ofDividerAt: 0)
 		}
+	}
+
+	/// The name fills the sidebar's width that the window buttons and the two buttons after it leave.
+	/// It follows the edge also while the sidebar slides. Next to a hidden one it is only as wide as its text,
+	/// so the buttons stand right after it. A flexible space would spread there.
+	private func updateTitleWidth() {
+		guard let split = panelSplitViews.first, split.arrangedSubviews.count > 1 else { return }
+		let edge = isSidebarCollapsed && animatingPanels == 0 ? 0 : split.arrangedSubviews[1].frame.minX - split.dividerThickness
+		let text = max(28, min(ceil(titleLabel.intrinsicContentSize.width), Self.maxTitleWidth)) // the toolbar centers a narrower item
+		let width = max(text, edge - Self.toolbarWidthBesideTitle)
+		if titleWidth.constant != width { titleWidth.constant = width }
 	}
 
 	// MARK: Closing
@@ -1396,16 +1488,17 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 
 extension DocumentWindow {
 	static let maxTitleWidth: CGFloat = 220
-	static let toolbarWidthBesideTitle: CGFloat = 188
+	static let toolbarWidthBesideTitle: CGFloat = 182
 	static let findItem = NSToolbarItem.Identifier("find")
 	static let titleItem = NSToolbarItem.Identifier("title")
+	static let sidebarItem = NSToolbarItem.Identifier("sidebar")
 	static let rightPanelItem = NSToolbarItem.Identifier("rightPanel")
 	static let rightSeparatorItem = NSToolbarItem.Identifier("rightPanelSeparator")
 	static let renameProjectItem = NSToolbarItem.Identifier("renameProject")
 
 	func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
 		project == nil ? [.flexibleSpace, Self.findItem]
-			: [Self.titleItem, .flexibleSpace, Self.renameProjectItem, .toggleSidebar, // buttons at the sidebar's right edge
+			: [Self.titleItem, Self.renameProjectItem, Self.sidebarItem, // buttons at the sidebar's right edge
 			   .sidebarTrackingSeparator, Self.backItem, Self.forwardItem, Self.branchItem, .flexibleSpace,
 			   Self.runItem, Self.testsItem, Self.fetchItem, Self.pullItem, Self.pushItem, Self.commitItem,
 			   Self.formatItem, Self.findItem,
@@ -1417,16 +1510,19 @@ extension DocumentWindow {
 	}
 
 	func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+		if id == Self.sidebarItem {
+			let (item, button) = Self.panelItem(id, "sidebar.left", Strings.menu.showSidebar)
+			button.target = projectSplit
+			button.action = #selector(NSSplitViewController.toggleSidebar(_:))
+			sidebarButton = button
+			updatePanelButtons()
+			return item
+		}
 		if id == Self.rightPanelItem {
-			// A push-on/push-off button, so the icon shows whether the panel is open.
-			let button = NSButton(image: NSImage.symbol("sidebar.right", Strings.panel.rightPanel),
-			                      target: self, action: #selector(toggleRightPanel(_:)))
-			button.bezelStyle = .toolbar
-			button.setButtonType(.pushOnPushOff)
+			let (item, button) = Self.panelItem(id, "sidebar.right", Strings.panel.rightPanel)
+			button.target = self
+			button.action = #selector(toggleRightPanel(_:))
 			rightPanelButton = button
-			let item = NSToolbarItem(itemIdentifier: id)
-			item.label = Strings.panel.rightPanel
-			item.view = button
 			updatePanelButtons()
 			return item
 		}
@@ -1437,8 +1533,10 @@ extension DocumentWindow {
 		if id == Self.titleItem {
 			titleLabel.font = .titleBarFont(ofSize: 15)
 			titleLabel.lineBreakMode = .byTruncatingMiddle
-			titleLabel.widthAnchor.constraint(lessThanOrEqualToConstant: Self.maxTitleWidth).isActive = true
 			titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+			titleLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
+			updateTitleWidth()
+			titleWidth.isActive = true
 			let item = NSToolbarItem(itemIdentifier: id)
 			item.view = titleLabel
 			item.isBordered = false
@@ -1466,6 +1564,26 @@ extension DocumentWindow {
 		item.isBordered = true
 		return item
 	}
+}
+
+extension DocumentWindow {
+	/// A push-on/push-off button, so the icon shows whether the panel is open.
+	private static func panelItem(_ id: NSToolbarItem.Identifier, _ symbol: String, _ label: String) -> (NSToolbarItem, NSButton) {
+		let button = NSButton(image: NSImage.symbol(symbol, label), target: nil, action: nil)
+		button.bezelStyle = .toolbar
+		button.setButtonType(.pushOnPushOff)
+		let item = NSToolbarItem(itemIdentifier: id)
+		item.label = label
+		item.view = button
+		return (item, button)
+	}
+}
+
+/// Lets the window slide the sidebar like its other panels, whichever way the command comes.
+final class ProjectSplitController: NSSplitViewController {
+	var onToggleSidebar: (() -> Void)?
+
+	override func toggleSidebar(_ sender: Any?) { onToggleSidebar?() }
 }
 
 /// A split view whose dividers are easier to see than the system's faint line.

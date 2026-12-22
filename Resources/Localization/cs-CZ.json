@@ -776,6 +776,7 @@
 		"databasesEmpty": "Tady se zobrazí připojení k databázím MySQL, MariaDB, PostgreSQL a SQLite.",
 		"hideBottomPanel": "Skrýt spodní panel",
 		"hideRightPanel": "Skrýt pravý panel",
+		"hideSidebar": "Skrýt boční panel",
 		"hierarchy": "Hierarchie typů",
 		"hierarchyEmpty": "Umístěte kurzor do PHP třídy, rozhraní nebo traitu a zvolte Navigace › Hierarchie typů.",
 		"languageServers": "Jazykové servery",
