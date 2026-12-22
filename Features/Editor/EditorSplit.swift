@@ -284,7 +284,7 @@ extension DocumentWindow {
 			}
 			codeActions.formatter = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
-				return project?.phpFormatter(for: doc)
+				return PHPFormatting.formatter(for: doc, in: project)
 			}
 			pane.codeActions = codeActions
 		}

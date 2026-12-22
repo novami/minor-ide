@@ -60,6 +60,8 @@ nonisolated public enum ProjectRun {
 		/// `install`, `update`.
 		case composer(String)
 		case composerScript(String)
+		/// Adds a package the project needs for development only.
+		case composerRequire(String)
 	}
 
 	public enum Failure: Error, Equatable {
@@ -156,6 +158,9 @@ nonisolated public enum ProjectRun {
 			guard composerScripts(root).contains(name) else { throw .notRunnable }
 			return [Command(title: "composer " + name, executable: try tool("composer"),
 			                arguments: ["run-script", name], directory: root)]
+		case .composerRequire(let package):
+			return [Command(title: "composer require", executable: try tool("composer"),
+			                arguments: ["require", "--dev", package], directory: root)]
 		}
 	}
 

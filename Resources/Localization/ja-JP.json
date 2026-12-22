@@ -65,14 +65,17 @@
 		"changeCount": {
 			"other": "{count}件の変更"
 		},
+		"createConfiguration": "設定ファイル{name}を作成",
 		"declaredOutsideProject": "プロジェクト外で宣言されているため、名前を変更できません。",
 		"fileChanged": "その間にファイルが変更されました。もう一度お試しください。",
 		"fileChangedNamed": "その間に「{name}」が変更されました。もう一度お試しください。",
 		"fileOperationsUnsupported": "この変更はファイルの作成、名前変更、または削除を伴いますが、MinorIDEはまだ対応していません。",
 		"fileRenamed": "「{name}」は「{newName}」に名前が変更されます。",
+		"formatterChangedCode": "フォーマッタがコード自体を変更してしまうため、ファイルはそのままにしました。",
 		"formatterNoResult": "フォーマッタが完了しませんでした。",
 		"formatterNotFound": "PHPフォーマッタが見つかりません。プロジェクトまたはこのMacにDressCodeかPHP CS Fixerをインストールしてください。",
 		"formatterReturnedOverlappingChanges": "フォーマッタが重複する変更を返しました。",
+		"formatterTemplate": "このファイルにはPHPとHTMLが混在しています。内蔵フォーマッタはPHPのみのファイルに対応しています。",
 		"formatterUnprocessedFile": "フォーマッタがファイルを処理できませんでした。構文エラーがないか確認してください。",
 		"invalidName": "この名前は無効です。",
 		"lookingForChanges": "変更を検索中…",
@@ -84,6 +87,8 @@
 		"rename": "名前を変更",
 		"renameSymbol": "「{name}」の名前を変更",
 		"reservedName": "PHPではこの名前に特別な意味があります。",
+		"setUpFormatterInfo": "MinorIDEはプロジェクトで「composer require --dev」を実行します。Packagistからフォーマッタをダウンロードし、composer.jsonとcomposer.lockを変更します。",
+		"setUpFormatterMissing": "このプロジェクトには、インストールされていないフォーマッタの設定があります。MinorIDEはプロジェクトで「composer require --dev」を実行します。Packagistからフォーマッタをダウンロードし、composer.jsonとcomposer.lockを変更します。",
 		"typeNewName": "新しい名前を入力してください。",
 		"uncertainPlaces": {
 			"other": "同じ名前の{count}か所は、参照しているかどうか不明なため変更されません。"
@@ -659,6 +664,7 @@
 		"selectAllOccurrences": "すべての出現箇所を選択",
 		"selectNextOccurrence": "次の出現箇所を選択",
 		"services": "サービス",
+		"setUpFormatter": "PHPフォーマッタを設定",
 		"settings": "設定…",
 		"showAll": "すべてを表示",
 		"showCallHierarchy": "呼び出し階層",

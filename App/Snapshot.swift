@@ -407,6 +407,23 @@ extension AppDelegate {
 				}
 				RunLoop.main.run(until: Date().addingTimeInterval(1))
 			}
+			// MINORIDE_FORMAT=1 formats the opened file and prints it, =setup saves the setup dialog as <png>-setup.png.
+			if let mode = ProcessInfo.processInfo.environment["MINORIDE_FORMAT"], let doc = documents.last {
+				if mode == "setup" {
+					NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
+					try? doc.project?.setTrusted(true)
+					doc.setUpPHPFormatter(nil)
+				} else {
+					doc.formatCode(nil)
+				}
+				RunLoop.main.run(until: Date().addingTimeInterval(2))
+				if let sheet = doc.window.attachedSheet, let content = sheet.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+					content.cacheDisplay(in: content.bounds, to: rep)
+					try? rep.representation(using: .png, properties: [:])?
+						.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-setup.png")))
+				}
+				print(doc.editor.rope.string)
+			}
 			// MINORIDE_XDEBUG=1 opens the Xdebug section and waits for its checks (verify with =2).
 			if let mode = ProcessInfo.processInfo.environment["MINORIDE_XDEBUG"], let doc = documents.last, let project = doc.project {
 				try? project.setTrusted(true)

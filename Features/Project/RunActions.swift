@@ -36,13 +36,15 @@ extension DocumentWindow {
 		case #selector(runAgain(_:)): return project?.lastRun != nil
 		case #selector(runComposerInstall(_:)), #selector(runComposerUpdate(_:)), #selector(runComposerScript(_:)):
 			return project.map { ProjectRun.isComposerProject($0.url) } ?? false
+		case #selector(setUpPHPFormatter(_:)): return project != nil
 		default: return nil
 		}
 	}
 
-	private func run(_ request: ProjectRun.Request) {
+	func run(_ request: ProjectRun.Request) {
 		guard let project, project.isTrusted, saveBeforeRun(project) else { return }
-		project.lastRun = request
+		// Run Again repeats the program or the tests, not an installation.
+		if case .composerRequire = request {} else { project.lastRun = request }
 		Task {
 			let (login, environment) = await project.toolEnvironment()
 			// The project may have been closed or restricted meanwhile.

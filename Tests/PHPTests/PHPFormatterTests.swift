@@ -31,6 +31,18 @@ final class PHPFormatterTests: XCTestCase {
 		XCTAssertNil(PHPFormatter.plan(root: root) { _ in nil })
 	}
 
+	func testCreatedConfigurationIsFoundAndNeverReplaced() throws {
+		try FileManager.default.createDirectory(at: root.appendingPathComponent("app"), withIntermediateDirectories: true)
+		let file = try PHPFormatter.Tool.csFixer.createConfiguration(in: root, isNette: false, usesTabs: true)
+		let text = try String(contentsOf: file, encoding: .utf8)
+		XCTAssertTrue(text.contains("PhpCsFixer\\Finder::create()\n    ->in([__DIR__ . '/app'])"), text)
+		XCTAssertTrue(text.contains(#"->setIndent("\t")"#), text)
+		XCTAssertEqual(PHPFormatter.configuration(in: root)?.tool, .csFixer)
+		XCTAssertThrowsError(try PHPFormatter.Tool.csFixer.createConfiguration(in: root, isNette: false, usesTabs: false))
+		XCTAssertEqual(PHPFormatter.Tool.dressCode.configuration(for: root, isNette: true, usesTabs: true),
+		               "use:\n\t- nette\n\npaths:\n\t- app\n\nexcludePaths:\n\t- vendor\n\t- temp\n")
+	}
+
 	func testDressCode() throws {
 		let binary = try script("dresscode", #"case "$*" in *--skip-excluded*) cat;; *) printf 'a\r\n'; cat;; esac"#)
 		let plan = PHPFormatter.Plan(tool: .dressCode, binary: binary, configuration: "dresscode.neon")

@@ -73,6 +73,7 @@ final class ProjectRunTests: XCTestCase {
 		try write("composer.json", #"{"scripts": {"test": "x", "post-install-cmd": "y", "--evil": "z", "cs": ["a"]}}"#)
 		XCTAssertEqual(ProjectRun.composerScripts(root), ["cs", "test"])
 		XCTAssertEqual(try commands(.composerScript("cs")).first?.arguments, ["run-script", "cs"])
+		XCTAssertEqual(try commands(.composerRequire("a/b")).first?.arguments, ["require", "--dev", "a/b"])
 		XCTAssertThrowsError(try commands(.composerScript("--evil")))
 	}
 }

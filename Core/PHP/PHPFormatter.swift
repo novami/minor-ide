@@ -26,11 +26,16 @@ nonisolated public enum PHPFormatter {
 	static let csFixerConfigurations = [".php-cs-fixer.php", ".php-cs-fixer.dist.php"]
 	static let maxOutput = 64 << 20
 
-	/// The tool the project is configured for, else any installed one, nil when it is missing.
-	public static func plan(root: URL, which: (String) -> String?) -> Plan? {
-		func configuration(_ names: [String]) -> String? {
+	/// The configuration file of the project and the tool it is for.
+	public static func configuration(in root: URL) -> (tool: Tool, name: String)? {
+		func first(_ names: [String]) -> String? {
 			names.first { FileManager.default.fileExists(atPath: root.appendingPathComponent($0).path) }
 		}
+		return first(dressCodeConfigurations).map { (.dressCode, $0) } ?? first(csFixerConfigurations).map { (.csFixer, $0) }
+	}
+
+	/// The tool the project is configured for, else any installed one, nil when it is missing.
+	public static func plan(root: URL, which: (String) -> String?) -> Plan? {
 		/// The project's own copy, else the installed one.
 		func binary(_ tool: Tool) -> String? {
 			let name = tool == .dressCode ? "dresscode" : "php-cs-fixer"
@@ -42,8 +47,7 @@ nonisolated public enum PHPFormatter {
 		func plan(_ tool: Tool, _ configuration: String?) -> Plan? {
 			binary(tool).map { Plan(tool: tool, binary: $0, configuration: configuration) }
 		}
-		if let found = configuration(dressCodeConfigurations) { return plan(.dressCode, found) }
-		if let found = configuration(csFixerConfigurations) { return plan(.csFixer, found) }
+		if let (tool, name) = configuration(in: root) { return plan(tool, name) }
 		return plan(.csFixer, nil) ?? plan(.dressCode, nil)
 	}
 
