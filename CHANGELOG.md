@@ -4,6 +4,7 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- The line number column is only as wide as the line numbers need.
 - The toolbar above the sidebar shows the project name instead of the file name, and the sidebar is never narrower than the buttons above it.
 - Fixed: A maximized window is maximized again after restarting the application.
 - Fixed: The window list of the Dock and the Window menu shows the project name before the file name.

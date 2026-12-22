@@ -30,8 +30,8 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	/// Takes `font` and its metrics. Cached layouts and goal columns were measured in the old one.
 	func adoptFont(_ font: NSFont) {
 		let m = Self.metrics(font)
-		(self.font, ctFont, ascent, lineHeight, gutterWidth, newlineWidth, textAttributes, ascii) =
-			(font, font as CTFont, m.ascent, m.lineHeight, m.gutterWidth, m.newlineWidth, m.attributes, m.ascii)
+		(self.font, ctFont, ascent, lineHeight, digitWidth, newlineWidth, textAttributes, ascii) =
+			(font, font as CTFont, m.ascent, m.lineHeight, m.digitWidth, m.newlineWidth, m.attributes, m.ascii)
 		layoutCache.removeAll()
 		numberCache.removeAll()
 		goalXs = nil
@@ -47,7 +47,10 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	private(set) var ctFont: CTFont
 	public private(set) var lineHeight: CGFloat
 	private(set) var ascent: CGFloat
-	private(set) var gutterWidth: CGFloat
+	private(set) var digitWidth: CGFloat
+	/// Fits the last line number (three digits at least, so it rarely changes while typing),
+	/// the marker column left of the numbers and the fold marker right of them.
+	var gutterWidth: CGFloat { ceil(digitWidth * CGFloat(max(3, String(rope.lineCount).count))) + 32 }
 	/// Width of the Git blame column left of the gutter, 0 while it is off or has nothing to show.
 	var annotateWidth: CGFloat = 0
 	var blameObserver: NSObjectProtocol?
@@ -194,8 +197,8 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	public init(document: TextDocument, font: NSFont = .monospacedSystemFont(ofSize: 13, weight: .regular)) {
 		self.document = document
 		let m = Self.metrics(font)
-		(self.font, ctFont, ascent, lineHeight, gutterWidth, newlineWidth, textAttributes, ascii) =
-			(font, font as CTFont, m.ascent, m.lineHeight, m.gutterWidth, m.newlineWidth, m.attributes, m.ascii)
+		(self.font, ctFont, ascent, lineHeight, digitWidth, newlineWidth, textAttributes, ascii) =
+			(font, font as CTFont, m.ascent, m.lineHeight, m.digitWidth, m.newlineWidth, m.attributes, m.ascii)
 		super.init(frame: .zero)
 		wantsLayer = true
 		layerContentsRedrawPolicy = .onSetNeedsDisplay
@@ -230,6 +233,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	/// Height follows the rows. Width is the scroll view's or the widest line's (wrapping:
 	/// the wrap column), whichever is larger, so unwrapped text scrolls horizontally.
 	public func updateSize() {
+		if let gutter, gutter.ruleThickness != gutterWidth + annotateWidth { gutter.ruleThickness = gutterWidth + annotateWidth }
 		// The gutter (vertical ruler) floats over the clip view and insets it.
 		let visible = enclosingScrollView.map { $0.contentSize.width - $0.contentView.contentInsets.left - $0.contentView.contentInsets.right } ?? frame.width
 		// At least the scroll view's height, so a click below a short text reaches the editor.

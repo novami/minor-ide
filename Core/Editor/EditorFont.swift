@@ -39,7 +39,7 @@ extension EditorView {
 	}
 
 	struct Metrics {
-		var ascent, lineHeight, gutterWidth, newlineWidth: CGFloat
+		var ascent, lineHeight, digitWidth, newlineWidth: CGFloat
 		var attributes: [NSAttributedString.Key: Any]
 		var ascii: AsciiGlyphs
 	}
@@ -49,7 +49,7 @@ extension EditorView {
 		return Metrics(
 			ascent: ceil(CTFontGetAscent(font)),
 			lineHeight: ceil(CTFontGetAscent(font) + CTFontGetDescent(font) + CTFontGetLeading(font)) + 3,
-			gutterWidth: ceil(digitWidth * 7) + 16,
+			digitWidth: digitWidth,
 			newlineWidth: ceil(digitWidth / 2),
 			attributes: [.font: font, .foregroundColor: NSColor.textColor],
 			ascii: AsciiGlyphs(font: font as CTFont))
