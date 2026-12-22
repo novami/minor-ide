@@ -776,6 +776,7 @@
 		"databasesEmpty": "Tutaj pojawią się połączenia z bazami MySQL, MariaDB, PostgreSQL i SQLite.",
 		"hideBottomPanel": "Ukryj dolny panel",
 		"hideRightPanel": "Ukryj prawy panel",
+		"hideSidebar": "Ukryj pasek boczny",
 		"hierarchy": "Hierarchia typów",
 		"hierarchyEmpty": "Umieść kursor w klasie, interfejsie lub trait PHP i wybierz Nawigacja › Hierarchia typów.",
 		"languageServers": "Serwery języków",
