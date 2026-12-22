@@ -32,6 +32,7 @@ All notable changes are listed here.
 - An upload never overwrites a change made on the server meanwhile. A comparison opens instead, with both changes put together in a text that can be edited, and the check is repeated when it is uploaded.
 - File › Upload to Server… uploads a file of the project to its place on the open server, after showing what differs there.
 - Fixed: An upload broken in the middle could replace the file on the server with a part of it.
+- The section buttons of the bottom and right panel are larger, and the terminal tabs, the button adding one and the file tabs have the same height.
 - A click on the Terminal section of the bottom panel puts the cursor into the terminal.
 
 ## 0.13.0 - 2026-12-22

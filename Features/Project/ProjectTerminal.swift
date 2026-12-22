@@ -159,7 +159,7 @@ final class ProjectTerminal: NSObject {
 	private func updateStrip() {
 		strip.show(sessions.enumerated().map { label(of: $1, number: $0 + 1) }, selected: current)
 		// The strip holds the + button, so it stays while there is a terminal.
-		stripHeight.constant = sessions.isEmpty ? 0 : 30
+		stripHeight.constant = sessions.isEmpty ? 0 : TerminalTabStrip.rowHeight + 10
 	}
 
 	private func label(of session: Session, number: Int) -> String {
