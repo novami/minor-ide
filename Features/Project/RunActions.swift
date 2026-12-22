@@ -41,7 +41,8 @@ extension DocumentWindow {
 		}
 	}
 
-	func run(_ request: ProjectRun.Request) {
+	/// `onSuccess` is called once the last command ends without an error.
+	func run(_ request: ProjectRun.Request, onSuccess: (@MainActor () -> Void)? = nil) {
 		guard let project, project.isTrusted, saveBeforeRun(project) else { return }
 		// Run Again repeats the program or the tests, not an installation.
 		if case .composerRequire = request {} else { project.lastRun = request }
@@ -67,11 +68,14 @@ extension DocumentWindow {
 				}
 				guard let terminal = showTerminal() else { return }
 				if commands.contains(where: { $0.suite != nil }) { project.testResults.clear() }
-				for command in commands {
+				for (i, command) in commands.enumerated() {
+					let isLast = i == commands.count - 1
 					if command.suite != nil {
 						project.testResults.run(command, in: terminal, environment: environment)
 					} else {
-						terminal.run(command.contained(), environment: environment)
+						terminal.run(command.contained(), environment: environment) { status in
+							if status == 0, isLast { onSuccess?() }
+						}
 					}
 				}
 				terminal.focus()

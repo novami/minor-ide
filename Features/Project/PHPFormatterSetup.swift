@@ -15,18 +15,20 @@ extension DocumentWindow {
 		alert.beginSheetModal(for: window) { [weak self] response in
 			MainActor.assumeIsolated {
 				guard let self, response == .alertFirstButtonReturn, let project = self.project, project.isTrusted else { return }
-				if form.createsConfiguration {
+				let tool = form.tool, createsConfiguration = form.createsConfiguration
+				// A configuration without its tool would stop the built-in formatting.
+				self.run(.composerRequire(tool.package)) { [weak self] in
+					guard createsConfiguration, project.isTrusted, PHPFormatter.configuration(in: project.url) == nil else { return }
 					// As a new PHP file of the project would be written.
 					let format = FileDocument.resolve(path: project.url.appendingPathComponent("new.php").path, detected: nil).settings
 					let own = SettingsFile.load(project.url.appendingPathComponent(".minoride/settings.json"))
 					let preset = own?.format["php"]?["preset"] ?? SettingsFile.load(SettingsFile.userURL)?.format["php"]?["preset"]
 					do {
-						try form.tool.createConfiguration(in: project.url, isNette: preset == "nette", usesTabs: format.indentStyle == .tab)
+						try tool.createConfiguration(in: project.url, isNette: preset == "nette", usesTabs: format.indentStyle == .tab)
 					} catch {
-						return WorkspaceEditor.report(error.localizedDescription, in: self.window)
+						WorkspaceEditor.report(error.localizedDescription, in: self?.window)
 					}
 				}
-				self.run(.composerRequire(form.tool.package))
 			}
 		}
 	}
