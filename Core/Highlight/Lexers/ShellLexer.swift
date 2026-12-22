@@ -17,6 +17,15 @@ nonisolated public struct ShellLexer: Lexer {
 
 	public init(_ flavor: Flavor = .shell) { self.flavor = flavor }
 
+	public func openString(at state: LexState) -> OpenString? {
+		switch Mode(rawValue: state.mode) {
+		case .double: .quoted(0x22)
+		case .single: .quoted(0x27)
+		case .heredoc: .raw
+		default: nil
+		}
+	}
+
 	public func lex(_ line: ArraySlice<UInt8>, state: inout LexState, tokens: inout [Token]) {
 		var s = LineScanner(line)
 		if state.mode == Mode.heredoc.rawValue {

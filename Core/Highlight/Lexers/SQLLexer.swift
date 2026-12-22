@@ -21,6 +21,10 @@ nonisolated public struct SQLLexer: Lexer {
 
 	public init() {}
 
+	public func openString(at state: LexState) -> OpenString? {
+		state.mode == Mode.single.rawValue ? .quoted(0x27) : nil
+	}
+
 	public func lex(_ line: ArraySlice<UInt8>, state: inout LexState, tokens: inout [Token]) {
 		var s = LineScanner(line)
 		while !s.atEnd {

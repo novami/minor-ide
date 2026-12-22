@@ -15,6 +15,10 @@ nonisolated public struct JSLexer: Lexer {
 
 	public init() {}
 
+	public func openString(at state: LexState) -> OpenString? {
+		state.mode == Mode.template.rawValue ? .quoted(0x60) : nil
+	}
+
 	public func lex(_ line: ArraySlice<UInt8>, state: inout LexState, tokens: inout [Token]) {
 		JSLexer.resetLineModes(&state)
 		lexSegment(line, state: &state, tokens: &tokens)

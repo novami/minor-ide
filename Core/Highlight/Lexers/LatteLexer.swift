@@ -22,6 +22,15 @@ nonisolated public struct LatteLexer: Lexer {
 	static func embedded(_ text: [UInt8]) -> LexState { LexState(mode: text.first ?? 0, stack: Array(text.dropFirst())) }
 	static func packed(_ s: LexState) -> [UInt8] { [s.mode] + s.stack }
 
+	public func openString(at state: LexState) -> OpenString? {
+		switch Mode(rawValue: state.mode) {
+		case .attrDouble, .nAttrDouble: .quoted(0x22)
+		case .attrSingle, .nAttrSingle: .quoted(0x27)
+		case .script: LatteLexer.js.openString(at: LatteLexer.embedded(state.text))
+		default: nil
+		}
+	}
+
 	public func lex(_ line: ArraySlice<UInt8>, state: inout LexState, tokens: inout [Token]) {
 		var s = LineScanner(line)
 		if state.mode == Mode.script.rawValue || state.stack.contains(Mode.script.rawValue) && !state.text.isEmpty {

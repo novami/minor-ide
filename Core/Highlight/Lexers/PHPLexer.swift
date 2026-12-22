@@ -20,6 +20,15 @@ nonisolated public struct PHPLexer: Lexer {
 
 	public init() {}
 
+	public func openString(at state: LexState) -> OpenString? {
+		switch Mode(rawValue: state.mode) {
+		case .double, .attrDouble: .quoted(0x22)
+		case .single, .attrSingle: .quoted(0x27)
+		case .heredoc, .nowdoc: .raw
+		default: nil
+		}
+	}
+
 	public func lex(_ line: ArraySlice<UInt8>, state: inout LexState, tokens: inout [Token]) {
 		var s = LineScanner(line)
 		var after: UInt8 = 0 // 1: function name follows, 2: class name follows, 3: member after -> or ::
