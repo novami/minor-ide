@@ -275,7 +275,13 @@ final class StatusBar: NSView {
 			branch.isHidden = true
 			return
 		}
-		branch.title = head.label + "  ▾" // it opens a menu
+		// The arrow says it opens a menu. The one of the small text font is hard to see.
+		let style = NSMutableParagraphStyle()
+		style.lineBreakMode = .byTruncatingTail
+		let title = NSMutableAttributedString(string: head.label + "  ", attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)])
+		title.append(NSAttributedString(string: "▼", attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)]))
+		title.addAttributes([.foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: style], range: NSRange(location: 0, length: title.length))
+		branch.attributedTitle = title
 		branch.isHidden = false
 		switch head {
 		case .branch(let name):

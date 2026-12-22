@@ -4,6 +4,7 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Fixed: A maximized window is maximized again after restarting the application.
 - Fixed: The window list of the Dock and the Window menu shows the project name before the file name.
 - Clone, Fetch, Pull and Push ask about the key of an SSH server not in `known_hosts` yet and add it once confirmed.
 
