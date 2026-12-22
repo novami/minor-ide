@@ -235,7 +235,7 @@ extension HoverController {
 	/// SF Symbol and spoken name of a severity.
 	static func severitySymbol(_ severity: EditorDiagnostic.Severity) -> (String, String) {
 		switch severity {
-		case .error: ("xmark.octagon.fill", Strings.hover.error)
+		case .error: ("exclamationmark.octagon.fill", Strings.hover.error)
 		case .warning: ("exclamationmark.triangle.fill", Strings.hover.warning)
 		case .information: ("info.circle.fill", Strings.hover.information)
 		case .hint: ("lightbulb", Strings.hover.hint)
