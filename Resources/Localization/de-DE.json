@@ -1268,7 +1268,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Die Symbolleiste hat Knöpfe für Git, Ausführen und Tests und zeigt wartende Commits.\nDie Statusleiste zeigt einen anklickbaren Pfad zur Schreibmarke.\nDie Sprache lässt sich je Datei oder Dateiendung ändern.\nEin Rechtsklick auf eine Zeilennummer kopiert den Pfad mit Zeile.\nKlonen, Fetch, Pull und Push fragen nach dem Schlüssel unbekannter SSH-Server.",
+		"notes": "Dateien auf einem Server lassen sich bearbeiten und hochladen, mit Prüfung auf fremde Änderungen.\nEinzelne Zeilen können in einen Commit übernommen werden.\n„Überall suchen“ findet auch Text in Dateien und zeigt den Code ringsum.\nTabs und Projektbaum haben Farben nach dem Git-Status.\nPHP wird auch ohne Formatierer nach PSR-12 formatiert.\nNeu für PHP sind Aufrufhierarchie, „Variable inline einsetzen“ und „Sicher löschen“.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",
