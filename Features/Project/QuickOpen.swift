@@ -227,7 +227,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		if project.php != nil { return searchSymbols(query, generation: gen) }
 		// The index starts with the first PHP file opened, or here when the project has one.
 		let paths = project.paths
-		paths.whenReady {
+		paths.whenReady { [weak self] in
 			let hasPHP = paths.trackedFiles().contains(where: PHPAutoload.isPHP)
 			DispatchQueue.main.async { [weak self] in
 				guard let self, gen == generation else { return }

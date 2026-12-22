@@ -81,35 +81,19 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	}
 
 	private func build() {
-		message.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-		message.textColor = .secondaryLabelColor
-		message.isSelectable = true
+		BrowserTree.prepare(outline, in: scroll, message: message, label: Strings.database.schema)
 		message.isHidden = true
-		let column = NSTableColumn(identifier: .init("schema"))
-		outline.addTableColumn(column)
-		outline.outlineTableColumn = column
-		outline.headerView = nil
-		outline.style = .plain
-		MinorMetrics.list.apply(to: outline)
-		outline.rowHeight = TreeRow.height
-		outline.columnAutoresizingStyle = .noColumnAutoresizing
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self
 		outline.doubleAction = #selector(showData(_:))
 		outline.onReturn = { [weak self] in self?.showData(nil) }
-		outline.setAccessibilityLabel(Strings.database.schema)
 		let menu = NSMenu()
 		menu.delegate = self
 		outline.menu = menu
-		scroll.documentView = outline
-		scroll.hasVerticalScroller = true
-		scroll.hasHorizontalScroller = true
 		scroll.postsFrameChangedNotifications = true
 		NotificationCenter.default.addObserver(self, selector: #selector(panelResized(_:)),
 		                                       name: NSView.frameDidChangeNotification, object: scroll)
-		scroll.autohidesScrollers = true
-		scroll.drawsBackground = false
 		for v in [message, scroll] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			schema.addSubview(v)
@@ -405,42 +389,12 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
 		guard let (text, symbol) = content(of: item) else { return nil }
-		let image = NSImageView(image: NSImage.symbol(symbol, nil))
-		image.symbolConfiguration = .init(pointSize: symbol == "circle.fill" ? 7 : TreeRow.symbolSize, weight: .regular)
-		image.contentTintColor = Self.tint(symbol)
-		image.widthAnchor.constraint(equalToConstant: TreeRow.iconSize).isActive = true
-		image.heightAnchor.constraint(equalToConstant: TreeRow.iconSize).isActive = true
-		// Long names are never wrapped or cut, the list scrolls sideways instead.
-		let label = NSTextField(labelWithAttributedString: text)
-		label.lineBreakMode = .byClipping
-		label.usesSingleLineMode = true
-		label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-		let stack = NSStackView(views: [image, label])
-		stack.spacing = 6
-		stack.translatesAutoresizingMaskIntoConstraints = false
-		let cell = NSTableCellView()
-		cell.textField = label
-		cell.addSubview(stack)
-		NSLayoutConstraint.activate([
-			stack.leadingAnchor.constraint(equalTo: cell.leadingAnchor),
-			stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-		])
-		cell.toolTip = text.string
-		return cell
+		return BrowserTree.cell(text, symbol: symbol, tint: Self.tint(symbol),
+		                        symbolSize: symbol == "circle.fill" ? 7 : TreeRow.symbolSize, toolTip: text.string)
 	}
 
-	/// Makes the column as wide as the longest visible row, or as the panel when that is wider.
 	private func updateWidth() {
-		var widest: CGFloat = 0
-		for row in 0..<outline.numberOfRows {
-			guard let item = outline.item(atRow: row), let text = content(of: item)?.text else { continue }
-			let indent = CGFloat(outline.level(forItem: item) + 1) * outline.indentationPerLevel
-			widest = max(widest, indent + TreeRow.iconSize + 6 + ceil(text.size().width) + 24)
-		}
-		let column = outline.tableColumns[0]
-		let width = max(widest, scroll.contentSize.width)
-		column.minWidth = width
-		column.width = width
+		BrowserTree.fitWidth(of: outline, in: scroll) { content(of: $0)?.text }
 	}
 
 	@objc private func panelResized(_ note: Notification) { updateWidth() }

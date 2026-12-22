@@ -54,30 +54,14 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	deinit { link?.close() }
 
 	private func build() {
-		message.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-		message.textColor = .secondaryLabelColor
-		message.isSelectable = true
-		let column = NSTableColumn(identifier: .init("files"))
-		outline.addTableColumn(column)
-		outline.outlineTableColumn = column
-		outline.headerView = nil
-		outline.style = .plain
-		MinorMetrics.list.apply(to: outline)
-		outline.rowHeight = TreeRow.height
-		outline.columnAutoresizingStyle = .noColumnAutoresizing
+		BrowserTree.prepare(outline, in: scroll, message: message, label: Strings.panel.server)
 		outline.dataSource = self
 		outline.delegate = self
 		outline.target = self
 		outline.doubleAction = #selector(compare(_:))
-		outline.setAccessibilityLabel(Strings.panel.server)
 		let menu = NSMenu()
 		menu.delegate = self
 		outline.menu = menu
-		scroll.documentView = outline
-		scroll.hasVerticalScroller = true
-		scroll.hasHorizontalScroller = true
-		scroll.autohidesScrollers = true
-		scroll.drawsBackground = false
 		for v in [message, scroll] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			tree.addSubview(v)
@@ -287,42 +271,16 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 
 	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
 		guard let node = item as? Node else { return nil }
-		let image = NSImageView(image: NSImage.symbol(node.isFolder ? "folder.fill" : "doc.text", nil))
-		image.symbolConfiguration = .init(pointSize: TreeRow.symbolSize, weight: .regular)
-		image.contentTintColor = node.isFolder ? .systemBlue : .secondaryLabelColor
-		image.widthAnchor.constraint(equalToConstant: TreeRow.iconSize).isActive = true
-		image.heightAnchor.constraint(equalToConstant: TreeRow.iconSize).isActive = true
-		let label = NSTextField(labelWithString: node.name)
-		label.font = TreeRow.font
-		label.lineBreakMode = .byClipping
-		label.usesSingleLineMode = true
-		label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-		let stack = NSStackView(views: [image, label])
-		stack.spacing = 6
-		stack.translatesAutoresizingMaskIntoConstraints = false
-		let cell = NSTableCellView()
-		cell.textField = label
-		cell.addSubview(stack)
-		NSLayoutConstraint.activate([
-			stack.leadingAnchor.constraint(equalTo: cell.leadingAnchor),
-			stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-		])
-		cell.toolTip = node.path
-		return cell
+		return BrowserTree.cell(Self.text(node), symbol: node.isFolder ? "folder.fill" : "doc.text",
+		                        tint: node.isFolder ? .systemBlue : .secondaryLabelColor, toolTip: node.path)
+	}
+
+	private static func text(_ node: Node) -> NSAttributedString {
+		NSAttributedString(string: node.name, attributes: [.font: TreeRow.font])
 	}
 
 	private func updateWidth() {
-		var widest: CGFloat = 0
-		let font = TreeRow.font
-		for row in 0..<outline.numberOfRows {
-			guard let node = outline.item(atRow: row) as? Node else { continue }
-			let indent = CGFloat(outline.level(forItem: node) + 1) * outline.indentationPerLevel
-			widest = max(widest, indent + TreeRow.iconSize + 6 + ceil((node.name as NSString).size(withAttributes: [.font: font]).width) + 24)
-		}
-		let column = outline.tableColumns[0]
-		let width = max(widest, scroll.contentSize.width)
-		column.minWidth = width
-		column.width = width
+		BrowserTree.fitWidth(of: outline, in: scroll) { ($0 as? Node).map(Self.text) }
 	}
 
 	// MARK: Menu
@@ -380,7 +338,7 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 		guard let local = localURL(of: node), FileManager.default.fileExists(atPath: local.path) else {
 			return alert(Strings.server.noLocalFile(name: node.name))
 		}
-		Task {
+		Task { [self] in
 			guard let link = await ensureLink() else { return }
 			guard let remote = await link.read(node.path), let remoteText = text(remote),
 			      let data = BoundedRead.data(local, limit: 16 << 20), let localText = text(data) else {

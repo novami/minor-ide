@@ -37,16 +37,11 @@ extension Project {
 			if let found = await latte?(offset, rope), !found.isEmpty { return found }
 			let query = context.query()
 			return await Task.detached(priority: .userInitiated) {
-				var ropes = query.open
-				ropes[query.path] = rope
+				var texts = PHPTexts(query, rope)
 				return query.definitions(at: offset, in: rope).compactMap { declaration in
-					let file = query.url(of: declaration.path)
-					if ropes[declaration.path] == nil, let data = BoundedRead.data(file, limit: PHPIndexer.maxFileSize) {
-						ropes[declaration.path] = Rope(bytes: [UInt8](data))
-					}
 					let range = Int(declaration.symbol.nameRange.lowerBound)..<Int(declaration.symbol.nameRange.upperBound)
-					guard let text = ropes[declaration.path], range.upperBound <= text.byteCount else { return nil }
-					return NavigationTarget(url: file, bytes: range, in: text)
+					guard let text = texts.keptStored(declaration.path), range.upperBound <= text.byteCount else { return nil }
+					return NavigationTarget(url: query.url(of: declaration.path), bytes: range, in: text)
 				}
 			}.value
 		}
@@ -81,9 +76,7 @@ extension Project {
 		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
 		return { offset, rope in
 			let query = context.query()
-			let files = await withCheckedContinuation { done in
-				context.indexer.referencingFiles { done.resume(returning: $0) }
-			}
+			let files = await context.referencingFiles()
 			return await Task.detached(priority: .userInitiated) {
 				query.usages(at: offset, in: rope, files: files)
 			}.value
@@ -92,91 +85,41 @@ extension Project {
 
 	/// Rename of a name in a file of this project. Only the project's own files change.
 	func phpRename(for doc: FileDocument) -> LocalRename? {
-		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
-		return { offset, rope in
-			let query = context.query()
-			let files = await withCheckedContinuation { done in
-				context.indexer.referencingFiles { done.resume(returning: $0) }
-			}.filter(context.paths.resolvesInside) // a link out of the project is never written
-			do {
-				let rename = try await Task.detached(priority: .userInitiated) {
-					try query.rename(at: offset, in: rope, files: files)
-				}.value
-				return PreparedRename(name: rename.rename.name) { name in
-					try await Task.detached(priority: .userInitiated) {
-						do {
-							return try query.edit(rename, to: name)
-						} catch let refusal as PHPRename.Refusal {
-							throw RPCError(code: 0, message: refusal.message)
-						}
-					}.value
-				}
-			} catch let refusal as PHPRename.Refusal {
-				throw RPCError(code: 0, message: refusal.message)
-			}
+		phpContext(for: doc, includingNEON: true, includingLatte: true)?.refactoring {
+			try $0.rename(at: $1, in: $2, files: $3)
+		} edit: {
+			try $0.edit($1, to: $2)
+		} sheet: {
+			($0.rename.name, nil)
 		}
 	}
 
 	/// Move Class of the type at a byte offset of a PHP file of this project.
 	/// The field of the sheet holds the namespace.
 	func phpMoveClass(for doc: FileDocument) -> LocalRename? {
-		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
-		return { offset, rope in
-			let query = context.query()
-			let files = await withCheckedContinuation { done in
-				context.indexer.referencingFiles { done.resume(returning: $0) }
-			}.filter(context.paths.resolvesInside) // a link out of the project is never written
-			do {
-				let prepared = try await Task.detached(priority: .userInitiated) {
-					try query.moveClass(at: offset, in: rope, files: files)
-				}.value
-				let style = RenameSheet.Style(
-					title: Strings.refactor.moveClassTitle(name: prepared.move.name), label: Strings.refactor.moveClassField,
-					hint: Strings.refactor.moveClassHint, button: Strings.refactor.moveClassButton, field: prepared.move.namespace)
-				return PreparedRename(name: prepared.move.name, style: style) { namespace in
-					try await Task.detached(priority: .userInitiated) {
-						do {
-							return try query.edit(prepared, to: namespace)
-						} catch let refusal as PHPMoveClass.Refusal {
-							throw RPCError(code: 0, message: refusal.message)
-						}
-					}.value
-				}
-			} catch let refusal as PHPMoveClass.Refusal {
-				throw RPCError(code: 0, message: refusal.message)
-			}
+		phpContext(for: doc, includingNEON: true, includingLatte: true)?.refactoring {
+			try $0.moveClass(at: $1, in: $2, files: $3)
+		} edit: {
+			try $0.edit($1, to: $2)
+		} sheet: { prepared in
+			(prepared.move.name, RenameSheet.Style(
+				title: Strings.refactor.moveClassTitle(name: prepared.move.name), label: Strings.refactor.moveClassField,
+				hint: Strings.refactor.moveClassHint, button: Strings.refactor.moveClassButton, field: prepared.move.namespace))
 		}
 	}
 
 	/// Change Signature of the function, method or constructor at a byte offset of a PHP file.
 	/// The field of the sheet holds the parameters.
 	func phpChangeSignature(for doc: FileDocument) -> LocalRename? {
-		guard let context = phpContext(for: doc) else { return nil }
-		return { offset, rope in
-			let query = context.query()
-			let files = await withCheckedContinuation { done in
-				context.indexer.referencingFiles { done.resume(returning: $0) }
-			}.filter(context.paths.resolvesInside) // a link out of the project is never written
-			do {
-				let prepared = try await Task.detached(priority: .userInitiated) {
-					try query.changeSignature(at: offset, in: rope, files: files)
-				}.value
-				let style = RenameSheet.Style(
-					title: Strings.refactor.changeSignatureTitle(name: prepared.change.name), label: Strings.refactor.changeSignatureField,
-					hint: Strings.refactor.changeSignatureHint, button: Strings.refactor.changeSignatureButton,
-					field: prepared.change.list, allowsEmpty: true)
-				return PreparedRename(name: prepared.change.name, style: style) { list in
-					try await Task.detached(priority: .userInitiated) {
-						do {
-							return try query.edit(prepared, to: list)
-						} catch let refusal as PHPChangeSignature.Refusal {
-							throw RPCError(code: 0, message: refusal.message)
-						}
-					}.value
-				}
-			} catch let refusal as PHPChangeSignature.Refusal {
-				throw RPCError(code: 0, message: refusal.message)
-			}
+		phpContext(for: doc)?.refactoring {
+			try $0.changeSignature(at: $1, in: $2, files: $3)
+		} edit: {
+			try $0.edit($1, to: $2)
+		} sheet: { prepared in
+			(prepared.change.name, RenameSheet.Style(
+				title: Strings.refactor.changeSignatureTitle(name: prepared.change.name), label: Strings.refactor.changeSignatureField,
+				hint: Strings.refactor.changeSignatureHint, button: Strings.refactor.changeSignatureButton,
+				field: prepared.change.list, allowsEmpty: true))
 		}
 	}
 
@@ -187,11 +130,8 @@ extension Project {
 		return { offset, rope in
 			let query = context.query()
 			return await Task.detached(priority: .userInitiated) {
-				PHPQuickActions.actions(at: offset, in: rope.bytes(in: 0..<rope.byteCount), path: query.path, index: query.index,
-				                        unknownNames: knowsAll) { path in
-					if let open = query.open[path] { return open.bytes(in: 0..<open.byteCount) }
-					return BoundedRead.data(query.url(of: path), limit: PHPIndexer.maxFileSize).map { [UInt8]($0) }
-				}
+				PHPQuickActions.actions(at: offset, in: rope.allBytes, path: query.path, index: query.index,
+				                        unknownNames: knowsAll) { query.source(of: $0) }
 			}.value
 		}
 	}
@@ -202,11 +142,7 @@ extension Project {
 		return { offset, rope in
 			let query = context.query()
 			return await Task.detached(priority: .userInitiated) {
-				PHPHover.markup(for: query.definitions(at: offset, in: rope)) { path in
-					if path == query.path { return rope.bytes(in: 0..<rope.byteCount) }
-					if let open = query.open[path] { return open.bytes(in: 0..<open.byteCount) }
-					return BoundedRead.data(query.url(of: path), limit: PHPIndexer.maxFileSize).map { [UInt8]($0) }
-				}
+				PHPHover.markup(for: query.definitions(at: offset, in: rope)) { query.source(of: $0, asked: rope) }
 			}.value
 		}
 	}
@@ -285,6 +221,81 @@ private struct PHPContext {
 		}
 		return PHPQuery(index: indexer.index, paths: paths, path: PHPQuery.indexPath(url, in: paths), open: open)
 	}
+
+	/// The project's files that may name its PHP declarations.
+	func referencingFiles() async -> [String] {
+		await withCheckedContinuation { done in
+			indexer.referencingFiles { done.resume(returning: $0) }
+		}
+	}
+
+	/// A refactoring that asks for one text (a new name, namespace, parameters): `prepare` finds the
+	/// places, `edit` makes the changes for the text, both off the main thread. A refusal comes out as
+	/// an error with its message. `sheet` gives the name shown and the words of the sheet.
+	func refactoring<Prepared: Sendable>(
+		_ prepare: @escaping @Sendable (PHPQuery, Int, Rope, [String]) throws -> Prepared,
+		edit: @escaping @Sendable (PHPQuery, Prepared, String) throws -> WorkspaceEdit,
+		sheet: @escaping @MainActor (Prepared) -> (name: String, style: RenameSheet.Style?)
+	) -> LocalRename {
+		{ offset, rope in
+			let query = query()
+			// A link out of the project is never written.
+			let files = await referencingFiles().filter(paths.resolvesInside)
+			let prepared = try await Task.detached(priority: .userInitiated) {
+				try PHPQuery.explaining { try prepare(query, offset, rope, files) }
+			}.value
+			let (name, style) = sheet(prepared)
+			return PreparedRename(name: name, style: style) { text in
+				try await Task.detached(priority: .userInitiated) {
+					try PHPQuery.explaining { try edit(query, prepared, text) }
+				}.value
+			}
+		}
+	}
+}
+
+/// Why a refactoring was refused, in the words for the user.
+private protocol PHPRefusal: Error {
+	nonisolated var message: String { get }
+}
+
+/// The texts one request works with: those of the editors, the rest from disk.
+nonisolated private struct PHPTexts {
+	private var ropes: [String: Rope]
+	private let query: PHPQuery
+
+	/// `rope` is the current text of the asked file.
+	init(_ query: PHPQuery, _ rope: Rope) {
+		self.query = query
+		ropes = query.open
+		ropes[query.path] = rope
+	}
+
+	/// The text of a file as stored, the way the index reads it. Not kept: a search reads the whole project.
+	func stored(_ file: String) -> Rope? {
+		ropes[file] ?? query.data(of: file).map { Rope(bytes: [UInt8]($0)) }
+	}
+
+	/// The same, kept for the next question.
+	mutating func keptStored(_ file: String) -> Rope? {
+		let rope = stored(file)
+		ropes[file] = rope
+		return rope
+	}
+
+	/// The text of a file as the editor would load it (encoding, line endings), so positions fit it. Kept.
+	mutating func edited(_ file: String) -> Rope? {
+		if let known = ropes[file] { return known }
+		let rope = query.data(of: file).map { Rope(bytes: [UInt8](TextFile.load($0).text.utf8)) }
+		ropes[file] = rope
+		return rope
+	}
+
+	func kept(where isWanted: (String) -> Bool) -> [String: Rope] { ropes.filter { isWanted($0.key) } }
+}
+
+nonisolated private extension Rope {
+	var allBytes: [UInt8] { bytes(in: 0..<byteCount) }
 }
 
 nonisolated private struct PHPQuery: Sendable {
@@ -294,82 +305,61 @@ nonisolated private struct PHPQuery: Sendable {
 	let path: String
 	let open: [String: Rope]
 
+	/// Turns a refusal into an error that says its message.
+	static func explaining<T>(_ work: () throws -> T) throws -> T {
+		do { return try work() } catch let refusal as any PHPRefusal { throw RPCError(code: 0, message: refusal.message) }
+	}
+
+	/// The content of a file on disk, nil when it is no regular file or too large.
+	func data(of file: String) -> Data? { BoundedRead.data(url(of: file), limit: PHPIndexer.maxFileSize) }
+
+	/// The text of a file of the editors or the disk, of the asked one `rope`.
+	func source(of file: String, asked rope: Rope? = nil) -> [UInt8]? {
+		if let rope, file == path { return rope.allBytes }
+		return open[file]?.allBytes ?? data(of: file).map { [UInt8]($0) }
+	}
+
 	func definitions(at offset: Int, in rope: Rope) -> [PHPIndex.Declaration] {
 		let find = path.hasSuffix(".latte") ? LatteCode.definitions : PHPDefinition.find
-		return find(offset, rope.bytes(in: 0..<rope.byteCount), path, index) { file in
-			open[file].map { $0.bytes(in: 0..<$0.byteCount) }
-		}
+		return find(offset, rope.allBytes, path, index) { open[$0]?.allBytes }
 	}
 
 	/// The links of the template `rope` that lead nowhere.
 	func brokenLinks(in rope: Rope, files: [String]) -> [PHPInspection] {
-		navigation(for: rope, files: files).0.brokenLinks(source: rope.bytes(in: 0..<rope.byteCount), path: path)
+		navigation(PHPTexts(self, rope), files: files).brokenLinks(source: rope.allBytes, path: path)
 	}
 
-	private func navigation(for rope: Rope, files: [String]) -> (LatteNavigation, (String) -> Rope?) {
-		var ropes = open
-		ropes[path] = rope
-		func text(of file: String) -> Rope? {
-			if let known = ropes[file] { return known }
-			let url = url(of: file)
-			guard let data = BoundedRead.data(url, limit: PHPIndexer.maxFileSize) else { return nil }
-			return Rope(bytes: [UInt8](data))
-		}
-		let navigation = LatteNavigation(files: Set(files + [path]), index: index) { file in
-			text(of: file).map { $0.bytes(in: 0..<$0.byteCount) }
-		}
-		return (navigation, text)
+	private func navigation(_ texts: PHPTexts, files: [String]) -> LatteNavigation {
+		LatteNavigation(files: Set(files + [path]), index: index) { texts.stored($0)?.allBytes }
 	}
 
 	func targets(at offset: Int, in rope: Rope, files: [String],
 	             _ find: (LatteNavigation, Int, [UInt8], String) -> [LatteNavigation.Target]) -> [NavigationTarget] {
-		let (navigation, read) = navigation(for: rope, files: files)
-		return find(navigation, offset, rope.bytes(in: 0..<rope.byteCount), path).compactMap { target in
-			guard let text = read(target.path), target.range.upperBound <= text.byteCount else { return nil }
+		let texts = PHPTexts(self, rope)
+		return find(navigation(texts, files: files), offset, rope.allBytes, path).compactMap { target in
+			guard let text = texts.stored(target.path), target.range.upperBound <= text.byteCount else { return nil }
 			return NavigationTarget(url: url(of: target.path), bytes: target.range, in: text)
 		}
 	}
 
 	func usages(at offset: Int, in rope: Rope, files: [String]) -> [NavigationTarget] {
-		var ropes = open
-		ropes[path] = rope
-		// Open files count as in the editor, the rest are read from disk.
-		func text(of file: String) -> Rope? {
-			if let known = ropes[file] { return known }
-			let url = url(of: file)
-			guard let data = BoundedRead.data(url, limit: PHPIndexer.maxFileSize) else { return nil }
-			return Rope(bytes: [UInt8](data))
-		}
-		let found = PHPUsages.find(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index,
-		                           files: files) { file in
-			guard let read = text(of: file) else { return nil }
-			return read.bytes(in: 0..<read.byteCount)
+		var texts = PHPTexts(self, rope)
+		let found = PHPUsages.find(at: offset, source: rope.allBytes, path: path, index: index, files: files) {
+			texts.stored($0)?.allBytes
 		}
 		return found.compactMap { usage in
-			if ropes[usage.path] == nil { ropes[usage.path] = text(of: usage.path) }
 			let range = Int(usage.range.lowerBound)..<Int(usage.range.upperBound)
-			guard let text = ropes[usage.path], range.upperBound <= text.byteCount else { return nil }
+			guard let text = texts.keptStored(usage.path), range.upperBound <= text.byteCount else { return nil }
 			return NavigationTarget(url: url(of: usage.path), bytes: range, in: text)
 		}
 	}
 
 	func rename(at offset: Int, in rope: Rope, files: [String]) throws -> (rename: PHPRename, texts: [String: Rope]) {
-		var ropes = open
-		ropes[path] = rope
-		// Positions must fit the text as the editor loads it (encoding, line endings).
-		func text(of file: String) -> Rope? {
-			if let known = ropes[file] { return known }
-			let url = url(of: file)
-			guard let data = BoundedRead.data(url, limit: PHPIndexer.maxFileSize) else { return nil }
-			let loaded = Rope(bytes: [UInt8](TextFile.load(data).text.utf8))
-			ropes[file] = loaded
-			return loaded
+		var texts = PHPTexts(self, rope)
+		let rename = try PHPRename.prepare(at: offset, source: rope.allBytes, path: path, index: index, files: files) {
+			texts.edited($0)?.allBytes
 		}
-		let rename = try PHPRename.prepare(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index,
-		                                   files: files) { file in
-			text(of: file).map { $0.bytes(in: 0..<$0.byteCount) }
-		}
-		return (rename, ropes.filter { rename.places[$0.key] != nil })
+		return (rename, texts.kept { rename.places[$0] != nil })
 	}
 
 	func edit(_ prepared: (rename: PHPRename, texts: [String: Rope]), to name: String) throws -> WorkspaceEdit {
@@ -392,21 +382,12 @@ nonisolated private struct PHPQuery: Sendable {
 	}
 
 	func moveClass(at offset: Int, in rope: Rope, files: [String]) throws -> (move: PHPMoveClass, texts: [String: Rope]) {
-		var ropes = open
-		ropes[path] = rope
-		func text(of file: String) -> Rope? {
-			if let known = ropes[file] { return known }
-			let url = url(of: file)
-			guard let data = BoundedRead.data(url, limit: PHPIndexer.maxFileSize) else { return nil }
-			let loaded = Rope(bytes: [UInt8](TextFile.load(data).text.utf8))
-			ropes[file] = loaded
-			return loaded
+		var texts = PHPTexts(self, rope)
+		let move = try PHPMoveClass.prepare(at: offset, source: rope.allBytes, path: path, index: index,
+		                                    autoload: PHPAutoload(root: paths.root), files: files) {
+			texts.edited($0)?.allBytes
 		}
-		let move = try PHPMoveClass.prepare(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index,
-		                                    autoload: PHPAutoload(root: paths.root), files: files) { file in
-			text(of: file).map { $0.bytes(in: 0..<$0.byteCount) }
-		}
-		return (move, ropes.filter { move.paths.contains($0.key) })
+		return (move, texts.kept(where: move.paths.contains))
 	}
 
 	func edit(_ prepared: (move: PHPMoveClass, texts: [String: Rope]), to namespace: String) throws -> WorkspaceEdit {
@@ -435,21 +416,11 @@ nonisolated private struct PHPQuery: Sendable {
 	}
 
 	func changeSignature(at offset: Int, in rope: Rope, files: [String]) throws -> (change: PHPChangeSignature, texts: [String: Rope]) {
-		var ropes = open
-		ropes[path] = rope
-		func text(of file: String) -> Rope? {
-			if let known = ropes[file] { return known }
-			let url = url(of: file)
-			guard let data = BoundedRead.data(url, limit: PHPIndexer.maxFileSize) else { return nil }
-			let loaded = Rope(bytes: [UInt8](TextFile.load(data).text.utf8))
-			ropes[file] = loaded
-			return loaded
+		var texts = PHPTexts(self, rope)
+		let change = try PHPChangeSignature.prepare(at: offset, source: rope.allBytes, path: path, index: index, files: files) {
+			texts.edited($0)?.allBytes
 		}
-		let change = try PHPChangeSignature.prepare(at: offset, source: rope.bytes(in: 0..<rope.byteCount), path: path, index: index,
-		                                            files: files) { file in
-			text(of: file).map { $0.bytes(in: 0..<$0.byteCount) }
-		}
-		return (change, ropes.filter { change.paths.contains($0.key) })
+		return (change, texts.kept(where: change.paths.contains))
 	}
 
 	func edit(_ prepared: (change: PHPChangeSignature, texts: [String: Rope]), to list: String) throws -> WorkspaceEdit {
@@ -473,9 +444,7 @@ nonisolated private struct PHPQuery: Sendable {
 
 	func proposals(at offset: Int, in rope: Rope) -> PHPProposals {
 		let propose = path.hasSuffix(".latte") ? LatteCode.proposals : PHPCompletion.proposals
-		return propose(offset, rope.bytes(in: 0..<rope.byteCount), path, index) { file in
-			open[file].map { $0.bytes(in: 0..<$0.byteCount) }
-		}
+		return propose(offset, rope.allBytes, path, index) { open[$0]?.allBytes }
 	}
 
 	/// Files outside the project (stubs) are listed by their absolute path.
@@ -490,7 +459,7 @@ nonisolated private struct PHPQuery: Sendable {
 	}
 }
 
-private extension PHPChangeSignature.Refusal {
+nonisolated extension PHPChangeSignature.Refusal: PHPRefusal {
 	nonisolated var message: String {
 		switch self {
 		case .unknown: Strings.refactor.changeSignatureUnknown
@@ -510,7 +479,7 @@ private extension PHPChangeSignature.Refusal {
 	}
 }
 
-private extension PHPMoveClass.Refusal {
+nonisolated extension PHPMoveClass.Refusal: PHPRefusal {
 	nonisolated var message: String {
 		switch self {
 		case .unknown: Strings.refactor.moveClassUnknown
@@ -526,7 +495,7 @@ private extension PHPMoveClass.Refusal {
 	}
 }
 
-private extension PHPRename.Refusal {
+nonisolated extension PHPRename.Refusal: PHPRefusal {
 	nonisolated var message: String {
 		switch self {
 		case .unknown: Strings.codeActions.cannotRename
