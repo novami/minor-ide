@@ -83,6 +83,11 @@ extension Project {
 		}
 	}
 
+	/// The call hierarchy of functions in the PHP files of this project.
+	func phpCalls(for doc: FileDocument) -> PHPCalls? {
+		phpContext(for: doc).map(PHPCalls.init)
+	}
+
 	/// Rename of a name in a file of this project. Only the project's own files change.
 	func phpRename(for doc: FileDocument) -> LocalRename? {
 		phpContext(for: doc, includingNEON: true, includingLatte: true)?.refactoring {
@@ -204,6 +209,48 @@ extension Project {
 	}
 }
 
+/// Who calls a function and what it calls, read from the current text of the files each time.
+@MainActor
+struct PHPCalls {
+	nonisolated struct Row: Sendable {
+		let item: PHPCallHierarchy.Item
+		/// The first call of a caller, the declaration of anything else. nil when unknown.
+		let target: NavigationTarget?
+	}
+
+	fileprivate let context: PHPContext
+
+	func item(at offset: Int, in rope: Rope) async -> Row? {
+		_ = await context.referencingFiles() // the index is complete then
+		let query = context.query()
+		return await Task.detached(priority: .userInitiated) {
+			var texts = PHPTexts(query, rope)
+			let item = PHPCallHierarchy(index: query.index) { [texts] in texts.stored($0)?.allBytes }
+				.item(at: offset, source: rope.allBytes, path: query.path)
+			return item.map { query.row($0, at: $0.nameRange, &texts) }
+		}.value
+	}
+
+	func callers(of item: PHPCallHierarchy.Item) async -> [Row] {
+		let files = await context.referencingFiles()
+		let query = context.query()
+		return await Task.detached(priority: .userInitiated) {
+			var texts = PHPTexts(query)
+			return PHPCallHierarchy(index: query.index) { [texts] in texts.stored($0)?.allBytes }
+				.callers(of: item, files: files).map { query.row($0, at: $0.calls.first, &texts) }
+		}.value
+	}
+
+	func callees(of item: PHPCallHierarchy.Item) async -> [Row] {
+		let query = context.query()
+		return await Task.detached(priority: .userInitiated) {
+			var texts = PHPTexts(query)
+			return PHPCallHierarchy(index: query.index) { [texts] in texts.stored($0)?.allBytes }
+				.callees(of: item).map { query.row($0, at: $0.nameRange, &texts) }
+		}.value
+	}
+}
+
 /// A PHP file about to be asked about.
 @MainActor
 private struct PHPContext {
@@ -269,6 +316,11 @@ nonisolated private struct PHPTexts {
 		self.query = query
 		ropes = query.open
 		ropes[query.path] = rope
+	}
+
+	init(_ query: PHPQuery) {
+		self.query = query
+		ropes = query.open
 	}
 
 	/// The text of a file as stored, the way the index reads it. Not kept: a search reads the whole project.
@@ -352,6 +404,13 @@ nonisolated private struct PHPQuery: Sendable {
 			guard let text = texts.keptStored(usage.path), range.upperBound <= text.byteCount else { return nil }
 			return NavigationTarget(url: url(of: usage.path), bytes: range, in: text)
 		}
+	}
+
+	func row(_ item: PHPCallHierarchy.Item, at place: Range<Int32>?, _ texts: inout PHPTexts) -> PHPCalls.Row {
+		guard let path = item.path, let place, let text = texts.keptStored(path), Int(place.upperBound) <= text.byteCount else {
+			return .init(item: item, target: nil)
+		}
+		return .init(item: item, target: NavigationTarget(url: url(of: path), bytes: Int(place.lowerBound)..<Int(place.upperBound), in: text))
 	}
 
 	func rename(at offset: Int, in rope: Rope, files: [String]) throws -> (rename: PHPRename, texts: [String: Rope]) {

@@ -11,6 +11,7 @@ All notable changes are listed here.
 - Fixed: Long text in the dialogs for a new branch, a stash, a version name, cloning, databases, servers and SSH passwords, in the replacement and file mask of the project search, in watches, breakpoint conditions and the sheets of the refactorings scrolls sideways instead of wrapping out of sight.
 - The sidebar button in the toolbar is highlighted while the sidebar is shown, like the one of the right panel.
 - Fixed: The rename and sidebar buttons stand right after the project name when the sidebar is hidden, and follow its edge when it slides.
+- Call Hierarchy (⌃⌥H) lists who calls the PHP function or method at the caret and what it calls, level by level in the bottom panel. Calls on objects of an unknown type, or through a parent or an interface, are marked as uncertain.
 - The bracket or quote at the cursor and its counterpart are highlighted.
 - Fixed: Opening a file in a new tab no longer makes the toolbar, the file tabs and the project tree flicker. The tree keeps its position and the panels their size between tabs.
 - Fixed: Deleting the open database, or restricting the project it belongs to, no longer quits the application.

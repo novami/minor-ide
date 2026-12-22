@@ -821,6 +821,7 @@ nonisolated extension L10n {
 			"services": "Services",
 			"settings": "Settings…",
 			"showAll": "Show All",
+			"showCallHierarchy": "Call Hierarchy",
 			"showCompletions": "Show Completions",
 			"showDocumentation": "Show Documentation",
 			"showOutline": "Show Outline",
@@ -868,6 +869,10 @@ nonisolated extension L10n {
 			"bookmarks": "Bookmarks",
 			"bookmarksEmpty": "Lines marked with Toggle Bookmark will appear here.",
 			"bottomPanel": "Bottom Panel",
+			"callHierarchy": "Call Hierarchy",
+			"callHierarchyEmpty": "Put the caret in a PHP function or method and choose Navigate › Call Hierarchy.",
+			"callees": "Callees",
+			"callers": "Callers",
 			"databasesEmpty": "Connections to MySQL, MariaDB, PostgreSQL and SQLite databases will appear here.",
 			"hideBottomPanel": "Hide Bottom Panel",
 			"hideRightPanel": "Hide Right Panel",
@@ -877,6 +882,8 @@ nonisolated extension L10n {
 			"languageServers": "Language Servers",
 			"languageServersEmpty": "The state and log of gopls will appear here.",
 			"noBookmarks": "No Bookmarks",
+			"noCallHierarchy": "No Call Hierarchy",
+			"noCalls": "No calls found.",
 			"noDatabases": "No Databases",
 			"noHierarchy": "No Type Hierarchy",
 			"noLanguageServers": "No Language Servers",
@@ -905,6 +912,7 @@ nonisolated extension L10n {
 			"terminalEmpty": "A terminal in the project folder will appear here.",
 			"tests": "Tests",
 			"testsEmpty": "Failures of tests started from the Run menu will appear here.",
+			"uncertainCall": "uncertain",
 			"usages": "Usages",
 			"usagesEmpty": "Usages of a symbol found with Navigate › Find Usages will appear here.",
 			"xdebug": "Xdebug",
@@ -2116,6 +2124,7 @@ nonisolated public enum Strings {
 		public static var settings: String { L10n.string("menu.settings") }
 		public static var showAll: String { L10n.string("menu.showAll") }
 		public static var showBookmarks: String { L10n.string("menu.showBookmarks") }
+		public static var showCallHierarchy: String { L10n.string("menu.showCallHierarchy") }
 		public static var showCompletions: String { L10n.string("menu.showCompletions") }
 		public static var showDocumentation: String { L10n.string("menu.showDocumentation") }
 		public static var showOutline: String { L10n.string("menu.showOutline") }
@@ -2155,6 +2164,10 @@ nonisolated public enum Strings {
 		public static var bookmarks: String { L10n.string("panel.bookmarks") }
 		public static var bookmarksEmpty: String { L10n.string("panel.bookmarksEmpty") }
 		public static var bottomPanel: String { L10n.string("panel.bottomPanel") }
+		public static var callHierarchy: String { L10n.string("panel.callHierarchy") }
+		public static var callHierarchyEmpty: String { L10n.string("panel.callHierarchyEmpty") }
+		public static var callees: String { L10n.string("panel.callees") }
+		public static var callers: String { L10n.string("panel.callers") }
 		public static var databasesEmpty: String { L10n.string("panel.databasesEmpty") }
 		public static var hideBottomPanel: String { L10n.string("panel.hideBottomPanel") }
 		public static var hideRightPanel: String { L10n.string("panel.hideRightPanel") }
@@ -2164,6 +2177,8 @@ nonisolated public enum Strings {
 		public static var languageServers: String { L10n.string("panel.languageServers") }
 		public static var languageServersEmpty: String { L10n.string("panel.languageServersEmpty") }
 		public static var noBookmarks: String { L10n.string("panel.noBookmarks") }
+		public static var noCallHierarchy: String { L10n.string("panel.noCallHierarchy") }
+		public static var noCalls: String { L10n.string("panel.noCalls") }
 		public static var noDatabases: String { L10n.string("panel.noDatabases") }
 		public static var noHierarchy: String { L10n.string("panel.noHierarchy") }
 		public static var noLanguageServers: String { L10n.string("panel.noLanguageServers") }
@@ -2192,6 +2207,7 @@ nonisolated public enum Strings {
 		public static var terminalEmpty: String { L10n.string("panel.terminalEmpty") }
 		public static var tests: String { L10n.string("panel.tests") }
 		public static var testsEmpty: String { L10n.string("panel.testsEmpty") }
+		public static var uncertainCall: String { L10n.string("panel.uncertainCall") }
 		public static var usages: String { L10n.string("panel.usages") }
 		public static var usagesEmpty: String { L10n.string("panel.usagesEmpty") }
 		public static var xdebug: String { L10n.string("panel.xdebug") }

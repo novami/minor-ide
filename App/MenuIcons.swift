@@ -32,7 +32,7 @@ enum MenuIcons {
 		"searchEverywhere:": "magnifyingglass", "goToSymbol:": "number", "jumpToDefinition:": "arrow.right.to.line",
 		"jumpToImplementation:": "arrow.down.right", "findUsages:": "scope", "goToLine:": "arrow.right",
 		"showProblems:": "exclamationmark.triangle", "toggleBookmark:": "bookmark", "showBookmarks:": "bookmark.fill",
-		"showOutline:": "list.bullet.indent", "showTodos:": "checklist", "analyzeProject:": "stethoscope",
+		"showOutline:": "list.bullet.indent", "showCallHierarchy:": "arrow.left.arrow.right", "showTodos:": "checklist", "analyzeProject:": "stethoscope",
 		// Refactor
 		"showQuickActions:": "lightbulb", "renameSymbol:": "pencil",
 		// Run and Docker
