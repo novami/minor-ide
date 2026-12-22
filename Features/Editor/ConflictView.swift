@@ -8,7 +8,7 @@ final class ConflictView: NSView {
 	var onChange: (() -> Void)?
 	private(set) var choices: [MergeConflicts.Choice]
 	private let segments: [MergeConflicts.Segment]
-	private let scrolls = [NSScrollView(), NSScrollView(), NSScrollView()]
+	private let scrolls = [FilledScrollView(), FilledScrollView(), FilledScrollView()]
 	private let texts: [BandTextView]
 	private let gutters = [ChangeGutter(), ChangeGutter()]
 	private var conflictRows: [Int] = []

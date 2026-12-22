@@ -116,7 +116,8 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 	}
 
 	/// One tab: the file's type and name. The type gives way to a dot for unsaved changes and to a
-	/// close button under the mouse.
+	/// close button under the mouse. A file changed since the last commit has its name in the colour of
+	/// the Git section.
 	private final class Tab: NSView {
 		private let label = NSTextField(labelWithString: "")
 		private let button = NSButton()
@@ -124,6 +125,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		private var selected = false
 		private var edited = false
 		private var hovered = false
+		private var gitKind: GitChange.Kind?
 
 		/// The label, the button and the space around them.
 		var width: CGFloat { ceil(label.intrinsicContentSize.width) + 36 }
@@ -167,8 +169,10 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 			self.selected = selected
 			edited = window.isDocumentEdited
 			label.stringValue = window.tab.title
-			toolTip = window.representedURL?.path
-			setAccessibilityLabel(window.tab.title)
+			gitKind = (window.delegate as? DocumentWindow)?.document.text.gitKind
+			let state = gitKind.map { GitPanel.look($0).1 }
+			toolTip = [window.representedURL?.path, state].compactMap(\.self).joined(separator: "\n")
+			setAccessibilityLabel([window.tab.title, state].compactMap(\.self).joined(separator: ", "))
 			setAccessibilityValue(selected)
 			update()
 		}
@@ -180,7 +184,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 			button.image = NSImage.symbol(symbol ?? type.symbol, Strings.menu.close)
 			button.symbolConfiguration = .init(pointSize: symbol == nil ? 11 : 9, weight: symbol == nil ? .medium : .semibold)
 			button.contentTintColor = symbol == nil ? type.color : .secondaryLabelColor
-			label.textColor = selected ? .labelColor : .secondaryLabelColor
+			label.textColor = gitKind.map { GitPanel.look($0).2 } ?? (selected ? .labelColor : .secondaryLabelColor)
 			needsDisplay = true
 		}
 

@@ -444,6 +444,17 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertEqual(read("a.txt"), "feature\n")
 	}
 
+	func testKindOfANewFile() throws {
+		try write("n [1].txt", "a\n")
+		try write("i.log", "a\n")
+		try write(".gitignore", "*.log\n")
+		func kind(_ name: String) -> GitChange.Kind? { git.newFileKind(of: root.appendingPathComponent(name)) }
+		XCTAssertEqual(kind("n [1].txt"), .untracked)
+		XCTAssertNil(kind("i.log"))
+		_ = try git.stage(["n [1].txt"], in: root).get()
+		XCTAssertEqual(kind("n [1].txt"), .added)
+	}
+
 	func testCommittedVersionOnAServer() throws {
 		for (index, text) in ["one\n", "two\n", "three\n"].enumerated() {
 			try write("š a.txt", text)

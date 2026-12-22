@@ -78,7 +78,7 @@ final class EditorPane {
 /// the same one or another.
 extension DocumentWindow {
 	static func makeScrollView(for editor: EditorView) -> NSScrollView {
-		let scroll = NSScrollView()
+		let scroll = FilledScrollView()
 		scroll.hasVerticalScroller = true
 		scroll.hasHorizontalScroller = true // lines that do not wrap
 		scroll.autohidesScrollers = true // also with "always show scroll bars"

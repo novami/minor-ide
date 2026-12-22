@@ -35,7 +35,7 @@ final class GitBlameWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, N
 		table.rowHeight = 17
 		table.usesAlternatingRowBackgroundColors = true
 		table.setAccessibilityLabel(Strings.git.blame)
-		let scroll = NSScrollView()
+		let scroll = FilledScrollView()
 		scroll.documentView = table
 		scroll.hasVerticalScroller = true
 		scroll.hasHorizontalScroller = true

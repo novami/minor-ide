@@ -433,7 +433,7 @@ final class FindInFiles: ResultsPanel, NSSearchFieldDelegate {
 		textView.isHorizontallyResizable = true
 		textView.textContainer?.widthTracksTextView = false
 		textView.textContainer?.containerSize = NSSize(width: 100_000, height: CGFloat.greatestFiniteMagnitude)
-		let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 560, height: 260))
+		let scroll = FilledScrollView(frame: NSRect(x: 0, y: 0, width: 560, height: 260))
 		scroll.documentView = textView
 		scroll.hasVerticalScroller = true
 		scroll.hasHorizontalScroller = true
