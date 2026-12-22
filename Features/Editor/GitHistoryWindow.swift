@@ -15,8 +15,12 @@ final class GitHistoryWindow: ListDetailWindow {
 	private var git: GitTool?
 	private var root: URL?
 	private var path: String?
+	/// Uploads need its servers, only the history of a repository offers them.
+	private weak var project: Project?
+	private lazy var upload = button(Strings.server.uploadCommit.withEllipsis, #selector(uploadCommit(_:)))
 
-	init(file: URL, wholeRepository: Bool = false, pageSize: Int = 300) {
+	init(file: URL, wholeRepository: Bool = false, project: Project? = nil, pageSize: Int = 300) {
+		self.project = project
 		self.pageSize = pageSize
 		self.file = file
 		self.wholeRepository = wholeRepository
@@ -24,7 +28,8 @@ final class GitHistoryWindow: ListDetailWindow {
 		           subtitle: wholeRepository ? "" : Strings.git.history, label: Strings.git.history,
 		           empty: wholeRepository ? Strings.git.noRepositoryHistory : Strings.git.noHistory, listWidth: 240)
 		emptyLabel.isHidden = true
-		layOut(divider: 320)
+		upload.isEnabled = false
+		layOut(bottom: project == nil ? nil : upload, divider: 320)
 		show()
 		load()
 	}
@@ -88,9 +93,24 @@ final class GitHistoryWindow: ListDetailWindow {
 	}
 
 	override func showSelected() {
-		guard commits.indices.contains(table.selectedRow), let root else { return clearDetail() }
+		guard commits.indices.contains(table.selectedRow), let root else {
+			upload.isEnabled = false
+			return clearDetail()
+		}
+		upload.isEnabled = true
 		let hash = commits[table.selectedRow].hash, path = path
 		showPatch { try? $0.show(hash, path: path, in: root).get() }
+	}
+
+	/// The files the commit changed, as they are now.
+	@objc private func uploadCommit(_ sender: Any?) {
+		guard commits.indices.contains(table.selectedRow), let git, let root, project?.isTrusted == true else { return }
+		let hash = commits[table.selectedRow].hash
+		Task {
+			let paths = await Task.detached(priority: .userInitiated) { git.changedFiles(in: hash, root: root) }.value
+			guard let project, let paths else { return }
+			UploadFilesSheet.present(paths.map { .init(path: $0) }, in: root, project: project, over: window)
+		}
 	}
 
 	// MARK: Table

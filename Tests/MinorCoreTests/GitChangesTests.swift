@@ -386,6 +386,23 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(".git/rebase-merge").path))
 		XCTAssertEqual(read("a.txt"), "feature\n")
 	}
+
+	func testCommittedVersionOnAServer() throws {
+		for (index, text) in ["one\n", "two\n", "three\n"].enumerated() {
+			try write("š a.txt", text)
+			if index == 1 { try write("b.txt", "b\n") }
+			try git.stage(["."], in: root).get()
+			try git.commit(message: text, amend: false, in: root).get()
+		}
+		XCTAssertEqual(git.committedContents(path: "š a.txt", sum: PosixChecksum.sum(Data("one\n".utf8)), in: root), Data("one\n".utf8))
+		XCTAssertEqual(git.committedContents(path: "š a.txt", sum: PosixChecksum.sum(Data("three\n".utf8)), in: root), Data("three\n".utf8))
+		// The same length, but changed on the server.
+		XCTAssertNil(git.committedContents(path: "š a.txt", sum: PosixChecksum.sum(Data("onE\n".utf8)), in: root))
+		XCTAssertNil(git.committedContents(path: "none", sum: PosixChecksum.sum(Data("one\n".utf8)), in: root))
+		let log = try git.log(in: root).get()
+		XCTAssertEqual(git.changedFiles(in: log[1].hash, root: root), ["b.txt", "š a.txt"])
+		XCTAssertEqual(git.changedFiles(in: log[2].hash, root: root), ["š a.txt"])
+	}
 }
 
 final class GitBranchNameTests: XCTestCase {

@@ -332,9 +332,7 @@ final class ServerBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDeleg
 	/// The open server and the path on it that a local file is mapped to, nil outside the local folder.
 	func remote(of file: URL) -> (server: RemoteServer, path: String)? {
 		guard let server, !root.isEmpty else { return nil }
-		let folder = server.localFolderURL(in: project.url).path, path = file.standardizedFileURL.path
-		guard path.hasPrefix(folder == "/" ? "/" : folder + "/") else { return nil }
-		return (server, (root == "/" ? "" : root) + "/" + path.dropFirst(folder == "/" ? 1 : folder.count + 1))
+		return server.remotePath(of: file, in: project.url, root: root).map { (server, $0) }
 	}
 
 	/// The running connection of a server that is open here.

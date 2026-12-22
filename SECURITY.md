@@ -82,6 +82,10 @@ server replaced over a comparison, stay in Local History like those of other fil
 temporary file of the server and replaces the file only while its checksum is the one last read. The checksum tells
 accidental changes, not forged ones, and a moment between the check and the write remains.
 
+An upload of several files replaces a file without a comparison only when the server has a version of it from the last
+50 commits that changed it, and creates one only when the server has none. Files not in Git are not chosen by default,
+symbolic links are never uploaded this way and nothing is deleted on the server.
+
 ## Temporary files and caches
 
 Temporary files carry the number of the process that made them. They are removed after use. What a crash or a quit left

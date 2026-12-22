@@ -57,4 +57,32 @@ final class RemoteFileTests: XCTestCase {
 		// The path comes from the server.
 		XCTAssertThrowsError(try RemoteCopy(server: UUID(), path: "/var/www/..", project: "/p").store(Data()))
 	}
+
+	func testChecksumsOfSeveralFiles() throws {
+		let odd = folder.appendingPathComponent("it's $(x) 1.php"), link = folder.appendingPathComponent("link")
+		try Data("a\n".utf8).write(to: odd)
+		try FileManager.default.createSymbolicLink(atPath: link.path, withDestinationPath: "/nowhere")
+		let paths = [odd.path, folder.path + "/none", folder.path, link.path, odd.path]
+		for shell in ["/bin/sh", "/bin/dash"] {
+			let output = ToolProcess.run(shell, ["-c", RemoteLink.sumsCommand(paths)], environment: ["PATH": "/usr/bin:/bin"], timeout: 20)
+			let sum = RemoteLink.Sum.file(PosixChecksum.sum(Data("a\n".utf8)))
+			XCTAssertEqual(output.flatMap { RemoteLink.sums($0.stdout, count: 5) }, [sum, .missing, .unreadable, .unreadable, sum])
+		}
+		XCTAssertNil(RemoteLink.sums(Data("-\n".utf8), count: 2))
+		let many = (0..<3000).map { "/var/www/some/longer folder/file \($0).php" }
+		let parts = RemoteLink.parts(many)
+		XCTAssertEqual(parts.flatMap(\.self), many)
+		XCTAssertTrue(parts.allSatisfy { RemoteLink.quote(RemoteLink.sumsCommand($0)).utf8.count < 100_000 })
+	}
+
+	func testPathOnTheServer() {
+		let project = URL(fileURLWithPath: "/work/app"), file = URL(fileURLWithPath: "/work/app/web/a.php")
+		XCTAssertEqual(RemoteServer().remotePath(of: file, in: project, root: "/var/www"), "/var/www/web/a.php")
+		XCTAssertEqual(RemoteServer(localFolder: "web").remotePath(of: file, in: project, root: "/"), "/a.php")
+		XCTAssertNil(RemoteServer(localFolder: "we").remotePath(of: file, in: project, root: "/"))
+		// Git gives the resolved path of a project opened through a link.
+		let link = folder.appendingPathComponent("project")
+		try? FileManager.default.createSymbolicLink(at: link, withDestinationURL: folder)
+		XCTAssertEqual(RemoteServer().remotePath(of: folder.resolvingSymlinksInPath().appendingPathComponent("b.php"), in: link, root: "/w"), "/w/b.php")
+	}
 }

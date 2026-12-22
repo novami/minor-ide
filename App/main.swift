@@ -680,18 +680,56 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	/// Asks about unsaved documents one by one, each as a sheet on its window.
 	func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
 		let edited = documents.filter { window in window.documents.contains(where: \.isEdited) }
-		guard !edited.isEmpty, !utilityMode else { return .terminateNow } // snapshot windows are scratch
+		guard !utilityMode, !edited.isEmpty || !notUploaded.isEmpty else { return .terminateNow } // snapshot windows are scratch
+		askedOnQuit = edited.flatMap { $0.documents.filter(\.isEdited) }
 		confirmNext(edited[...])
 		return .terminateLater
+	}
+
+	/// Open files of servers with saved changes the server does not have, each with a window showing it.
+	private var notUploaded: [(doc: FileDocument, window: DocumentWindow)] {
+		var seen: [FileDocument] = []
+		return documents.flatMap { window in window.documents.map { ($0, window) } }.filter { doc, window in
+			guard window.project?.remoteFiles.hasChanges(doc) == true, !seen.contains(where: { $0 === doc }) else { return false }
+			seen.append(doc)
+			return true
+		}
+	}
+
+	/// Edited files the quit asks about one by one, for a file of a server that includes the upload.
+	private var askedOnQuit: [FileDocument] = []
+
+	/// Asks once about all of them. True when the application may quit.
+	func confirmUploads(_ completion: @escaping (Bool) -> Void) {
+		let waiting = notUploaded.filter { item in !askedOnQuit.contains { $0 === item.doc } }
+		askedOnQuit = []
+		guard let window = waiting.first?.window else { return completion(true) }
+		window.show()
+		let alert = NSAlert()
+		alert.messageText = Strings.server.quitQuestion
+		let names = waiting.compactMap { $0.doc.url?.lastPathComponent }
+		alert.informativeText = names.prefix(10).joined(separator: "\n") + (names.count > 10 ? "\n…" : "") + "\n\n" + Strings.server.uploadLaterInfo
+		alert.addButton(withTitle: Strings.server.uploadAndQuit)
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.addButton(withTitle: Strings.server.uploadLater)
+		alert.beginSheetModal(for: window.window) { response in
+			MainActor.assumeIsolated {
+				guard response == .alertFirstButtonReturn else { return completion(response == .alertThirdButtonReturn) }
+				Task {
+					for (doc, window) in waiting {
+						window.show()
+						guard await window.project?.remoteFiles.upload(doc, in: window) == true else { return completion(false) }
+					}
+					completion(true)
+				}
+			}
+		}
 	}
 
 	/// Each window asks about its edited files, a file shown in several windows is asked once
 	/// (Don't Save clears its edited flag, Save saves it).
 	private func confirmNext(_ remaining: ArraySlice<DocumentWindow>) {
-		guard let doc = remaining.first else {
-			NSApp.reply(toApplicationShouldTerminate: true)
-			return
-		}
+		guard let doc = remaining.first else { return confirmUploads { NSApp.reply(toApplicationShouldTerminate: $0) } }
 		guard doc.documents.contains(where: \.isEdited) else { return confirmNext(remaining.dropFirst()) }
 		doc.show()
 		doc.confirmEdited { [weak self] ok in
