@@ -263,8 +263,10 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	}
 
 	@objc private func disconnect(_ sender: Any?) {
-		if let opened { project.databases.disconnect(opened) }
+		let closing = opened
+		// First, as disconnecting reports a change, which would lead back here without end.
 		opened = nil
+		if let closing { project.databases.disconnect(closing) }
 		loads += 1
 		groups = []
 		outline.reloadData()
