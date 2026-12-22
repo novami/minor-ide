@@ -41,6 +41,7 @@ enum MainMenu {
 			m.item(Strings.menu.reopenClosedTab, #selector(AppDelegate.reopenClosedTab(_:)), "t", [.command, .shift], target: target)
 			m.item(Strings.common.save, #selector(AppDelegate.saveDocument(_:)), "s", target: target)
 			m.item(Strings.menu.saveAs, #selector(AppDelegate.saveDocumentAs(_:)), "s", [.command, .shift], target: target)
+			m.item(Strings.server.uploadToServer.withEllipsis, #selector(DocumentWindow.uploadToServer(_:)))
 			m.item(Strings.menu.localHistory.withEllipsis, #selector(DocumentWindow.showLocalHistory(_:)))
 			m.item(Strings.localHistory.restoreDeletedFiles.withEllipsis, #selector(DocumentWindow.showDeletedFiles(_:)))
 			m.item(Strings.compare.withFile.withEllipsis, #selector(DocumentWindow.compareWithFile(_:)))

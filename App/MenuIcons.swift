@@ -51,7 +51,7 @@ enum MenuIcons {
 		"copyValue:": "doc.on.doc", "copyRows:": "doc.on.doc", "setNull:": "nosign", "insertRow:": "plus",
 		"deleteRows:": "minus", "discardChanges:": "arrow.uturn.backward", "exportResult:": "square.and.arrow.up",
 		"sync:": "arrow.triangle.2.circlepath", "compare:": "doc.on.doc", "download:": "arrow.down.doc",
-		"upload:": "arrow.up.doc", "copyPath:": "doc.on.clipboard", "copyRelativePath:": "doc.on.clipboard",
+		"upload:": "arrow.up.doc", "uploadToServer:": "arrow.up.doc", "editOnServer:": "square.and.pencil", "copyPath:": "doc.on.clipboard", "copyRelativePath:": "doc.on.clipboard",
 		// Git
 		"showGitChanges:": "checklist", "gitFetch:": fetch, "gitPull:": "arrow.down.to.line",
 		"gitPush:": "arrow.up.to.line", "gitPushTo:": "arrow.up.forward", "gitShowRemotes:": "network",

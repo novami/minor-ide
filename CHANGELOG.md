@@ -27,6 +27,11 @@ All notable changes are listed here.
 - Security: Programs in the terminal get no open files, pipes or connections of the application.
 - Security: The terminal does not accept control characters disguised as longer UTF-8 sequences.
 - Security: The debugger refuses a connection that does not speak the protocol of Xdebug before it fills the memory.
+- Files on a server can be edited: a double click in the Server section opens a local copy, Save keeps changes in it and the Upload button above the editor sends them. Changes not uploaded survive a quit.
+- An upload never overwrites a change made on the server meanwhile. A comparison opens instead, with both changes put together in a text that can be edited, and the check is repeated when it is uploaded.
+- File › Upload to Server… uploads a file of the project to its place on the open server, after showing what differs there.
+- Fixed: An upload broken in the middle could replace the file on the server with a part of it.
+- A click on the Terminal section of the bottom panel puts the cursor into the terminal.
 
 ## 0.13.0 - 2026-12-22
 

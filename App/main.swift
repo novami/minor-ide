@@ -125,10 +125,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		guard let file = loadText(url) else { return }
 		// The innermost project wins when projects are nested.
 		let project = projects.filter { $0.contains(url) }.max { $0.url.path.count < $1.url.path.count } ?? origin
-		if let project, !project.contains(url) { project.languageServers.adopt(url) }
+			?? RemoteCopy(at: url).flatMap { copy in projects.first { $0.url.path == copy.project } }
+		if let project, !project.contains(url), RemoteCopy(at: url) == nil { project.languageServers.adopt(url) }
 		let doc = DocumentWindow(document: file, project: project)
 		if let project { addTab(doc, in: project) } else { add(doc) }
-		NSDocumentController.shared.noteNewRecentDocumentURL(url)
+		if RemoteCopy(at: url) == nil { NSDocumentController.shared.noteNewRecentDocumentURL(url) }
 	}
 
 	/// Opens a file and selects a place in it: a line (0-based) or a byte range.

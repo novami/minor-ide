@@ -47,6 +47,8 @@ final class EditorPane {
 	let document: FileDocument
 	let editor: EditorView
 	let banner = DiskBanner()
+	/// Above a file of a server.
+	var remoteBar: RemoteFileBar?
 	/// Completion from the project's language server (nil outside a project).
 	var completion: CompletionController?
 	var signatureHelp: SignatureHelpController?
@@ -135,6 +137,7 @@ extension DocumentWindow {
 		pane.view.frame = old.view.frame
 		editorSplit.replaceSubview(old.view, with: pane.view)
 		old.document.text.detach(old.editor)
+		project?.remoteFiles.closed(old.document)
 		panes[index] = pane
 		if focused {
 			find.editor = pane.editor
@@ -180,6 +183,7 @@ extension DocumentWindow {
 			pane.view.removeFromSuperview()
 			pane.document.text.detach(pane.editor)
 			panes.removeAll { $0 === pane }
+			project?.remoteFiles.closed(pane.document)
 			project?.languageServers.scheduleSync()
 			find.editor = panes[0].editor
 			window.makeFirstResponder(panes[0].editor)
@@ -196,6 +200,7 @@ extension DocumentWindow {
 	/// Settings shared by all panes.
 	func configure(_ pane: EditorPane) {
 		let editor = pane.editor
+		updateRemoteBar(pane)
 		project?.loadGitBase(pane.document)
 		project?.debugger.attach(pane.document)
 		project?.bookmarks.attach(pane.document)
