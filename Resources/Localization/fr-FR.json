@@ -719,7 +719,9 @@
 		"previousBookmark": "Signet précédent",
 		"showBookmarks": "Afficher les signets",
 		"moveClass": "Déplacer la classe…",
-		"changeSignature": "Modifier la signature…"
+		"changeSignature": "Modifier la signature…",
+		"inlineVariable": "Intégrer la variable",
+		"safeDelete": "Supprimer en toute sécurité…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -895,6 +897,31 @@
 		"moveClassTargetExists": "Un fichier existe déjà au nouvel emplacement.",
 		"moveClassTitle": "Déplacer « {name} »",
 		"moveClassUnknown": "Placez le curseur sur une classe, une interface, un trait ou une énumération de ce projet.",
+		"inlineNoVariable": "Placez le curseur sur une variable locale d’une fonction ou d’une méthode.",
+		"inlineNotOnce": "La variable doit être affectée exactement une fois, par une instruction simple, et ne plus changer ensuite.",
+		"inlineReference": "La variable est utilisée par référence, dans une closure, dans une chaîne ou par son nom, sa valeur ne peut donc pas y figurer.",
+		"inlineOutside": "La variable est utilisée avant l’affectation ou en dehors du bloc qui l’affecte.",
+		"inlineOrder": "La valeur peut changer ou produit un effet à l’évaluation. Elle ne peut aller qu’à un seul endroit de l’instruction suivante, où elle est toujours évaluée en premier.",
+		"inlineUnused": "La variable n’est pas utilisée après l’affectation. Vous pouvez supprimer la ligne à la main.",
+		"inlineComment": "Un commentaire dans l’affectation serait perdu. Déplacez-le et réessayez.",
+		"safeDeleteUnknown": "Placez le curseur sur le nom d’une classe, fonction, méthode, propriété ou constante dans sa déclaration.",
+		"safeDeletePromoted": "Cette propriété est déclarée par un paramètre du constructeur. Utilisez Modifier la signature.",
+		"safeDeleteOutsideProject": "La déclaration se trouve en dehors du projet.",
+		"safeDeleteTitle": "Supprimer « {name} » ?",
+		"safeDeleteUsages": {
+			"one": "{count} endroit l’utilise et ne fonctionnerait plus.",
+			"other": "{count} endroits l’utilisent et ne fonctionneraient plus."
+		},
+		"safeDeletePossible": {
+			"one": "{count} endroit l’utilise peut-être. Vérifiez-le avant de supprimer.",
+			"other": "{count} endroits l’utilisent peut-être. Vérifiez-les avant de supprimer."
+		},
+		"safeDeleteImplicit": "PHP, un framework, un paquet ou un lanceur de tests peut l’appeler sans que son nom apparaisse dans le projet.",
+		"safeDeleteRunTime": "Les noms composés à l’exécution ne peuvent pas être trouvés.",
+		"safeDeleteFile": "Le fichier « {name} » ne déclare rien d’autre et sera placé dans la corbeille.",
+		"safeDeleteShow": "Afficher les utilisations",
+		"safeDeleteButton": "Supprimer",
+		"safeDeleteAnyway": "Supprimer quand même",
 		"someFilesFailed": "Certains fichiers n’ont pas pu être modifiés."
 	},
 	"remotes": {

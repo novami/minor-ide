@@ -7,7 +7,7 @@ A native IDE for PHP and Go on macOS, written in Swift. Status: in development, 
 - Own editor (rope, Core Text rendering, folding, matching brackets and quotes, find and replace, local history)
 - Go: gopls integration (completion, navigation, hover, diagnostics, rename, formatting)
 - PHP, Latte and NEON highlighting and syntax errors (own lexer and parser, no LSP)
-- PHP intelligence from an own index and type inference: completion, jump to definition, hover, find usages, type and call hierarchy, rename, unused imports, unknown classes and functions
+- PHP intelligence from an own index and type inference: completion, jump to definition, hover, find usages, type and call hierarchy, rename, inline variable, safe delete, unused imports, unknown classes and functions
 - NEON: class names with jump, usages and rename. Latte: tag pairing, warnings for links to unknown presenters, actions and signals, navigation between templates and presenters, typed completion, hover, usages and rename
 - Run menu in trusted projects: the open PHP file or Go package, `go test`, PHPUnit and Nette Tester (all or the open file), Composer install, update and scripts, in terminal tabs. Failed tests listed in the bottom panel with a jump to the line
 - PHPStan in trusted projects with a PHPStan configuration: saved files and, on request, the whole project

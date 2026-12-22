@@ -89,6 +89,11 @@ final class CodeActionController {
 
 	/// Quick actions answered without a language server (PHP fixes and generated code).
 	var localActions: (() -> LocalQuickActions?)?
+	/// Inline Variable and Safe Delete in PHP files.
+	var localInline: (() -> LocalInline?)?
+	var localDeletion: (() -> LocalDeletion?)?
+	/// Lists places in the Usages panel.
+	var showUsages: ((String, @escaping @MainActor () async -> [NavigationTarget]?) -> Void)?
 	var canShowActions: Bool { endpoint()?.server.supportsCodeActions == true || localActions?() != nil }
 	var canRename: Bool { local?() != nil || endpoint()?.server.supportsRename == true }
 	/// Move Class of a PHP type, answered without a language server.

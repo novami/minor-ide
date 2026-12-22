@@ -854,7 +854,9 @@ nonisolated extension L10n {
 			"previousBookmark": "Previous Bookmark",
 			"showBookmarks": "Show Bookmarks",
 			"moveClass": "Move Class…",
-			"changeSignature": "Change Signature…"
+			"changeSignature": "Change Signature…",
+			"inlineVariable": "Inline Variable",
+			"safeDelete": "Safe Delete…"
 		},
 		"navigation": {
 			"showAllUsages": {
@@ -1077,6 +1079,31 @@ nonisolated extension L10n {
 			"moveClassTargetExists": "A file already exists at the new location.",
 			"moveClassTitle": "Move “{name}”",
 			"moveClassUnknown": "Place the caret on a class, interface, trait or enum of this project.",
+			"inlineNoVariable": "Place the caret on a local variable of a function or method.",
+			"inlineNotOnce": "The variable must be assigned exactly once, by a plain statement, and not change later.",
+			"inlineReference": "The variable is used by reference, in a closure, in a string or by its name, so its value cannot stand there.",
+			"inlineOutside": "The variable is used before the assignment or outside the block that assigns it.",
+			"inlineOrder": "The value may change or does something when it runs. It can only move to one place in the very next statement, where it always runs first.",
+			"inlineUnused": "The variable is not used after the assignment. You can delete the line by hand.",
+			"inlineComment": "A comment inside the assignment would be lost. Move it and try again.",
+			"safeDeleteUnknown": "Place the caret on the name of a class, function, method, property or constant where it is declared.",
+			"safeDeletePromoted": "This property is declared by a constructor parameter. Use Change Signature.",
+			"safeDeleteOutsideProject": "This is declared outside the project.",
+			"safeDeleteTitle": "Delete “{name}”?",
+			"safeDeleteUsages": {
+				"one": "{count} place uses it and would stop working.",
+				"other": "{count} places use it and would stop working."
+			},
+			"safeDeletePossible": {
+				"one": "{count} place may use it. Check it before deleting.",
+				"other": "{count} places may use it. Check them before deleting."
+			},
+			"safeDeleteImplicit": "PHP, a framework, a package or a test runner may call it without its name appearing in the project.",
+			"safeDeleteRunTime": "Names put together at run time cannot be found.",
+			"safeDeleteFile": "The file “{name}” declares nothing else and moves to the Trash.",
+			"safeDeleteShow": "Show Usages",
+			"safeDeleteButton": "Delete",
+			"safeDeleteAnyway": "Delete Anyway",
 			"someFilesFailed": "Some files could not be changed."
 		},
 		"remotes": {
@@ -2100,6 +2127,7 @@ nonisolated public enum Strings {
 		public static var help: String { L10n.string("menu.help") }
 		public static var hideMinoride: String { L10n.string("menu.hideMinoride") }
 		public static var hideOthers: String { L10n.string("menu.hideOthers") }
+		public static var inlineVariable: String { L10n.string("menu.inlineVariable") }
 		public static var installGopls: String { L10n.string("menu.installGopls") }
 		public static var jumpToDefinition: String { L10n.string("menu.jumpToDefinition") }
 		public static var jumpToImplementation: String { L10n.string("menu.jumpToImplementation") }
@@ -2126,6 +2154,7 @@ nonisolated public enum Strings {
 		public static var refactor: String { L10n.string("menu.refactor") }
 		public static var reopenClosedTab: String { L10n.string("menu.reopenClosedTab") }
 		public static var reportIssue: String { L10n.string("menu.reportIssue") }
+		public static var safeDelete: String { L10n.string("menu.safeDelete") }
 		public static var saveAs: String { L10n.string("menu.saveAs") }
 		public static var secureKeyboardEntry: String { L10n.string("menu.secureKeyboardEntry") }
 		public static var selectAll: String { L10n.string("menu.selectAll") }
@@ -2341,6 +2370,13 @@ nonisolated public enum Strings {
 		public static var extractNotExtractable: String { L10n.string("refactor.extractNotExtractable") }
 		public static var extractSideEffects: String { L10n.string("refactor.extractSideEffects") }
 		public static var extractTaken: String { L10n.string("refactor.extractTaken") }
+		public static var inlineComment: String { L10n.string("refactor.inlineComment") }
+		public static var inlineNoVariable: String { L10n.string("refactor.inlineNoVariable") }
+		public static var inlineNotOnce: String { L10n.string("refactor.inlineNotOnce") }
+		public static var inlineOrder: String { L10n.string("refactor.inlineOrder") }
+		public static var inlineOutside: String { L10n.string("refactor.inlineOutside") }
+		public static var inlineReference: String { L10n.string("refactor.inlineReference") }
+		public static var inlineUnused: String { L10n.string("refactor.inlineUnused") }
 		public static var moveClassButton: String { L10n.string("refactor.moveClassButton") }
 		public static var moveClassField: String { L10n.string("refactor.moveClassField") }
 		public static func moveClassFileMoves(path: some CustomStringConvertible) -> String { L10n.string("refactor.moveClassFileMoves", ["path": .text(String(describing: path))]) }
@@ -2357,6 +2393,18 @@ nonisolated public enum Strings {
 		public static var moveClassTargetExists: String { L10n.string("refactor.moveClassTargetExists") }
 		public static func moveClassTitle(name: some CustomStringConvertible) -> String { L10n.string("refactor.moveClassTitle", ["name": .text(String(describing: name))]) }
 		public static var moveClassUnknown: String { L10n.string("refactor.moveClassUnknown") }
+		public static var safeDeleteAnyway: String { L10n.string("refactor.safeDeleteAnyway") }
+		public static var safeDeleteButton: String { L10n.string("refactor.safeDeleteButton") }
+		public static func safeDeleteFile(name: some CustomStringConvertible) -> String { L10n.string("refactor.safeDeleteFile", ["name": .text(String(describing: name))]) }
+		public static var safeDeleteImplicit: String { L10n.string("refactor.safeDeleteImplicit") }
+		public static var safeDeleteOutsideProject: String { L10n.string("refactor.safeDeleteOutsideProject") }
+		public static func safeDeletePossible(count: Int) -> String { L10n.string("refactor.safeDeletePossible", count: count) }
+		public static var safeDeletePromoted: String { L10n.string("refactor.safeDeletePromoted") }
+		public static var safeDeleteRunTime: String { L10n.string("refactor.safeDeleteRunTime") }
+		public static var safeDeleteShow: String { L10n.string("refactor.safeDeleteShow") }
+		public static func safeDeleteTitle(name: some CustomStringConvertible) -> String { L10n.string("refactor.safeDeleteTitle", ["name": .text(String(describing: name))]) }
+		public static var safeDeleteUnknown: String { L10n.string("refactor.safeDeleteUnknown") }
+		public static func safeDeleteUsages(count: Int) -> String { L10n.string("refactor.safeDeleteUsages", count: count) }
 		public static var someFilesFailed: String { L10n.string("refactor.someFilesFailed") }
 	}
 	nonisolated public enum remotes {

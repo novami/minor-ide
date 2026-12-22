@@ -766,7 +766,9 @@
 		"previousBookmark": "Poprzednia zakładka",
 		"showBookmarks": "Pokaż zakładki",
 		"moveClass": "Przenieś klasę…",
-		"changeSignature": "Zmień sygnaturę…"
+		"changeSignature": "Zmień sygnaturę…",
+		"inlineVariable": "Wstaw wartość zmiennej",
+		"safeDelete": "Usuń bezpiecznie…"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -956,6 +958,35 @@
 		"moveClassTargetExists": "W nowym miejscu już istnieje plik.",
 		"moveClassTitle": "Przenieś „{name}”",
 		"moveClassUnknown": "Ustaw kursor na klasie, interfejsie, trait lub enum tego projektu.",
+		"inlineNoVariable": "Ustaw kursor na zmiennej lokalnej funkcji lub metody.",
+		"inlineNotOnce": "Zmienna musi być przypisana dokładnie raz, osobną instrukcją, i później się nie zmieniać.",
+		"inlineReference": "Zmienna jest używana przez referencję, w domknięciu, w ciągu znaków lub przez nazwę, więc jej wartość nie może tam stać.",
+		"inlineOutside": "Zmienna jest używana przed przypisaniem lub poza blokiem, który ją przypisuje.",
+		"inlineOrder": "Wartość może się zmienić albo jej obliczenie coś wykonuje. Można ją przenieść tylko w jedno miejsce następnej instrukcji, gdzie zawsze zostanie obliczona jako pierwsza.",
+		"inlineUnused": "Zmienna nie jest używana po przypisaniu. Wiersz możesz usunąć ręcznie.",
+		"inlineComment": "Komentarz wewnątrz przypisania zostałby utracony. Przenieś go i spróbuj ponownie.",
+		"safeDeleteUnknown": "Ustaw kursor na nazwie klasy, funkcji, metody, właściwości lub stałej w miejscu deklaracji.",
+		"safeDeletePromoted": "Tę właściwość deklaruje parametr konstruktora. Użyj polecenia Zmień sygnaturę.",
+		"safeDeleteOutsideProject": "Deklaracja znajduje się poza projektem.",
+		"safeDeleteTitle": "Usunąć „{name}”?",
+		"safeDeleteUsages": {
+			"one": "{count} miejsce tego używa i przestałoby działać.",
+			"few": "{count} miejsca tego używają i przestałyby działać.",
+			"many": "{count} miejsc tego używa i przestałoby działać.",
+			"other": "{count} miejsca tego używają i przestałyby działać."
+		},
+		"safeDeletePossible": {
+			"one": "{count} miejsce może tego używać. Sprawdź je przed usunięciem.",
+			"few": "{count} miejsca mogą tego używać. Sprawdź je przed usunięciem.",
+			"many": "{count} miejsc może tego używać. Sprawdź je przed usunięciem.",
+			"other": "{count} miejsca mogą tego używać. Sprawdź je przed usunięciem."
+		},
+		"safeDeleteImplicit": "PHP, framework, pakiet lub program testujący może to wywołać, choć nazwa nie pojawia się w projekcie.",
+		"safeDeleteRunTime": "Nazw składanych dopiero w czasie działania nie da się znaleźć.",
+		"safeDeleteFile": "Plik „{name}” nie deklaruje niczego więcej i trafi do kosza.",
+		"safeDeleteShow": "Pokaż użycia",
+		"safeDeleteButton": "Usuń",
+		"safeDeleteAnyway": "Usuń mimo to",
 		"someFilesFailed": "Nie udało się zmienić niektórych plików."
 	},
 	"remotes": {

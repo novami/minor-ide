@@ -167,8 +167,10 @@ enum MainMenu {
 			m.item(Strings.codeActions.rename.withEllipsis, #selector(DocumentWindow.renameSymbol(_:)), functionKeyString(NSF6FunctionKey), .shift)
 			m.item(Strings.menu.extractMethod, #selector(DocumentWindow.extractMethod(_:)), "m", [.command, .option])
 			m.item(Strings.menu.extractVariable, #selector(DocumentWindow.extractVariable(_:)), "v", [.command, .option])
+			m.item(Strings.menu.inlineVariable, #selector(DocumentWindow.inlineVariable(_:)), "n", [.command, .option])
 			m.item(Strings.menu.moveClass, #selector(DocumentWindow.moveClass(_:)))
 			m.item(Strings.menu.changeSignature, #selector(DocumentWindow.changeSignature(_:)))
+			m.item(Strings.menu.safeDelete, #selector(DocumentWindow.safeDelete(_:)))
 		}
 
 		main.add(submenu: Strings.run.menu) { m in
