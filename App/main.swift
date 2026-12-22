@@ -56,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	}
 
 	func applicationDidFinishLaunching(_ notification: Notification) {
+		observeFrontTabs()
 		Keymap.current = SettingsFile.load(SettingsFile.userURL)?.keymap.flatMap(Keymap.init(rawValue:)) ?? .standard
 		NSApp.mainMenu = MainMenu.build(target: self)
 		let args = CommandLine.arguments.dropFirst()
@@ -353,6 +354,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	}
 
 	/// Adds a file's window as a tab of the project's window group.
+	/// The Window menu and the menu of the Dock icon list a project once, with the file of its tab
+	/// in front. Every tab is a window, so a project with many files would push the others out.
+	private func listFrontTabsOnly() {
+		for window in documents.lazy.filter({ $0.project != nil }).map(\.window) {
+			let isBehind = (window.tabGroup?.selectedWindow ?? window) !== window
+			if window.isExcludedFromWindowsMenu != isBehind { window.isExcludedFromWindowsMenu = isBehind }
+		}
+	}
+
+	/// Once the tab groups have settled.
+	private func observeFrontTabs() {
+		for name in [.fileTabsDidChange, NSWindow.didBecomeKeyNotification, NSWindow.willCloseNotification] {
+			NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+				DispatchQueue.main.async { [weak self] in self?.listFrontTabsOnly() }
+			}
+		}
+	}
+
 	private func addTab(_ doc: DocumentWindow, in project: Project) {
 		let host = documents.first { $0.project === project && $0.window.isKeyWindow }
 			?? documents.last { $0.project === project }
