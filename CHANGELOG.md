@@ -32,6 +32,7 @@ All notable changes are listed here.
 - An upload never overwrites a change made on the server meanwhile. A comparison opens instead, with both changes put together in a text that can be edited, and the check is repeated when it is uploaded.
 - File › Upload to Server… uploads a file of the project to its place on the open server, after showing what differs there.
 - Git › Upload Changed Files… and the button in Repository History compare the changed files, or those of a commit, with the server and upload the chosen ones at once. A file with a change on the server that is not in Git is marked and opens a comparison before it is replaced. Nothing is deleted on the server.
+- Single lines can go into a commit: in the Git section a changed place with more lines has a check box beside each of them. A click with Shift takes all lines from the last clicked one.
 - Quitting asks about files of servers with changes that are not uploaded.
 - Fixed: An upload broken in the middle could replace the file on the server with a part of it.
 - The section buttons of the bottom and right panel are larger, and the terminal tabs, the button adding one and the file tabs have the same height.

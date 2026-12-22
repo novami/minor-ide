@@ -12,6 +12,13 @@ nonisolated public struct PartialStage: Equatable, Sendable {
 		public let state: State
 	}
 
+	/// Which lines of a region are in the next commit: committed ones it removes and ones from the
+	/// disk it adds, by their numbers in the two versions.
+	public struct Lines: Equatable, Sendable {
+		public var removed: Set<Int> = []
+		public var added: Set<Int> = []
+	}
+
 	/// Lines with their line breaks.
 	public let base: [Data]
 	public let index: [Data]
@@ -58,7 +65,117 @@ nonisolated public struct PartialStage: Equatable, Sendable {
 	public func toggled(_ region: Region) -> Data {
 		var lines = index
 		lines.replaceSubrange(region.index, with: region.state == .full ? base[region.base] : working[region.working])
-		return lines.reduce(into: Data()) { $0.append($1) }
+		return Self.joined(lines)
+	}
+
+	private enum Piece {
+		case same(Int), old(Int), new(Int)
+	}
+
+	/// A region as its unchanged, removed and added lines. Of lines that replace others the first new
+	/// one follows the first old one and so on, so a replaced line stays in its place when it goes into
+	/// the commit alone.
+	private func pieces(_ region: Region) -> [Piece] {
+		var pieces: [Piece] = []
+		var old: [Int] = [], new: [Int] = []
+		func flush() {
+			for index in 0..<max(old.count, new.count) {
+				if index < old.count { pieces.append(.old(old[index])) }
+				if index < new.count { pieces.append(.new(new[index])) }
+			}
+			(old, new) = ([], [])
+		}
+		for run in LineDiff.diff(Self.keys(Array(base[region.base])), Self.keys(Array(working[region.working]))) {
+			switch run.kind {
+			case .equal:
+				flush()
+				pieces += run.old.map { .same(region.base.lowerBound + $0) }
+			case .delete: old += run.old.map { region.base.lowerBound + $0 }
+			case .insert: new += run.new.map { region.working.lowerBound + $0 }
+			}
+		}
+		flush()
+		return pieces
+	}
+
+	/// All lines of a region that can be chosen.
+	public func changedLines(_ region: Region) -> Lines {
+		pieces(region).reduce(into: Lines()) { lines, piece in
+			switch piece {
+			case .same: break
+			case .old(let line): lines.removed.insert(line)
+			case .new(let line): lines.added.insert(line)
+			}
+		}
+	}
+
+	/// The lines of a region that are in the next commit. nil when the index has a line from neither
+	/// version (it was edited after it went there), then only the whole region can be chosen.
+	/// `known` is the last choice made: with repeated lines several choices give the same text.
+	public func chosenLines(_ region: Region, known: Lines? = nil) -> Lines? {
+		if let known, joined(region, known) == Self.joined(Array(index[region.index])) { return known }
+		switch region.state {
+		case .none: return Lines()
+		case .full: return changedLines(region)
+		case .partial: break
+		}
+		let pieces = pieces(region)
+		// The last line may lack its line break only because it is the last one.
+		func text(_ line: Data) -> Data { Data(line.prefix { $0 != 0x0A && $0 != 0x0D }) }
+		let staged = index[region.index].map(text)
+		let lines = pieces.map { piece in
+			switch piece {
+			case .same(let line), .old(let line): text(base[line])
+			case .new(let line): text(working[line])
+			}
+		}
+		let width = staged.count + 1
+		guard (pieces.count + 1) * width <= 16 << 20 else { return nil }
+		func isOptional(_ piece: Piece) -> Bool { if case .same = piece { false } else { true } }
+		// fits[i * width + j]: the pieces from i on can give the staged lines from j on.
+		var fits = [Bool](repeating: false, count: (pieces.count + 1) * width)
+		fits[pieces.count * width + staged.count] = true
+		for i in pieces.indices.reversed() {
+			for j in 0..<width {
+				fits[i * width + j] = isOptional(pieces[i]) && fits[(i + 1) * width + j]
+					|| j < staged.count && fits[(i + 1) * width + j + 1] && lines[i] == staged[j]
+			}
+		}
+		guard fits[0] else { return nil }
+		var chosen = Lines(), j = 0
+		for i in pieces.indices {
+			let taken = j < staged.count && fits[(i + 1) * width + j + 1] && lines[i] == staged[j]
+			if taken { j += 1 }
+			switch pieces[i] {
+			case .same: break
+			case .old(let line): if !taken { chosen.removed.insert(line) }
+			case .new(let line): if taken { chosen.added.insert(line) }
+			}
+		}
+		return chosen
+	}
+
+	/// The index with only the `chosen` lines of `region`.
+	public func choosing(_ chosen: Lines, in region: Region) -> Data {
+		Self.joined(Array(index[..<region.index.lowerBound]) + [joined(region, chosen)] + index[region.index.upperBound...])
+	}
+
+	private func joined(_ region: Region, _ chosen: Lines) -> Data {
+		Self.joined(pieces(region).compactMap { piece in
+			switch piece {
+			case .same(let line): base[line]
+			case .old(let line): chosen.removed.contains(line) ? nil : base[line]
+			case .new(let line): chosen.added.contains(line) ? working[line] : nil
+			}
+		})
+	}
+
+	/// A last line without a line break gets one when another line follows it now.
+	private static func joined(_ lines: [Data]) -> Data {
+		lines.reduce(into: Data()) { data, line in
+			if let last = data.last, last != 0x0A, !line.isEmpty { data.append(0x0A) }
+			data.append(line)
+		}
 	}
 
 	/// True when `data` has the lines of `version`, line endings aside.
@@ -130,7 +247,17 @@ nonisolated extension GitTool {
 	/// file is no longer as `region` describes it.
 	public func toggle(_ region: PartialStage.Region, of change: GitChange, in root: URL) -> Result<Data, GitFailure> {
 		guard let stage = partialStage(of: change, in: root), stage.regions.contains(region) else { return .success(Data()) }
-		let data = stage.toggled(region)
+		return put(stage.toggled(region), of: change, stage, in: root)
+	}
+
+	/// Makes `lines` the only ones of a region that are in the index, as `toggle` does with all of them.
+	public func choose(_ lines: PartialStage.Lines, of region: PartialStage.Region, of change: GitChange, in root: URL) -> Result<Data, GitFailure> {
+		guard let stage = partialStage(of: change, in: root), stage.regions.contains(region) else { return .success(Data()) }
+		return put(stage.choosing(lines, in: region), of: change, stage, in: root)
+	}
+
+	/// Makes `data` the content of the file in the index.
+	private func put(_ data: Data, of change: GitChange, _ stage: PartialStage, in root: URL) -> Result<Data, GitFailure> {
 		if PartialStage.same(data, stage.working) { return self.stage([change.path], in: root) }
 		if PartialStage.same(data, stage.base) { return unstage([change], in: root) }
 		let path = change.path

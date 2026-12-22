@@ -564,6 +564,7 @@
 		},
 		"failed": "Polecenie Gita się nie powiodło.",
 		"inCommit": "Dołącz {name} do commita",
+		"lineInCommit": "Dołącz ten wiersz do commita. Kliknięcie z klawiszem Shift obejmuje też wiersze od ostatnio klikniętego.",
 		"mergeDetail": "Pliki z konfliktami pozostają do rozwiązania, a scalanie kończy commit.",
 		"mergeQuestion": "Scalić „{name}” z „{current}”?",
 		"newBranchDetail": "Gałąź zaczyna się w bieżącym commicie i zabiera ze sobą niezatwierdzone zmiany.",

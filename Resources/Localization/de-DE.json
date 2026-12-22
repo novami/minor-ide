@@ -516,6 +516,7 @@
 		},
 		"failed": "Der Git-Befehl ist fehlgeschlagen.",
 		"inCommit": "{name} in den Commit aufnehmen",
+		"lineInCommit": "Diese Zeile in den Commit aufnehmen. Ein Klick mit Umschalttaste nimmt auch die Zeilen ab der zuletzt angeklickten.",
 		"mergeDetail": "Dateien mit Konflikten bleiben zum Lösen offen, die Zusammenführung schließen Sie mit einem Commit ab.",
 		"mergeQuestion": "„{name}“ in „{current}“ zusammenführen?",
 		"newBranchDetail": "Der Branch beginnt beim aktuellen Commit und nimmt die nicht committeten Änderungen mit.",

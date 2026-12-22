@@ -516,6 +516,7 @@
 		},
 		"failed": "Falló el comando de Git.",
 		"inCommit": "Incluir {name} en el commit",
+		"lineInCommit": "Incluir esta línea en el commit. Un clic con Mayúsculas toma también las líneas desde la última en que hiciste clic.",
 		"mergeDetail": "Los archivos con conflictos quedan abiertos para resolverlos y la fusión termina con un commit.",
 		"mergeQuestion": "¿Fusionar “{name}” en “{current}”?",
 		"newBranchDetail": "La rama empieza en el commit actual y se lleva consigo los cambios sin confirmar.",

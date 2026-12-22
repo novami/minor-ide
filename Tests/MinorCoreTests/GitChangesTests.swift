@@ -76,6 +76,63 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertEqual(read("h.txt"), text(edited))
 	}
 
+	func testChosenLines() throws {
+		func text(_ lines: [String]) -> Data { Data((lines.joined(separator: "\n") + "\n").utf8) }
+		let base = text(["a", "b", "c", "}", "y", "z"])
+		let working = text(["a", "b2", "c2", "}", "y", "new", "more", "z"])
+		try base.write(to: root.appendingPathComponent("l.txt"))
+		_ = try git.stage(["l.txt"], in: root).get()
+		_ = try git.commit(message: "base", amend: false, in: root).get()
+		try working.write(to: root.appendingPathComponent("l.txt"))
+		func choose(_ region: Int, _ lines: PartialStage.Lines) throws -> PartialStage {
+			let change = try XCTUnwrap(changes().first)
+			let stage = try XCTUnwrap(git.partialStage(of: change, in: root))
+			_ = try git.choose(lines, of: stage.regions[region], of: change, in: root).get()
+			return try XCTUnwrap(git.partialStage(of: try XCTUnwrap(changes().first), in: root))
+		}
+		// One replaced line alone keeps its place.
+		let first = PartialStage.Lines(removed: [1], added: [1])
+		var stage = try choose(0, first)
+		XCTAssertEqual(git.contents(path: "l.txt", at: "", in: root), text(["a", "b2", "c", "}", "y", "z"]))
+		XCTAssertEqual(stage.regions[0].state, .partial)
+		XCTAssertEqual(stage.chosenLines(stage.regions[0]), first)
+		stage = try choose(0, .init(removed: [2], added: []))
+		XCTAssertEqual(git.contents(path: "l.txt", at: "", in: root), text(["a", "b", "}", "y", "z"]))
+		// All of them is the file on disk, none the committed one.
+		stage = try choose(0, stage.changedLines(stage.regions[0]))
+		XCTAssertEqual(stage.regions.map(\.state), [.full, .none])
+		stage = try choose(1, stage.changedLines(stage.regions[1]))
+		XCTAssertEqual(try changes().map(\.staging), [.full])
+		_ = try choose(1, .init())
+		_ = try choose(0, .init())
+		XCTAssertEqual(try changes().map(\.staging), [.none])
+	}
+
+	func testChosenLinesWithoutLineBreakAndWithForeignText() throws {
+		func stage(_ base: String, _ index: String, _ working: String) -> PartialStage {
+			PartialStage(base: Data(base.utf8), index: Data(index.utf8), working: Data(working.utf8))
+		}
+		var file = stage("a\nb", "a\nb", "a\nb2\nc")
+		XCTAssertEqual(String(decoding: file.choosing(.init(removed: [], added: [2]), in: file.regions[0]), as: UTF8.self), "a\nb\nc")
+		file = stage("a\nb", "a\nb\nc", "a\nb2\nc")
+		XCTAssertEqual(file.chosenLines(file.regions[0]), .init(removed: [], added: [2]))
+		// A line edited again after it went into the commit.
+		file = stage("a\nb\nc\n", "a\nx\nc\n", "a\ny\nd\n")
+		XCTAssertNil(file.chosenLines(file.regions[0]))
+		// The committed and the added line are the same, the click decides which one it is.
+		file = stage("x\ny\n", "x\n", "1\nx2\nx\n")
+		for region in file.regions {
+			let all = file.changedLines(region)
+			for line in all.added {
+				let one = PartialStage.Lines(removed: all.removed, added: [line])
+				let next = stage("x\ny\n", String(decoding: file.choosing(one, in: region), as: UTF8.self), "1\nx2\nx\n")
+				for after in next.regions where after.base == region.base && after.working == region.working {
+					XCTAssertEqual(next.chosenLines(after, known: one), one)
+				}
+			}
+		}
+	}
+
 	func testPartialStageOfANewFile() throws {
 		try write("n.txt", "a\nb")
 		var change = try XCTUnwrap(changes().first)

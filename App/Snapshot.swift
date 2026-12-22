@@ -277,7 +277,7 @@ extension AppDelegate {
 			}
 		}
 		func checks() -> [NSButton] {
-			all(CommitDiffView.self, in: panel).first.map { all(NSButton.self, in: $0).filter { !($0 is NSPopUpButton) && $0.superview?.isFlipped == true } } ?? []
+			all(CommitDiffView.self, in: panel).first.map { all(NSButton.self, in: $0).filter { !($0 is NSPopUpButton) && !$0.isHidden && $0.superview?.isFlipped == true } } ?? []
 		}
 		func save(_ step: Int) {
 			print("step", step, rows(), "boxes", checks().map(\.state.rawValue))
@@ -294,6 +294,11 @@ extension AppDelegate {
 		checks().first?.performClick(nil)
 		wait(4)
 		save(2)
+		for _ in 0..<2 { // one line, then the next one
+			checks().first { $0.controlSize == .mini && $0.state == .on }?.performClick(nil)
+			wait(2)
+		}
+		save(9)
 		// The right editor is the second one of the preview.
 		if let preview = all(CommitDiffView.self, in: panel).first, let editor = all(EditorView.self, in: preview).last {
 			doc.window.makeFirstResponder(editor)
