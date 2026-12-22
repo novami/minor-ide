@@ -4,6 +4,7 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Fixed: The problem icons of the status bar show their exclamation mark, and errors use one instead of a cross.
 - The status bar has the path on the left and problems, position, language and format on the right, divided into groups.
 - Pull and Push in the toolbar show the number of commits waiting.
 - The language of a file can be changed in the status bar, for that file or for every file with its extension.

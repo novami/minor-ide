@@ -150,7 +150,7 @@ final class StatusBar: NSView {
 			let color = EditorDiagnostic(range: 0..<0, severity: severity, message: "").color
 			let icon = NSTextAttachment()
 			icon.image = NSImage(systemSymbolName: HoverController.severitySymbol(severity).0, accessibilityDescription: nil)?
-				.withSymbolConfiguration(.init(pointSize: NSFont.smallSystemFontSize, weight: .regular).applying(.init(paletteColors: [color])))
+				.withSymbolConfiguration(.init(pointSize: NSFont.smallSystemFontSize, weight: .regular).applying(.init(paletteColors: [.white, color]))) // one colour would hide the mark
 			if title.length > 0 { title.append(NSAttributedString(string: "  ")) }
 			title.append(NSAttributedString(attachment: icon))
 			title.append(NSAttributedString(string: " \(count)"))
