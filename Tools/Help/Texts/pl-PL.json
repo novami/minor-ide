@@ -258,7 +258,8 @@
 		},
 		"conflicts": {
 			"title": "Konflikty",
-			"p1": "Kliknij z Control plik z konfliktem w sekcji Git i wybierz <b>Rozwiąż konflikt…</b>. Obie strony są obok wyniku, w każdym miejscu weź jedną, drugą lub obie albo edytuj wynik. <b>Rozwiąż i dodaj</b> kończy pracę z plikiem."
+			"p1": "Kliknij z Control plik z konfliktem w sekcji Git i wybierz <b>Rozwiąż konflikt…</b>. Obie strony są obok wyniku, w każdym miejscu weź jedną, drugą lub obie albo edytuj wynik. <b>Rozwiąż i dodaj</b> kończy pracę z plikiem.",
+			"p2": "Do tego czasu nie można niczego zatwierdzić. Pasek w sekcji Git pokazuje nieukończone scalanie, rebase lub cherry-pick. Jeśli nie chcesz rozwiązywać konfliktu, wybierz tam <b>Abort Merge…</b> (lub <b>Przerwij rebase…</b>, <b>Przerwij cherry-pick…</b>), pliki wrócą do stanu sprzed operacji."
 		},
 		"blame": {
 			"title": "Historia i blame",

@@ -257,7 +257,8 @@
 		},
 		"conflicts": {
 			"title": "Conflicts",
-			"p1": "Control-click a file with a conflict in the Git section and choose <b>Resolve Conflict…</b>. Both sides are next to each other with the result, take one, the other or both for each place, or edit the result. <b>Resolve and Stage</b> finishes the file."
+			"p1": "Control-click a file with a conflict in the Git section and choose <b>Resolve Conflict…</b>. Both sides are next to each other with the result, take one, the other or both for each place, or edit the result. <b>Resolve and Stage</b> finishes the file.",
+			"p2": "Until then nothing can be committed. A bar in the Git section shows the merge, rebase or cherry-pick that is not finished. If you do not want to resolve it, choose <b>Abort Merge…</b> there (or <b>Abort Rebase…</b>, <b>Abort Cherry-Pick…</b>), the files return to their state before."
 		},
 		"blame": {
 			"title": "History and blame",

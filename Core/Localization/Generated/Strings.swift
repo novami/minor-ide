@@ -231,6 +231,15 @@ nonisolated extension L10n {
 			"variable": "Variable"
 		},
 		"conflict": {
+			"commitBlocked": "Resolve the conflict first.",
+			"commitBlockedDetail": "These files are still in conflict and cannot be committed:\n{files}",
+			"abortHint": "“{command}” gives the whole change up, the files return to their state before it.",
+			"markersLeft": "These files are staged with conflict markers (<<<<<<<, =======, >>>>>>>). Remove the markers and stage the files again:\n{files}",
+			"mergeOpen": "The merge is not finished.",
+			"rebaseOpen": "The rebase is not finished.",
+			"cherryPickOpen": "The cherry-pick is not finished.",
+			"fileCount": "Files in conflict: {count}",
+			"finishWithCommit": "Finish it with a commit.",
 			"allResolved": "All conflicts are resolved.",
 			"cannotSplit": "This conflict cannot be resolved side by side.",
 			"cannotSplitDetail": "The file is binary, deleted on one side or has no conflict markers. Keep one side of it whole?",
@@ -1717,14 +1726,23 @@ nonisolated public enum Strings {
 		public static var variable: String { L10n.string("completion.variable") }
 	}
 	nonisolated public enum conflict {
+		public static func abortHint(command: some CustomStringConvertible) -> String { L10n.string("conflict.abortHint", ["command": .text(String(describing: command))]) }
 		public static var allResolved: String { L10n.string("conflict.allResolved") }
 		public static var cannotSplit: String { L10n.string("conflict.cannotSplit") }
 		public static var cannotSplitDetail: String { L10n.string("conflict.cannotSplitDetail") }
 		public static var changedMeanwhile: String { L10n.string("conflict.changedMeanwhile") }
+		public static var cherryPickOpen: String { L10n.string("conflict.cherryPickOpen") }
 		public static var chooseSide: String { L10n.string("conflict.chooseSide") }
+		public static var commitBlocked: String { L10n.string("conflict.commitBlocked") }
+		public static func commitBlockedDetail(files: some CustomStringConvertible) -> String { L10n.string("conflict.commitBlockedDetail", ["files": .text(String(describing: files))]) }
+		public static func fileCount(count: some CustomStringConvertible) -> String { L10n.string("conflict.fileCount", ["count": .text(String(describing: count))]) }
+		public static var finishWithCommit: String { L10n.string("conflict.finishWithCommit") }
 		public static var keepOurs: String { L10n.string("conflict.keepOurs") }
 		public static var keepTheirs: String { L10n.string("conflict.keepTheirs") }
+		public static func markersLeft(files: some CustomStringConvertible) -> String { L10n.string("conflict.markersLeft", ["files": .text(String(describing: files))]) }
+		public static var mergeOpen: String { L10n.string("conflict.mergeOpen") }
 		public static var ours: String { L10n.string("conflict.ours") }
+		public static var rebaseOpen: String { L10n.string("conflict.rebaseOpen") }
 		public static var resolveAndStage: String { L10n.string("conflict.resolveAndStage") }
 		public static var resolveMenu: String { L10n.string("conflict.resolveMenu") }
 		public static var result: String { L10n.string("conflict.result") }

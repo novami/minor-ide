@@ -258,7 +258,8 @@
 		},
 		"conflicts": {
 			"title": "Conflits",
-			"p1": "Cliquez avec Contrôle sur un fichier en conflit dans la section Git et choisissez <b>Résoudre le conflit…</b>. Les deux côtés figurent à côté du résultat, prenez l’un, l’autre ou les deux à chaque endroit, ou modifiez le résultat. <b>Résoudre et indexer</b> termine le fichier."
+			"p1": "Cliquez avec Contrôle sur un fichier en conflit dans la section Git et choisissez <b>Résoudre le conflit…</b>. Les deux côtés figurent à côté du résultat, prenez l’un, l’autre ou les deux à chaque endroit, ou modifiez le résultat. <b>Résoudre et indexer</b> termine le fichier.",
+			"p2": "D’ici là, aucun commit n’est possible. Une barre dans la section Git indique la fusion, le rebase ou le cherry-pick inachevé. Si vous ne voulez pas résoudre le conflit, choisissez-y <b>Abort Merge…</b> (ou <b>Annuler le rebase…</b>, <b>Annuler le cherry-pick…</b>), les fichiers retrouvent leur état d’avant."
 		},
 		"blame": {
 			"title": "Historique et blame",

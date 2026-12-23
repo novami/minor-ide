@@ -46,6 +46,7 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 	private let pullButton = NSButton(title: Strings.git.pull, target: nil, action: nil)
 	private let pushButton = NSButton(title: Strings.git.push, target: nil, action: nil)
 	private let cancelButton = NSButton(title: Strings.common.cancel, target: nil, action: nil)
+	let conflictBar = ConflictBar()
 	var branches = GitBranches()
 
 	var root: URL?
@@ -133,7 +134,8 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 		                         (stageAllButton, #selector(stageAll(_:))), (unstageAllButton, #selector(unstageAll(_:))),
 		                         (fetchButton, #selector(fetch(_:))),
 		                         (pullButton, #selector(pull(_:))), (pushButton, #selector(push(_:))),
-		                         (cancelButton, #selector(cancelCommand(_:)))] {
+		                         (cancelButton, #selector(cancelCommand(_:))),
+		                         (conflictBar.next, #selector(conflictNext(_:))), (conflictBar.abort, #selector(abortOperation(_:)))] {
 			button.target = self
 			button.action = action
 			button.controlSize = .small
@@ -150,7 +152,11 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 			button.image = MenuIcons.image(symbol)
 			button.imagePosition = .imageLeading
 		}
-		let header = NSStackView(views: [branchButton, fetchButton, pullButton, pushButton, cancelButton])
+		let buttons = NSStackView(views: [branchButton, fetchButton, pullButton, pushButton, cancelButton])
+		buttons.spacing = 6
+		let header = NSStackView(views: [buttons, conflictBar])
+		header.orientation = .vertical
+		header.alignment = .leading
 		header.spacing = 6
 
 		let handle = ListResizeHandle()
@@ -166,7 +172,9 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 		NSLayoutConstraint.activate([
 			header.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
 			header.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			header.trailingAnchor.constraint(lessThanOrEqualTo: list.trailingAnchor),
+			header.trailingAnchor.constraint(equalTo: list.trailingAnchor),
+			buttons.trailingAnchor.constraint(lessThanOrEqualTo: header.trailingAnchor),
+			conflictBar.widthAnchor.constraint(equalTo: header.widthAnchor),
 			branchButton.widthAnchor.constraint(lessThanOrEqualToConstant: 240),
 			status.centerYAnchor.constraint(equalTo: stageAllButton.centerYAnchor),
 			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
@@ -333,7 +341,9 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 		let hasConflict = state.changes.contains { $0.kind == .conflicted }
 		// Amend may change only the message, a finished merge may have nothing staged.
 		let hasContent = staged > 0 || amend.state == .on || isMerging || isCherryPicking
-		commitButton.isEnabled = ready && hasMessage && hasContent && !hasConflict && !isRebasing
+		// With a conflict the button tells what to do about it.
+		commitButton.isEnabled = ready && (hasConflict || hasMessage && hasContent && !isRebasing)
+		updateConflictBar(enabled: ready)
 	}
 
 	var isMerging: Bool { isOpen("MERGE_HEAD") }
@@ -478,11 +488,15 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 	}
 
 	@objc private func commit(_ sender: Any?) {
+		if refusesCommit() { return }
 		let text = message.string.trimmingCharacters(in: .whitespacesAndNewlines)
 		let isAmend = amend.state == .on
 		guard !text.isEmpty else { return }
-		perform(Strings.git.committing, { $0.commit(message: text, amend: isAmend, in: $1, cancel: $2) },
-		        success: { [weak self] _ in
+		perform(Strings.git.committing, { git, root, cancel in
+			git.withoutConflicts(in: root) { git.commit(message: text, amend: isAmend, in: root, cancel: cancel) }
+		},
+		        success: { [weak self] marked in
+		        	guard marked.isEmpty else { self?.refuseMarkers(in: marked); return }
 		        	self?.message.string = ""
 		        	self?.ownMessage = ""
 		        	self?.amend.state = .off

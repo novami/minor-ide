@@ -300,9 +300,20 @@ extension GitPanel {
 		}
 	}
 
-	@objc private func continueRebase(_ sender: Any?) {
+	@objc func continueRebase(_ sender: Any?) {
 		guard saveProject() else { return }
-		perform { $0.rebase(.continue, in: $1) }
+		perform({ git, root in git.withoutConflicts(in: root) { git.rebase(.continue, in: root) } },
+		        success: { [weak self] in self?.refuseMarkers(in: $0) })
+	}
+
+	/// Gives up the merge, rebase or cherry-pick that is not finished, once confirmed.
+	@objc func abortOperation(_ sender: Any?) {
+		switch operation {
+		case .merge: abortMerge(sender)
+		case .rebase: abortRebase(sender)
+		case .cherryPick: abortCherryPick(sender)
+		case nil: break
+		}
 	}
 
 	@objc private func skipRebase(_ sender: Any?) {

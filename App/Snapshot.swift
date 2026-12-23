@@ -21,7 +21,7 @@ import AppKit
 //          second after a file opens in a new tab, and prints what moved
 //        MINORIDE_GIT_PANEL=<changed file> with --snapshot <png> <repository> shows the Git section, clicks
 //        a check box, types in the preview, opens the untracked group and the New Branch and Push To sheets and Remotes, saving
-//        <png>-1.png to -7.png.
+//        <png>-1.png to -7.png. With an unfinished merge it shows what Commit says and aborts the merge
 //        MINORIDE_REMOTE=<ssh>:<file> with --snapshot <png> <folder> edits a file of a server through that ssh,
 //        changes it there meanwhile, uploads over the comparison and saves the bar and the sheets. Also
 //        prints what has the focus after a click on the Terminal section
@@ -311,6 +311,22 @@ extension AppDelegate {
 		outline.selectRowIndexes([row], byExtendingSelection: false)
 		wait(4)
 		save(1)
+		if !project.git.conflictBar.isHidden { // what Commit says about the conflict, then what is left after giving up
+			print("bar", project.git.conflictBar.label.stringValue)
+			all(NSButton.self, in: panel).first { $0.title == Strings.git.commit }?.performClick(nil)
+			for step in [2, 3] {
+				wait()
+				guard let sheet = doc.window.attachedSheet, let content = sheet.contentView,
+				      let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return print("no sheet") }
+				print("sheet", all(NSTextField.self, in: content).map(\.stringValue), all(NSButton.self, in: content).map(\.title))
+				content.cacheDisplay(in: content.bounds, to: rep)
+				try? rep.representation(using: .png, properties: [:])?
+					.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
+				doc.window.endSheet(sheet, returnCode: step == 2 ? .alertThirdButtonReturn : .alertFirstButtonReturn)
+			}
+			wait(4)
+			return save(4)
+		}
 		checks().first?.performClick(nil)
 		wait(4)
 		save(2)

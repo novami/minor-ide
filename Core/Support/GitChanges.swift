@@ -296,6 +296,27 @@ nonisolated extension GitTool {
 		checked(["commit", "-q", "-m", message] + (amend ? ["--amend"] : []), in: root, timeout: 600, cancel: cancel)
 	}
 
+	/// The files whose version for the next commit still has the markers of a conflict, also when
+	/// only some of them were deleted.
+	public func stagedConflicts(in root: URL) -> [String] {
+		// Only changed lines count, and no program configured in the repository runs.
+		let arguments = ["diff", "--cached", "--name-only", "-z", "--no-renames", "--no-relative", "--no-ext-diff", "--no-textconv",
+		                 "--diff-filter=d", "-G^<<<<<<<"]
+		return (text(arguments, in: root) ?? "").split(separator: "\0").map(String.init).filter { path in
+			guard let data = try? checked(["cat-file", "blob", ":" + path], in: root).get(), data.count <= 8 << 20 else { return false }
+			// Without the CR of a CRLF, which Swift would join with the line feed.
+			let lines = data.split(separator: 0x0A, omittingEmptySubsequences: false).map { String(decoding: $0, as: UTF8.self) }
+			guard let segments = MergeConflicts.parse(lines) else { return true }
+			return segments.contains { if case .conflict = $0 { true } else { false } }
+		}
+	}
+
+	/// Runs a command that commits, unless `stagedConflicts` finds files: then these are the result.
+	public func withoutConflicts(in root: URL, _ command: () -> Result<Data, GitFailure>) -> Result<[String], GitFailure> {
+		let marked = stagedConflicts(in: root)
+		return marked.isEmpty ? command().map { _ in [] } : .success(marked)
+	}
+
 	public func branches(in root: URL) -> GitBranches {
 		let refs = lines(["for-each-ref", "--format=%(refname)%1f%(upstream)", "refs/heads", "refs/remotes"], in: root)
 			.map { $0.split(separator: "\u{1f}", omittingEmptySubsequences: false).map(String.init) }

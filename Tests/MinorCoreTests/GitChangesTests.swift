@@ -331,8 +331,20 @@ final class GitChangesTests: XCTestCase {
 		try commit("a.txt", "from main\n")
 		XCTAssertThrowsError(try git.merge("one", in: root).get())
 		XCTAssertEqual(try changes().first?.kind, .conflicted)
+		// Staged with its markers, or with only some of them deleted, it is not committed.
+		func commitMerge() throws -> [String] {
+			_ = try git.stage(["a.txt"], in: root).get()
+			return try git.withoutConflicts(in: root) { git.commit(message: "merge", amend: false, in: root) }.get()
+		}
+		XCTAssertEqual(try commitMerge(), ["a.txt"])
+		try write("a.txt", "<<<<<<< HEAD\r\nfrom main\r\n")
+		XCTAssertEqual(try commitMerge(), ["a.txt"])
 		_ = try git.abortMerge(in: root).get()
 		XCTAssertEqual(read("a.txt"), "from main\n")
+		XCTAssertTrue(try changes().isEmpty)
+		XCTAssertThrowsError(try git.merge("one", in: root).get())
+		try write("a.txt", "both\n=======\n")
+		XCTAssertEqual(try commitMerge(), [])
 		XCTAssertTrue(try changes().isEmpty)
 	}
 

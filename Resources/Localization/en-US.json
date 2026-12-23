@@ -227,6 +227,15 @@
 		"variable": "Variable"
 	},
 	"conflict": {
+		"commitBlocked": "Resolve the conflict first.",
+		"commitBlockedDetail": "These files are still in conflict and cannot be committed:\n{files}",
+		"abortHint": "“{command}” gives the whole change up, the files return to their state before it.",
+		"markersLeft": "These files are staged with conflict markers (<<<<<<<, =======, >>>>>>>). Remove the markers and stage the files again:\n{files}",
+		"mergeOpen": "The merge is not finished.",
+		"rebaseOpen": "The rebase is not finished.",
+		"cherryPickOpen": "The cherry-pick is not finished.",
+		"fileCount": "Files in conflict: {count}",
+		"finishWithCommit": "Finish it with a commit.",
 		"allResolved": "All conflicts are resolved.",
 		"cannotSplit": "This conflict cannot be resolved side by side.",
 		"cannotSplitDetail": "The file is binary, deleted on one side or has no conflict markers. Keep one side of it whole?",
