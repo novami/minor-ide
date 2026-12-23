@@ -49,15 +49,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		}
 	}
 
-	/// Switches the keyboard shortcuts of the menus (Settings › General, or settings.json).
-	func setKeymap(_ keymap: Keymap) {
-		Keymap.current = keymap
-		NSApp.mainMenu = MainMenu.build(target: self)
-	}
-
 	func applicationDidFinishLaunching(_ notification: Notification) {
 		observeFrontTabs()
-		Keymap.current = SettingsFile.load(SettingsFile.userURL)?.keymap.flatMap(Keymap.init(rawValue:)) ?? .standard
 		NSApp.mainMenu = MainMenu.build(target: self)
 		let args = CommandLine.arguments.dropFirst()
 		WindowFrameKeeper.enabled = !utilityMode
@@ -90,7 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		}
 		let backups = BackupStore()
 		let session = Session.take() // read once even when not restored
-		if let file = args.first {
+		if let file = Self.fileArgument(args) {
 			open(URL(fileURLWithPath: file))
 		} else if let session {
 			restore(session)
@@ -100,6 +93,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		if documents.isEmpty { showWelcome(nil) }
 		if recovered > 0 { tellRecovered(recovered) }
 		NSApp.activate()
+	}
+
+	/// The file given on the command line (`MinorIDE file`). Xcode and its test runner start the app with
+	/// options such as `-NSTreatUnknownArgumentsAsOpen NO`, which are not files.
+	static func fileArgument(_ args: some Collection<String>) -> String? {
+		args.first.flatMap { $0.hasPrefix("-") ? nil : $0 }
 	}
 
 	func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -295,8 +294,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		EditorView.wrapsLines = settings?.wrapLines ?? false
 		EditorView.showsStickyLines = settings?.stickyLines ?? true
 		EditorView.showsBlameColumn = settings?.blameColumn ?? false
-		let keymap = settings?.keymap.flatMap(Keymap.init(rawValue:)) ?? .standard
-		if keymap != Keymap.current { (NSApp.delegate as? AppDelegate)?.setKeymap(keymap) }
 		EditorView.blameAuthor = settings?.blameAuthor.flatMap(EditorView.BlameAuthor.init(rawValue:)) ?? .name
 		var size = settings?.fontSize
 #if DEBUG

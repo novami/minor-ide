@@ -61,8 +61,14 @@ extension DocumentWindow: NSToolbarItemValidation {
 			return
 		}
 		item.isHidden = false
-		let title = Self.branchTitle(Self.shortened(head.label, to: branchTitleWidth, font: branchButton.font), font: branchButton.font)
-		if branchButton.title != title.string { branchButton.attributedTitle = title }
+		// The arrow is an image of the title, it is not dimmed with the text of an inactive window.
+		let dimmed = window.isKeyWindow ? 0 : 1
+		let title = Self.branchTitle(Self.shortened(head.label, to: branchTitleWidth, font: branchButton.font), font: branchButton.font,
+		                             arrow: dimmed == 0 ? .labelColor : .secondaryLabelColor)
+		if branchButton.title != title.string || branchButton.tag != dimmed {
+			branchButton.attributedTitle = title
+			branchButton.tag = dimmed
+		}
 		let description = switch head {
 		case .branch(let name): Strings.statusBar.gitBranch(branch: name)
 		case .detached(let hash): Strings.statusBar.detachedHead(commit: hash)
@@ -73,12 +79,13 @@ extension DocumentWindow: NSToolbarItemValidation {
 	}
 
 	/// The name and an arrow that says the button opens a menu.
-	private static func branchTitle(_ name: String, font: NSFont?) -> NSAttributedString {
+	private static func branchTitle(_ name: String, font: NSFont?, arrow color: NSColor) -> NSAttributedString {
 		let font = font ?? .systemFont(ofSize: NSFont.systemFontSize)
 		let title = NSMutableAttributedString(string: name + "  ")
 		let arrow = NSTextAttachment()
 		arrow.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)?
-			.withSymbolConfiguration(.init(pointSize: font.pointSize, weight: .bold))
+			// An attachment is not tinted like the text, a template symbol would be drawn black.
+			.withSymbolConfiguration(.init(pointSize: font.pointSize, weight: .bold).applying(.init(paletteColors: [color])))
 		title.append(NSAttributedString(attachment: arrow))
 		title.addAttributes([.font: font, .foregroundColor: NSColor.labelColor], range: NSRange(location: 0, length: title.length))
 		return title
