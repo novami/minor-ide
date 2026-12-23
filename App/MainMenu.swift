@@ -262,13 +262,12 @@ enum MainMenu {
 			m.item(Strings.about.supportMinoride.withEllipsis, #selector(AppDelegate.showSupport(_:)), target: target)
 			NSApp.helpMenu = m // AppKit adds the menu search field
 		}
-		Keymap.current.apply(to: main)
 		MenuIcons.apply(to: main)
 		return main
 	}
 
-	/// The sections of the bottom panel, then of the right one, named as there. Those a keymap has a
-	/// shortcut for keep a command of their own.
+	/// The sections of the bottom panel, then of the right one, named as there. Some keep a command of
+	/// their own.
 	private static func addPanels(to menu: NSMenu) {
 		let own: [Int: Selector] = [
 			PanelView.problemsSection: #selector(DocumentWindow.showProblems(_:)),

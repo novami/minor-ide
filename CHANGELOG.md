@@ -2,6 +2,13 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- The choice between the menu shortcuts of MinorIDE and of another editor is gone from Settings, the shortcuts are those of MinorIDE. `keymap` in settings.json is ignored.
+- The bottom panel has fewer sections: call and type hierarchy share one, the Xdebug check is in the Debug section, Language Servers opens from View › Panels or the status bar. On a narrower window the titles stay, in two rows, icons alone only when even that does not fit.
+- Fixed: The arrow of the branch button in the toolbar was black, in the dark appearance too.
+- Fixed: Starting the application with options, as Xcode and its test runner do, no longer says that a file named like an option does not exist.
+
 ## 0.15.0 - 2026-12-23
 
 - Folders in the project tree have a dot after their name when something inside them changed since the last commit, also when a file was only deleted. The dot has the colour of the change, the one of a modified file for a mixture. The numbers are in its tooltip.

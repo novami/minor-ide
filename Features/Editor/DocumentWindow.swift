@@ -408,7 +408,10 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		project?.refreshSyncCounts()
 		project?.madeGit?.filesChanged() // a commit or checkout while away
 		if let url { project?.noteOpened(url) }
+		updateBranchButton()
 	}
+
+	func windowDidResignKey(_ notification: Notification) { updateBranchButton() }
 
 	/// Shows the pane's bar when its file changed or vanished on disk while it has unsaved changes.
 	func updateBanner(_ pane: EditorPane) {
@@ -494,12 +497,11 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 
 	/// Snapshot check: a click on the Terminal section puts the focus into the terminal.
 	func checkTerminalFocus() {
-		guard let bottomPanel, let picker = bottomPanel.subviews.lazy.compactMap({ $0 as? NSSegmentedControl }).first else { return }
+		guard let bottomPanel else { return }
 		panels?.bottom.isCollapsed = false
 		for section in [PanelView.problemsSection, PanelView.terminalSection] {
 			window.makeFirstResponder(find.editor)
-			picker.selectedSegment = section
-			picker.sendAction(picker.action, to: picker.target)
+			bottomPanel.click(section)
 			print("section", section, "focus", window.firstResponder.map { String(describing: Swift.type(of: $0)) } ?? "none")
 		}
 	}

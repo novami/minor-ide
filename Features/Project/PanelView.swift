@@ -1,8 +1,9 @@
 import AppKit
 import MinorUI
 
-/// A side or bottom panel with sections switched by a segmented control. Sections without
-/// content show an empty state saying what belongs there (HIG).
+/// A side or bottom panel with sections switched by a segmented control, in two rows when the titles
+/// do not fit into one. Related sections share a segment and are switched above the content. Sections
+/// without content show an empty state saying what belongs there (HIG).
 @MainActor
 final class PanelView: NSView {
 	struct Section {
@@ -10,17 +11,31 @@ final class PanelView: NSView {
 		let symbol: String
 		let emptyTitle: String
 		let emptyText: String
+		/// The index of the section whose segment this one shares.
+		var group: Int?
+		/// The title of a shared segment, and of the section in the switch above the content.
+		var tabTitle: String?
+		var switchTitle: String?
+		/// false for a section without a segment, opened from a menu or the status bar.
+		var inPicker = true
 	}
 
 	let sections: [Section]
-	private let picker: NSSegmentedControl
+	/// The section of every segment.
+	private let tabs: [Int]
+	/// The rows of the picker, the second one empty while everything fits into the first.
+	private let rows = [NSSegmentedControl(), NSSegmentedControl()]
+	/// The section of a shared segment shown last, by the segment's section.
+	private var lastOfGroup: [Int: Int] = [:]
+	private(set) var selected = 0
 	private let body = NSView()
 	private let defaultsKey: String
 	/// Views of sections that have content (the rest show their empty state).
 	private var contents: [Int: () -> NSView] = [:]
-	/// The width of the picker with its titles, and whether it shows icons only for lack of it.
-	private var titledWidth: CGFloat = 0
-	private var compact = false
+	private enum Arrangement { case oneRow, twoRows, icons }
+	private var arrangement = Arrangement.oneRow
+	/// The widths the titled picker needs in one row and in two.
+	private var titledWidths: (one: CGFloat, two: CGFloat)?
 	/// Draws the window background instead of letting the sidebar material show through.
 	var solidBackground = false {
 		didSet { wantsLayer = solidBackground; needsDisplay = true }
@@ -42,20 +57,19 @@ final class PanelView: NSView {
 	     hide: (action: Selector, symbol: String, title: String)?) {
 		self.sections = sections
 		self.defaultsKey = defaultsKey
-		picker = NSSegmentedControl(labels: sections.map(\.title), trackingMode: .selectOne, target: nil, action: nil)
+		tabs = sections.indices.filter { sections[$0].inPicker && sections[$0].group == nil }
 		super.init(frame: .zero)
-		for (i, s) in sections.enumerated() {
-			picker.setImage(NSImage(systemSymbolName: s.symbol, accessibilityDescription: s.title)?
-				.withSymbolConfiguration(.init(pointSize: 14, weight: .regular)), forSegment: i)
-			picker.setImageScaling(.scaleProportionallyDown, forSegment: i)
+		for row in rows {
+			row.trackingMode = .selectOne
+			row.segmentStyle = .automatic
+			row.controlSize = .regular
+			// The titles must not set the narrowest width of the window, or the side panels are pushed out of it.
+			row.setContentCompressionResistancePriority(.defaultLow - 1, for: .horizontal)
+			row.target = self
+			row.action = #selector(picked(_:))
+			row.setAccessibilityLabel(label)
 		}
-		picker.segmentStyle = .automatic
-		picker.controlSize = .regular
-		// The titles must not set the narrowest width of the window, or the side panels are pushed out of it.
-		picker.setContentCompressionResistancePriority(.defaultLow - 1, for: .horizontal)
-		picker.target = self
-		picker.action = #selector(picked(_:))
-		picker.setAccessibilityLabel(label)
+		arrange(.oneRow)
 		body.translatesAutoresizingMaskIntoConstraints = false
 		addSubview(body)
 		NSLayoutConstraint.activate([
@@ -77,6 +91,12 @@ final class PanelView: NSView {
 	private func addHeader(hide: (action: Selector, symbol: String, title: String)?, leading: Bool) {
 		let separator = NSBox()
 		separator.boxType = .separator
+		let picker = NSStackView(views: rows)
+		picker.orientation = .vertical
+		picker.alignment = leading ? .leading : .centerX
+		picker.spacing = 4
+		picker.setHuggingPriority(.required, for: .vertical)
+		picker.setClippingResistancePriority(.defaultLow - 1, for: .horizontal)
 		for v in [picker, separator] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			addSubview(v)
@@ -105,35 +125,86 @@ final class PanelView: NSView {
 		addSubview(hideButton)
 		NSLayoutConstraint.activate([
 			hideButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
-			hideButton.centerYAnchor.constraint(equalTo: picker.centerYAnchor),
+			hideButton.centerYAnchor.constraint(equalTo: rows[0].centerYAnchor),
 			hideButton.leadingAnchor.constraint(greaterThanOrEqualTo: picker.trailingAnchor, constant: 8),
 		])
 	}
 
 	override func layout() {
-		if titledWidth == 0 { titledWidth = picker.intrinsicContentSize.width }
-		// 44 for the margins and the Hide button.
-		let narrow = bounds.width > 0 && titledWidth + 44 > bounds.width
-		if narrow != compact {
-			compact = narrow
-			for (i, section) in sections.enumerated() {
-				picker.setLabel(narrow ? "" : section.title, forSegment: i)
-				picker.setToolTip(narrow ? section.title : nil, forSegment: i)
-			}
+		if bounds.width > 0 {
+			let widths = titledWidths ?? (width(of: [tabs]), width(of: Self.halves(tabs)))
+			titledWidths = widths
+			// 44 for the margins and the Hide button.
+			let room = bounds.width - 44
+			let fitting: Arrangement = widths.one <= room ? .oneRow : widths.two <= room ? .twoRows : .icons
+			if fitting != arrangement { arrange(fitting) }
 		}
 		super.layout()
 	}
 
-	var selected: Int { picker.selectedSegment }
+	private static func halves(_ tabs: [Int]) -> [[Int]] {
+		let first = (tabs.count + 1) / 2
+		return [Array(tabs.prefix(first)), Array(tabs.dropFirst(first))]
+	}
+
+	private func width(of rows: [[Int]]) -> CGFloat {
+		rows.map { sections in
+			let control = NSSegmentedControl()
+			fill(control, with: sections, titled: true)
+			return control.intrinsicContentSize.width
+		}.max() ?? 0
+	}
+
+	private func fill(_ control: NSSegmentedControl, with indices: [Int], titled: Bool) {
+		control.segmentCount = indices.count
+		for (i, index) in indices.enumerated() {
+			let section = sections[index], title = section.tabTitle ?? section.title
+			control.setLabel(titled ? title : "", forSegment: i)
+			control.setToolTip(titled ? nil : title, forSegment: i)
+			control.setImage(NSImage(systemSymbolName: section.symbol, accessibilityDescription: title)?
+				.withSymbolConfiguration(.init(pointSize: 14, weight: .regular)), forSegment: i)
+			control.setImageScaling(.scaleProportionallyDown, forSegment: i)
+		}
+	}
+
+	private func arrange(_ new: Arrangement) {
+		arrangement = new
+		let parts = new == .twoRows ? Self.halves(tabs) : [tabs, []]
+		for (row, part) in zip(rows, parts) {
+			fill(row, with: part, titled: new != .icons)
+			row.isHidden = part.isEmpty
+		}
+		markSelected()
+	}
+
+	/// The segment of the shown section, none for a section without one.
+	private func markSelected() {
+		let tab = sections.indices.contains(selected) ? sections[selected].group ?? selected : -1
+		let parts = arrangement == .twoRows ? Self.halves(tabs) : [tabs, []]
+		for (row, part) in zip(rows, parts) { row.selectedSegment = part.firstIndex(of: tab) ?? -1 }
+	}
 
 	func select(_ index: Int) {
-		picker.selectedSegment = index
+		selected = index
+		let tab = sections[index].group ?? index
+		lastOfGroup[tab] = index
+		markSelected()
 		body.subviews.forEach { $0.removeFromSuperview() }
+		var top = body.topAnchor
+		if let switcher = switcher(for: tab) {
+			switcher.translatesAutoresizingMaskIntoConstraints = false
+			body.addSubview(switcher)
+			NSLayoutConstraint.activate([
+				switcher.topAnchor.constraint(equalTo: body.topAnchor, constant: 6),
+				switcher.leadingAnchor.constraint(equalTo: body.leadingAnchor, constant: 8),
+			])
+			top = switcher.bottomAnchor
+		}
 		if let content = contents[index]?() {
 			content.translatesAutoresizingMaskIntoConstraints = false
 			body.addSubview(content)
 			NSLayoutConstraint.activate([
-				content.topAnchor.constraint(equalTo: body.topAnchor),
+				content.topAnchor.constraint(equalTo: top),
 				content.bottomAnchor.constraint(equalTo: body.bottomAnchor),
 				content.leadingAnchor.constraint(equalTo: body.leadingAnchor),
 				content.trailingAnchor.constraint(equalTo: body.trailingAnchor),
@@ -152,6 +223,18 @@ final class PanelView: NSView {
 		UserDefaults.standard.set(index, forKey: defaultsKey)
 	}
 
+	/// The switch between the sections of a shared segment, nil for a segment of one section.
+	private func switcher(for tab: Int) -> NSSegmentedControl? {
+		let members = sections.indices.filter { $0 == tab || sections[$0].group == tab }
+		guard members.count > 1 else { return nil }
+		let control = NSSegmentedControl(labels: members.map { sections[$0].switchTitle ?? sections[$0].title },
+		                                 trackingMode: .selectOne, target: self, action: #selector(switched(_:)))
+		control.controlSize = .small
+		control.selectedSegment = members.firstIndex(of: selected) ?? 0
+		for (i, index) in members.enumerated() { control.setTag(index, forSegment: i) }
+		return control
+	}
+
 	/// Shows the view `content` returns as the section's content. It is asked for only while
 	/// the section is selected, so a section never opened costs nothing. A view shared by several
 	/// panels (the project's terminal in each tab) moves into this one. Call again when this
@@ -165,9 +248,31 @@ final class PanelView: NSView {
 	var onPick: ((Int) -> Void)?
 
 	@objc private func picked(_ sender: NSSegmentedControl) {
-		select(sender.selectedSegment)
-		onPick?(sender.selectedSegment)
+		let row = sender === rows[1] ? 1 : 0
+		let parts = arrangement == .twoRows ? Self.halves(tabs) : [tabs, []]
+		guard parts[row].indices.contains(sender.selectedSegment) else { return }
+		let tab = parts[row][sender.selectedSegment]
+		show(lastOfGroup[tab] ?? tab)
 	}
+
+	@objc private func switched(_ sender: NSSegmentedControl) { show(sender.tag(forSegment: sender.selectedSegment)) }
+
+	/// A click of the user.
+	private func show(_ index: Int) {
+		select(index)
+		onPick?(index)
+	}
+
+#if DEBUG
+	/// Snapshot mode: a click on the segment of a section.
+	func click(_ index: Int) {
+		guard let tab = tabs.firstIndex(of: index) else { return }
+		let parts = arrangement == .twoRows ? Self.halves(tabs) : [tabs, []]
+		let row = tab < parts[0].count ? 0 : 1
+		rows[row].selectedSegment = tab - (row == 0 ? 0 : parts[0].count)
+		rows[row].sendAction(rows[row].action, to: rows[row].target)
+	}
+#endif
 
 	/// An empty state: what belongs here and, optionally, a button that adds it.
 	static func emptyState(title titleText: String, text emptyText: String, symbol: String? = nil,
@@ -257,7 +362,7 @@ extension PanelView {
 			        emptyText: Strings.database.panelEmpty),
 			Section(title: Strings.panel.languageServers, symbol: "gearshape.2",
 			        emptyTitle: Strings.panel.noLanguageServers,
-			        emptyText: Strings.panel.languageServersEmpty),
+			        emptyText: Strings.panel.languageServersEmpty, inPicker: false),
 			Section(title: Strings.panel.outline, symbol: "list.bullet.indent",
 			        emptyTitle: Strings.panel.noOutline,
 			        emptyText: Strings.panel.outlineEmpty),
@@ -266,13 +371,13 @@ extension PanelView {
 			        emptyText: Strings.panel.bookmarksEmpty),
 			Section(title: Strings.panel.hierarchy, symbol: "point.3.connected.trianglepath.dotted",
 			        emptyTitle: Strings.panel.noHierarchy,
-			        emptyText: Strings.panel.hierarchyEmpty),
+			        emptyText: Strings.panel.hierarchyEmpty, tabTitle: Strings.panel.hierarchyTab),
 			Section(title: Strings.panel.xdebug, symbol: "ladybug",
 			        emptyTitle: Strings.panel.noXdebug,
-			        emptyText: Strings.panel.xdebugEmpty),
+			        emptyText: Strings.panel.xdebugEmpty, group: debugSection),
 			Section(title: Strings.panel.callHierarchy, symbol: "arrow.left.arrow.right",
 			        emptyTitle: Strings.panel.noCallHierarchy,
-			        emptyText: Strings.panel.callHierarchyEmpty),
+			        emptyText: Strings.panel.callHierarchyEmpty, group: hierarchySection),
 		]
 	}
 
