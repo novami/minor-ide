@@ -1275,7 +1275,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Dateien auf einem Server lassen sich bearbeiten und hochladen, mit Prüfung auf fremde Änderungen.\nEinzelne Zeilen können in einen Commit übernommen werden.\n„Überall suchen“ findet auch Text in Dateien und zeigt den Code ringsum.\nTabs und Projektbaum haben Farben nach dem Git-Status.\nPHP wird auch ohne Formatierer nach PSR-12 formatiert.\nNeu für PHP sind Aufrufhierarchie, „Variable inline einsetzen“ und „Sicher löschen“.",
+		"notes": "Ordner mit Änderungen haben im Projektbaum einen Punkt in der Farbe der Änderung.\nVon Git ignorierte Dateien und Ordner haben abgeblendete Namen.\nDie Suche lässt node_modules und Composer-Pakete aus.\nJeder Ordner lässt sich im Kontextmenü des Projektbaums von der Suche ausschließen oder in sie einbeziehen.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",

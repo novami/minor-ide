@@ -1275,7 +1275,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Los archivos de un servidor se pueden editar y subir, y se comprueba si otra persona los cambió.\nSe pueden incluir líneas sueltas en un commit.\nBuscar en todas partes también encuentra texto en los archivos y muestra el código cercano.\nLas pestañas y el árbol del proyecto tienen colores según el estado de Git.\nPHP se formatea según PSR-12 incluso sin un formateador.\nPara PHP hay jerarquía de llamadas, integración de variables y eliminación segura.",
+		"notes": "Las carpetas con cambios tienen un punto en el árbol del proyecto, del color del cambio.\nLos archivos y carpetas que Git ignora tienen nombres atenuados.\nLa búsqueda omite node_modules y los paquetes de Composer.\nCualquier carpeta se puede excluir de la búsqueda o incluir en ella desde el menú contextual del árbol del proyecto.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",
