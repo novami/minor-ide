@@ -1146,8 +1146,10 @@
 	"sidebar": {
 		"copyPath": "Copier le chemin",
 		"copyRelativePath": "Copier le chemin relatif",
+		"excludeFromSearch": "Exclure de la recherche",
 		"fileNotCreated": "Le fichier n’a pas pu être créé.",
 		"findInFolder": "Rechercher dans le dossier…",
+		"includeInSearch": "Inclure dans la recherche",
 		"invalidFileName": "« {name} » n’est pas un nom de fichier valide.",
 		"moveToTrash": "Mettre à la corbeille",
 		"newFileName": "Nom du nouveau fichier",

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Keeps a `PHPIndex` of one project current: the project's own PHP files (not ignored by Git)
+/// Keeps a `PHPIndex` of one project current: the project's own PHP files (those searched)
 /// and what Composer autoloads. Works on a background queue. Reads files, runs nothing.
 nonisolated public final class PHPIndexer: @unchecked Sendable {
 	/// Bigger files are generated data, not code worth completing.
@@ -21,6 +21,8 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 	private var observer: (@Sendable () -> Void)?
 	private var synced = false
 	private var hasStubs = false
+	/// The user excluded a folder with PHP files that nothing else reads.
+	private var hidesFiles = false
 	// Used on `queue` only.
 	private var stubsPath: String?
 	private var autoload = PHPAutoload()
@@ -39,7 +41,7 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 
 	/// The project, its packages and PHP's built-ins are all read, so a name the index does
 	/// not know is declared nowhere.
-	public var knowsAllNames: Bool { lock.withLock { synced && hasStubs } }
+	public var knowsAllNames: Bool { lock.withLock { synced && hasStubs && !hidesFiles } }
 
 	public func start() {
 		whenIdle { [self] in sync() }
@@ -105,9 +107,10 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 			if isStopped { return }
 			autoreleasepool { load(path) }
 		}
+		let hides = paths.scope.folders.excluded.contains(where: hidesFiles(in:))
 		let first = lock.withLock {
-			defer { synced = true }
-			return !synced
+			defer { (synced, hidesFiles) = (true, hides) }
+			return !synced || hidesFiles != hides
 		}
 		if first { changedIndex = true }
 		notify()
@@ -176,6 +179,25 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		stamps[path] = stamp
 		index.update(path, source: [UInt8](data))
 		changedIndex = true
+	}
+
+	/// Whether an excluded folder has a PHP file that is not read, so its names are not known.
+	/// One too big to look through is taken as having it.
+	private func hidesFiles(in folder: String) -> Bool {
+		var stack = [folder], seen = 0
+		while let current = stack.popLast(), !isStopped {
+			for entry in DirectoryReader.entries(paths.root.path + "/" + current) where entry.name != "node_modules" {
+				let child = current + "/" + entry.name
+				seen += 1
+				if seen > Self.maxFiles { return true }
+				if entry.isFolder {
+					stack.append(child)
+				} else if isOwn(child), stamps[child] == nil {
+					return true
+				}
+			}
+		}
+		return false
 	}
 
 	private func forget(_ path: String) {

@@ -1211,8 +1211,10 @@
 	"sidebar": {
 		"copyPath": "Kopírovat cestu",
 		"copyRelativePath": "Kopírovat relativní cestu",
+		"excludeFromSearch": "Vyloučit z hledání",
 		"fileNotCreated": "Soubor se nepodařilo vytvořit.",
 		"findInFolder": "Najít ve složce…",
+		"includeInSearch": "Zahrnout do hledání",
 		"invalidFileName": "„{name}“ není platný název souboru.",
 		"moveToTrash": "Přesunout do koše",
 		"newFileName": "Název nového souboru",

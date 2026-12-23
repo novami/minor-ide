@@ -56,6 +56,8 @@ nonisolated public struct GitRemote: Equatable, Sendable {
 
 nonisolated public struct GitStatus: Equatable, Sendable {
 	public var changes: [GitChange] = []
+	/// Ignored files and folders, these without what they hold. Only when asked for.
+	public var ignored: Set<String> = []
 	/// Nil with a detached HEAD.
 	public var branch: String?
 	/// The branch pulled from and pushed to, with the commits only here and only there.
@@ -83,6 +85,11 @@ nonisolated public struct GitStatus: Equatable, Sendable {
 				// "+<ahead> -<behind>"
 				let counts = record.dropFirst(12).split(separator: " ").compactMap { Int($0.dropFirst()) }
 				if counts.count == 2 { (status.ahead, status.behind) = (counts[0], counts[1]) }
+				continue
+			}
+			if record.hasPrefix("! ") {
+				let path = record.dropFirst(2)
+				status.ignored.insert(String(path.hasSuffix("/") ? path.dropLast() : path))
 				continue
 			}
 			// The number of space separated fields before the path.
@@ -196,8 +203,10 @@ nonisolated extension GitTool {
 		return path.isEmpty ? nil : URL(fileURLWithPath: path, isDirectory: true)
 	}
 
-	public func status(in root: URL) -> Result<GitStatus, GitFailure> {
-		checked(["status", "--porcelain=v2", "--branch", "-z", "--untracked-files=all"], in: root).map(GitStatus.parse)
+	public func status(in root: URL, withIgnored: Bool = false) -> Result<GitStatus, GitFailure> {
+		// `matching` names an ignored folder once instead of all its files.
+		checked(["status", "--porcelain=v2", "--branch", "-z", "--untracked-files=all"] + (withIgnored ? ["--ignored=matching"] : []),
+		        in: root).map(GitStatus.parse)
 	}
 
 	/// How a file that HEAD does not have stands in Git, nil for an ignored one. Unlike `status` it never

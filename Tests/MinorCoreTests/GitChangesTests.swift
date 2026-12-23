@@ -32,6 +32,17 @@ final class GitChangesTests: XCTestCase {
 
 	private func changes() throws -> [GitChange] { try git.status(in: root).get().changes }
 
+	func testIgnoredFilesAndFolders() throws {
+		try FileManager.default.createDirectory(at: root.appendingPathComponent("lib/deep"), withIntermediateDirectories: true)
+		for path in ["lib/deep/a.txt", "x.log", "kept.log", "b.txt"] { try write(path, "x") }
+		_ = try git.stage(["kept.log"], in: root).get()
+		try write(".gitignore", "lib/\n*.log\n")
+		let status = try git.status(in: root, withIgnored: true).get()
+		XCTAssertEqual(status.ignored, ["lib", "x.log"])
+		XCTAssertEqual(Set(status.changes.map(\.path)), ["kept.log", ".gitignore", "b.txt"])
+		XCTAssertTrue(try git.status(in: root).get().ignored.isEmpty)
+	}
+
 	private func discard(_ change: GitChange) throws {
 		try git.discard(change, in: root, trash: { try FileManager.default.removeItem(at: $0) }).get()
 	}

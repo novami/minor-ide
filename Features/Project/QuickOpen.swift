@@ -303,6 +303,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		let gen = generation, root = project.url
 		var options = FileSearchOptions(query: query)
 		options.maxMatches = 300
+		options.folders = project.paths.scope.folders
 		var edited: [FileSearchResult] = []
 		for doc in FileDocument.all where doc.isEdited {
 			guard let url = doc.url, let path = project.paths.relative(url.standardizedFileURL.path), !path.isEmpty else { continue }

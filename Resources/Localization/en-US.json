@@ -1274,8 +1274,10 @@
 	"sidebar": {
 		"copyPath": "Copy Path",
 		"copyRelativePath": "Copy Relative Path",
+		"excludeFromSearch": "Exclude from Search",
 		"fileNotCreated": "The file could not be created.",
 		"findInFolder": "Find in Folder…",
+		"includeInSearch": "Include in Search",
 		"invalidFileName": "“{name}” is not a valid file name.",
 		"moveToTrash": "Move to Trash",
 		"newFileName": "New file name",

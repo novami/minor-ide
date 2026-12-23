@@ -93,6 +93,7 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 	}
 
 	/// The files changed since the last commit have the colours of the Git section, their folders a dot.
+	/// Names ignored by Git or left out of the search are dimmed.
 	@objc private func updateColors() {
 		let rows = outline.rows(in: outline.visibleRect)
 		for row in rows.lowerBound..<rows.upperBound {
@@ -115,8 +116,10 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 	}
 
 	private func color(_ node: FileNode) -> NSColor? {
-		guard !node.isDirectory else { return nil }
-		return project.fileKinds.kind(of: node.url).map { GitPanel.look($0).2 }
+		if !node.isDirectory, let kind = project.fileKinds.kind(of: node.url) { return GitPanel.look(kind).2 }
+		guard let path = project.paths.relative(node.url.path), !path.isEmpty else { return nil }
+		let isDimmed = project.fileKinds.isIgnored(node.url) || project.paths.scope.isLeftOut(path, isDirectory: node.isDirectory)
+		return isDimmed ? .secondaryLabelColor : nil
 	}
 
 	private func reload(_ folder: FileNode) {

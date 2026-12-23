@@ -34,6 +34,27 @@ final class PHPIndexerTests: XCTestCase {
 		XCTAssertNil(PHPAutoload.join("", "..\0"))
 	}
 
+	func testExcludedFolderIsReadOnlyWhenAutoloaded() async throws {
+		try write("composer.json", #"{"autoload": {"psr-4": {"App\\": "app/"}}}"#)
+		try write("app/User.php", "<?php class User {}")
+		try write("old/Legacy.php", "<?php class Legacy {}")
+		try write("stubs.php", "<?php class Stub {}")
+		let paths = PathIndex(root: root, folders: SearchFolders(excluded: ["app"]))
+		paths.build()
+		let indexer = PHPIndexer(paths: paths)
+		indexer.start()
+		indexer.addStubs(root.appendingPathComponent("stubs.php"))
+		await idle(indexer)
+		XCTAssertEqual(found(indexer, ["User", "Legacy"]), ["User", "Legacy"])
+		XCTAssertTrue(indexer.knowsAllNames)
+
+		paths.choose(SearchFolders(excluded: ["app", "old"]))
+		indexer.start()
+		await idle(indexer)
+		XCTAssertEqual(found(indexer, ["User", "Legacy"]), ["User"])
+		XCTAssertFalse(indexer.knowsAllNames)
+	}
+
 	func testIndexesProjectAndAutoloadedPackagesAndFollowsChanges() async throws {
 		try write(".gitignore", "/vendor/\n/temp/\n")
 		try write("composer.json", "{}")

@@ -188,6 +188,7 @@ final class FindInFiles: ResultsPanel, NSSearchFieldDelegate {
 		var o = FileSearchOptions(query: field.stringValue, regex: regexButton.state == .on,
 		                          caseSensitive: caseButton.state == .on, wholeWord: wordButton.state == .on)
 		o.mask = maskField.stringValue
+		o.folders = project.paths.scope.folders
 		switch scopeButton.indexOfSelectedItem {
 		case Self.openFilesScope:
 			o.only = FileDocument.all.compactMap { doc in

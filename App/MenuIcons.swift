@@ -69,7 +69,7 @@ enum MenuIcons {
 		"unstageItem:": "minus.square", "discard:": "arrow.uturn.backward", "resolveConflictItem:": "arrow.triangle.merge",
 		// Project tree and file tabs
 		"openInSplit:": "rectangle.split.2x1", "rename:": "pencil", "moveToTrash:": "trash",
-		"findInFolder:": "magnifyingglass", "showInFinder:": "folder",
+		"findInFolder:": "magnifyingglass", "excludeFromSearch:": "eye.slash", "includeInSearch:": "eye", "showInFinder:": "folder",
 		"closeTab:": "xmark", "closeOthers:": "xmark.square", "closeSaved:": "xmark.circle",
 	]
 

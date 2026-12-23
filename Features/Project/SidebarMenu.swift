@@ -36,6 +36,15 @@ extension ProjectSidebar: NSMenuDelegate {
 		if node.isDirectory {
 			menu.addItem(.separator())
 			add(Strings.sidebar.findInFolder, #selector(findInFolder(_:)))
+			// The choice is kept in the project, which is not read in Restricted Mode.
+			if project.isTrusted, let path = project.paths.relative(node.url.path), !path.isEmpty {
+				let isSearched = project.paths.scope.reach(of: path, isDirectory: true).isSearched
+				if isSearched {
+					add(Strings.sidebar.excludeFromSearch, #selector(excludeFromSearch(_:)))
+				} else {
+					add(Strings.sidebar.includeInSearch, #selector(includeInSearch(_:)))
+				}
+			}
 		}
 		menu.addItem(.separator())
 		add(Strings.common.showInFinder, #selector(showInFinder(_:)))
@@ -48,6 +57,19 @@ extension ProjectSidebar: NSMenuDelegate {
 		guard let node = node(sender) else { return }
 		let rel = project.paths.relative(node.url.standardizedFileURL.path) ?? ""
 		(window?.delegate as? DocumentWindow)?.findInProject(folder: rel)
+	}
+
+	@objc private func excludeFromSearch(_ sender: Any?) { setSearched(false, sender) }
+
+	@objc private func includeInSearch(_ sender: Any?) { setSearched(true, sender) }
+
+	private func setSearched(_ searched: Bool, _ sender: Any?) {
+		guard let node = node(sender), let path = project.paths.relative(node.url.path) else { return }
+		do {
+			try project.setSearched(searched, folder: path)
+		} catch {
+			fail(error.localizedDescription)
+		}
 	}
 
 	private func node(_ sender: Any?) -> FileNode? { (sender as? NSMenuItem)?.representedObject as? FileNode }
