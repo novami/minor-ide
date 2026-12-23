@@ -23,7 +23,9 @@
 			"li7": "<a href=\"run.html\">Running and debugging</a> <span>Run configurations, tests, Go and PHP debugging</span>",
 			"li8": "<a href=\"code.html\">Refactoring and hierarchy</a> <span>Extract, inline, move and delete PHP code, who calls what</span>",
 			"li9": "<a href=\"git.html\">Git</a> <span>Commit, stash, rebase and conflicts</span>",
-			"li10": "<a href=\"servers.html\">Servers</a> <span>Edit files on a server and upload changes</span>"
+			"li10": "<a href=\"servers.html\">Servers</a> <span>Edit files on a server and upload changes</span>",
+			"li11": "<a href=\"databases.html\">Databases</a> <span>Browse databases, run SQL and edit rows</span>",
+			"li12": "<a href=\"docker.html\">Docker</a> <span>Control Compose services and run PHP in a container</span>"
 		}
 	},
 	"projects": {
@@ -183,6 +185,10 @@
 			"title": "Tools",
 			"p1": "<b>MinorIDE › Settings…</b>, tab <b>Tools</b>, shows which external tools (git, go, gopls, php…) were found, with their versions, and how to install a missing one. MinorIDE finds them with the PATH of your login shell, so tools installed with Homebrew work even when MinorIDE is opened from the Finder.",
 			"p2": "Saving is atomic and keeps file permissions and symbolic links."
+		},
+		"php": {
+			"title": "Formatting PHP",
+			"p1": "<b>Code › Format Code</b> (⌥⌘L) formats the whole file. In a trusted project it uses DressCode or PHP CS Fixer with the configuration of the project. Without either MinorIDE applies PSR-12 itself and changes only spaces, line breaks and the case of keywords. <b>Code › Set Up PHP Formatter…</b> installs one of them with Composer."
 		}
 	},
 	"run": {
@@ -251,6 +257,10 @@
 		"conflicts": {
 			"title": "Conflicts",
 			"p1": "Control-click a file with a conflict in the Git section and choose <b>Resolve Conflict…</b>. Both sides are next to each other with the result, take one, the other or both for each place, or edit the result. <b>Resolve and Stage</b> finishes the file."
+		},
+		"blame": {
+			"title": "History and blame",
+			"p1": "<b>Git › History…</b> lists the commits of the open file, <b>Blame</b> there shows the file as of the selected one. <b>Git › Blame…</b> shows who last changed each line. To see what a line was before, right-click it and choose <b>Blame Before This Commit</b>, <b>Back</b> returns."
 		}
 	},
 	"servers": {
@@ -270,6 +280,40 @@
 			"title": "Upload project files",
 			"p1": "Open the server first. <b>File › Upload to Server…</b> sends the open file to its place on the server after a comparison. <b>Git › Upload Changed Files…</b> sends all changed files, the <b>History</b> window those of one commit. Files whose version on the server is not in Git are marked and compared first. Nothing is ever deleted on the server.",
 			"p2": "<b>Synchronize With Rsync…</b> in the context menu of a folder copies the whole folder in either direction. Use <b>Preview</b> first to see what would change. Only here can files at the destination be deleted, when you tick that option."
+		}
+	},
+	"databases": {
+		"description": "Browse databases, run SQL and edit rows.",
+		"title": "Databases",
+		"nav": "Help home",
+		"h1": "Databases",
+		"connecting": {
+			"title": "Connect to a database",
+			"p1": "Add a SQLite, MySQL, MariaDB or PostgreSQL database in the <b>Database</b> section of the right panel (⌃⌘I). <b>Test Connection</b> tries it before you save. Passwords are kept in the Keychain. A server you cannot reach directly can be connected with <b>Connect through an SSH tunnel</b>.",
+			"p2": "A connection marked <b>Production database</b> is shown in red and is read-only until you tick <b>Allow Writes</b> in the SQL section. This guards against mistakes, the real limit is what the database user may do."
+		},
+		"running": {
+			"title": "Run SQL",
+			"p1": "<b>Database › New SQL Query</b> opens a tab for SQL. ⌘↩ runs the selection, or the statement at the cursor, and the rows appear in the SQL section of the bottom panel. Right-click the result to copy it or export it as CSV or JSON. <b>Database › SQL History…</b> brings back earlier statements."
+		},
+		"rows": {
+			"title": "Edit rows",
+			"p1": "Double-click a table in the right panel to show its data. A table with a primary key can be edited in the grid. Changes wait until <b>Apply Changes</b>, which first shows the SQL and then runs it in one transaction."
+		}
+	},
+	"docker": {
+		"description": "Control Compose services and run PHP in a container.",
+		"title": "Docker",
+		"nav": "Help home",
+		"h1": "Docker",
+		"services": {
+			"title": "Services of the project",
+			"p1": "In a trusted project the <b>Docker</b> section of the bottom panel lists the services of its Compose file. <b>Up</b> creates and starts them, <b>Down</b> removes their containers and keeps the volumes. <b>Logs</b> and <b>Shell</b> open in a terminal tab.",
+			"p2": "If a service would get access to this Mac beyond the project, for example in privileged mode or with a folder elsewhere, MinorIDE lists it and asks before it starts. <b>Containers</b> and <b>Images</b> show everything Docker has on this Mac."
+		},
+		"php": {
+			"title": "PHP in a container",
+			"p1": "<b>File › Toolchains…</b> can choose a service as the PHP of the project. PHP files, tests, Composer and PHPStan then run in it. The service has to be running and has to mount the project folder."
 		}
 	},
 	"shortcuts": {

@@ -550,19 +550,27 @@ extension AppDelegate {
 	}
 
 	/// MINORIDE_GIT=<changed file at the root of a repository> opens Repository History, Interactive
-	/// Rebase, Cherry-Pick (from its other branches) and Stashes and saves them as <png>-log.png,
-	/// -rebase.png, -pick.png and -stash.png.
+	/// Rebase (of three commits and of the whole history), Cherry-Pick (from its other branches), Stashes,
+	/// History of the file and Blame of its first commit and saves them as <png>-log.png, -rebase.png,
+	/// -whole.png, -pick.png, -stash.png, -file.png and -blame.png.
 	private func snapshotGitWindows(of file: URL, to path: String) {
 		// Controls drawn into a bitmap have no window behind them, dark text on nothing stays readable.
 		NSApp.appearance = NSAppearance(named: .aqua)
 		let root = file.deletingLastPathComponent()
 		let history = GitHistoryWindow(file: file, wholeRepository: true)
 		let rebase = RebaseWindow(root: root, branch: "main", upstream: nil, count: 3)
+		let whole = RebaseWindow(root: root, branch: "main", upstream: nil, count: 100)
+		let fileHistory = GitHistoryWindow(file: file)
 		let heads = (try? FileManager.default.contentsOfDirectory(atPath: root.path + "/.git/refs/heads")) ?? []
 		let picker = CherryPickWindow(root: root, current: "main", branches: heads.filter { $0 != "main" }.sorted())
 		let stashes = StashWindow(root: root)
 		RunLoop.main.run(until: Date().addingTimeInterval(8))
-		for (window, name) in [(history.window, "log"), (rebase.window, "rebase"), (picker.window, "pick"), (stashes.window, "stash")] {
+		fileHistory.table.selectRowIndexes([fileHistory.commits.count - 1], byExtendingSelection: false)
+		fileHistory.showBlame(nil)
+		RunLoop.main.run(until: Date().addingTimeInterval(2))
+		let windows = [(history.window, "log"), (rebase.window, "rebase"), (whole.window, "whole"), (picker.window, "pick"),
+		               (stashes.window, "stash"), (fileHistory.window, "file")] + (fileHistory.blameWindow.map { [($0.window, "blame")] } ?? [])
+		for (window, name) in windows {
 			window.displayIfNeeded()
 			guard let content = window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { continue }
 			content.cacheDisplay(in: content.bounds, to: rep)

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="データベースの閲覧、SQLの実行、行の編集。">
+<title>データベース</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">ヘルプのホーム</a></nav>
+<main>
+<h1>データベース</h1>
+<h2>データベースに接続</h2>
+<p>SQLite、MySQL、MariaDB、PostgreSQLのデータベースは、右パネル（⌃⌘I）の<b>データベース</b>セクションで追加します。<b>接続をテスト</b>で保存前に確認できます。パスワードはキーチェーンに保存されます。直接接続できないサーバには<b>SSHトンネル経由で接続</b>を使います。</p>
+<p><b>本番データベース</b>とした接続は赤く表示され、SQLセクションで<b>書き込みを許可</b>にチェックを入れるまで読み出し専用です。これは誤操作を防ぐためのもので、実際の制限はデータベースユーザの権限です。</p>
+<h2>SQLを実行</h2>
+<p><b>データベース › 新規SQLクエリ</b>でSQL用のタブが開きます。⌘↩で選択範囲またはカーソル位置のステートメントを実行し、結果の行は下部パネルのSQLセクションに表示されます。結果を右クリックするとコピーやCSV、JSONへの書き出しができます。以前のステートメントは<b>データベース › SQL の履歴…</b>から呼び出せます。</p>
+<h2>行を編集</h2>
+<p>右パネルのテーブルをダブルクリックするとデータが表示されます。主キーのあるテーブルは表の中で編集できます。変更は<b>変更を適用</b>まで保留され、先にSQLを表示してから1つのトランザクションで実行します。</p>
+</main>
+</body>
+</html>

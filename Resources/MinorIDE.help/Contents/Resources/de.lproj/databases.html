@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Datenbanken durchsuchen, SQL ausführen und Zeilen bearbeiten.">
+<title>Datenbanken</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Hilfe-Startseite</a></nav>
+<main>
+<h1>Datenbanken</h1>
+<h2>Mit einer Datenbank verbinden</h2>
+<p>Fügen Sie im Bereich <b>Datenbank</b> rechts (⌃⌘I) eine SQLite-, MySQL-, MariaDB- oder PostgreSQL-Datenbank hinzu. <b>Verbindung testen</b> prüft sie vor dem Sichern. Passwörter liegen im Schlüsselbund. Einen nicht direkt erreichbaren Server erreichen Sie mit <b>Über einen SSH-Tunnel verbinden</b>.</p>
+<p>Eine Verbindung mit der Markierung <b>Produktionsdatenbank</b> erscheint rot und ist schreibgeschützt, bis Sie im SQL-Bereich <b>Schreiben erlauben</b> aktivieren. Das schützt vor Versehen, die eigentliche Grenze sind die Rechte des Datenbankbenutzers.</p>
+<h2>SQL ausführen</h2>
+<p><b>Datenbank › Neue SQL-Abfrage</b> öffnet einen Tab für SQL. ⌘↩ führt die Auswahl oder die Anweisung am Cursor aus, die Zeilen erscheinen im SQL-Bereich unten. Per Rechtsklick kopieren Sie das Ergebnis oder exportieren es als CSV oder JSON. <b>Datenbank › SQL-Verlauf…</b> holt frühere Anweisungen zurück.</p>
+<h2>Zeilen bearbeiten</h2>
+<p>Ein Doppelklick auf eine Tabelle rechts zeigt ihre Daten. Eine Tabelle mit Primärschlüssel lässt sich direkt im Raster bearbeiten. Änderungen warten auf <b>Änderungen anwenden</b>: Zuerst wird das SQL angezeigt, dann läuft es in einer Transaktion.</p>
+</main>
+</body>
+</html>

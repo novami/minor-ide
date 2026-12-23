@@ -23,6 +23,8 @@
 </ol>
 <p>Los cambios en estos archivos se aplican de inmediato a los archivos abiertos. Un archivo con sangría conserva la suya, y uno cuyo formato cambió en el menú Código conserva su elección.</p>
 <p>Si el texto contiene caracteres que la codificación del archivo no puede almacenar (por ejemplo € en ISO-8859-2), MinorIDE pregunta antes de guardar y ofrece guardar el archivo en UTF-8.</p>
+<h2>Formatear PHP</h2>
+<p><b>Código › Formatear código</b> (⌥⌘L) formatea todo el archivo. En un proyecto de confianza usa DressCode o PHP CS Fixer con la configuración del proyecto. Sin ninguno de ellos, MinorIDE aplica PSR-12 y solo cambia espacios, saltos de línea y mayúsculas de las palabras clave. <b>Código › Configurar formateador de PHP…</b> instala uno con Composer.</p>
 <h2>Herramientas</h2>
 <p><b>MinorIDE › Ajustes…</b>, pestaña <b>Herramientas</b>, muestra qué herramientas externas (git, go, gopls, php…) se encontraron, con sus versiones, y cómo instalar una que falte. MinorIDE las encuentra con el PATH de tu shell de inicio de sesión, así que las herramientas instaladas con Homebrew funcionan aunque MinorIDE se abra desde el Finder.</p>
 <p>El guardado es atómico y conserva los permisos de los archivos y los enlaces simbólicos.</p>

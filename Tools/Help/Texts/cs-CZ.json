@@ -24,7 +24,9 @@
 			"li7": "<a href=\"run.html\">Spouštění a ladění</a> <span>Konfigurace spuštění, testy, ladění Go a PHP</span>",
 			"li8": "<a href=\"code.html\">Refaktory a hierarchie</a> <span>Vyjmutí, vložení, přesun a mazání kódu PHP, kdo co volá</span>",
 			"li9": "<a href=\"git.html\">Git</a> <span>Commit, stash, rebase a konflikty</span>",
-			"li10": "<a href=\"servers.html\">Servery</a> <span>Úprava souborů na serveru a nahrávání změn</span>"
+			"li10": "<a href=\"servers.html\">Servery</a> <span>Úprava souborů na serveru a nahrávání změn</span>",
+			"li11": "<a href=\"databases.html\">Databáze</a> <span>Procházení databází, spouštění SQL a úprava řádků</span>",
+			"li12": "<a href=\"docker.html\">Docker</a> <span>Ovládání služeb Compose a PHP v kontejneru</span>"
 		}
 	},
 	"projects": {
@@ -184,6 +186,10 @@
 			"title": "Nástroje",
 			"p1": "<b>MinorIDE › Nastavení…</b>, karta <b>Nástroje</b>, ukazuje, které externí nástroje (git, go, gopls, php…) se našly, jejich verze a jak chybějící nainstalovat. MinorIDE je hledá podle PATH z vašeho přihlašovacího shellu, takže nástroje z Homebrew fungují i při spuštění z Finderu.",
 			"p2": "Ukládání je atomické a zachová práva souboru i symbolické odkazy."
+		},
+		"php": {
+			"title": "Formátování PHP",
+			"p1": "<b>Kód › Formátovat kód</b> (⌥⌘L) zformátuje celý soubor. V důvěryhodném projektu použije DressCode nebo PHP CS Fixer s konfigurací projektu. Bez nich použije MinorIDE PSR-12 samo a změní jen mezery, konce řádků a velikost písmen klíčových slov. <b>Kód › Nastavit formátovač PHP…</b> jeden z nich nainstaluje přes Composer."
 		}
 	},
 	"run": {
@@ -252,6 +258,10 @@
 		"conflicts": {
 			"title": "Konflikty",
 			"p1": "Klikněte s Controlem na soubor s konfliktem v sekci Git a zvolte <b>Vyřešit konflikt…</b>. Obě strany jsou vedle sebe i s výsledkem, u každého místa převezmete jednu, druhou nebo obě, nebo výsledek upravíte. <b>Vyřešit a přidat</b> soubor dokončí."
+		},
+		"blame": {
+			"title": "Historie a blame",
+			"p1": "<b>Git › Historie…</b> vypíše commity otevřeného souboru, <b>Blame</b> v tomto okně ukáže soubor podle vybraného z nich. <b>Git › Blame…</b> ukáže, kdo který řádek naposledy změnil. Co na řádku bylo dřív, zjistíte pravým tlačítkem a volbou <b>Blame před tímto commitem</b>, <b>Zpět</b> vás vrátí."
 		}
 	},
 	"servers": {
@@ -271,6 +281,40 @@
 			"title": "Nahrání souborů projektu",
 			"p1": "Nejdřív server otevřete. <b>Soubor › Nahrát na server…</b> pošle otevřený soubor po porovnání na jeho místo na serveru. <b>Git › Nahrát změněné soubory…</b> pošle všechny změněné soubory, okno <b>Historie</b> soubory jednoho commitu. Soubory, jejichž verze na serveru není v Gitu, jsou označené a nejdřív se porovnají. Na serveru se přitom nikdy nic nemaže.",
 			"p2": "<b>Synchronizovat přes rsync…</b> v kontextové nabídce složky zkopíruje celou složku jedním nebo druhým směrem. Volba <b>Náhled</b> nejdřív ukáže, co by se změnilo. Jen tady se mohou v cíli mazat soubory, a to když tu možnost zaškrtnete."
+		}
+	},
+	"databases": {
+		"description": "Procházení databází, spouštění SQL a úprava řádků.",
+		"title": "Databáze",
+		"nav": "Obsah nápovědy",
+		"h1": "Databáze",
+		"connecting": {
+			"title": "Připojení k databázi",
+			"p1": "Databázi SQLite, MySQL, MariaDB nebo PostgreSQL přidáte v sekci <b>Databáze</b> v pravém panelu (⌃⌘I). <b>Otestovat připojení</b> ji vyzkouší ještě před uložením. Hesla jsou v Klíčence. K serveru, na který přímo nedosáhnete, vede volba <b>Připojit přes SSH tunel</b>.",
+			"p2": "Spojení označené <b>Produkční databáze</b> je červené a jen pro čtení, dokud v sekci SQL nezaškrtnete <b>Povolit zápis</b>. Chrání to před omylem, skutečnou hranicí jsou práva databázového uživatele."
+		},
+		"running": {
+			"title": "Spuštění SQL",
+			"p1": "<b>Databáze › Nový SQL dotaz</b> otevře záložku pro SQL. ⌘↩ spustí výběr nebo příkaz u kurzoru a řádky se ukážou v sekci SQL ve spodním panelu. Pravým tlačítkem výsledek zkopírujete nebo exportujete do CSV či JSON. K dřívějším příkazům se vrátíte přes <b>Databáze › Historie SQL…</b>."
+		},
+		"rows": {
+			"title": "Úprava řádků",
+			"p1": "Dvojklik na tabulku v pravém panelu ukáže její data. Tabulku s primárním klíčem můžete upravovat přímo v mřížce. Změny čekají na <b>Použít změny</b>: nejdřív se ukáže SQL a pak se provede v jedné transakci."
+		}
+	},
+	"docker": {
+		"description": "Ovládání služeb Compose a PHP v kontejneru.",
+		"title": "Docker",
+		"nav": "Obsah nápovědy",
+		"h1": "Docker",
+		"services": {
+			"title": "Služby projektu",
+			"p1": "V důvěryhodném projektu ukazuje sekce <b>Docker</b> ve spodním panelu služby z jeho souboru Compose. <b>Up</b> je vytvoří a spustí, <b>Down</b> odstraní jejich kontejnery a svazky ponechá. <b>Logy</b> a <b>Shell</b> se otevřou v záložce terminálu.",
+			"p2": "Když by služba získala přístup k tomuto Macu i mimo projekt, třeba v privilegovaném režimu nebo přes složku jinde, MinorIDE to vypíše a před spuštěním se zeptá. <b>Kontejnery</b> a <b>Obrazy</b> ukazují všechno, co Docker na tomto Macu má."
+		},
+		"php": {
+			"title": "PHP v kontejneru",
+			"p1": "V <b>Soubor › Toolchainy…</b> můžete jako PHP projektu vybrat službu. Soubory PHP, testy, Composer i PHPStan pak běží v ní. Služba musí být spuštěná a mít připojenou složku projektu."
 		}
 	},
 	"shortcuts": {

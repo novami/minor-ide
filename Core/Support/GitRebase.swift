@@ -22,12 +22,17 @@ nonisolated public struct GitRebaseTodo: Equatable, Sendable {
 	}
 
 	public enum Problem: Error, Equatable, Sendable {
-		case noCommits, invalidHash, nothingToSquashInto, emptyMessage
+		case noCommits, invalidHash, nothingToSquashInto, emptyMessage, nothingLeft
 	}
 
 	public var entries: [Entry]
+	/// The entries are all commits of the branch, there is none before them.
+	public var isWholeHistory: Bool
 
-	public init(entries: [Entry]) { self.entries = entries }
+	public init(entries: [Entry], isWholeHistory: Bool = false) {
+		self.entries = entries
+		self.isWholeHistory = isWholeHistory
+	}
 
 	public static func isHash(_ text: String) -> Bool { text.count == 40 && text.allSatisfy(\.isHexDigit) }
 
@@ -42,7 +47,8 @@ nonisolated public struct GitRebaseTodo: Equatable, Sendable {
 			if entry.action == .reword, entry.message.allSatisfy(\.isWhitespace) { return .emptyMessage }
 			kept = true
 		}
-		return nil
+		// Git would leave an empty commit without a message.
+		return isWholeHistory && !kept ? .nothingLeft : nil
 	}
 
 	/// The file Git reads instead of its own list. A new message goes in as base64 of a pipe into
@@ -80,10 +86,10 @@ nonisolated extension GitTool {
 	/// The most commits one interactive rebase takes.
 	public static let maxRebaseCommits = 100
 
-	/// The commits after `base` up to HEAD, oldest first. A history with merge commits is refused:
+	/// The commits after `base` up to HEAD, oldest first, nil stands for all from the first one. A history with merge commits is refused:
 	/// the rebase would drop them without a word.
-	public func rebaseCommits(since base: String, in root: URL) -> Result<[GitCommit], GitRebaseRefusal> {
-		guard GitRebaseTodo.isHash(base) else { return .failure(.invalidBase) }
+	public func rebaseCommits(since base: String?, in root: URL) -> Result<[GitCommit], GitRebaseRefusal> {
+		guard base.map(GitRebaseTodo.isHash) ?? true else { return .failure(.invalidBase) }
 		guard let dir = run(["rev-parse", "--git-path", "rebase-merge"], in: root), dir.status == 0,
 		      let apply = run(["rev-parse", "--git-path", "rebase-apply"], in: root), apply.status == 0 else { return .failure(.failed) }
 		for output in [dir, apply] {
@@ -92,10 +98,13 @@ nonisolated extension GitTool {
 			if FileManager.default.fileExists(atPath: url.path) { return .failure(.inProgress) }
 		}
 		guard run(["symbolic-ref", "-q", "HEAD"], in: root)?.status == 0 else { return .failure(.detached) }
-		guard let ancestor = run(["merge-base", "--is-ancestor", base, "HEAD"], in: root), ancestor.status == 0 else {
-			return .failure(.notAncestor)
+		if let base {
+			guard run(["merge-base", "--is-ancestor", base, "HEAD"], in: root)?.status == 0 else { return .failure(.notAncestor) }
+		} else {
+			// The oldest commit of a shallow clone only looks like the first one.
+			guard text(["rev-parse", "--is-shallow-repository"], in: root)?.hasPrefix("false") == true else { return .failure(.noCommits) }
 		}
-		let range = base + "..HEAD"
+		let range = base.map { $0 + "..HEAD" } ?? "HEAD"
 		guard let merges = commitCount(["--merges", range], in: root), let all = commitCount([range], in: root) else { return .failure(.failed) }
 		guard merges == 0 else { return .failure(.hasMerges) }
 		guard all > 0 else { return .failure(.noCommits) }
@@ -109,10 +118,11 @@ nonisolated extension GitTool {
 	}
 
 	/// How many of the commits after `base` are already on the remote branch `upstream` (`origin/main`).
-	public func pushedCommits(since base: String, upstream: String, in root: URL) -> Int {
-		guard GitRebaseTodo.isHash(base) else { return 0 }
-		guard let all = commitCount([base + "..HEAD"], in: root),
-		      let local = commitCount(["^" + base, "^refs/remotes/" + upstream, "HEAD"], in: root) else { return 0 }
+	public func pushedCommits(since base: String?, upstream: String, in root: URL) -> Int {
+		guard base.map(GitRebaseTodo.isHash) ?? true else { return 0 }
+		let range = (base.map { ["^" + $0] } ?? []) + ["HEAD"]
+		guard let all = commitCount(range, in: root),
+		      let local = commitCount(["^refs/remotes/" + upstream] + range, in: root) else { return 0 }
 		return max(0, all - local)
 	}
 
@@ -124,7 +134,9 @@ nonisolated extension GitTool {
 
 	/// Replays the commits after `base` as the plan says. A conflict stops it and leaves the rebase open,
 	/// to continue, skip or abort as with a plain rebase. The old state stays in `ORIG_HEAD` and the reflog.
-	public func rebase(since base: String, plan: GitRebaseTodo, in root: URL) -> Result<Data, GitFailure> {
+	public func rebase(since base: String?, plan: GitRebaseTodo, in root: URL) -> Result<Data, GitFailure> {
+		var plan = plan
+		plan.isWholeHistory = base == nil
 		if let problem = plan.problem { return .failure(GitFailure(message: "\(problem)")) }
 		// The plan has to be of the commits Git would replay, in any order.
 		guard case .success(let commits) = rebaseCommits(since: base, in: root),
@@ -148,7 +160,7 @@ nonisolated extension GitTool {
 		environment["GIT_EDITOR"] = "true"
 		let tool = GitTool(path: path, environment: environment)
 		return tool.checked(["-c", "core.editor=true", "-c", "rebase.autoSquash=false", "-c", "rebase.updateRefs=false",
-		                     "rebase", "-i", "--no-autosquash", "--no-rebase-merges", base],
+		                     "rebase", "-i", "--no-autosquash", "--no-rebase-merges", base ?? "--root"],
 		                    in: root, timeout: 600)
 	}
 }

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Browse databases, run SQL and edit rows.">
+<title>Databases</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Help home</a></nav>
+<main>
+<h1>Databases</h1>
+<h2>Connect to a database</h2>
+<p>Add a SQLite, MySQL, MariaDB or PostgreSQL database in the <b>Database</b> section of the right panel (⌃⌘I). <b>Test Connection</b> tries it before you save. Passwords are kept in the Keychain. A server you cannot reach directly can be connected with <b>Connect through an SSH tunnel</b>.</p>
+<p>A connection marked <b>Production database</b> is shown in red and is read-only until you tick <b>Allow Writes</b> in the SQL section. This guards against mistakes, the real limit is what the database user may do.</p>
+<h2>Run SQL</h2>
+<p><b>Database › New SQL Query</b> opens a tab for SQL. ⌘↩ runs the selection, or the statement at the cursor, and the rows appear in the SQL section of the bottom panel. Right-click the result to copy it or export it as CSV or JSON. <b>Database › SQL History…</b> brings back earlier statements.</p>
+<h2>Edit rows</h2>
+<p>Double-click a table in the right panel to show its data. A table with a primary key can be edited in the grid. Changes wait until <b>Apply Changes</b>, which first shows the SQL and then runs it in one transaction.</p>
+</main>
+</body>
+</html>

@@ -618,6 +618,7 @@ nonisolated extension L10n {
 			"noRepository": "Not a Git repository.",
 			"noRepositoryHistory": "This repository has no commits yet.",
 			"noRepositoryTitle": "No Repository",
+			"blameBefore": "Blame Before This Commit",
 			"notCommitted": "Not committed yet",
 			"openFile": "Open File",
 			"panelEmpty": "Changes of the project’s Git repository appear here.",
@@ -697,6 +698,7 @@ nonisolated extension L10n {
 			"moveUp": "Move Up",
 			"newMessage": "New message",
 			"none": "There are no commits to rearrange here.",
+			"nothingLeft": "At least one commit has to stay, these are all the commits of the branch.",
 			"nothingToSquashInto": "The first commit has none before it to be squashed into.",
 			"pushedDetail": "{count} of these commits are already on the remote. A push is then refused, because this app never forces one. That has to be done in a terminal.",
 			"question": "Rewrite these commits?",
@@ -1962,6 +1964,7 @@ nonisolated public enum Strings {
 		public static var annotate: String { L10n.string("git.annotate") }
 		public static var blame: String { L10n.string("git.blame") }
 		public static var blameAuthor: String { L10n.string("git.blameAuthor") }
+		public static var blameBefore: String { L10n.string("git.blameBefore") }
 		public static var blameDate: String { L10n.string("git.blameDate") }
 		public static var blameLine: String { L10n.string("git.blameLine") }
 		public static var blameText: String { L10n.string("git.blameText") }
@@ -2095,6 +2098,7 @@ nonisolated public enum Strings {
 		public static var moveUp: String { L10n.string("interactiveRebase.moveUp") }
 		public static var newMessage: String { L10n.string("interactiveRebase.newMessage") }
 		public static var none: String { L10n.string("interactiveRebase.none") }
+		public static var nothingLeft: String { L10n.string("interactiveRebase.nothingLeft") }
 		public static var nothingToSquashInto: String { L10n.string("interactiveRebase.nothingToSquashInto") }
 		public static func pushedDetail(count: some CustomStringConvertible) -> String { L10n.string("interactiveRebase.pushedDetail", ["count": .text(String(describing: count))]) }
 		public static var question: String { L10n.string("interactiveRebase.question") }

@@ -23,6 +23,8 @@
 </ol>
 <p>Les modifications de ces fichiers s’appliquent aussitôt aux fichiers ouverts. Un fichier indenté garde son indentation, et un fichier dont vous avez changé le format dans le menu Code garde votre choix.</p>
 <p>Si le texte contient des caractères que l’encodage du fichier ne peut pas stocker (par exemple € en ISO-8859-2), MinorIDE demande avant d’enregistrer et propose d’enregistrer le fichier en UTF-8.</p>
+<h2>Formater du PHP</h2>
+<p><b>Code › Formater le code</b> (⌥⌘L) formate tout le fichier. Dans un projet approuvé, il utilise DressCode ou PHP CS Fixer avec la configuration du projet. Sans eux, MinorIDE applique lui-même PSR-12 et ne change que les espaces, les sauts de ligne et la casse des mots-clés. <b>Code › Configurer le formateur PHP…</b> en installe un avec Composer.</p>
 <h2>Outils</h2>
 <p><b>MinorIDE › Réglages…</b>, onglet <b>Outils</b>, indique quels outils externes (git, go, gopls, php…) ont été trouvés, avec leurs versions, et comment installer un outil manquant. MinorIDE les trouve avec le PATH de votre shell de connexion, si bien que les outils installés avec Homebrew fonctionnent même lorsque MinorIDE est ouvert depuis le Finder.</p>
 <p>L’enregistrement est atomique et conserve les autorisations des fichiers et les liens symboliques.</p>
