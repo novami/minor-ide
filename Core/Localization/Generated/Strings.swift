@@ -1414,7 +1414,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Files on a server can be edited and uploaded, with a check for changes made there by others.\nSingle lines can go into a commit.\nSearch Everywhere also finds text in files and shows the code around it.\nFile tabs and the project tree are coloured by Git status.\nPHP is formatted by PSR-12 even without a formatter.\nPHP has a call hierarchy, Inline Variable and Safe Delete.",
+			"notes": "Folders with changes have a dot in the project tree, in the color of the change.\nFiles and folders ignored by Git have dimmed names.\nThe search leaves out node_modules and Composer packages.\nAny folder can be excluded from the search or included in it from the context menu of the project tree.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",

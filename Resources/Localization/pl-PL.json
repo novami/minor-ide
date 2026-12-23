@@ -1347,7 +1347,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Pliki na serwerze można edytować i wysyłać, ze sprawdzeniem zmian wprowadzonych przez innych.\nDo commita można wybrać pojedyncze wiersze.\n„Szukaj wszędzie” znajduje też tekst w plikach i pokazuje kod wokół.\nKarty plików i drzewo projektu mają kolory według stanu Git.\nPHP jest formatowany według PSR-12 także bez formatera.\nDla PHP doszły hierarchia wywołań, wstawianie wartości zmiennej i bezpieczne usuwanie.",
+		"notes": "Foldery ze zmianami mają w drzewie projektu kropkę w kolorze zmiany.\nPliki i foldery ignorowane przez Git mają przygaszone nazwy.\nWyszukiwanie pomija node_modules i pakiety Composera.\nDowolny folder można wykluczyć z wyszukiwania lub do niego włączyć w menu kontekstowym drzewa projektu.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
