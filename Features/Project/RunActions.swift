@@ -1,5 +1,11 @@
 import AppKit
 
+/// What Run Again repeats. A configuration is looked up again, it may have been edited.
+enum LastRun: Equatable {
+	case request(ProjectRun.Request)
+	case configuration(UUID)
+}
+
 /// The Run menu: the commands of `ProjectRun` in tabs of the project's terminal.
 extension DocumentWindow {
 	@objc func runFile(_ sender: Any?) {
@@ -13,7 +19,11 @@ extension DocumentWindow {
 	}
 
 	@objc func runAgain(_ sender: Any?) {
-		if let request = project?.lastRun { run(request) }
+		switch project?.lastRun {
+		case .request(let request): run(request)
+		case .configuration(let id): if let found = configuration(id) { run(found) }
+		case nil: break
+		}
 	}
 
 	@objc func runComposerInstall(_ sender: Any?) { run(.composer("install")) }
@@ -33,7 +43,10 @@ extension DocumentWindow {
 		case #selector(runFileTests(_:)):
 			guard let project, let file else { return false }
 			return ProjectRun.canTest(file: file, root: project.url)
-		case #selector(runAgain(_:)): return project?.lastRun != nil
+		case #selector(runAgain(_:)):
+			// A configuration may have been removed meanwhile.
+			if case .configuration(let id) = project?.lastRun { return configuration(id) != nil }
+			return project?.lastRun != nil
 		case #selector(runComposerInstall(_:)), #selector(runComposerUpdate(_:)), #selector(runComposerScript(_:)):
 			return project.map { ProjectRun.isComposerProject($0.url) } ?? false
 		case #selector(setUpPHPFormatter(_:)): return project != nil
@@ -41,11 +54,17 @@ extension DocumentWindow {
 		}
 	}
 
-	/// `onSuccess` is called once the last command ends without an error.
-	func run(_ request: ProjectRun.Request, onSuccess: (@MainActor () -> Void)? = nil) {
+	/// `onSuccess` is called once the last command ends without an error. A `configuration` adds
+	/// its arguments, `variables` are the values of its variables.
+	func run(_ request: ProjectRun.Request, configuration: RunConfiguration? = nil, variables: [String: String] = [:],
+	         onSuccess: (@MainActor () -> Void)? = nil) {
 		guard let project, project.isTrusted, saveBeforeRun(project) else { return }
 		// Run Again repeats the program or the tests, not an installation.
-		if case .composerRequire = request {} else { project.lastRun = request }
+		if let configuration {
+			project.lastRun = .configuration(configuration.id)
+		} else if case .composerRequire = request {} else {
+			project.lastRun = .request(request)
+		}
 		Task {
 			let (login, environment) = await project.toolEnvironment()
 			// The project may have been closed or restricted meanwhile.
@@ -66,6 +85,8 @@ extension DocumentWindow {
 					case .failure(let failure): return showRunProblem(failure.message)
 					}
 				}
+				if let configuration { commands = configuration.applied(to: commands) }
+				let environment = environment.merging(variables) { $1 }
 				guard let terminal = showTerminal() else { return }
 				if commands.contains(where: { $0.suite != nil }) { project.testResults.clear() }
 				for (i, command) in commands.enumerated() {
@@ -98,7 +119,7 @@ extension DocumentWindow {
 		return false
 	}
 
-	private func showRunProblem(_ message: String) {
+	func showRunProblem(_ message: String) {
 		let alert = NSAlert()
 		alert.messageText = message
 		alert.beginSheetModal(for: window)

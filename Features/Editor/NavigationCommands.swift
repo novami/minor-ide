@@ -235,7 +235,7 @@ extension DocumentWindow {
 			return document.url != nil
 		case #selector(compareWithBranch(_:)), #selector(showGitHistory(_:)), #selector(showRepositoryHistory(_:)), #selector(showGitBlame(_:)):
 			return gitFileURL != nil
-		default: return validateRunItem(item.action) ?? validateDebugItem(item.action, item: item) ?? true
+		default: return validateConfigurationItem(item.action) ?? validateRunItem(item.action) ?? validateDebugItem(item.action, item: item) ?? true
 		}
 		return true
 	}

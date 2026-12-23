@@ -1112,6 +1112,32 @@ nonisolated extension L10n {
 			"saveFirst": "Save “{name}” first.",
 			"testFile": "Test This File"
 		},
+		"runConfiguration": {
+			"addVariable": "Add Variable",
+			"allTests": "All tests",
+			"composerScript": "Composer script",
+			"debug": "Debug",
+			"debugNamed": "Debug “{name}”",
+			"edit": "Edit configurations",
+			"empty": "No configurations yet. Add one with the plus button under the list.",
+			"environment": "Environment",
+			"file": "File",
+			"hint": "Saved for you only, outside Git. Secret values are kept in the Keychain.",
+			"inKeychain": "Keychain",
+			"kind": "Run",
+			"menu": "Configurations",
+			"missingFile": "“{path}” is not in the project.",
+			"missingSecret": "The value of {name} is not in the Keychain. Enter it again in Run › Configurations.",
+			"noName": "Enter a name.",
+			"noTarget": "Choose what to run.",
+			"noVariableName": "Enter the name of the variable.",
+			"repeatedVariable": "The variable {name} is there twice.",
+			"secretArguments": "The arguments look like they contain a password or token, which other programs could see. Put it into an environment variable.",
+			"target": "Target",
+			"untitled": "Untitled",
+			"value": "Value",
+			"variableName": "“{name}” cannot be the name of a variable. Use letters, digits and underscores."
+		},
 		"savedList": {
 			"allProjects": "All Projects",
 			"chooseDatabase": "Choose a database…",
@@ -2453,6 +2479,32 @@ nonisolated public enum Strings {
 		public static var runTests: String { L10n.string("run.runTests") }
 		public static func saveFirst(name: some CustomStringConvertible) -> String { L10n.string("run.saveFirst", ["name": .text(String(describing: name))]) }
 		public static var testFile: String { L10n.string("run.testFile") }
+	}
+	nonisolated public enum runConfiguration {
+		public static var addVariable: String { L10n.string("runConfiguration.addVariable") }
+		public static var allTests: String { L10n.string("runConfiguration.allTests") }
+		public static var composerScript: String { L10n.string("runConfiguration.composerScript") }
+		public static var debug: String { L10n.string("runConfiguration.debug") }
+		public static func debugNamed(name: some CustomStringConvertible) -> String { L10n.string("runConfiguration.debugNamed", ["name": .text(String(describing: name))]) }
+		public static var edit: String { L10n.string("runConfiguration.edit") }
+		public static var empty: String { L10n.string("runConfiguration.empty") }
+		public static var environment: String { L10n.string("runConfiguration.environment") }
+		public static var file: String { L10n.string("runConfiguration.file") }
+		public static var hint: String { L10n.string("runConfiguration.hint") }
+		public static var inKeychain: String { L10n.string("runConfiguration.inKeychain") }
+		public static var kind: String { L10n.string("runConfiguration.kind") }
+		public static var menu: String { L10n.string("runConfiguration.menu") }
+		public static func missingFile(path: some CustomStringConvertible) -> String { L10n.string("runConfiguration.missingFile", ["path": .text(String(describing: path))]) }
+		public static func missingSecret(name: some CustomStringConvertible) -> String { L10n.string("runConfiguration.missingSecret", ["name": .text(String(describing: name))]) }
+		public static var noName: String { L10n.string("runConfiguration.noName") }
+		public static var noTarget: String { L10n.string("runConfiguration.noTarget") }
+		public static var noVariableName: String { L10n.string("runConfiguration.noVariableName") }
+		public static func repeatedVariable(name: some CustomStringConvertible) -> String { L10n.string("runConfiguration.repeatedVariable", ["name": .text(String(describing: name))]) }
+		public static var secretArguments: String { L10n.string("runConfiguration.secretArguments") }
+		public static var target: String { L10n.string("runConfiguration.target") }
+		public static var untitled: String { L10n.string("runConfiguration.untitled") }
+		public static var value: String { L10n.string("runConfiguration.value") }
+		public static func variableName(name: some CustomStringConvertible) -> String { L10n.string("runConfiguration.variableName", ["name": .text(String(describing: name))]) }
 	}
 	nonisolated public enum savedList {
 		public static var allProjects: String { L10n.string("savedList.allProjects") }

@@ -49,7 +49,7 @@ public struct DebugArguments {
 	}
 
 	private nonisolated static var secretName: Regex<Substring> {
-		/(?i)passw|passphrase|pwd|secret|token|api[-_]?key|private[-_]?key|credential|auth/
+		/(?i)passw|passphrase|pwd|secret|token|api[-_]?key|private[-_]?key|credential|auth|(?:^|[^a-z])pass(?![a-z])/
 	}
 
 	/// An expression comparing something named like a secret with a literal, or holding an
@@ -57,6 +57,12 @@ public struct DebugArguments {
 	public nonisolated static func isSecret(expression: String) -> Bool {
 		expression.contains(secretName) && expression.contains(/["`']/)
 			|| expression.contains(/:\/\/[^\/\s:@]*:[^\/\s@]+@/)
+	}
+
+	/// Whether an environment variable seems to hold a secret, by its name or as an address with
+	/// a password.
+	public nonisolated static func isSecret(variable: String, value: String) -> Bool {
+		variable.contains(secretName) || masked([value]) != [value]
 	}
 
 	/// The words with whatever seems secret replaced: the value of an option or variable
