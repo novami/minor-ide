@@ -32,6 +32,27 @@ final class GitChangesTests: XCTestCase {
 
 	private func changes() throws -> [GitChange] { try git.status(in: root).get().changes }
 
+	/// Add to Git takes only new files, of a folder all of them, and no other change.
+	func testAddsOnlyUntrackedFiles() throws {
+		try FileManager.default.createDirectory(at: root.appendingPathComponent("lib/deep"), withIntermediateDirectories: true)
+		try write("lib/old.txt", "a")
+		_ = try git.stage(["lib/old.txt"], in: root).get()
+		XCTAssertEqual(git.run(["commit", "-q", "-m", "x"], in: root)?.status, 0)
+		try write("lib/old.txt", "b")
+		for path in ["lib/new.txt", "lib/deep/[a].txt", "library.txt"] { try write(path, "x") }
+		let kinds = Dictionary(uniqueKeysWithValues: try changes().map { ($0.path, $0.kind) })
+		XCTAssertEqual(GitChange.untracked(at: "lib/old.txt", in: kinds), [])
+		XCTAssertEqual(GitChange.untracked(at: "library.txt", in: kinds), ["library.txt"])
+		let found = GitChange.untracked(at: "lib", in: kinds)
+		XCTAssertEqual(found, ["lib/deep/[a].txt", "lib/new.txt"])
+		_ = try git.stage(found, in: root).get()
+		let after = Dictionary(uniqueKeysWithValues: try changes().map { ($0.path, $0) })
+		XCTAssertEqual(after["lib/new.txt"]?.kind, .added)
+		XCTAssertEqual(after["lib/deep/[a].txt"]?.kind, .added)
+		XCTAssertEqual(after["lib/old.txt"]?.staging, GitChange.Staging.none)
+		XCTAssertEqual(after["library.txt"]?.kind, .untracked)
+	}
+
 	func testIgnoredFilesAndFolders() throws {
 		try FileManager.default.createDirectory(at: root.appendingPathComponent("lib/deep"), withIntermediateDirectories: true)
 		for path in ["lib/deep/a.txt", "x.log", "kept.log", "b.txt"] { try write(path, "x") }

@@ -33,6 +33,10 @@ extension ProjectSidebar: NSMenuDelegate {
 			add(Strings.codeActions.rename.withEllipsis, #selector(rename(_:)))
 			add(Strings.sidebar.moveToTrash, #selector(moveToTrash(_:)))
 		}
+		if !project.fileKinds.untracked(at: node.url).isEmpty {
+			menu.addItem(.separator())
+			add(Strings.git.addToGit, #selector(addToGit(_:)))
+		}
 		if node.isDirectory {
 			menu.addItem(.separator())
 			add(Strings.sidebar.findInFolder, #selector(findInFolder(_:)))
@@ -51,6 +55,35 @@ extension ProjectSidebar: NSMenuDelegate {
 		add(Strings.sidebar.copyPath, #selector(copyPath(_:)))
 		add(Strings.sidebar.copyRelativePath, #selector(copyRelativePath(_:)))
 		MenuIcons.apply(to: menu)
+	}
+
+	/// `git add` of a new file, or of all new files in a folder. Changes of other files stay out.
+	@objc private func addToGit(_ sender: Any?) {
+		guard let node = node(sender) else { return }
+		let paths = project.fileKinds.untracked(at: node.url), folder = project.url
+		guard !paths.isEmpty else { return }
+		// Git reads the files from disk.
+		for path in paths {
+			let url = folder.appendingPathComponent(path)
+			guard let doc = FileDocument.document(for: url), doc.isEdited, !doc.autoSave() else { continue }
+			return fail(Strings.run.saveFirst(name: url.lastPathComponent))
+		}
+		Task {
+			guard let git = await ToolsModel.shared.gitTool(), project.isTrusted else { return }
+			let result = await Task.detached(priority: .userInitiated) { () -> Result<Data, GitFailure> in
+				guard let root = git.repositoryRoot(of: folder), GitPanel.isInside(root, folder) else { return .failure(GitFailure(message: "")) }
+				// A command line has a limited length.
+				var rest = paths[...]
+				while !rest.isEmpty {
+					let result = git.stage(Array(rest.prefix(500)), in: root)
+					if case .failure = result { return result }
+					rest = rest.dropFirst(500)
+				}
+				return .success(Data())
+			}.value
+			if case .failure(let failure) = result { fail(Strings.git.failed, detail: failure.message) }
+			project.fileKinds.refresh()
+		}
 	}
 
 	@objc private func findInFolder(_ sender: Any?) {
@@ -125,9 +158,10 @@ extension ProjectSidebar: NSMenuDelegate {
 		}
 	}
 
-	private func fail(_ message: String) {
+	private func fail(_ message: String, detail: String = "") {
 		let alert = NSAlert()
 		alert.messageText = message
+		alert.informativeText = detail
 		if let window { alert.beginSheetModal(for: window) }
 	}
 
