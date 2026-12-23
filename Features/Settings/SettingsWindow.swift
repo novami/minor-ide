@@ -54,7 +54,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 		print(window.title, NSStringFromSize(content.bounds.size))
 		if let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
 			content.cacheDisplay(in: content.bounds, to: rep)
-			try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+			try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path))
 		}
 	}
 #endif

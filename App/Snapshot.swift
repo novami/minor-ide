@@ -40,6 +40,27 @@ import AppKit
 //        items are meanwhile
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
 
+extension NSBitmapImageRep {
+	/// A drawn view has no background, that belongs to its window: without it dark text would be
+	/// unreadable wherever the picture is shown on something dark.
+	var pngOnWindowBackground: Data? {
+		guard let canvas = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixelsWide, pixelsHigh: pixelsHigh, bitsPerSample: 8,
+		                                    samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+		                                    bytesPerRow: 0, bitsPerPixel: 0) else { return nil }
+		canvas.size = size
+		NSGraphicsContext.saveGraphicsState()
+		defer { NSGraphicsContext.restoreGraphicsState() }
+		NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: canvas)
+		let area = NSRect(origin: .zero, size: size)
+		NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+			NSColor.windowBackgroundColor.setFill()
+			area.fill()
+		}
+		draw(in: area, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: false, hints: nil)
+		return canvas.representation(using: .png, properties: [:])
+	}
+}
+
 extension AppDelegate {
 
 	/// Handles a utility argument and quits, false for a normal launch.
@@ -125,7 +146,7 @@ extension AppDelegate {
 		func save(_ view: NSView?, _ name: String) {
 			guard let view, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
 			view.cacheDisplay(in: view.bounds, to: rep)
-			try? rep.representation(using: .png, properties: [:])?
+			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(name).png")))
 		}
 		NSApp.appearance = NSAppearance(named: .aqua)
@@ -231,7 +252,7 @@ extension AppDelegate {
 			      "toolbar", doc.window.toolbar?.visibleItems?.count ?? 0)
 			guard let rep = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) else { return }
 			frame.cacheDisplay(in: frame.bounds, to: rep)
-			try? rep.representation(using: .png, properties: [:])?
+			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(name).png")))
 		}
 		NSApp.appearance = NSAppearance(named: .aqua)
@@ -268,7 +289,7 @@ extension AppDelegate {
 			RunLoop.main.run(until: Date().addingTimeInterval(0.5))
 			guard let content = sheet.panel.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
 			content.cacheDisplay(in: content.bounds, to: rep)
-			try? rep.representation(using: .png, properties: [:])?
+			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(row).png")))
 		}
 		doc.window.endSheet(sheet.panel)
@@ -304,7 +325,7 @@ extension AppDelegate {
 			print("step", step, rows(), "boxes", checks().map(\.state.rawValue))
 			guard let content = doc.window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
 			content.cacheDisplay(in: content.bounds, to: rep)
-			try? rep.representation(using: .png, properties: [:])?
+			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
 		}
 		if let answer = ProcessInfo.processInfo.environment["MINORIDE_PULL"] {
@@ -314,7 +335,7 @@ extension AppDelegate {
 			      let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return print("no pull sheet") }
 			print("sheet", all(NSTextField.self, in: content).map(\.stringValue), all(NSButton.self, in: content).map(\.title))
 			content.cacheDisplay(in: content.bounds, to: rep)
-			try? rep.representation(using: .png, properties: [:])?
+			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-0.png")))
 			doc.window.endSheet(sheet, returnCode: answer == "merge" ? .alertFirstButtonReturn : .alertSecondButtonReturn)
 			wait(4)
@@ -335,7 +356,7 @@ extension AppDelegate {
 				      let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return print("no sheet") }
 				print("sheet", all(NSTextField.self, in: content).map(\.stringValue), all(NSButton.self, in: content).map(\.title))
 				content.cacheDisplay(in: content.bounds, to: rep)
-				try? rep.representation(using: .png, properties: [:])?
+				try? rep.pngOnWindowBackground?
 					.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
 				doc.window.endSheet(sheet, returnCode: step == 2 ? .alertThirdButtonReturn : .alertFirstButtonReturn)
 			}
@@ -378,7 +399,7 @@ extension AppDelegate {
 		print("branch field", field.stringValue, "buttons", all(NSButton.self, in: content).map(\.title))
 		if let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
 			content.cacheDisplay(in: content.bounds, to: rep)
-			try? rep.representation(using: .png, properties: [:])?
+			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-5.png")))
 		}
 		doc.window.endSheet(sheet, returnCode: .cancel)
@@ -388,7 +409,7 @@ extension AppDelegate {
 		guard let push = doc.window.attachedSheet, let content = push.contentView,
 		      let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return print("no push sheet") }
 		content.cacheDisplay(in: content.bounds, to: rep)
-		try? rep.representation(using: .png, properties: [:])?
+		try? rep.pngOnWindowBackground?
 			.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-6.png")))
 		doc.window.endSheet(push, returnCode: .cancel)
 		wait()
@@ -397,7 +418,7 @@ extension AppDelegate {
 		guard let remotes = project.git.remotesWindow?.window.contentView,
 		      let list = remotes.bitmapImageRepForCachingDisplay(in: remotes.bounds) else { return print("no remotes") }
 		remotes.cacheDisplay(in: remotes.bounds, to: list)
-		try? list.representation(using: .png, properties: [:])?
+		try? list.pngOnWindowBackground?
 			.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-7.png")))
 	}
 
@@ -429,7 +450,7 @@ extension AppDelegate {
 			guard let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
 			content.appearance = NSAppearance(named: .aqua)
 			content.cacheDisplay(in: content.bounds, to: rep)
-			try? rep.representation(using: .png, properties: [:])?
+			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
 		}
 		func press(_ title: String) {
@@ -521,7 +542,7 @@ extension AppDelegate {
 			content.appearance = NSAppearance(named: .aqua)
 			guard let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
 			content.cacheDisplay(in: content.bounds, to: rep)
-			try? rep.representation(using: .png, properties: [:])?
+			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
 		}
 		func press(_ title: String) {
@@ -606,7 +627,7 @@ extension AppDelegate {
 			guard let content = window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { continue }
 			content.cacheDisplay(in: content.bounds, to: rep)
 			print(name, window.title, window.subtitle, NSStringFromSize(content.bounds.size))
-			try? rep.representation(using: .png, properties: [:])?
+			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(name).png")))
 		}
 	}
@@ -703,7 +724,7 @@ extension AppDelegate {
 					print("dialog", type(of: sheet), "background", sheet.backgroundColor ?? .clear, "opaque", sheet.isOpaque,
 					      "effects", sheet.contentView?.superview?.subviews.map { String(describing: type(of: $0)) } ?? [],
 					      "images", images(content).map { "\($0.image?.name() ?? "unnamed") \($0.frame.size) hidden \($0.isHiddenOrHasHiddenAncestor)" })
-					try? rep.representation(using: .png, properties: [:])?
+					try? rep.pngOnWindowBackground?
 						.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-setup.png")))
 				}
 				print(doc.editor.rope.string)
@@ -731,7 +752,7 @@ extension AppDelegate {
 				host.displayIfNeeded()
 				if let rep = box.bitmapImageRepForCachingDisplay(in: box.bounds) {
 					box.cacheDisplay(in: box.bounds, to: rep)
-					try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-xdebug.png")))
+					try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-xdebug.png")))
 				}
 			}
 			if let query = ProcessInfo.processInfo.environment["MINORIDE_QUICKOPEN"], let doc = documents.last {
@@ -756,12 +777,12 @@ extension AppDelegate {
 					if let place = ProcessInfo.processInfo.environment["MINORIDE_QUICKOPEN_DARK"] { panel?.appearance = NSAppearance(named: place == "0" ? .aqua : .darkAqua) }
 					panel?.displayIfNeeded()
 					content.cacheDisplay(in: content.bounds, to: rep)
-					try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-quickopen.png")))
+					try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-quickopen.png")))
 				}
 			}
 			if let content = window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
 				content.cacheDisplay(in: content.bounds, to: rep)
-				try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-window.png")))
+				try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-window.png")))
 			}
 		}
 		// MINORIDE_BLAME=name|email|both shows the blame column with made-up commits (every 3rd line a new one).
@@ -804,7 +825,7 @@ extension AppDelegate {
 				print("history", NSStringFromSize(content.bounds.size), doc.document.versions.count)
 				if let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
 					content.cacheDisplay(in: content.bounds, to: rep)
-					try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-history.png")))
+					try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-history.png")))
 				}
 			}
 			try? FileManager.default.removeItem(at: history.root)
@@ -822,7 +843,7 @@ extension AppDelegate {
 			let bar = doc.findBarView
 			if let rep = bar.bitmapImageRepForCachingDisplay(in: bar.bounds) {
 				bar.cacheDisplay(in: bar.bounds, to: rep)
-				try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-find.png")))
+				try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-find.png")))
 			}
 		}
 		editor.window?.makeFirstResponder(editor)
@@ -848,7 +869,7 @@ extension AppDelegate {
 		ctx.cgContext.scaleBy(x: 1, y: canvasY(editor.convert(NSPoint(x: 0, y: 1), to: view).y) - canvasY(origin.y))
 		editor.renderCarets(in: ctx.cgContext)
 		NSGraphicsContext.current = nil
-		try? canvas.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+		try? canvas.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path))
 	}
 }
 #endif
