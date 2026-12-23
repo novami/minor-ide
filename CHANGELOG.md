@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.16.0 - 2026-12-23
 
 - The menu shortcuts are now the ones widespread among IDEs, among others ⌘D duplicates a line, ⌥⇧↑ and ⌥⇧↓ move it, ⌘R replaces, ⌘E shows recent files, ⌃R runs, ⌃D debugs, F8 steps over, ⌘F8 toggles a breakpoint and ⌘1 shows the sidebar. Use Selection for Find has no shortcut any more. The choice of a keymap is gone from Settings and `keymap` in settings.json is ignored.
 - Control with a letter typed in the terminal goes to the shell, also when a menu command has the same shortcut.

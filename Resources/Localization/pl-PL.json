@@ -1328,7 +1328,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Foldery ze zmianami mają w drzewie projektu kropkę w kolorze zmiany.\nPliki i foldery ignorowane przez Git mają przygaszone nazwy.\nWyszukiwanie pomija node_modules i pakiety Composera.\nDowolny folder można wykluczyć z wyszukiwania lub do niego włączyć w menu kontekstowym drzewa projektu.",
+		"notes": "Skróty w menu zmieniono na powszechne w środowiskach programistycznych, lista jest w Pomocy.\nDolny panel ma mniej sekcji i zachowuje ich tytuły w węższym oknie.\nUstawienia są krótsze.\nControl z literą w terminalu trafia do powłoki.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
