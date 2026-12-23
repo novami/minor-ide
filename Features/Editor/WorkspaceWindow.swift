@@ -302,18 +302,30 @@ final class WorkspaceWindow: NSObject {
 		return true
 	}
 
-	/// The close button of the window: every tab with unsaved changes asks first.
+	/// The files that ask before the whole window closes, each with a tab that shows it. A file in two
+	/// tabs of this window is in no other one, so it asks too, once.
+	var unsavedFiles: [(tab: DocumentWindow, file: FileDocument)] {
+		let editors = tabs.flatMap { $0.panes.map(\.editor) }
+		return tabs.reduce(into: []) { found, tab in
+			for file in tab.documents where tab.needsConfirm(file, closing: editors) && !found.contains(where: { $0.file === file }) {
+				found.append((tab, file))
+			}
+		}
+	}
+
+	/// The close button of the window: every file with unsaved changes asks first.
 	func shouldClose() -> Bool {
-		guard tabs.contains(where: \.asksBeforeClosing) else { return true }
-		func ask(_ remaining: ArraySlice<DocumentWindow>) {
-			guard let tab = remaining.first else { return window.close() }
-			guard tab.asksBeforeClosing else { return ask(remaining.dropFirst()) }
-			select(tab)
-			tab.confirmClose { ok in
+		let unsaved = unsavedFiles
+		guard !unsaved.isEmpty else { return true }
+		func ask(_ remaining: ArraySlice<(tab: DocumentWindow, file: FileDocument)>) {
+			guard let next = remaining.first else { return window.close() }
+			// Saved meanwhile, as when its tab was left.
+			guard unsavedFiles.contains(where: { $0.file === next.file }) else { return ask(remaining.dropFirst()) }
+			next.tab.confirmSave(next.file) { ok in
 				if ok { DispatchQueue.main.async { ask(remaining.dropFirst()) } }
 			}
 		}
-		ask(tabs[...])
+		ask(unsaved[...])
 		return false
 	}
 
