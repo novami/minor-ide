@@ -242,6 +242,19 @@ final class WorkspaceWindow: NSObject {
 		tab.panes.forEach { $0.editor.updateSize() }
 	}
 
+	/// Moves a tab to another place among the tabs.
+	func move(_ tab: DocumentWindow, to index: Int) {
+		guard let from = tabs.firstIndex(where: { $0 === tab }), tabs.indices.contains(index) else { return }
+		tabs.insert(tabs.remove(at: from), at: index)
+		NotificationCenter.default.post(name: .fileTabsDidChange, object: nil)
+	}
+
+	/// `documents` window by window, each in the order of its tabs.
+	static func inTabOrder(_ documents: [DocumentWindow]) -> [DocumentWindow] {
+		var seen = Set<ObjectIdentifier>()
+		return documents.filter { seen.insert(ObjectIdentifier($0.shell)).inserted }.flatMap(\.shell.tabs)
+	}
+
 	/// The tab `offset` places further, around the ends.
 	func selectTab(movedBy offset: Int) {
 		guard window.attachedSheet == nil, tabs.count > 1, let index = tabs.firstIndex(where: { $0 === current }) else { return }

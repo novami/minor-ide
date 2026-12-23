@@ -72,6 +72,48 @@ final class WorkspaceWindowTests: XCTestCase {
 		XCTAssertTrue(scroll.horizontalScroller?.isHidden ?? true)
 	}
 
+	func testDraggingMovesATab() throws {
+		let files = (0..<3).map { _ in tab() }
+		shell.select(files[0])
+		shell.window.setContentSize(NSSize(width: 1000, height: 600)) // two of the long names in a row
+		shell.tabStrip.reload()
+		shell.window.layoutIfNeeded()
+		let order = { self.shell.tabs.map { tab in files.firstIndex { $0 === tab } } }
+		let before = order()
+		let views = shell.tabStrip.subviews.filter { $0.menu != nil }
+			.sorted { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
+		XCTAssertEqual(views.count, 3)
+		let start = views[0].frame
+		func send(_ type: NSEvent.EventType, _ x: CGFloat, _ y: CGFloat? = nil) throws {
+			let place = shell.tabStrip.convert(NSPoint(x: x, y: y ?? start.midY), to: nil)
+			let event = try XCTUnwrap(NSEvent.mouseEvent(with: type, location: place, modifierFlags: [], timestamp: 0,
+			                                             windowNumber: shell.window.windowNumber, context: nil,
+			                                             eventNumber: 0, clickCount: 1, pressure: 1))
+			switch type {
+			case .leftMouseDown: views[0].mouseDown(with: event)
+			case .leftMouseDragged: views[0].mouseDragged(with: event)
+			default: views[0].mouseUp(with: event)
+			}
+		}
+		try send(.leftMouseDown, start.midX)
+		try send(.leftMouseDragged, start.midX + 3)
+		XCTAssertEqual(views[0].frame, start)
+		XCTAssertEqual(order(), before)
+		try send(.leftMouseDragged, start.midX + start.width)
+		XCTAssertEqual(order(), [before[1], before[0], before[2]])
+		// The last place is in the second row.
+		shell.window.layoutIfNeeded()
+		let last = views[2].frame
+		XCTAssertGreaterThan(last.minY, start.minY)
+		try send(.leftMouseDragged, last.midX, last.midY)
+		XCTAssertEqual(order(), [before[1], before[2], before[0]])
+		try send(.leftMouseUp, last.midX, last.midY)
+		shell.window.layoutIfNeeded()
+		XCTAssertEqual(views[0].frame, last)
+		// The next start opens the files in this order.
+		XCTAssertEqual(WorkspaceWindow.inTabOrder(files).map(ObjectIdentifier.init), shell.tabs.map(ObjectIdentifier.init))
+	}
+
 	func testClosingATabShowsItsNeighbour() {
 		let first = tab(), second = tab(), third = tab()
 		XCTAssertEqual(shell.tabs.count, 3)

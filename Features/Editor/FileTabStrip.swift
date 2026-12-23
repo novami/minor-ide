@@ -14,6 +14,8 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 	private static let gap: CGFloat = 4
 	private weak var owner: WorkspaceWindow?
 	private var tabs: [Tab] = []
+	/// The tab under a dragging mouse, which follows it instead of standing in its place.
+	private weak var dragged: Tab?
 	private lazy var height = heightAnchor.constraint(equalToConstant: 0)
 	private let separator = NSBox()
 
@@ -46,24 +48,60 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 			tabs.append(tab)
 		}
 		for (tab, file) in zip(tabs, shown) { tab.show(file, selected: file === owner?.current) }
+		if let dragged, !tabs.contains(dragged) { self.dragged = nil }
+		setAccessibilityChildren(tabs) // the subviews are not in the order of the tabs after a move
 		isHidden = shown.isEmpty
 		needsLayout = true
 	}
 
 	override func layout() {
 		super.layout()
+		let places = places(for: tabs)
+		for (tab, place) in zip(tabs, places) where tab !== dragged { tab.frame = place }
+		let needed = places.last.map { $0.maxY + Self.gap } ?? 0
+		separator.frame = NSRect(x: 0, y: needed - 1, width: bounds.width, height: 1)
+		if height.constant != needed { height.constant = needed }
+	}
+
+	/// Where `tabs` stand in this order, row by row.
+	private func places(for tabs: [Tab]) -> [NSRect] {
 		var origin = NSPoint(x: Self.gap, y: Self.gap)
-		for tab in tabs {
+		return tabs.map { tab in
 			let width = min(tab.width, bounds.width - 2 * Self.gap)
 			if origin.x > Self.gap, origin.x + width > bounds.width - Self.gap {
 				origin = NSPoint(x: Self.gap, y: origin.y + Self.rowHeight + Self.gap)
 			}
-			tab.frame = NSRect(x: origin.x, y: origin.y, width: width, height: Self.rowHeight)
-			origin.x += width + Self.gap
+			defer { origin.x += width + Self.gap }
+			return NSRect(x: origin.x, y: origin.y, width: width, height: Self.rowHeight)
 		}
-		let needed = tabs.isEmpty ? 0 : origin.y + Self.rowHeight + Self.gap
-		separator.frame = NSRect(x: 0, y: needed - 1, width: bounds.width, height: 1)
-		if height.constant != needed { height.constant = needed }
+	}
+
+	// MARK: Dragging
+
+	/// Moves `tab` with the mouse. The others make room at the place nearest to it.
+	private func drag(_ tab: Tab, to origin: NSPoint) {
+		guard let file = tab.file, let from = tabs.firstIndex(of: tab) else { return }
+		dragged = tab
+		tab.layer?.zPosition = 1
+		tab.setFrameOrigin(NSPoint(x: max(0, min(origin.x, bounds.width - tab.frame.width)),
+		                           y: max(0, min(origin.y, bounds.height - tab.frame.height))))
+		var others = tabs
+		others.remove(at: from)
+		// The nearest row first, then the nearest place in it.
+		let distances = tabs.indices.map { index in
+			let place = places(for: others[..<index] + [tab] + others[index...])[index]
+			return (abs(place.midY - tab.frame.midY), abs(place.midX - tab.frame.midX), index)
+		}
+		guard let to = distances.min(by: <)?.2, to != from else { return }
+		others.insert(tab, at: to)
+		tabs = others
+		owner?.move(file, to: to)
+	}
+
+	private func drop(_ tab: Tab) {
+		tab.layer?.zPosition = 0
+		dragged = nil
+		needsLayout = true
 	}
 
 	// MARK: Menu
@@ -113,6 +151,9 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		private var edited = false
 		private var hovered = false
 		private var gitKind: GitChange.Kind?
+		/// Where the mouse was pressed, in the tab.
+		private var grip: NSPoint?
+		private var dragging = false
 
 		/// The label, the button and the space around them.
 		var width: CGFloat { ceil(label.intrinsicContentSize.width) + 36 }
@@ -175,6 +216,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 			needsDisplay = true
 		}
 
+		override var isFlipped: Bool { true }
 		override var wantsUpdateLayer: Bool { true }
 
 		override func updateLayer() {
@@ -188,7 +230,26 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		override func mouseEntered(with event: NSEvent) { hovered = true; update() }
 		override func mouseExited(with event: NSEvent) { hovered = false; update() }
 
-		override func mouseDown(with event: NSEvent) { select() }
+		override func mouseDown(with event: NSEvent) {
+			grip = convert(event.locationInWindow, from: nil)
+			select()
+		}
+
+		override func mouseDragged(with event: NSEvent) {
+			guard let grip, let strip = superview as? FileTabStrip else { return }
+			let point = convert(event.locationInWindow, from: nil)
+			// A click with an unsteady hand moves nothing.
+			guard dragging || hypot(point.x - grip.x, point.y - grip.y) > 4 else { return }
+			dragging = true
+			strip.drag(self, to: NSPoint(x: frame.minX + point.x - grip.x, y: frame.minY + point.y - grip.y))
+		}
+
+		override func mouseUp(with event: NSEvent) {
+			grip = nil
+			guard dragging else { return }
+			dragging = false
+			(superview as? FileTabStrip)?.drop(self)
+		}
 
 		override func otherMouseDown(with event: NSEvent) {
 			guard event.buttonNumber == 2 else { return super.otherMouseDown(with: event) }
