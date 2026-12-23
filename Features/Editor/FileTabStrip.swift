@@ -145,7 +145,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 	/// the Git section.
 	private final class Tab: NSView {
 		private let label = NSTextField(labelWithString: "")
-		private let button = NSButton()
+		private let button = CloseButton()
 		private(set) weak var file: DocumentWindow?
 		/// What is shown of the file.
 		private struct Look: Equatable {
@@ -176,6 +176,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 			button.imagePosition = .imageOnly
 			button.target = self
 			button.action = #selector(closeClicked(_:))
+			button.pointedChanged = { [weak self] in self?.update() }
 			for view in [label, button] {
 				view.translatesAutoresizingMaskIntoConstraints = false
 				addSubview(view)
@@ -184,7 +185,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 				button.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
 				button.centerYAnchor.constraint(equalTo: centerYAnchor),
 				button.widthAnchor.constraint(equalToConstant: 16),
-				button.heightAnchor.constraint(equalToConstant: 14),
+				button.heightAnchor.constraint(equalToConstant: 16),
 				label.leadingAnchor.constraint(equalTo: button.trailingAnchor, constant: 4),
 				label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
 				label.centerYAnchor.constraint(equalTo: centerYAnchor),
@@ -219,7 +220,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 			let type = FileIcon.look(of: look.path ?? look.title)
 			button.image = NSImage.symbol(symbol ?? type.symbol, Strings.menu.close)
 			button.symbolConfiguration = .init(pointSize: symbol == nil ? 11 : 9, weight: symbol == nil ? .medium : .semibold)
-			button.contentTintColor = symbol == nil ? type.color : .secondaryLabelColor
+			button.contentTintColor = symbol == nil ? type.color : button.pointed ? .labelColor : .secondaryLabelColor
 			label.textColor = look.gitKind.map { GitPanel.look($0).2 } ?? (look.selected ? .labelColor : .secondaryLabelColor)
 			needsDisplay = true
 		}
@@ -282,6 +283,38 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		private func close() {
 			guard let file else { return }
 			file.shell.close([file])
+		}
+	}
+
+	/// The close button of a tab, filled under the mouse so it is clear that a click closes the tab.
+	private final class CloseButton: NSButton {
+		private(set) var pointed = false {
+			didSet {
+				needsDisplay = true
+				pointedChanged?()
+			}
+		}
+		var pointedChanged: (() -> Void)?
+
+		init() {
+			super.init(frame: .zero)
+			addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect],
+			                               owner: self))
+		}
+
+		@available(*, unavailable)
+		required init?(coder: NSCoder) { fatalError("not supported") }
+
+		// The tab has its own tracking area, so the events are not passed on to it.
+		override func mouseEntered(with event: NSEvent) { pointed = true }
+		override func mouseExited(with event: NSEvent) { pointed = false }
+
+		override func draw(_ dirtyRect: NSRect) {
+			if pointed {
+				NSColor.systemFill.setFill()
+				NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
+			}
+			super.draw(dirtyRect)
 		}
 	}
 }
