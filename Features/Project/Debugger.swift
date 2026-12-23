@@ -176,7 +176,7 @@ final class Debugger {
 				let relay = Relay()
 				let port: UInt16
 				if case .listen = run { port = UInt16(SettingsFile.load(SettingsFile.userURL)?.xdebugPort ?? 9003) } else { port = 0 }
-				let session = XdebugSession(port: port, mappings: mappings, launch: launch) { [weak owner = self] event in
+				let session = XdebugSession(port: port, mappings: mappings, stopsOnExceptions: store.stopsOnExceptions, launch: launch) { [weak owner = self] event in
 					relay.add(event) { events in
 						MainActor.assumeIsolated {
 							for event in events { owner?.handle(event, from: relay) }
@@ -190,8 +190,11 @@ final class Debugger {
 					let url = URL(fileURLWithPath: path)
 					breakpoints[url] = self.breakpoints(of: url)
 				}
+				let exceptions = store.stopsOnExceptions
 				try await session.start(breakpoints: breakpoints)
 				guard self.session === session else { return }
+				// Switched while the session was starting.
+				if exceptions != store.stopsOnExceptions { sendExceptions() }
 				// Listening keeps the waiting state its own event set.
 				if state == .starting, !isListening {
 					state = .running
@@ -255,8 +258,11 @@ final class Debugger {
 		}
 	}
 
+	/// Xdebug has no way to interrupt a running script.
+	var canPause: Bool { state == .running && !(session is XdebugSession) }
+
 	func pause() {
-		guard state == .running, let session else { return }
+		guard canPause, let session else { return }
 		// Delve stops the whole program, whichever goroutine is named.
 		Task { try? await session.pause(thread: 1) }
 	}
@@ -345,6 +351,32 @@ final class Debugger {
 		}
 	}
 
+	/// Whether PHP stops where an exception is thrown. A running script learns it at its next stop.
+	var stopsOnExceptions: Bool {
+		get { store.stopsOnExceptions }
+		set {
+			store.stopsOnExceptions = newValue
+			sendExceptions()
+		}
+	}
+
+	private func sendExceptions() {
+		guard let session = session as? XdebugSession else { return }
+		let stops = store.stopsOnExceptions, previous = sending
+		sending = Task {
+			await previous?.value
+			guard self.session === session else { return }
+			do { try await session.setStopsOnExceptions(stops) } catch {
+				guard self.session === session else { return }
+				write(Strings.debug.exceptionsRejected(message: Self.message(of: error)) + "\n")
+			}
+		}
+	}
+
+	private static func message(of error: Error) -> String {
+		(error as? XdebugSession.Failure)?.message ?? error.localizedDescription
+	}
+
 	private func report(_ rejected: [DelveSession.Rejected], in file: URL) {
 		for item in rejected {
 			write(Strings.debug.breakpointRejected(file: file.lastPathComponent, line: item.line, message: item.message) + "\n")
@@ -427,6 +459,20 @@ final class Debugger {
 			onChange?()
 			evaluateWatches()
 		}
+	}
+
+	/// Gives a variable of the stopped program the value of a PHP expression. Answers with what went wrong.
+	func setValue(_ value: String, of target: DebugValueTarget) async -> String? {
+		guard case .paused = state, let session = session as? XdebugSession else { return Strings.debug.noProgram }
+		let run = generation, index = selectedFrame
+		do { try await session.setValue(value, of: target) } catch { return Self.message(of: error) }
+		guard run == generation, selectedFrame == index, frames.indices.contains(index) else { return nil }
+		let found = (try? await session.variables(frame: frames[index].id)) ?? []
+		guard run == generation, selectedFrame == index else { return nil }
+		variables = found
+		onChange?()
+		evaluateWatches()
+		return nil
 	}
 
 	// MARK: Watches

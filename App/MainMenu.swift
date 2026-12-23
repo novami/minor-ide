@@ -213,6 +213,7 @@ enum MainMenu {
 			m.addItem(.separator())
 			m.item(Strings.debug.toggleBreakpoint, #selector(EditorView.toggleBreakpoint(_:)), functionKeyString(NSF8FunctionKey))
 			m.item(Strings.debug.condition, #selector(EditorView.editBreakpointCondition(_:)))
+			m.item(Strings.debug.stopOnExceptions, #selector(DocumentWindow.debugExceptions(_:)))
 			m.addItem(.separator())
 			let composer = m.item("Composer", nil)
 			let composerMenu = ComposerMenu()

@@ -114,6 +114,8 @@ nonisolated public enum DBGp {
 		public var type: String
 		public var className: String
 		public var value: String
+		/// The bytes of a string in the program, of which `value` may be only the start.
+		public var size: Int?
 		public var childCount: Int
 		public var pageSize: Int
 		public var children: [Property]
@@ -126,7 +128,7 @@ nonisolated public enum DBGp {
 		let text = node.children(named: "property").isEmpty ? node.text : ""
 		return Property(name: extended("name") ?? node["name"] ?? "", fullName: extended("fullname") ?? node["fullname"] ?? node["name"] ?? "",
 		                type: node["type"] ?? "", className: extended("classname") ?? node["classname"] ?? "",
-		                value: decoded(extended("value") ?? text, encoding: encoding),
+		                value: decoded(extended("value") ?? text, encoding: encoding), size: Int(node["size"] ?? ""),
 		                childCount: Int(node["numchildren"] ?? "") ?? 0, pageSize: Int(node["pagesize"] ?? "") ?? 0,
 		                children: node.children(named: "property").map(property))
 	}
@@ -149,6 +151,21 @@ nonisolated public enum DBGp {
 		case "resource": return "resource " + cut(property.value)
 		case "uninitialized": return "uninitialized"
 		default: return cut(property.value)
+		}
+	}
+
+	/// The value as PHP code. Empty for an array or object, and for a string that did not come whole.
+	public static func literal(_ property: Property) -> String {
+		switch property.type {
+		case "int", "float": return property.value
+		case "bool", "null": return shown(property)
+		case "string":
+			// Bytes that are not UTF-8 were replaced and would be written back changed.
+			guard property.value.utf8.count == property.size ?? -1, !property.value.contains("\u{FFFD}") else { return "" }
+			let escaped = property.value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
+			// The field has one line.
+			return escaped.contains(where: \.isNewline) ? "" : "'" + escaped + "'"
+		default: return ""
 		}
 	}
 

@@ -21,6 +21,7 @@
 <h2>Debugging PHP with Xdebug</h2>
 <p><b>Run › Debug File</b> (⌃D) starts the open PHP file under Xdebug 3 and stops at your breakpoints. It needs no settings in <code>php.ini</code> besides the loaded extension.</p>
 <p>For a request from a browser choose <b>Listen for Xdebug Connections</b> and reload the page. PHP then needs <code>xdebug.mode=debug</code> and connects to port 9003, or the one set as <code>xdebug_port</code> in <code>settings.json</code>. <b>Check Xdebug Setup…</b> shows what is missing and offers the settings to copy.</p>
+<p><b>Run › Stop on PHP Exceptions</b> also stops where an exception or an error is thrown, even one that the script catches. In a stopped script, double-click a variable or choose <b>Change Value…</b> in its context menu to give it the value of a PHP expression.</p>
 <p>With PHP in a container (<b>File › Toolchains…</b>) the script runs in the chosen service and its paths are matched to the project. A script that is running cannot be paused, only stopped at a breakpoint.</p>
 </main>
 </body>

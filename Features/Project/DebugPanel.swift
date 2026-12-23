@@ -19,6 +19,8 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	/// The watches, then the variables.
 	private var items: [Item] = []
 	private var shown: (watches: [DelveSession.Variable], variables: [DelveSession.Variable]) = ([], [])
+	/// What the user opened.
+	private var expanded: Set<[String]> = []
 	/// The console keeps the end of a long output.
 	private static let consoleLimit = 200_000
 
@@ -26,11 +28,14 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		let variable: DelveSession.Variable
 		/// The position among the watches, nil for a variable and for children.
 		let watch: Int?
+		/// The names from the top, which find the row again after a stop or a new value.
+		let path: [String]
 		var children: [Item]?
 		var isLoading = false
-		init(_ variable: DelveSession.Variable, watch: Int? = nil) {
+		init(_ variable: DelveSession.Variable, watch: Int? = nil, parent: Item? = nil) {
 			self.variable = variable
 			self.watch = watch
+			path = (parent?.path ?? [watch == nil ? "" : "watch"]) + [variable.name]
 		}
 	}
 
@@ -98,7 +103,10 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			MinorMetrics.list.apply(to: table)
 		}
 		variables.onDelete = { [weak self] in self?.removeWatch(nil) }
+		variables.target = self
+		variables.doubleAction = #selector(changeValue(_:))
 		let menu = NSMenu()
+		menu.addItem(withTitle: Strings.debug.changeValue, action: #selector(changeValue(_:)), keyEquivalent: "").target = self
 		menu.addItem(withTitle: Strings.debug.removeWatch, action: #selector(removeWatch(_:)), keyEquivalent: "").target = self
 		variables.menu = menu
 		watchField.keepOnOneLine()
@@ -176,7 +184,7 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		let title = isPaused ? Strings.debug.resume : Strings.debug.pause
 		resume.image = NSImage.symbol(isPaused ? "play.fill" : "pause.fill", title)
 		resume.toolTip = title
-		resume.isEnabled = isPaused || debugger.state == .running
+		resume.isEnabled = isPaused || debugger.canPause
 		for button in steps { button.isEnabled = isPaused }
 		stopButton.isEnabled = debugger.state != .idle
 		let old = status.stringValue
@@ -202,7 +210,12 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			shown = (debugger.watchValues, debugger.variables)
 			items = shown.watches.enumerated().map { Item($1, watch: $0) } + shown.variables.map { Item($0) }
 			variables.reloadData()
+			restoreExpanded(items)
 		}
+	}
+
+	private func restoreExpanded(_ list: [Item]) {
+		for item in list where item.variable.reference > 0 && expanded.contains(item.path) { variables.expandItem(item) }
 	}
 
 	private func append(_ text: String) {
@@ -246,7 +259,55 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		if let targetWatch { debugger.removeWatch(at: targetWatch) }
 	}
 
-	func validateMenuItem(_ menuItem: NSMenuItem) -> Bool { targetWatch != nil }
+	func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+		menuItem.action == #selector(changeValue(_:)) ? targetVariable != nil : targetWatch != nil
+	}
+
+	/// The variable whose value can be changed, under the mouse or selected.
+	private var targetVariable: DelveSession.Variable? {
+		guard case .paused = debugger.state else { return nil }
+		let row = variables.clickedRow >= 0 ? variables.clickedRow : variables.selectedRow
+		let variable = (variables.item(atRow: row) as? Item)?.variable
+		return variable?.target == nil ? nil : variable
+	}
+
+	@objc private func changeValue(_ sender: Any?) {
+		guard let variable = targetVariable, let target = variable.target else { return }
+		askValue(of: target, text: target.literal)
+	}
+
+	func askValue(of target: DebugValueTarget, text: String, problem: String? = nil) {
+		guard let window = view.window else { return }
+		let alert = NSAlert()
+		alert.messageText = Strings.debug.changeValueTitle(name: String(target.name.prefix(200)))
+		let field = NSTextField(string: text)
+		field.keepOnOneLine()
+		field.font = .monospacedSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+		field.setAccessibilityLabel(Strings.debug.value)
+		// The text and the field under it, as wide as each other.
+		alert.setWideText(problem ?? Strings.debug.changeValueDetail)
+		if let area = alert.accessoryView {
+			area.setFrameSize(NSSize(width: max(area.frame.width, 440), height: area.frame.height))
+			for view in area.subviews { view.setFrameOrigin(NSPoint(x: view.frame.minX, y: 34)) }
+			area.setFrameSize(NSSize(width: area.frame.width, height: area.frame.height + 34))
+			field.frame = NSRect(x: 4, y: 0, width: area.frame.width - 4, height: 24)
+			area.addSubview(field)
+		}
+		alert.addButton(withTitle: Strings.debug.changeValueButton)
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.window.initialFirstResponder = field
+		alert.beginSheetModal(for: window) { [weak self] response in
+			MainActor.assumeIsolated {
+				guard response == .alertFirstButtonReturn, let self else { return }
+				let value = field.stringValue.trimmingCharacters(in: .whitespaces)
+				guard !value.isEmpty else { return }
+				Task {
+					// Asked again with the reason, after this sheet is gone.
+					if let problem = await self.debugger.setValue(value, of: target) { self.askValue(of: target, text: value, problem: problem) }
+				}
+			}
+		}
+	}
 
 	@objc private func frameClicked(_ sender: Any?) {
 		if frames.clickedRow >= 0 { debugger.select(frame: frames.clickedRow) }
@@ -290,10 +351,19 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		item.isLoading = true
 		Task {
 			let children = await debugger.children(of: item.variable)
-			item.children = children.map { Item($0) }
+			item.children = children.map { Item($0, parent: item) }
 			item.isLoading = false
 			variables.reloadItem(item, reloadChildren: true)
+			restoreExpanded(item.children ?? [])
 		}
+	}
+
+	func outlineViewItemDidExpand(_ notification: Notification) {
+		if let item = notification.userInfo?["NSObject"] as? Item { expanded.insert(item.path) }
+	}
+
+	func outlineViewItemDidCollapse(_ notification: Notification) {
+		if let item = notification.userInfo?["NSObject"] as? Item { expanded.remove(item.path) }
 	}
 
 	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {

@@ -685,19 +685,22 @@ extension AppDelegate {
 				RunLoop.main.run(until: Date().addingTimeInterval(1))
 			}
 			// MINORIDE_FORMAT=1 formats the opened file and prints it, =setup saves the setup dialog as <png>-setup.png,
-			// =delete the Safe Delete and =inline the Inline Method dialog for the name at MINORIDE_CARET=<byte>, =constant, =property
+			// =value the one for a new value in the debugger, =delete the Safe Delete and =inline the Inline Method dialog for the name at MINORIDE_CARET=<byte>, =constant, =property
 			// and =parameter the one for the expression at MINORIDE_CARET=<from>-<to>.
 			if let mode = ProcessInfo.processInfo.environment["MINORIDE_FORMAT"], let doc = documents.last {
 				let introduced: [String: Selector] = [
 					"constant": #selector(DocumentWindow.extractConstant(_:)), "property": #selector(DocumentWindow.extractProperty(_:)),
 					"parameter": #selector(DocumentWindow.extractParameter(_:)),
 				]
-				if ["setup", "delete", "inline"].contains(mode) || introduced[mode] != nil {
+				if ["setup", "delete", "inline", "value"].contains(mode) || introduced[mode] != nil {
 					NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
 					try? doc.project?.setTrusted(true)
 				}
 				if mode == "setup" {
 					doc.setUpPHPFormatter(nil)
+				} else if mode == "value" {
+					doc.showDebugger()
+					doc.project?.debugPanel.askValue(of: DebugValueTarget(name: "$list['name']", context: 0, frame: 0, literal: "'Ann'"), text: "'Ann'")
 				} else if mode == "delete" || mode == "inline" {
 					let caret = ProcessInfo.processInfo.environment["MINORIDE_CARET"].flatMap(Int.init) ?? 0
 					doc.editor.reveal(caret..<caret)

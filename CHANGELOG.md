@@ -29,6 +29,9 @@ All notable changes are listed here.
 - The names of the sections in the bottom panel fill the first row before the rest goes to a second one.
 - The bottom panel has no arrow for hiding at its right end. The button at the left end of the status bar, there also with the panel hidden, does it.
 - Pin Enclosing Lines is gone, nothing covers the top of the text while scrolling. `sticky_lines` in settings.json is ignored.
+- Run › Stop on PHP Exceptions stops a script under Xdebug where an exception or an error is thrown, a caught one too. The choice is kept for the project.
+- Change Value… in the context menu of a variable in the Debug section, or a double click, gives a variable, an item of an array or a property the value of a PHP expression while the script is stopped.
+- Rows opened in the variables of the Debug section stay open after a step.
 - Fixed: Both sides of the comparison in the Git section scroll together, sideways too, and stay on the same lines at the end of the file.
 - Fixed: Stage and the space bar on several files in the Git section leave out those in conflict, which were marked as resolved. A file in conflict is staged only when it is the only one selected.
 - Fixed: Every search by file name kept some memory until the application quit.
@@ -43,6 +46,7 @@ All notable changes are listed here.
 - Fixed: The History window of a renamed file shows the changes made before the rename too.
 - Security: Text in an exported CSV that a spreadsheet would run as a formula starts with an apostrophe.
 - Security: The SQL history is private from the moment it is written.
+- Fixed: Pause is off while a PHP script runs, it did nothing because Xdebug cannot interrupt a script.
 
 ## 0.16.0 - 2026-12-23
 

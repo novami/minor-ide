@@ -214,7 +214,8 @@
 			"title": "Déboguer PHP avec Xdebug",
 			"p1": "<b>Exécuter › Déboguer le fichier</b> (⌃D) lance le fichier PHP ouvert avec Xdebug 3 et s’arrête à vos points d’arrêt. Dans <code>php.ini</code>, il suffit que l’extension soit chargée.",
 			"p2": "Pour une requête du navigateur, choisissez <b>Écouter les connexions Xdebug</b> et rechargez la page. PHP a alors besoin de <code>xdebug.mode=debug</code> et se connecte au port 9003, ou à celui défini par <code>xdebug_port</code> dans <code>settings.json</code>. <b>Vérifier la configuration de Xdebug…</b> montre ce qui manque et propose les réglages à copier.",
-			"p3": "Avec PHP dans un conteneur (<b>Fichier › Toolchains…</b>), le script s’exécute dans le service choisi et ses chemins sont associés au projet. Un script en cours ne peut pas être mis en pause, il s’arrête seulement à un point d’arrêt."
+			"p3": "Avec PHP dans un conteneur (<b>Fichier › Toolchains…</b>), le script s’exécute dans le service choisi et ses chemins sont associés au projet. Un script en cours ne peut pas être mis en pause, il s’arrête seulement à un point d’arrêt.",
+			"p4": "<b>Exécuter › S’arrêter sur les exceptions PHP</b> s’arrête aussi là où une exception ou une erreur est levée, même si le script l’intercepte. Dans un script arrêté, double-cliquez sur une variable ou choisissez <b>Modifier la valeur…</b> dans son menu contextuel, puis saisissez une expression PHP."
 		}
 	},
 	"code": {

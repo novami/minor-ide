@@ -214,7 +214,8 @@
 			"title": "Ladění PHP s Xdebugem",
 			"p1": "<b>Spustit › Ladit soubor</b> (⌃D) spustí otevřený soubor PHP s Xdebugem 3 a zastaví na vašich breakpointech. V <code>php.ini</code> stačí mít načtené rozšíření, další nastavení není potřeba.",
 			"p2": "Pro požadavek z prohlížeče zvolte <b>Naslouchat připojením Xdebugu</b> a načtěte stránku znovu. PHP pak potřebuje <code>xdebug.mode=debug</code> a připojuje se na port 9003, nebo na ten, který nastavíte jako <code>xdebug_port</code> v <code>settings.json</code>. <b>Zkontrolovat nastavení Xdebugu…</b> ukáže, co chybí, a nabídne nastavení ke zkopírování.",
-			"p3": "S PHP v kontejneru (<b>Soubor › Toolchainy…</b>) se skript spustí ve vybrané službě a jeho cesty se přiřadí k projektu. Běžící skript nejde pozastavit, zastaví se jen na breakpointu."
+			"p3": "S PHP v kontejneru (<b>Soubor › Toolchainy…</b>) se skript spustí ve vybrané službě a jeho cesty se přiřadí k projektu. Běžící skript nejde pozastavit, zastaví se jen na breakpointu.",
+			"p4": "<b>Spustit › Zastavit na výjimkách PHP</b> zastaví i tam, kde vznikne výjimka nebo chyba, i když ji skript zachytí. V zastaveném skriptu dvakrát klikněte na proměnnou nebo v její kontextové nabídce zvolte <b>Změnit hodnotu…</b> a zadejte výraz v PHP."
 		}
 	},
 	"code": {

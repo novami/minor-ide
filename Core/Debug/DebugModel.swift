@@ -31,10 +31,22 @@ nonisolated public struct DebugVariable: Sendable, Equatable {
 	public let value: String
 	/// Asks for the children; 0 without any.
 	public let reference: Int
+	/// Where a new value goes, nil when it cannot be changed.
+	public let target: DebugValueTarget?
 
-	public init(name: String, value: String, reference: Int) {
-		(self.name, self.value, self.reference) = (name, value, reference)
+	public init(name: String, value: String, reference: Int, target: DebugValueTarget? = nil) {
+		(self.name, self.value, self.reference, self.target) = (name, value, reference, target)
 	}
+}
+
+/// A variable, item or property of the stopped program that takes another value.
+nonisolated public struct DebugValueTarget: Sendable, Equatable {
+	/// As the program writes it, `$list['x']`.
+	public let name: String
+	public let context: Int
+	public let frame: Int
+	/// The present value as code to start editing from, empty when it is not known whole.
+	public let literal: String
 }
 
 /// A breakpoint the program did not set.

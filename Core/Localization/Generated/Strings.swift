@@ -399,12 +399,17 @@ nonisolated extension L10n {
 			"argumentsUnclosed": "A quote or a backslash is left open.",
 			"breakpointRejected": "Breakpoint at {file}:{line} was not set: {message}",
 			"cannotPause": "Xdebug cannot interrupt a running script.",
+			"changeValue": "Change Value…",
+			"changeValueButton": "Change",
+			"changeValueDetail": "A PHP expression, e.g. 5, 'text' or [1, 2].\nIt runs in the stopped script.",
+			"changeValueTitle": "New value of {name}",
 			"condition": "Breakpoint Condition…",
 			"conditionFailed": "Breakpoint condition failed: {message}",
 			"conditionHint": "Go expression, e.g. i > 10. Empty for none",
 			"conditionTitle": "Stop at line {line} when",
 			"connectionClosed": "Xdebug closed the connection.",
 			"ended": "The program ended.",
+			"exceptionsRejected": "Stopping on exceptions was not set: {message}",
 			"exited": "The program exited with status {status}.",
 			"failed": "Debugging did not start.",
 			"file": "Debug File",
@@ -432,6 +437,7 @@ nonisolated extension L10n {
 			"stepOut": "Step Out",
 			"stepOver": "Step Over",
 			"stop": "Stop Debugging",
+			"stopOnExceptions": "Stop on PHP Exceptions",
 			"stopped": "Debugging stopped.",
 			"testArgumentsDetail": "Flags of the test binary. To debug one case of a table, add its name to the pattern: ^TestName$/^case_name$ (spaces become underscores).",
 			"testArgumentsTitle": "Arguments of the tests in {folder}",
@@ -439,6 +445,7 @@ nonisolated extension L10n {
 			"testFile": "Debug Tests of This Package",
 			"toggleBreakpoint": "Toggle Breakpoint",
 			"value": "Value",
+			"valueRefused": "PHP did not accept the value. Check the syntax and the type.",
 			"variables": "Variables",
 			"waitingForXdebug": "Waiting for Xdebug on port {port}…",
 			"withArguments": "Debug with Arguments…",
@@ -1882,12 +1889,17 @@ nonisolated public enum Strings {
 		public static var argumentsUnclosed: String { L10n.string("debug.argumentsUnclosed") }
 		public static func breakpointRejected(file: some CustomStringConvertible, line: some CustomStringConvertible, message: some CustomStringConvertible) -> String { L10n.string("debug.breakpointRejected", ["file": .text(String(describing: file)), "line": .text(String(describing: line)), "message": .text(String(describing: message))]) }
 		public static var cannotPause: String { L10n.string("debug.cannotPause") }
+		public static var changeValue: String { L10n.string("debug.changeValue") }
+		public static var changeValueButton: String { L10n.string("debug.changeValueButton") }
+		public static var changeValueDetail: String { L10n.string("debug.changeValueDetail") }
+		public static func changeValueTitle(name: some CustomStringConvertible) -> String { L10n.string("debug.changeValueTitle", ["name": .text(String(describing: name))]) }
 		public static var condition: String { L10n.string("debug.condition") }
 		public static func conditionFailed(message: some CustomStringConvertible) -> String { L10n.string("debug.conditionFailed", ["message": .text(String(describing: message))]) }
 		public static var conditionHint: String { L10n.string("debug.conditionHint") }
 		public static func conditionTitle(line: some CustomStringConvertible) -> String { L10n.string("debug.conditionTitle", ["line": .text(String(describing: line))]) }
 		public static var connectionClosed: String { L10n.string("debug.connectionClosed") }
 		public static var ended: String { L10n.string("debug.ended") }
+		public static func exceptionsRejected(message: some CustomStringConvertible) -> String { L10n.string("debug.exceptionsRejected", ["message": .text(String(describing: message))]) }
 		public static func exited(status: some CustomStringConvertible) -> String { L10n.string("debug.exited", ["status": .text(String(describing: status))]) }
 		public static var failed: String { L10n.string("debug.failed") }
 		public static var file: String { L10n.string("debug.file") }
@@ -1915,6 +1927,7 @@ nonisolated public enum Strings {
 		public static var stepOut: String { L10n.string("debug.stepOut") }
 		public static var stepOver: String { L10n.string("debug.stepOver") }
 		public static var stop: String { L10n.string("debug.stop") }
+		public static var stopOnExceptions: String { L10n.string("debug.stopOnExceptions") }
 		public static var stopped: String { L10n.string("debug.stopped") }
 		public static var testArgumentsDetail: String { L10n.string("debug.testArgumentsDetail") }
 		public static func testArgumentsTitle(folder: some CustomStringConvertible) -> String { L10n.string("debug.testArgumentsTitle", ["folder": .text(String(describing: folder))]) }
@@ -1922,6 +1935,7 @@ nonisolated public enum Strings {
 		public static var testFile: String { L10n.string("debug.testFile") }
 		public static var toggleBreakpoint: String { L10n.string("debug.toggleBreakpoint") }
 		public static var value: String { L10n.string("debug.value") }
+		public static var valueRefused: String { L10n.string("debug.valueRefused") }
 		public static var variables: String { L10n.string("debug.variables") }
 		public static func waitingForXdebug(port: some CustomStringConvertible) -> String { L10n.string("debug.waitingForXdebug", ["port": .text(String(describing: port))]) }
 		public static var withArguments: String { L10n.string("debug.withArguments") }

@@ -5,7 +5,7 @@ import Foundation
 /// stays in memory until the app quits.
 @MainActor
 public struct BreakpointStore {
-	private static let linesKey = "Breakpoints", conditionsKey = "BreakpointConditions"
+	private static let linesKey = "Breakpoints", conditionsKey = "BreakpointConditions", exceptionsKey = "ExceptionBreakpoints"
 	/// Those conditions, by project, file and line.
 	private static var unsaved: [String: [String: [Int: String]]] = [:]
 	private let project: String
@@ -24,6 +24,15 @@ public struct BreakpointStore {
 				Breakpoint(line: line, condition: Self.unsaved[project]?[path]?[line] ?? conditions[path]?[String(line)] ?? "")
 			})
 		})
+	}
+
+	/// Whether PHP stops where an exception is thrown.
+	public var stopsOnExceptions: Bool {
+		get { (defaults.stringArray(forKey: Self.exceptionsKey) ?? []).contains(project) }
+		nonmutating set {
+			let others = (defaults.stringArray(forKey: Self.exceptionsKey) ?? []).filter { $0 != project }
+			defaults.set(newValue ? others + [project] : others, forKey: Self.exceptionsKey)
+		}
 	}
 
 	public func breakpoints(of file: URL) -> [Breakpoint] { all[file.standardizedFileURL.path] ?? [] }
