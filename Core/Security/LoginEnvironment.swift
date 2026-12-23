@@ -48,11 +48,18 @@ nonisolated public struct LoginEnvironment: Sendable, Equatable {
 	}
 
 	/// The full path of `tool` in this PATH, or nil.
-	public func which(_ tool: String) -> String? {
-		for dir in (values["PATH"] ?? "").split(separator: ":") where dir.hasPrefix("/") { // never "." or relative
-			let candidate = String(dir) + "/" + tool
-			if FileManager.default.isExecutableFile(atPath: candidate) { return candidate }
-		}
-		return nil
+	public func which(_ tool: String) -> String? { candidates(tool).first }
+
+	/// The first Git in this PATH that starts, or nil (call off the main thread). An old one for another
+	/// processor may be left in `/usr/local/bin`, before the one of the system.
+	public func workingGit(environment: [String: String]) -> String? {
+		candidates("git").first { ToolProcess.run($0, ["--version"], environment: environment, timeout: 5)?.status == 0 }
+	}
+
+	private func candidates(_ tool: String) -> [String] {
+		(values["PATH"] ?? "").split(separator: ":")
+			.filter { $0.hasPrefix("/") } // never "." or relative
+			.map { $0 + "/" + tool }
+			.filter { FileManager.default.isExecutableFile(atPath: $0) }
 	}
 }
