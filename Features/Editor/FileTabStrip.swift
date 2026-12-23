@@ -147,10 +147,16 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		private let label = NSTextField(labelWithString: "")
 		private let button = NSButton()
 		private(set) weak var file: DocumentWindow?
-		private var selected = false
-		private var edited = false
+		/// What is shown of the file.
+		private struct Look: Equatable {
+			var title = ""
+			var path: String?
+			var selected = false
+			var edited = false
+			var gitKind: GitChange.Kind?
+		}
+		private var look = Look()
 		private var hovered = false
-		private var gitKind: GitChange.Kind?
 		/// Where the mouse was pressed, in the tab.
 		private var grip: NSPoint?
 		private var dragging = false
@@ -194,25 +200,27 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 
 		func show(_ file: DocumentWindow, selected: Bool) {
 			self.file = file
-			self.selected = selected
-			edited = file.isEdited
-			label.stringValue = file.tabTitle
-			gitKind = file.document.text.gitKind
-			let state = gitKind.map { GitPanel.look($0).1 }
-			toolTip = [file.url?.path, state].compactMap(\.self).joined(separator: "\n")
-			setAccessibilityLabel([file.tabTitle, state].compactMap(\.self).joined(separator: ", "))
+			let new = Look(title: file.tabTitle, path: file.url?.path, selected: selected, edited: file.isEdited,
+			               gitKind: file.document.text.gitKind)
+			// A change of one tab comes to all of them.
+			guard new != look else { return }
+			look = new
+			label.stringValue = new.title
+			let state = new.gitKind.map { GitPanel.look($0).1 }
+			toolTip = [new.path, state].compactMap(\.self).joined(separator: "\n")
+			setAccessibilityLabel([new.title, state].compactMap(\.self).joined(separator: ", "))
 			setAccessibilityValue(selected)
 			update()
 		}
 
 		private func update() {
 			// The place of the close button shows the file's type, or a dot for unsaved changes.
-			let symbol = hovered ? "xmark" : edited ? "circle.fill" : nil
-			let type = FileIcon.look(of: file?.url?.lastPathComponent ?? file?.tabTitle ?? "")
+			let symbol = hovered ? "xmark" : look.edited ? "circle.fill" : nil
+			let type = FileIcon.look(of: look.path ?? look.title)
 			button.image = NSImage.symbol(symbol ?? type.symbol, Strings.menu.close)
 			button.symbolConfiguration = .init(pointSize: symbol == nil ? 11 : 9, weight: symbol == nil ? .medium : .semibold)
 			button.contentTintColor = symbol == nil ? type.color : .secondaryLabelColor
-			label.textColor = gitKind.map { GitPanel.look($0).2 } ?? (selected ? .labelColor : .secondaryLabelColor)
+			label.textColor = look.gitKind.map { GitPanel.look($0).2 } ?? (look.selected ? .labelColor : .secondaryLabelColor)
 			needsDisplay = true
 		}
 
@@ -221,10 +229,10 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 
 		override func updateLayer() {
 			// Each tab has its own outline, the one in front is filled more.
-			let color: NSColor = selected ? .unemphasizedSelectedContentBackgroundColor
+			let color: NSColor = look.selected ? .unemphasizedSelectedContentBackgroundColor
 				: hovered ? .tertiarySystemFill : .quinarySystemFill
 			layer?.backgroundColor = color.cgColor
-			layer?.borderColor = (selected ? NSColor.tertiaryLabelColor : .separatorColor).cgColor
+			layer?.borderColor = (look.selected ? NSColor.tertiaryLabelColor : .separatorColor).cgColor
 		}
 
 		override func mouseEntered(with event: NSEvent) { hovered = true; update() }

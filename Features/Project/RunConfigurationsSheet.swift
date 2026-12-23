@@ -427,6 +427,8 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate, NSTableViewDa
 					try await RunConfigurations.remove(last, project: project)
 					removed.removeLast()
 				}
+				// Cancel pressed meanwhile starts nothing.
+				guard panel.sheetParent != nil else { return }
 				close()
 				done()
 			} catch {
