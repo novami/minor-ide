@@ -14,6 +14,11 @@ final class MinorIDETests: XCTestCase {
         XCTAssertEqual(repository.split(separator: "/").count, 2, "Set UPDATE_REPOSITORY in Config/App.xcconfig")
     }
 
+    func testVerificationCodesAreNotOfferedInTheEditor() {
+        let key = "NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac"
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: key) as? Bool, true)
+    }
+
     func testGitTreeGroupsFoldersAndJoinsSingleChains() {
         func change(_ path: String, _ staging: GitChange.Staging = .none) -> GitChange {
             GitChange(path: path, original: nil, kind: .modified, staging: staging, isSubmodule: false)

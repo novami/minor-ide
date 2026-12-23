@@ -11,12 +11,14 @@ All notable changes are listed here.
 - The toolbar can be customized (View › Customize Toolbar…). Fetch is in the branch menu and Format Code in the Code menu, both can be put back into the toolbar.
 - The Navigate menu tells that Shift pressed twice opens Search Everywhere.
 - Add to Git in the context menu of the project tree adds a new file, or all new files of a folder, to the next commit. It is there only in a trusted project with a repository.
+- The bottom panel has no arrow for hiding at its right end. The button at the left end of the status bar, there also with the panel hidden, does it.
 - Pin Enclosing Lines is gone, nothing covers the top of the text while scrolling. `sticky_lines` in settings.json is ignored.
 - Fixed: Both sides of the comparison in the Git section scroll together, sideways too, and stay on the same lines at the end of the file.
 - Fixed: Every search by file name kept some memory until the application quit.
 - Fixed: The list of files and the PHP index could stay outdated after more changes than the system reports one by one.
 - Fixed: The first letters of the lines were hidden under the line numbers after a jump to a place in a file with lines longer than the window, and in a split editor.
 - Fixed: The name of a file in the project tree got the colour of its Git state only when its row was drawn anew.
+- Fixed: The system no longer offers verification codes from Messages and Mail in the editor.
 - Security: gopls can open only its own pages on this Mac and pkg.go.dev in the browser.
 - Security: Text in an exported CSV that a spreadsheet would run as a formula starts with an apostrophe.
 - Security: The SQL history is private from the moment it is written.

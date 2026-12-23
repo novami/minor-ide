@@ -24,6 +24,9 @@
 		<key>MallocSpaceEfficient</key>
 		<string>1</string>
 	</dict>
+	<!-- Codes from Messages and Mail are offered only to fields that ask for them, never in the editor. -->
+	<key>NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac</key>
+	<true/>
 	<key>MinorUpdateRepository</key>
 	<string>$(UPDATE_REPOSITORY)</string>
 </dict>
