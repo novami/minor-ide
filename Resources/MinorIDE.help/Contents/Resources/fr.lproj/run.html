@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Exécuter des programmes et des tests, enregistrer des configurations, déboguer Go et PHP.">
+<title>Exécution et débogage</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Accueil de l’aide</a></nav>
+<main>
+<h1>Exécution et débogage</h1>
+<h2>Exécuter un programme ou des tests</h2>
+<p>Tout ce qui figure sur cette page demande un projet approuvé. <b>Exécuter › Exécuter le fichier</b> (⌃R) lance le fichier PHP ou le paquet Go ouvert dans un onglet du terminal. <b>Exécuter les tests</b> (⌘U) lance tous les tests du projet (<code>go test</code>, PHPUnit, Nette Tester), <b>Tester ce fichier</b> (⌃⇧R) ceux du fichier ouvert. Les tests échoués figurent dans la section <b>Tests</b> du panneau inférieur. <b>Exécuter à nouveau</b> (⌃⌥R) répète la dernière exécution.</p>
+<h2>Configurations d’exécution</h2>
+<p><b>Exécuter › Configurations › Modifier les configurations…</b> enregistre une exécution sous un nom : un fichier PHP ou Go, des tests ou un script Composer, avec des arguments et des variables d’environnement. Choisissez-la dans le même menu pour la lancer. Maintenez ⌥ dans le menu pour déboguer ainsi un fichier PHP ou Go.</p>
+<p>Les configurations sont enregistrées dans <code>.minoride/local.json</code>, pour vous seul et hors de Git. Une variable dont le nom évoque un mot de passe ou un jeton va dans le Trousseau, sa case à cocher permet d’en décider autrement. Les arguments contenant un mot de passe sont refusés, car d’autres programmes peuvent les voir.</p>
+<h2><a name="debugging"></a>Déboguer Go</h2>
+<p>Dans un projet de confiance, <b>Exécuter › Déboguer le fichier</b> (⌃D) compile avec Delve le paquet d’un fichier Go et le lance. <b>Déboguer les tests de ce paquet</b> (⌃⇧D) fait de même avec ses tests. Cliquez sur un numéro de ligne ou choisissez <b>Activer/désactiver le point d’arrêt</b> (⌘F8) pour vous y arrêter. La section <b>Débogage</b> du panneau du bas permet d’avancer pas à pas dans le programme et affiche les cadres, les variables et la sortie. Le programme ne reçoit aucune saisie au clavier. Delve s’installe avec <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, et macOS peut demander une autorisation la première fois.</p>
+<h2>Déboguer PHP avec Xdebug</h2>
+<p><b>Exécuter › Déboguer le fichier</b> (⌃D) lance le fichier PHP ouvert avec Xdebug 3 et s’arrête à vos points d’arrêt. Dans <code>php.ini</code>, il suffit que l’extension soit chargée.</p>
+<p>Pour une requête du navigateur, choisissez <b>Écouter les connexions Xdebug</b> et rechargez la page. PHP a alors besoin de <code>xdebug.mode=debug</code> et se connecte au port 9003, ou à celui défini par <code>xdebug_port</code> dans <code>settings.json</code>. <b>Vérifier la configuration de Xdebug…</b> montre ce qui manque et propose les réglages à copier.</p>
+<p>Avec PHP dans un conteneur (<b>Fichier › Toolchains…</b>), le script s’exécute dans le service choisi et ses chemins sont associés au projet. Un script en cours ne peut pas être mis en pause, il s’arrête seulement à un point d’arrêt.</p>
+</main>
+</body>
+</html>

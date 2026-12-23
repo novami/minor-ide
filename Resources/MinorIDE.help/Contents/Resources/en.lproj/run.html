@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Run programs and tests, save run configurations and debug Go and PHP.">
+<title>Running and debugging</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Help home</a></nav>
+<main>
+<h1>Running and debugging</h1>
+<h2>Run a program or tests</h2>
+<p>Everything on this page needs a trusted project. <b>Run › Run File</b> (⌃R) starts the open PHP file or Go package in a tab of the terminal. <b>Run Tests</b> (⌘U) starts all tests of the project (<code>go test</code>, PHPUnit, Nette Tester), <b>Test This File</b> (⌃⇧R) those of the open file. Failed tests are listed in the <b>Tests</b> section of the bottom panel. <b>Run Again</b> (⌃⌥R) repeats the last run.</p>
+<h2>Run configurations</h2>
+<p><b>Run › Configurations › Edit Configurations…</b> saves a run under a name: a PHP or Go file, tests or a Composer script, with arguments and environment variables. Choose it in the same menu to run it. Hold ⌥ in the menu to debug a PHP or Go file with it.</p>
+<p>Configurations are stored in <code>.minoride/local.json</code>, for you only and outside Git. A variable named like a password or token goes to the Keychain, you can change that with its check box. Arguments with a password are refused, because other programs can see them.</p>
+<h2><a name="debugging"></a>Debugging Go</h2>
+<p>In a trusted project, <b>Run › Debug File</b> (⌃D) builds the package of a Go file with Delve and starts it. <b>Debug Tests of This Package</b> (⌃⇧D) does the same with its tests. Click a line number or choose <b>Toggle Breakpoint</b> (⌘F8) to stop there. The <b>Debug</b> section of the bottom panel steps through the program and shows frames, variables and output. The program gets no keyboard input. Delve is installed with <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS may ask for permission the first time.</p>
+<h2>Debugging PHP with Xdebug</h2>
+<p><b>Run › Debug File</b> (⌃D) starts the open PHP file under Xdebug 3 and stops at your breakpoints. It needs no settings in <code>php.ini</code> besides the loaded extension.</p>
+<p>For a request from a browser choose <b>Listen for Xdebug Connections</b> and reload the page. PHP then needs <code>xdebug.mode=debug</code> and connects to port 9003, or the one set as <code>xdebug_port</code> in <code>settings.json</code>. <b>Check Xdebug Setup…</b> shows what is missing and offers the settings to copy.</p>
+<p>With PHP in a container (<b>File › Toolchains…</b>) the script runs in the chosen service and its paths are matched to the project. A script that is running cannot be paused, only stopped at a breakpoint.</p>
+</main>
+</body>
+</html>

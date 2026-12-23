@@ -19,7 +19,11 @@
 			"li3": "<a href=\"find.html\">Find and replace</a> <span>Find bar, regular expressions and replacing</span>",
 			"li4": "<a href=\"format.html\">File format and settings</a> <span>Line endings, indentation, encoding, .editorconfig and settings.json</span>",
 			"li5": "<a href=\"shortcuts.html\">Keyboard shortcuts</a> <span>All shortcuts in one table</span>",
-			"li6": "<a href=\"support.html\">Feedback and support</a> <span>Report a bug, contribute, support the author</span>"
+			"li6": "<a href=\"support.html\">Feedback and support</a> <span>Report a bug, contribute, support the author</span>",
+			"li7": "<a href=\"run.html\">Running and debugging</a> <span>Run configurations, tests, Go and PHP debugging</span>",
+			"li8": "<a href=\"code.html\">Refactoring and hierarchy</a> <span>Extract, inline, move and delete PHP code, who calls what</span>",
+			"li9": "<a href=\"git.html\">Git</a> <span>Commit, stash, rebase and conflicts</span>",
+			"li10": "<a href=\"servers.html\">Servers</a> <span>Edit files on a server and upload changes</span>"
 		}
 	},
 	"projects": {
@@ -34,7 +38,8 @@
 		},
 		"tabs": {
 			"title": "Tabs",
-			"p1": "Files of a project open as tabs of one window. Switch tabs with ⌃Tab and ⌃⇧Tab. <b>File › Reopen Closed Tab</b> (⇧⌘T) brings back the last closed file. A dot in a tab’s close button means the window has unsaved changes."
+			"p1": "Files of a project open as tabs of one window. Switch tabs with ⌃Tab and ⌃⇧Tab. <b>File › Reopen Closed Tab</b> (⇧⌘T) brings back the last closed file. A dot in a tab’s close button means the file has unsaved changes.",
+			"p2": "Drag a tab to move it, also to another row. The order stays after a restart."
 		},
 		"theFileTree": {
 			"title": "The file tree",
@@ -71,10 +76,6 @@
 			"title": "Binary and large files",
 			"p1": "Binary files are not opened as text. You can view their bytes with <b>Show Hex</b> or preview them in the Finder. Files over 5 MB or with very long lines open without syntax colouring to stay fast. Files over 256 MB open read-only: you can read, search and copy, but not change them (the status bar shows <b>Read Only</b>).",
 			"p2": "In a trusted project that is a Git repository, the left end of the status bar shows the current branch (or the commit when no branch is checked out)."
-		},
-		"debuggingGo": {
-			"title": "Debugging Go",
-			"p1": "In a trusted project, <b>Run › Debug File</b> (⌃D) builds the package of a Go file with Delve and starts it. <b>Debug Tests of This Package</b> (⌃⇧D) does the same with its tests. Click a line number or choose <b>Toggle Breakpoint</b> (⌘F8) to stop there. The <b>Debug</b> section of the bottom panel steps through the program and shows frames, variables and output. The program gets no keyboard input. Delve is installed with <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS may ask for permission the first time."
 		},
 		"goLanguageServer": {
 			"title": "Go language server",
@@ -130,7 +131,7 @@
 		},
 		"splitEditor": {
 			"title": "Split editor",
-			"p1": "<b>View › Split Editor Side by Side</b> or <b>Top and Bottom</b> shows the file twice. Each part keeps its own cursor and scroll position. ⌥-click a file in the tree to show another file in the other part. ⌘W closes the focused part. The window title, saving and the Format menu follow the focused part."
+			"p1": "<b>View › Split Editor Side by Side</b> or <b>Top and Bottom</b> shows the file twice. Each part keeps its own cursor and scroll position. ⌥-click a file in the tree to show another file in the other part. ⌘W closes the focused part. The window title, saving and the Code menu follow the focused part."
 		},
 		"syntaxColouring": {
 			"title": "Syntax colouring",
@@ -150,6 +151,11 @@
 			"li4": "<b>Replace All</b> is a single step of Undo.",
 			"li5": "⇧⌘E uses the selection as the replacement. The <b>Edit</b> menu uses it as the search text, shared with other Mac apps.",
 			"p2": "Each window has its own search."
+		},
+		"project": {
+			"title": "Search the project",
+			"p1": "<b>Find in Project…</b> (⇧⌘F) searches the whole project, one folder or the open files, and can replace after a preview. A file mask such as <code>*.php, !tests/**</code> narrows it down. Press Shift twice to search names of files, symbols, commands and text at once.",
+			"p2": "Files ignored by Git, <code>node_modules</code> and Composer packages are left out. In a trusted project you can change that for a folder: Control-click it in the project tree and choose <b>Exclude From Search</b> or <b>Include in Search</b>. An excluded folder is also left out of Find Usages and Rename in PHP, so do not exclude code you use."
 		}
 	},
 	"format": {
@@ -170,13 +176,100 @@
 			"li1": "your settings: <b>MinorIDE › Settings…</b> (⌘,), tab <b>Formatting</b>, for all languages or one language (stored in <code>settings.json</code>, which <b>Open settings.json</b> shows).",
 			"li2": "the project: <code>.minoride/settings.json</code> in the project folder.",
 			"li3": "<code>.editorconfig</code> files.",
-			"p2": "Changes to any of these files apply to open files at once. An indented file keeps its own indentation, and a file whose format you changed in the Format menu keeps your choice.",
+			"p2": "Changes to any of these files apply to open files at once. An indented file keeps its own indentation, and a file whose format you changed in the Code menu keeps your choice.",
 			"p3": "If the text contains characters the file’s encoding can’t store (for example € in ISO-8859-2), MinorIDE asks before saving and offers to save the file in UTF-8 instead."
 		},
 		"tools": {
 			"title": "Tools",
 			"p1": "<b>MinorIDE › Settings…</b>, tab <b>Tools</b>, shows which external tools (git, go, gopls, php…) were found, with their versions, and how to install a missing one. MinorIDE finds them with the PATH of your login shell, so tools installed with Homebrew work even when MinorIDE is opened from the Finder.",
 			"p2": "Saving is atomic and keeps file permissions and symbolic links."
+		}
+	},
+	"run": {
+		"description": "Run programs and tests, save run configurations and debug Go and PHP.",
+		"title": "Running and debugging",
+		"nav": "Help home",
+		"h1": "Running and debugging",
+		"running": {
+			"title": "Run a program or tests",
+			"p1": "Everything on this page needs a trusted project. <b>Run › Run File</b> (⌃R) starts the open PHP file or Go package in a tab of the terminal. <b>Run Tests</b> (⌘U) starts all tests of the project (<code>go test</code>, PHPUnit, Nette Tester), <b>Test This File</b> (⌃⇧R) those of the open file. Failed tests are listed in the <b>Tests</b> section of the bottom panel. <b>Run Again</b> (⌃⌥R) repeats the last run."
+		},
+		"configurations": {
+			"title": "Run configurations",
+			"p1": "<b>Run › Configurations › Edit Configurations…</b> saves a run under a name: a PHP or Go file, tests or a Composer script, with arguments and environment variables. Choose it in the same menu to run it. Hold ⌥ in the menu to debug a PHP or Go file with it.",
+			"p2": "Configurations are stored in <code>.minoride/local.json</code>, for you only and outside Git. A variable named like a password or token goes to the Keychain, you can change that with its check box. Arguments with a password are refused, because other programs can see them."
+		},
+		"debuggingGo": {
+			"title": "Debugging Go",
+			"p1": "In a trusted project, <b>Run › Debug File</b> (⌃D) builds the package of a Go file with Delve and starts it. <b>Debug Tests of This Package</b> (⌃⇧D) does the same with its tests. Click a line number or choose <b>Toggle Breakpoint</b> (⌘F8) to stop there. The <b>Debug</b> section of the bottom panel steps through the program and shows frames, variables and output. The program gets no keyboard input. Delve is installed with <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS may ask for permission the first time."
+		},
+		"debuggingPHP": {
+			"title": "Debugging PHP with Xdebug",
+			"p1": "<b>Run › Debug File</b> (⌃D) starts the open PHP file under Xdebug 3 and stops at your breakpoints. It needs no settings in <code>php.ini</code> besides the loaded extension.",
+			"p2": "For a request from a browser choose <b>Listen for Xdebug Connections</b> and reload the page. PHP then needs <code>xdebug.mode=debug</code> and connects to port 9003, or the one set as <code>xdebug_port</code> in <code>settings.json</code>. <b>Check Xdebug Setup…</b> shows what is missing and offers the settings to copy.",
+			"p3": "With PHP in a container (<b>File › Toolchains…</b>) the script runs in the chosen service and its paths are matched to the project. A script that is running cannot be paused, only stopped at a breakpoint."
+		}
+	},
+	"code": {
+		"description": "Refactor PHP code safely and see who calls what.",
+		"title": "Refactoring and hierarchy",
+		"nav": "Help home",
+		"h1": "Refactoring and hierarchy",
+		"refactoring": {
+			"title": "Refactoring PHP",
+			"p1": "The <b>Refactor</b> menu changes PHP code without changing what it does. When that cannot be guaranteed, MinorIDE says why and leaves the code alone. Rename and quick actions are described in <a href=\"projects.html\">Files and projects</a>.",
+			"li1": "<b>Extract Method…</b> (⌥⌘M) moves the selected statements into a new method, <b>Extract Variable…</b> (⌥⌘V) the selected expression into a variable.",
+			"li2": "<b>Inline Variable</b> (⌥⌘N) does the opposite: it puts the value where the variable is used.",
+			"li3": "<b>Change Signature…</b> edits the parameters of a function or method and the calls that use it. <b>Move Class…</b> moves a class to another namespace, with its file and imports. Both show the changes first.",
+			"li4": "<b>Safe Delete…</b> looks for places that use a declaration before it removes it. Names put together while the program runs cannot be found."
+		},
+		"hierarchy": {
+			"title": "Call and type hierarchy",
+			"p1": "Put the caret in a PHP function or method and choose <b>Navigate › Call Hierarchy</b> (⌃⌥H). The <b>Hierarchy</b> section of the bottom panel shows its <b>Callers</b> and <b>Callees</b>. Expand a row to go a level deeper, double-click it to open the place. A call marked <i>Uncertain</i> has the same name, but its type is not known.",
+			"p2": "<b>Navigate › Type Hierarchy</b> (⌃H) shows the parents and descendants of a PHP class, interface or trait in the same section."
+		}
+	},
+	"git": {
+		"description": "Commit, push, stash, rebase and resolve conflicts.",
+		"title": "Git",
+		"nav": "Help home",
+		"h1": "Git",
+		"changes": {
+			"title": "Commit and push",
+			"p1": "In a trusted repository <b>Git › Show Changes</b> (⌘K) opens the Git section of the bottom panel. Tick the files to commit. The comparison next to them takes single changes or lines in or out, and its right side can be edited. New files are in a group of their own, you can also add them with <b>Add to Git</b> in the context menu of the project tree.",
+			"p2": "<b>Pull</b> (⌘T) only moves the branch forward and <b>Push</b> (⇧⌘K) never forces. Fetch, new branches and the commands of each branch (switch, merge, rebase, rename, delete) are in the branch menu in the toolbar."
+		},
+		"stash": {
+			"title": "Stash changes",
+			"p1": "<b>Git › Stash Changes…</b> puts your uncommitted changes aside, optionally with untracked files, and returns the files to the last commit. <b>Git › Stashes…</b> lists what you put aside: <b>Apply</b> brings the changes back and keeps the stash, <b>Pop</b> also removes it, <b>Drop</b> only removes it."
+		},
+		"rebase": {
+			"title": "Rebase",
+			"p1": "The submenu of a branch in the branch menu replays your current branch on top of it. <b>Git › Interactive Rebase…</b> rewrites the last commits: change their order, reword a message, join a commit with the one before it or leave it out.",
+			"p2": "When a rebase stops at a conflict, resolve it and choose <b>Continue Rebase</b> in the branch menu. <b>Abort Rebase</b> returns the branch to its state before. Rewriting commits that are already on the remote means a push is refused, MinorIDE warns you first."
+		},
+		"conflicts": {
+			"title": "Conflicts",
+			"p1": "Control-click a file with a conflict in the Git section and choose <b>Resolve Conflict…</b>. Both sides are next to each other with the result, take one, the other or both for each place, or edit the result. <b>Resolve and Stage</b> finishes the file."
+		}
+	},
+	"servers": {
+		"description": "Edit files on a server and upload the changes of a project.",
+		"title": "Servers",
+		"nav": "Help home",
+		"h1": "Servers",
+		"connecting": {
+			"title": "Connect to a server",
+			"p1": "Add an SSH or SFTP server in the <b>Server</b> section of the right panel (⌃⌘I). Passwords are kept in the Keychain, a key can come from your SSH configuration. Set the remote folder and the local folder that belongs to it. A server marked <b>Production Server</b> is shown in red and asks before every upload."
+		},
+		"editing": {
+			"title": "Edit a file on the server",
+			"p1": "Double-click a file or choose <b>Edit</b> in its context menu. ⌘S saves only a copy on this Mac, <b>Upload</b> in the bar above the editor sends it to the server. If the file changed on the server meanwhile, nothing is overwritten: a comparison opens with both changes put together and you decide."
+		},
+		"uploading": {
+			"title": "Upload project files",
+			"p1": "Open the server first. <b>File › Upload to Server…</b> sends the open file to its place on the server after a comparison. <b>Git › Upload Changed Files…</b> sends all changed files, the <b>History</b> window those of one commit. Files whose version on the server is not in Git are marked and compared first. Nothing is ever deleted on the server.",
+			"p2": "<b>Synchronize With Rsync…</b> in the context menu of a folder copies the whole folder in either direction. Use <b>Preview</b> first to see what would change. Only here can files at the destination be deleted, when you tick that option."
 		}
 	},
 	"shortcuts": {
@@ -261,7 +354,19 @@
 		"row35Action": "Continue",
 		"row35Shortcut": "⌥⌘R",
 		"row36Action": "Stop Debugging",
-		"row36Shortcut": "⌘F2"
+		"row36Shortcut": "⌘F2",
+		"row37Action": "Find in Project…",
+		"row37Shortcut": "⇧⌘F",
+		"row38Action": "Format Code",
+		"row38Shortcut": "⌥⌘L",
+		"row39Action": "Extract Method…, Extract Variable…, Inline Variable",
+		"row39Shortcut": "⌥⌘M, ⌥⌘V, ⌥⌘N",
+		"row40Action": "Type Hierarchy, Call Hierarchy",
+		"row40Shortcut": "⌃H, ⌃⌥H",
+		"row41Action": "Run Tests, Test This File, Run Again",
+		"row41Shortcut": "⌘U, ⌃⇧R, ⌃⌥R",
+		"row42Action": "Show Changes, Pull, Push",
+		"row42Shortcut": "⌘K, ⌘T, ⇧⌘K"
 	},
 	"support": {
 		"description": "Report a bug, suggest an idea, contribute code or support the author.",

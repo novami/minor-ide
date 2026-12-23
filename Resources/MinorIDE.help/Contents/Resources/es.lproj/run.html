@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ejecuta programas y pruebas, guarda configuraciones y depura Go y PHP.">
+<title>Ejecutar y depurar</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Inicio de la ayuda</a></nav>
+<main>
+<h1>Ejecutar y depurar</h1>
+<h2>Ejecutar un programa o pruebas</h2>
+<p>Todo lo de esta página requiere un proyecto de confianza. <b>Ejecutar › Ejecutar archivo</b> (⌃R) inicia el archivo PHP o el paquete Go abierto en una pestaña de la terminal. <b>Ejecutar pruebas</b> (⌘U) inicia todas las pruebas del proyecto (<code>go test</code>, PHPUnit, Nette Tester), <b>Probar este archivo</b> (⌃⇧R) las del archivo abierto. Las pruebas fallidas aparecen en la sección <b>Pruebas</b> del panel inferior. <b>Ejecutar de nuevo</b> (⌃⌥R) repite la última ejecución.</p>
+<h2>Configuraciones de ejecución</h2>
+<p><b>Ejecutar › Configuraciones › Editar configuraciones…</b> guarda una ejecución con un nombre: un archivo PHP o Go, pruebas o un script de Composer, con argumentos y variables de entorno. Elígela en el mismo menú para ejecutarla. Mantén ⌥ en el menú para depurar con ella un archivo PHP o Go.</p>
+<p>Las configuraciones se guardan en <code>.minoride/local.json</code>, solo para ti y fuera de Git. Una variable con nombre de contraseña o token va al llavero, puedes cambiarlo con su casilla. Los argumentos con una contraseña se rechazan, porque otros programas pueden verlos.</p>
+<h2><a name="debugging"></a>Depurar Go</h2>
+<p>En un proyecto de confianza, <b>Ejecutar › Depurar archivo</b> (⌃D) compila con Delve el paquete de un archivo de Go y lo inicia. <b>Depurar pruebas de este paquete</b> (⌃⇧D) hace lo mismo con sus pruebas. Haz clic en un número de línea o elige <b>Alternar punto de interrupción</b> (⌘F8) para detenerte allí. La sección <b>Depuración</b> del panel inferior avanza paso a paso por el programa y muestra marcos, variables y salida. El programa no recibe entrada de teclado. Delve se instala con <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, y macOS puede pedir permiso la primera vez.</p>
+<h2>Depurar PHP con Xdebug</h2>
+<p><b>Ejecutar › Depurar archivo</b> (⌃D) inicia el archivo PHP abierto con Xdebug 3 y se detiene en tus breakpoints. En <code>php.ini</code> basta con que la extensión esté cargada.</p>
+<p>Para una petición del navegador, elige <b>Escuchar conexiones de Xdebug</b> y recarga la página. PHP necesita entonces <code>xdebug.mode=debug</code> y se conecta al puerto 9003, o al definido como <code>xdebug_port</code> en <code>settings.json</code>. <b>Comprobar configuración de Xdebug…</b> muestra lo que falta y ofrece los ajustes para copiarlos.</p>
+<p>Con PHP en un contenedor (<b>Archivo › Toolchains…</b>), el script se ejecuta en el servicio elegido y sus rutas se asignan al proyecto. Un script en ejecución no se puede pausar, solo se detiene en un breakpoint.</p>
+</main>
+</body>
+</html>

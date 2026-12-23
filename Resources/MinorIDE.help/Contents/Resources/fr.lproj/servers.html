@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Modifier des fichiers sur un serveur et envoyer les changements d’un projet.">
+<title>Serveurs</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Accueil de l’aide</a></nav>
+<main>
+<h1>Serveurs</h1>
+<h2>Se connecter à un serveur</h2>
+<p>Ajoutez un serveur SSH ou SFTP dans la section <b>Serveur</b> du panneau droit (⌃⌘I). Les mots de passe sont dans le Trousseau, une clé peut venir de votre configuration SSH. Définissez le dossier distant et le dossier local correspondant. Un serveur marqué <b>Serveur de production</b> s’affiche en rouge et demande confirmation avant chaque envoi.</p>
+<h2>Modifier un fichier du serveur</h2>
+<p>Double-cliquez sur un fichier ou choisissez <b>Modifier</b> dans son menu contextuel. ⌘S n’enregistre qu’une copie sur ce Mac, <b>Envoyer</b> dans la barre au-dessus de l’éditeur l’envoie au serveur. Si le fichier y a changé entre-temps, rien n’est écrasé : une comparaison s’ouvre avec les deux changements réunis et vous décidez.</p>
+<h2>Envoyer les fichiers du projet</h2>
+<p>Ouvrez d’abord le serveur. <b>Fichier › Envoyer au serveur…</b> envoie le fichier ouvert à sa place sur le serveur après une comparaison. <b>Git › Envoyer les fichiers modifiés…</b> envoie tous les fichiers modifiés, la fenêtre <b>Historique</b> ceux d’un commit. Les fichiers dont la version du serveur n’est pas dans Git sont signalés et comparés d’abord. Rien n’est jamais supprimé sur le serveur.</p>
+<p><b>Synchroniser avec rsync…</b> dans le menu contextuel d’un dossier copie le dossier entier dans un sens ou dans l’autre. Utilisez d’abord <b>Aperçu</b> pour voir ce qui changerait. C’est le seul endroit où des fichiers de la destination peuvent être supprimés, si vous cochez cette option.</p>
+</main>
+</body>
+</html>

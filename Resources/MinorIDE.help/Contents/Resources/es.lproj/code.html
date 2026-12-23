@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Refactoriza código PHP con seguridad y mira quién llama a qué.">
+<title>Refactorización y jerarquía</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Inicio de la ayuda</a></nav>
+<main>
+<h1>Refactorización y jerarquía</h1>
+<h2>Refactorizar PHP</h2>
+<p>El menú <b>Refactorizar</b> cambia el código PHP sin cambiar lo que hace. Cuando no se puede garantizar, MinorIDE explica por qué y deja el código como está. El cambio de nombre y las acciones rápidas se describen en <a href="projects.html">Archivos y proyectos</a>.</p>
+<ul>
+<li><b>Extraer método…</b> (⌥⌘M) mueve las instrucciones seleccionadas a un método nuevo, <b>Extraer variable…</b> (⌥⌘V) la expresión seleccionada a una variable.</li>
+<li><b>Integrar variable</b> (⌥⌘N) hace lo contrario: pone el valor donde se usa la variable.</li>
+<li><b>Cambiar firma…</b> edita los parámetros de una función o un método y sus llamadas. <b>Mover clase…</b> mueve una clase a otro espacio de nombres, con su archivo y sus importaciones. Ambos muestran antes los cambios.</li>
+<li><b>Eliminar de forma segura…</b> busca los lugares que usan una declaración antes de eliminarla. Los nombres que se forman durante la ejecución no se pueden encontrar.</li>
+</ul>
+<h2>Jerarquía de llamadas y de tipos</h2>
+<p>Coloca el cursor en una función o un método PHP y elige <b>Navegar › Jerarquía de llamadas</b> (⌃⌥H). La sección <b>Jerarquía</b> del panel inferior muestra <b>Quién llama</b> y <b>A quién llama</b>. Expande una fila para bajar un nivel, haz doble clic para abrir el lugar. Una llamada marcada como <i>incierto</i> tiene el mismo nombre, pero su tipo no se conoce.</p>
+<p><b>Navegar › Jerarquía de tipos</b> (⌃H) muestra en la misma sección los ascendientes y descendientes de una clase, interfaz o trait de PHP.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Edit files on a server and upload the changes of a project.">
+<title>Servers</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Help home</a></nav>
+<main>
+<h1>Servers</h1>
+<h2>Connect to a server</h2>
+<p>Add an SSH or SFTP server in the <b>Server</b> section of the right panel (⌃⌘I). Passwords are kept in the Keychain, a key can come from your SSH configuration. Set the remote folder and the local folder that belongs to it. A server marked <b>Production Server</b> is shown in red and asks before every upload.</p>
+<h2>Edit a file on the server</h2>
+<p>Double-click a file or choose <b>Edit</b> in its context menu. ⌘S saves only a copy on this Mac, <b>Upload</b> in the bar above the editor sends it to the server. If the file changed on the server meanwhile, nothing is overwritten: a comparison opens with both changes put together and you decide.</p>
+<h2>Upload project files</h2>
+<p>Open the server first. <b>File › Upload to Server…</b> sends the open file to its place on the server after a comparison. <b>Git › Upload Changed Files…</b> sends all changed files, the <b>History</b> window those of one commit. Files whose version on the server is not in Git are marked and compared first. Nothing is ever deleted on the server.</p>
+<p><b>Synchronize With Rsync…</b> in the context menu of a folder copies the whole folder in either direction. Use <b>Preview</b> first to see what would change. Only here can files at the destination be deleted, when you tick that option.</p>
+</main>
+</body>
+</html>

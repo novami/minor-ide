@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Refactor PHP code safely and see who calls what.">
+<title>Refactoring and hierarchy</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Help home</a></nav>
+<main>
+<h1>Refactoring and hierarchy</h1>
+<h2>Refactoring PHP</h2>
+<p>The <b>Refactor</b> menu changes PHP code without changing what it does. When that cannot be guaranteed, MinorIDE says why and leaves the code alone. Rename and quick actions are described in <a href="projects.html">Files and projects</a>.</p>
+<ul>
+<li><b>Extract Method…</b> (⌥⌘M) moves the selected statements into a new method, <b>Extract Variable…</b> (⌥⌘V) the selected expression into a variable.</li>
+<li><b>Inline Variable</b> (⌥⌘N) does the opposite: it puts the value where the variable is used.</li>
+<li><b>Change Signature…</b> edits the parameters of a function or method and the calls that use it. <b>Move Class…</b> moves a class to another namespace, with its file and imports. Both show the changes first.</li>
+<li><b>Safe Delete…</b> looks for places that use a declaration before it removes it. Names put together while the program runs cannot be found.</li>
+</ul>
+<h2>Call and type hierarchy</h2>
+<p>Put the caret in a PHP function or method and choose <b>Navigate › Call Hierarchy</b> (⌃⌥H). The <b>Hierarchy</b> section of the bottom panel shows its <b>Callers</b> and <b>Callees</b>. Expand a row to go a level deeper, double-click it to open the place. A call marked <i>Uncertain</i> has the same name, but its type is not known.</p>
+<p><b>Navigate › Type Hierarchy</b> (⌃H) shows the parents and descendants of a PHP class, interface or trait in the same section.</p>
+</main>
+</body>
+</html>

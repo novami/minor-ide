@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Edycja plików na serwerze i przesyłanie zmian projektu.">
+<title>Serwery</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Strona główna pomocy</a></nav>
+<main>
+<h1>Serwery</h1>
+<h2>Łączenie z serwerem</h2>
+<p>Serwer SSH lub SFTP dodasz w sekcji <b>Serwer</b> prawego panelu (⌃⌘I). Hasła są w Pęku kluczy, a klucz może pochodzić z Twojej konfiguracji SSH. Ustaw folder zdalny i odpowiadający mu folder lokalny. Serwer oznaczony jako <b>Serwer produkcyjny</b> jest czerwony i pyta przed każdym przesłaniem.</p>
+<h2>Edycja pliku na serwerze</h2>
+<p>Kliknij plik dwukrotnie lub wybierz <b>Edytuj</b> w jego menu kontekstowym. ⌘S zapisuje tylko kopię na tym Macu, a <b>Prześlij</b> na pasku nad edytorem wysyła ją na serwer. Jeśli plik zmienił się tam w międzyczasie, nic nie zostanie nadpisane: otworzy się porównanie z połączonymi zmianami i decyzja należy do Ciebie.</p>
+<h2>Przesyłanie plików projektu</h2>
+<p>Najpierw otwórz serwer. <b>Plik › Prześlij na serwer…</b> po porównaniu wysyła otwarty plik w jego miejsce na serwerze. <b>Git › Prześlij zmienione pliki…</b> wysyła wszystkie zmienione pliki, a okno <b>Historia</b> pliki jednego commita. Pliki, których wersji z serwera nie ma w Gicie, są oznaczone i najpierw porównywane. Na serwerze nigdy nic nie jest usuwane.</p>
+<p><b>Synchronizuj przez rsync…</b> w menu kontekstowym folderu kopiuje cały folder w jedną lub drugą stronę. Najpierw użyj <b>Podgląd</b>, aby zobaczyć, co by się zmieniło. Tylko tutaj można usuwać pliki w miejscu docelowym, gdy zaznaczysz tę opcję.</p>
+</main>
+</body>
+</html>

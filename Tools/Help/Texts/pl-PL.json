@@ -20,7 +20,11 @@
 			"li3": "<a href=\"find.html\">Znajdowanie i zamiana</a> <span>Pasek wyszukiwania, wyrażenia regularne i zamiana</span>",
 			"li4": "<a href=\"format.html\">Format pliku i ustawienia</a> <span>Zakończenia wierszy, wcięcia, kodowanie, .editorconfig i settings.json</span>",
 			"li5": "<a href=\"shortcuts.html\">Skróty klawiszowe</a> <span>Wszystkie skróty w jednej tabeli</span>",
-			"li6": "<a href=\"support.html\">Opinie i wsparcie</a> <span>Zgłoś błąd, dołóż się do kodu, wesprzyj autora</span>"
+			"li6": "<a href=\"support.html\">Opinie i wsparcie</a> <span>Zgłoś błąd, dołóż się do kodu, wesprzyj autora</span>",
+			"li7": "<a href=\"run.html\">Uruchamianie i debugowanie</a> <span>Konfiguracje, testy, debugowanie Go i PHP</span>",
+			"li8": "<a href=\"code.html\">Refaktoryzacja i hierarchia</a> <span>Wyodrębnianie, wstawianie, przenoszenie i usuwanie kodu PHP, kto co wywołuje</span>",
+			"li9": "<a href=\"git.html\">Git</a> <span>Commit, stash, rebase i konflikty</span>",
+			"li10": "<a href=\"servers.html\">Serwery</a> <span>Edycja plików na serwerze i przesyłanie zmian</span>"
 		}
 	},
 	"projects": {
@@ -35,7 +39,8 @@
 		},
 		"tabs": {
 			"title": "Karty",
-			"p1": "Pliki projektu otwierają się jako karty jednego okna. Karty przełączasz skrótami ⌃Tab i ⌃⇧Tab. <b>Plik › Otwórz ponownie zamkniętą kartę</b> (⇧⌘T) przywraca ostatnio zamknięty plik. Kropka w przycisku zamykania karty oznacza, że okno ma niezapisane zmiany."
+			"p1": "Pliki projektu otwierają się jako karty jednego okna. Karty przełączasz skrótami ⌃Tab i ⌃⇧Tab. <b>Plik › Otwórz ponownie zamkniętą kartę</b> (⇧⌘T) przywraca ostatnio zamknięty plik. Kropka w przycisku zamykania karty oznacza, że plik ma niezapisane zmiany.",
+			"p2": "Przeciągnij kartę, aby ją przenieść, także do innego wiersza. Kolejność zostaje po ponownym uruchomieniu."
 		},
 		"theFileTree": {
 			"title": "Drzewo plików",
@@ -72,10 +77,6 @@
 			"title": "Pliki binarne i duże",
 			"p1": "Pliki binarne nie są otwierane jako tekst. Ich bajty obejrzysz przez <b>Pokaż jako hex</b> albo podejrzysz je w Finderze. Pliki większe niż 5 MB lub z bardzo długimi wierszami otwierają się bez kolorowania składni, aby pozostać szybkimi. Pliki większe niż 256 MB otwierają się tylko do odczytu: możesz je czytać, przeszukiwać i kopiować, ale nie zmieniać (pasek stanu pokazuje <b>Tylko do odczytu</b>).",
 			"p2": "W zaufanym projekcie będącym repozytorium Git lewy koniec paska stanu pokazuje bieżącą gałąź (albo commit, gdy żadna gałąź nie jest wybrana)."
-		},
-		"debuggingGo": {
-			"title": "Debugowanie Go",
-			"p1": "W zaufanym projekcie <b>Uruchom › Debuguj plik</b> (⌃D) buduje pakiet pliku Go za pomocą Delve i go uruchamia. <b>Debuguj testy tego pakietu</b> (⌃⇧D) robi to samo z jego testami. Kliknij numer wiersza lub wybierz <b>Przełącz punkt przerwania</b> (⌘F8), aby się tam zatrzymać. Sekcja <b>Debugowanie</b> dolnego panelu wykonuje program krok po kroku i pokazuje ramki, zmienne i wyjście. Program nie otrzymuje wejścia z klawiatury. Delve instaluje się poleceniem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, przy pierwszym użyciu macOS może poprosić o zgodę."
 		},
 		"goLanguageServer": {
 			"title": "Serwer języka Go",
@@ -131,7 +132,7 @@
 		},
 		"splitEditor": {
 			"title": "Podział edytora",
-			"p1": "<b>Widok › Podziel edytor obok siebie</b> lub <b>góra i dół</b> pokazuje plik dwa razy. Każda część zachowuje własny kursor i położenie przewijania. Kliknięcie pliku w drzewie z ⌥ pokazuje inny plik w drugiej części. ⌘W zamyka część z fokusem. Tytuł okna, zapis i menu Format podążają za częścią z fokusem."
+			"p1": "<b>Widok › Podziel edytor obok siebie</b> lub <b>góra i dół</b> pokazuje plik dwa razy. Każda część zachowuje własny kursor i położenie przewijania. Kliknięcie pliku w drzewie z ⌥ pokazuje inny plik w drugiej części. ⌘W zamyka część z fokusem. Tytuł okna, zapis i menu Kod podążają za częścią z fokusem."
 		},
 		"syntaxColouring": {
 			"title": "Kolorowanie składni",
@@ -151,6 +152,11 @@
 			"li4": "<b>Zamień wszystkie</b> to jeden krok cofania.",
 			"li5": "⇧⌘E używa zaznaczenia jako zamiennika. Z menu <b>Edycja</b> można użyć go jako szukanego tekstu, współdzielonego z innymi aplikacjami Maca.",
 			"p2": "Każde okno ma własne wyszukiwanie."
+		},
+		"project": {
+			"title": "Wyszukiwanie w projekcie",
+			"p1": "<b>Znajdź w projekcie…</b> (⇧⌘F) przeszukuje cały projekt, jeden folder lub otwarte pliki i po podglądzie potrafi zamieniać. Maska plików, na przykład <code>*.php, !tests/**</code>, zawęża wyszukiwanie. Naciśnij dwukrotnie Shift, aby szukać naraz w nazwach plików, symbolach, poleceniach i tekście.",
+			"p2": "Pomijane są pliki ignorowane przez Git, <code>node_modules</code> i pakiety Composera. W zaufanym projekcie zmienisz to dla folderu: kliknij go z Control w drzewie projektu i wybierz <b>Wyklucz z wyszukiwania</b> lub <b>Uwzględnij w wyszukiwaniu</b>. Wykluczony folder pomija też wyszukiwanie użyć i zmiana nazwy w PHP, więc nie wykluczaj kodu, którego używasz."
 		}
 	},
 	"format": {
@@ -171,13 +177,100 @@
 			"li1": "Twoich ustawieniach: <b>MinorIDE › Ustawienia…</b> (⌘,), karta <b>Formatowanie</b>, dla wszystkich języków lub jednego (zapisane w <code>settings.json</code>, który pokazuje <b>Otwórz settings.json</b>).",
 			"li2": "projekcie: <code>.minoride/settings.json</code> w folderze projektu.",
 			"li3": "plikach <code>.editorconfig</code>.",
-			"p2": "Zmiany w tych plikach od razu działają na otwarte pliki. Plik z wcięciami zachowuje własne, a plik, którego format zmieniono w menu Format, zachowuje ten wybór.",
+			"p2": "Zmiany w tych plikach od razu działają na otwarte pliki. Plik z wcięciami zachowuje własne, a plik, którego format zmieniono w menu Kod, zachowuje ten wybór.",
 			"p3": "Jeśli tekst zawiera znaki, których kodowanie pliku nie potrafi zapisać (na przykład € w ISO-8859-2), MinorIDE pyta przed zapisem i proponuje zapisanie pliku w UTF-8."
 		},
 		"tools": {
 			"title": "Narzędzia",
 			"p1": "<b>MinorIDE › Ustawienia…</b>, karta <b>Narzędzia</b>, pokazuje, które zewnętrzne narzędzia (git, go, gopls, php…) znaleziono, z ich wersjami, i jak zainstalować brakujące. MinorIDE znajduje je według PATH Twojej powłoki logowania, więc narzędzia zainstalowane przez Homebrew działają, nawet gdy MinorIDE otworzysz z Findera.",
 			"p2": "Zapis jest atomowy i zachowuje uprawnienia plików oraz dowiązania symboliczne."
+		}
+	},
+	"run": {
+		"description": "Uruchamianie programów i testów, konfiguracje uruchamiania oraz debugowanie Go i PHP.",
+		"title": "Uruchamianie i debugowanie",
+		"nav": "Strona główna pomocy",
+		"h1": "Uruchamianie i debugowanie",
+		"running": {
+			"title": "Uruchamianie programu lub testów",
+			"p1": "Wszystko na tej stronie wymaga zaufanego projektu. <b>Uruchom › Uruchom plik</b> (⌃R) uruchamia otwarty plik PHP lub pakiet Go w karcie terminala. <b>Uruchom testy</b> (⌘U) uruchamia wszystkie testy projektu (<code>go test</code>, PHPUnit, Nette Tester), a <b>Testuj ten plik</b> (⌃⇧R) testy otwartego pliku. Nieudane testy wymienia sekcja <b>Testy</b> w dolnym panelu. <b>Uruchom ponownie</b> (⌃⌥R) powtarza ostatnie uruchomienie."
+		},
+		"configurations": {
+			"title": "Konfiguracje uruchamiania",
+			"p1": "<b>Uruchom › Konfiguracje › Edytuj konfiguracje…</b> zapisuje uruchomienie pod nazwą: plik PHP lub Go, testy albo skrypt Composera, z argumentami i zmiennymi środowiskowymi. Aby je uruchomić, wybierz je w tym samym menu. Przytrzymaj ⌥ w menu, aby debugować z nim plik PHP lub Go.",
+			"p2": "Konfiguracje są zapisywane w <code>.minoride/local.json</code>, tylko dla Ciebie i poza Gitem. Zmienna o nazwie przypominającej hasło lub token trafia do Pęku kluczy, zmienisz to jej polem wyboru. Argumenty z hasłem są odrzucane, bo widzą je inne programy."
+		},
+		"debuggingGo": {
+			"title": "Debugowanie Go",
+			"p1": "W zaufanym projekcie <b>Uruchom › Debuguj plik</b> (⌃D) buduje pakiet pliku Go za pomocą Delve i go uruchamia. <b>Debuguj testy tego pakietu</b> (⌃⇧D) robi to samo z jego testami. Kliknij numer wiersza lub wybierz <b>Przełącz punkt przerwania</b> (⌘F8), aby się tam zatrzymać. Sekcja <b>Debugowanie</b> dolnego panelu wykonuje program krok po kroku i pokazuje ramki, zmienne i wyjście. Program nie otrzymuje wejścia z klawiatury. Delve instaluje się poleceniem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, przy pierwszym użyciu macOS może poprosić o zgodę."
+		},
+		"debuggingPHP": {
+			"title": "Debugowanie PHP z Xdebugiem",
+			"p1": "<b>Uruchom › Debuguj plik</b> (⌃D) uruchamia otwarty plik PHP z Xdebugiem 3 i zatrzymuje się na Twoich breakpointach. W <code>php.ini</code> wystarczy załadowane rozszerzenie.",
+			"p2": "Dla żądania z przeglądarki wybierz <b>Nasłuchuj połączeń Xdebug</b> i odśwież stronę. PHP potrzebuje wtedy <code>xdebug.mode=debug</code> i łączy się z portem 9003 lub z tym, który ustawisz jako <code>xdebug_port</code> w <code>settings.json</code>. <b>Sprawdź konfigurację Xdebug…</b> pokazuje, czego brakuje, i podaje ustawienia do skopiowania.",
+			"p3": "Z PHP w kontenerze (<b>Plik › Toolchainy…</b>) skrypt działa w wybranej usłudze, a jego ścieżki są dopasowane do projektu. Działającego skryptu nie można wstrzymać, zatrzymuje się tylko na breakpoincie."
+		}
+	},
+	"code": {
+		"description": "Bezpieczna refaktoryzacja kodu PHP i podgląd, kto co wywołuje.",
+		"title": "Refaktoryzacja i hierarchia",
+		"nav": "Strona główna pomocy",
+		"h1": "Refaktoryzacja i hierarchia",
+		"refactoring": {
+			"title": "Refaktoryzacja PHP",
+			"p1": "Menu <b>Refaktoryzacja</b> zmienia kod PHP bez zmiany jego działania. Gdy nie można tego zagwarantować, MinorIDE podaje powód i zostawia kod bez zmian. Zmianę nazwy i szybkie akcje opisuje strona <a href=\"projects.html\">Pliki i projekty</a>.",
+			"li1": "<b>Wyodrębnij metodę…</b> (⌥⌘M) przenosi zaznaczone instrukcje do nowej metody, a <b>Wyodrębnij zmienną…</b> (⌥⌘V) zaznaczone wyrażenie do zmiennej.",
+			"li2": "<b>Wstaw wartość zmiennej</b> (⌥⌘N) robi odwrotnie: wstawia wartość tam, gdzie używana jest zmienna.",
+			"li3": "<b>Zmień sygnaturę…</b> zmienia parametry funkcji lub metody i jej wywołania. <b>Przenieś klasę…</b> przenosi klasę do innej przestrzeni nazw, razem z plikiem i importami. Oba polecenia najpierw pokazują zmiany.",
+			"li4": "<b>Usuń bezpiecznie…</b> przed usunięciem deklaracji szuka miejsc, które jej używają. Nazw składanych w trakcie działania programu nie da się znaleźć."
+		},
+		"hierarchy": {
+			"title": "Hierarchia wywołań i typów",
+			"p1": "Umieść kursor w funkcji lub metodzie PHP i wybierz <b>Nawigacja › Hierarchia wywołań</b> (⌃⌥H). Sekcja <b>Hierarchia</b> w dolnym panelu pokaże <b>Wywołujący</b> i <b>Wywoływane</b>. Rozwiń wiersz, aby zejść poziom niżej, kliknij dwukrotnie, aby otworzyć miejsce. Wywołanie oznaczone <i>niepewne</i> ma tę samą nazwę, ale jego typ nie jest znany.",
+			"p2": "<b>Nawigacja › Hierarchia typów</b> (⌃H) pokazuje w tej samej sekcji przodków i potomków klasy, interfejsu lub traitu PHP."
+		}
+	},
+	"git": {
+		"description": "Commit, push, stash, rebase i rozwiązywanie konfliktów.",
+		"title": "Git",
+		"nav": "Strona główna pomocy",
+		"h1": "Git",
+		"changes": {
+			"title": "Commit i push",
+			"p1": "W zaufanym repozytorium <b>Git › Pokaż zmiany</b> (⌘K) otwiera sekcję Git w dolnym panelu. Zaznacz pliki do commita. W porównaniu obok dołączysz lub pominiesz pojedyncze zmiany i wiersze, a jego prawą stronę można edytować. Nowe pliki mają własną grupę, dodasz je też poleceniem <b>Add to Git</b> w menu kontekstowym drzewa projektu.",
+			"p2": "<b>Pull</b> (⌘T) tylko przesuwa gałąź do przodu, a <b>Push</b> (⇧⌘K) nigdy niczego nie wymusza. Fetch, nowe gałęzie i polecenia każdej gałęzi (przełączenie, merge, rebase, zmiana nazwy, usunięcie) są w menu gałęzi na pasku narzędzi."
+		},
+		"stash": {
+			"title": "Odkładanie zmian (stash)",
+			"p1": "<b>Git › Odłóż zmiany…</b> odkłada niezatwierdzone zmiany, opcjonalnie z plikami nieśledzonymi, i przywraca pliki do ostatniego commita. <b>Git › Stashe…</b> pokazuje, co odłożono: <b>Zastosuj</b> przywraca zmiany i zostawia stash, <b>Zastosuj i usuń</b> także go usuwa, a <b>Usuń</b> tylko go usuwa."
+		},
+		"rebase": {
+			"title": "Rebase",
+			"p1": "Podmenu gałęzi w menu gałęzi odtwarza bieżącą gałąź na jej końcu. <b>Git › Interaktywny rebase…</b> przepisuje ostatnie commity: zmienisz ich kolejność, poprawisz wiadomość, połączysz commit z poprzednim lub go pominiesz.",
+			"p2": "Gdy rebase zatrzyma się na konflikcie, rozwiąż go i wybierz <b>Kontynuuj rebase</b> w menu gałęzi. <b>Przerwij rebase</b> przywraca wcześniejszy stan gałęzi. Po przepisaniu commitów, które są już w repozytorium zdalnym, push zostanie odrzucony, MinorIDE ostrzega o tym wcześniej."
+		},
+		"conflicts": {
+			"title": "Konflikty",
+			"p1": "Kliknij z Control plik z konfliktem w sekcji Git i wybierz <b>Rozwiąż konflikt…</b>. Obie strony są obok wyniku, w każdym miejscu weź jedną, drugą lub obie albo edytuj wynik. <b>Rozwiąż i dodaj</b> kończy pracę z plikiem."
+		}
+	},
+	"servers": {
+		"description": "Edycja plików na serwerze i przesyłanie zmian projektu.",
+		"title": "Serwery",
+		"nav": "Strona główna pomocy",
+		"h1": "Serwery",
+		"connecting": {
+			"title": "Łączenie z serwerem",
+			"p1": "Serwer SSH lub SFTP dodasz w sekcji <b>Serwer</b> prawego panelu (⌃⌘I). Hasła są w Pęku kluczy, a klucz może pochodzić z Twojej konfiguracji SSH. Ustaw folder zdalny i odpowiadający mu folder lokalny. Serwer oznaczony jako <b>Serwer produkcyjny</b> jest czerwony i pyta przed każdym przesłaniem."
+		},
+		"editing": {
+			"title": "Edycja pliku na serwerze",
+			"p1": "Kliknij plik dwukrotnie lub wybierz <b>Edytuj</b> w jego menu kontekstowym. ⌘S zapisuje tylko kopię na tym Macu, a <b>Prześlij</b> na pasku nad edytorem wysyła ją na serwer. Jeśli plik zmienił się tam w międzyczasie, nic nie zostanie nadpisane: otworzy się porównanie z połączonymi zmianami i decyzja należy do Ciebie."
+		},
+		"uploading": {
+			"title": "Przesyłanie plików projektu",
+			"p1": "Najpierw otwórz serwer. <b>Plik › Prześlij na serwer…</b> po porównaniu wysyła otwarty plik w jego miejsce na serwerze. <b>Git › Prześlij zmienione pliki…</b> wysyła wszystkie zmienione pliki, a okno <b>Historia</b> pliki jednego commita. Pliki, których wersji z serwera nie ma w Gicie, są oznaczone i najpierw porównywane. Na serwerze nigdy nic nie jest usuwane.",
+			"p2": "<b>Synchronizuj przez rsync…</b> w menu kontekstowym folderu kopiuje cały folder w jedną lub drugą stronę. Najpierw użyj <b>Podgląd</b>, aby zobaczyć, co by się zmieniło. Tylko tutaj można usuwać pliki w miejscu docelowym, gdy zaznaczysz tę opcję."
 		}
 	},
 	"shortcuts": {
@@ -262,7 +355,19 @@
 		"row35Action": "Kontynuuj",
 		"row35Shortcut": "⌥⌘R",
 		"row36Action": "Zatrzymaj debugowanie",
-		"row36Shortcut": "⌘F2"
+		"row36Shortcut": "⌘F2",
+		"row37Action": "Znajdź w projekcie…",
+		"row37Shortcut": "⇧⌘F",
+		"row38Action": "Formatuj kod",
+		"row38Shortcut": "⌥⌘L",
+		"row39Action": "Wyodrębnij metodę…, Wyodrębnij zmienną…, Wstaw wartość zmiennej",
+		"row39Shortcut": "⌥⌘M, ⌥⌘V, ⌥⌘N",
+		"row40Action": "Hierarchia typów, Hierarchia wywołań",
+		"row40Shortcut": "⌃H, ⌃⌥H",
+		"row41Action": "Uruchom testy, Testuj ten plik, Uruchom ponownie",
+		"row41Shortcut": "⌘U, ⌃⇧R, ⌃⌥R",
+		"row42Action": "Pokaż zmiany, Pull, Push",
+		"row42Shortcut": "⌘K, ⌘T, ⇧⌘K"
 	},
 	"support": {
 		"description": "Zgłoś błąd, podaj pomysł, dołóż się do kodu lub wesprzyj autora.",

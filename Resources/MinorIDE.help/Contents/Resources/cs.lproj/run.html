@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Spouštění programů a testů, konfigurace spuštění a ladění Go a PHP.">
+<title>Spouštění a ladění</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Obsah nápovědy</a></nav>
+<main>
+<h1>Spouštění a ladění</h1>
+<h2>Spuštění programu nebo testů</h2>
+<p>Vše na této stránce potřebuje důvěryhodný projekt. <b>Spustit › Spustit soubor</b> (⌃R) spustí otevřený soubor PHP nebo balíček Go v kartě terminálu. <b>Spustit testy</b> (⌘U) spustí všechny testy projektu (<code>go test</code>, PHPUnit, Nette Tester), <b>Testovat tento soubor</b> (⌃⇧R) testy otevřeného souboru. Neúspěšné testy vypíše sekce <b>Testy</b> ve spodním panelu. <b>Spustit znovu</b> (⌃⌥R) zopakuje poslední spuštění.</p>
+<h2>Konfigurace spuštění</h2>
+<p><b>Spustit › Konfigurace › Upravit konfigurace…</b> uloží spuštění pod názvem: soubor PHP nebo Go, testy nebo skript Composeru, s argumenty a proměnnými prostředí. Spustíte ho volbou ve stejné nabídce. S klávesou ⌥ v nabídce s ním soubor PHP nebo Go ladíte.</p>
+<p>Konfigurace se ukládají do <code>.minoride/local.json</code>, jen pro vás a mimo Git. Proměnná s názvem jako heslo nebo token se uloží do Klíčenky, změníte to jejím zaškrtávacím políčkem. Argumenty s heslem se odmítnou, protože je vidí i jiné programy.</p>
+<h2><a name="debugging"></a>Ladění Go</h2>
+<p>V důvěryhodném projektu sestaví <b>Spustit › Ladit soubor</b> (⌃D) balíček souboru Go pomocí Delve a spustí ho. <b>Ladit testy tohoto balíčku</b> (⌃⇧D) udělá totéž s jeho testy. Kliknutím na číslo řádku nebo volbou <b>Přepnout breakpoint</b> (⌘F8) se tam program zastaví. Sekce <b>Ladění</b> v dolním panelu program krokuje a ukazuje rámce, proměnné a výstup. Program nedostává vstup z klávesnice. Delve nainstalujete příkazem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS se poprvé může zeptat na povolení.</p>
+<h2>Ladění PHP s Xdebugem</h2>
+<p><b>Spustit › Ladit soubor</b> (⌃D) spustí otevřený soubor PHP s Xdebugem 3 a zastaví na vašich breakpointech. V <code>php.ini</code> stačí mít načtené rozšíření, další nastavení není potřeba.</p>
+<p>Pro požadavek z prohlížeče zvolte <b>Naslouchat připojením Xdebugu</b> a načtěte stránku znovu. PHP pak potřebuje <code>xdebug.mode=debug</code> a připojuje se na port 9003, nebo na ten, který nastavíte jako <code>xdebug_port</code> v <code>settings.json</code>. <b>Zkontrolovat nastavení Xdebugu…</b> ukáže, co chybí, a nabídne nastavení ke zkopírování.</p>
+<p>S PHP v kontejneru (<b>Soubor › Toolchainy…</b>) se skript spustí ve vybrané službě a jeho cesty se přiřadí k projektu. Běžící skript nejde pozastavit, zastaví se jen na breakpointu.</p>
+</main>
+</body>
+</html>

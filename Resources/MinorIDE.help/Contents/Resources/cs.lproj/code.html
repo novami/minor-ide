@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bezpečné refaktory kódu PHP a přehled, kdo co volá.">
+<title>Refaktory a hierarchie</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Obsah nápovědy</a></nav>
+<main>
+<h1>Refaktory a hierarchie</h1>
+<h2>Refaktory PHP</h2>
+<p>Nabídka <b>Refaktorovat</b> upraví kód PHP, aniž by změnila, co dělá. Když to nejde zaručit, MinorIDE řekne proč a kód nechá být. Přejmenování a rychlé akce popisuje stránka <a href="projects.html">Soubory a projekty</a>.</p>
+<ul>
+<li><b>Extrahovat metodu…</b> (⌥⌘M) přesune vybrané příkazy do nové metody, <b>Extrahovat proměnnou…</b> (⌥⌘V) vybraný výraz do proměnné.</li>
+<li><b>Vložit hodnotu proměnné</b> (⌥⌘N) udělá opak: vloží hodnotu tam, kde se proměnná používá.</li>
+<li><b>Změnit signaturu…</b> upraví parametry funkce nebo metody i její volání. <b>Přesunout třídu…</b> přesune třídu do jiného jmenného prostoru, i se souborem a importy. Oba příkazy změny nejdřív ukážou.</li>
+<li><b>Bezpečně smazat…</b> před smazáním deklarace vyhledá místa, která ji používají. Názvy složené až za běhu programu najít nejde.</li>
+</ul>
+<h2>Hierarchie volání a typů</h2>
+<p>Umístěte kurzor do funkce nebo metody PHP a zvolte <b>Navigace › Hierarchie volání</b> (⌃⌥H). Sekce <b>Hierarchie</b> ve spodním panelu ukáže <b>Kdo volá</b> a <b>Co volá</b>. Rozbalením řádku jdete o úroveň hlouběji, dvojklikem místo otevřete. Volání označené <i>nejisté</i> má stejný název, ale jeho typ není známý.</p>
+<p><b>Navigace › Hierarchie typů</b> (⌃H) ukáže ve stejné sekci předky a potomky třídy, rozhraní nebo traitu PHP.</p>
+</main>
+</body>
+</html>
