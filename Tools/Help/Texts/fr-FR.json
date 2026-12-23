@@ -112,6 +112,10 @@
 			"title": "Commentaires et parenthèses",
 			"p1": "<b>Commenter la sélection</b> (⌘/) commente ou décommente les lignes sélectionnées avec le style de commentaire du langage. Retour conserve l’indentation et l’augmente après une parenthèse ouvrante, et une parenthèse fermante tapée sur une ligne vide recule d’un niveau. Rien n’est ajouté que vous n’ayez tapé."
 		},
+		"codeTemplates": {
+			"title": "Modèles de code",
+			"p1": "<b>Code › Modèles de code…</b> conserve vos propres morceaux de code. Saisissez le nom d’un modèle dans l’éditeur et appuyez sur Retour ou Tab. Tab parcourt ensuite les emplacements <code>$1</code>, <code>$2</code> ou <code>$&#123;1:texte&#125;</code> et se termine à <code>$0</code>. Un <code>$</code> sans numéro est du code ordinaire. Le code sélectionné dans l’éditeur sert de base à un nouveau modèle. Les modèles sont enregistrés dans <code>settings.json</code>."
+		},
 		"codeFolding": {
 			"title": "Repli du code",
 			"p1": "Cliquez sur la flèche dans la marge ou utilisez <b>Présentation › Repli du code</b> : replier (⌘-), déplier (⌘=), tout replier (⌥⇧⌘←) et tout déplier (⌥⇧⌘→)."
@@ -199,7 +203,8 @@
 		"h1": "Exécution et débogage",
 		"running": {
 			"title": "Exécuter un programme ou des tests",
-			"p1": "Tout ce qui figure sur cette page demande un projet approuvé. <b>Exécuter › Exécuter le fichier</b> (⌃R) lance le fichier PHP ou le paquet Go ouvert dans un onglet du terminal. <b>Exécuter les tests</b> (⌘U) lance tous les tests du projet (<code>go test</code>, PHPUnit, Nette Tester), <b>Tester ce fichier</b> (⌃⇧R) ceux du fichier ouvert. Les tests échoués figurent dans la section <b>Tests</b> du panneau inférieur. <b>Exécuter à nouveau</b> (⌃⌥R) répète la dernière exécution."
+			"p1": "Tout ce qui figure sur cette page demande un projet approuvé. <b>Exécuter › Exécuter le fichier</b> (⌃R) lance le fichier PHP ou le paquet Go ouvert dans un onglet du terminal. <b>Exécuter les tests</b> (⌘U) lance tous les tests du projet (<code>go test</code>, PHPUnit, Nette Tester), <b>Tester ce fichier</b> (⌃⇧R) ceux du fichier ouvert. Les tests échoués figurent dans la section <b>Tests</b> du panneau inférieur. <b>Exécuter à nouveau</b> (⌃⌥R) répète la dernière exécution.",
+			"p2": "<b>Exécuter › Exécuter les tests avec couverture</b> détermine aussi quelles lignes les tests exécutent. Une fine barre verte à côté du texte marque une ligne exécutée, une large barre rouge une ligne qu’aucun test n’a atteinte. La section <b>Tests</b> liste les fichiers, les moins couverts en premier. PHP a besoin de l’extension PCOV ou Xdebug, et PHPUnit des dossiers sources dans sa configuration. <b>Masquer la couverture</b> retire les marques."
 		},
 		"configurations": {
 			"title": "Configurations d’exécution",

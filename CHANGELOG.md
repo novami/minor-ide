@@ -32,6 +32,8 @@ All notable changes are listed here.
 - Run › Stop on PHP Exceptions stops a script under Xdebug where an exception or an error is thrown, a caught one too. The choice is kept for the project.
 - Change Value… in the context menu of a variable in the Debug section, or a double click, gives a variable, an item of an array or a property the value of a PHP expression while the script is stopped.
 - Rows opened in the variables of the Debug section stay open after a step.
+- Code › Code Templates… keeps your own pieces of code. The completion offers a template by its name in files of its language, Tab then goes through its places. Code selected in the editor starts a new one.
+- Run › Run Tests with Coverage marks the lines that the tests of Go, PHPUnit and Nette Tester ran or left out, and lists the files in the Tests section, the least covered first. PHP needs the PCOV or Xdebug extension. Hide Coverage removes the marks.
 - Fixed: Both sides of the comparison in the Git section scroll together, sideways too, and stay on the same lines at the end of the file.
 - Fixed: Stage and the space bar on several files in the Git section leave out those in conflict, which were marked as resolved. A file in conflict is staged only when it is the only one selected.
 - Fixed: Every search by file name kept some memory until the application quit.

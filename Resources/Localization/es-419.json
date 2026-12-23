@@ -220,6 +220,16 @@
 		"type": "Tipo",
 		"user": "Usuario"
 	},
+	"coverage": {
+		"file": "{percent} % ({covered} de {total})",
+		"hide": "Ocultar cobertura",
+		"missing": "Sin medir. Consulta la pestaña de la ejecución en la terminal.",
+		"needsExtension": "Sin medir. PHP necesita la extensión PCOV o Xdebug, y PHPUnit las carpetas de código en su configuración.",
+		"percent": "{percent} %",
+		"run": "Ejecutar pruebas con cobertura",
+		"title": "Cobertura",
+		"total": "Cobertura {percent} %."
+	},
 	"database": {
 		"addDatabase": "Añadir base de datos",
 		"allowWrites": "Permitir escritura",
@@ -1456,6 +1466,19 @@
 		"unexpectedEnd": "Fin de archivo inesperado.",
 		"unterminatedComment": "El comentario no está cerrado.",
 		"unterminatedString": "La cadena no está cerrada."
+	},
+	"templates": {
+		"badName": "Escribe un nombre con letras, dígitos y guiones bajos que no empiece con un dígito.",
+		"code": "Código",
+		"description": "Descripción",
+		"empty": "Aún no hay plantillas. Agrega una con el botón más debajo de la lista.",
+		"hint": "Escribe el nombre en el editor y presiona Retorno o Tab. $1, $2 o {example} son los lugares que recorre Tab, $0 es el último.",
+		"menu": "Plantillas de código…",
+		"name": "Nombre",
+		"noCode": "Escribe el código.",
+		"repeated": "Ya existe una plantilla llamada {name} para este lenguaje.",
+		"title": "Plantillas de código",
+		"unreadable": "settings.json no es válido, así que no se pueden guardar las plantillas. Ábrelo en Configuración y corrígelo."
 	},
 	"quickActions": {
 		"constructor": "Generar constructor",

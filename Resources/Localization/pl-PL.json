@@ -238,6 +238,16 @@
 		"type": "Typ",
 		"user": "Użytkownik"
 	},
+	"coverage": {
+		"file": "{percent}% ({covered} z {total})",
+		"hide": "Ukryj pokrycie",
+		"missing": "Nie zmierzono. Zobacz kartę uruchomienia w terminalu.",
+		"needsExtension": "Nie zmierzono. PHP potrzebuje rozszerzenia PCOV lub Xdebug, a PHPUnit folderów ze źródłami w swojej konfiguracji.",
+		"percent": "{percent}%",
+		"run": "Uruchom testy z pokryciem",
+		"title": "Pokrycie",
+		"total": "Pokrycie {percent}%."
+	},
 	"database": {
 		"addDatabase": "Dodaj bazę danych",
 		"allowWrites": "Zezwól na zapis",
@@ -1534,6 +1544,19 @@
 		"unexpectedEnd": "Nieoczekiwany koniec pliku.",
 		"unterminatedComment": "Komentarz nie jest zamknięty.",
 		"unterminatedString": "Ciąg nie jest zamknięty."
+	},
+	"templates": {
+		"badName": "Podaj nazwę z liter, cyfr i podkreśleń, która nie zaczyna się od cyfry.",
+		"code": "Kod",
+		"description": "Opis",
+		"empty": "Nie ma jeszcze szablonów. Dodaj szablon przyciskiem plus pod listą.",
+		"hint": "Wpisz nazwę w edytorze i naciśnij Return lub Tab. $1, $2 lub {example} to miejsca, do których przechodzi Tab, $0 jest ostatnie.",
+		"menu": "Szablony kodu…",
+		"name": "Nazwa",
+		"noCode": "Podaj kod.",
+		"repeated": "Szablon {name} już istnieje dla tego języka.",
+		"title": "Szablony kodu",
+		"unreadable": "Plik settings.json jest nieprawidłowy, więc nie można zapisać szablonów. Otwórz go w Ustawieniach i popraw."
 	},
 	"quickActions": {
 		"constructor": "Wygeneruj konstruktor",

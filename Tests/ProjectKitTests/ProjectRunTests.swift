@@ -37,6 +37,26 @@ final class ProjectRunTests: XCTestCase {
 		XCTAssertEqual(try commands(.tests)[1].arguments, [])
 	}
 
+	func testCoverageAddsTheOptionsOfEachTool() throws {
+		try write("go.mod")
+		try write("src/a.php")
+		try write("tests/a.phpt")
+		try write("phpunit.xml")
+		for tool in ["phpunit", "tester"] { try write("vendor/bin/" + tool, executable: true) }
+		let report = URL(fileURLWithPath: "/tmp/c.xml")
+		let commands = try commands(.coverage)
+		XCTAssertTrue(commands.allSatisfy(\.measuresCoverage))
+		XCTAssertFalse(try self.commands(.tests).contains(where: \.measuresCoverage))
+		let measured = commands.map { $0.measuring(to: report) }
+		XCTAssertEqual(measured.map(\.arguments), [
+			["test", "./...", "-coverprofile=/tmp/c.xml"], ["--coverage-clover", "/tmp/c.xml"],
+			["--coverage", "/tmp/c.xml", "--coverage-src", root.appendingPathComponent("src").path, "-C", "tests"],
+		])
+		XCTAssertEqual(measured.map(\.variables), [[], ["XDEBUG_MODE"], ["XDEBUG_MODE"]])
+		// The report of failures is written as well.
+		XCTAssertEqual(measured[1].reporting(to: report).arguments.first, "--log-junit")
+	}
+
 	func testTestsOfOneFile() throws {
 		try write("vendor/bin/tester", executable: true)
 		let php = root.appendingPathComponent("tests/UserTest.php")

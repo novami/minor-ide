@@ -112,6 +112,10 @@
 			"title": "Komentáře a závorky",
 			"p1": "<b>Zakomentovat výběr</b> (⌘/) zakomentuje nebo odkomentuje vybrané řádky podle jazyka. Return zachová odsazení a po otevírací závorce odsadí dál, zavírací závorka napsaná na prázdném řádku se posune o úroveň zpět. Nedoplňuje se nic, co jste nenapsali."
 		},
+		"codeTemplates": {
+			"title": "Šablony kódu",
+			"p1": "<b>Kód › Šablony kódu…</b> uchovává vaše vlastní kousky kódu. V editoru napište název šablony a stiskněte Return nebo Tab. Tab pak prochází místa <code>$1</code>, <code>$2</code> nebo <code>$&#123;1:text&#125;</code> a skončí na <code>$0</code>. Znak <code>$</code> bez čísla je obyčejný kód. Z kódu vybraného v editoru vznikne nová šablona. Šablony se ukládají do <code>settings.json</code>."
+		},
 		"codeFolding": {
 			"title": "Sbalování kódu",
 			"p1": "Klikněte na šipku v okraji vedle čísel řádků, nebo použijte <b>Zobrazení › Sbalování kódu</b>: sbalit (⌘-), rozbalit (⌘=), sbalit vše (⌥⇧⌘←) a rozbalit vše (⌥⇧⌘→)."
@@ -199,7 +203,8 @@
 		"h1": "Spouštění a ladění",
 		"running": {
 			"title": "Spuštění programu nebo testů",
-			"p1": "Vše na této stránce potřebuje důvěryhodný projekt. <b>Spustit › Spustit soubor</b> (⌃R) spustí otevřený soubor PHP nebo balíček Go v kartě terminálu. <b>Spustit testy</b> (⌘U) spustí všechny testy projektu (<code>go test</code>, PHPUnit, Nette Tester), <b>Testovat tento soubor</b> (⌃⇧R) testy otevřeného souboru. Neúspěšné testy vypíše sekce <b>Testy</b> ve spodním panelu. <b>Spustit znovu</b> (⌃⌥R) zopakuje poslední spuštění."
+			"p1": "Vše na této stránce potřebuje důvěryhodný projekt. <b>Spustit › Spustit soubor</b> (⌃R) spustí otevřený soubor PHP nebo balíček Go v kartě terminálu. <b>Spustit testy</b> (⌘U) spustí všechny testy projektu (<code>go test</code>, PHPUnit, Nette Tester), <b>Testovat tento soubor</b> (⌃⇧R) testy otevřeného souboru. Neúspěšné testy vypíše sekce <b>Testy</b> ve spodním panelu. <b>Spustit znovu</b> (⌃⌥R) zopakuje poslední spuštění.",
+			"p2": "<b>Spustit › Spustit testy s pokrytím</b> navíc zjistí, které řádky testy provedou. Úzký zelený pruh vedle textu označuje provedený řádek, široký červený řádek, ke kterému se žádný test nedostal. Sekce <b>Testy</b> vypíše soubory od nejméně pokrytých. PHP k tomu potřebuje rozšíření PCOV nebo Xdebug a PHPUnit složky se zdrojovým kódem ve své konfiguraci. <b>Skrýt pokrytí</b> značky odstraní."
 		},
 		"configurations": {
 			"title": "Konfigurace spuštění",

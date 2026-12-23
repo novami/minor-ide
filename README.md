@@ -15,11 +15,12 @@ A native IDE for PHP and Go on macOS, written in Swift. In active development, s
 ## Features (current)
 
 - Own editor (rope, Core Text rendering, folding, matching brackets and quotes, find and replace, bookmarks, split view, local history)
+- Own code templates, offered by completion in the files of their language
 - Go: gopls integration (completion, navigation, hover, diagnostics, rename, formatting)
 - PHP, Latte and NEON highlighting and syntax errors (own lexer and parser, no LSP)
 - PHP intelligence from an own index and type inference: completion, jump to definition, hover, find usages, type and call hierarchy, rename, extract variable, constant, property, parameter and method, inline variable and method, change signature, move class, safe delete, unused imports, unknown classes and functions
 - NEON: class names with jump, usages and rename. Latte: tag pairing, warnings for links to unknown presenters, actions and signals, navigation between templates and presenters, typed completion, hover, usages and rename
-- Run menu in trusted projects: the open PHP file or Go package, `go test`, PHPUnit and Nette Tester (all or the open file), Composer install, update and scripts, in terminal tabs. Failed tests listed in the bottom panel with a jump to the line
+- Run menu in trusted projects: the open PHP file or Go package, `go test`, PHPUnit and Nette Tester (all or the open file), Composer install, update and scripts, in terminal tabs. Failed tests listed in the bottom panel with a jump to the line, tests with coverage mark the lines they ran
 - PHPStan in trusted projects with a PHPStan configuration: saved files and, on request, the whole project
 - PHP formatting in trusted projects by DressCode or PHP CS Fixer (the project’s `vendor/bin`, else the one on PATH): ⌥⌘L formats the whole file by the project’s configuration, without one by PSR-12. Without either tool the app applies PSR-12 itself, and Format › Set Up PHP Formatter… installs one with Composer. Format on save (Settings) only with a configuration and only for the files it covers, PHP CS Fixer works on a temporary copy (with PHP in a container in `.minoride/`)
 - Git in trusted projects: changed files with an editable comparison against the last commit, whole files, single changed places or single lines in or out of the commit, untracked files in a group of their own (added also from the project tree), commit and amend, discard (the current version moves to the Trash), branches (switch, create, pull, merge, rebase, rename, delete), fetch, pull (fast-forward, or a merge or rebase on request), push, push to a chosen remote branch, remotes (add, remove), clone, stashes, cherry-pick, interactive rebase, history and blame

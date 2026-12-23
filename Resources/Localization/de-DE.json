@@ -220,6 +220,16 @@
 		"type": "Typ",
 		"user": "Benutzer"
 	},
+	"coverage": {
+		"file": "{percent} % ({covered} von {total})",
+		"hide": "Abdeckung ausblenden",
+		"missing": "Nicht gemessen. Siehe den Tab des Laufs im Terminal.",
+		"needsExtension": "Nicht gemessen. PHP benötigt die Erweiterung PCOV oder Xdebug, PHPUnit außerdem die Quellordner in seiner Konfiguration.",
+		"percent": "{percent} %",
+		"run": "Tests mit Abdeckung ausführen",
+		"title": "Abdeckung",
+		"total": "Abdeckung {percent} %."
+	},
 	"database": {
 		"addDatabase": "Datenbank hinzufügen",
 		"allowWrites": "Schreiben erlauben",
@@ -1456,6 +1466,19 @@
 		"unexpectedEnd": "Unerwartetes Dateiende.",
 		"unterminatedComment": "Der Kommentar ist nicht geschlossen.",
 		"unterminatedString": "Die Zeichenkette ist nicht geschlossen."
+	},
+	"templates": {
+		"badName": "Geben Sie einen Namen aus Buchstaben, Ziffern und Unterstrichen ein, der nicht mit einer Ziffer beginnt.",
+		"code": "Code",
+		"description": "Beschreibung",
+		"empty": "Noch keine Vorlagen. Fügen Sie eine mit der Plus-Taste unter der Liste hinzu.",
+		"hint": "Geben Sie im Editor den Namen ein und drücken Sie Return oder Tab. $1, $2 oder {example} sind Stellen, die Tab anspringt, $0 ist die letzte.",
+		"menu": "Codevorlagen…",
+		"name": "Name",
+		"noCode": "Geben Sie den Code ein.",
+		"repeated": "Für diese Sprache gibt es bereits eine Vorlage namens {name}.",
+		"title": "Codevorlagen",
+		"unreadable": "settings.json ist ungültig, daher können Vorlagen nicht gesichert werden. Öffnen Sie die Datei in den Einstellungen und korrigieren Sie sie."
 	},
 	"quickActions": {
 		"constructor": "Konstruktor generieren",

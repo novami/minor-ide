@@ -36,6 +36,8 @@ nonisolated public struct CompletionItem: Sendable {
 	public var commitCharacters: Set<UInt8>
 	/// Set after `completionItem/resolve` (or when the server has nothing to resolve).
 	public var resolved: Bool
+	/// The user's code template, chosen as soon as its name is typed.
+	public var isTemplate = false
 	/// The item as the server sent it, for `completionItem/resolve`.
 	public var raw: JSONValue
 
@@ -101,6 +103,17 @@ nonisolated public struct CompletionList: Sendable {
 			let defaults = json["itemDefaults"]
 			items = json["items"]?.arrayValue?.compactMap { CompletionItem($0, defaults: defaults) } ?? []
 		}
+	}
+
+	/// Adds the user's templates in front. A keyword that is the name of one no longer hides the list.
+	public mutating func add(templates: [CompletionItem]) {
+		items = templates + items
+		silentWords.subtract(templates.map { $0.label.lowercased() })
+	}
+
+	/// The template with exactly this name among `shown`.
+	public func template(named name: String, in shown: [Int]) -> Int? {
+		shown.firstIndex { items[$0].isTemplate && items[$0].label == name }
 	}
 
 	/// Indices of the items matching the typed `prefix`, best first: fuzzy score on the filter

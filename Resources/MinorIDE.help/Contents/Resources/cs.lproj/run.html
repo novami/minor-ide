@@ -13,6 +13,7 @@
 <h1>Spouštění a ladění</h1>
 <h2>Spuštění programu nebo testů</h2>
 <p>Vše na této stránce potřebuje důvěryhodný projekt. <b>Spustit › Spustit soubor</b> (⌃R) spustí otevřený soubor PHP nebo balíček Go v kartě terminálu. <b>Spustit testy</b> (⌘U) spustí všechny testy projektu (<code>go test</code>, PHPUnit, Nette Tester), <b>Testovat tento soubor</b> (⌃⇧R) testy otevřeného souboru. Neúspěšné testy vypíše sekce <b>Testy</b> ve spodním panelu. <b>Spustit znovu</b> (⌃⌥R) zopakuje poslední spuštění.</p>
+<p><b>Spustit › Spustit testy s pokrytím</b> navíc zjistí, které řádky testy provedou. Úzký zelený pruh vedle textu označuje provedený řádek, široký červený řádek, ke kterému se žádný test nedostal. Sekce <b>Testy</b> vypíše soubory od nejméně pokrytých. PHP k tomu potřebuje rozšíření PCOV nebo Xdebug a PHPUnit složky se zdrojovým kódem ve své konfiguraci. <b>Skrýt pokrytí</b> značky odstraní.</p>
 <h2>Konfigurace spuštění</h2>
 <p><b>Spustit › Konfigurace › Upravit konfigurace…</b> uloží spuštění pod názvem: soubor PHP nebo Go, testy nebo skript Composeru, s argumenty a proměnnými prostředí. Spustíte ho volbou ve stejné nabídce. S klávesou ⌥ v nabídce s ním soubor PHP nebo Go ladíte.</p>
 <p>Konfigurace se ukládají do <code>.minoride/local.json</code>, jen pro vás a mimo Git. Proměnná s názvem jako heslo nebo token se uloží do Klíčenky, změníte to jejím zaškrtávacím políčkem. Argumenty s heslem se odmítnou, protože je vidí i jiné programy.</p>

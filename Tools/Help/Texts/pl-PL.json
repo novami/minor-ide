@@ -112,6 +112,10 @@
 			"title": "Komentarze i nawiasy",
 			"p1": "<b>Zakomentuj zaznaczenie</b> (⌘/) komentuje lub odkomentowuje zaznaczone wiersze w stylu komentarzy danego języka. Return zachowuje wcięcie i zwiększa je po nawiasie otwierającym, a nawias zamykający wpisany w pustym wierszu cofa się o poziom. Nie jest dodawane nic, czego nie wpisano."
 		},
+		"codeTemplates": {
+			"title": "Szablony kodu",
+			"p1": "<b>Kod › Szablony kodu…</b> przechowuje własne fragmenty kodu. Wpisz nazwę szablonu w edytorze i naciśnij Return lub Tab. Tab przechodzi potem przez miejsca <code>$1</code>, <code>$2</code> lub <code>$&#123;1:tekst&#125;</code> i kończy na <code>$0</code>. Znak <code>$</code> bez numeru to zwykły kod. Z kodu zaznaczonego w edytorze powstaje nowy szablon. Szablony są zapisywane w <code>settings.json</code>."
+		},
 		"codeFolding": {
 			"title": "Zwijanie kodu",
 			"p1": "Kliknij strzałkę na marginesie albo użyj <b>Widok › Zwijanie kodu</b>: zwiń (⌘-), rozwiń (⌘=), zwiń wszystko (⌥⇧⌘←) i rozwiń wszystko (⌥⇧⌘→)."
@@ -199,7 +203,8 @@
 		"h1": "Uruchamianie i debugowanie",
 		"running": {
 			"title": "Uruchamianie programu lub testów",
-			"p1": "Wszystko na tej stronie wymaga zaufanego projektu. <b>Uruchom › Uruchom plik</b> (⌃R) uruchamia otwarty plik PHP lub pakiet Go w karcie terminala. <b>Uruchom testy</b> (⌘U) uruchamia wszystkie testy projektu (<code>go test</code>, PHPUnit, Nette Tester), a <b>Testuj ten plik</b> (⌃⇧R) testy otwartego pliku. Nieudane testy wymienia sekcja <b>Testy</b> w dolnym panelu. <b>Uruchom ponownie</b> (⌃⌥R) powtarza ostatnie uruchomienie."
+			"p1": "Wszystko na tej stronie wymaga zaufanego projektu. <b>Uruchom › Uruchom plik</b> (⌃R) uruchamia otwarty plik PHP lub pakiet Go w karcie terminala. <b>Uruchom testy</b> (⌘U) uruchamia wszystkie testy projektu (<code>go test</code>, PHPUnit, Nette Tester), a <b>Testuj ten plik</b> (⌃⇧R) testy otwartego pliku. Nieudane testy wymienia sekcja <b>Testy</b> w dolnym panelu. <b>Uruchom ponownie</b> (⌃⌥R) powtarza ostatnie uruchomienie.",
+			"p2": "<b>Uruchom › Uruchom testy z pokryciem</b> sprawdza też, które wiersze wykonują testy. Wąski zielony pasek obok tekstu oznacza wykonany wiersz, szeroki czerwony wiersz, do którego nie dotarł żaden test. Sekcja <b>Testy</b> pokazuje pliki od najmniej pokrytych. PHP potrzebuje do tego rozszerzenia PCOV lub Xdebug, a PHPUnit folderów ze źródłami w swojej konfiguracji. <b>Ukryj pokrycie</b> usuwa znaczniki."
 		},
 		"configurations": {
 			"title": "Konfiguracje uruchamiania",

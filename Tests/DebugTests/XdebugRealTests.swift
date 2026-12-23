@@ -170,7 +170,9 @@ final class XdebugRealTests: XCTestCase {
 			try await session.step(.resume, thread: 1)
 			// Waiting at the start, and again after each script.
 			_ = await events.wait("waiting \(round)", { $0 == .waiting(port: port) }, count: round + 1)
-			process.waitUntilExit()
+			// `waitUntilExit` could miss the end here, the test may continue in another thread than `run`.
+			for _ in 0..<500 where process.isRunning { try await Task.sleep(for: .milliseconds(10)) }
+			guard !process.isRunning else { return XCTFail("the script did not end") }
 			XCTAssertEqual(process.terminationStatus, 0)
 		}
 		session.stop()

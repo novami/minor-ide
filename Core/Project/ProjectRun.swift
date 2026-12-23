@@ -16,6 +16,8 @@ nonisolated public enum ProjectRun {
 		/// Names of the environment variables the user set for the command. A container gets their
 		/// values from the environment of `docker`, never from its arguments.
 		public var variables: [String] = []
+		/// Whether to find out which lines the tests run.
+		public var measuresCoverage = false
 
 		/// The same command under another name, with more arguments.
 		func named(_ title: String, adding more: [String]) -> Command {
@@ -33,6 +35,32 @@ nonisolated public enum ProjectRun {
 
 		/// Whether it needs PHP: Composer, a PHP file or its tests.
 		public var needsPHP: Bool { suite == .phpunit || suite == .tester || ["php", "composer"].contains(executable) }
+
+		/// The same run, which also writes what `TestCoverage` reads into `report`. PHP needs the PCOV
+		/// or Xdebug extension for it.
+		public func measuring(to report: URL) -> Command {
+			var command = self, more: [String] = []
+			switch suite {
+			case .go: more = ["-coverprofile=" + report.path]
+			case .phpunit: more = ["--coverage-clover", report.path]
+			case .tester:
+				// Without a folder Nette Tester takes the one its measured files share.
+				let sources = ["src", "app"].map { directory.appendingPathComponent($0).path }
+					.filter { FileManager.default.fileExists(atPath: $0) }
+				more = ["--coverage", report.path] + sources.flatMap { ["--coverage-src", $0] }
+			case nil: return self
+			}
+			// The options of PHPUnit and Nette Tester come before the tests, those of `go test` after the packages.
+			let arguments = suite == .go ? arguments + more : more + arguments
+			command = Command(title: title, executable: executable, arguments: arguments, directory: directory, suite: suite,
+			                  container: container, variables: variables)
+			// Xdebug measures only in this mode, PCOV does not mind.
+			if suite != .go { command.variables.append(Self.xdebugMode.name) }
+			return command
+		}
+
+		/// To be in the environment of a PHP command that measures.
+		public static let xdebugMode = (name: "XDEBUG_MODE", value: "coverage")
 
 		/// The same run, which also writes what `TestReport` reads into `report`.
 		public func reporting(to report: URL) -> Command {
@@ -65,6 +93,8 @@ nonisolated public enum ProjectRun {
 	public enum Request: Equatable, Sendable {
 		case file(URL)
 		case tests
+		/// All tests, with the lines they run.
+		case coverage
 		case testFile(URL)
 		/// `install`, `update`.
 		case composer(String)
@@ -130,6 +160,12 @@ nonisolated public enum ProjectRun {
 			}
 			return [Command(title: "php " + file.lastPathComponent, executable: try tool("php"),
 			                arguments: [file.path], directory: root)]
+		case .coverage:
+			return try build(.tests, root: root, which: which).map { command in
+				var command = command
+				command.measuresCoverage = true
+				return command
+			}
 		case .tests:
 			let found = suites(root)
 			guard !found.isEmpty else { throw .noTests }
