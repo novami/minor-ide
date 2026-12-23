@@ -37,6 +37,7 @@ final class ToolsModel {
 	private(set) var checks: [String: ToolCheck] = [:]
 	private(set) var checking = false
 	private var loading: Task<LoginEnvironment, Never>?
+	private var git: Task<String?, Never>?
 
 	/// Starts reading the shell environment in the background (at launch).
 	func loadEnvironment() {
@@ -46,10 +47,15 @@ final class ToolsModel {
 		Task { environment = await task.value }
 	}
 
-	/// Git with the login shell's PATH and environment, nil when git is not installed.
+	/// Git with the login shell's PATH and environment, nil when no installed one starts.
 	func gitTool() async -> GitTool? {
 		let (env, environment) = await processEnvironment()
-		guard let path = env.which("git") else { return nil }
+		let search = git ?? Task.detached(priority: .userInitiated) { env.workingGit(environment: environment) }
+		git = search
+		guard let path = await search.value else {
+			if git == search { git = nil } // looked for again, it may get installed
+			return nil
+		}
 		return GitTool(path: path, environment: environment)
 	}
 
@@ -76,7 +82,13 @@ final class ToolsModel {
 			environment.merge(env.values) { $1 }
 			let found = await Task.detached(priority: .userInitiated) { [environment] in
 				// `dlv` is also found where `go install` puts it, as for debugging.
-				let which = { (tool: String) in tool == "dlv" ? DebugTarget.delve(env) : env.which(tool) }
+				let which = { (tool: String) in
+					switch tool {
+					case "dlv": DebugTarget.delve(env)
+					case "git": env.workingGit(environment: environment) ?? env.which(tool)
+					default: env.which(tool)
+					}
+				}
 				return specs.map { ToolCheck.run($0.0, arguments: $0.1, minimum: $0.2, environment: environment, which: which) }
 			}.value
 			checks = Dictionary(uniqueKeysWithValues: found.map { ($0.tool, $0) })

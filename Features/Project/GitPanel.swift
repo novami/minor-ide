@@ -51,6 +51,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 	private var root: URL?
 	private var state = GitStatus()
 	private var isRepository = false
+	private var hasGit = true
 	/// What Git said when the status could not be read.
 	private var statusFailure: String?
 	/// A command that changes the repository is running.
@@ -268,6 +269,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			if project.isTrusted {
 				root = result?.0
 				isRepository = result != nil
+				hasGit = git != nil
 				let selected = Set(selectedChanges.map(\.path))
 				state = GitStatus()
 				branches = result?.2 ?? GitBranches()
@@ -304,7 +306,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 		} else if !project.isTrusted {
 			status.stringValue = Strings.git.restricted
 		} else if !isRepository {
-			status.stringValue = Strings.git.noRepository
+			status.stringValue = hasGit ? Strings.git.noRepository : Strings.clone.gitNotInstalled
 		} else if statusFailure != nil {
 			status.stringValue = Strings.git.failed
 		} else {

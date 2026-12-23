@@ -2,6 +2,10 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- Fixed: A Git that does not start on this Mac, as an old one for Intel processors in `/usr/local/bin`, is skipped and the next one in PATH is used. When none starts, the Git panel says so instead of "Not a Git repository".
+
 ## 0.15.0 - 2026-12-23
 
 - Folders in the project tree have a dot after their name when something inside them changed since the last commit, also when a file was only deleted. The dot has the colour of the change, the one of a modified file for a mixture. The numbers are in its tooltip.
