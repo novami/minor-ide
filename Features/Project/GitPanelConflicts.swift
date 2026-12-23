@@ -79,7 +79,7 @@ extension GitPanel {
 		let operation = operation
 		let alert = NSAlert()
 		alert.messageText = Strings.conflict.commitBlocked
-		alert.informativeText = detail + (operation.map { "\n\n" + Strings.conflict.abortHint(command: $0.abort) } ?? "")
+		alert.setWideText(detail + (operation.map { "\n\n" + Strings.conflict.abortHint(command: $0.abort) } ?? ""))
 		alert.addButton(withTitle: button)
 		alert.addButton(withTitle: Strings.common.cancel)
 		if let operation { alert.addButton(withTitle: operation.abort.withEllipsis) }

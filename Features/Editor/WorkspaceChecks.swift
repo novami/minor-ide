@@ -53,7 +53,7 @@ extension WorkspaceWindow {
 		func save(_ name: String) {
 			guard let rep = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) else { return }
 			frame.cacheDisplay(in: frame.bounds, to: rep)
-			try? rep.representation(using: .png, properties: [:])?
+			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(name).png")))
 		}
 		// The toolbar follows the sidebar only in a window that is shown.

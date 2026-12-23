@@ -27,6 +27,24 @@ extension NSMenuItem {
 	var menuOrEmpty: NSMenu { submenu ?? NSMenu() }
 }
 
+extension NSAlert {
+	/// Text of several sentences under the message, in an alert as wide as its longest line (within
+	/// limits). The informative text of an alert is narrow and breaks every line.
+	func setWideText(_ text: String) {
+		let label = NSTextField(wrappingLabelWithString: text)
+		label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		let width = min(max(ceil(label.attributedStringValue.size().width) + 6, 320), 540)
+		label.preferredMaxLayoutWidth = width
+		let height = label.sizeThatFits(NSSize(width: width, height: .greatestFiniteMagnitude)).height
+		// The message starts a little further right than an accessory view.
+		let inset: CGFloat = 4
+		label.frame = NSRect(x: inset, y: 0, width: width, height: height)
+		let area = NSView(frame: NSRect(x: 0, y: 0, width: width + inset, height: height))
+		area.addSubview(label)
+		accessoryView = area
+	}
+}
+
 extension NSTextField {
 	/// Scrolls long text sideways. A field made with `init(frame:)` wraps it and shows only one of the lines.
 	/// Line breaks of a pasted or edited text turn into spaces unless they are kept.

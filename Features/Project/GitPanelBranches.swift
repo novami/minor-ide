@@ -33,8 +33,8 @@ extension GitPanel {
 		guard let window = view.window, let upstream = state.upstream else { return }
 		let alert = NSAlert()
 		alert.messageText = Strings.conflict.diverged
-		alert.informativeText = Strings.conflict.divergedCounts(ahead: divergence.ahead, upstream: upstream, behind: divergence.behind)
-			+ "\n\n" + Strings.conflict.divergedDetail
+		alert.setWideText(Strings.conflict.divergedCounts(ahead: divergence.ahead, upstream: upstream, behind: divergence.behind)
+			+ "\n\n" + Strings.conflict.divergedDetail)
 		alert.addButton(withTitle: Strings.git.merge)
 		alert.addButton(withTitle: Strings.rebase.rebase)
 		alert.addButton(withTitle: Strings.common.cancel)
