@@ -349,7 +349,7 @@
 		"cannotPause": "Xdebug は実行中のスクリプトを中断できません。",
 		"changeValue": "値を変更…",
 		"changeValueButton": "変更",
-		"changeValueDetail": "PHP の式（例: 5、'text'、[1, 2]）。停止中のスクリプトで実行されます。",
+		"changeValueDetail": "PHP の式（例: 5、'text'、[1, 2]）。\n停止中のスクリプトで実行されます。",
 		"changeValueTitle": "{name} の新しい値",
 		"conditionFailed": "ブレークポイントの条件が失敗しました: {message}",
 		"conditionHint": "Goの式（例: i > 10）。空欄で条件なし",

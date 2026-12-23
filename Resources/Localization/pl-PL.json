@@ -391,7 +391,7 @@
 		"cannotPause": "Xdebug nie może przerwać działającego skryptu.",
 		"changeValue": "Zmień wartość…",
 		"changeValueButton": "Zmień",
-		"changeValueDetail": "Wyrażenie PHP, np. 5, 'tekst' lub [1, 2]. Wykona się w zatrzymanym skrypcie.",
+		"changeValueDetail": "Wyrażenie PHP, np. 5, 'tekst' lub [1, 2].\nWykona się w zatrzymanym skrypcie.",
 		"changeValueTitle": "Nowa wartość {name}",
 		"conditionFailed": "Warunek breakpointu nie powiódł się: {message}",
 		"conditionHint": "Wyrażenie Go, np. i > 10. Puste oznacza brak",

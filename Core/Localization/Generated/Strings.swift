@@ -401,7 +401,7 @@ nonisolated extension L10n {
 			"cannotPause": "Xdebug cannot interrupt a running script.",
 			"changeValue": "Change Value…",
 			"changeValueButton": "Change",
-			"changeValueDetail": "A PHP expression, e.g. 5, 'text' or [1, 2]. It runs in the stopped script.",
+			"changeValueDetail": "A PHP expression, e.g. 5, 'text' or [1, 2].\nIt runs in the stopped script.",
 			"changeValueTitle": "New value of {name}",
 			"condition": "Breakpoint Condition…",
 			"conditionFailed": "Breakpoint condition failed: {message}",

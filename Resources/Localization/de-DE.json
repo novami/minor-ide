@@ -363,7 +363,7 @@
 		"cannotPause": "Xdebug kann ein laufendes Skript nicht unterbrechen.",
 		"changeValue": "Wert ändern…",
 		"changeValueButton": "Ändern",
-		"changeValueDetail": "Ein PHP-Ausdruck, z. B. 5, 'Text' oder [1, 2]. Er wird im angehaltenen Skript ausgeführt.",
+		"changeValueDetail": "Ein PHP-Ausdruck, z. B. 5, 'Text' oder [1, 2].\nEr wird im angehaltenen Skript ausgeführt.",
 		"changeValueTitle": "Neuer Wert von {name}",
 		"conditionFailed": "Breakpoint-Bedingung fehlgeschlagen: {message}",
 		"conditionHint": "Go-Ausdruck, z. B. i > 10. Leer für keine",

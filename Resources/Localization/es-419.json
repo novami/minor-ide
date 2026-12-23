@@ -363,7 +363,7 @@
 		"cannotPause": "Xdebug no puede interrumpir un script en ejecución.",
 		"changeValue": "Cambiar valor…",
 		"changeValueButton": "Cambiar",
-		"changeValueDetail": "Una expresión de PHP, p. ej. 5, 'texto' o [1, 2]. Se ejecuta en el script detenido.",
+		"changeValueDetail": "Una expresión de PHP, p. ej. 5, 'texto' o [1, 2].\nSe ejecuta en el script detenido.",
 		"changeValueTitle": "Nuevo valor de {name}",
 		"conditionFailed": "Falló la condición del breakpoint: {message}",
 		"conditionHint": "Expresión de Go, p. ej. i > 10. Vacío para ninguna",

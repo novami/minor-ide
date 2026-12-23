@@ -280,13 +280,19 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		guard let window = view.window else { return }
 		let alert = NSAlert()
 		alert.messageText = Strings.debug.changeValueTitle(name: String(target.name.prefix(200)))
-		alert.informativeText = problem ?? Strings.debug.changeValueDetail
 		let field = NSTextField(string: text)
 		field.keepOnOneLine()
 		field.font = .monospacedSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
 		field.setAccessibilityLabel(Strings.debug.value)
-		field.frame = NSRect(x: 0, y: 0, width: 420, height: 24)
-		alert.accessoryView = field
+		// The text and the field under it, as wide as each other.
+		alert.setWideText(problem ?? Strings.debug.changeValueDetail)
+		if let area = alert.accessoryView {
+			area.setFrameSize(NSSize(width: max(area.frame.width, 440), height: area.frame.height))
+			for view in area.subviews { view.setFrameOrigin(NSPoint(x: view.frame.minX, y: 34)) }
+			area.setFrameSize(NSSize(width: area.frame.width, height: area.frame.height + 34))
+			field.frame = NSRect(x: 4, y: 0, width: area.frame.width - 4, height: 24)
+			area.addSubview(field)
+		}
 		alert.addButton(withTitle: Strings.debug.changeValueButton)
 		alert.addButton(withTitle: Strings.common.cancel)
 		alert.window.initialFirstResponder = field

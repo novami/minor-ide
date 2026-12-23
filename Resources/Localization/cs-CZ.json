@@ -391,7 +391,7 @@
 		"cannotPause": "Xdebug neumí přerušit běžící skript.",
 		"changeValue": "Změnit hodnotu…",
 		"changeValueButton": "Změnit",
-		"changeValueDetail": "Výraz v PHP, např. 5, 'text' nebo [1, 2]. Spustí se v zastaveném skriptu.",
+		"changeValueDetail": "Výraz v PHP, např. 5, 'text' nebo [1, 2].\nSpustí se v zastaveném skriptu.",
 		"changeValueTitle": "Nová hodnota {name}",
 		"conditionFailed": "Podmínka breakpointu selhala: {message}",
 		"conditionHint": "Výraz v Go, např. i > 10. Prázdné = bez podmínky",
