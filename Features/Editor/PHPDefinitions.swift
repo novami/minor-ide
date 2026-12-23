@@ -163,6 +163,20 @@ extension Project {
 		}
 	}
 
+	/// Inline Method of the function or method at a byte offset. The sheet asks which calls change.
+	func phpInlineMethod(for doc: FileDocument) -> LocalRename? {
+		phpContext(for: doc, includingNEON: true, includingLatte: true)?.refactoring {
+			try $0.inlineMethod(at: $1, in: $2, files: $3)
+		} edit: {
+			try $0.edit($1, onlyThis: $2 == "1")
+		} sheet: { prepared in
+			(prepared.method.name, RenameSheet.Style(
+				title: Strings.refactor.inlineMethodTitle(name: prepared.method.name), label: Strings.refactor.inlineMethodCalls.label,
+				hint: "", button: Strings.refactor.inlineMethodButton, field: "", isProposal: true,
+				choices: [Strings.refactor.inlineMethodAll] + (prepared.method.isCall ? [Strings.refactor.inlineMethodOne] : [])))
+		}
+	}
+
 	/// Extract Constant, Property and Parameter in a PHP file of this project.
 	func phpIntroduce(for doc: FileDocument) -> LocalIntroduce? {
 		guard let context = phpContext(for: doc) else { return nil }
@@ -565,6 +579,38 @@ nonisolated private struct PHPQuery: Sendable {
 		return (change, texts.kept(where: change.paths.contains))
 	}
 
+	func inlineMethod(at offset: Int, in rope: Rope, files: [String]) throws -> (method: PHPInlineMethod, texts: [String: Rope]) {
+		var texts = PHPTexts(self, rope)
+		let method = try PHPInlineMethod.prepare(at: offset, source: rope.allBytes, path: path, index: index, files: files) {
+			texts.edited($0)?.allBytes
+		}
+		return (method, texts.kept(where: method.paths.contains))
+	}
+
+	func edit(_ prepared: (method: PHPInlineMethod, texts: [String: Rope]), onlyThis: Bool) throws -> WorkspaceEdit {
+		let plan = try prepared.method.plan(onlyThis: onlyThis)
+		let files = fileEdits(plan.edits, prepared.texts, replacing: plan.replaced)
+		var remarks: [String] = []
+		if plan.removesDeclaration {
+			remarks.append(Strings.refactor.inlineMethodRemoves)
+		} else if !onlyThis {
+			remarks.append(plan.left > 0 ? Strings.refactor.inlineMethodStays(count: plan.left) : Strings.refactor.inlineMethodImplicit)
+		}
+		if plan.losesComments { remarks.append(Strings.refactor.inlineMethodComments) }
+		return WorkspaceEdit(files: files, moves: [], remarks: remarks)
+	}
+
+	private func fileEdits(_ edits: [String: [PHPChangeSignature.Edit]], _ texts: [String: Rope],
+	                       replacing replaced: Set<String>) -> [WorkspaceEdit.FileEdit] {
+		edits.sorted { $0.key < $1.key }.compactMap { file, edits in
+			guard let text = texts[file] else { return nil }
+			let list = edits.map {
+				TextEdit(range: text.lspRange(Int($0.range.lowerBound)..<Int($0.range.upperBound), encoding: .utf16), newText: $0.text)
+			}
+			return .init(uri: url(of: file).absoluteString, version: nil, edits: list, expected: nil, expectedTexts: replaced)
+		}
+	}
+
 	func introduce(_ kind: PHPIntroduce.Kind, _ selection: Range<Int>, in rope: Rope) throws -> PHPIntroduce {
 		try PHPIntroduce.prepare(kind, source: rope.allBytes, selection: selection, path: path, index: index) { source(of: $0, asked: rope) }
 	}
@@ -585,13 +631,7 @@ nonisolated private struct PHPQuery: Sendable {
 	}
 
 	private func edit(_ prepared: (change: PHPChangeSignature, texts: [String: Rope]), by plan: PHPChangeSignature.Plan) -> WorkspaceEdit {
-		let files = plan.edits.sorted { $0.key < $1.key }.compactMap { file, edits -> WorkspaceEdit.FileEdit? in
-			guard let text = prepared.texts[file] else { return nil }
-			let list = edits.map {
-				TextEdit(range: text.lspRange(Int($0.range.lowerBound)..<Int($0.range.upperBound), encoding: .utf16), newText: $0.text)
-			}
-			return .init(uri: url(of: file).absoluteString, version: nil, edits: list, expected: nil, expectedTexts: plan.replaced)
-		}
+		let files = fileEdits(plan.edits, prepared.texts, replacing: plan.replaced)
 		var remarks: [String] = []
 		if plan.reordersProperties { remarks.append(Strings.refactor.changeSignaturePropertyOrder) }
 		if prepared.change.byName > 0 { remarks.append(Strings.refactor.changeSignatureByName(count: prepared.change.byName)) }
@@ -629,6 +669,23 @@ nonisolated extension PHPInlineVariable.Refusal: PHPRefusal {
 		case .order: Strings.refactor.inlineOrder
 		case .unused: Strings.refactor.inlineUnused
 		case .comment: Strings.refactor.inlineComment
+		}
+	}
+}
+
+nonisolated extension PHPInlineMethod.Refusal: PHPRefusal {
+	var message: String {
+		switch self {
+		case .unknown: Strings.refactor.inlineMethodUnknown
+		case .outsideProject: Strings.refactor.safeDeleteOutsideProject
+		case .unsupportedBody: Strings.refactor.inlineMethodUnsupported
+		case .returns: Strings.refactor.inlineMethodReturns
+		case .recursive: Strings.refactor.inlineMethodRecursive
+		case .overridden: Strings.refactor.inlineMethodOverridden
+		case .noCalls: Strings.refactor.inlineMethodNoCalls
+		case .arguments: Strings.refactor.inlineMethodArguments
+		case .place: Strings.refactor.inlineMethodPlace
+		case .hidden: Strings.refactor.inlineMethodHidden
 		}
 	}
 }

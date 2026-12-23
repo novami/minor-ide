@@ -226,7 +226,7 @@
 			"p1": "The <b>Refactor</b> menu changes PHP code without changing what it does. When that cannot be guaranteed, MinorIDE says why and leaves the code alone. Rename and quick actions are described in <a href=\"projects.html\">Files and projects</a>.",
 			"li1": "<b>Extract Method…</b> (⌥⌘M) moves the selected statements into a new method, <b>Extract Variable…</b> (⌥⌘V) the selected expression into a variable.",
 			"liValue": "<b>Extract Constant…</b> (⌥⌘C) gives the selected value a name in the class, on request everywhere the class has the same value. <b>Extract Property…</b> (⌥⌘F) keeps the selected expression in a property. <b>Extract Parameter…</b> (⌥⌘P) makes it a parameter of the function, with a default value so the calls stay as they are, and shows the changes first.",
-			"li2": "<b>Inline Variable</b> (⌥⌘N) does the opposite: it puts the value where the variable is used.",
+			"li2": "<b>Inline Variable or Method</b> (⌥⌘N) does the opposite: it puts the value where the variable is used, or the body of a function or method where it is called. For a method it shows the changes first and removes the declaration once nothing uses it.",
 			"li3": "<b>Change Signature…</b> edits the parameters of a function or method and the calls that use it. <b>Move Class…</b> moves a class to another namespace, with its file and imports. Both show the changes first.",
 			"li4": "<b>Safe Delete…</b> looks for places that use a declaration before it removes it. Names put together while the program runs cannot be found."
 		},
@@ -404,7 +404,7 @@
 		"row37Shortcut": "⇧⌘F",
 		"row38Action": "Format Code",
 		"row38Shortcut": "⌥⌘L",
-		"row39Action": "Extract Method…, Extract Variable…, Inline Variable",
+		"row39Action": "Extract Method…, Extract Variable…, Inline Variable or Method",
 		"row39Shortcut": "⌥⌘M, ⌥⌘V, ⌥⌘N",
 		"row43Action": "Extract Constant…, Extract Property…, Extract Parameter…",
 		"row43Shortcut": "⌥⌘C, ⌥⌘F, ⌥⌘P",

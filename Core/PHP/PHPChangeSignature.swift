@@ -801,7 +801,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 	}
 }
 
-nonisolated private extension PHPSyntaxTree {
+nonisolated extension PHPSyntaxTree {
 	/// Whether the statement of the token starts with `throw`.
 	func isInThrow(_ token: Int) -> Bool {
 		var at = token - 1

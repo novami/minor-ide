@@ -181,7 +181,7 @@ enum MainMenu {
 			m.item(Strings.menu.extractConstant, #selector(DocumentWindow.extractConstant(_:)), "c", [.command, .option])
 			m.item(Strings.menu.extractProperty, #selector(DocumentWindow.extractProperty(_:)), "f", [.command, .option])
 			m.item(Strings.menu.extractParameter, #selector(DocumentWindow.extractParameter(_:)), "p", [.command, .option])
-			m.item(Strings.menu.inlineVariable, #selector(DocumentWindow.inlineVariable(_:)), "n", [.command, .option])
+			m.item(Strings.menu.inline, #selector(DocumentWindow.inlineSymbol(_:)), "n", [.command, .option])
 			m.addItem(.separator())
 			m.item(Strings.menu.safeDelete, #selector(DocumentWindow.safeDelete(_:)))
 		}

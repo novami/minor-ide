@@ -45,6 +45,7 @@ final class PHPInlineVariableTests: XCTestCase {
 		XCTAssertEqual(refusal("return $^a;"), .notOnce)
 		XCTAssertEqual(refusal("$^x = 1; $y = &$x; return $x;"), .reference)
 		XCTAssertEqual(refusal("$^x = $a; sort($x); return $x;"), .reference)
+		XCTAssertEqual(refusal("$^x = $a; foreach ($x as &$y) { $y = 1; }"), .reference)
 		XCTAssertEqual(refusal("$^x = $a; change($x); return $a;", "function change(&$v) {}\n"), .reference)
 		XCTAssertEqual(refusal("$^x = 1; return function () use ($x) { return $x; };"), .reference)
 		XCTAssertEqual(refusal("$^x = 1; return \"a $x\";"), .reference)
