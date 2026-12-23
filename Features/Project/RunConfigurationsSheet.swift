@@ -4,7 +4,7 @@ import MinorUI
 /// Run › Configurations › Edit: the list of the project's run configurations and the details of
 /// the selected one. Everything is saved at once, or nothing with Cancel.
 @MainActor
-final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, NSTableViewDelegate {
+final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate {
 	/// A configuration being edited.
 	struct Draft {
 		var configuration: RunConfiguration
@@ -61,8 +61,7 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate, NSTableViewDa
 	private var removed: [RunConfiguration] = []
 	private var selected: Int?
 
-	private let table = NSTableView()
-	private let removeButton = NSButton()
+	private let list = SheetList(label: Strings.runConfiguration.menu)
 	private let grid = NSGridView()
 	private let emptyLabel = NSTextField(wrappingLabelWithString: Strings.runConfiguration.empty)
 	private let name = NSTextField()
@@ -99,7 +98,11 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate, NSTableViewDa
 	private func build() {
 		panel.title = Strings.runConfiguration.menu
 		panel.contentMinSize = NSSize(width: 700, height: 400)
-		let list = buildList(), buttons = buildButtons()
+		let buttons = buildButtons(), list = list.view
+		self.list.names = { [weak self] in self?.drafts.map { $0.configuration.name } ?? [] }
+		self.list.onSelect = { [weak self] in self?.select($0) }
+		self.list.onAdd = { [weak self] in self?.addPressed() }
+		self.list.onRemove = { [weak self] in self?.removePressed() }
 		buildGrid()
 		emptyLabel.textColor = .secondaryLabelColor
 		emptyLabel.alignment = .center
@@ -125,40 +128,6 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate, NSTableViewDa
 		])
 		panel.contentView = content
 		panel.initialFirstResponder = name
-	}
-
-	private func buildList() -> NSView {
-		table.addTableColumn(NSTableColumn(identifier: .init("name")))
-		table.headerView = nil
-		MinorMetrics.list.apply(to: table)
-		table.dataSource = self
-		table.delegate = self
-		table.setAccessibilityLabel(Strings.runConfiguration.menu)
-		let scroll = NSScrollView()
-		scroll.documentView = table
-		scroll.hasVerticalScroller = true
-		scroll.borderType = .lineBorder
-		let addButton = NSButton()
-		for (button, symbol, title, action) in [
-			(addButton, "plus", Strings.common.add, #selector(addPressed(_:))),
-			(removeButton, "minus", Strings.savedList.delete, #selector(removePressed(_:))),
-		] {
-			button.image = NSImage.symbol(symbol, title)
-			button.toolTip = title
-			button.bezelStyle = .smallSquare
-			button.target = self
-			button.action = action
-			button.widthAnchor.constraint(equalToConstant: 26).isActive = true
-			button.heightAnchor.constraint(equalToConstant: 22).isActive = true
-		}
-		let bar = NSStackView(views: [addButton, removeButton])
-		bar.spacing = 4
-		let stack = NSStackView(views: [scroll, bar])
-		stack.orientation = .vertical
-		stack.alignment = .leading
-		stack.spacing = 6
-		scroll.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-		return stack
 	}
 
 	private func buildGrid() {
@@ -233,8 +202,7 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate, NSTableViewDa
 
 	func select(_ index: Int?) {
 		selected = index
-		table.reloadData()
-		if let index { table.selectRowIndexes([index], byExtendingSelection: false) }
+		list.reload(selecting: index)
 		grid.isHidden = index == nil
 		emptyLabel.isHidden = index != nil
 		if let index {
@@ -273,40 +241,10 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate, NSTableViewDa
 		let problem = current?.problem
 		note.stringValue = problem.map(RunConfigurations.explanation) ?? Strings.runConfiguration.hint
 		note.textColor = problem == nil ? .secondaryLabelColor : .systemRed
-		removeButton.isEnabled = selected != nil && !isSaving
+		list.removeButton.isEnabled = selected != nil && !isSaving
 		saveButton.isEnabled = !isSaving && problem == nil
 		runButton.isEnabled = saveButton.isEnabled && selected != nil
 		debugButton.isEnabled = runButton.isEnabled && current.map(RunConfigurations.canDebug) == true
-	}
-
-	func numberOfRows(in tableView: NSTableView) -> Int { drafts.count }
-
-	func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-		let configuration = drafts[row].configuration
-		let field = NSTextField(labelWithString: configuration.name.isEmpty ? Strings.runConfiguration.untitled : configuration.name)
-		field.font = MinorMetrics.list.font
-		field.lineBreakMode = .byTruncatingTail
-		field.translatesAutoresizingMaskIntoConstraints = false
-		let cell = NSTableCellView()
-		cell.addSubview(field)
-		cell.textField = field
-		NSLayoutConstraint.activate([
-			field.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 2),
-			field.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -2),
-			field.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-		])
-		return cell
-	}
-
-	func tableViewSelectionDidChange(_ notification: Notification) {
-		let row = table.selectedRow
-		guard row != selected else { return }
-		// A click under the rows keeps the shown one.
-		guard drafts.indices.contains(row) else {
-			if let selected { table.selectRowIndexes([selected], byExtendingSelection: false) }
-			return
-		}
-		select(row)
 	}
 
 	// MARK: Editing
@@ -319,7 +257,7 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate, NSTableViewDa
 			drafts[selected].configuration.target = SavedSheet.trimmed(target)
 		}
 		if notification.object as? NSTextField === name {
-			table.reloadData(forRowIndexes: [selected], columnIndexes: [0])
+			list.reloadName(at: selected)
 		}
 		update()
 	}
@@ -380,12 +318,12 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate, NSTableViewDa
 		panel.makeFirstResponder(name)
 	}
 
-	@objc private func addPressed(_ sender: Any?) {
+	private func addPressed() {
 		panel.makeFirstResponder(nil)
 		add()
 	}
 
-	@objc private func removePressed(_ sender: Any?) {
+	private func removePressed() {
 		guard let index = selected else { return }
 		panel.makeFirstResponder(nil)
 		if let original = drafts.remove(at: index).original { removed.append(original) }

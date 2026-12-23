@@ -13,6 +13,7 @@
 <h1>Uruchamianie i debugowanie</h1>
 <h2>Uruchamianie programu lub testów</h2>
 <p>Wszystko na tej stronie wymaga zaufanego projektu. <b>Uruchom › Uruchom plik</b> (⌃R) uruchamia otwarty plik PHP lub pakiet Go w karcie terminala. <b>Uruchom testy</b> (⌘U) uruchamia wszystkie testy projektu (<code>go test</code>, PHPUnit, Nette Tester), a <b>Testuj ten plik</b> (⌃⇧R) testy otwartego pliku. Nieudane testy wymienia sekcja <b>Testy</b> w dolnym panelu. <b>Uruchom ponownie</b> (⌃⌥R) powtarza ostatnie uruchomienie.</p>
+<p><b>Uruchom › Uruchom testy z pokryciem</b> sprawdza też, które wiersze wykonują testy. Wąski zielony pasek obok tekstu oznacza wykonany wiersz, szeroki czerwony wiersz, do którego nie dotarł żaden test. Sekcja <b>Testy</b> pokazuje pliki od najmniej pokrytych. PHP potrzebuje do tego rozszerzenia PCOV lub Xdebug, a PHPUnit folderów ze źródłami w swojej konfiguracji. <b>Ukryj pokrycie</b> usuwa znaczniki.</p>
 <h2>Konfiguracje uruchamiania</h2>
 <p><b>Uruchom › Konfiguracje › Edytuj konfiguracje…</b> zapisuje uruchomienie pod nazwą: plik PHP lub Go, testy albo skrypt Composera, z argumentami i zmiennymi środowiskowymi. Aby je uruchomić, wybierz je w tym samym menu. Przytrzymaj ⌥ w menu, aby debugować z nim plik PHP lub Go.</p>
 <p>Konfiguracje są zapisywane w <code>.minoride/local.json</code>, tylko dla Ciebie i poza Gitem. Zmienna o nazwie przypominającej hasło lub token trafia do Pęku kluczy, zmienisz to jej polem wyboru. Argumenty z hasłem są odrzucane, bo widzą je inne programy.</p>

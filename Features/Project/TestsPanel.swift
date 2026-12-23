@@ -22,6 +22,35 @@ final class TestsPanel: ResultsPanel {
 		init(_ failure: TestFailure?) { self.failure = failure }
 	}
 
+	/// The lines the tests ran, by file.
+	private final class CoverageItem: ResultRow {
+		let files: [CoverageFileItem]
+		/// Of all files, nil when nothing was measured.
+		let percent: Int?
+		/// For a run that measured nothing: whether it was one of PHP.
+		let needsExtension: Bool
+
+		init(_ found: [String: FileCoverage], root: String, needsExtension: Bool) {
+			files = found.map { CoverageFileItem(path: $0.key, root: root, coverage: $0.value) }
+				.sorted { ($0.coverage.percent, $0.name) < ($1.coverage.percent, $1.name) }
+			percent = found.isEmpty ? nil : FileCoverage.percent(found.values.reduce(0) { $0 + $1.covered }, of: found.values.reduce(0) { $0 + $1.total })
+			self.needsExtension = needsExtension
+		}
+		var childCount: Int { files.count }
+		func child(_ index: Int) -> any ResultRow { files[index] }
+	}
+
+	private final class CoverageFileItem: ResultRow {
+		let path: String
+		/// The path in the project.
+		let name: String
+		let coverage: FileCoverage
+		init(path: String, root: String, coverage: FileCoverage) {
+			(self.path, self.coverage) = (path, coverage)
+			name = path.hasPrefix(root + "/") ? String(path.dropFirst(root.count + 1)) : path
+		}
+	}
+
 	/// Called when `passed` may have changed.
 	var onOutcomeChange: [() -> Void] = []
 	/// Of the last run, nil before one ends.
@@ -33,7 +62,11 @@ final class TestsPanel: ResultsPanel {
 	/// The commands of the last run, in the order started.
 	private var runs: [RunItem] = []
 	/// Those listed: the ones with failures.
-	private var rows: [RunItem] = []
+	private var rows: [any ResultRow] = []
+	private var coverage: [String: FileCoverage] = [:]
+	private var coverageRow: CoverageItem?
+	/// A file saved later does not have the lines that were measured.
+	private var coverageStart = Date.distantPast
 	/// The panel opens once per run, so a later failure leaves the user where they went.
 	private var hasOpened = false
 
@@ -47,39 +80,82 @@ final class TestsPanel: ResultsPanel {
 	func clear() {
 		runs = []
 		hasOpened = false
+		hideCoverage()
+	}
+
+	// MARK: Coverage
+
+	var hasCoverage: Bool { coverageRow != nil }
+
+	func hideCoverage() {
+		coverage = [:]
+		coverageRow = nil
 		reload()
+		for document in FileDocument.all where document.url.map(project.contains) == true { document.text.coverage = [:] }
+	}
+
+	/// Marks the lines of a document just opened, or of one open when the tests ended.
+	func showCoverage(in document: FileDocument) {
+		guard let url = document.url, let found = coverage[url.standardizedFileURL.path], !document.isEdited, document.text.coverage.isEmpty,
+		      let changed = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date,
+		      changed <= coverageStart else { return }
+		let count = document.text.rope.lineCount
+		document.text.coverage = Dictionary(uniqueKeysWithValues: found.lines.compactMap { $0.key <= count ? ($0.key - 1, $0.value) : nil })
+	}
+
+	private func add(_ found: [String: FileCoverage]?, needsExtension: Bool) {
+		coverage = TestCoverage.merge(coverage, found ?? [:])
+		coverageRow = CoverageItem(coverage, root: project.url.standardizedFileURL.path, needsExtension: needsExtension)
+		for document in FileDocument.all {
+			// Marked again with what the tests of another kind added.
+			if document.url.map({ found?[$0.standardizedFileURL.path] != nil }) == true { document.text.coverage = [:] }
+			showCoverage(in: document)
+		}
 	}
 
 	/// Starts a test command in the terminal and lists its failures when it ends.
 	func run(_ command: ProjectRun.Command, in terminal: ProjectTerminal, environment: [String: String]) {
-		let report = TemporaryFiles.url()
+		let report = TemporaryFiles.url(), measured = TemporaryFiles.url().appendingPathExtension("xml")
+		if command.measuresCoverage, coverageRow == nil { coverageStart = Date() }
 		let item = RunItem(command.title)
 		runs.append(item)
 		reload()
 		let root = project.url
 		// A container writes the report into its own temporary folder. It is fetched afterwards.
 		let remote = command.container.map { _ in "/tmp/" + report.lastPathComponent }
-		let started = command.reporting(to: remote.map { URL(fileURLWithPath: $0) } ?? report).contained()
-		terminal.run(started, environment: environment) { [weak self] status in
+		let remoteMeasured = remote == nil || !command.measuresCoverage ? nil : "/tmp/" + measured.lastPathComponent
+		var started = command, environment = environment
+		if command.measuresCoverage {
+			started = started.measuring(to: remoteMeasured.map { URL(fileURLWithPath: $0) } ?? measured)
+			environment[ProjectRun.Command.xdebugMode.name] = ProjectRun.Command.xdebugMode.value
+		}
+		started = started.reporting(to: remote.map { URL(fileURLWithPath: $0) } ?? report).contained()
+		terminal.run(started, environment: environment) { [weak self, environment] status in
 			guard let status else {
 				// The tab was closed or taken over: nothing to say about this run.
-				try? FileManager.default.removeItem(at: report)
-				if let container = command.container, let remote {
-					Task.detached { container.remove(remote, environment: environment) }
+				for file in [report, measured] { try? FileManager.default.removeItem(at: file) }
+				if let container = command.container {
+					let files = [remote, remoteMeasured].compactMap { $0 }
+					Task.detached { for file in files { container.remove(file, environment: environment) } }
 				}
 				self?.runs.removeAll { $0 === item }
 				self?.reload()
 				return
 			}
 			Task { [weak self] in
-				let failures = await Task.detached {
-					defer { try? FileManager.default.removeItem(at: report) }
-					if let container = command.container, let remote {
-						container.fetch(remote, to: report, environment: environment)
+				let (failures, coverage) = await Task.detached {
+					defer { for file in [report, measured] { try? FileManager.default.removeItem(at: file) } }
+					if let container = command.container {
+						if let remote { container.fetch(remote, to: report, environment: environment) }
+						if let remoteMeasured { container.fetch(remoteMeasured, to: measured, environment: environment) }
 					}
-					return TestReport.failures(of: command, report: report, root: root)
+					return (TestReport.failures(of: command, report: report, root: root),
+					        command.measuresCoverage ? TestCoverage.files(of: command, report: measured, root: root) : nil)
 				}.value
-				self?.finish(item, failures ?? [], status: status)
+				guard let self else { return }
+				// Not of a run that another one replaced meanwhile.
+				if command.measuresCoverage, runs.contains(where: { $0 === item }) { add(coverage, needsExtension: command.suite != .go) }
+				finish(item, failures ?? [], status: status)
 			}
 		}
 	}
@@ -90,7 +166,7 @@ final class TestsPanel: ResultsPanel {
 		// A run that failed without naming a test (a fatal error, no tests) must not look passed.
 		if failures.isEmpty, status != 0 { item.failures = [FailureItem(nil)] }
 		reload()
-		guard !hasOpened, !item.failures.isEmpty, runs.contains(where: { $0 === item }) else { return }
+		guard !hasOpened, !item.failures.isEmpty || hasCoverage, runs.contains(where: { $0 === item }) else { return }
 		hasOpened = true
 		// The tab in front of the project's frontmost window.
 		NSApp.orderedWindows.lazy.compactMap { $0.delegate as? DocumentWindow }
@@ -100,7 +176,8 @@ final class TestsPanel: ResultsPanel {
 
 	private func reload() {
 		defer { for handler in onOutcomeChange { handler() } }
-		rows = runs.filter { !$0.failures.isEmpty }
+		let failed = runs.filter { !$0.failures.isEmpty }
+		rows = failed + [coverageRow].compactMap { $0 }
 		reloadRows()
 		let old = status.stringValue
 		let count = runs.flatMap(\.failures).count { $0.failure != nil }
@@ -111,9 +188,10 @@ final class TestsPanel: ResultsPanel {
 			if runs.isEmpty {
 				parts = [Strings.panel.testsEmpty]
 			} else {
-				parts = [rows.isEmpty ? Strings.testResults.passed : Strings.testResults.runFailed]
+				parts = [failed.isEmpty ? Strings.testResults.passed : Strings.testResults.runFailed]
 			}
 		}
+		if let percent = coverageRow?.percent { parts.append(Strings.coverage.total(percent: percent)) }
 		status.stringValue = parts.joined(separator: " ")
 		if status.stringValue != old { NSAccessibility.post(element: status, notification: .valueChanged) }
 	}
@@ -121,6 +199,14 @@ final class TestsPanel: ResultsPanel {
 	// MARK: Opening
 
 	override func openSelected(focusEditor: Bool, record: Bool) {
+		if let file = outline.item(atRow: outline.selectedRow) as? CoverageFileItem {
+			guard FileManager.default.fileExists(atPath: file.path),
+			      let (doc, editor) = open(URL(fileURLWithPath: file.path), from: project, record: record) else { return }
+			// The first line no test ran, as the marks have it after later edits.
+			let line = doc.text.coverage.filter { !$0.value }.keys.min() ?? 0
+			let start = doc.text.rope.offset(ofLine: min(line, doc.text.rope.lineCount - 1))
+			return reveal(start..<start, in: editor, focusEditor: focusEditor)
+		}
 		guard let failure = (outline.item(atRow: outline.selectedRow) as? FailureItem)?.failure,
 		      let url = failure.file, let line = failure.line, FileManager.default.fileExists(atPath: url.path),
 		      let (doc, editor) = open(url, from: project, record: record) else { return }
@@ -136,12 +222,29 @@ final class TestsPanel: ResultsPanel {
 	override func row(_ index: Int) -> any ResultRow { rows[index] }
 
 	override func cell(for row: any ResultRow) -> NSView? {
+		if let item = row as? CoverageItem {
+			let cell = cell("RunRow", icon: true)
+			let missing = item.needsExtension ? Strings.coverage.needsExtension : Strings.coverage.missing
+			cell.imageView?.image = NSImage(systemSymbolName: item.percent == nil ? "exclamationmark.triangle" : "chart.bar", accessibilityDescription: nil)
+			let detail = item.percent.map { Strings.coverage.percent(percent: $0) } ?? missing
+			cell.textField?.attributedStringValue = Self.text(Strings.coverage.title, bold: true, detail: "  ·  " + detail)
+			cell.toolTip = item.percent == nil ? missing : nil
+			cell.setAccessibilityLabel(Strings.coverage.title + ", " + detail)
+			return cell
+		}
+		if let item = row as? CoverageFileItem {
+			let count = Strings.coverage.file(percent: item.coverage.percent, covered: item.coverage.covered, total: item.coverage.total)
+			let cell = fileCell(path: item.name, count: count)
+			cell.setAccessibilityLabel(item.name + ", " + count)
+			return cell
+		}
 		if let run = row as? RunItem {
 			let cell = cell("RunRow", icon: true)
 			cell.imageView?.image = NSImage(systemSymbolName: "checklist", accessibilityDescription: nil)
 			let count = run.failures.count { $0.failure != nil }
 			cell.textField?.attributedStringValue = Self.text(
 				run.title, bold: true, detail: count > 0 ? "  ·  " + Strings.common.failureCount(count: count) : "")
+			cell.toolTip = nil
 			cell.setAccessibilityLabel(run.title)
 			return cell
 		}

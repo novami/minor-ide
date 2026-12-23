@@ -81,6 +81,7 @@ enum MainMenu {
 
 		main.add(submenu: Strings.menu.code) { m in
 			m.item(Strings.menu.showCompletions, #selector(EditorView.showCompletions(_:)), " ", .control)
+			m.item(Strings.templates.menu, #selector(DocumentWindow.editCodeTemplates(_:)))
 			m.item(Strings.menu.showParameterInfo, #selector(DocumentWindow.showParameterInfo(_:)), "p")
 			m.item(Strings.menu.showDocumentation, #selector(DocumentWindow.showDocumentation(_:)), "j", .control)
 			m.addItem(.separator())
@@ -189,6 +190,8 @@ enum MainMenu {
 		main.add(submenu: Strings.run.menu) { m in
 			m.item(Strings.run.runFile, #selector(DocumentWindow.runFile(_:)), "r", .control)
 			m.item(Strings.run.runTests, #selector(DocumentWindow.runTests(_:)), "u")
+			m.item(Strings.coverage.run, #selector(DocumentWindow.runTestsWithCoverage(_:)))
+			m.item(Strings.coverage.hide, #selector(DocumentWindow.hideCoverage(_:)))
 			m.item(Strings.run.testFile, #selector(DocumentWindow.runFileTests(_:)), "r", [.control, .shift])
 			m.item(Strings.run.runAgain, #selector(DocumentWindow.runAgain(_:)), "r", [.control, .option])
 			let configurations = m.item(Strings.runConfiguration.menu, nil)

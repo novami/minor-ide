@@ -245,7 +245,7 @@ struct FormatSettingsView: View {
 	private var section: String { store.section }
 
 	/// Language ids of settings.json with their names.
-	private static let languages: [(String, String)] = [
+	static let languages: [(String, String)] = [
 		("php", "PHP"), ("go", "Go"), ("latte", "Latte"), ("neon", "NEON"), ("sql", "SQL"),
 		("javascript", "JavaScript"), ("typescript", "TypeScript"), ("vue", "Vue"), ("json", "JSON"),
 		("html", "HTML"), ("css", "CSS"), ("scss", "SCSS"), ("xml", "XML"), ("yaml", "YAML"),

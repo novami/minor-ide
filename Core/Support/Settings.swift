@@ -30,6 +30,8 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 	public var language: String?
 	/// The port Xdebug connects to (9003, the Xdebug 3 default, unless set).
 	public var xdebugPort: Int?
+	/// The user's code templates, a repeated or incomplete entry is skipped by who uses it.
+	public var templates: [CodeTemplate] = []
 
 	public init() {}
 
@@ -44,6 +46,7 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 		if case .number(let n)? = value["font_size"], n > 0 { fontSize = n }
 		if case .string(let l)? = value["language"], !l.isEmpty { language = l }
 		if case .number(let n)? = value["xdebug_port"], n >= 1024, n <= 65_535 { xdebugPort = Int(n) }
+		templates = value["templates"]?.arrayValue?.compactMap(CodeTemplate.init) ?? []
 		if case .object(let sections)? = value["format"] {
 			for (section, props) in sections {
 				guard case .object(let p) = props else { continue }

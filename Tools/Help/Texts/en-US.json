@@ -111,6 +111,10 @@
 			"title": "Comments and brackets",
 			"p1": "<b>Comment Selection</b> (⌘/) comments or uncomments the selected lines in the comment style of the language. Return keeps the indentation and indents after an opening bracket, and a closing bracket typed on a blank line moves one level out. Nothing is added that you did not type."
 		},
+		"codeTemplates": {
+			"title": "Code templates",
+			"p1": "<b>Code › Code Templates…</b> keeps your own pieces of code. Type the name of a template in the editor and press Return or Tab. Tab then goes through the places <code>$1</code>, <code>$2</code> or <code>$&#123;1:text&#125;</code> and ends at <code>$0</code>. A <code>$</code> without a number is ordinary code. Code selected in the editor starts a new template. Templates are saved in <code>settings.json</code>."
+		},
 		"codeFolding": {
 			"title": "Code folding",
 			"p1": "Click the arrow in the gutter, or use <b>View › Code Folding</b>: fold (⌘-), unfold (⌘=), fold all (⌥⇧⌘←) and unfold all (⌥⇧⌘→)."
@@ -198,7 +202,8 @@
 		"h1": "Running and debugging",
 		"running": {
 			"title": "Run a program or tests",
-			"p1": "Everything on this page needs a trusted project. <b>Run › Run File</b> (⌃R) starts the open PHP file or Go package in a tab of the terminal. <b>Run Tests</b> (⌘U) starts all tests of the project (<code>go test</code>, PHPUnit, Nette Tester), <b>Test This File</b> (⌃⇧R) those of the open file. Failed tests are listed in the <b>Tests</b> section of the bottom panel. <b>Run Again</b> (⌃⌥R) repeats the last run."
+			"p1": "Everything on this page needs a trusted project. <b>Run › Run File</b> (⌃R) starts the open PHP file or Go package in a tab of the terminal. <b>Run Tests</b> (⌘U) starts all tests of the project (<code>go test</code>, PHPUnit, Nette Tester), <b>Test This File</b> (⌃⇧R) those of the open file. Failed tests are listed in the <b>Tests</b> section of the bottom panel. <b>Run Again</b> (⌃⌥R) repeats the last run.",
+			"p2": "<b>Run › Run Tests with Coverage</b> also finds out which lines the tests run. A thin green bar beside the text marks a line that ran, a wide red one a line no test reached. The <b>Tests</b> section lists the files, the least covered first. PHP needs the PCOV or Xdebug extension for it, and PHPUnit the source folders in its configuration. <b>Hide Coverage</b> removes the marks."
 		},
 		"configurations": {
 			"title": "Run configurations",

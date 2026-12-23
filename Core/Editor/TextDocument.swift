@@ -189,6 +189,7 @@ public final class TextDocument {
 		onChange?()
 		scheduleSyntaxCheck(after: .milliseconds(500))
 		if gitBase != nil { scheduleGitDiff(delay: .milliseconds(200)) }
+		moveCoverage(edit)
 		// Marks move with their lines.
 		if rope.lineCount != edit.oldLines, !breakpointMarks.isEmpty || executionAnchor != nil || !bookmarkAnchors.isEmpty {
 			for view in editors { view.gutter?.needsDisplay = true }
@@ -211,6 +212,14 @@ public final class TextDocument {
 			backgroundHighlightRunning = false
 			guard self.highlighter === highlighter else { return }
 			if !highlighter.finishBackgroundJob(job, states: states) { scheduleBackgroundHighlight(delay: .milliseconds(300)) }
+		}
+	}
+
+	/// Lines the last tests with coverage ran (true) or left out, by 0-based line.
+	public var coverage: [Int: Bool] = [:] {
+		didSet {
+			guard coverage != oldValue else { return }
+			for view in views { view.gutter?.needsDisplay = true }
 		}
 	}
 

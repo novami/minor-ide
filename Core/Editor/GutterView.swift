@@ -138,6 +138,7 @@ public final class GutterView: NSRulerView {
 		editor.drawBookmarks(ctx, in: inEditor)
 		editor.drawLineNumbers(ctx, in: inEditor, rightEdge: bounds.width - annotate - 15)
 		editor.drawGitChanges(ctx, in: inEditor)
+		editor.drawCoverage(ctx, in: inEditor, rightEdge: bounds.width - annotate)
 		editor.drawDiagnosticMarks(ctx, in: inEditor)
 		ctx.restoreGState()
 	}

@@ -238,6 +238,16 @@
 		"type": "Typ",
 		"user": "Uživatel"
 	},
+	"coverage": {
+		"file": "{percent} % ({covered} z {total})",
+		"hide": "Skrýt pokrytí",
+		"missing": "Nezměřeno. Podívejte se na kartu běhu v terminálu.",
+		"needsExtension": "Nezměřeno. PHP potřebuje rozšíření PCOV nebo Xdebug a PHPUnit složky se zdrojovým kódem ve své konfiguraci.",
+		"percent": "{percent} %",
+		"run": "Spustit testy s pokrytím",
+		"title": "Pokrytí",
+		"total": "Pokrytí {percent} %."
+	},
 	"database": {
 		"addDatabase": "Přidat databázi",
 		"allowWrites": "Povolit zápis",
@@ -1534,6 +1544,19 @@
 		"unexpectedEnd": "Neočekávaný konec souboru.",
 		"unterminatedComment": "Komentář není uzavřený.",
 		"unterminatedString": "Řetězec není uzavřený."
+	},
+	"templates": {
+		"badName": "Zadejte název z písmen, číslic a podtržítek, který nezačíná číslicí.",
+		"code": "Kód",
+		"description": "Popis",
+		"empty": "Zatím žádné šablony. Přidejte je tlačítkem plus pod seznamem.",
+		"hint": "V editoru napište název a stiskněte Return nebo Tab. $1, $2 nebo {example} jsou místa, která prochází Tab, $0 je poslední.",
+		"menu": "Šablony kódu…",
+		"name": "Název",
+		"noCode": "Zadejte kód.",
+		"repeated": "Šablona {name} už pro tento jazyk existuje.",
+		"title": "Šablony kódu",
+		"unreadable": "Soubor settings.json není platný, šablony proto nejde uložit. Otevřete ho v Nastavení a opravte."
 	},
 	"quickActions": {
 		"constructor": "Vygenerovat konstruktor",

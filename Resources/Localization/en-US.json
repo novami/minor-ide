@@ -269,6 +269,16 @@
 		"type": "Type",
 		"user": "User"
 	},
+	"coverage": {
+		"file": "{percent}% ({covered} of {total})",
+		"hide": "Hide Coverage",
+		"missing": "Not measured. See the tab of the run in the terminal.",
+		"needsExtension": "Not measured. PHP needs the PCOV or Xdebug extension, and PHPUnit the source folders in its configuration.",
+		"percent": "{percent}%",
+		"run": "Run Tests with Coverage",
+		"title": "Coverage",
+		"total": "Coverage {percent}%."
+	},
 	"database": {
 		"addDatabase": "Add Database",
 		"allowWrites": "Allow Writes",
@@ -1420,6 +1430,19 @@
 		"unexpectedEnd": "Unexpected end of file.",
 		"unterminatedComment": "The comment is not closed.",
 		"unterminatedString": "The string is not closed."
+	},
+	"templates": {
+		"badName": "Enter a name of letters, digits and underscores that does not start with a digit.",
+		"code": "Code",
+		"description": "Description",
+		"empty": "No templates yet. Add one with the plus button under the list.",
+		"hint": "Type the name in the editor and press Return or Tab. $1, $2 or {example} are places Tab goes to, $0 is the last one.",
+		"menu": "Code Templates…",
+		"name": "Name",
+		"noCode": "Enter the code.",
+		"repeated": "A template named {name} is already there for this language.",
+		"title": "Code Templates",
+		"unreadable": "settings.json is not valid, so templates cannot be saved. Open it in Settings and correct it."
 	},
 	"terminal": {
 		"closeTab": "Close Terminal Tab",

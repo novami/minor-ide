@@ -211,6 +211,16 @@
 		"type": "種類",
 		"user": "ユーザ"
 	},
+	"coverage": {
+		"file": "{percent}%（{total} 中 {covered}）",
+		"hide": "カバレッジを隠す",
+		"missing": "測定されませんでした。ターミナルの実行タブを確認してください。",
+		"needsExtension": "測定されませんでした。PHP には PCOV または Xdebug 拡張が、PHPUnit には設定内のソースフォルダが必要です。",
+		"percent": "{percent}%",
+		"run": "カバレッジ付きでテストを実行",
+		"title": "カバレッジ",
+		"total": "カバレッジ {percent}%。"
+	},
 	"database": {
 		"addDatabase": "データベースを追加",
 		"allowWrites": "書き込みを許可",
@@ -1417,6 +1427,19 @@
 		"unexpectedEnd": "予期しないファイルの終わりです。",
 		"unterminatedComment": "コメントが閉じられていません。",
 		"unterminatedString": "文字列が閉じられていません。"
+	},
+	"templates": {
+		"badName": "文字、数字、アンダースコアからなり、数字で始まらない名前を入力してください。",
+		"code": "コード",
+		"description": "説明",
+		"empty": "テンプレートはまだありません。リストの下のプラスボタンで追加します。",
+		"hint": "エディタで名前を入力し、Return または Tab を押します。$1、$2、{example} は Tab で移動する場所、$0 は最後の場所です。",
+		"menu": "コードテンプレート…",
+		"name": "名前",
+		"noCode": "コードを入力してください。",
+		"repeated": "この言語には {name} という名前のテンプレートがすでにあります。",
+		"title": "コードテンプレート",
+		"unreadable": "settings.json が正しくないため、テンプレートを保存できません。設定から開いて修正してください。"
 	},
 	"quickActions": {
 		"constructor": "コンストラクタを生成",

@@ -221,6 +221,16 @@
 		"type": "Type",
 		"user": "Utilisateur"
 	},
+	"coverage": {
+		"file": "{percent} % ({covered} sur {total})",
+		"hide": "Masquer la couverture",
+		"missing": "Non mesurée. Consultez l’onglet de l’exécution dans le terminal.",
+		"needsExtension": "Non mesurée. PHP a besoin de l’extension PCOV ou Xdebug, et PHPUnit des dossiers sources dans sa configuration.",
+		"percent": "{percent} %",
+		"run": "Exécuter les tests avec couverture",
+		"title": "Couverture",
+		"total": "Couverture {percent} %."
+	},
 	"database": {
 		"addDatabase": "Ajouter une base de données",
 		"allowWrites": "Autoriser l’écriture",
@@ -1457,6 +1467,19 @@
 		"unexpectedEnd": "Fin de fichier inattendue.",
 		"unterminatedComment": "Le commentaire n’est pas fermé.",
 		"unterminatedString": "La chaîne n’est pas fermée."
+	},
+	"templates": {
+		"badName": "Saisissez un nom composé de lettres, de chiffres et de traits de soulignement, qui ne commence pas par un chiffre.",
+		"code": "Code",
+		"description": "Description",
+		"empty": "Aucun modèle pour l’instant. Ajoutez-en un avec le bouton plus sous la liste.",
+		"hint": "Saisissez le nom dans l’éditeur et appuyez sur Retour ou Tab. $1, $2 ou {example} sont les emplacements parcourus par Tab, $0 est le dernier.",
+		"menu": "Modèles de code…",
+		"name": "Nom",
+		"noCode": "Saisissez le code.",
+		"repeated": "Un modèle nommé {name} existe déjà pour ce langage.",
+		"title": "Modèles de code",
+		"unreadable": "settings.json n’est pas valide, les modèles ne peuvent donc pas être enregistrés. Ouvrez-le dans les réglages et corrigez-le."
 	},
 	"quickActions": {
 		"constructor": "Générer le constructeur",

@@ -17,6 +17,9 @@ final class CompletionController {
 	/// A dot starts the list of the local source (names after `schema.` in SQL).
 	var localDotTriggers: (() -> Bool)?
 
+	/// The user's code templates for the file.
+	var templates: (() -> [CompletionItem])?
+
 	private enum Source {
 		case server(LanguageServer, uri: String, CompletionSupport)
 		case local(LocalCompletion)
@@ -159,7 +162,9 @@ final class CompletionController {
 		if let end = endpoint(), let support = end.server.completionSupport {
 			return .server(end.server, uri: end.uri, support)
 		}
-		return local?().map { .local($0) }
+		if let local = local?() { return .local(local) }
+		// Any file offers the templates of its language.
+		return templates?().isEmpty == false ? .local { _, _ in CompletionList(.null) } : nil
 	}
 
 	private func isTrigger(_ c: UInt8, for source: Source) -> Bool {
@@ -234,7 +239,8 @@ final class CompletionController {
 	private func received(_ list: CompletionList?, id: Int, rope: Rope, caret: Int) {
 		guard var s = session, s.id == id else { return }
 		s.inFlight = nil
-		if let list {
+		if var list {
+			if offersTemplates(at: s.anchor, in: rope), let templates = templates?() { list.add(templates: templates) }
 			let old = s.shown.isEmpty ? nil : s.list.items[s.shown[s.selected]].label
 			s.list = list
 			s.generation += 1
@@ -254,13 +260,23 @@ final class CompletionController {
 		}
 	}
 
+	/// Not after `->`, `::`, `$`, a dot or a backslash, where only a member or a name can follow.
+	private func offersTemplates(at anchor: Int, in rope: Rope) -> Bool {
+		guard anchor > 0 else { return true }
+		let last = rope.byte(at: anchor - 1), before = anchor > 1 ? rope.byte(at: anchor - 2) : 0
+		if "$.\\".utf8.contains(last) { return false }
+		return !(last == UInt8(ascii: ">") && before == UInt8(ascii: "-") || last == UInt8(ascii: ":") && before == last)
+	}
+
 	/// Filters the list by the typed word and shows it (hidden when nothing matches).
 	private func refilter(keeping label: String? = nil) {
 		guard var s = session, let editor else { return }
 		let previous = label ?? (s.shown.isEmpty ? nil : s.list.items[s.shown[s.selected]].label)
 		let prefix = editor.rope.string(in: s.anchor..<editor.caret)
 		s.shown = s.list.silentWords.contains(prefix.lowercased()) ? [] : s.list.filtered(by: prefix)
-		if let previous, let i = s.shown.firstIndex(where: { s.list.items[$0].label == previous }) {
+		if let i = s.list.template(named: prefix, in: s.shown) {
+			s.selected = i
+		} else if let previous, let i = s.shown.firstIndex(where: { s.list.items[$0].label == previous }) {
 			s.selected = i
 		} else {
 			s.selected = prefix.isEmpty ? (s.shown.firstIndex { s.list.items[$0].preselect } ?? 0) : 0

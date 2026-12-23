@@ -33,10 +33,11 @@ enum MenuIcons {
 		"jumpToImplementation:": "arrow.down.right", "findUsages:": "scope", "goToLine:": "arrow.right",
 		"showProblems:": "exclamationmark.triangle", "toggleBookmark:": "bookmark",
 		"showOutline:": "list.bullet.indent", "showCallHierarchy:": "arrow.left.arrow.right", "showTodos:": "checklist", "analyzeProject:": "stethoscope",
+		"editCodeTemplates:": "text.badge.plus",
 		// Refactor
 		"showQuickActions:": "lightbulb", "renameSymbol:": "pencil",
 		// Run and Docker
-		"runFile:": "play", "runTests:": "checkmark.diamond", "runFileTests:": "checkmark.diamond",
+		"runFile:": "play", "runTests:": "checkmark.diamond", "runFileTests:": "checkmark.diamond", "runTestsWithCoverage:": "chart.bar", "hideCoverage:": "eye.slash",
 		"runAgain:": "arrow.counterclockwise", "runConfiguration:": "play", "debugConfiguration:": "ladybug", "debugFile:": "ladybug", "debugFileTests:": "ladybug",
 		"debugTestAtCursor:": "ladybug", "debugListen:": "antenna.radiowaves.left.and.right",
 		"debugContinue:": "forward", "debugPause:": "pause", "debugStepOver:": "arrow.uturn.forward",

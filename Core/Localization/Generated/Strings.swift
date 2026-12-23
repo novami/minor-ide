@@ -273,6 +273,16 @@ nonisolated extension L10n {
 			"type": "Type",
 			"user": "User"
 		},
+		"coverage": {
+			"file": "{percent}% ({covered} of {total})",
+			"hide": "Hide Coverage",
+			"missing": "Not measured. See the tab of the run in the terminal.",
+			"needsExtension": "Not measured. PHP needs the PCOV or Xdebug extension, and PHPUnit the source folders in its configuration.",
+			"percent": "{percent}%",
+			"run": "Run Tests with Coverage",
+			"title": "Coverage",
+			"total": "Coverage {percent}%."
+		},
 		"database": {
 			"addDatabase": "Add Database",
 			"allowWrites": "Allow Writes",
@@ -1425,6 +1435,19 @@ nonisolated extension L10n {
 			"unterminatedComment": "The comment is not closed.",
 			"unterminatedString": "The string is not closed."
 		},
+		"templates": {
+			"badName": "Enter a name of letters, digits and underscores that does not start with a digit.",
+			"code": "Code",
+			"description": "Description",
+			"empty": "No templates yet. Add one with the plus button under the list.",
+			"hint": "Type the name in the editor and press Return or Tab. $1, $2 or {example} are places Tab goes to, $0 is the last one.",
+			"menu": "Code Templates…",
+			"name": "Name",
+			"noCode": "Enter the code.",
+			"repeated": "A template named {name} is already there for this language.",
+			"title": "Code Templates",
+			"unreadable": "settings.json is not valid, so templates cannot be saved. Open it in Settings and correct it."
+		},
 		"terminal": {
 			"closeTab": "Close Terminal Tab",
 			"stopCommandInfo": "The command is still running. Closing its tab ends it.",
@@ -1777,6 +1800,16 @@ nonisolated public enum Strings {
 		public static var storedInKeychain: String { L10n.string("connection.storedInKeychain") }
 		public static var type: String { L10n.string("connection.type") }
 		public static var user: String { L10n.string("connection.user") }
+	}
+	nonisolated public enum coverage {
+		public static func file(percent: some CustomStringConvertible, covered: some CustomStringConvertible, total: some CustomStringConvertible) -> String { L10n.string("coverage.file", ["percent": .text(String(describing: percent)), "covered": .text(String(describing: covered)), "total": .text(String(describing: total))]) }
+		public static var hide: String { L10n.string("coverage.hide") }
+		public static var missing: String { L10n.string("coverage.missing") }
+		public static var needsExtension: String { L10n.string("coverage.needsExtension") }
+		public static func percent(percent: some CustomStringConvertible) -> String { L10n.string("coverage.percent", ["percent": .text(String(describing: percent))]) }
+		public static var run: String { L10n.string("coverage.run") }
+		public static var title: String { L10n.string("coverage.title") }
+		public static func total(percent: some CustomStringConvertible) -> String { L10n.string("coverage.total", ["percent": .text(String(describing: percent))]) }
 	}
 	nonisolated public enum database {
 		public static var addDatabase: String { L10n.string("database.addDatabase") }
@@ -2842,6 +2875,19 @@ nonisolated public enum Strings {
 		public static var unexpectedEnd: String { L10n.string("syntax.unexpectedEnd") }
 		public static var unterminatedComment: String { L10n.string("syntax.unterminatedComment") }
 		public static var unterminatedString: String { L10n.string("syntax.unterminatedString") }
+	}
+	nonisolated public enum templates {
+		public static var badName: String { L10n.string("templates.badName") }
+		public static var code: String { L10n.string("templates.code") }
+		public static var description: String { L10n.string("templates.description") }
+		public static var empty: String { L10n.string("templates.empty") }
+		public static func hint(example: some CustomStringConvertible) -> String { L10n.string("templates.hint", ["example": .text(String(describing: example))]) }
+		public static var menu: String { L10n.string("templates.menu") }
+		public static var name: String { L10n.string("templates.name") }
+		public static var noCode: String { L10n.string("templates.noCode") }
+		public static func repeated(name: some CustomStringConvertible) -> String { L10n.string("templates.repeated", ["name": .text(String(describing: name))]) }
+		public static var title: String { L10n.string("templates.title") }
+		public static var unreadable: String { L10n.string("templates.unreadable") }
 	}
 	nonisolated public enum terminal {
 		public static var closeTab: String { L10n.string("terminal.closeTab") }

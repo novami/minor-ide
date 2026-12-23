@@ -183,6 +183,7 @@ extension DocumentWindow {
 		project?.loadGitBase(pane.document)
 		project?.debugger.attach(pane.document)
 		project?.bookmarks.attach(pane.document)
+		project?.testResults.showCoverage(in: pane.document)
 		project?.inspectPHP(pane.document)
 		project?.languageServers.scheduleSync()
 		editor.setAccessibilityLabel(Strings.split.editor)
@@ -201,6 +202,9 @@ extension DocumentWindow {
 				return project?.phpCompletion(for: doc) ?? project?.sqlCompletion(for: doc)
 			}
 			completion.localDotTriggers = { [weak doc = pane.document] in doc?.text.language?.name == SyntaxLanguage.sql.name }
+			completion.templates = { [weak doc = pane.document] in
+				doc.map { CodeTemplates.items(for: $0.text, path: $0.url?.path) } ?? []
+			}
 			pane.completion = completion
 			let signatureHelp = SignatureHelpController(editor: editor) { [weak services, weak doc = pane.document] in
 				guard let services, let doc else { return nil }

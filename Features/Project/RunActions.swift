@@ -14,6 +14,10 @@ extension DocumentWindow {
 
 	@objc func runTests(_ sender: Any?) { run(.tests) }
 
+	/// All tests, then the lines they ran are marked in the editor.
+	@objc func runTestsWithCoverage(_ sender: Any?) { run(.coverage) }
+	@objc func hideCoverage(_ sender: Any?) { project?.testResults.hideCoverage() }
+
 	@objc func runFileTests(_ sender: Any?) {
 		if let url = document.url { run(.testFile(url)) }
 	}
@@ -39,7 +43,8 @@ extension DocumentWindow {
 		let file = document.url.flatMap { url in project?.contains(url) == true ? url : nil }
 		switch action {
 		case #selector(runFile(_:)): return file.map(ProjectRun.canRun) ?? false
-		case #selector(runTests(_:)): return project.map { ProjectRun.canTest($0.url) } ?? false
+		case #selector(hideCoverage(_:)): return project?.testResults.hasCoverage == true
+		case #selector(runTests(_:)), #selector(runTestsWithCoverage(_:)): return project.map { ProjectRun.canTest($0.url) } ?? false
 		case #selector(runFileTests(_:)):
 			guard let project, let file else { return false }
 			return ProjectRun.canTest(file: file, root: project.url)

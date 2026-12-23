@@ -40,7 +40,7 @@ nonisolated public enum TestReport {
 	}
 
 	/// The file as a path under `root` (the report may name it through a symbolic link).
-	private static func projectFile(_ path: String, in directory: URL, root: URL) -> URL? {
+	static func projectFile(_ path: String, in directory: URL, root: URL) -> URL? {
 		let named = path.hasPrefix("/") ? URL(fileURLWithPath: path) : directory.appendingPathComponent(path)
 		let url = named.resolvingSymlinksInPath()
 		let base = root.resolvingSymlinksInPath().path + "/"

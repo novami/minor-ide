@@ -35,7 +35,7 @@ import AppKit
 //        MINORIDE_PANEL=problems|outline|hierarchy|calls|usages with --snapshot <png> <folder> and MINORIDE_OPEN shows
 //        that section for the file
 //        MINORIDE_RUN=1 with --snapshot <png> <folder> saves the sheet with the folder's run configurations, for each
-//        of them, and runs the first one
+//        of them, and runs the first one, =coverage runs the tests with coverage and saves the window
 //        MINORIDE_SIDEBAR=1 with --snapshot <png> <folder> hides and shows the sidebar and prints where the toolbar
 //        items are meanwhile
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
@@ -113,6 +113,8 @@ extension AppDelegate {
 				snapshotUpload(ssh: remote[0], folder: remote[1], to: args[args.startIndex + 1])
 			} else if let file = ProcessInfo.processInfo.environment["MINORIDE_GIT_PANEL"] {
 				snapshotGitPanel(selecting: file, to: args[args.startIndex + 1])
+			} else if ProcessInfo.processInfo.environment["MINORIDE_RUN"] == "coverage" {
+				snapshotCoverage(to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_RUN"] != nil {
 				snapshotRunConfigurations(to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_SIDEBAR"] != nil {
@@ -276,6 +278,24 @@ extension AppDelegate {
 		if let editor = documents.last?.editor, let brace = editor.rope.bytes(in: 0..<editor.rope.byteCount).firstIndex(of: 0x7B) { editor.moveCaret(to: brace) }
 		wait(1)
 		save("narrow")
+	}
+
+	private func snapshotCoverage(to path: String) {
+		guard let doc = documents.last, let project = doc.project, (try? project.setTrusted(true)) != nil else { return }
+		defer { try? project.setTrusted(false) }
+		NSApp.appearance = NSAppearance(named: .aqua)
+		doc.window.setContentSize(NSSize(width: 1200, height: 760))
+		// MINORIDE_OPEN=<file> is the one whose marks are shown.
+		if let file = ProcessInfo.processInfo.environment["MINORIDE_OPEN"] { open(URL(fileURLWithPath: file), from: project) }
+		doc.runTestsWithCoverage(nil)
+		let deadline = Date().addingTimeInterval(45)
+		while !project.testResults.hasCoverage && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+		RunLoop.main.run(until: Date().addingTimeInterval(1))
+		let shown = documents.first { $0.project === project && $0.window.delegate === $0 } ?? doc
+		print("coverage:", project.testResults.statusText, shown.document.text.coverage.sorted { $0.key < $1.key }.map { "\($0.key + 1)\($0.value ? "+" : "-")" })
+		guard let content = doc.window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
+		content.cacheDisplay(in: content.bounds, to: rep)
+		try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path))
 	}
 
 	private func snapshotRunConfigurations(to path: String) {
@@ -685,19 +705,30 @@ extension AppDelegate {
 				RunLoop.main.run(until: Date().addingTimeInterval(1))
 			}
 			// MINORIDE_FORMAT=1 formats the opened file and prints it, =setup saves the setup dialog as <png>-setup.png,
-			// =value the one for a new value in the debugger, =delete the Safe Delete and =inline the Inline Method dialog for the name at MINORIDE_CARET=<byte>, =constant, =property
+			// =value the one for a new value in the debugger, =templates the code templates, =template types MINORIDE_TYPE at the end and
+			// presses Return, =delete the Safe Delete and =inline the Inline Method dialog for the name at MINORIDE_CARET=<byte>, =constant, =property
 			// and =parameter the one for the expression at MINORIDE_CARET=<from>-<to>.
 			if let mode = ProcessInfo.processInfo.environment["MINORIDE_FORMAT"], let doc = documents.last {
 				let introduced: [String: Selector] = [
 					"constant": #selector(DocumentWindow.extractConstant(_:)), "property": #selector(DocumentWindow.extractProperty(_:)),
 					"parameter": #selector(DocumentWindow.extractParameter(_:)),
 				]
-				if ["setup", "delete", "inline", "value"].contains(mode) || introduced[mode] != nil {
+				if ["setup", "delete", "inline", "value", "templates"].contains(mode) || introduced[mode] != nil {
 					NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
 					try? doc.project?.setTrusted(true)
 				}
 				if mode == "setup" {
 					doc.setUpPHPFormatter(nil)
+				} else if mode == "template" {
+					doc.window.makeFirstResponder(doc.editor)
+					doc.editor.reveal(doc.editor.rope.byteCount..<doc.editor.rope.byteCount)
+					for character in ProcessInfo.processInfo.environment["MINORIDE_TYPE"] ?? "" {
+						doc.editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
+						RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+					}
+					doc.editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+				} else if mode == "templates" {
+					doc.editCodeTemplates(nil)
 				} else if mode == "value" {
 					doc.showDebugger()
 					doc.project?.debugPanel.askValue(of: DebugValueTarget(name: "$list['name']", context: 0, frame: 0, literal: "'Ann'"), text: "'Ann'")
