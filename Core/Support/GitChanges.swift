@@ -2,7 +2,7 @@ import Foundation
 
 /// One changed file of `git status`. Paths are relative to the repository root.
 nonisolated public struct GitChange: Equatable, Sendable {
-	public enum Kind: Equatable, Sendable {
+	public enum Kind: CaseIterable, Sendable {
 		case modified, added, deleted, renamed, untracked, conflicted
 	}
 
@@ -20,6 +20,33 @@ nonisolated public struct GitChange: Equatable, Sendable {
 
 	/// A submodule or a nested repository is a folder: it is never thrown away from here.
 	public var canDiscard: Bool { kind != .conflicted && !isSubmodule && !path.hasSuffix("/") }
+}
+
+/// The changes anywhere inside a folder.
+nonisolated public struct GitFolderChanges: Equatable, Sendable {
+	public private(set) var counts: [GitChange.Kind: Int] = [:]
+
+	public init(_ kinds: GitChange.Kind...) {
+		for kind in kinds { counts[kind, default: 0] += 1 }
+	}
+
+	/// The one kind of all the changes, `.modified` for a mixture. A conflict is never hidden in one.
+	public var kind: GitChange.Kind {
+		if counts[.conflicted] != nil { return .conflicted }
+		return counts.count == 1 ? counts.keys.first ?? .modified : .modified
+	}
+
+	/// Of every folder with a change, by its path without a slash at the end. The top one is "".
+	public static func folders(of files: [String: GitChange.Kind]) -> [String: GitFolderChanges] {
+		var result: [String: GitFolderChanges] = [:]
+		for (path, kind) in files {
+			result["", default: .init()].counts[kind, default: 0] += 1
+			for slash in path.utf8.indices where path.utf8[slash] == UInt8(ascii: "/") {
+				result[String(path[..<slash]), default: .init()].counts[kind, default: 0] += 1
+			}
+		}
+		return result
+	}
 }
 
 nonisolated public struct GitRemote: Equatable, Sendable {
