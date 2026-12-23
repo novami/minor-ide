@@ -1347,7 +1347,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Soubory na serveru jde upravovat a nahrát zpět s kontrolou, zda je mezitím nezměnil někdo jiný.\nDo commitu jde vybrat jednotlivé řádky.\nHledat všude najde i text v souborech a ukáže okolní kód.\nZáložky a strom projektu mají barvy podle Gitu.\nPHP se formátuje podle PSR-12 i bez formátovače.\nPro PHP přibyla hierarchie volání, vložení hodnoty proměnné a bezpečné smazání.",
+		"notes": "Složky se změnami mají ve stromu projektu puntík v barvě změny.\nSoubory a složky ignorované Gitem mají ztlumené názvy.\nHledání vynechává node_modules a balíčky Composeru.\nKteroukoli složku můžete z hledání vyloučit nebo do něj zahrnout v kontextové nabídce stromu projektu.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",
