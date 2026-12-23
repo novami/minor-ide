@@ -353,7 +353,7 @@ final class Project {
 	}
 
 	/// What Run › Run Again repeats.
-	var lastRun: ProjectRun.Request?
+	var lastRun: LastRun?
 
 	// MARK: Change gutter
 

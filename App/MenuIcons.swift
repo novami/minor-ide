@@ -37,7 +37,7 @@ enum MenuIcons {
 		"showQuickActions:": "lightbulb", "renameSymbol:": "pencil",
 		// Run and Docker
 		"runFile:": "play", "runTests:": "checkmark.diamond", "runFileTests:": "checkmark.diamond",
-		"runAgain:": "arrow.counterclockwise", "debugFile:": "ladybug", "debugFileTests:": "ladybug",
+		"runAgain:": "arrow.counterclockwise", "runConfiguration:": "play", "debugConfiguration:": "ladybug", "debugFile:": "ladybug", "debugFileTests:": "ladybug",
 		"debugTestAtCursor:": "ladybug", "debugListen:": "antenna.radiowaves.left.and.right",
 		"debugContinue:": "forward", "debugPause:": "pause", "debugStepOver:": "arrow.uturn.forward",
 		"debugStepInto:": "arrow.down.to.line", "debugStepOut:": "arrow.up.to.line", "debugStop:": "stop",

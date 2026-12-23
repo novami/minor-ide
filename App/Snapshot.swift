@@ -33,6 +33,8 @@ import AppKit
 //        MINORIDE_QUICKOPEN_MODE=symbols|actions|everything uses Go to Symbol or Find Action instead
 //        MINORIDE_PANEL=problems|outline|hierarchy|calls|usages with --snapshot <png> <folder> and MINORIDE_OPEN shows
 //        that section for the file
+//        MINORIDE_RUN=1 with --snapshot <png> <folder> saves the sheet with the folder's run configurations, for each
+//        of them, and runs the first one
 //        MINORIDE_SIDEBAR=1 with --snapshot <png> <folder> hides and shows the sidebar and prints where the toolbar
 //        items are meanwhile
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
@@ -89,6 +91,8 @@ extension AppDelegate {
 				snapshotUpload(ssh: remote[0], folder: remote[1], to: args[args.startIndex + 1])
 			} else if let file = ProcessInfo.processInfo.environment["MINORIDE_GIT_PANEL"] {
 				snapshotGitPanel(selecting: file, to: args[args.startIndex + 1])
+			} else if ProcessInfo.processInfo.environment["MINORIDE_RUN"] != nil {
+				snapshotRunConfigurations(to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_SIDEBAR"] != nil {
 				documents.last?.shell.checkSidebarButtons(to: args[args.startIndex + 1])
 			} else if let section = ProcessInfo.processInfo.environment["MINORIDE_INSPECTOR"].flatMap(Int.init) {
@@ -250,6 +254,25 @@ extension AppDelegate {
 		if let editor = documents.last?.editor, let brace = editor.rope.bytes(in: 0..<editor.rope.byteCount).firstIndex(of: 0x7B) { editor.moveCaret(to: brace) }
 		wait(1)
 		save("narrow")
+	}
+
+	private func snapshotRunConfigurations(to path: String) {
+		guard let doc = documents.last, let project = doc.project, (try? project.setTrusted(true)) != nil else { return }
+		defer { try? project.setTrusted(false) }
+		NSApp.appearance = NSAppearance(named: .aqua)
+		let sheet = RunConfigurationsSheet(project: project, file: doc.document.url) { _, _ in }
+		sheet.present(on: doc.window)
+		for row in 0..<max(sheet.drafts.count, 1) {
+			sheet.select(sheet.drafts.isEmpty ? nil : row)
+			RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+			guard let content = sheet.panel.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
+			content.cacheDisplay(in: content.bounds, to: rep)
+			try? rep.representation(using: .png, properties: [:])?
+				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(row).png")))
+		}
+		doc.window.endSheet(sheet.panel)
+		if let first = RunConfigurations.load(project).first { doc.run(first) }
+		RunLoop.main.run(until: Date().addingTimeInterval(8))
 	}
 
 	private func snapshotGitPanel(selecting file: String, to path: String) {

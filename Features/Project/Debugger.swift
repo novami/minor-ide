@@ -82,7 +82,8 @@ final class Debugger {
 
 	// MARK: Session
 
-	func start(_ target: DebugTarget) {
+	/// `variables` are added to the environment of the program.
+	func start(_ target: DebugTarget, variables: [String: String] = [:]) {
 		guard project.isTrusted else { return }
 		stop()
 		generation += 1
@@ -105,7 +106,7 @@ final class Debugger {
 			guard let delve = DebugTarget.delve(login) else { return fail(Strings.debug.notFound) }
 			do {
 				let relay = Relay()
-				let session = try DelveSession(delve: delve, environment: environment, target: target) { [weak owner = self] event in
+				let session = try DelveSession(delve: delve, environment: environment.merging(variables) { $1 }, target: target) { [weak owner = self] event in
 					relay.add(event) { events in
 						MainActor.assumeIsolated {
 							for event in events { owner?.handle(event, from: relay) }
@@ -153,7 +154,7 @@ final class Debugger {
 	}
 
 	/// Starts an Xdebug session: the PHP file under the debugger, or only listening.
-	func start(php run: PHPRun) {
+	func start(php run: PHPRun, variables: [String: String] = [:]) {
 		guard project.isTrusted else { return }
 		stop()
 		generation += 1
@@ -169,7 +170,8 @@ final class Debugger {
 			let (login, environment) = await project.toolEnvironment()
 			guard current == generation, project.isTrusted else { return }
 			do {
-				let (launch, mappings) = try await phpLaunch(run, login: login, environment: environment)
+				let (launch, mappings) = try await phpLaunch(run, login: login, environment: environment.merging(variables) { $1 },
+				                                               variables: variables.keys.sorted())
 				guard current == generation, project.isTrusted else { return }
 				let relay = Relay()
 				let port: UInt16
@@ -209,7 +211,7 @@ final class Debugger {
 	}
 
 	/// How PHP is started: here, or in the Compose service the project chose. Listening starts nothing.
-	private func phpLaunch(_ run: PHPRun, login: LoginEnvironment, environment: [String: String]) async throws
+	private func phpLaunch(_ run: PHPRun, login: LoginEnvironment, environment: [String: String], variables: [String]) async throws
 		-> (launch: (@Sendable (Int) -> XdebugSession.Launch)?, mappings: [PathMapping]) {
 		guard case .file(let file, let arguments) = run else { return (nil, []) }
 		let root = project.url
@@ -219,7 +221,8 @@ final class Debugger {
 			case .success(let container):
 				return ({ port in
 					XdebugSession.Launch(executable: container.docker,
-					                     arguments: container.arguments("php", Self.xdebugFlags(host: "host.docker.internal", port: port) + [file.path] + arguments, terminal: false),
+					                     arguments: container.arguments("php", Self.xdebugFlags(host: "host.docker.internal", port: port) + [file.path] + arguments, terminal: false,
+					                                                    variables: variables),
 					                     directory: root, environment: environment)
 				}, container.pathMappings)
 			}

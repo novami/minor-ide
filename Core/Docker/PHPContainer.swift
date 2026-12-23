@@ -74,9 +74,11 @@ nonisolated public struct PHPContainer: Equatable, Sendable {
 	}
 
 	/// The arguments of `docker` that run `program` in the service. Without `terminal` the
-	/// output comes as it is.
-	public func arguments(_ program: String, _ arguments: [String], terminal: Bool) -> [String] {
-		["compose", "exec"] + (terminal ? [] : ["-T"]) + ["--workdir", directory, service, containerPath(program) ?? program]
+	/// output comes as it is. `variables` are names only, `docker` takes the values from its own
+	/// environment.
+	public func arguments(_ program: String, _ arguments: [String], terminal: Bool, variables: [String] = []) -> [String] {
+		["compose", "exec"] + (terminal ? [] : ["-T"]) + variables.flatMap { ["--env", $0] }
+			+ ["--workdir", directory, service, containerPath(program) ?? program]
 			+ arguments.map { containerPath($0) ?? $0 }
 	}
 

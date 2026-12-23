@@ -13,13 +13,22 @@ nonisolated public enum ProjectRun {
 		public var suite: Suite?
 		/// Set for a PHP command that runs in a Compose service.
 		public var container: PHPContainer?
+		/// Names of the environment variables the user set for the command. A container gets their
+		/// values from the environment of `docker`, never from its arguments.
+		public var variables: [String] = []
+
+		/// The same command under another name, with more arguments.
+		func named(_ title: String, adding more: [String]) -> Command {
+			Command(title: title, executable: executable, arguments: arguments + more, directory: directory, suite: suite,
+			        container: container, variables: variables)
+		}
 
 		/// What the terminal starts: the command itself, or `docker` running it in its service.
 		public func contained() -> Command {
 			guard let container else { return self }
 			return Command(title: title, executable: container.docker,
-			               arguments: container.arguments(executable, arguments, terminal: true), directory: directory,
-			               suite: suite, container: container)
+			               arguments: container.arguments(executable, arguments, terminal: true, variables: variables),
+			               directory: directory, suite: suite, container: container)
 		}
 
 		/// Whether it needs PHP: Composer, a PHP file or its tests.
@@ -45,7 +54,7 @@ nonisolated public enum ProjectRun {
 				break
 			}
 			return Command(title: title, executable: executable, arguments: arguments, directory: directory, suite: suite,
-			               container: container)
+			               container: container, variables: variables)
 		}
 	}
 

@@ -188,6 +188,10 @@ enum MainMenu {
 			m.item(Strings.run.runTests, #selector(DocumentWindow.runTests(_:)), "u")
 			m.item(Strings.run.testFile, #selector(DocumentWindow.runFileTests(_:)), "r", [.control, .shift])
 			m.item(Strings.run.runAgain, #selector(DocumentWindow.runAgain(_:)), "r", [.control, .option])
+			let configurations = m.item(Strings.runConfiguration.menu, nil)
+			let configurationsMenu = RunConfigurationsMenu()
+			configurationsMenu.delegate = configurationsMenu
+			configurations.submenu = configurationsMenu
 			m.addItem(.separator())
 			m.item(Strings.debug.file, #selector(DocumentWindow.debugFile(_:)), "d", .control)
 			m.item(Strings.debug.testFile, #selector(DocumentWindow.debugFileTests(_:)), "d", [.control, .shift])

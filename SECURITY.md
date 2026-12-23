@@ -122,6 +122,14 @@ expression the user evaluates or watches runs as PHP in the stopped script, call
 
 ## Run, tests and Git
 
+Run configurations are read from `.minoride/local.json` in a trusted project only and start only when
+the user picks one. They run files inside the project, tests or Composer scripts. Arguments that seem
+to hold a password or token are refused. A variable that seems secret by its name, or as an address
+with a password, goes to the Keychain unless the user decides otherwise, and the file keeps only its
+name. The value is then given to the started program in its environment, where its child processes
+and other programs of the user can read it. A container gets it through the environment of `docker`,
+only the name is in the arguments.
+
 Run commands are fixed argument lists without a composed shell string. Composer scripts and tests
 run code of the project, so they need a trusted project. A test run writes its report to the user's
 temporary folder, deleted once read. Only files inside the project are linked from it. A commit,
