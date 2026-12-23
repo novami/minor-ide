@@ -13,8 +13,8 @@ nonisolated public enum FileSearcher {
 	static let maxLineText = 400
 
 	/// Searches `root`. `onFile` is called (serialized, on a background thread) for every file
-	/// with matches. Cancelling the task stops the search.
-	public static func search(root: URL, _ options: FileSearchOptions, onFile: @escaping @Sendable (FileSearchResult) -> Void) async throws -> FileSearchSummary {
+	/// with matches. Cancelling the task stops the search. `paths` saves reading the folders again.
+	public static func search(root: URL, _ options: FileSearchOptions, paths: PathIndex? = nil, onFile: @escaping @Sendable (FileSearchResult) -> Void) async throws -> FileSearchSummary {
 		let matcher = try Matcher(options)
 		let limit = options.maxMatches > 0 ? options.maxMatches : 20_000
 		let skip = Set(options.skip)
@@ -45,7 +45,7 @@ nonisolated public enum FileSearcher {
 					}
 					return true
 				}
-				if let only = options.only {
+				if let only = options.only ?? known(paths, options) {
 					for rel in only where !send(rel) { break }
 				} else {
 					FileWalker.walk(root: root, scope: scope(root, options), visit: send)
@@ -57,6 +57,14 @@ nonisolated public enum FileSearcher {
 		(s.files, s.matches, s.truncated) = state.snapshot()
 		s.cancelled = Task.isCancelled
 		return s
+	}
+
+	/// The searched files as the index of paths has them, nil when it cannot tell: it is not
+	/// read yet, has other choices of folders or is cut off, or the folder asked for is left out of it.
+	private static func known(_ paths: PathIndex?, _ options: FileSearchOptions) -> [String]? {
+		guard let paths, paths.isReady, paths.count < PathIndex.limit, paths.scope.folders == options.folders,
+		      options.folder.isEmpty || !paths.isIgnored(folder: options.folder) else { return nil }
+		return paths.trackedFiles().sorted()
 	}
 
 	/// A folder asked for by name is searched also when the whole project is searched without it.
@@ -158,9 +166,14 @@ nonisolated private final class SearchState: @unchecked Sendable {
 nonisolated struct Matcher: Sendable {
 	private let literal: [UInt8]?
 	private let regex: NSRegularExpression?
+	/// ASCII text in lowercase searched in any case. The bytes tell without the regular expression.
+	private let folded: [UInt8]?
+	private let wholeWord: Bool
 
 	init(_ o: FileSearchOptions) throws {
 		guard !o.query.isEmpty else { throw FileSearchError.emptyQuery }
+		wholeWord = o.wholeWord
+		folded = !o.regex && !o.caseSensitive && o.query.utf8.allSatisfy { $0 < 0x80 } ? o.query.utf8.map(Self.lower) : nil
 		if !o.regex, o.caseSensitive, !o.wholeWord {
 			literal = Array(o.query.utf8)
 			regex = nil
@@ -172,6 +185,32 @@ nonisolated struct Matcher: Sendable {
 		var opts: NSRegularExpression.Options = [.anchorsMatchLines]
 		if !o.caseSensitive { opts.insert(.caseInsensitive) }
 		do { regex = try NSRegularExpression(pattern: expr, options: opts) } catch { throw FileSearchError.invalidRegex }
+	}
+
+	private static func lower(_ byte: UInt8) -> UInt8 { byte >= 0x41 && byte <= 0x5A ? byte + 32 : byte }
+
+	/// Letters that match ASCII ones in another case: the Kelvin sign, long s, sharp s and the ligatures.
+	private static let unusual: [[UInt8]] = ["\u{212A}", "\u{17F}", "\u{DF}", "\u{1E9E}"].map { Array($0.utf8) } + [[0xEF, 0xAC]]
+
+	private static func hasUnusualCase(_ base: UnsafePointer<UInt8>, _ count: Int) -> Bool {
+		unusual.contains { memmem(base, count, $0, $0.count) != nil }
+	}
+
+	/// Places of the lowercase ASCII `text` in any case.
+	private static func find(_ text: [UInt8], in b: UnsafeBufferPointer<UInt8>, limit: Int) -> [Range<Int>] {
+		var out: [Range<Int>] = []
+		let n = text.count, first = text[0]
+		var at = 0
+		while at + n <= b.count {
+			if lower(b[at]) == first, (1..<n).allSatisfy({ lower(b[at + $0]) == text[$0] }) {
+				out.append(at..<at + n)
+				if out.count >= limit { break }
+				at += n
+			} else {
+				at += 1
+			}
+		}
+		return out
 	}
 
 	/// Byte ranges of the matches (at most `limit`). Empty matches are not results.
@@ -187,6 +226,11 @@ nonisolated struct Matcher: Sendable {
 				at = i + n
 			}
 			return out
+		}
+		if let folded, let base = b.baseAddress, !Self.hasUnusualCase(base, b.count) {
+			let found = Self.find(folded, in: b, limit: wholeWord ? 1 : limit)
+			if found.isEmpty { return out }
+			if !wholeWord { return String(validatingUTF8Data: data) == nil ? out : found }
 		}
 		guard let regex, let text = String(validatingUTF8Data: data) else { return out } // invalid UTF-8: not text
 		let ns = text as NSString

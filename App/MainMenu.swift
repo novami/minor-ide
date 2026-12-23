@@ -137,6 +137,7 @@ enum MainMenu {
 			folding.menuOrEmpty.item(Strings.menu.foldAll, #selector(EditorView.foldAll(_:)), left, [.command, .option, .shift])
 			folding.menuOrEmpty.item(Strings.menu.unfoldAll, #selector(EditorView.unfoldAll(_:)), right, [.command, .option, .shift])
 			m.addItem(.separator())
+			m.item(Strings.menu.customizeToolbar.withEllipsis, #selector(NSWindow.runToolbarCustomizationPalette(_:)))
 			// AppKit adds only a hidden fn-key variant of this item, so the visible one must be ours.
 			m.item(Strings.menu.enterFullScreen, #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control])
 		}
@@ -145,7 +146,8 @@ enum MainMenu {
 			KeyboardLayout.bind(m.item(Strings.menu.back, #selector(DocumentWindow.navigateBack(_:)), "["), keyCode: UInt16(kVK_ANSI_LeftBracket))
 			KeyboardLayout.bind(m.item(Strings.menu.forward, #selector(DocumentWindow.navigateForward(_:)), "]"), keyCode: UInt16(kVK_ANSI_RightBracket))
 			m.item(Strings.quickOpen.recentFiles.withEllipsis, #selector(DocumentWindow.showRecentFiles(_:)), "e")
-			m.item(Strings.quickOpen.searchEverywhere.withEllipsis, #selector(DocumentWindow.searchEverywhere(_:)))
+			// Shift pressed twice is no key equivalent, so it is told by a badge.
+			m.item(Strings.quickOpen.searchEverywhere.withEllipsis, #selector(DocumentWindow.searchEverywhere(_:))).badge = NSMenuItemBadge(string: "⇧⇧")
 			m.item(Strings.quickOpen.goToSymbol.withEllipsis, #selector(DocumentWindow.goToSymbol(_:)), "o", [.command, .option])
 			m.addItem(.separator())
 			m.item(Strings.menu.jumpToDefinition, #selector(DocumentWindow.jumpToDefinition(_:)), "b")

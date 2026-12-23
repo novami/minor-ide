@@ -640,6 +640,7 @@
 		"commentSelection": "選択範囲をコメントアウト",
 		"duplicateLine": "行を複製",
 		"edit": "編集",
+		"customizeToolbar": "ツールバーをカスタマイズ",
 		"enterFullScreen": "フルスクリーンにする",
 		"extractMethod": "メソッドに抽出…",
 		"extractVariable": "変数に抽出…",

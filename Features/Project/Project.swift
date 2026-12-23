@@ -300,9 +300,12 @@ final class Project {
 		self.paths.update(changed: paths)
 		php?.changed(paths)
 		phpstan.filesChanged(paths)
-		madeGit?.filesChanged()
 		refreshNewFiles(paths)
-		fileKinds.refresh()
+		// What Git ignores does not change its state.
+		if !paths.allSatisfy(fileKinds.isIgnored(path:)) {
+			madeGit?.filesChanged()
+			fileKinds.refresh()
+		}
 		if paths.contains(where: { $0.hasSuffix("/HEAD") }) { refreshGitHead() }
 		// A commit, checkout or reset moved HEAD or a branch: the change gutters compare anew.
 		if paths.contains(where: { $0.contains("/.git/") && ($0.hasSuffix("/HEAD") || $0.contains("/.git/refs/") || $0.hasSuffix("/packed-refs")) }) {

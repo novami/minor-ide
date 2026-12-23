@@ -2,6 +2,13 @@ import Foundation
 import XCTest
 @testable import MinorIDE
 
+	func testOpensOnlyItsOwnPagesAndDocumentation() throws {
+		for (address, allowed) in [("http://127.0.0.1:4000/x", true), ("https://pkg.go.dev/fmt", true), ("http://pkg.go.dev/fmt", false),
+		                           ("https://pkg.go.dev.example.com/", false), ("https://example.com/", false)] {
+			XCTAssertEqual(Gopls.mayOpen(try XCTUnwrap(URL(string: address))), allowed, address)
+		}
+	}
+
 final class GoplsTests: XCTestCase {
 	func testLanguageIDs() {
 		XCTAssertEqual(Gopls.languageID(forPath: "/p/main.go"), "go")

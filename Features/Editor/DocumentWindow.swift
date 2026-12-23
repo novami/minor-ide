@@ -154,7 +154,8 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSMen
 		let toolbar = NSToolbar(identifier: project == nil ? "Editor" : "ProjectEditor")
 		toolbar.delegate = self
 		toolbar.displayMode = .iconOnly
-		toolbar.allowsUserCustomization = false
+		toolbar.allowsUserCustomization = project != nil
+		toolbar.autosavesConfiguration = project != nil
 		window.toolbar = toolbar
 		window.toolbarStyle = .unified
 		sidebar?.onOpen = { url in (NSApp.delegate as? AppDelegate)?.open(url) }
@@ -1545,13 +1546,17 @@ extension DocumentWindow {
 		project == nil ? [.flexibleSpace, Self.findItem]
 			: [Self.sidebarSpaceItem, Self.sidebarItem, .sidebarTrackingSeparator,
 			   Self.titleItem, Self.renameProjectItem, .space, Self.backItem, Self.forwardItem, Self.branchItem, .flexibleSpace,
-			   Self.runItem, Self.testsItem, Self.fetchItem, Self.pullItem, Self.pushItem, Self.commitItem,
-			   Self.formatItem, Self.findItem,
+			   Self.runItem, Self.testsItem, Self.pullItem, Self.pushItem, Self.commitItem, Self.findItem,
 			   Self.rightSeparatorItem, .flexibleSpace, Self.rightPanelItem]
 	}
 
 	func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-		toolbarDefaultItemIdentifiers(toolbar)
+		toolbarDefaultItemIdentifiers(toolbar) + (project == nil ? [] : [Self.fetchItem, Self.formatItem])
+	}
+
+	/// What holds the toolbar together with the panels below it.
+	func toolbarImmovableItemIdentifiers(_ toolbar: NSToolbar) -> Set<NSToolbarItem.Identifier> {
+		[Self.sidebarSpaceItem, Self.sidebarItem, .sidebarTrackingSeparator, Self.titleItem, Self.rightSeparatorItem, Self.rightPanelItem]
 	}
 
 	func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {

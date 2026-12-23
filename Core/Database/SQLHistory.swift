@@ -53,7 +53,12 @@ nonisolated public struct SQLHistory: Sendable {
 		guard let data = try? encoder.encode(entries) else { return }
 		try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
 		                                         attributes: [.posixPermissions: 0o700])
-		try? data.write(to: url, options: .atomic)
-		try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+		// Private from its first byte, then it takes the place of the old one at once.
+		let temporary = TemporaryFiles.url(in: url.deletingLastPathComponent())
+		guard FileManager.default.createFile(atPath: temporary.path, contents: data, attributes: [.posixPermissions: 0o600]),
+		      rename(temporary.path, url.path) == 0 else {
+			try? FileManager.default.removeItem(at: temporary)
+			return
+		}
 	}
 }

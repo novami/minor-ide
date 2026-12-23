@@ -120,6 +120,36 @@ final class FileSearcherTests: XCTestCase {
 		XCTAssertLessThan(Date().timeIntervalSince(cancelled), 5)
 	}
 
+	/// Letters outside ASCII that are another case of ASCII ones, and files that are not text.
+	func testAnyCaseOutsideASCII() async throws {
+		let root = try project(["kelvin.txt": "\u{212A}ey", "plain.txt": "ž KEY key monkeys", "sharp.txt": "stra\u{DF}e", "none.txt": "x"])
+		try Data([0x6B, 0x65, 0x79, 0xFF]).write(to: root.appendingPathComponent("broken.txt"))
+		var (r, _) = try await run(root, FileSearchOptions(query: "key"))
+		XCTAssertEqual(r.map(\.path), ["kelvin.txt", "plain.txt"])
+		XCTAssertEqual(r[1].lines[0].ranges, [3..<6, 7..<10, 14..<17])
+		(r, _) = try await run(root, FileSearchOptions(query: "strasse"))
+		XCTAssertEqual(r.map(\.path), ["sharp.txt"])
+		(r, _) = try await run(root, FileSearchOptions(query: "key", wholeWord: true))
+		XCTAssertEqual(r.last?.lines[0].ranges, [3..<6, 7..<10])
+	}
+
+	/// The index of paths gives the same files as reading the folders.
+	func testFilesFromTheIndex() async throws {
+		let root = try project(["a.txt": "x", "sub/b.txt": "x", "log/c.txt": "x", ".gitignore": "log/"])
+		let paths = PathIndex(root: root)
+		paths.build()
+		await withCheckedContinuation { done in paths.whenReady { done.resume() } }
+		for folder in ["", "sub", "log"] {
+			var options = FileSearchOptions(query: "x")
+			options.folder = folder
+			let box = Box()
+			_ = try await FileSearcher.search(root: root, options, paths: paths) { box.add($0) }
+			let walked = try await run(root, options).0
+			XCTAssertEqual(box.items.sorted { $0.path < $1.path }, walked)
+			XCTAssertEqual(walked.count, folder.isEmpty ? 2 : 1)
+		}
+	}
+
 	func testLimitAndSkip() async throws {
 		let root = try project(["a.txt": "x x x x", "b.txt": "x"])
 		var o = FileSearchOptions(query: "x", caseSensitive: true)

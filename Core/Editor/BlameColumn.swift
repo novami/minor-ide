@@ -93,7 +93,7 @@ extension EditorView {
 		}
 		annotateWidth = width
 		// Also when only the font changed: the gutter's own width follows it.
-		gutter?.ruleThickness = gutterWidth + width
+		updateGutterWidth()
 		gutter?.needsDisplay = true
 	}
 

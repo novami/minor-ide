@@ -2,6 +2,22 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- PHP code of a project is indexed on several processor cores.
+- Find in Files reads the folders of the project only once and needs less processor time when upper and lower case do not matter.
+- Search by name and symbol skips what was typed before the last letter.
+- Changes of files ignored by Git, such as logs and caches, no longer start Git.
+- The toolbar can be customized (View › Customize Toolbar…). Fetch is in the branch menu and Format Code in the Code menu, both can be put back into the toolbar.
+- The Navigate menu tells that Shift pressed twice opens Search Everywhere.
+- Fixed: Every search by file name kept some memory until the application quit.
+- Fixed: The list of files and the PHP index could stay outdated after more changes than the system reports one by one.
+- Fixed: The first letters of the lines were hidden under the line numbers after a jump to a place in a file with lines longer than the window, and in a split editor.
+- Fixed: The name of a file in the project tree got the colour of its Git state only when its row was drawn anew.
+- Security: gopls can open only its own pages on this Mac and pkg.go.dev in the browser.
+- Security: Text in an exported CSV that a spreadsheet would run as a formula starts with an apostrophe.
+- Security: The SQL history is private from the moment it is written.
+
 ## 0.16.0 - 2026-12-23
 
 - The menu shortcuts are now the ones widespread among IDEs, among others ⌘D duplicates a line, ⌥⇧↑ and ⌥⇧↓ move it, ⌘R replaces, ⌘E shows recent files, ⌃R runs, ⌃D debugs, F8 steps over, ⌘F8 toggles a breakpoint and ⌘1 shows the sidebar. Use Selection for Find has no shortcut any more. The choice of a keymap is gone from Settings and `keymap` in settings.json is ignored.

@@ -246,7 +246,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	/// Height follows the rows. Width is the scroll view's or the widest line's (wrapping:
 	/// the wrap column), whichever is larger, so unwrapped text scrolls horizontally.
 	public func updateSize() {
-		if let gutter, gutter.ruleThickness != gutterWidth + annotateWidth { gutter.ruleThickness = gutterWidth + annotateWidth }
+		updateGutterWidth()
 		// The gutter (vertical ruler) floats over the clip view and insets it.
 		let visible = enclosingScrollView.map { $0.contentSize.width - $0.contentView.contentInsets.left - $0.contentView.contentInsets.right } ?? frame.width
 		// At least the scroll view's height, so a click below a short text reaches the editor.
@@ -266,6 +266,30 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 			let strip = NSRect(x: oldWidth, y: 0, width: size.width - oldWidth, height: size.height).intersection(visibleRect)
 			if !strip.isEmpty { setNeedsDisplay(strip) }
 		}
+	}
+
+	/// Text that starts beside the gutter stays there when the gutter changes its width.
+	func updateGutterWidth() {
+		guard let gutter, gutter.ruleThickness != gutterWidth + annotateWidth else { return }
+		let clip = enclosingScrollView?.contentView
+		let isAtStart = clip.map { $0.bounds.minX <= 0.5 - $0.contentInsets.left } ?? false
+		gutter.ruleThickness = gutterWidth + annotateWidth
+		guard isAtStart else { return }
+		enclosingScrollView?.tile()
+		scroll(visibleRect.origin)
+	}
+
+	/// A view laid out first without a size keeps its origin at 0, under the gutter.
+	func uncoverLineStarts() {
+		guard let clip = enclosingScrollView?.contentView, clip.bounds.width > clip.contentInsets.left,
+		      clip.bounds.minX <= 0, clip.bounds.minX > -clip.contentInsets.left else { return }
+		scroll(visibleRect.origin)
+	}
+
+	/// The gutter floats over the left inset of the clip view, so the start of the lines is left of 0.
+	public override func scroll(_ point: NSPoint) {
+		let inset = point.x <= 0 ? enclosingScrollView?.contentView.contentInsets.left ?? 0 : 0
+		super.scroll(NSPoint(x: inset > 0 ? -inset : point.x, y: point.y))
 	}
 
 	/// The clip view does not resize its document view, so the width follows its frame here

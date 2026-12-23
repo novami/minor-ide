@@ -15,7 +15,9 @@ final class FileWatcher {
 			guard let info else { return }
 			let watcher = Unmanaged<FileWatcher>.fromOpaque(info).takeUnretainedValue()
 			let list = (Unmanaged<CFArray>.fromOpaque(paths).takeUnretainedValue() as? [String]) ?? []
-			MainActor.assumeIsolated { watcher.handler(Array(list.prefix(count))) }
+			// A folder to be read again as a whole may come with a slash at its end.
+			let clean = list.prefix(count).map { $0.count > 1 && $0.hasSuffix("/") ? String($0.dropLast()) : $0 }
+			MainActor.assumeIsolated { watcher.handler(clean) }
 		}
 		let flags = UInt32(kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer)
 		guard let stream = FSEventStreamCreate(nil, callback, &context, paths as CFArray,

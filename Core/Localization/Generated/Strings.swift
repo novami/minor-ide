@@ -750,6 +750,7 @@ nonisolated extension L10n {
 			"commentSelection": "Comment Selection",
 			"duplicateLine": "Duplicate Line",
 			"edit": "Edit",
+			"customizeToolbar": "Customize Toolbar",
 			"enterFullScreen": "Enter Full Screen",
 			"extractMethod": "Extract Method…",
 			"extractVariable": "Extract Variable…",
@@ -2118,6 +2119,7 @@ nonisolated public enum Strings {
 		public static var code: String { L10n.string("menu.code") }
 		public static var codeFolding: String { L10n.string("menu.codeFolding") }
 		public static var commentSelection: String { L10n.string("menu.commentSelection") }
+		public static var customizeToolbar: String { L10n.string("menu.customizeToolbar") }
 		public static var duplicateLine: String { L10n.string("menu.duplicateLine") }
 		public static var edit: String { L10n.string("menu.edit") }
 		public static var enterFullScreen: String { L10n.string("menu.enterFullScreen") }

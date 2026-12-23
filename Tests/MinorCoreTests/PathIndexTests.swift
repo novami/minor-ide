@@ -20,6 +20,23 @@ final class PathIndexTests: XCTestCase {
 		XCTAssertEqual(PathIndex.positions(of: "hp", in: "app/UI/Home/HomePresenter.php"), [12, 16])
 	}
 
+	/// The system reports the project folder alone when it lost count of the changes.
+	func testChangeOfTheRootReadsEverything() async throws {
+		let root = FileManager.default.temporaryDirectory.appendingPathComponent("PathIndexTests-\(UUID().uuidString)")
+		defer { try? FileManager.default.removeItem(at: root) }
+		try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+		let index = PathIndex(root: root), php = PHPIndexer(paths: index)
+		index.build()
+		php.start()
+		await withCheckedContinuation { done in php.whenIdle { done.resume() } }
+		try Data("<?php class Lost {}".utf8).write(to: root.appendingPathComponent("Lost.php"))
+		index.update(changed: [index.root.path])
+		php.changed([index.root.path])
+		for _ in 0..<2 { await withCheckedContinuation { done in php.whenIdle { done.resume() } } }
+		XCTAssertEqual(index.trackedFiles(), ["Lost.php"])
+		XCTAssertEqual(php.index.declarations(of: "Lost", in: .type).count, 1)
+	}
+
 	func testBuildsUpdatesAndPrefersRecentFiles() async throws {
 		let root = FileManager.default.temporaryDirectory.appendingPathComponent("PathIndexTests-\(UUID().uuidString)")
 		defer { try? FileManager.default.removeItem(at: root) }

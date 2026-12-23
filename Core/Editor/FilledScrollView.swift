@@ -5,6 +5,7 @@ import AppKit
 open class FilledScrollView: NSScrollView {
 	override open func tile() {
 		super.tile()
+		(documentView as? EditorView)?.uncoverLineStarts()
 		guard scrollerStyle == .legacy, let vertical = verticalScroller, let horizontal = horizontalScroller,
 		      hasVerticalScroller, hasHorizontalScroller, !vertical.isHidden, !horizontal.isHidden else { return }
 		let corner = NSRect(x: vertical.frame.minX, y: horizontal.frame.minY, width: vertical.frame.width, height: horizontal.frame.height)

@@ -144,6 +144,7 @@ Not built yet, and needs its protection and test when it is: run configurations 
   of an interactive rebase. A terminal on a server starts the login shell of the user there, the folder
   is quoted.
 - Hardened runtime without exceptions (`disable-library-validation`, `allow-jit` and similar are forbidden).
+- A web page asked for by gopls opens in the browser only from this Mac itself or from `https://pkg.go.dev`.
 - Network access only for update checks (can be turned off) and what the user asks for. Git ›
   Remotes… asks the server of a new address with `git ls-remote` before it saves it, and loads
   `https://<host>/favicon.ico` of each remote: without cookies, size limited, bitmap formats only,

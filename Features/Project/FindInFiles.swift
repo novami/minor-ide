@@ -228,11 +228,11 @@ final class FindInFiles: ResultsPanel, NSSearchFieldDelegate {
 		running = true
 		updateStatus()
 		receive(local)
-		let gen = generation, root = project.url, options = o
+		let gen = generation, root = project.url, options = o, paths = project.paths
 		let sink = ResultSink(self)
 		task = Task { [weak self] in
 			do {
-				let s = try await FileSearcher.search(root: root, options) { result in
+				let s = try await FileSearcher.search(root: root, options, paths: paths) { result in
 					Task { @MainActor in sink.owner?.receive([result], generation: gen) }
 				}
 				self?.finish(s, generation: gen)

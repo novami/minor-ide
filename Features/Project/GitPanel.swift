@@ -594,6 +594,7 @@ final class GitPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, 
 			item.representedObject = value
 			return item
 		}
+		_ = add(Strings.git.fetch, #selector(fetch(_:)))
 		_ = add(Strings.git.newBranch.withEllipsis, #selector(newBranch(_:)))
 		if !branches.local.isEmpty { menu.addItem(.separator()) }
 		for name in branches.local {

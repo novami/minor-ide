@@ -12,6 +12,12 @@ final class ResultExportTests: XCTestCase {
 		XCTAssertEqual(ResultExport.csv(result), "id,name\r\n1,\"a, \"\"b\"\"\nc\"\r\n2,\r\n1.5,\r\n")
 	}
 
+	/// A spreadsheet runs such text as a formula. Numbers stay as they are.
+	func testCSVDefusesFormulas() {
+		let cells = ["=1+1", "@SUM(A1)", "-12.50", "-x"].map { [DatabaseValue.text($0)] }
+		XCTAssertEqual(ResultExport.csv(QueryResult(columns: ["a"], rows: cells)), "a\r\n'=1+1\r\n'@SUM(A1)\r\n-12.50\r\n'-x\r\n")
+	}
+
 	func testJSON() throws {
 		let text = ResultExport.json(result)
 		let parsed = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [[String: Any]]

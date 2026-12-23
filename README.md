@@ -4,7 +4,7 @@ A native IDE for PHP and Go on macOS, written in Swift. In active development, s
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/editor-dark.png">
-  <img src=".github/images/editor-light.png" alt="A PHP class in the editor, the project tree colored by Git and the call hierarchy of a method">
+  <img src=".github/images/editor-light.png" alt="Two PHP files side by side, the project tree colored by Git and the call hierarchy of a method">
 </picture>
 
 <picture>
@@ -26,7 +26,7 @@ A native IDE for PHP and Go on macOS, written in Swift. In active development, s
 - Docker in trusted projects: the services of the project’s Compose file with their state. Up (with a warning for privileged mode, host sharing, a provider program or paths outside the project, also in a build, asked before Up and Build), stop, restart, down (volumes stay), build, logs and a shell in terminal tabs. All containers (start, stop, restart, remove, logs, shell, processor and memory use) and images (remove), removal only after showing what goes away
 - PHP in a container: File › Toolchains… can choose a service of the Compose file as the project’s PHP, PHP files, PHPUnit, Nette Tester, Composer, PHPStan and the built-in declarations then run through `docker compose exec`, with paths mapped from the service’s mounts (the service has to run and mount the project folder)
 - Go debugger (Delve) in trusted projects: breakpoints with conditions, stepping, variables, watches, goroutines, debugging a test at the cursor
-- Toolbar with Back and Forward, the Git branch, run, tests, fetch, pull, push, commit and formatting, a clickable path to the file, class and function at the cursor, and the language of a file changeable per file or extension
+- Toolbar with Back and Forward, the Git branch, run, tests, pull, push and commit (customizable), a clickable path to the file, class and function at the cursor, and the language of a file changeable per file or extension
 - Quick Open, Find in Files with scopes and replace preview (without what Git ignores, `node_modules` and Composer packages, folders can be excluded and included in the project tree), Git change gutter, terminal
 - SQLite, MySQL (5.7+), MariaDB (10.2+) and PostgreSQL (10+) databases (own clients; `mysql_native_password`, `caching_sha2_password` and `SCRAM-SHA-256`. Optional CA file): tables and columns in the right panel, SQL from an editor tab (the selection or the statement at the cursor, ⌘↩) with results in the bottom panel (up to a chosen number of rows, 1 000 by default. Can be stopped), a new empty database can be created from the connection form. The chosen connection is remembered per project. Production connections are read only until writing is allowed
 - Saved database (also through an SSH tunnel) and server connections, files edited on a server over SSH with a check for changes made there meanwhile, upload of all changed files or those of a commit, English, Czech, German, Spanish, French, Japanese and Polish UI
