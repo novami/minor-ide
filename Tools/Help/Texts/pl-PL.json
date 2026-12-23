@@ -121,10 +121,6 @@
 			"title": "Zawijanie wierszy",
 			"p1": "<b>Widok › Zawijaj wiersze</b> włącza zawijanie w każdym edytorze. Wiersz zawija się przy długości wiersza <code>max_line_length</code> z <code>.editorconfig</code> lub <code>settings.json</code> (120 znaków bez niej), w miarę możliwości po spacji. Strzałki w górę i w dół oraz ⌘← / ⌘→ przesuwają po rzędach na ekranie, a ⌃A i ⌃E po całych wierszach tekstu. Duże i zminifikowane pliki nie są zawijane. Wiersze, które się nie zawijają, oraz okno węższe niż długość wiersza przewijają się poziomo (gładzik lub pasek przewijania). Edytor podąża też za kursorem."
 		},
-		"pinnedEnclosingLines": {
-			"title": "Przypięte wiersze nadrzędne",
-			"p1": "Podczas przewijania wiersze otwierające klasę, funkcję i bloki wokół górnej części edytora (do trzech) pozostają przypięte nad tekstem, znajdowane według wcięć. Kliknij jeden, aby do niego przejść. <b>Widok › Przypnij wiersze nadrzędne</b> je wyłącza."
-		},
 		"draggingTextAndLookUp": {
 			"title": "Przeciąganie tekstu i Wyszukaj",
 			"p1": "Przeciągnij zaznaczony tekst, aby go przenieść (przytrzymaj ⌥, aby skopiować) lub upuść w innej aplikacji. Tekst przeciągnięty skądinąd jest wstawiany. Kliknij słowo z naciskiem, naciśnij ⌃⌘D albo wybierz <b>Wyszukaj</b> w menu kontekstowym, aby zobaczyć je w Słowniku."

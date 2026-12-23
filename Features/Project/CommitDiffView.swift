@@ -62,6 +62,8 @@ final class CommitDiffView: NSView {
 		leftScroll = DocumentWindow.makeScrollView(for: left)
 		rightScroll = DocumentWindow.makeScrollView(for: right)
 		super.init(frame: .zero)
+		left.companion = right
+		right.companion = left
 		left.document.isReadOnly = true
 		left.language = right.language ?? Languages.language(forPath: file.path)
 		if document == nil { right.document.isReadOnly = true }
@@ -177,6 +179,7 @@ final class CommitDiffView: NSView {
 		if regions.map(\.working) != stage.regions.map(\.working) { lastLine = nil }
 		if selectable { updateChoices(stage) }
 		regions = stage.regions
+		alignEnds()
 		left.changeBands = bands(left, \.base, .systemRed)
 		right.changeBands = bands(right, \.working, .systemGreen)
 		gutter.isHidden = !selectable || document?.isEdited == true
@@ -258,6 +261,7 @@ final class CommitDiffView: NSView {
 	/// numbers, not under them.
 	private func showFirstChange() {
 		layoutSubtreeIfNeeded()
+		alignEnds()
 		syncing = true
 		defer { syncing = false }
 		for (scroll, editor, lines) in [(leftScroll, left, regions.first?.base), (rightScroll, right, regions.first?.working)] {
@@ -273,6 +277,7 @@ final class CommitDiffView: NSView {
 
 	override func layout() {
 		super.layout()
+		alignEnds()
 		placeChecks()
 		updateNavigation()
 	}
@@ -367,6 +372,20 @@ final class CommitDiffView: NSView {
 		let fromLeft = clip === leftScroll.contentView
 		let source = fromLeft ? left : right, target = fromLeft ? right : left
 		let top = max(0, clip.bounds.minY)
+		let targetClip = (fromLeft ? rightScroll : leftScroll).contentView
+		let y = self.y(top, from: source, to: target)
+		let height = max(0, target.frame.height - targetClip.bounds.height)
+		// The line numbers of one side may be wider.
+		let x = clip.bounds.minX + clip.contentInsets.left - targetClip.contentInsets.left
+		targetClip.scroll(to: NSPoint(x: x, y: top == 0 ? clip.bounds.minY : min(max(0, y), height)))
+		targetClip.superview.flatMap { $0 as? NSScrollView }?.reflectScrolledClipView(targetClip)
+		placeChecks()
+		updateNavigation()
+	}
+
+	/// The place of the other side that belongs to `top`.
+	private func y(_ top: CGFloat, from source: EditorView, to target: EditorView) -> CGFloat {
+		let fromLeft = source === left
 		let line = source.line(atY: top)
 		var other = line
 		for region in regions {
@@ -378,13 +397,16 @@ final class CommitDiffView: NSView {
 			}
 			other = line + to.upperBound - from.upperBound
 		}
-		let targetClip = (fromLeft ? rightScroll : leftScroll).contentView
-		let y = target.y(ofLine: max(0, min(other, target.rope.lineCount - 1))) + top - source.y(ofLine: line)
-		let height = max(0, target.frame.height - targetClip.bounds.height)
-		targetClip.scroll(to: NSPoint(x: targetClip.bounds.minX, y: top == 0 ? clip.bounds.minY : min(max(0, y), height)))
-		targetClip.superview.flatMap { $0 as? NSScrollView }?.reflectScrolledClipView(targetClip)
-		placeChecks()
-		updateNavigation()
+		return target.y(ofLine: max(0, min(other, target.rope.lineCount - 1))) + top - source.y(ofLine: line)
+	}
+
+	/// The side with less text gets space below it, so both reach the same lines at their ends.
+	private func alignEnds() {
+		let height = rightScroll.contentView.bounds.height
+		for (source, target) in [(left, right), (right, left)] {
+			let end = max(0, source.textHeight - height)
+			target.trailingSpace = end == 0 ? 0 : max(0, y(end, from: source, to: target) + height - target.textHeight)
+		}
 	}
 }
 

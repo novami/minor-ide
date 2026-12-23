@@ -1109,7 +1109,6 @@
 		"later": "Später",
 		"lineEndings": "Zeilenenden",
 		"openSettingsJson": "settings.json öffnen",
-		"pinEnclosingLines": "Umgebende Zeilen fixieren",
 		"reopenLastProject": "Beim Start das letzte Projekt öffnen",
 		"reopenLastProjectInfo": "Die beim Beenden geöffneten Fenster kehren beim nächsten Start zurück.",
 		"restartInfo": "Geöffnete Fenster kehren nach dem Neustart zurück. Zuvor werden Sie nach nicht gesicherten Änderungen gefragt.",

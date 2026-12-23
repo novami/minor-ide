@@ -127,7 +127,10 @@ public final class TextDocument {
 	private func setMaxColumns(_ columns: Int) {
 		guard columns != maxColumns else { return }
 		maxColumns = columns
-		for view in views { view.updateSize() }
+		for view in views {
+			view.updateSize()
+			view.companion?.updateSize()
+		}
 	}
 
 	func attach(_ view: EditorView) {

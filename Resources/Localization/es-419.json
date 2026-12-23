@@ -1109,7 +1109,6 @@
 		"later": "Más tarde",
 		"lineEndings": "Finales de línea",
 		"openSettingsJson": "Abrir settings.json",
-		"pinEnclosingLines": "Fijar líneas contenedoras",
 		"reopenLastProject": "Abrir el último proyecto al iniciar",
 		"reopenLastProjectInfo": "Las ventanas abiertas al salir vuelven en el siguiente inicio.",
 		"restartInfo": "Las ventanas abiertas vuelven tras el reinicio. Primero se te pregunta por los cambios sin guardar.",

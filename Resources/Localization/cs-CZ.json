@@ -1175,7 +1175,6 @@
 		"later": "Později",
 		"lineEndings": "Konce řádků",
 		"openSettingsJson": "Otevřít settings.json",
-		"pinEnclosingLines": "Připnout nadřazené řádky",
 		"reopenLastProject": "Po spuštění otevřít poslední projekt",
 		"reopenLastProjectInfo": "Okna otevřená při ukončení se při dalším spuštění vrátí.",
 		"restartInfo": "Otevřená okna se po restartu vrátí. Na neuložené změny se aplikace nejdřív zeptá.",

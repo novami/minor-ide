@@ -128,7 +128,6 @@ enum MainMenu {
 			m.item(Strings.menu.closeEditorSplit, #selector(DocumentWindow.closeEditorSplit(_:)))
 			m.addItem(.separator())
 			m.item(Strings.settings.wrapLines.titleCased, #selector(AppDelegate.toggleWrapLines(_:)), target: target)
-			m.item(Strings.settings.pinEnclosingLines.titleCased, #selector(AppDelegate.toggleStickyLines(_:)), target: target)
 			let folding = m.item(Strings.menu.codeFolding, nil)
 			folding.submenu = NSMenu(title: Strings.menu.codeFolding)
 			let left = functionKeyString(NSLeftArrowFunctionKey), right = functionKeyString(NSRightArrowFunctionKey)

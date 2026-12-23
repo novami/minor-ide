@@ -121,10 +121,6 @@
 			"title": "Zalamování řádků",
 			"p1": "<b>Zobrazení › Zalamovat řádky</b> zapne zalamování ve všech editorech. Řádek se zalomí na délce řádku <code>max_line_length</code> z <code>.editorconfig</code> nebo <code>settings.json</code> (bez ní na 120 znacích), pokud možno za mezerou. Šipky nahoru a dolů a ⌘← / ⌘→ se pohybují po zobrazených řádcích, ⌃A a ⌃E po celých řádcích textu. Velké a minifikované soubory se nezalamují. Řádky, které se nezalomí, a okno užší než délka řádku jdou posunout vodorovně (trackpadem nebo posuvníkem). Editor se posune i za kurzorem."
 		},
-		"pinnedEnclosingLines": {
-			"title": "Připnuté nadřazené řádky",
-			"p1": "Při posouvání zůstávají nad textem připnuté řádky, které otevírají třídu, funkci a bloky kolem horního okraje editoru (nejvýš tři), podle odsazení. Klik na řádek na něj přejde. Vypnout je jde v <b>Zobrazení › Připnout nadřazené řádky</b>."
-		},
 		"draggingTextAndLookUp": {
 			"title": "Přetahování a vyhledání slova",
 			"p1": "Vybraný text jde přetáhnout myší na jiné místo (s ⌥ se zkopíruje) nebo do jiné aplikace. Text přetažený odjinud se vloží. Silný stisk na slovo, ⌃⌘D nebo <b>Vyhledat</b> v kontextové nabídce ukáže slovo ve Slovníku."

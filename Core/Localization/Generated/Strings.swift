@@ -1242,7 +1242,6 @@ nonisolated extension L10n {
 			"later": "Later",
 			"lineEndings": "Line endings",
 			"openSettingsJson": "Open settings.json",
-			"pinEnclosingLines": "Pin enclosing lines",
 			"reopenLastProject": "Reopen the last project at launch",
 			"reopenLastProjectInfo": "The windows open at quit come back at the next launch.",
 			"restartInfo": "Open windows come back after the restart. You are asked about unsaved changes first.",
@@ -2582,7 +2581,6 @@ nonisolated public enum Strings {
 		public static var later: String { L10n.string("settings.later") }
 		public static var lineEndings: String { L10n.string("settings.lineEndings") }
 		public static var openSettingsJson: String { L10n.string("settings.openSettingsJson") }
-		public static var pinEnclosingLines: String { L10n.string("settings.pinEnclosingLines") }
 		public static var reopenLastProject: String { L10n.string("settings.reopenLastProject") }
 		public static var reopenLastProjectInfo: String { L10n.string("settings.reopenLastProjectInfo") }
 		public static var restartInfo: String { L10n.string("settings.restartInfo") }

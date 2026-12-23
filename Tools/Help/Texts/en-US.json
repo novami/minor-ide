@@ -120,10 +120,6 @@
 			"title": "Wrapping lines",
 			"p1": "<b>View › Wrap Lines</b> turns wrapping on in every editor. A line wraps at the line length <code>max_line_length</code> of <code>.editorconfig</code> or <code>settings.json</code> (120 characters without it), after a space where possible. The Up and Down arrows and ⌘← / ⌘→ move by rows on screen, ⌃A and ⌃E by whole lines of text. Large and minified files are not wrapped. Lines that do not wrap, and a window narrower than the line length, scroll horizontally (trackpad or scroll bar). The editor also follows the cursor."
 		},
-		"pinnedEnclosingLines": {
-			"title": "Pinned enclosing lines",
-			"p1": "While you scroll, the lines that open the class, function and blocks around the top of the editor (up to three) stay pinned above the text, found by indentation. Click one to go to it. <b>View › Pin Enclosing Lines</b> turns them off."
-		},
 		"draggingTextAndLookUp": {
 			"title": "Dragging text and Look Up",
 			"p1": "Drag selected text to move it (hold ⌥ to copy) or into another app. Text dragged from elsewhere is inserted. Force click a word, press ⌃⌘D or choose <b>Look Up</b> in the context menu to see it in Dictionary."

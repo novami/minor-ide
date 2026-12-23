@@ -10,6 +10,8 @@ All notable changes are listed here.
 - Changes of files ignored by Git, such as logs and caches, no longer start Git.
 - The toolbar can be customized (View › Customize Toolbar…). Fetch is in the branch menu and Format Code in the Code menu, both can be put back into the toolbar.
 - The Navigate menu tells that Shift pressed twice opens Search Everywhere.
+- Pin Enclosing Lines is gone, nothing covers the top of the text while scrolling. `sticky_lines` in settings.json is ignored.
+- Fixed: Both sides of the comparison in the Git section scroll together, sideways too, and stay on the same lines at the end of the file.
 - Fixed: Every search by file name kept some memory until the application quit.
 - Fixed: The list of files and the PHP index could stay outdated after more changes than the system reports one by one.
 - Fixed: The first letters of the lines were hidden under the line numbers after a jump to a place in a file with lines longer than the window, and in a split editor.

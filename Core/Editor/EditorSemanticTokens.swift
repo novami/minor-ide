@@ -8,10 +8,7 @@ extension TextDocument {
 		guard new.isEmpty || new.count == rope.lineCount else { return }
 		if new.isEmpty && semanticLines.isEmpty { return }
 		semanticLines = new
-		for view in views {
-			view.needsDisplay = true
-			view.sticky?.needsDisplay = true
-		}
+		for view in views { view.needsDisplay = true }
 	}
 
 	public var hasSemanticTokens: Bool { !semanticLines.isEmpty }
