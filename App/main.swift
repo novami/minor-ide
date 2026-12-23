@@ -465,7 +465,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		guard !utilityMode else { return }
 		FileDocument.flushBackups() // saved or discarded documents have removed theirs
 		for project in projects { project.debugger.terminate() }
-		let windows = documents.compactMap { doc -> Session.Window? in
+		let windows = WorkspaceWindow.inTabOrder(documents).compactMap { doc -> Session.Window? in
 			guard doc.project != nil || doc.url != nil else { return nil } // untitled windows are not kept
 			return Session.Window(project: doc.project?.url.path, file: doc.url?.path)
 		}
