@@ -16,6 +16,9 @@ All notable changes are listed here.
 - A tab moves to another place by dragging, also between rows. The files open in the order of the tabs after the next start.
 - Run › Configurations saves runs with a name: a PHP or Go file, tests or a Composer script with arguments and environment variables. Files can be debugged with them too (⌥ in the menu). They are kept in `.minoride/local.json` outside Git and are not read in Restricted Mode. Values of secret variables are in the Keychain.
 - Help describes running and debugging with run configurations and Xdebug, refactoring and hierarchies, Git with stashes, rebase and conflicts, servers, search in the project and what it leaves out.
+- Interactive Rebase takes the whole history of a branch, with its first commit, when the branch has no more commits than chosen.
+- Blame of an earlier version: the button Blame in the History window of a file shows the file as of the selected commit, Blame Before This Commit in the context menu of a line goes further back.
+- Help describes databases, Docker, the formatting of PHP and blame.
 - The names of the sections in the bottom panel fill the first row before the rest goes to a second one.
 - The bottom panel has no arrow for hiding at its right end. The button at the left end of the status bar, there also with the panel hidden, does it.
 - Pin Enclosing Lines is gone, nothing covers the top of the text while scrolling. `sticky_lines` in settings.json is ignored.
@@ -26,6 +29,7 @@ All notable changes are listed here.
 - Fixed: The name of a file in the project tree got the colour of its Git state only when its row was drawn anew.
 - Fixed: The system no longer offers verification codes from Messages and Mail in the editor.
 - Security: gopls can open only its own pages on this Mac and pkg.go.dev in the browser.
+- Fixed: The History window of a renamed file shows the changes made before the rename too.
 - Security: Text in an exported CSV that a spreadsheet would run as a formula starts with an apostrophe.
 - Security: The SQL history is private from the moment it is written.
 

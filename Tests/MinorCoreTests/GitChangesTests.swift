@@ -361,6 +361,29 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertEqual(try git.blame(path: "a.txt", in: root).get().map(\.text), ["one", "two"])
 	}
 
+	/// Blame goes back through the commits of a line, also under the name the file had then.
+	func testBlameOfEarlierVersions() throws {
+		func commit(_ name: String, _ text: String, _ message: String) throws {
+			try write(name, text)
+			_ = try git.stage([name], in: root).get()
+			_ = try git.commit(message: message, amend: false, in: root).get()
+		}
+		let old = "ž \"q\" \\ x.txt"
+		try commit(old, "one\ntwo\nthree\n", "first")
+		_ = try git.checked(["mv", old, "new.txt"], in: root).get()
+		try commit("new.txt", "one\n2\nthree\n", "second")
+		let blame = try git.blame(path: "new.txt", in: root).get()
+		XCTAssertNil(blame[0].previous)
+		let previous = try XCTUnwrap(blame[1].previous)
+		XCTAssertEqual(previous.path, old)
+		XCTAssertEqual(try git.blame(path: previous.path, revision: previous.hash, in: root).get().map(\.text), ["one", "two", "three"])
+
+		let log = try git.log(path: "new.txt", in: root).get()
+		XCTAssertEqual(log.map { git.path(of: "new.txt", in: $0.hash, root: root) }, ["new.txt", old])
+		XCTAssertNil(git.path(of: "new.txt", in: "--all", root: root))
+		XCTAssertTrue(try git.showFile(log[1].hash, path: "new.txt", in: root).get().contains("+two"))
+	}
+
 	func testConflictAndCommitFailure() throws {
 		let status = GitStatus.parse(Data(("# branch.head (detached)\0"
 			+ "u UU N... 100644 100644 100644 100644 a b c x y.txt\0").utf8))

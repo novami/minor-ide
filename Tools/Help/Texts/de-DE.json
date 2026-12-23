@@ -24,7 +24,9 @@
 			"li7": "<a href=\"run.html\">Ausführen und Debuggen</a> <span>Konfigurationen, Tests, Go und PHP debuggen</span>",
 			"li8": "<a href=\"code.html\">Refactoring und Hierarchie</a> <span>PHP-Code extrahieren, einsetzen, verschieben und löschen, wer was aufruft</span>",
 			"li9": "<a href=\"git.html\">Git</a> <span>Commit, Stash, Rebase und Konflikte</span>",
-			"li10": "<a href=\"servers.html\">Server</a> <span>Dateien auf einem Server bearbeiten und Änderungen hochladen</span>"
+			"li10": "<a href=\"servers.html\">Server</a> <span>Dateien auf einem Server bearbeiten und Änderungen hochladen</span>",
+			"li11": "<a href=\"databases.html\">Datenbanken</a> <span>Datenbanken durchsuchen, SQL ausführen und Zeilen bearbeiten</span>",
+			"li12": "<a href=\"docker.html\">Docker</a> <span>Compose-Dienste steuern und PHP im Container ausführen</span>"
 		}
 	},
 	"projects": {
@@ -184,6 +186,10 @@
 			"title": "Werkzeuge",
 			"p1": "<b>MinorIDE › Einstellungen…</b>, Tab <b>Werkzeuge</b>, zeigt, welche externen Werkzeuge (git, go, gopls, php …) gefunden wurden, mit ihren Versionen, und wie sich ein fehlendes installieren lässt. MinorIDE findet sie über den PATH Ihrer Login-Shell, daher funktionieren mit Homebrew installierte Werkzeuge auch dann, wenn MinorIDE aus dem Finder geöffnet wird.",
 			"p2": "Das Sichern erfolgt atomar und behält Dateiberechtigungen und symbolische Links bei."
+		},
+		"php": {
+			"title": "PHP formatieren",
+			"p1": "<b>Code › Code formatieren</b> (⌥⌘L) formatiert die ganze Datei. In einem vertrauten Projekt geschieht das mit DressCode oder PHP CS Fixer und der Konfiguration des Projekts. Ohne beide wendet MinorIDE selbst PSR-12 an und ändert nur Leerraum, Umbrüche und die Schreibweise von Schlüsselwörtern. <b>Code › PHP-Formatierer einrichten…</b> installiert eines davon mit Composer."
 		}
 	},
 	"run": {
@@ -252,6 +258,10 @@
 		"conflicts": {
 			"title": "Konflikte",
 			"p1": "Klicken Sie im Git-Bereich bei gedrückter Ctrl-Taste auf eine Datei mit Konflikt und wählen Sie <b>Konflikt lösen…</b>. Beide Seiten stehen mit dem Ergebnis nebeneinander, übernehmen Sie für jede Stelle eine, die andere oder beide, oder bearbeiten Sie das Ergebnis. <b>Lösen und vormerken</b> schließt die Datei ab."
+		},
+		"blame": {
+			"title": "Verlauf und Blame",
+			"p1": "<b>Git › Verlauf…</b> listet die Commits der geöffneten Datei auf, <b>Blame</b> zeigt dort die Datei zum Stand des ausgewählten. <b>Git › Blame…</b> zeigt, wer jede Zeile zuletzt geändert hat. Was vorher in einer Zeile stand, sehen Sie per Rechtsklick mit <b>Blame vor diesem Commit</b>, <b>Zurück</b> führt zurück."
 		}
 	},
 	"servers": {
@@ -271,6 +281,40 @@
 			"title": "Projektdateien hochladen",
 			"p1": "Öffnen Sie zuerst den Server. <b>Ablage › Auf Server hochladen…</b> schickt die geöffnete Datei nach einem Vergleich an ihren Platz auf dem Server. <b>Git › Geänderte Dateien hochladen…</b> schickt alle geänderten Dateien, das Fenster <b>Verlauf</b> die eines Commits. Dateien, deren Version auf dem Server nicht in Git ist, sind markiert und werden zuerst verglichen. Auf dem Server wird dabei nie etwas gelöscht.",
 			"p2": "<b>Mit rsync synchronisieren…</b> im Kontextmenü eines Ordners kopiert den ganzen Ordner in die eine oder andere Richtung. <b>Vorschau</b> zeigt zuerst, was sich ändern würde. Nur hier können Dateien am Ziel gelöscht werden, wenn Sie diese Option markieren."
+		}
+	},
+	"databases": {
+		"description": "Datenbanken durchsuchen, SQL ausführen und Zeilen bearbeiten.",
+		"title": "Datenbanken",
+		"nav": "Hilfe-Startseite",
+		"h1": "Datenbanken",
+		"connecting": {
+			"title": "Mit einer Datenbank verbinden",
+			"p1": "Fügen Sie im Bereich <b>Datenbank</b> rechts (⌃⌘I) eine SQLite-, MySQL-, MariaDB- oder PostgreSQL-Datenbank hinzu. <b>Verbindung testen</b> prüft sie vor dem Sichern. Passwörter liegen im Schlüsselbund. Einen nicht direkt erreichbaren Server erreichen Sie mit <b>Über einen SSH-Tunnel verbinden</b>.",
+			"p2": "Eine Verbindung mit der Markierung <b>Produktionsdatenbank</b> erscheint rot und ist schreibgeschützt, bis Sie im SQL-Bereich <b>Schreiben erlauben</b> aktivieren. Das schützt vor Versehen, die eigentliche Grenze sind die Rechte des Datenbankbenutzers."
+		},
+		"running": {
+			"title": "SQL ausführen",
+			"p1": "<b>Datenbank › Neue SQL-Abfrage</b> öffnet einen Tab für SQL. ⌘↩ führt die Auswahl oder die Anweisung am Cursor aus, die Zeilen erscheinen im SQL-Bereich unten. Per Rechtsklick kopieren Sie das Ergebnis oder exportieren es als CSV oder JSON. <b>Datenbank › SQL-Verlauf…</b> holt frühere Anweisungen zurück."
+		},
+		"rows": {
+			"title": "Zeilen bearbeiten",
+			"p1": "Ein Doppelklick auf eine Tabelle rechts zeigt ihre Daten. Eine Tabelle mit Primärschlüssel lässt sich direkt im Raster bearbeiten. Änderungen warten auf <b>Änderungen anwenden</b>: Zuerst wird das SQL angezeigt, dann läuft es in einer Transaktion."
+		}
+	},
+	"docker": {
+		"description": "Compose-Dienste steuern und PHP im Container ausführen.",
+		"title": "Docker",
+		"nav": "Hilfe-Startseite",
+		"h1": "Docker",
+		"services": {
+			"title": "Dienste des Projekts",
+			"p1": "In einem vertrauten Projekt zeigt der Bereich <b>Docker</b> unten die Dienste der Compose-Datei. <b>Up</b> erstellt und startet sie, <b>Down</b> entfernt ihre Container und behält die Volumes. <b>Logs</b> und <b>Shell</b> öffnen sich in einem Terminal-Tab.",
+			"p2": "Bekäme ein Dienst über das Projekt hinaus Zugriff auf diesen Mac, etwa im privilegierten Modus oder über einen anderen Ordner, listet MinorIDE das auf und fragt vor dem Start. <b>Container</b> und <b>Images</b> zeigen alles, was Docker auf diesem Mac hat."
+		},
+		"php": {
+			"title": "PHP im Container",
+			"p1": "Unter <b>Ablage › Toolchains…</b> können Sie einen Dienst als PHP des Projekts wählen. PHP-Dateien, Tests, Composer und PHPStan laufen dann darin. Der Dienst muss laufen und den Projektordner einbinden."
 		}
 	},
 	"shortcuts": {

@@ -17,6 +17,9 @@ final class GitHistoryWindow: ListDetailWindow {
 	private var path: String?
 	/// Uploads need its servers, only the history of a repository offers them.
 	private weak var project: Project?
+	/// The file as of the selected commit, for the history of a file.
+	private(set) var blameWindow: GitBlameWindow?
+	private lazy var blame = button(Strings.git.blame, #selector(showBlame(_:)))
 	private lazy var upload = button(Strings.server.uploadCommit.withEllipsis, #selector(uploadCommit(_:)))
 
 	init(file: URL, wholeRepository: Bool = false, project: Project? = nil, pageSize: Int = 300) {
@@ -29,7 +32,8 @@ final class GitHistoryWindow: ListDetailWindow {
 		           empty: wholeRepository ? Strings.git.noRepositoryHistory : Strings.git.noHistory, listWidth: 240)
 		emptyLabel.isHidden = true
 		upload.isEnabled = false
-		layOut(bottom: project == nil ? nil : upload, divider: 320)
+		blame.isEnabled = false
+		layOut(bottom: !wholeRepository ? blame : project == nil ? nil : upload, divider: 320)
 		show()
 		load()
 	}
@@ -95,11 +99,31 @@ final class GitHistoryWindow: ListDetailWindow {
 	override func showSelected() {
 		guard commits.indices.contains(table.selectedRow), let root else {
 			upload.isEnabled = false
+			blame.isEnabled = false
 			return clearDetail()
 		}
 		upload.isEnabled = true
+		blame.isEnabled = true
 		let hash = commits[table.selectedRow].hash, path = path
-		showPatch { try? $0.show(hash, path: path, in: root).get() }
+		showPatch { try? $0.showFile(hash, path: path, in: root).get() }
+	}
+
+	@objc func showBlame(_ sender: Any?) {
+		guard commits.indices.contains(table.selectedRow), let git, let root, let path else { return }
+		let hash = commits[table.selectedRow].hash
+		Task {
+			let name = await Task.detached(priority: .userInitiated) { git.path(of: path, in: hash, root: root) }.value
+			guard window.isVisible else { return }
+			blameWindow?.window.close()
+			let blame = GitBlameWindow(file: file, version: GitFileVersion(hash: hash, path: name ?? path))
+			blame.onClose = { [weak self] in self?.blameWindow = nil }
+			blameWindow = blame
+		}
+	}
+
+	override func windowWillClose(_ notification: Notification) {
+		blameWindow?.window.close()
+		super.windowWillClose(notification)
 	}
 
 	/// The files the commit changed, as they are now.

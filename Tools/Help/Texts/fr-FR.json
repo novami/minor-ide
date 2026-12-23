@@ -24,7 +24,9 @@
 			"li7": "<a href=\"run.html\">Exécution et débogage</a> <span>Configurations, tests, débogage de Go et PHP</span>",
 			"li8": "<a href=\"code.html\">Refactorisation et hiérarchie</a> <span>Extraire, intégrer, déplacer et supprimer du code PHP, qui appelle quoi</span>",
 			"li9": "<a href=\"git.html\">Git</a> <span>Commit, stash, rebase et conflits</span>",
-			"li10": "<a href=\"servers.html\">Serveurs</a> <span>Modifier des fichiers sur un serveur et envoyer les changements</span>"
+			"li10": "<a href=\"servers.html\">Serveurs</a> <span>Modifier des fichiers sur un serveur et envoyer les changements</span>",
+			"li11": "<a href=\"databases.html\">Bases de données</a> <span>Parcourir des bases de données, exécuter du SQL et modifier des lignes</span>",
+			"li12": "<a href=\"docker.html\">Docker</a> <span>Gérer les services Compose et exécuter PHP dans un conteneur</span>"
 		}
 	},
 	"projects": {
@@ -184,6 +186,10 @@
 			"title": "Outils",
 			"p1": "<b>MinorIDE › Réglages…</b>, onglet <b>Outils</b>, indique quels outils externes (git, go, gopls, php…) ont été trouvés, avec leurs versions, et comment installer un outil manquant. MinorIDE les trouve avec le PATH de votre shell de connexion, si bien que les outils installés avec Homebrew fonctionnent même lorsque MinorIDE est ouvert depuis le Finder.",
 			"p2": "L’enregistrement est atomique et conserve les autorisations des fichiers et les liens symboliques."
+		},
+		"php": {
+			"title": "Formater du PHP",
+			"p1": "<b>Code › Formater le code</b> (⌥⌘L) formate tout le fichier. Dans un projet approuvé, il utilise DressCode ou PHP CS Fixer avec la configuration du projet. Sans eux, MinorIDE applique lui-même PSR-12 et ne change que les espaces, les sauts de ligne et la casse des mots-clés. <b>Code › Configurer le formateur PHP…</b> en installe un avec Composer."
 		}
 	},
 	"run": {
@@ -252,6 +258,10 @@
 		"conflicts": {
 			"title": "Conflits",
 			"p1": "Cliquez avec Contrôle sur un fichier en conflit dans la section Git et choisissez <b>Résoudre le conflit…</b>. Les deux côtés figurent à côté du résultat, prenez l’un, l’autre ou les deux à chaque endroit, ou modifiez le résultat. <b>Résoudre et indexer</b> termine le fichier."
+		},
+		"blame": {
+			"title": "Historique et blame",
+			"p1": "<b>Git › Historique…</b> liste les commits du fichier ouvert, <b>Blame</b> y montre le fichier tel qu’au commit sélectionné. <b>Git › Blame…</b> montre qui a modifié chaque ligne en dernier. Pour voir l’état précédent d’une ligne, faites un clic droit et choisissez <b>Blame avant ce commit</b>, <b>Précédent</b> revient."
 		}
 	},
 	"servers": {
@@ -271,6 +281,40 @@
 			"title": "Envoyer les fichiers du projet",
 			"p1": "Ouvrez d’abord le serveur. <b>Fichier › Envoyer au serveur…</b> envoie le fichier ouvert à sa place sur le serveur après une comparaison. <b>Git › Envoyer les fichiers modifiés…</b> envoie tous les fichiers modifiés, la fenêtre <b>Historique</b> ceux d’un commit. Les fichiers dont la version du serveur n’est pas dans Git sont signalés et comparés d’abord. Rien n’est jamais supprimé sur le serveur.",
 			"p2": "<b>Synchroniser avec rsync…</b> dans le menu contextuel d’un dossier copie le dossier entier dans un sens ou dans l’autre. Utilisez d’abord <b>Aperçu</b> pour voir ce qui changerait. C’est le seul endroit où des fichiers de la destination peuvent être supprimés, si vous cochez cette option."
+		}
+	},
+	"databases": {
+		"description": "Parcourir des bases de données, exécuter du SQL et modifier des lignes.",
+		"title": "Bases de données",
+		"nav": "Accueil de l’aide",
+		"h1": "Bases de données",
+		"connecting": {
+			"title": "Se connecter à une base de données",
+			"p1": "Ajoutez une base SQLite, MySQL, MariaDB ou PostgreSQL dans la section <b>Base de données</b> du panneau droit (⌃⌘I). <b>Tester la connexion</b> l’essaie avant l’enregistrement. Les mots de passe sont dans le Trousseau. Pour un serveur inaccessible directement, utilisez <b>Se connecter via un tunnel SSH</b>.",
+			"p2": "Une connexion marquée <b>Base de données de production</b> s’affiche en rouge et reste en lecture seule tant que vous ne cochez pas <b>Autoriser l’écriture</b> dans la section SQL. Cela évite les erreurs, la vraie limite reste les droits de l’utilisateur de la base."
+		},
+		"running": {
+			"title": "Exécuter du SQL",
+			"p1": "<b>Base de données › Nouvelle requête SQL</b> ouvre un onglet pour le SQL. ⌘↩ exécute la sélection ou l’instruction au curseur, et les lignes s’affichent dans la section SQL du panneau inférieur. Un clic droit sur le résultat permet de le copier ou de l’exporter en CSV ou JSON. <b>Base de données › Historique SQL…</b> retrouve les instructions précédentes."
+		},
+		"rows": {
+			"title": "Modifier des lignes",
+			"p1": "Double-cliquez sur une table du panneau droit pour afficher ses données. Une table avec une clé primaire se modifie directement dans la grille. Les changements attendent <b>Appliquer les modifications</b>, qui montre d’abord le SQL puis l’exécute dans une seule transaction."
+		}
+	},
+	"docker": {
+		"description": "Gérer les services Compose et exécuter PHP dans un conteneur.",
+		"title": "Docker",
+		"nav": "Accueil de l’aide",
+		"h1": "Docker",
+		"services": {
+			"title": "Services du projet",
+			"p1": "Dans un projet approuvé, la section <b>Docker</b> du panneau inférieur affiche les services de son fichier Compose. <b>Up</b> les crée et les démarre, <b>Down</b> supprime leurs conteneurs et garde les volumes. <b>Journaux</b> et <b>Shell</b> s’ouvrent dans un onglet du terminal.",
+			"p2": "Si un service devait accéder à ce Mac au-delà du projet, par exemple en mode privilégié ou avec un dossier extérieur, MinorIDE l’indique et demande avant de le démarrer. <b>Conteneurs</b> et <b>Images</b> montrent tout ce que Docker possède sur ce Mac."
+		},
+		"php": {
+			"title": "PHP dans un conteneur",
+			"p1": "<b>Fichier › Toolchains…</b> permet de choisir un service comme PHP du projet. Les fichiers PHP, les tests, Composer et PHPStan s’y exécutent alors. Le service doit être démarré et monter le dossier du projet."
 		}
 	},
 	"shortcuts": {

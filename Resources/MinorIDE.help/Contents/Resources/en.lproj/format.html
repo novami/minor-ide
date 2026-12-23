@@ -23,6 +23,8 @@
 </ol>
 <p>Changes to any of these files apply to open files at once. An indented file keeps its own indentation, and a file whose format you changed in the Code menu keeps your choice.</p>
 <p>If the text contains characters the file’s encoding can’t store (for example € in ISO-8859-2), MinorIDE asks before saving and offers to save the file in UTF-8 instead.</p>
+<h2>Formatting PHP</h2>
+<p><b>Code › Format Code</b> (⌥⌘L) formats the whole file. In a trusted project it uses DressCode or PHP CS Fixer with the configuration of the project. Without either MinorIDE applies PSR-12 itself and changes only spaces, line breaks and the case of keywords. <b>Code › Set Up PHP Formatter…</b> installs one of them with Composer.</p>
 <h2>Tools</h2>
 <p><b>MinorIDE › Settings…</b>, tab <b>Tools</b>, shows which external tools (git, go, gopls, php…) were found, with their versions, and how to install a missing one. MinorIDE finds them with the PATH of your login shell, so tools installed with Homebrew work even when MinorIDE is opened from the Finder.</p>
 <p>Saving is atomic and keeps file permissions and symbolic links.</p>

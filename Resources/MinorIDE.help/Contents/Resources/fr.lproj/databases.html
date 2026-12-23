@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Parcourir des bases de données, exécuter du SQL et modifier des lignes.">
+<title>Bases de données</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Accueil de l’aide</a></nav>
+<main>
+<h1>Bases de données</h1>
+<h2>Se connecter à une base de données</h2>
+<p>Ajoutez une base SQLite, MySQL, MariaDB ou PostgreSQL dans la section <b>Base de données</b> du panneau droit (⌃⌘I). <b>Tester la connexion</b> l’essaie avant l’enregistrement. Les mots de passe sont dans le Trousseau. Pour un serveur inaccessible directement, utilisez <b>Se connecter via un tunnel SSH</b>.</p>
+<p>Une connexion marquée <b>Base de données de production</b> s’affiche en rouge et reste en lecture seule tant que vous ne cochez pas <b>Autoriser l’écriture</b> dans la section SQL. Cela évite les erreurs, la vraie limite reste les droits de l’utilisateur de la base.</p>
+<h2>Exécuter du SQL</h2>
+<p><b>Base de données › Nouvelle requête SQL</b> ouvre un onglet pour le SQL. ⌘↩ exécute la sélection ou l’instruction au curseur, et les lignes s’affichent dans la section SQL du panneau inférieur. Un clic droit sur le résultat permet de le copier ou de l’exporter en CSV ou JSON. <b>Base de données › Historique SQL…</b> retrouve les instructions précédentes.</p>
+<h2>Modifier des lignes</h2>
+<p>Double-cliquez sur une table du panneau droit pour afficher ses données. Une table avec une clé primaire se modifie directement dans la grille. Les changements attendent <b>Appliquer les modifications</b>, qui montre d’abord le SQL puis l’exécute dans une seule transaction.</p>
+</main>
+</body>
+</html>

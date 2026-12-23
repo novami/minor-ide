@@ -5,13 +5,13 @@ import MinorUI
 /// squash, fixup or drop, then replay.
 @MainActor
 final class RebaseWindow: ListDetailWindow, NSTextViewDelegate {
-	/// Called with the commit to replay on and the plan.
-	var onStart: ((String, GitRebaseTodo) -> Void)?
+	/// Called with the commit to replay on, nil for the whole history, and the plan.
+	var onStart: ((String?, GitRebaseTodo) -> Void)?
 	private let root: URL
 	private let upstream: String?
 	/// Oldest first, the order of the rebase.
 	private var entries: [GitRebaseTodo.Entry] = []
-	private var base = ""
+	private var base: String?
 	private var pushed = 0
 	private var refusal: String?
 	private var token = 0
@@ -85,11 +85,10 @@ final class RebaseWindow: ListDetailWindow, NSTextViewDelegate {
 		countField.stringValue = String(count)
 		Task {
 			guard let git = await ToolsModel.shared.gitTool() else { return }
-			let found = await Task.detached(priority: .userInitiated) { () -> (String, Result<[GitCommit], GitRebaseRefusal>, Int) in
-				guard let out = try? git.checked(["rev-parse", "--verify", "-q", "HEAD~\(count)^{commit}"], in: root).get() else {
-					return ("", .failure(.noCommits), 0)
-				}
-				let base = String(decoding: out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+			let found = await Task.detached(priority: .userInitiated) { () -> (String?, Result<[GitCommit], GitRebaseRefusal>, Int) in
+				// Without a commit before them they are all.
+				let out = try? git.checked(["rev-parse", "--verify", "-q", "HEAD~\(count)^{commit}"], in: root).get()
+				let base = out.map { String(decoding: $0, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) }
 				let pushed = upstream.map { git.pushedCommits(since: base, upstream: $0, in: root) } ?? 0
 				return (base, git.rebaseCommits(since: base, in: root), pushed)
 			}.value
@@ -100,6 +99,10 @@ final class RebaseWindow: ListDetailWindow, NSTextViewDelegate {
 			case .success(let commits):
 				entries = commits.map { GitRebaseTodo.Entry(hash: $0.hash, subject: $0.subject) }
 				refusal = nil
+				if base == nil {
+					stepper.maxValue = Double(entries.count)
+					countField.stringValue = String(entries.count)
+				}
 			case .failure(let reason):
 				entries = []
 				refusal = Self.text(reason)
@@ -125,11 +128,12 @@ final class RebaseWindow: ListDetailWindow, NSTextViewDelegate {
 		switch problem {
 		case .nothingToSquashInto: Strings.interactiveRebase.nothingToSquashInto
 		case .emptyMessage: Strings.interactiveRebase.emptyMessage
+		case .nothingLeft: Strings.interactiveRebase.nothingLeft
 		default: Strings.interactiveRebase.none
 		}
 	}
 
-	private var plan: GitRebaseTodo { GitRebaseTodo(entries: entries) }
+	private var plan: GitRebaseTodo { GitRebaseTodo(entries: entries, isWholeHistory: base == nil) }
 
 	private func update() {
 		let problem = refusal == nil ? plan.problem : nil
@@ -196,7 +200,7 @@ final class RebaseWindow: ListDetailWindow, NSTextViewDelegate {
 	}
 
 	@objc private func start(_ sender: Any?) {
-		guard refusal == nil, plan.problem == nil, !base.isEmpty else { return }
+		guard refusal == nil, plan.problem == nil else { return }
 		let alert = NSAlert()
 		alert.messageText = Strings.interactiveRebase.question
 		alert.informativeText = Strings.interactiveRebase.detail

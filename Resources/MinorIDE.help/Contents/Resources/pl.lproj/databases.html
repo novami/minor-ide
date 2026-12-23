@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Przeglądanie baz danych, uruchamianie SQL i edycja wierszy.">
+<title>Bazy danych</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Strona główna pomocy</a></nav>
+<main>
+<h1>Bazy danych</h1>
+<h2>Połączenie z bazą danych</h2>
+<p>Bazę SQLite, MySQL, MariaDB lub PostgreSQL dodasz w sekcji <b>Baza danych</b> prawego panelu (⌃⌘I). <b>Przetestuj połączenie</b> sprawdzi ją przed zapisaniem. Hasła są w Pęku kluczy. Z serwerem niedostępnym bezpośrednio połączysz się przez <b>Połącz przez tunel SSH</b>.</p>
+<p>Połączenie oznaczone jako <b>Baza produkcyjna</b> jest czerwone i tylko do odczytu, dopóki w sekcji SQL nie zaznaczysz <b>Zezwól na zapis</b>. Chroni to przed pomyłką, a rzeczywistą granicą są uprawnienia użytkownika bazy.</p>
+<h2>Uruchamianie SQL</h2>
+<p><b>Baza danych › Nowe zapytanie SQL</b> otwiera kartę na SQL. ⌘↩ uruchamia zaznaczenie lub polecenie przy kursorze, a wiersze pojawiają się w sekcji SQL dolnego panelu. Prawym przyciskiem skopiujesz wynik albo wyeksportujesz go do CSV lub JSON. Do wcześniejszych poleceń wrócisz przez <b>Baza danych › Historia SQL…</b>.</p>
+<h2>Edycja wierszy</h2>
+<p>Dwukrotne kliknięcie tabeli w prawym panelu pokaże jej dane. Tabelę z kluczem głównym można edytować wprost w siatce. Zmiany czekają na <b>Zastosuj zmiany</b>: najpierw zobaczysz SQL, a potem wykona się on w jednej transakcji.</p>
+</main>
+</body>
+</html>

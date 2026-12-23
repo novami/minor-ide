@@ -118,6 +118,34 @@ final class GitRebaseTests: XCTestCase {
 		XCTAssertEqual(git.pushedCommits(since: "main", upstream: "origin/main", in: root), 0)
 	}
 
+	func testWholeHistoryStartsWithTheFirstCommit() throws {
+		_ = try history()
+		let commits = try git.rebaseCommits(since: nil, in: root).get()
+		XCTAssertEqual(commits.map(\.subject), ["a", "b", "c", "d"])
+		_ = try git.checked(["update-ref", "refs/remotes/origin/main", commits[1].hash], in: root).get()
+		XCTAssertEqual(git.pushedCommits(since: nil, upstream: "origin/main", in: root), 2)
+		var plan = GitRebaseTodo(entries: commits.map { .init(hash: $0.hash, subject: $0.subject) }, isWholeHistory: true)
+		// b goes first, a is folded into it, c gets another message.
+		plan.entries.swapAt(0, 1)
+		plan.entries[1].action = .fixup
+		plan.entries[2].action = .reword
+		plan.entries[2].message = "new c"
+		XCTAssertNil(plan.problem)
+		_ = try git.rebase(since: nil, plan: plan, in: root).get()
+		XCTAssertEqual(try subjects(), ["b", "new c", "d"])
+		XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path).filter { !$0.hasPrefix(".") }.sorted(), ["a", "b", "c", "d"])
+
+		for index in plan.entries.indices { plan.entries[index].action = .drop }
+		XCTAssertEqual(plan.problem, .nothingLeft)
+	}
+
+	func testAShallowCloneHasNoFirstCommit() throws {
+		_ = try history()
+		let copy = root.appendingPathComponent("copy")
+		_ = try git.checked(["clone", "-q", "--depth", "2", "file://" + root.path, copy.path], in: root).get()
+		XCTAssertEqual(git.rebaseCommits(since: nil, in: copy).failure, .noCommits)
+	}
+
 	func testMergeCommitIsRefused() throws {
 		let base = try commit("a")
 		_ = git.run(["checkout", "-q", "-b", "side"], in: root)
