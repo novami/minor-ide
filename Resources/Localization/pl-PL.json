@@ -1211,8 +1211,10 @@
 	"sidebar": {
 		"copyPath": "Kopiuj ścieżkę",
 		"copyRelativePath": "Kopiuj ścieżkę względną",
+		"excludeFromSearch": "Wyklucz z wyszukiwania",
 		"fileNotCreated": "Nie udało się utworzyć pliku.",
 		"findInFolder": "Znajdź w folderze…",
+		"includeInSearch": "Uwzględnij w wyszukiwaniu",
 		"invalidFileName": "„{name}” nie jest poprawną nazwą pliku.",
 		"moveToTrash": "Przenieś do Kosza",
 		"newFileName": "Nazwa nowego pliku",

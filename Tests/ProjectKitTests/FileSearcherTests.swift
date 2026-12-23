@@ -41,6 +41,46 @@ final class FileSearcherTests: XCTestCase {
 		XCTAssertEqual(r[0].lines[1].text, "ab")
 	}
 
+	func testLibrariesAndChosenFolders() async throws {
+		let root = try project([
+			"composer.json": "{}", "vendor/composer/installed.json": "[]", "vendor/a/x.php": "foo", "vendor/own/y.php": "foo",
+			"web/node_modules/z.js": "foo", "data/d.txt": "foo", "data/keep/k.txt": "foo", "logs/l.txt": "foo", ".gitignore": "/logs/*\n/tmp/\n",
+			"tmp/t.txt": "foo", "a.php": "foo",
+		])
+		var o = FileSearchOptions(query: "foo")
+		func found() async throws -> [String] { try await run(root, o).0.map(\.path) }
+		var paths = try await found()
+		XCTAssertEqual(paths, ["a.php", "data/d.txt", "data/keep/k.txt"])
+		o.folders = SearchFolders(excluded: ["data"], included: ["data/keep", "vendor/own", "tmp", "web/node_modules"])
+		paths = try await found()
+		XCTAssertEqual(paths, ["a.php", "data/keep/k.txt", "tmp/t.txt", "vendor/own/y.php", "web/node_modules/z.js"])
+		// A folder asked for by name is searched anyway.
+		o.folder = "data"
+		paths = try await found()
+		XCTAssertEqual(paths, ["data/d.txt", "data/keep/k.txt"])
+		o.folder = "vendor/a"
+		paths = try await found()
+		XCTAssertEqual(paths, ["vendor/a/x.php"])
+	}
+
+	func testChoiceOfAFolder() throws {
+		let root = try project([".gitignore": "/tmp/\n", "tmp/a": "", "data/a": ""])
+		var scope = SearchScope(root: root)
+		scope.folders = scope.choosing("data", searched: false)
+		XCTAssertEqual(scope.folders, SearchFolders(excluded: ["data"]))
+		XCTAssertTrue(scope.isLeftOut("data/a", isDirectory: false))
+		scope.folders = scope.choosing("data/in", searched: true)
+		XCTAssertFalse(scope.isLeftOut("data/in/a", isDirectory: false))
+		scope.folders = scope.choosing("tmp", searched: true)
+		XCTAssertEqual(scope.folders, SearchFolders(excluded: ["data"], included: ["data/in", "tmp"]))
+		try scope.folders.save(project: root)
+		XCTAssertEqual(SearchFolders(project: root), scope.folders)
+		// Back to what the rules say, so nothing is kept.
+		scope.folders = scope.choosing("data", searched: true)
+		scope.folders = scope.choosing("tmp", searched: false)
+		XCTAssertEqual(scope.folders, SearchFolders())
+	}
+
 	func testScopes() async throws {
 		let root = try project(["a.php": "foo", "src/b.php": "foo", "src/c.js": "foo", "tests/d.php": "foo"])
 		var o = FileSearchOptions(query: "foo")

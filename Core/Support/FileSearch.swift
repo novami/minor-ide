@@ -15,6 +15,8 @@ nonisolated public struct FileSearchOptions: Sendable, Equatable {
 	public var folder = ""
 	/// Search only these relative paths (open files) instead of walking the project.
 	public var only: [String]?
+	/// The user's choices of folders that are searched.
+	public var folders = SearchFolders()
 
 	public init(query: String, regex: Bool = false, caseSensitive: Bool = false, wholeWord: Bool = false) {
 		self.query = query

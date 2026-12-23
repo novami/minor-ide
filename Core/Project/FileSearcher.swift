@@ -5,7 +5,7 @@ nonisolated public enum FileSearchError: Error, Equatable {
 	case invalidRegex
 }
 
-/// Find in Files: files are read in parallel, `.gitignore` is respected and results are
+/// Find in Files: files are read in parallel, `SearchScope` says which, and results are
 /// reported per file as soon as a file is done.
 nonisolated public enum FileSearcher {
 	static let maxFileSize = 20 << 20
@@ -48,7 +48,7 @@ nonisolated public enum FileSearcher {
 				if let only = options.only {
 					for rel in only where !send(rel) { break }
 				} else {
-					FileWalker.walk(root: root, ignore: GitIgnoreSet(root: root), visit: send)
+					FileWalker.walk(root: root, scope: scope(root, options), visit: send)
 				}
 				feed.finish()
 			}
@@ -57,6 +57,16 @@ nonisolated public enum FileSearcher {
 		(s.files, s.matches, s.truncated) = state.snapshot()
 		s.cancelled = Task.isCancelled
 		return s
+	}
+
+	/// A folder asked for by name is searched also when the whole project is searched without it.
+	private static func scope(_ root: URL, _ options: FileSearchOptions) -> SearchScope {
+		var scope = SearchScope(root: root, folders: options.folders)
+		if !options.folder.isEmpty, !scope.reach(of: options.folder, isDirectory: true).isSearched {
+			scope.folders.excluded.remove(options.folder)
+			scope.folders.included.insert(options.folder)
+		}
+		return scope
 	}
 
 	// MARK: - One file

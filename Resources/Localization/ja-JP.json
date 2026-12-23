@@ -1112,8 +1112,10 @@
 	"sidebar": {
 		"copyPath": "パスをコピー",
 		"copyRelativePath": "相対パスをコピー",
+		"excludeFromSearch": "検索から除外",
 		"fileNotCreated": "ファイルを作成できませんでした。",
 		"findInFolder": "フォルダ内を検索…",
+		"includeInSearch": "検索に含める",
 		"invalidFileName": "「{name}」は有効なファイル名ではありません。",
 		"moveToTrash": "ゴミ箱に入れる",
 		"newFileName": "新しいファイル名",

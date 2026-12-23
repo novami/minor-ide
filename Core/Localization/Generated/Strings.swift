@@ -1278,8 +1278,10 @@ nonisolated extension L10n {
 		"sidebar": {
 			"copyPath": "Copy Path",
 			"copyRelativePath": "Copy Relative Path",
+			"excludeFromSearch": "Exclude from Search",
 			"fileNotCreated": "The file could not be created.",
 			"findInFolder": "Find in Folder…",
+			"includeInSearch": "Include in Search",
 			"invalidFileName": "“{name}” is not a valid file name.",
 			"moveToTrash": "Move to Trash",
 			"newFileName": "New file name",
@@ -2629,8 +2631,10 @@ nonisolated public enum Strings {
 	nonisolated public enum sidebar {
 		public static var copyPath: String { L10n.string("sidebar.copyPath") }
 		public static var copyRelativePath: String { L10n.string("sidebar.copyRelativePath") }
+		public static var excludeFromSearch: String { L10n.string("sidebar.excludeFromSearch") }
 		public static var fileNotCreated: String { L10n.string("sidebar.fileNotCreated") }
 		public static var findInFolder: String { L10n.string("sidebar.findInFolder") }
+		public static var includeInSearch: String { L10n.string("sidebar.includeInSearch") }
 		public static func invalidFileName(name: some CustomStringConvertible) -> String { L10n.string("sidebar.invalidFileName", ["name": .text(String(describing: name))]) }
 		public static var moveToTrash: String { L10n.string("sidebar.moveToTrash") }
 		public static var newFileName: String { L10n.string("sidebar.newFileName") }

@@ -4,8 +4,8 @@ import Foundation
 /// Built on a background queue, then kept current from file system events. Searching is
 /// synchronous and thread-safe. Call it off the main thread.
 ///
-/// Files ignored by Git stay findable (`vendor/` sources) but rank lower. Ignored hidden
-/// folders (`.build`, `.idea`) and `node_modules` are not read at all.
+/// Files ignored by Git and packages of Composer stay findable but rank lower. Ignored hidden
+/// folders (`.build`, `.idea`), `node_modules` and folders the user excluded are not read at all.
 nonisolated public final class PathIndex: @unchecked Sendable {
 	public struct Match: Sendable, Equatable {
 		public let path: String
@@ -14,6 +14,7 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 
 	struct Entry: Sendable {
 		let fuzzy: FuzzyPath
+		/// Out of the search of text.
 		let ignored: Bool
 	}
 
@@ -29,11 +30,20 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 	private var ready = false
 	private var waiting: [@Sendable () -> Void] = []
 	private let queue = DispatchQueue(label: "MinorIDE.PathIndex", qos: .userInitiated)
-	private let ignore: GitIgnoreSet
+	private var currentScope: SearchScope
 
-	public init(root: URL) {
+	public init(root: URL, folders: SearchFolders = SearchFolders()) {
 		self.root = root.standardizedFileURL
-		ignore = GitIgnoreSet(root: self.root)
+		currentScope = SearchScope(root: self.root, folders: folders)
+	}
+
+	/// What is searched, by the choices made last.
+	public var scope: SearchScope { lock.withLock { currentScope } }
+
+	/// Takes other choices of folders and reads the tree again.
+	public func choose(_ folders: SearchFolders) {
+		lock.withLock { currentScope.folders = folders }
+		build()
 	}
 
 	public var isReady: Bool { lock.withLock { ready } }
@@ -41,19 +51,36 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 
 	/// Reads the whole tree in the background.
 	public func build() {
-		queue.async { [self] in
-			ignore.reset()
-			var found: [String: Entry] = [:]
-			walk("", ignored: false) { found[$0.fuzzy.path] = $0 }
-			let callbacks = lock.withLock {
-				paths = found
-				snapshot = nil
-				ready = true
-				defer { waiting = [] }
-				return waiting
-			}
-			callbacks.forEach { $0() }
+		queue.async { [self] in read() }
+	}
+
+	/// On `queue` only.
+	private func read() {
+		let library = PHPAutoload.installedFolder(in: root)
+		let scope = lock.withLock {
+			currentScope.library = library
+			return currentScope
 		}
+		scope.ignore.reset()
+		var found: [String: Entry] = [:]
+		walk("", .searched, scope) { found[$0.fuzzy.path] = $0 }
+		let callbacks = lock.withLock {
+			paths = found
+			snapshot = nil
+			ready = true
+			defer { waiting = [] }
+			return waiting
+		}
+		callbacks.forEach { $0() }
+	}
+
+	/// Whether packages were installed for the first time or removed.
+	private func movesLibrary(_ absolute: [String], _ library: String?) -> Bool {
+		let touched = absolute.contains { path in
+			guard let rel = relative(path) else { return false }
+			return rel == "composer.json" || rel == library || rel == "vendor" || rel.hasSuffix("/composer/installed.json")
+		}
+		return touched && PHPAutoload.installedFolder(in: root) != library
 	}
 
 	/// Calls `body` (on a background queue) once the first build and pending updates finished.
@@ -71,6 +98,8 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 	public func update(changed absolute: [String]) {
 		if absolute.contains(where: { $0.hasSuffix("/.gitignore") }) { return build() }
 		queue.async { [self] in
+			let scope = scope
+			if movesLibrary(absolute, scope.library) { return read() }
 			let fm = FileManager.default
 			var present: [(path: String, isFolder: Bool)] = []
 			/// What is gone or read again. A checkout brings thousands of paths, so the index is
@@ -92,18 +121,18 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 				snapshot = nil
 			}
 			for (rel, isFolder) in present {
-				let ignored = ignore.isIgnored(rel, isDirectory: isFolder)
+				let reach = scope.reach(of: rel, isDirectory: isFolder)
+				guard reach != .skipped || isFolder && scope.folders.includesBelow(rel) else { continue }
 				if isFolder {
-					guard !(ignored && skipsIgnored(rel)) else { continue }
 					var found: [String: Entry] = [:]
-					walk(rel, ignored: ignored) { found[$0.fuzzy.path] = $0 }
+					walk(rel, reach, scope) { found[$0.fuzzy.path] = $0 }
 					lock.withLock {
 						paths.merge(found) { a, _ in a }
 						snapshot = nil
 					}
 				} else {
 					lock.withLock {
-						if paths.count < Self.limit { paths[rel] = Entry(fuzzy: FuzzyPath(rel), ignored: ignored) }
+						if paths.count < Self.limit { paths[rel] = Entry(fuzzy: FuzzyPath(rel), ignored: !reach.isSearched) }
 						snapshot = nil
 					}
 				}
@@ -160,18 +189,18 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 		return Array(matches.prefix(limit))
 	}
 
-	/// Files not ignored by Git (relative paths).
+	/// Files that are searched (relative paths), so not those ignored by Git.
 	public func trackedFiles() -> [String] {
 		lock.withLock { paths.compactMap { $0.value.ignored ? nil : $0.key } }
 	}
 
-	/// Whether a file is known and not ignored by Git.
+	/// Whether a file is known and searched.
 	public func isTracked(_ path: String) -> Bool {
 		lock.withLock { paths[path]?.ignored == false }
 	}
 
 	public func isIgnored(folder: String) -> Bool {
-		ignore.isIgnored(folder, isDirectory: true)
+		!scope.reach(of: folder, isDirectory: true).isSearched
 	}
 
 	/// Matched byte offsets in `path` for highlighting.
@@ -214,25 +243,19 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 		rel.split(separator: "/").contains { ExclusionPolicy.neverRead(String($0)) }
 	}
 
-	/// Ignored folders not worth reading: hidden ones (build output, tool caches) and
-	/// JavaScript packages.
-	private func skipsIgnored(_ rel: String) -> Bool {
-		ExclusionPolicy.skipsIgnoredFolder(String(rel.split(separator: "/").last ?? ""))
-	}
-
 	/// Reads the folder `rel` recursively.
-	private func walk(_ rel: String, ignored: Bool, _ add: (Entry) -> Void) {
+	private func walk(_ rel: String, _ reach: SearchScope.Reach, _ scope: SearchScope, _ add: (Entry) -> Void) {
 		var count = 0
-		var stack: [(String, Bool)] = [(rel, ignored)]
+		var stack = [(rel, reach)]
 		let base = root.path
-		while let (folder, folderIgnored) = stack.popLast() {
+		while let (folder, folderReach) = stack.popLast() {
 			for entry in DirectoryReader.entries(folder.isEmpty ? base : base + "/" + folder) {
 				let child = folder.isEmpty ? entry.name : folder + "/" + entry.name
-				let ign = folderIgnored || ignore.matches(child, isDirectory: entry.isFolder)
+				let reach = scope.reach(of: child, isDirectory: entry.isFolder, in: folderReach)
 				if entry.isFolder {
-					if !(ign && skipsIgnored(child)) { stack.append((child, ign)) }
-				} else {
-					add(Entry(fuzzy: FuzzyPath(child), ignored: ign))
+					if reach != .skipped || scope.folders.includesBelow(child) { stack.append((child, reach)) }
+				} else if reach != .skipped {
+					add(Entry(fuzzy: FuzzyPath(child), ignored: !reach.isSearched))
 					count += 1
 					if count >= Self.limit { return }
 				}

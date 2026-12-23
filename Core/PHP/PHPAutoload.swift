@@ -26,10 +26,7 @@ nonisolated public struct PHPAutoload: Equatable, Sendable {
 
 	public init(root: URL) {
 		let project = Self.object(root.appendingPathComponent("composer.json")) as? [String: Any] ?? [:]
-		if let custom = (project["config"] as? [String: Any])?["vendor-dir"] as? String,
-		   let path = Self.join("", custom), !path.isEmpty {
-			vendor = path
-		}
+		vendor = Self.vendor(of: project)
 		add(project["autoload"], base: "")
 		add(project["autoload-dev"], base: "")
 
@@ -46,6 +43,18 @@ nonisolated public struct PHPAutoload: Equatable, Sendable {
 			}
 			if let base, !base.isEmpty { add(package["autoload"], base: base) }
 		}
+	}
+
+	/// The folder of the project's packages, nil when none are installed.
+	static func installedFolder(in root: URL) -> String? {
+		let folder = vendor(of: object(root.appendingPathComponent("composer.json")) as? [String: Any] ?? [:])
+		return FileManager.default.fileExists(atPath: root.path + "/" + folder + "/composer/installed.json") ? folder : nil
+	}
+
+	private static func vendor(of project: [String: Any]) -> String {
+		guard let custom = (project["config"] as? [String: Any])?["vendor-dir"] as? String,
+		      let path = join("", custom), !path.isEmpty else { return "vendor" }
+		return path
 	}
 
 	public static func isPHP(_ path: String) -> Bool {

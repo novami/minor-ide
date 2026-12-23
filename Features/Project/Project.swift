@@ -167,7 +167,7 @@ final class Project {
 		root = FileNode(url: url, isDirectory: true)
 		self.trust = trust
 		isTrusted = trust.isTrusted(url)
-		paths = PathIndex(root: url)
+		paths = PathIndex(root: url, folders: isTrusted ? SearchFolders(project: url) : SearchFolders())
 		paths.build()
 		for file in NSDocumentController.shared.recentDocumentURLs.reversed() where contains(file) { remember(file) }
 		watch()
@@ -196,6 +196,7 @@ final class Project {
 		try trust.setTrusted(trusted, url)
 		isTrusted = trusted
 		for handler in onTrustChange { handler() }
+		choose(trusted ? SearchFolders(project: url) : SearchFolders())
 		sweepTemporaryFiles()
 		refreshGitHead()
 		refreshGitBases()
@@ -205,6 +206,20 @@ final class Project {
 			debugger.stop()
 		}
 		languageServers.sync()
+	}
+
+	/// Puts a folder into the search of the project or takes it out, also for the next time.
+	func setSearched(_ searched: Bool, folder: String) throws {
+		let folders = paths.scope.choosing(folder, searched: searched)
+		try folders.save(project: url)
+		choose(folders)
+	}
+
+	private func choose(_ folders: SearchFolders) {
+		guard folders != paths.scope.folders else { return }
+		paths.choose(folders)
+		php?.start()
+		fileKinds.notify()
 	}
 
 	/// Re-reads `HEAD` (only the file, no Git process). Called on start, trust change, window

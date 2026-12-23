@@ -7,6 +7,8 @@ final class GitFileKinds {
 	private unowned let project: Project
 	/// By the path in the project.
 	private var kinds: [String: GitChange.Kind] = [:]
+	/// Files and folders ignored by Git, by their paths in the project.
+	private var ignored: Set<String> = []
 	/// Of the open files, unsaved changes included.
 	private var openFiles: [String: GitChange.Kind] = [:]
 	/// The sums of both by folder.
@@ -37,6 +39,13 @@ final class GitFileKinds {
 		return folders[path] ?? kinds[path].map { GitFolderChanges($0) }
 	}
 
+	/// Whether Git ignores a file or folder, or a folder around it.
+	func isIgnored(_ url: URL) -> Bool {
+		guard project.isTrusted, !ignored.isEmpty, let path = project.paths.relative(url.path) else { return false }
+		return ignored.contains(path)
+			|| path.utf8.indices.contains { path.utf8[$0] == UInt8(ascii: "/") && ignored.contains(String(path[..<$0])) }
+	}
+
 	@objc private func openFilesChanged() {
 		let open = openKinds()
 		guard open != openFiles else { return }
@@ -59,13 +68,13 @@ final class GitFileKinds {
 		folders = GitFolderChanges.folders(of: kinds.merging(open) { $1 })
 	}
 
-	private func notify() {
+	func notify() {
 		for handler in onChange { handler() }
 	}
 
 	/// Reads the state once per burst of events.
 	func refresh() {
-		guard project.gitHead != nil else { return set([:]) }
+		guard project.gitHead != nil else { return set([:], ignored: []) }
 		guard !isRunning else { return runAgain = true }
 		guard !isScheduled else { return }
 		isScheduled = true
@@ -82,15 +91,15 @@ final class GitFileKinds {
 		Task { [project] in
 			let git = await ToolsModel.shared.gitTool()
 			let started = Date()
-			let found = project.gitHead == nil ? nil : await Task.detached(priority: .utility) { () -> [String: GitChange.Kind]? in
+			let found = project.gitHead == nil ? nil : await Task.detached(priority: .utility) { () -> ([String: GitChange.Kind], Set<String>)? in
 				// A repository around the project was never trusted.
 				guard let git, let root = git.repositoryRoot(of: folder), GitPanel.isInside(root, folder),
-				      let status = try? git.status(in: root).get() else { return nil }
-				return Dictionary(status.changes.map { ($0.path, $0.kind) }) { first, _ in first }
+				      let status = try? git.status(in: root, withIgnored: true).get() else { return nil }
+				return (Dictionary(status.changes.map { ($0.path, $0.kind) }) { first, _ in first }, status.ignored)
 			}.value
 			pause = min(30, max(0.5, Date().timeIntervalSince(started) * 5))
 			isRunning = false
-			if project.gitHead == nil { set([:]) } else if let found { set(found) }
+			if project.gitHead == nil { set([:], ignored: []) } else if let found { set(found.0, ignored: found.1) }
 			if runAgain {
 				runAgain = false
 				refresh()
@@ -98,9 +107,10 @@ final class GitFileKinds {
 		}
 	}
 
-	private func set(_ found: [String: GitChange.Kind]) {
-		guard found != kinds else { return }
+	private func set(_ found: [String: GitChange.Kind], ignored: Set<String>) {
+		guard found != kinds || ignored != self.ignored else { return }
 		kinds = found
+		self.ignored = ignored
 		updateFolders(openKinds())
 		notify()
 	}

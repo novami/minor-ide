@@ -114,4 +114,34 @@ final class PathIndexTests: XCTestCase {
 		await withCheckedContinuation { c in index.whenReady { c.resume() } }
 		XCTAssertEqual(index.search("router").map(\.path), ["src/RouterFactory.php", "vendor/lib/Router.php"])
 	}
+
+	func testLibrariesRankLowerAndExcludedFoldersAreNotRead() async throws {
+		let root = FileManager.default.temporaryDirectory.appendingPathComponent("PathIndexScope-\(UUID().uuidString)")
+		defer { try? FileManager.default.removeItem(at: root) }
+		func write(_ path: String) throws {
+			let url = root.appendingPathComponent(path)
+			try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+			try Data("{}".utf8).write(to: url)
+		}
+		for path in ["src/Router.php", "vendor/lib/Router.php", "node_modules/x/Router.js", "data/Router.csv"] { try write(path) }
+		let index = PathIndex(root: root)
+		func ready() async { await withCheckedContinuation { c in index.whenReady { c.resume() } } }
+		index.build()
+		await ready()
+		XCTAssertEqual(Set(index.trackedFiles()), ["src/Router.php", "vendor/lib/Router.php", "data/Router.csv"])
+
+		// Composer installed packages, so the folder is a library now.
+		try write("vendor/composer/installed.json")
+		index.update(changed: [root.path + "/vendor/composer/installed.json"])
+		index.choose(SearchFolders(excluded: ["data"]))
+		await ready()
+		XCTAssertEqual(index.trackedFiles(), ["src/Router.php"])
+		XCTAssertEqual(index.search("router").map(\.path), ["src/Router.php", "vendor/lib/Router.php"])
+
+		// Changes in folders that are not read stay out.
+		for path in ["data/New.csv", "node_modules/x/New.js"] { try write(path) }
+		index.update(changed: ["data/New.csv", "node_modules/x/New.js", "data"].map { root.path + "/" + $0 })
+		await ready()
+		XCTAssertTrue(index.search("new").isEmpty)
+	}
 }
