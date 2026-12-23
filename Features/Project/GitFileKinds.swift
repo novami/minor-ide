@@ -41,7 +41,12 @@ final class GitFileKinds {
 
 	/// Whether Git ignores a file or folder, or a folder around it.
 	func isIgnored(_ url: URL) -> Bool {
-		guard project.isTrusted, !ignored.isEmpty, let path = project.paths.relative(url.path) else { return false }
+		isIgnored(path: url.path)
+	}
+
+	/// The same for an absolute path. Logs and caches of a running program change all the time.
+	func isIgnored(path absolute: String) -> Bool {
+		guard project.isTrusted, !ignored.isEmpty, let path = project.paths.relative(absolute) else { return false }
 		return ignored.contains(path)
 			|| path.utf8.indices.contains { path.utf8[$0] == UInt8(ascii: "/") && ignored.contains(String(path[..<$0])) }
 	}

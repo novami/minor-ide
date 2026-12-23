@@ -94,7 +94,8 @@ extension DocumentWindow: NSToolbarItemValidation {
 	/// What the other buttons leave over the editor. The toolbar moves items that do not fit into a menu.
 	private var branchTitleWidth: CGFloat {
 		// The project's name and Rename, Back, Forward, the actions and the icon and edges of the button itself.
-		var taken: CGFloat = 550 + min(titleLabel.intrinsicContentSize.width + 12, Self.maxTitleWidth)
+		let added = (window.toolbar?.items.count ?? 0) - toolbarDefaultItemIdentifiers(NSToolbar()).count
+		var taken: CGFloat = 474 + 38 * CGFloat(max(0, added)) + min(titleLabel.intrinsicContentSize.width + 12, Self.maxTitleWidth)
 		if isSidebarCollapsed { taken += Self.toolbarWidthBesideSpace } // its button stands over the editor
 		return min(max(editorWidth - taken, 120), 640)
 	}

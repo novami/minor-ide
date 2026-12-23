@@ -121,10 +121,6 @@
 			"title": "Ajuste de líneas",
 			"p1": "<b>Visualización › Ajustar líneas</b> activa el ajuste en todos los editores. Una línea se ajusta a la longitud de línea <code>max_line_length</code> de <code>.editorconfig</code> o <code>settings.json</code> (120 caracteres si no está definida), si es posible tras un espacio. Las flechas arriba y abajo y ⌘← / ⌘→ se mueven por filas de pantalla, ⌃A y ⌃E por líneas completas de texto. Los archivos grandes y minificados no se ajustan. Las líneas que no se ajustan, y una ventana más estrecha que la longitud de línea, se desplazan en horizontal (trackpad o barra de desplazamiento). El editor también sigue al cursor."
 		},
-		"pinnedEnclosingLines": {
-			"title": "Líneas contenedoras fijadas",
-			"p1": "Al desplazarte, las líneas que abren la clase, la función y los bloques que rodean la parte superior del editor (hasta tres) quedan fijadas sobre el texto, localizadas por la sangría. Haz clic en una para ir a ella. <b>Visualización › Fijar líneas contenedoras</b> las desactiva."
-		},
 		"draggingTextAndLookUp": {
 			"title": "Arrastrar texto y Buscar en el diccionario",
 			"p1": "Arrastra el texto seleccionado para moverlo (mantén ⌥ para copiarlo) o a otra app. El texto arrastrado desde otro lugar se inserta. Haz clic con fuerza en una palabra, pulsa ⌃⌘D o elige <b>Buscar</b> en el menú contextual para verla en el Diccionario."

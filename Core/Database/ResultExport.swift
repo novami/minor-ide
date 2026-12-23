@@ -1,12 +1,14 @@
 import Foundation
 
 /// A query result as CSV or JSON. Binary values hold only their size in a result, so they
-/// are left empty (CSV) or null (JSON).
+/// are left empty (CSV) or null (JSON). Text a spreadsheet would run as a formula gets an apostrophe in CSV.
 nonisolated public enum ResultExport {
 	/// RFC 4180: a comma between cells, a field with a comma, quote or line break in quotes.
 	public static func csv(_ result: QueryResult) -> String {
-		func field(_ text: String) -> String {
-			text.contains(where: { ",\"\n\r".contains($0) }) ? "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : text
+		func field(_ raw: String) -> String {
+			let formula = raw.first.map { "=+-@\t\r".contains($0) } == true && Double(raw) == nil
+			let text = formula ? "'" + raw : raw
+			return text.contains(where: { ",\"\n\r".contains($0) }) ? "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : text
 		}
 		func cell(_ value: DatabaseValue) -> String {
 			switch value {

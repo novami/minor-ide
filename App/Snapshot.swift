@@ -715,7 +715,6 @@ extension AppDelegate {
 		if let line = ProcessInfo.processInfo.environment["MINORIDE_FOLD"].flatMap(Int.init) { editor.toggleFold(atLine: line - 1) }
 		if let line = ProcessInfo.processInfo.environment["MINORIDE_SCROLL"].flatMap(Int.init) {
 			editor.scroll(NSPoint(x: 0, y: editor.y(ofLine: line - 1)))
-			print("sticky", editor.sticky.map { "\($0.lines.map { $0 + 1 }) \(NSStringFromRect($0.frame))" } ?? "-")
 		}
 		if let split = ProcessInfo.processInfo.environment["MINORIDE_SPLIT"], let doc = documents.last {
 			doc.split(vertical: split != "down")
@@ -769,7 +768,7 @@ extension AppDelegate {
 		func canvasY(_ y: CGFloat) -> CGFloat { view.isFlipped ? view.bounds.height - y : y }
 		NSColor.textBackgroundColor.setFill()
 		view.bounds.fill()
-		for part in [editor, editor.gutter, editor.sticky.flatMap { $0.isHidden ? nil : $0 }] as [NSView?] { // the gutter floats over the text's inset
+		for part in [editor, editor.gutter] as [NSView?] { // the gutter floats over the text's inset
 			// The ruler is not clipped by the scroll view, so its visibleRect can exceed its bounds.
 			let visible = part?.visibleRect.intersection(part?.bounds ?? .zero) ?? .zero
 			guard let part, let rep = part.bitmapImageRepForCachingDisplay(in: visible) else { continue }

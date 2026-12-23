@@ -32,6 +32,47 @@ final class WindowRegressionTests: XCTestCase {
 		XCTAssertTrue(e.frame.height >= scroll.contentSize.height)
 	}
 
+	/// A file changed in Git after its row was drawn kept the old colour of its name.
+	func testTreeShowsAColorSetLater() throws {
+		let root = FileManager.default.temporaryDirectory.appendingPathComponent("TreeColor-\(UUID().uuidString)")
+		try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+		defer { try? FileManager.default.removeItem(at: root) }
+		try Data().write(to: root.appendingPathComponent("a.php"))
+		let sidebar = ProjectSidebar(project: Project(root: root))
+		sidebar.frame = NSRect(x: 0, y: 0, width: 200, height: 300)
+		sidebar.layoutSubtreeIfNeeded()
+		let cell = try XCTUnwrap(sidebar.outline.view(atColumn: 0, row: 1, makeIfNecessary: true) as? TreeCell)
+		_ = cell.textField?.attributedStringValue
+		cell.gitColor = .systemGreen
+		XCTAssertEqual(cell.textField?.stringValue, "a.php")
+		XCTAssertEqual(cell.textField?.attributedStringValue.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor, .systemGreen)
+	}
+
+	/// The start of the lines slid under the line numbers when the editor was split or jumped to a place.
+	func testLinesStartBesideTheGutter() throws {
+		let text = "<?php\n" + (0..<200).map { "\t$value\($0) = " + String(repeating: "x", count: 90) + ";\n" }.joined()
+		let window = DocumentWindow(document: FileDocument(text: text))
+		window.window.setContentSize(NSSize(width: 1000, height: 600))
+		window.window.layoutIfNeeded()
+		func check(_ step: String) throws {
+			for pane in window.panes {
+				let clip = try XCTUnwrap(pane.editor.superview as? NSClipView)
+				XCTAssertEqual(clip.bounds.minX, -clip.contentInsets.left, accuracy: 0.5, step)
+			}
+		}
+		window.editor.reveal(line: 100)
+		try check("jump")
+		window.openInSplit(FileDocument(text: text))
+		window.window.layoutIfNeeded()
+		try check("another file in the split")
+		window.panes.forEach { $0.editor.reveal(line: 150) }
+		try check("jump in the split")
+		window.closeEditorSplit(nil)
+		window.split(vertical: true)
+		window.window.layoutIfNeeded()
+		try check("the same file in the split")
+	}
+
 	/// Unclipped (macOS 14 default) the gutter's layer grew over the text and hid it.
 	func testGutterAndEditorClipToBounds() {
 		let (e, _) = editorInScrollView(width: 600)

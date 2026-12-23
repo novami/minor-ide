@@ -37,7 +37,6 @@ extension EditorView {
 				guard let self else { return }
 				self.updateTokenColors()
 				self.needsDisplay = true
-				self.sticky?.needsDisplay = true
 			}
 		}
 	}

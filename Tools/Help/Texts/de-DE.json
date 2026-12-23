@@ -121,10 +121,6 @@
 			"title": "Zeilenumbruch",
 			"p1": "<b>Darstellung › Zeilen umbrechen</b> schaltet den Umbruch in jedem Editor ein. Eine Zeile wird bei der Zeilenlänge <code>max_line_length</code> aus <code>.editorconfig</code> oder <code>settings.json</code> umbrochen (120 Zeichen ohne diese Angabe), wenn möglich nach einem Leerzeichen. Die Pfeiltasten nach oben und unten sowie ⌘← / ⌘→ bewegen sich um Zeilen auf dem Bildschirm, ⌃A und ⌃E um ganze Textzeilen. Große und minifizierte Dateien werden nicht umbrochen. Zeilen ohne Umbruch und ein Fenster, das schmaler als die Zeilenlänge ist, scrollen waagerecht (Trackpad oder Scrollleiste). Der Editor folgt außerdem dem Cursor."
 		},
-		"pinnedEnclosingLines": {
-			"title": "Fixierte umgebende Zeilen",
-			"p1": "Beim Scrollen bleiben die Zeilen, die die Klasse, Funktion und Blöcke um den oberen Rand des Editors öffnen (bis zu drei), über dem Text fixiert. Sie werden anhand der Einrückung gefunden. Klicken Sie auf eine Zeile, um dorthin zu springen. <b>Darstellung › Umgebende Zeilen fixieren</b> schaltet sie aus."
-		},
 		"draggingTextAndLookUp": {
 			"title": "Text ziehen und Nachschlagen",
 			"p1": "Ziehen Sie ausgewählten Text, um ihn zu verschieben (mit gedrückter ⌥-Taste wird er kopiert) oder in ein anderes Programm zu bringen. Von anderswo gezogener Text wird eingefügt. Mit Force Click auf ein Wort, mit ⌃⌘D oder mit <b>Nachschlagen</b> im Kontextmenü sehen Sie es im Lexikon."

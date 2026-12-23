@@ -96,7 +96,8 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 	/// Applies changed absolute paths (FSEvents): added files, removed files or folders,
 	/// new or renamed folders (read again). A changed `.gitignore` rebuilds everything.
 	public func update(changed absolute: [String]) {
-		if absolute.contains(where: { $0.hasSuffix("/.gitignore") }) { return build() }
+		// The project folder itself stands for changes the system lost count of.
+		if absolute.contains(where: { $0.hasSuffix("/.gitignore") || relative($0)?.isEmpty == true }) { return build() }
 		queue.async { [self] in
 			let scope = scope
 			if movesLibrary(absolute, scope.library) { return read() }
@@ -168,7 +169,10 @@ nonisolated public final class PathIndex: @unchecked Sendable {
 		let chunk = 2048, chunks = (list.count + chunk - 1) / chunk
 		nonisolated(unsafe) let parts = UnsafeMutableBufferPointer<[Match]>.allocate(capacity: max(chunks, 1))
 		parts.initialize(repeating: [])
-		defer { parts.deallocate() }
+		defer {
+			parts.deinitialize()
+			parts.deallocate()
+		}
 		DispatchQueue.concurrentPerform(iterations: chunks) { c in
 			var scratch = FuzzyQuery.Scratch()
 			var found: [Match] = []

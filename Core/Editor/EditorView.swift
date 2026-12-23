@@ -184,8 +184,12 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 
 	/// Line numbers, drawn in the scroll view's vertical ruler.
 	public internal(set) weak var gutter: GutterView?
-	/// Enclosing lines pinned over the top of the scroll view.
-	public internal(set) weak var sticky: StickyLinesView?
+	/// The other side of a comparison. Both are as wide as the wider text, so they scroll together.
+	weak var companion: EditorView?
+	/// Empty space below the text, for a side that has less of it than the other one.
+	var trailingSpace: CGFloat = 0 {
+		didSet { if trailingSpace != oldValue { updateSize() } }
+	}
 	/// Problem marks along the right edge.
 	public internal(set) weak var diagnosticStrip: DiagnosticStripView?
 	/// A problem mark in the gutter or the strip was clicked (the caret is on the problem).
@@ -223,7 +227,6 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		layoutCache.removeAll()
 		needsDisplay = true
 		gutter?.needsDisplay = true
-		sticky?.needsDisplay = true
 	}
 
 	/// The commands for a line in the gutter's context menu.
@@ -239,23 +242,22 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		updateTokenColors()
 		needsDisplay = true
 		gutter?.needsDisplay = true
-		sticky?.needsDisplay = true // token colours of the other theme
 		setNeedsCaretUpdate()
 	}
 
 	/// Height follows the rows. Width is the scroll view's or the widest line's (wrapping:
 	/// the wrap column), whichever is larger, so unwrapped text scrolls horizontally.
 	public func updateSize() {
-		if let gutter, gutter.ruleThickness != gutterWidth + annotateWidth { gutter.ruleThickness = gutterWidth + annotateWidth }
+		updateGutterWidth()
 		// The gutter (vertical ruler) floats over the clip view and insets it.
 		let visible = enclosingScrollView.map { $0.contentSize.width - $0.contentView.contentInsets.left - $0.contentView.contentInsets.right } ?? frame.width
 		// At least the scroll view's height, so a click below a short text reaches the editor.
 		let visibleHeight = enclosingScrollView.map { $0.contentSize.height - $0.contentView.contentInsets.top - $0.contentView.contentInsets.bottom } ?? 0
 		// Unwrapped: rounded up to 64 columns, so typing at the end of the widest line does
 		// not widen the view (and expose a strip to redraw) with every key.
-		let columns = wraps.map { $0.column + 2 } ?? (document.maxColumns / 64 + 1) * 64
+		let columns = wraps.map { $0.column + 2 } ?? (max(document.maxColumns, companion?.document.maxColumns ?? 0) / 64 + 1) * 64
 		let content = textInset + CGFloat(columns) * ascii.advances[0x20] + newlineWidth
-		let size = NSSize(width: max(0, visible, content), height: max(visibleHeight, CGFloat(rowCount) * lineHeight + lineHeight))
+		let size = NSSize(width: max(0, visible, content), height: max(visibleHeight, textHeight + trailingSpace))
 		guard size != frame.size else { return }
 		let oldWidth = frame.width
 		setFrameSize(size)
@@ -266,6 +268,33 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 			let strip = NSRect(x: oldWidth, y: 0, width: size.width - oldWidth, height: size.height).intersection(visibleRect)
 			if !strip.isEmpty { setNeedsDisplay(strip) }
 		}
+	}
+
+	/// Height of the rows, with an empty one below them.
+	var textHeight: CGFloat { CGFloat(rowCount) * lineHeight + lineHeight }
+
+	/// Text that starts beside the gutter stays there when the gutter changes its width.
+	func updateGutterWidth() {
+		guard let gutter, gutter.ruleThickness != gutterWidth + annotateWidth else { return }
+		let clip = enclosingScrollView?.contentView
+		let isAtStart = clip.map { $0.bounds.minX <= 0.5 - $0.contentInsets.left } ?? false
+		gutter.ruleThickness = gutterWidth + annotateWidth
+		guard isAtStart else { return }
+		enclosingScrollView?.tile()
+		scroll(visibleRect.origin)
+	}
+
+	/// A view laid out first without a size keeps its origin at 0, under the gutter.
+	func uncoverLineStarts() {
+		guard let clip = enclosingScrollView?.contentView, clip.bounds.width > clip.contentInsets.left,
+		      clip.bounds.minX <= 0, clip.bounds.minX > -clip.contentInsets.left else { return }
+		scroll(visibleRect.origin)
+	}
+
+	/// The gutter floats over the left inset of the clip view, so the start of the lines is left of 0.
+	public override func scroll(_ point: NSPoint) {
+		let inset = point.x <= 0 ? enclosingScrollView?.contentView.contentInsets.left ?? 0 : 0
+		super.scroll(NSPoint(x: inset > 0 ? -inset : point.x, y: point.y))
 	}
 
 	/// The clip view does not resize its document view, so the width follows its frame here
@@ -335,7 +364,6 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	public override func viewWillDraw() {
 		super.viewWillDraw()
 		updateCaretsIfNeeded() // scrolling exposes lines whose carets are not in the path yet
-		sticky?.update()
 		recheckLinkHover()
 	}
 
@@ -532,9 +560,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 			x0 = p.x - jump <= textInset ? 0 : p.x - jump
 			x1 = p.x + jump
 		}
-		// Pinned enclosing lines cover the top rows.
-		let above = lineHeight + stickyHeight
-		let rect = NSRect(x: x0, y: p.y - above, width: x1 - x0, height: above + 2 * lineHeight)
+		let rect = NSRect(x: x0, y: p.y - lineHeight, width: x1 - x0, height: 3 * lineHeight)
 		if !visibleRect.contains(rect) { scrollToVisible(rect) }
 	}
 
@@ -628,10 +654,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	/// After the document changed: sets the selections and repaints as little as possible.
 	/// Only the editor that made the edit unfolds around and scrolls to its carets.
 	func didEdit(_ changes: ChangeSet, _ edit: TextDocument.Edit, selections newSelections: SelectionSet, isSource: Bool) {
-		defer {
-			sticky?.textChanged(fromLine: edit.firstLine)
-			onTextChange?()
-		}
+		defer { onTextChange?() }
 		let firstLine = edit.firstLine, lastLine = edit.lastLine, oldLines = edit.oldLines, sameLines = edit.sameLines
 		hoveredWord = nil
 		if linkRange != nil { linkRange = nil }

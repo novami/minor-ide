@@ -11,6 +11,13 @@ final class BandTextView: NSTextView {
 	/// them to any manager it finds.
 	var comparisonUndo: (() -> UndoManager)?
 	override var undoManager: UndoManager? { nil }
+
+	/// Never narrower than this. The scroll view sets `minSize` to its own size.
+	var textWidth: CGFloat = 0
+
+	override func setFrameSize(_ newSize: NSSize) {
+		super.setFrameSize(NSSize(width: max(newSize.width, textWidth), height: newSize.height))
+	}
 	@objc func undo(_ sender: Any?) { comparisonUndo?().undo() }
 	@objc func redo(_ sender: Any?) { comparisonUndo?().redo() }
 
@@ -300,6 +307,13 @@ final class SideBySideView: NSView {
 		}
 		leftText.textStorage?.setAttributedString(leftString)
 		rightText.textStorage?.setAttributedString(rightString)
+		// As wide as the longest line of both, so neither side stops the other one.
+		let longest = (oldLines + newLines).max { $0.utf16.count < $1.utf16.count } ?? ""
+		let width = ceil((longest as NSString).size(withAttributes: base).width) + 2 * (leftText.textContainerInset.width + 8)
+		for view in [leftText, rightText] {
+			view.textWidth = width
+			view.setFrameSize(view.frame.size)
+		}
 		leftText.endsWithGap = layout.rows.last.map { $0.old == nil } ?? false
 		rightText.endsWithGap = layout.rows.last.map { $0.new == nil } ?? false
 		rightText.typingAttributes = base

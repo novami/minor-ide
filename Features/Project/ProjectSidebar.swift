@@ -257,7 +257,7 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 	}
 }
 
-private final class TreeCell: NSTableCellView {
+final class TreeCell: NSTableCellView {
 	static let dotSize: CGFloat = 6
 	static let dotGap: CGFloat = 5
 
@@ -284,7 +284,14 @@ private final class TreeCell: NSTableCellView {
 
 	private func updateColor() {
 		let isChosen = backgroundStyle == .emphasized
-		textField?.textColor = isChosen ? .labelColor : gitColor ?? .labelColor
+		let color = isChosen ? .labelColor : gitColor ?? .labelColor
+		if let field = textField, field.textColor != color {
+			field.textColor = color
+			// A source list keeps drawing the old colour until the text itself changes.
+			let name = field.stringValue
+			field.stringValue = ""
+			field.stringValue = name
+		}
 		dot.isHidden = dotColor == nil
 		dot.contentTintColor = isChosen ? .labelColor : dotColor
 	}

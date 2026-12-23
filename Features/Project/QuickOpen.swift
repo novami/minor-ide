@@ -64,6 +64,8 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 	/// Code of results shown so far, for the current text.
 	private var excerpts: [Place: CodeExcerpt] = [:]
 	private var textSearch: Task<Void, Never>?
+	/// Cancelled by the next letter: what still waits in the queues of the indexes is skipped.
+	private var typed = CancelToken()
 	/// The user chose another row than the first one, results that still arrive keep it chosen.
 	private var hasChosen = false
 	/// Find Action: the enabled menu commands, read while the project window is still key.
@@ -242,6 +244,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 
 	override func close() {
 		textSearch?.cancel()
+		typed.cancel()
 		parent?.removeChildWindow(self)
 		super.close()
 	}
@@ -258,6 +261,8 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		hasChosen = false
 		excerpts = [:]
 		textSearch?.cancel()
+		typed.cancel()
+		typed = CancelToken()
 		switch mode {
 		case .files, .recentFiles: searchFiles(text)
 		case .symbols: searchSymbols(text)
@@ -279,10 +284,11 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 			line = n - 1
 			text = String(text[..<colon])
 		}
-		let gen = generation, index = project.paths, q = text
+		let gen = generation, index = project.paths, q = text, typed = typed
 		let current = owner?.url.flatMap { index.relative($0.standardizedFileURL.path) }
 		let recent = project.recentFiles.filter { $0 != current }, recentOnly = mode == .recentFiles
 		index.whenReady {
+			guard !typed.isCancelled else { return }
 			var found = index.search(q, recent: recent, limit: 200)
 			if recentOnly {
 				let set = Set(recent)
@@ -300,7 +306,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 	private func searchText(_ query: String) {
 		textSearch = nil
 		guard query.count > 1 else { return }
-		let gen = generation, root = project.url
+		let gen = generation, root = project.url, paths = project.paths
 		var options = FileSearchOptions(query: query)
 		options.maxMatches = 300
 		options.folders = project.paths.scope.folders
@@ -317,7 +323,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 			// Not for every letter of a word being typed.
 			guard (try? await Task.sleep(for: .milliseconds(200))) != nil else { return }
 			let (stream, feed) = AsyncStream.makeStream(of: FileSearchResult.self)
-			_ = try? await FileSearcher.search(root: root, settings) { feed.yield($0) }
+			_ = try? await FileSearcher.search(root: root, settings, paths: paths) { feed.yield($0) }
 			feed.finish()
 			var found = local
 			for await result in stream { found.append(result) }
@@ -366,12 +372,12 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 	}
 
 	private func searchSymbols(_ query: String, generation gen: Int) {
-		let indexer = project.php, services = project.languageServers, root = project.url
+		let indexer = project.php, services = project.languageServers, root = project.url, typed = typed
 		Task { [weak self] in
 			// After the first indexing, which may still run.
 			async let php = withCheckedContinuation { (done: CheckedContinuation<[PHPSymbolSearch.Match], Never>) in
 				guard let indexer else { return done.resume(returning: []) }
-				indexer.whenIdle { done.resume(returning: PHPSymbolSearch.search(query, in: indexer.index)) }
+				indexer.whenIdle { done.resume(returning: typed.isCancelled ? [] : PHPSymbolSearch.search(query, in: indexer.index)) }
 			}
 			let go = await services.workspaceSymbols(query)
 			let found = await php

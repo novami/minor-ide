@@ -13,6 +13,15 @@ nonisolated public enum Gopls {
 	public static let settings: JSONValue = ["gopls": initializationOptions]
 	public static let initializationOptions: JSONValue = ["staticcheck": true, "semanticTokens": true]
 
+	/// Web pages gopls may show in the browser: its own ones on this Mac and the documentation of packages.
+	public static func mayOpen(_ url: URL) -> Bool {
+		switch url.host()?.lowercased() {
+		case "localhost", "127.0.0.1", "::1": true
+		case "pkg.go.dev": url.scheme?.lowercased() == "https"
+		default: false
+		}
+	}
+
 	/// Language identifier of a file gopls handles, nil for other files.
 	public static func languageID(forPath path: String) -> String? {
 		let name = (path as NSString).lastPathComponent

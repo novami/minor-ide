@@ -1,5 +1,5 @@
 /// Lines that open the blocks around a line, by indentation like folding: each less indented
-/// line above it, outermost first (the editor pins them at the top while scrolling).
+/// line above it, outermost first (the path in the status bar shows them).
 nonisolated extension Rope {
 	/// Header lines of the blocks enclosing `line`. A blank line takes the indentation of the
 	/// next text line. Lines that only close or open a bracket (`) {`, `{` of a brace on its

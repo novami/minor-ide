@@ -87,7 +87,6 @@ extension DocumentWindow {
 		editor.autoresizingMask = [.width]
 		scroll.documentView = editor
 		GutterView.install(for: editor)
-		StickyLinesView.install(for: editor)
 		DiagnosticStripView.install(for: editor)
 		return scroll
 	}

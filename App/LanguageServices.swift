@@ -335,6 +335,10 @@ final class LanguageServices {
 					(NSApp.delegate as? AppDelegate)?.open(url.standardizedFileURL, line: line, from: self.project)
 					return true
 				case "http", "https":
+					guard Gopls.mayOpen(url) else {
+						self.append("refused to open \(url.absoluteString)")
+						return false
+					}
 					return NSWorkspace.shared.open(url)
 				default:
 					return false

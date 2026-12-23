@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// Keeps a `PHPIndex` of one project current: the project's own PHP files (those searched)
 /// and what Composer autoloads. Works on a background queue. Reads files, runs nothing.
@@ -6,6 +7,8 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 	/// Bigger files are generated data, not code worth completing.
 	static let maxFileSize = 2 << 20
 	static let maxFiles = 100_000
+	/// Files parsed at once while the whole project is read. The other cores stay free for typing.
+	private static let parsers = min(4, max(1, ProcessInfo.processInfo.activeProcessorCount / 2))
 
 	private struct Stamp: Equatable {
 		let seconds: Int
@@ -103,10 +106,8 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		for folder in autoload.folders { walk(folder, into: &wanted) }
 		for path in stamps.keys.filter({ !wanted.contains($0) }) { forget(path) }
 		// Sorted, so a cut-off project always loses the same files.
-		for path in wanted.sorted() {
-			if isStopped { return }
-			autoreleasepool { load(path) }
-		}
+		load(wanted.sorted())
+		if isStopped { return }
 		let hides = paths.scope.folders.excluded.contains(where: hidesFiles(in:))
 		let first = lock.withLock {
 			defer { (synced, hidesFiles) = (true, hides) }
@@ -136,8 +137,10 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		var gone: Set<Substring> = []
 		for changed in absolute {
 			if isStopped { return }
-			guard let path = paths.relative(changed), !path.isEmpty,
-			      !path.split(separator: "/").contains(where: { ExclusionPolicy.neverRead(String($0)) }) else { continue }
+			guard let path = paths.relative(changed) else { continue }
+			// The project folder itself stands for changes the system lost count of.
+			if path.isEmpty { needsSync = true }
+			guard !path.isEmpty, !path.split(separator: "/").contains(where: { ExclusionPolicy.neverRead(String($0)) }) else { continue }
 			if path == "composer.json" || path == autoload.installedManifest || path.hasSuffix(".gitignore") {
 				needsSync = true
 				continue
@@ -166,19 +169,63 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		}
 	}
 
-	private func load(_ path: String) {
-		let file = paths.root.path + "/" + path
-		var info = stat()
-		guard stat(file, &info) == 0, info.st_mode & S_IFMT == S_IFREG, info.st_size <= Self.maxFileSize else {
-			return forget(path)
+	private func load(_ path: String) { load([path]) }
+
+	/// Parses those of `list` that are new or modified, several at once.
+	private func load(_ list: [String]) {
+		var changed: [(path: String, stamp: Stamp)] = []
+		var known = stamps.count
+		for path in list {
+			if isStopped { return }
+			guard let stamp = stamp(of: path) else {
+				if stamps[path] != nil { known -= 1 }
+				forget(path)
+				continue
+			}
+			guard stamps[path] != stamp else { continue }
+			if stamps[path] == nil {
+				guard known < Self.maxFiles else { continue }
+				known += 1
+			}
+			changed.append((path, stamp))
 		}
-		let stamp = Stamp(seconds: info.st_mtimespec.tv_sec, nanoseconds: info.st_mtimespec.tv_nsec, size: info.st_size)
-		guard stamps[path] != stamp, stamps[path] != nil || stamps.count < Self.maxFiles else { return }
-		// Not `FileManager.contents`: a file swapped for a FIFO since the `stat` above would block the queue for good.
-		guard let data = BoundedRead.data(URL(fileURLWithPath: file), limit: Self.maxFileSize) else { return forget(path) }
-		stamps[path] = stamp
-		index.update(path, source: [UInt8](data))
-		changedIndex = true
+		let work = changed, unread = Mutex<Set<String>>([]), next = Mutex(0)
+		DispatchQueue.concurrentPerform(iterations: min(Self.parsers, work.count)) { _ in
+			while !isStopped {
+				let i = next.withLock { next in
+					defer { next += 1 }
+					return next
+				}
+				guard i < work.count else { return }
+				autoreleasepool {
+					let file = URL(fileURLWithPath: paths.root.path + "/" + work[i].path)
+					// Not `FileManager.contents`: a file swapped for a FIFO since its `stat` would block the queue for good.
+					if let data = BoundedRead.data(file, limit: Self.maxFileSize) {
+						index.update(work[i].path, source: [UInt8](data))
+					} else {
+						unread.withLock { _ = $0.insert(work[i].path) }
+					}
+				}
+			}
+		}
+		if isStopped { return }
+		let failed = unread.withLock { $0 }
+		for (path, stamp) in work {
+			if failed.contains(path) {
+				forget(path)
+			} else {
+				stamps[path] = stamp
+				changedIndex = true
+			}
+		}
+	}
+
+	/// nil for what is not read: no regular file, or one too big.
+	private func stamp(of path: String) -> Stamp? {
+		var info = stat()
+		guard stat(paths.root.path + "/" + path, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
+		      info.st_size <= Self.maxFileSize else { return nil }
+		return Stamp(seconds: info.st_mtimespec.tv_sec, nanoseconds: info.st_mtimespec.tv_nsec, size: info.st_size)
 	}
 
 	/// Whether an excluded folder has a PHP file that is not read, so its names are not known.

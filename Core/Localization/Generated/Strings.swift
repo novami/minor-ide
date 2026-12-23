@@ -750,6 +750,7 @@ nonisolated extension L10n {
 			"commentSelection": "Comment Selection",
 			"duplicateLine": "Duplicate Line",
 			"edit": "Edit",
+			"customizeToolbar": "Customize Toolbar",
 			"enterFullScreen": "Enter Full Screen",
 			"extractMethod": "Extract Method…",
 			"extractVariable": "Extract Variable…",
@@ -1241,7 +1242,6 @@ nonisolated extension L10n {
 			"later": "Later",
 			"lineEndings": "Line endings",
 			"openSettingsJson": "Open settings.json",
-			"pinEnclosingLines": "Pin enclosing lines",
 			"reopenLastProject": "Reopen the last project at launch",
 			"reopenLastProjectInfo": "The windows open at quit come back at the next launch.",
 			"restartInfo": "Open windows come back after the restart. You are asked about unsaved changes first.",
@@ -2118,6 +2118,7 @@ nonisolated public enum Strings {
 		public static var code: String { L10n.string("menu.code") }
 		public static var codeFolding: String { L10n.string("menu.codeFolding") }
 		public static var commentSelection: String { L10n.string("menu.commentSelection") }
+		public static var customizeToolbar: String { L10n.string("menu.customizeToolbar") }
 		public static var duplicateLine: String { L10n.string("menu.duplicateLine") }
 		public static var edit: String { L10n.string("menu.edit") }
 		public static var enterFullScreen: String { L10n.string("menu.enterFullScreen") }
@@ -2580,7 +2581,6 @@ nonisolated public enum Strings {
 		public static var later: String { L10n.string("settings.later") }
 		public static var lineEndings: String { L10n.string("settings.lineEndings") }
 		public static var openSettingsJson: String { L10n.string("settings.openSettingsJson") }
-		public static var pinEnclosingLines: String { L10n.string("settings.pinEnclosingLines") }
 		public static var reopenLastProject: String { L10n.string("settings.reopenLastProject") }
 		public static var reopenLastProjectInfo: String { L10n.string("settings.reopenLastProjectInfo") }
 		public static var restartInfo: String { L10n.string("settings.restartInfo") }
