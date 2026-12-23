@@ -245,7 +245,7 @@
 		"changes": {
 			"title": "Commit i push",
 			"p1": "W zaufanym repozytorium <b>Git › Pokaż zmiany</b> (⌘K) otwiera sekcję Git w dolnym panelu. Zaznacz pliki do commita. W porównaniu obok dołączysz lub pominiesz pojedyncze zmiany i wiersze, a jego prawą stronę można edytować. Nowe pliki mają własną grupę, dodasz je też poleceniem <b>Add to Git</b> w menu kontekstowym drzewa projektu.",
-			"p2": "<b>Pull</b> (⌘T) tylko przesuwa gałąź do przodu, a <b>Push</b> (⇧⌘K) nigdy niczego nie wymusza. Fetch, nowe gałęzie i polecenia każdej gałęzi (przełączenie, merge, rebase, zmiana nazwy, usunięcie) są w menu gałęzi na pasku narzędzi."
+			"p2": "<b>Pull</b> (⌘T) przesuwa gałąź do przodu, a gdy obie strony mają nowe commity, pyta o merge lub rebase. <b>Push</b> (⇧⌘K) nigdy niczego nie wymusza. Fetch, nowe gałęzie i polecenia każdej gałęzi (przełączenie, merge, rebase, zmiana nazwy, usunięcie) są w menu gałęzi na pasku narzędzi."
 		},
 		"stash": {
 			"title": "Odkładanie zmian (stash)",

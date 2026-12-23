@@ -20,7 +20,34 @@ extension GitPanel {
 
 	@objc func pull(_ sender: Any?) {
 		guard saveProject() else { return }
-		perform(Strings.git.pulling, reachesRemote: true) { $0.pull(in: $1, cancel: $2) }
+		// Git refuses to pull into an unfinished merge, that is no divergence.
+		let isOpen = operation != nil || state.changes.contains { $0.kind == .conflicted }
+		perform(Strings.git.pulling, reachesRemote: true, { $0.pull(in: $1, cancel: $2) }, success: { [weak self] in
+			guard let divergence = $0, let self else { return }
+			if isOpen { show(operation?.title ?? Strings.conflict.commitBlocked, detail: "") } else { askToIntegrate(divergence) }
+		})
+	}
+
+	/// Both sides have new commits: the user chooses how they come together.
+	private func askToIntegrate(_ divergence: GitTool.Divergence) {
+		guard let window = view.window, let upstream = state.upstream else { return }
+		let alert = NSAlert()
+		alert.messageText = Strings.conflict.diverged
+		alert.informativeText = Strings.conflict.divergedCounts(ahead: divergence.ahead, upstream: upstream, behind: divergence.behind)
+			+ "\n\n" + Strings.conflict.divergedDetail
+		alert.addButton(withTitle: Strings.git.merge)
+		alert.addButton(withTitle: Strings.rebase.rebase)
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.beginSheetModal(for: window) { [weak self] response in
+			let way: GitTool.Integration
+			switch response {
+			case .alertFirstButtonReturn: way = .merge
+			case .alertSecondButtonReturn: way = .rebase
+			default: return
+			}
+			guard let self, saveProject() else { return }
+			perform { $0.integrateUpstream(way, in: $1) }
+		}
 	}
 
 	@objc func push(_ sender: Any?) {

@@ -257,6 +257,40 @@ final class GitChangesTests: XCTestCase {
 		XCTAssertThrowsError(try git.createBranch("-f", in: root).get())
 	}
 
+	func testPullOfADivergedBranchLeavesTheChoice() throws {
+		func commit(_ file: String) throws {
+			try write(file, file)
+			_ = try git.stage([file], in: root).get()
+			_ = try git.commit(message: file, amend: false, in: root).get()
+		}
+		func run(_ arguments: String...) { XCTAssertEqual(git.run(arguments, in: root)?.status, 0) }
+		func history() -> [String] { git.lines(["log", "--format=%s"], in: root) }
+		try commit("base")
+		let server = root.appendingPathComponent(".git/server.git")
+		run("init", "-q", "--bare", server.path)
+		run("remote", "add", "origin", server.path)
+		try commit("theirs")
+		_ = try git.push(publish: ("origin", "main"), in: root).get()
+		run("reset", "-q", "--hard", "HEAD~1")
+		XCTAssertNil(try git.pull(in: root).get()) // moved forward
+		run("reset", "-q", "--hard", "HEAD~1")
+		try commit("ours")
+		XCTAssertEqual(try git.pull(in: root).get(), GitTool.Divergence(ahead: 1, behind: 1))
+		XCTAssertEqual(history(), ["ours", "base"])
+
+		_ = try git.integrateUpstream(.rebase, in: root).get()
+		XCTAssertEqual(history(), ["ours", "theirs", "base"])
+		run("reset", "-q", "--hard", "ORIG_HEAD")
+		_ = try git.integrateUpstream(.merge, in: root).get()
+		XCTAssertEqual(Set(history().dropFirst()), ["ours", "theirs", "base"])
+		XCTAssertEqual(git.syncCounts(in: root)?.behind, 0)
+
+		// A remote out of reach is a failure, whatever was fetched before.
+		run("reset", "-q", "--hard", "HEAD~1")
+		run("remote", "set-url", "origin", server.path + "-gone")
+		XCTAssertThrowsError(try git.pull(in: root).get())
+	}
+
 	func testPullAndRenameOfAnotherBranch() throws {
 		func commit(_ text: String) throws {
 			try write("a.txt", text)

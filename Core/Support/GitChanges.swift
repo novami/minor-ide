@@ -202,6 +202,8 @@ nonisolated public struct GitStash: Equatable, Sendable {
 nonisolated public struct GitFailure: Error, Equatable, Sendable {
 	/// Empty when git could not start or ran out of time.
 	public let message: String
+	/// The exit code, nil when Git did not run to its end.
+	public var status: Int32?
 }
 
 /// The commands of the Git panel. All of them wait for git (call off the main thread) and
@@ -450,9 +452,29 @@ nonisolated extension GitTool {
 		checked(["fetch", "-q", "--all", "--prune"], in: root, timeout: 600, cancel: cancel)
 	}
 
-	/// Only moves the branch forward: it never merges or rebases on its own.
-	public func pull(in root: URL, cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
-		checked(["-c", "pull.rebase=false", "pull", "-q", "--ff-only"], in: root, timeout: 600, cancel: cancel)
+	/// The commits only one side has, when neither can just move forward to the other.
+	public struct Divergence: Equatable, Sendable {
+		public let ahead: Int
+		public let behind: Int
+	}
+
+	/// Only moves the branch forward: it never merges or rebases on its own. When both sides have
+	/// commits of their own, they are the result and the branch stays.
+	public func pull(in root: URL, cancel: CancelToken? = nil) -> Result<Divergence?, GitFailure> {
+		let result = checked(["-c", "pull.rebase=false", "pull", "-q", "--ff-only"], in: root, timeout: 600, cancel: cancel)
+		// The words of Git may be translated, but 128 is no failed fetch (1): what was fetched can be counted.
+		if case .failure(let failure) = result, failure.status == 128, let counts = syncCounts(in: root), counts.ahead > 0, counts.behind > 0 {
+			return .success(Divergence(ahead: counts.ahead, behind: counts.behind))
+		}
+		return result.map { _ in nil }
+	}
+
+	public enum Integration: Sendable { case merge, rebase }
+
+	/// Joins the current branch with what was fetched of its upstream. A conflict stays open as in
+	/// `merge` and `rebase(onto:)`.
+	public func integrateUpstream(_ way: Integration, in root: URL) -> Result<Data, GitFailure> {
+		checked(way == .merge ? ["merge", "--ff", "--no-edit", "@{upstream}"] : ["rebase", "@{upstream}"], in: root, timeout: 600)
 	}
 
 	/// Pushes the current branch, never by force. `publish` is the remote and name of a
@@ -554,7 +576,7 @@ nonisolated extension GitTool {
 			// Hooks often report on the standard output.
 			let text = [output.stderr, output.stdout].map { String(decoding: $0, as: UTF8.self) }
 				.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-			return .failure(GitFailure(message: text))
+			return .failure(GitFailure(message: text, status: output.status))
 		}
 		return .success(output.stdout)
 	}

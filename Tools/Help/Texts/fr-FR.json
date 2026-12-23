@@ -245,7 +245,7 @@
 		"changes": {
 			"title": "Commit et push",
 			"p1": "Dans un dépôt approuvé, <b>Git › Afficher les modifications</b> (⌘K) ouvre la section Git du panneau inférieur. Cochez les fichiers du commit. La comparaison à côté permet d’inclure ou d’exclure des changements ou des lignes, et son côté droit est modifiable. Les nouveaux fichiers ont leur propre groupe, vous pouvez aussi les ajouter avec <b>Add to Git</b> dans le menu contextuel de l’arborescence.",
-			"p2": "<b>Pull</b> (⌘T) fait seulement avancer la branche et <b>Push</b> (⇧⌘K) ne force jamais. Fetch, les nouvelles branches et les commandes de chaque branche (basculer, merge, rebase, renommer, supprimer) sont dans le menu de la branche de la barre d’outils."
+			"p2": "<b>Pull</b> (⌘T) fait avancer la branche et propose un merge ou un rebase quand les deux côtés ont de nouveaux commits. <b>Push</b> (⇧⌘K) ne force jamais. Fetch, les nouvelles branches et les commandes de chaque branche (basculer, merge, rebase, renommer, supprimer) sont dans le menu de la branche de la barre d’outils."
 		},
 		"stash": {
 			"title": "Mettre des changements de côté (stash)",
