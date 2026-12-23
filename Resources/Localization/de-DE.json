@@ -1256,7 +1256,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Ordner mit Änderungen haben im Projektbaum einen Punkt in der Farbe der Änderung.\nVon Git ignorierte Dateien und Ordner haben abgeblendete Namen.\nDie Suche lässt node_modules und Composer-Pakete aus.\nJeder Ordner lässt sich im Kontextmenü des Projektbaums von der Suche ausschließen oder in sie einbeziehen.",
+		"notes": "Die Kurzbefehle der Menüs sind jetzt die in IDEs verbreiteten, die Liste steht in der Hilfe.\nDas untere Fach hat weniger Bereiche und behält ihre Titel auch in schmaleren Fenstern.\nDie Einstellungen sind kürzer.\nControl mit einem Buchstaben geht im Terminal an die Shell.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",

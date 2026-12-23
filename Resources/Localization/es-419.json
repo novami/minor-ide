@@ -1256,7 +1256,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Las carpetas con cambios tienen un punto en el árbol del proyecto, del color del cambio.\nLos archivos y carpetas que Git ignora tienen nombres atenuados.\nLa búsqueda omite node_modules y los paquetes de Composer.\nCualquier carpeta se puede excluir de la búsqueda o incluir en ella desde el menú contextual del árbol del proyecto.",
+		"notes": "Los atajos de los menús ahora son los habituales en los IDE, la lista está en la Ayuda.\nEl panel inferior tiene menos secciones y conserva sus títulos en ventanas más angostas.\nLa configuración es más corta.\nControl con una letra en la terminal va al shell.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",

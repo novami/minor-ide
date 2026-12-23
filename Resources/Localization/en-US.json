@@ -1391,7 +1391,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "Folders with changes have a dot in the project tree, in the color of the change.\nFiles and folders ignored by Git have dimmed names.\nThe search leaves out node_modules and Composer packages.\nAny folder can be excluded from the search or included in it from the context menu of the project tree.",
+		"notes": "Menu shortcuts changed to the ones widespread among IDEs, see Help for the list.\nThe bottom panel has fewer sections and keeps their titles on a narrower window.\nSettings are shorter.\nControl with a letter in the terminal goes to the shell.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",
