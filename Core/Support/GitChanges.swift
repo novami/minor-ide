@@ -49,6 +49,16 @@ nonisolated public struct GitFolderChanges: Equatable, Sendable {
 	}
 }
 
+nonisolated extension GitChange {
+	/// Files Git does not follow yet: `path` itself or those inside the folder `path` ("" is the top one).
+	/// A repository inside another one is a path with a slash at its end and is left out.
+	static func untracked(at path: String, in kinds: [String: Kind]) -> [String] {
+		kinds.filter { file, kind in
+			kind == .untracked && !file.hasSuffix("/") && (path.isEmpty || file == path || file.hasPrefix(path + "/"))
+		}.keys.sorted()
+	}
+}
+
 nonisolated public struct GitRemote: Equatable, Sendable {
 	public let name: String
 	public let address: String

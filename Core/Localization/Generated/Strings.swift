@@ -29,6 +29,7 @@ nonisolated extension L10n {
 				"format.lineEndingLF",
 				"git.abortMerge",
 				"git.added",
+				"git.addToGit",
 				"git.amend",
 				"git.blame",
 				"git.branch",
@@ -555,6 +556,7 @@ nonisolated extension L10n {
 			"abortMergeDetail": "The files return to their state before the merge.",
 			"abortMergeQuestion": "Abort the merge?",
 			"added": "Added",
+			"addToGit": "Add to Git",
 			"amend": "Amend last commit",
 			"annotate": "Annotate with Git Blame",
 			"blame": "Blame",
@@ -1926,6 +1928,7 @@ nonisolated public enum Strings {
 		public static var abortMerge: String { L10n.string("git.abortMerge") }
 		public static var abortMergeDetail: String { L10n.string("git.abortMergeDetail") }
 		public static var abortMergeQuestion: String { L10n.string("git.abortMergeQuestion") }
+		public static var addToGit: String { L10n.string("git.addToGit") }
 		public static var added: String { L10n.string("git.added") }
 		public static var amend: String { L10n.string("git.amend") }
 		public static var annotate: String { L10n.string("git.annotate") }

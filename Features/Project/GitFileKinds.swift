@@ -39,6 +39,12 @@ final class GitFileKinds {
 		return folders[path] ?? kinds[path].map { GitFolderChanges($0) }
 	}
 
+	/// New files Git does not follow yet: the file itself or those inside the folder. None without a repository.
+	func untracked(at url: URL) -> [String] {
+		guard project.isTrusted, project.gitHead != nil, let path = project.paths.relative(url.path) else { return [] }
+		return GitChange.untracked(at: path, in: kinds.merging(openFiles) { $1 })
+	}
+
 	/// Whether Git ignores a file or folder, or a folder around it.
 	func isIgnored(_ url: URL) -> Bool {
 		isIgnored(path: url.path)
