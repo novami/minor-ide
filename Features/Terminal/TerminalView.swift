@@ -460,6 +460,17 @@ final class TerminalView: NSView {
 		needsDisplay = true
 	}
 
+	/// Control with a letter belongs to the shell (⌃R searches its history, ⌃D ends its input), not to
+	/// a menu command with the same keys, which would be asked next.
+	override func performKeyEquivalent(with event: NSEvent) -> Bool {
+		guard window?.firstResponder === self, event.type == .keyDown,
+		      event.modifierFlags.intersection([.shift, .control, .option, .command]) == .control,
+		      let key = event.charactersIgnoringModifiers?.lowercased().unicodeScalars.first, ("a"..."z").contains(key)
+		else { return super.performKeyEquivalent(with: event) }
+		keyDown(with: event)
+		return true
+	}
+
 	override func keyDown(with event: NSEvent) {
 		if hasMarkedText() { return interpretKeyEvents([event]) }
 		let flags = event.modifierFlags.intersection([.shift, .control, .option, .command])

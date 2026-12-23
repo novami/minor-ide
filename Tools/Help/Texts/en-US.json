@@ -39,7 +39,7 @@
 		"theFileTree": {
 			"title": "The file tree",
 			"p1": "Click a file to open it, or select it and press Return. Hold Option (⌥-click or ⌥Return) to open the file in the other part of a split editor. Control-click a file or folder for <b>New File…</b>, <b>New Folder…</b>, <b>Rename…</b>, <b>Move to Trash</b>, <b>Show in Finder</b> and copying its path.",
-			"p2": "Show or hide the tree with <b>View › Show Sidebar</b> (⌃⌘S), the right panel with ⌃⌘I and the bottom panel with ⌃`."
+			"p2": "Show or hide the tree with <b>View › Show Sidebar</b> (⌘1), the right panel with ⌃⌘I and the bottom panel with ⌃`."
 		},
 		"filesChangedOnDisk": {
 			"title": "Files changed on disk",
@@ -74,19 +74,19 @@
 		},
 		"debuggingGo": {
 			"title": "Debugging Go",
-			"p1": "In a trusted project, <b>Run › Debug File</b> (⌘Y) builds the package of a Go file with Delve and starts it. <b>Debug Tests of This Package</b> (⌥⌘Y) does the same with its tests. Click a line number or choose <b>Toggle Breakpoint</b> (⌘\\) to stop there. The <b>Debug</b> section of the bottom panel steps through the program and shows frames, variables and output. The program gets no keyboard input. Delve is installed with <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS may ask for permission the first time."
+			"p1": "In a trusted project, <b>Run › Debug File</b> (⌃D) builds the package of a Go file with Delve and starts it. <b>Debug Tests of This Package</b> (⌃⇧D) does the same with its tests. Click a line number or choose <b>Toggle Breakpoint</b> (⌘F8) to stop there. The <b>Debug</b> section of the bottom panel steps through the program and shows frames, variables and output. The program gets no keyboard input. Delve is installed with <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS may ask for permission the first time."
 		},
 		"goLanguageServer": {
 			"title": "Go language server",
 			"p1": "When you open a Go file in a trusted project, MinorIDE starts <code>gopls</code> (found in your shell’s PATH or the Go bin folder) for the project. <code>go.work</code> and several modules are handled by gopls itself. While it loads packages, the status bar shows its progress. If gopls is missing, click <b>Install gopls…</b> in the status bar: MinorIDE runs <code>go install golang.org/x/tools/gopls@v0.24.0</code> after asking. The <b>Language Servers</b> section of the bottom panel shows its state and log, and <b>Restart</b> starts it again (it restarts on its own after a crash, at most three times a minute).",
 			"p2": "<b>Completion:</b> while you type a word or after a dot, a list of suggestions from gopls opens under the caret. It narrows as you type. Choose with ↑ ↓, insert with Return or Tab, close with Esc. <b>Code › Show Completions</b> (⌃Space, also ⌥Esc) opens it anywhere. If ⌃Space switches the input source (System Settings › Keyboard › Keyboard Shortcuts › Input Sources), use ⌥Esc. With several carets the item goes in at each. The selected item shows its documentation. Inserted calls can have placeholders: Tab moves to the next one, ⇧Tab back, Esc leaves them. A missing import is added with the item, in the same undo step.",
-			"p3": "<b>Documentation and parameters:</b> rest the pointer on a symbol and its documentation from gopls appears below it. Move the pointer into it to scroll or click a link, typing or Esc closes it. <b>Code › Show Documentation</b> (F1) shows it for the symbol at the caret. After typing an opening parenthesis or a comma in a call, the function's signature shows above the caret with the parameter you are typing in bold and its documentation. It follows the caret and closes when you leave the call or press Esc. <b>Code › Show Parameter Info</b> (⌃⇧Space) shows it at the caret.",
+			"p3": "<b>Documentation and parameters:</b> rest the pointer on a symbol and its documentation from gopls appears below it. Move the pointer into it to scroll or click a link, typing or Esc closes it. <b>Code › Show Documentation</b> (⌃J) shows it for the symbol at the caret. After typing an opening parenthesis or a comma in a call, the function's signature shows above the caret with the parameter you are typing in bold and its documentation. It follows the caret and closes when you leave the call or press Esc. <b>Code › Show Parameter Info</b> (⌘P) shows it at the caret.",
 			"p4": "<b>Jumping to code:</b> while you hold ⌘, a symbol under the pointer that leads somewhere is underlined. ⌘-click or a middle click jumps to its definition, also in another file. A click on the declaration itself shows its usages. When there are several targets, choose one from a menu. The <b>Navigate</b> menu has Jump to Definition (⌘B), Jump to Implementation (⌥⌘B) and Jump to Type Definition (⇧⌘B) for the symbol at the caret, and <b>Find Usages</b> (⌥F7), which lists every usage in the <b>Usages</b> section of the bottom panel. Selecting a line shows it in the editor, Return moves the focus there.",
 			"p5": "<b>Problems:</b> errors and warnings from the language server are underlined with a wavy line (red errors, orange warnings, blue notes, dotted hints. Unused code is faded), marked with a dot next to the line number (its tooltip has the message) and along the right edge of the editor (a click goes there). Rest the pointer on an underlined word to read the message. <b>Navigate › Next Problem</b> (F2) and <b>Previous Problem</b> (⇧F2) move the caret and show the message. <b>View › Panels › Problems</b> opens the <b>Problems</b> section of the bottom panel with the problems of the whole project by file.",
 			"p6": "<b>PHPStan:</b> in a trusted project with <code>phpstan.neon</code>, <code>phpstan.neon.dist</code> or <code>phpstan.dist.neon</code>, every saved PHP file is analysed by <code>vendor/bin/phpstan</code>, or by the <code>phpstan</code> on your PATH. <b>Code › Analyze Project with PHPStan</b> analyses everything the configuration lists. The same menu item stops a running analysis.",
 			"p7": "<b>Quick actions and renaming:</b> <b>Refactor › Quick Actions…</b> (⌥↩) shows a menu at the caret with fixes for the problems there (the suggested one on top) and refactorings of the selection. Greyed-out entries say why in their tooltip. In a PHP file it imports an unknown class, removes an unused import and, inside a class, generates its constructor, getters and setters or the methods its interfaces and abstract parents require. <b>Refactor › Rename…</b> (⇧F6) renames the symbol at the caret everywhere: type the new name and the sheet lists every changed line as it will read. Open files change in their editors and can be undone there. Other files are saved right away, with their previous versions in Local History.",
 			"p8": "<b>Colours from gopls:</b> once gopls has read a file, names get colours by what they are: types, functions and methods, fields, constants. Until then, and for a moment after you type on a line, the colours come from the editor alone.",
-			"p9": "<b>Back and Forward:</b> every jump (to a definition or usage, through Open Quickly or from search results) remembers where it started. <b>Navigate › Back</b> (⌃⌘←, also the side button of a mouse) takes you back, <b>Forward</b> (⌃⌘→) forward again, across tabs too. The places move with your edits. <b>Navigate › Recent Files…</b> (⌃⌘E) lists the project files you opened lately. Type to narrow it. <b>Navigate › Go to Symbol…</b> (⌥⌘O) finds classes, functions and members by name, <code>Class::method</code> narrows to one class. <b>Help › Find Action…</b> (⇧⌘A) runs any menu command by its name."
+			"p9": "<b>Back and Forward:</b> every jump (to a definition or usage, through Open Quickly or from search results) remembers where it started. <b>Navigate › Back</b> (⌘[, also the side button of a mouse) takes you back, <b>Forward</b> (⌘]) forward again, across tabs too. The places move with your edits. <b>Navigate › Recent Files…</b> (⌘E) lists the project files you opened lately. Type to narrow it. <b>Navigate › Go to Symbol…</b> (⌥⌘O) finds classes, functions and members by name, <code>Class::method</code> narrows to one class. <b>Help › Find Action…</b> (⇧⌘A) runs any menu command by its name."
 		}
 	},
 	"editing": {
@@ -102,7 +102,7 @@
 		},
 		"lines": {
 			"title": "Lines",
-			"p1": "<b>Duplicate Line</b> (⇧⌘D) and <b>Move Line Up/Down</b> (⌥⌘↑ / ⌥⌘↓) work on every selected line."
+			"p1": "<b>Duplicate Line</b> (⌘D) and <b>Move Line Up/Down</b> (⌥⇧↑ / ⌥⇧↓) work on every selected line."
 		},
 		"commentsAndBrackets": {
 			"title": "Comments and brackets",
@@ -110,7 +110,7 @@
 		},
 		"codeFolding": {
 			"title": "Code folding",
-			"p1": "Click the arrow in the gutter, or use <b>View › Code Folding</b>: fold (⌥⌘←), unfold (⌥⌘→), fold all (⌥⇧⌘←) and unfold all (⌥⇧⌘→)."
+			"p1": "Click the arrow in the gutter, or use <b>View › Code Folding</b>: fold (⌘-), unfold (⌘=), fold all (⌥⇧⌘←) and unfold all (⌥⇧⌘→)."
 		},
 		"font": {
 			"title": "Font",
@@ -118,11 +118,11 @@
 		},
 		"wrappingLines": {
 			"title": "Wrapping lines",
-			"p1": "<b>View › Wrap Lines</b> (or Settings › General) turns wrapping on in every editor. A line wraps at the line length from the Format tab (120 characters without it), after a space where possible. The Up and Down arrows and ⌘← / ⌘→ move by rows on screen, ⌃A and ⌃E by whole lines of text. Large and minified files are not wrapped. Lines that do not wrap, and a window narrower than the line length, scroll horizontally (trackpad or scroll bar). The editor also follows the cursor."
+			"p1": "<b>View › Wrap Lines</b> turns wrapping on in every editor. A line wraps at the line length <code>max_line_length</code> of <code>.editorconfig</code> or <code>settings.json</code> (120 characters without it), after a space where possible. The Up and Down arrows and ⌘← / ⌘→ move by rows on screen, ⌃A and ⌃E by whole lines of text. Large and minified files are not wrapped. Lines that do not wrap, and a window narrower than the line length, scroll horizontally (trackpad or scroll bar). The editor also follows the cursor."
 		},
 		"pinnedEnclosingLines": {
 			"title": "Pinned enclosing lines",
-			"p1": "While you scroll, the lines that open the class, function and blocks around the top of the editor (up to three) stay pinned above the text, found by indentation. Click one to go to it. <b>View › Pin Enclosing Lines</b> (or Settings › General) turns them off."
+			"p1": "While you scroll, the lines that open the class, function and blocks around the top of the editor (up to three) stay pinned above the text, found by indentation. Click one to go to it. <b>View › Pin Enclosing Lines</b> turns them off."
 		},
 		"draggingTextAndLookUp": {
 			"title": "Dragging text and Look Up",
@@ -147,12 +147,12 @@
 		"nav": "Help home",
 		"h1": "Find and replace",
 		"intro": {
-			"p1": "<b>Edit › Find › Find…</b> (⌘F) opens the find bar above the editor. <b>Find and Replace…</b> (⌥⌘F) adds the replace field. The bar shows how many matches there are and which one is selected.",
+			"p1": "<b>Edit › Find › Find…</b> (⌘F) opens the find bar above the editor. <b>Find and Replace…</b> (⌘R) adds the replace field. The bar shows how many matches there are and which one is selected.",
 			"li1": "Return and ⇧Return, or ⌘G and ⇧⌘G, go to the next and previous match.",
 			"li2": "Options: <b>Aa</b> match case, <b>W</b> whole words, <b>.*</b> regular expression, <b>AB</b> preserve case when replacing.",
 			"li3": "With regular expressions, use <code>$1</code> for groups and <code>\\n</code>, <code>\\t</code> in the replacement.",
 			"li4": "<b>Replace All</b> is a single step of Undo.",
-			"li5": "⌘E uses the selection as the search text, shared with other Mac apps. ⇧⌘E uses it as the replacement.",
+			"li5": "⇧⌘E uses the selection as the replacement. The <b>Edit</b> menu uses it as the search text, shared with other Mac apps.",
 			"p2": "Each window has its own search."
 		}
 	},
@@ -209,19 +209,19 @@
 		"row07Action": "Add cursor, column selection",
 		"row07Shortcut": "⌥-click, ⌥-drag",
 		"row08Action": "Duplicate Line",
-		"row08Shortcut": "⇧⌘D",
+		"row08Shortcut": "⌘D",
 		"row09Action": "Move Line Up, Down",
-		"row09Shortcut": "⌥⌘↑, ⌥⌘↓",
+		"row09Shortcut": "⌥⇧↑, ⌥⇧↓",
 		"row10Action": "Comment Selection",
 		"row10Shortcut": "⌘/",
 		"row11Action": "Show Parameter Info, Show Documentation",
-		"row11Shortcut": "⌃⇧Space, F1",
+		"row11Shortcut": "⌘P, ⌃J",
 		"row12Action": "Find…, Find and Replace…",
-		"row12Shortcut": "⌘F, ⌥⌘F",
+		"row12Shortcut": "⌘F, ⌘R",
 		"row13Action": "Find Next, Previous",
 		"row13Shortcut": "⌘G, ⇧⌘G",
-		"row14Action": "Use Selection for Find, Replace",
-		"row14Shortcut": "⌘E, ⇧⌘E",
+		"row14Action": "Use Selection for Replace",
+		"row14Shortcut": "⇧⌘E",
 		"row15Action": "Jump to Selection",
 		"row15Shortcut": "⌘J",
 		"row16Action": "Jump to Definition",
@@ -237,23 +237,35 @@
 		"row21Action": "Rename…",
 		"row21Shortcut": "⇧F6",
 		"row22Action": "Back, Forward (after jumps)",
-		"row22Shortcut": "⌃⌘←, ⌃⌘→, side mouse buttons",
+		"row22Shortcut": "⌘[, ⌘], side mouse buttons",
 		"row23Action": "Recent Files…",
-		"row23Shortcut": "⌃⌘E",
+		"row23Shortcut": "⌘E",
 		"row24Action": "Fold, Unfold",
-		"row24Shortcut": "⌥⌘←, ⌥⌘→",
+		"row24Shortcut": "⌘-, ⌘=",
 		"row25Action": "Fold All, Unfold All",
 		"row25Shortcut": "⌥⇧⌘←, ⌥⇧⌘→",
 		"row26Action": "Open in the other part of a split editor",
 		"row26Shortcut": "⌥-click, ⌥Return in the tree",
 		"row27Action": "Show Sidebar, Right Panel, Bottom Panel",
-		"row27Shortcut": "⌃⌘S, ⌃⌘I, ⌃`",
+		"row27Shortcut": "⌘1, ⌃⌘I, ⌃`",
 		"row28Action": "Next, Previous Tab",
 		"row28Shortcut": "⌃Tab, ⌃⇧Tab",
 		"row29Action": "Enter Full Screen",
 		"row29Shortcut": "⌃⌘F",
 		"row30Action": "MinorIDE Help",
-		"row30Shortcut": "⌘?"
+		"row30Shortcut": "⌘?",
+		"row31Action": "Run File",
+		"row31Shortcut": "⌃R",
+		"row32Action": "Debug File",
+		"row32Shortcut": "⌃D",
+		"row33Action": "Toggle Breakpoint",
+		"row33Shortcut": "⌘F8",
+		"row34Action": "Step Over, Step Into, Step Out",
+		"row34Shortcut": "F8, F7, ⇧F8",
+		"row35Action": "Continue",
+		"row35Shortcut": "⌥⌘R",
+		"row36Action": "Stop Debugging",
+		"row36Shortcut": "⌘F2"
 	},
 	"support": {
 		"description": "Report a bug, suggest an idea, contribute code or support the author.",

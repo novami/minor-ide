@@ -177,55 +177,10 @@ struct GeneralSettingsView: View {
 			}
 			.disabled(store.unreadable)
 			Section {
-				Toggle(Strings.settings.detectIndentationFile, isOn: Binding(
-					get: { store.file.detectIndent ?? true },
-					set: { store.set(nil, "detect_indent", .bool($0)) }))
-				Text(Strings.settings.detectIndentationInfo)
-					.font(.callout).foregroundStyle(.secondary)
-			}
-			.disabled(store.unreadable)
-			Section {
 				Toggle(Strings.settings.saveFilesAutomatically, isOn: Binding(
 					get: { store.file.autoSave ?? false },
 					set: { store.set(nil, "auto_save", .bool($0)) }))
 				Text(Strings.settings.autosaveInfo)
-					.font(.callout).foregroundStyle(.secondary)
-			}
-			.disabled(store.unreadable)
-			Section {
-				Toggle(Strings.settings.wrapLines, isOn: Binding(
-					get: { store.file.wrapLines ?? false },
-					set: { on in
-						store.set(nil, "wrap_lines", .bool(on))
-						EditorView.wrapsLines = on
-					}))
-				Text(Strings.settings.wrapLinesInfo)
-					.font(.callout).foregroundStyle(.secondary)
-			}
-			.disabled(store.unreadable)
-			Section {
-				Toggle(Strings.settings.pinEnclosingLines, isOn: Binding(
-					get: { store.file.stickyLines ?? true },
-					set: { on in
-						store.set(nil, "sticky_lines", .bool(on))
-						EditorView.showsStickyLines = on
-					}))
-				Text(Strings.settings.pinEnclosingLinesInfo)
-					.font(.callout).foregroundStyle(.secondary)
-			}
-			.disabled(store.unreadable)
-			Section {
-				Picker(Strings.settings.blameAuthor, selection: Binding(
-					get: { EditorView.BlameAuthor(rawValue: store.file.blameAuthor ?? "") ?? .name },
-					set: { choice in
-						store.set(nil, "blame_author", .string(choice.rawValue))
-						EditorView.blameAuthor = choice
-					})) {
-					Text(Strings.settings.blameAuthorName).tag(EditorView.BlameAuthor.name)
-					Text(Strings.settings.blameAuthorEmail).tag(EditorView.BlameAuthor.email)
-					Text(Strings.settings.blameAuthorBoth).tag(EditorView.BlameAuthor.both)
-				}
-				Text(Strings.settings.blameAuthorInfo)
 					.font(.callout).foregroundStyle(.secondary)
 			}
 			.disabled(store.unreadable)
@@ -320,13 +275,6 @@ struct FormatSettingsView: View {
 				}
 				row(Strings.settings.indentWith, "indent_style", [("tab", Strings.format.tabs), ("space", Strings.settings.spaces)])
 				row(Strings.settings.indentSize, "indent_size", numbers(1...8), number: true)
-				row(Strings.settings.tabWidth, "tab_width", numbers(1...8), number: true)
-				row(Strings.settings.lineLength, "max_line_length", [80, 100, 120, 160].map { ("\($0)", "\($0)") } + [("off", Strings.settings.notSet)], number: true)
-				row(Strings.settings.lineEndings, "end_of_line", [("lf", Strings.format.lineEndingLF), ("crlf", Strings.format.lineEndingCRLF), ("cr", Strings.format.lineEndingCR)])
-				row(Strings.format.encoding, "charset", Charset.allCases.map { ($0.rawValue, $0.rawValue.uppercased()) })
-				row(Strings.settings.finalNewline, "insert_final_newline", [("true", Strings.common.add), ("false", Strings.settings.dontAdd)])
-				row(Strings.settings.trailingSpaces, "trim_trailing_whitespace",
-				    [("modified", Strings.settings.removeEditedLines), ("true", Strings.settings.removeAllLines), ("false", Strings.settings.keep)])
 				row(Strings.settings.formatOnSave, "format_on_save", [("true", Strings.settings.formatTheFile), ("false", Strings.settings.dontFormat)])
 			} footer: {
 				Text(Strings.settings.codingStandardInfo)

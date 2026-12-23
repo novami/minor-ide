@@ -40,7 +40,7 @@
 		"theFileTree": {
 			"title": "El árbol de archivos",
 			"p1": "Haz clic en un archivo para abrirlo, o selecciónalo y pulsa Intro. Mantén Opción (⌥-clic o ⌥Intro) para abrir el archivo en la otra parte de un editor dividido. Haz clic con Control en un archivo o carpeta para <b>Nuevo archivo…</b>, <b>Nueva carpeta…</b>, <b>Renombrar…</b>, <b>Mover a la Papelera</b>, <b>Mostrar en el Finder</b> y copiar su ruta.",
-			"p2": "Muestra u oculta el árbol con <b>Visualización › Mostrar barra lateral</b> (⌃⌘S), el panel derecho con ⌃⌘I y el panel inferior con ⌃`."
+			"p2": "Muestra u oculta el árbol con <b>Visualización › Mostrar barra lateral</b> (⌘1), el panel derecho con ⌃⌘I y el panel inferior con ⌃`."
 		},
 		"filesChangedOnDisk": {
 			"title": "Archivos modificados en el disco",
@@ -75,19 +75,19 @@
 		},
 		"debuggingGo": {
 			"title": "Depurar Go",
-			"p1": "En un proyecto de confianza, <b>Ejecutar › Depurar archivo</b> (⌘Y) compila con Delve el paquete de un archivo de Go y lo inicia. <b>Depurar pruebas de este paquete</b> (⌥⌘Y) hace lo mismo con sus pruebas. Haz clic en un número de línea o elige <b>Alternar punto de interrupción</b> (⌘\\) para detenerte allí. La sección <b>Depuración</b> del panel inferior avanza paso a paso por el programa y muestra marcos, variables y salida. El programa no recibe entrada de teclado. Delve se instala con <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, y macOS puede pedir permiso la primera vez."
+			"p1": "En un proyecto de confianza, <b>Ejecutar › Depurar archivo</b> (⌃D) compila con Delve el paquete de un archivo de Go y lo inicia. <b>Depurar pruebas de este paquete</b> (⌃⇧D) hace lo mismo con sus pruebas. Haz clic en un número de línea o elige <b>Alternar punto de interrupción</b> (⌘F8) para detenerte allí. La sección <b>Depuración</b> del panel inferior avanza paso a paso por el programa y muestra marcos, variables y salida. El programa no recibe entrada de teclado. Delve se instala con <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, y macOS puede pedir permiso la primera vez."
 		},
 		"goLanguageServer": {
 			"title": "Servidor de lenguaje de Go",
 			"p1": "Cuando abres un archivo de Go en un proyecto de confianza, MinorIDE inicia <code>gopls</code> (que busca en el PATH de tu shell o en la carpeta bin de Go) para el proyecto. <code>go.work</code> y varios módulos los gestiona el propio gopls. Mientras carga los paquetes, la barra de estado muestra su progreso. Si falta gopls, haz clic en <b>Instalar gopls…</b> en la barra de estado: MinorIDE ejecuta <code>go install golang.org/x/tools/gopls@v0.24.0</code> tras preguntar. La sección <b>Servidores de lenguaje</b> del panel inferior muestra su estado y registro, y <b>Reiniciar</b> lo inicia de nuevo (se reinicia solo tras un fallo, como máximo tres veces por minuto).",
 			"p2": "<b>Sugerencias:</b> mientras escribes una palabra o tras un punto, se abre bajo el cursor una lista de sugerencias de gopls. Se reduce al escribir. Elige con ↑ ↓, inserta con Intro o Tab, cierra con Esc. <b>Código › Mostrar sugerencias</b> (⌃Espacio, también ⌥Esc) la abre en cualquier lugar. Si ⌃Espacio cambia la fuente de entrada (Ajustes del Sistema › Teclado › Atajos de teclado › Fuentes de entrada), usa ⌥Esc. Con varios cursores el elemento se inserta en cada uno. El elemento seleccionado muestra su documentación. Las llamadas insertadas pueden tener marcadores: Tab pasa al siguiente, ⇧Tab al anterior, Esc los abandona. Una importación que falta se añade con el elemento, en el mismo paso de deshacer.",
-			"p3": "<b>Documentación y parámetros:</b> deja el puntero sobre un símbolo y debajo aparece su documentación de gopls. Mueve el puntero a ella para desplazarte o hacer clic en un enlace, escribir o Esc la cierra. <b>Código › Mostrar documentación</b> (F1) la muestra para el símbolo bajo el cursor. Tras escribir un paréntesis de apertura o una coma en una llamada, la firma de la función aparece sobre el cursor con el parámetro que escribes en negrita y su documentación. Sigue al cursor y se cierra cuando sales de la llamada o pulsas Esc. <b>Código › Mostrar información de parámetros</b> (⌃⇧Espacio) la muestra en el cursor.",
+			"p3": "<b>Documentación y parámetros:</b> deja el puntero sobre un símbolo y debajo aparece su documentación de gopls. Mueve el puntero a ella para desplazarte o hacer clic en un enlace, escribir o Esc la cierra. <b>Código › Mostrar documentación</b> (⌃J) la muestra para el símbolo bajo el cursor. Tras escribir un paréntesis de apertura o una coma en una llamada, la firma de la función aparece sobre el cursor con el parámetro que escribes en negrita y su documentación. Sigue al cursor y se cierra cuando sales de la llamada o pulsas Esc. <b>Código › Mostrar información de parámetros</b> (⌘P) la muestra en el cursor.",
 			"p4": "<b>Saltar al código:</b> mientras mantienes ⌘, un símbolo bajo el puntero que lleva a algún sitio aparece subrayado. ⌘-clic o clic central salta a su definición, también en otro archivo. Un clic en la propia declaración muestra sus usos. Cuando hay varios destinos, elige uno en un menú. El menú <b>Navegar</b> tiene Ir a la definición (⌘B), Ir a la implementación (⌥⌘B) e Ir a la definición del tipo (⇧⌘B) para el símbolo bajo el cursor, y <b>Buscar usos</b> (⌥F7), que lista cada uso en la sección <b>Usos</b> del panel inferior. Seleccionar una línea la muestra en el editor, Intro lleva el foco allí.",
 			"p5": "<b>Problemas:</b> los errores y las advertencias del servidor de lenguaje se subrayan con una línea ondulada (errores rojos, advertencias naranjas, notas azules, sugerencias punteadas. El código sin usar se atenúa), se marcan con un punto junto al número de línea (su ayuda contextual tiene el mensaje) y a lo largo del borde derecho del editor (un clic lleva allí). Deja el puntero sobre una palabra subrayada para leer el mensaje. <b>Navegar › Problema siguiente</b> (F2) y <b>Problema anterior</b> (⇧F2) mueven el cursor y muestran el mensaje. <b>Visualización › Paneles › Problemas</b> abre la sección <b>Problemas</b> del panel inferior con los problemas de todo el proyecto por archivo.",
 			"p6": "<b>PHPStan:</b> en un proyecto de confianza con <code>phpstan.neon</code>, <code>phpstan.neon.dist</code> o <code>phpstan.dist.neon</code>, cada archivo PHP guardado se analiza con <code>vendor/bin/phpstan</code>, o con el <code>phpstan</code> de tu PATH. <b>Código › Analizar el proyecto con PHPStan</b> analiza todo lo que lista la configuración. El mismo elemento de menú detiene un análisis en curso.",
 			"p7": "<b>Acciones rápidas y renombrado:</b> <b>Refactorizar › Acciones rápidas…</b> (⌥↩) muestra en el cursor un menú con correcciones de los problemas de ese lugar (la sugerida arriba) y refactorizaciones de la selección. Las entradas atenuadas explican el motivo en su ayuda contextual. En un archivo PHP importa una clase desconocida, quita una importación sin usar y, dentro de una clase, genera su constructor, getters y setters o los métodos que exigen sus interfaces y padres abstractos. <b>Refactorizar › Renombrar…</b> (⇧F6) renombra el símbolo bajo el cursor en todas partes: escribe el nombre nuevo y la hoja lista cada línea modificada tal como quedará. Los archivos abiertos cambian en sus editores y se pueden deshacer allí. Los demás archivos se guardan de inmediato, con sus versiones anteriores en el historial local.",
 			"p8": "<b>Colores de gopls:</b> cuando gopls ha leído un archivo, los nombres reciben colores según lo que son: tipos, funciones y métodos, campos, constantes. Hasta entonces, y un instante después de escribir en una línea, los colores provienen solo del editor.",
-			"p9": "<b>Atrás y Adelante:</b> cada salto (a una definición o a un uso, con Abrir rápidamente o desde los resultados de búsqueda) recuerda dónde empezó. <b>Navegar › Atrás</b> (⌃⌘←, también el botón lateral de un ratón) te devuelve, <b>Adelante</b> (⌃⌘→) vuelve a avanzar, también entre pestañas. Los lugares se mueven con tus ediciones. <b>Navegar › Archivos recientes…</b> (⌃⌘E) lista los archivos del proyecto que abriste hace poco. Escribe para filtrar. <b>Navegar › Ir al símbolo…</b> (⌥⌘O) encuentra clases, funciones y miembros por nombre, <code>Clase::método</code> busca solo en una clase. <b>Ayuda › Buscar acción…</b> (⇧⌘A) ejecuta cualquier comando del menú por su nombre."
+			"p9": "<b>Atrás y Adelante:</b> cada salto (a una definición o a un uso, con Abrir rápidamente o desde los resultados de búsqueda) recuerda dónde empezó. <b>Navegar › Atrás</b> (⌘[, también el botón lateral de un ratón) te devuelve, <b>Adelante</b> (⌘]) vuelve a avanzar, también entre pestañas. Los lugares se mueven con tus ediciones. <b>Navegar › Archivos recientes…</b> (⌘E) lista los archivos del proyecto que abriste hace poco. Escribe para filtrar. <b>Navegar › Ir al símbolo…</b> (⌥⌘O) encuentra clases, funciones y miembros por nombre, <code>Clase::método</code> busca solo en una clase. <b>Ayuda › Buscar acción…</b> (⇧⌘A) ejecuta cualquier comando del menú por su nombre."
 		}
 	},
 	"editing": {
@@ -103,7 +103,7 @@
 		},
 		"lines": {
 			"title": "Líneas",
-			"p1": "<b>Duplicar línea</b> (⇧⌘D) y <b>Mover línea hacia arriba/abajo</b> (⌥⌘↑ / ⌥⌘↓) actúan sobre todas las líneas seleccionadas."
+			"p1": "<b>Duplicar línea</b> (⌘D) y <b>Mover línea hacia arriba/abajo</b> (⌥⇧↑ / ⌥⇧↓) actúan sobre todas las líneas seleccionadas."
 		},
 		"commentsAndBrackets": {
 			"title": "Comentarios y paréntesis",
@@ -111,7 +111,7 @@
 		},
 		"codeFolding": {
 			"title": "Plegado de código",
-			"p1": "Haz clic en la flecha del margen o usa <b>Visualización › Plegado de código</b>: plegar (⌥⌘←), desplegar (⌥⌘→), plegar todo (⌥⇧⌘←) y desplegar todo (⌥⇧⌘→)."
+			"p1": "Haz clic en la flecha del margen o usa <b>Visualización › Plegado de código</b>: plegar (⌘-), desplegar (⌘=), plegar todo (⌥⇧⌘←) y desplegar todo (⌥⇧⌘→)."
 		},
 		"font": {
 			"title": "Fuente",
@@ -119,11 +119,11 @@
 		},
 		"wrappingLines": {
 			"title": "Ajuste de líneas",
-			"p1": "<b>Visualización › Ajustar líneas</b> (o Ajustes › General) activa el ajuste en todos los editores. Una línea se ajusta a la longitud de línea de la pestaña Formato (120 caracteres si no está definida), si es posible tras un espacio. Las flechas arriba y abajo y ⌘← / ⌘→ se mueven por filas de pantalla, ⌃A y ⌃E por líneas completas de texto. Los archivos grandes y minificados no se ajustan. Las líneas que no se ajustan, y una ventana más estrecha que la longitud de línea, se desplazan en horizontal (trackpad o barra de desplazamiento). El editor también sigue al cursor."
+			"p1": "<b>Visualización › Ajustar líneas</b> activa el ajuste en todos los editores. Una línea se ajusta a la longitud de línea <code>max_line_length</code> de <code>.editorconfig</code> o <code>settings.json</code> (120 caracteres si no está definida), si es posible tras un espacio. Las flechas arriba y abajo y ⌘← / ⌘→ se mueven por filas de pantalla, ⌃A y ⌃E por líneas completas de texto. Los archivos grandes y minificados no se ajustan. Las líneas que no se ajustan, y una ventana más estrecha que la longitud de línea, se desplazan en horizontal (trackpad o barra de desplazamiento). El editor también sigue al cursor."
 		},
 		"pinnedEnclosingLines": {
 			"title": "Líneas contenedoras fijadas",
-			"p1": "Al desplazarte, las líneas que abren la clase, la función y los bloques que rodean la parte superior del editor (hasta tres) quedan fijadas sobre el texto, localizadas por la sangría. Haz clic en una para ir a ella. <b>Visualización › Fijar líneas contenedoras</b> (o Ajustes › General) las desactiva."
+			"p1": "Al desplazarte, las líneas que abren la clase, la función y los bloques que rodean la parte superior del editor (hasta tres) quedan fijadas sobre el texto, localizadas por la sangría. Haz clic en una para ir a ella. <b>Visualización › Fijar líneas contenedoras</b> las desactiva."
 		},
 		"draggingTextAndLookUp": {
 			"title": "Arrastrar texto y Buscar en el diccionario",
@@ -148,12 +148,12 @@
 		"nav": "Inicio de la ayuda",
 		"h1": "Buscar y reemplazar",
 		"intro": {
-			"p1": "<b>Edición › Buscar › Buscar…</b> (⌘F) abre la barra de búsqueda sobre el editor. <b>Buscar y reemplazar…</b> (⌥⌘F) añade el campo de reemplazo. La barra muestra cuántas coincidencias hay y cuál está seleccionada.",
+			"p1": "<b>Edición › Buscar › Buscar…</b> (⌘F) abre la barra de búsqueda sobre el editor. <b>Buscar y reemplazar…</b> (⌘R) añade el campo de reemplazo. La barra muestra cuántas coincidencias hay y cuál está seleccionada.",
 			"li1": "Intro y ⇧Intro, o ⌘G y ⇧⌘G, van a la coincidencia siguiente y a la anterior.",
 			"li2": "Opciones: <b>Aa</b> coincidir mayúsculas, <b>W</b> palabras completas, <b>.*</b> expresión regular, <b>AB</b> conservar mayúsculas al reemplazar.",
 			"li3": "Con expresiones regulares, usa <code>$1</code> para los grupos y <code>\\n</code>, <code>\\t</code> en el reemplazo.",
 			"li4": "<b>Reemplazar todo</b> es un solo paso de Deshacer.",
-			"li5": "⌘E usa la selección como texto de búsqueda, compartido con otras apps del Mac. ⇧⌘E la usa como reemplazo.",
+			"li5": "⇧⌘E usa la selección como reemplazo. El menú <b>Edición</b> la usa como texto de búsqueda, compartido con otras apps del Mac.",
 			"p2": "Cada ventana tiene su propia búsqueda."
 		}
 	},
@@ -210,19 +210,19 @@
 		"row07Action": "Añadir cursor, selección en columna",
 		"row07Shortcut": "⌥-clic, ⌥-arrastrar",
 		"row08Action": "Duplicar línea",
-		"row08Shortcut": "⇧⌘D",
+		"row08Shortcut": "⌘D",
 		"row09Action": "Mover línea hacia arriba, abajo",
-		"row09Shortcut": "⌥⌘↑, ⌥⌘↓",
+		"row09Shortcut": "⌥⇧↑, ⌥⇧↓",
 		"row10Action": "Comentar selección",
 		"row10Shortcut": "⌘/",
 		"row11Action": "Mostrar información de parámetros, Mostrar documentación",
-		"row11Shortcut": "⌃⇧Espacio, F1",
+		"row11Shortcut": "⌘P, ⌃J",
 		"row12Action": "Buscar…, Buscar y reemplazar…",
-		"row12Shortcut": "⌘F, ⌥⌘F",
+		"row12Shortcut": "⌘F, ⌘R",
 		"row13Action": "Buscar siguiente, anterior",
 		"row13Shortcut": "⌘G, ⇧⌘G",
-		"row14Action": "Usar selección para buscar, reemplazar",
-		"row14Shortcut": "⌘E, ⇧⌘E",
+		"row14Action": "Usar selección para reemplazar",
+		"row14Shortcut": "⇧⌘E",
 		"row15Action": "Ir a la selección",
 		"row15Shortcut": "⌘J",
 		"row16Action": "Ir a la definición",
@@ -238,23 +238,35 @@
 		"row21Action": "Renombrar…",
 		"row21Shortcut": "⇧F6",
 		"row22Action": "Atrás, Adelante (tras saltos)",
-		"row22Shortcut": "⌃⌘←, ⌃⌘→, botones laterales del ratón",
+		"row22Shortcut": "⌘[, ⌘], botones laterales del ratón",
 		"row23Action": "Archivos recientes…",
-		"row23Shortcut": "⌃⌘E",
+		"row23Shortcut": "⌘E",
 		"row24Action": "Plegar, Desplegar",
-		"row24Shortcut": "⌥⌘←, ⌥⌘→",
+		"row24Shortcut": "⌘-, ⌘=",
 		"row25Action": "Plegar todo, Desplegar todo",
 		"row25Shortcut": "⌥⇧⌘←, ⌥⇧⌘→",
 		"row26Action": "Abrir en la otra parte de un editor dividido",
 		"row26Shortcut": "⌥-clic, ⌥Intro en el árbol",
 		"row27Action": "Mostrar barra lateral, panel derecho, panel inferior",
-		"row27Shortcut": "⌃⌘S, ⌃⌘I, ⌃`",
+		"row27Shortcut": "⌘1, ⌃⌘I, ⌃`",
 		"row28Action": "Pestaña siguiente, anterior",
 		"row28Shortcut": "⌃Tab, ⌃⇧Tab",
 		"row29Action": "Entrar en pantalla completa",
 		"row29Shortcut": "⌃⌘F",
 		"row30Action": "Ayuda de MinorIDE",
-		"row30Shortcut": "⌘?"
+		"row30Shortcut": "⌘?",
+		"row31Action": "Ejecutar archivo",
+		"row31Shortcut": "⌃R",
+		"row32Action": "Depurar archivo",
+		"row32Shortcut": "⌃D",
+		"row33Action": "Alternar punto de interrupción",
+		"row33Shortcut": "⌘F8",
+		"row34Action": "Paso por encima, Paso adentro, Paso afuera",
+		"row34Shortcut": "F8, F7, ⇧F8",
+		"row35Action": "Continuar",
+		"row35Shortcut": "⌥⌘R",
+		"row36Action": "Detener depuración",
+		"row36Shortcut": "⌘F2"
 	},
 	"support": {
 		"description": "Informa de un error, sugiere una idea, contribuye con código o apoya al autor.",

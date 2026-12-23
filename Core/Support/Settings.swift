@@ -73,6 +73,7 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 	public static let template = """
 	{
 	  "detect_indent": true,
+	  "blame_author": "name",
 	  "format": {
 	    "*": {
 	      "end_of_line": "lf",

@@ -40,7 +40,7 @@
 		"theFileTree": {
 			"title": "Drzewo plików",
 			"p1": "Kliknij plik, aby go otworzyć, albo zaznacz go i naciśnij Return. Przytrzymaj Option (kliknięcie z ⌥ lub ⌥Return), aby otworzyć plik w drugiej części podzielonego edytora. Kliknij plik lub folder z klawiszem Control, aby wybrać <b>Nowy plik…</b>, <b>Nowy folder…</b>, <b>Zmień nazwę…</b>, <b>Przenieś do Kosza</b>, <b>Pokaż w Finderze</b> i kopiowanie jego ścieżki.",
-			"p2": "Drzewo pokażesz lub ukryjesz przez <b>Widok › Pokaż pasek boczny</b> (⌃⌘S), prawy panel skrótem ⌃⌘I, a dolny skrótem ⌃`."
+			"p2": "Drzewo pokażesz lub ukryjesz przez <b>Widok › Pokaż pasek boczny</b> (⌘1), prawy panel skrótem ⌃⌘I, a dolny skrótem ⌃`."
 		},
 		"filesChangedOnDisk": {
 			"title": "Pliki zmienione na dysku",
@@ -75,19 +75,19 @@
 		},
 		"debuggingGo": {
 			"title": "Debugowanie Go",
-			"p1": "W zaufanym projekcie <b>Uruchom › Debuguj plik</b> (⌘Y) buduje pakiet pliku Go za pomocą Delve i go uruchamia. <b>Debuguj testy tego pakietu</b> (⌥⌘Y) robi to samo z jego testami. Kliknij numer wiersza lub wybierz <b>Przełącz punkt przerwania</b> (⌘\\), aby się tam zatrzymać. Sekcja <b>Debugowanie</b> dolnego panelu wykonuje program krok po kroku i pokazuje ramki, zmienne i wyjście. Program nie otrzymuje wejścia z klawiatury. Delve instaluje się poleceniem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, przy pierwszym użyciu macOS może poprosić o zgodę."
+			"p1": "W zaufanym projekcie <b>Uruchom › Debuguj plik</b> (⌃D) buduje pakiet pliku Go za pomocą Delve i go uruchamia. <b>Debuguj testy tego pakietu</b> (⌃⇧D) robi to samo z jego testami. Kliknij numer wiersza lub wybierz <b>Przełącz punkt przerwania</b> (⌘F8), aby się tam zatrzymać. Sekcja <b>Debugowanie</b> dolnego panelu wykonuje program krok po kroku i pokazuje ramki, zmienne i wyjście. Program nie otrzymuje wejścia z klawiatury. Delve instaluje się poleceniem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, przy pierwszym użyciu macOS może poprosić o zgodę."
 		},
 		"goLanguageServer": {
 			"title": "Serwer języka Go",
 			"p1": "Gdy otworzysz plik Go w zaufanym projekcie, MinorIDE uruchamia dla projektu <code>gopls</code> (znaleziony w PATH Twojej powłoki lub w folderze bin Go). <code>go.work</code> i wiele modułów obsługuje sam gopls. Gdy ładuje pakiety, pasek stanu pokazuje postęp. Jeśli gopls brakuje, kliknij <b>Zainstaluj gopls…</b> na pasku stanu: po zapytaniu MinorIDE uruchomi <code>go install golang.org/x/tools/gopls@v0.24.0</code>. Sekcja <b>Serwery języków</b> dolnego panelu pokazuje jego stan i dziennik, a <b>Uruchom ponownie</b> startuje go od nowa (po awarii restartuje się sam, najwyżej trzy razy na minutę).",
 			"p2": "<b>Podpowiedzi:</b> gdy piszesz słowo lub po kropce, pod kursorem otwiera się lista propozycji z gopls. Zawęża się w miarę pisania. Wybierasz ↑ ↓, wstawiasz Return lub Tab, zamykasz Esc. <b>Kod › Pokaż podpowiedzi</b> (⌃Space, także ⌥Esc) otwiera ją w dowolnym miejscu. Jeśli ⌃Space przełącza źródło wprowadzania (Ustawienia systemowe › Klawiatura › Skróty klawiszowe › Źródła wprowadzania), użyj ⌥Esc. Przy wielu kursorach pozycja trafia do każdego. Zaznaczona pozycja pokazuje swoją dokumentację. Wstawione wywołania mogą mieć symbole zastępcze: Tab przechodzi do następnego, ⇧Tab wstecz, Esc je opuszcza. Brakujący import jest dodawany razem z pozycją, w tym samym kroku cofania.",
-			"p3": "<b>Dokumentacja i parametry:</b> zatrzymaj wskaźnik na symbolu, a pod nim pojawi się jego dokumentacja z gopls. Przesuń wskaźnik do niej, aby przewijać lub kliknąć łącze, pisanie albo Esc ją zamyka. <b>Kod › Pokaż dokumentację</b> (F1) pokazuje ją dla symbolu przy kursorze. Po wpisaniu nawiasu otwierającego lub przecinka w wywołaniu sygnatura funkcji pojawia się nad kursorem, z wpisywanym parametrem pogrubionym i jego dokumentacją. Podąża za kursorem i zamyka się, gdy opuścisz wywołanie lub naciśniesz Esc. <b>Kod › Pokaż informacje o parametrach</b> (⌃⇧Space) pokazuje ją przy kursorze.",
+			"p3": "<b>Dokumentacja i parametry:</b> zatrzymaj wskaźnik na symbolu, a pod nim pojawi się jego dokumentacja z gopls. Przesuń wskaźnik do niej, aby przewijać lub kliknąć łącze, pisanie albo Esc ją zamyka. <b>Kod › Pokaż dokumentację</b> (⌃J) pokazuje ją dla symbolu przy kursorze. Po wpisaniu nawiasu otwierającego lub przecinka w wywołaniu sygnatura funkcji pojawia się nad kursorem, z wpisywanym parametrem pogrubionym i jego dokumentacją. Podąża za kursorem i zamyka się, gdy opuścisz wywołanie lub naciśniesz Esc. <b>Kod › Pokaż informacje o parametrach</b> (⌘P) pokazuje ją przy kursorze.",
 			"p4": "<b>Przechodzenie do kodu:</b> gdy trzymasz ⌘, symbol pod wskaźnikiem, który dokądś prowadzi, jest podkreślony. Kliknięcie z ⌘ lub środkowym przyciskiem przechodzi do jego definicji, także w innym pliku. Kliknięcie samej deklaracji pokazuje jej użycia. Gdy celów jest kilka, wybierasz jeden z menu. Menu <b>Nawigacja</b> ma Przejdź do definicji (⌘B), Przejdź do implementacji (⌥⌘B) i Przejdź do definicji typu (⇧⌘B) dla symbolu przy kursorze oraz <b>Znajdź użycia</b> (⌥F7), które wypisuje każde użycie w sekcji <b>Użycia</b> dolnego panelu. Zaznaczenie wiersza pokazuje go w edytorze, Return przenosi tam fokus.",
 			"p5": "<b>Problemy:</b> błędy i ostrzeżenia z serwera języka są podkreślone falistą linią (błędy na czerwono, ostrzeżenia na pomarańczowo, uwagi na niebiesko, wskazówki kropkowane. Nieużywany kod jest wyblakły), oznaczone kropką obok numeru wiersza (jej opis ma komunikat) oraz wzdłuż prawej krawędzi edytora (kliknięcie tam przenosi). Zatrzymaj wskaźnik na podkreślonym słowie, aby przeczytać komunikat. <b>Nawigacja › Następny problem</b> (F2) i <b>Poprzedni problem</b> (⇧F2) przesuwają kursor i pokazują komunikat. <b>Widok › Panele › Problemy</b> otwiera sekcję <b>Problemy</b> dolnego panelu z problemami całego projektu według plików.",
 			"p6": "<b>PHPStan:</b> w zaufanym projekcie z <code>phpstan.neon</code>, <code>phpstan.neon.dist</code> lub <code>phpstan.dist.neon</code> każdy zapisany plik PHP jest analizowany przez <code>vendor/bin/phpstan</code> albo przez <code>phpstan</code> z Twojego PATH. <b>Kod › Analizuj projekt za pomocą PHPStan</b> analizuje wszystko, co wymienia konfiguracja. Ta sama pozycja menu zatrzymuje trwającą analizę.",
 			"p7": "<b>Szybkie akcje i zmiana nazw:</b> <b>Refaktoryzacja › Szybkie akcje…</b> (⌥↩) pokazuje przy kursorze menu z poprawkami problemów w tym miejscu (zalecana na górze) i refaktoryzacjami zaznaczenia. Wyszarzone pozycje wyjaśniają w opisie dlaczego. W pliku PHP importuje nieznaną klasę, usuwa nieużywany import, a wewnątrz klasy generuje jej konstruktor, gettery i settery lub metody wymagane przez jej interfejsy i abstrakcyjnych przodków. <b>Refaktoryzacja › Zmień nazwę…</b> (⇧F6) zmienia nazwę symbolu przy kursorze wszędzie: wpisz nową nazwę, a arkusz wypisze każdy zmieniony wiersz w ostatecznej postaci. Otwarte pliki zmieniają się w swoich edytorach i można tam cofnąć zmiany. Pozostałe pliki są zapisywane od razu, a ich poprzednie wersje trafiają do Historii lokalnej.",
 			"p8": "<b>Kolory z gopls:</b> gdy gopls wczyta plik, nazwy dostają kolory zależnie od tego, czym są: typy, funkcje i metody, pola, stałe. Wcześniej, a także chwilę po wpisaniu czegoś w wierszu, kolory pochodzą tylko z edytora.",
-			"p9": "<b>Wstecz i Dalej:</b> każdy skok (do definicji lub użycia, przez Otwórz szybko albo z wyników wyszukiwania) zapamiętuje miejsce startu. <b>Nawigacja › Wstecz</b> (⌃⌘←, także boczny przycisk myszy) cofa, <b>Dalej</b> (⌃⌘→) idzie znowu naprzód, także między kartami. Miejsca przesuwają się wraz z Twoimi edycjami. <b>Nawigacja › Ostatnie pliki…</b> (⌃⌘E) wypisuje pliki projektu otwarte niedawno. Wpisz tekst, aby zawęzić listę. <b>Nawigacja › Przejdź do symbolu…</b> (⌥⌘O) znajduje klasy, funkcje i składowe po nazwie, <code>Klasa::metoda</code> zawęża wyszukiwanie do jednej klasy. <b>Pomoc › Znajdź akcję…</b> (⇧⌘A) uruchamia dowolne polecenie menu po nazwie."
+			"p9": "<b>Wstecz i Dalej:</b> każdy skok (do definicji lub użycia, przez Otwórz szybko albo z wyników wyszukiwania) zapamiętuje miejsce startu. <b>Nawigacja › Wstecz</b> (⌘[, także boczny przycisk myszy) cofa, <b>Dalej</b> (⌘]) idzie znowu naprzód, także między kartami. Miejsca przesuwają się wraz z Twoimi edycjami. <b>Nawigacja › Ostatnie pliki…</b> (⌘E) wypisuje pliki projektu otwarte niedawno. Wpisz tekst, aby zawęzić listę. <b>Nawigacja › Przejdź do symbolu…</b> (⌥⌘O) znajduje klasy, funkcje i składowe po nazwie, <code>Klasa::metoda</code> zawęża wyszukiwanie do jednej klasy. <b>Pomoc › Znajdź akcję…</b> (⇧⌘A) uruchamia dowolne polecenie menu po nazwie."
 		}
 	},
 	"editing": {
@@ -103,7 +103,7 @@
 		},
 		"lines": {
 			"title": "Wiersze",
-			"p1": "<b>Duplikuj wiersz</b> (⇧⌘D) i <b>Przesuń wiersz w górę/w dół</b> (⌥⌘↑ / ⌥⌘↓) działają na każdym zaznaczonym wierszu."
+			"p1": "<b>Duplikuj wiersz</b> (⌘D) i <b>Przesuń wiersz w górę/w dół</b> (⌥⇧↑ / ⌥⇧↓) działają na każdym zaznaczonym wierszu."
 		},
 		"commentsAndBrackets": {
 			"title": "Komentarze i nawiasy",
@@ -111,7 +111,7 @@
 		},
 		"codeFolding": {
 			"title": "Zwijanie kodu",
-			"p1": "Kliknij strzałkę na marginesie albo użyj <b>Widok › Zwijanie kodu</b>: zwiń (⌥⌘←), rozwiń (⌥⌘→), zwiń wszystko (⌥⇧⌘←) i rozwiń wszystko (⌥⇧⌘→)."
+			"p1": "Kliknij strzałkę na marginesie albo użyj <b>Widok › Zwijanie kodu</b>: zwiń (⌘-), rozwiń (⌘=), zwiń wszystko (⌥⇧⌘←) i rozwiń wszystko (⌥⇧⌘→)."
 		},
 		"font": {
 			"title": "Czcionka",
@@ -119,11 +119,11 @@
 		},
 		"wrappingLines": {
 			"title": "Zawijanie wierszy",
-			"p1": "<b>Widok › Zawijaj wiersze</b> (albo Ustawienia › Ogólne) włącza zawijanie w każdym edytorze. Wiersz zawija się przy długości wiersza z karty Format (120 znaków bez niej), w miarę możliwości po spacji. Strzałki w górę i w dół oraz ⌘← / ⌘→ przesuwają po rzędach na ekranie, a ⌃A i ⌃E po całych wierszach tekstu. Duże i zminifikowane pliki nie są zawijane. Wiersze, które się nie zawijają, oraz okno węższe niż długość wiersza przewijają się poziomo (gładzik lub pasek przewijania). Edytor podąża też za kursorem."
+			"p1": "<b>Widok › Zawijaj wiersze</b> włącza zawijanie w każdym edytorze. Wiersz zawija się przy długości wiersza <code>max_line_length</code> z <code>.editorconfig</code> lub <code>settings.json</code> (120 znaków bez niej), w miarę możliwości po spacji. Strzałki w górę i w dół oraz ⌘← / ⌘→ przesuwają po rzędach na ekranie, a ⌃A i ⌃E po całych wierszach tekstu. Duże i zminifikowane pliki nie są zawijane. Wiersze, które się nie zawijają, oraz okno węższe niż długość wiersza przewijają się poziomo (gładzik lub pasek przewijania). Edytor podąża też za kursorem."
 		},
 		"pinnedEnclosingLines": {
 			"title": "Przypięte wiersze nadrzędne",
-			"p1": "Podczas przewijania wiersze otwierające klasę, funkcję i bloki wokół górnej części edytora (do trzech) pozostają przypięte nad tekstem, znajdowane według wcięć. Kliknij jeden, aby do niego przejść. <b>Widok › Przypnij wiersze nadrzędne</b> (albo Ustawienia › Ogólne) je wyłącza."
+			"p1": "Podczas przewijania wiersze otwierające klasę, funkcję i bloki wokół górnej części edytora (do trzech) pozostają przypięte nad tekstem, znajdowane według wcięć. Kliknij jeden, aby do niego przejść. <b>Widok › Przypnij wiersze nadrzędne</b> je wyłącza."
 		},
 		"draggingTextAndLookUp": {
 			"title": "Przeciąganie tekstu i Wyszukaj",
@@ -148,12 +148,12 @@
 		"nav": "Strona główna pomocy",
 		"h1": "Znajdowanie i zamiana",
 		"intro": {
-			"p1": "<b>Edycja › Znajdź › Znajdź…</b> (⌘F) otwiera pasek wyszukiwania nad edytorem. <b>Znajdź i zamień…</b> (⌥⌘F) dodaje pole zamiany. Pasek pokazuje, ile jest wyników i który jest zaznaczony.",
+			"p1": "<b>Edycja › Znajdź › Znajdź…</b> (⌘F) otwiera pasek wyszukiwania nad edytorem. <b>Znajdź i zamień…</b> (⌘R) dodaje pole zamiany. Pasek pokazuje, ile jest wyników i który jest zaznaczony.",
 			"li1": "Return i ⇧Return albo ⌘G i ⇧⌘G przechodzą do następnego i poprzedniego wyniku.",
 			"li2": "Opcje: <b>Aa</b> uwzględnij wielkość liter, <b>W</b> całe słowa, <b>.*</b> wyrażenie regularne, <b>AB</b> zachowaj wielkość liter przy zamianie.",
 			"li3": "W wyrażeniach regularnych używaj <code>$1</code> dla grup oraz <code>\\n</code>, <code>\\t</code> w zamienniku.",
 			"li4": "<b>Zamień wszystkie</b> to jeden krok cofania.",
-			"li5": "⌘E używa zaznaczenia jako szukanego tekstu, współdzielonego z innymi aplikacjami Maca. ⇧⌘E używa go jako zamiennika.",
+			"li5": "⇧⌘E używa zaznaczenia jako zamiennika. Z menu <b>Edycja</b> można użyć go jako szukanego tekstu, współdzielonego z innymi aplikacjami Maca.",
 			"p2": "Każde okno ma własne wyszukiwanie."
 		}
 	},
@@ -210,19 +210,19 @@
 		"row07Action": "Dodaj kursor, zaznaczenie kolumny",
 		"row07Shortcut": "kliknięcie z ⌥, przeciągnięcie z ⌥",
 		"row08Action": "Duplikuj wiersz",
-		"row08Shortcut": "⇧⌘D",
+		"row08Shortcut": "⌘D",
 		"row09Action": "Przesuń wiersz w górę, w dół",
-		"row09Shortcut": "⌥⌘↑, ⌥⌘↓",
+		"row09Shortcut": "⌥⇧↑, ⌥⇧↓",
 		"row10Action": "Zakomentuj zaznaczenie",
 		"row10Shortcut": "⌘/",
 		"row11Action": "Pokaż informacje o parametrach, Pokaż dokumentację",
-		"row11Shortcut": "⌃⇧Space, F1",
+		"row11Shortcut": "⌘P, ⌃J",
 		"row12Action": "Znajdź…, Znajdź i zamień…",
-		"row12Shortcut": "⌘F, ⌥⌘F",
+		"row12Shortcut": "⌘F, ⌘R",
 		"row13Action": "Znajdź następny, poprzedni",
 		"row13Shortcut": "⌘G, ⇧⌘G",
-		"row14Action": "Użyj zaznaczenia do wyszukiwania, zamiany",
-		"row14Shortcut": "⌘E, ⇧⌘E",
+		"row14Action": "Użyj zaznaczenia do zamiany",
+		"row14Shortcut": "⇧⌘E",
 		"row15Action": "Przejdź do zaznaczenia",
 		"row15Shortcut": "⌘J",
 		"row16Action": "Przejdź do definicji",
@@ -238,23 +238,35 @@
 		"row21Action": "Zmień nazwę…",
 		"row21Shortcut": "⇧F6",
 		"row22Action": "Wstecz, Dalej (po skokach)",
-		"row22Shortcut": "⌃⌘←, ⌃⌘→, boczne przyciski myszy",
+		"row22Shortcut": "⌘[, ⌘], boczne przyciski myszy",
 		"row23Action": "Ostatnie pliki…",
-		"row23Shortcut": "⌃⌘E",
+		"row23Shortcut": "⌘E",
 		"row24Action": "Zwiń, Rozwiń",
-		"row24Shortcut": "⌥⌘←, ⌥⌘→",
+		"row24Shortcut": "⌘-, ⌘=",
 		"row25Action": "Zwiń wszystko, Rozwiń wszystko",
 		"row25Shortcut": "⌥⇧⌘←, ⌥⇧⌘→",
 		"row26Action": "Otwórz w drugiej części podzielonego edytora",
 		"row26Shortcut": "kliknięcie z ⌥, ⌥Return w drzewie",
 		"row27Action": "Pokaż pasek boczny, prawy panel, dolny panel",
-		"row27Shortcut": "⌃⌘S, ⌃⌘I, ⌃`",
+		"row27Shortcut": "⌘1, ⌃⌘I, ⌃`",
 		"row28Action": "Następna, poprzednia karta",
 		"row28Shortcut": "⌃Tab, ⌃⇧Tab",
 		"row29Action": "Włącz tryb pełnoekranowy",
 		"row29Shortcut": "⌃⌘F",
 		"row30Action": "Pomoc MinorIDE",
-		"row30Shortcut": "⌘?"
+		"row30Shortcut": "⌘?",
+		"row31Action": "Uruchom plik",
+		"row31Shortcut": "⌃R",
+		"row32Action": "Debuguj plik",
+		"row32Shortcut": "⌃D",
+		"row33Action": "Przełącz punkt przerwania",
+		"row33Shortcut": "⌘F8",
+		"row34Action": "Krok ponad, Krok do środka, Krok na zewnątrz",
+		"row34Shortcut": "F8, F7, ⇧F8",
+		"row35Action": "Kontynuuj",
+		"row35Shortcut": "⌥⌘R",
+		"row36Action": "Zatrzymaj debugowanie",
+		"row36Shortcut": "⌘F2"
 	},
 	"support": {
 		"description": "Zgłoś błąd, podaj pomysł, dołóż się do kodu lub wesprzyj autora.",

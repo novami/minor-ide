@@ -1223,19 +1223,10 @@ nonisolated extension L10n {
 			"automatic": "Automatic",
 			"automaticFontInfo": "Automatic uses Menlo with a display without Retina, which keeps accents sharp, and the system monospaced font otherwise.",
 			"autosaveInfo": "Edited files are saved when you switch to another tab, window or app, except files that changed on disk meanwhile. Every save is kept in Local History.",
-			"blameAuthor": "Author in Git blame",
-			"blameAuthorBoth": "Name and email",
-			"blameAuthorEmail": "Email",
-			"blameAuthorInfo": "What the blame column shows of the author of each line. Turn the column on with Git › Annotate with Git Blame.",
-			"blameAuthorName": "Name",
 			"codingStandard": "Coding standard",
 			"codingStandardInfo": "Default follows the language’s standard, such as PSR-12 for PHP and gofmt for Go. A file’s own line endings, .editorconfig and project settings take precedence.",
 			"default": "Default",
-			"detectIndentationFile": "Detect indentation from the file",
-			"detectIndentationInfo": "An existing file keeps the indentation it uses, unless .editorconfig or project settings say otherwise.",
-			"dontAdd": "Don’t add",
 			"dontFormat": "Don’t format",
-			"finalNewline": "Newline at end of file",
 			"font": "Font",
 			"formatOnSave": "Format on save",
 			"formatTheFile": "Format the file",
@@ -1244,19 +1235,13 @@ nonisolated extension L10n {
 			"indentSize": "Indent size",
 			"indentWith": "Indent with",
 			"invalidSettingsFile": "settings.json is not valid JSON. Fix it in the editor. Until then these settings can’t be changed here.",
-			"keep": "Keep",
 			"language": "Language",
 			"languageInfo": "The language of menus and windows. It changes after MinorIDE restarts.",
 			"languageOverrideInfo": "Overrides All Languages for this language.",
 			"later": "Later",
 			"lineEndings": "Line endings",
-			"lineLength": "Line length",
-			"notSet": "Not set",
 			"openSettingsJson": "Open settings.json",
 			"pinEnclosingLines": "Pin enclosing lines",
-			"pinEnclosingLinesInfo": "While you scroll, the lines that open the enclosing class, function and blocks stay pinned above the text. Click one to go to it.",
-			"removeAllLines": "Remove from all lines",
-			"removeEditedLines": "Remove from edited lines",
 			"reopenLastProject": "Reopen the last project at launch",
 			"reopenLastProjectInfo": "The windows open at quit come back at the next launch.",
 			"restartInfo": "Open windows come back after the restart. You are asked about unsaved changes first.",
@@ -1269,9 +1254,7 @@ nonisolated extension L10n {
 			"systemDefault": "System Default",
 			"tabWidth": "Tab width",
 			"tools": "Tools",
-			"trailingSpaces": "Trailing spaces",
-			"wrapLines": "Wrap lines",
-			"wrapLinesInfo": "Long lines continue on the next row at the line length from Format (120 when not set). Large and minified files are not wrapped."
+			"wrapLines": "Wrap lines"
 		},
 		"sidebar": {
 			"copyPath": "Copy Path",
@@ -2579,19 +2562,10 @@ nonisolated public enum Strings {
 		public static var automatic: String { L10n.string("settings.automatic") }
 		public static var automaticFontInfo: String { L10n.string("settings.automaticFontInfo") }
 		public static var autosaveInfo: String { L10n.string("settings.autosaveInfo") }
-		public static var blameAuthor: String { L10n.string("settings.blameAuthor") }
-		public static var blameAuthorBoth: String { L10n.string("settings.blameAuthorBoth") }
-		public static var blameAuthorEmail: String { L10n.string("settings.blameAuthorEmail") }
-		public static var blameAuthorInfo: String { L10n.string("settings.blameAuthorInfo") }
-		public static var blameAuthorName: String { L10n.string("settings.blameAuthorName") }
 		public static var codingStandard: String { L10n.string("settings.codingStandard") }
 		public static var codingStandardInfo: String { L10n.string("settings.codingStandardInfo") }
 		public static var `default`: String { L10n.string("settings.default") }
-		public static var detectIndentationFile: String { L10n.string("settings.detectIndentationFile") }
-		public static var detectIndentationInfo: String { L10n.string("settings.detectIndentationInfo") }
-		public static var dontAdd: String { L10n.string("settings.dontAdd") }
 		public static var dontFormat: String { L10n.string("settings.dontFormat") }
-		public static var finalNewline: String { L10n.string("settings.finalNewline") }
 		public static var font: String { L10n.string("settings.font") }
 		public static var formatOnSave: String { L10n.string("settings.formatOnSave") }
 		public static var formatTheFile: String { L10n.string("settings.formatTheFile") }
@@ -2600,19 +2574,13 @@ nonisolated public enum Strings {
 		public static var indentSize: String { L10n.string("settings.indentSize") }
 		public static var indentWith: String { L10n.string("settings.indentWith") }
 		public static var invalidSettingsFile: String { L10n.string("settings.invalidSettingsFile") }
-		public static var keep: String { L10n.string("settings.keep") }
 		public static var language: String { L10n.string("settings.language") }
 		public static var languageInfo: String { L10n.string("settings.languageInfo") }
 		public static var languageOverrideInfo: String { L10n.string("settings.languageOverrideInfo") }
 		public static var later: String { L10n.string("settings.later") }
 		public static var lineEndings: String { L10n.string("settings.lineEndings") }
-		public static var lineLength: String { L10n.string("settings.lineLength") }
-		public static var notSet: String { L10n.string("settings.notSet") }
 		public static var openSettingsJson: String { L10n.string("settings.openSettingsJson") }
 		public static var pinEnclosingLines: String { L10n.string("settings.pinEnclosingLines") }
-		public static var pinEnclosingLinesInfo: String { L10n.string("settings.pinEnclosingLinesInfo") }
-		public static var removeAllLines: String { L10n.string("settings.removeAllLines") }
-		public static var removeEditedLines: String { L10n.string("settings.removeEditedLines") }
 		public static var reopenLastProject: String { L10n.string("settings.reopenLastProject") }
 		public static var reopenLastProjectInfo: String { L10n.string("settings.reopenLastProjectInfo") }
 		public static var restartInfo: String { L10n.string("settings.restartInfo") }
@@ -2625,9 +2593,7 @@ nonisolated public enum Strings {
 		public static var systemDefault: String { L10n.string("settings.systemDefault") }
 		public static var tabWidth: String { L10n.string("settings.tabWidth") }
 		public static var tools: String { L10n.string("settings.tools") }
-		public static var trailingSpaces: String { L10n.string("settings.trailingSpaces") }
 		public static var wrapLines: String { L10n.string("settings.wrapLines") }
-		public static var wrapLinesInfo: String { L10n.string("settings.wrapLinesInfo") }
 	}
 	nonisolated public enum sidebar {
 		public static var copyPath: String { L10n.string("sidebar.copyPath") }
