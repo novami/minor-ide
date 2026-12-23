@@ -258,7 +258,8 @@
 		},
 		"conflicts": {
 			"title": "Konflikty",
-			"p1": "Klikněte s Controlem na soubor s konfliktem v sekci Git a zvolte <b>Vyřešit konflikt…</b>. Obě strany jsou vedle sebe i s výsledkem, u každého místa převezmete jednu, druhou nebo obě, nebo výsledek upravíte. <b>Vyřešit a přidat</b> soubor dokončí."
+			"p1": "Klikněte s Controlem na soubor s konfliktem v sekci Git a zvolte <b>Vyřešit konflikt…</b>. Obě strany jsou vedle sebe i s výsledkem, u každého místa převezmete jednu, druhou nebo obě, nebo výsledek upravíte. <b>Vyřešit a přidat</b> soubor dokončí.",
+			"p2": "Do té doby nejde nic commitnout. Lišta v sekci Git ukazuje nedokončené sloučení, rebase nebo cherry-pick. Když konflikt řešit nechcete, zvolte v ní <b>Abort Merge…</b> (nebo <b>Zrušit rebase…</b>, <b>Zrušit cherry-pick…</b>), soubory se vrátí do stavu předtím."
 		},
 		"blame": {
 			"title": "Historie a blame",

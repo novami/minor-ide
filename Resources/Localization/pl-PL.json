@@ -196,6 +196,15 @@
 		"plainText": "Tekst"
 	},
 	"conflict": {
+		"commitBlocked": "Najpierw rozwiąż konflikt.",
+		"commitBlockedDetail": "Te pliki są nadal w konflikcie i nie można ich zatwierdzić:\n{files}",
+		"abortHint": "„{command}” porzuca całą zmianę, a pliki wracają do stanu sprzed niej.",
+		"markersLeft": "Te pliki dodano ze znacznikami konfliktu (<<<<<<<, =======, >>>>>>>). Usuń znaczniki i dodaj pliki ponownie:\n{files}",
+		"mergeOpen": "Scalanie nie jest ukończone.",
+		"rebaseOpen": "Rebase nie jest ukończony.",
+		"cherryPickOpen": "Cherry-pick nie jest ukończony.",
+		"fileCount": "Pliki w konflikcie: {count}",
+		"finishWithCommit": "Zakończ commitem.",
 		"allResolved": "Wszystkie konflikty są rozwiązane.",
 		"cannotSplit": "Tego konfliktu nie można rozwiązać w kolumnach.",
 		"cannotSplitDetail": "Plik jest binarny, usunięty po jednej stronie albo nie ma znaczników konfliktu. Zachować jedną stronę w całości?",

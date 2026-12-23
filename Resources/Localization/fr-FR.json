@@ -179,6 +179,15 @@
 		"plainText": "Texte"
 	},
 	"conflict": {
+		"commitBlocked": "Résolvez d’abord le conflit.",
+		"commitBlockedDetail": "Ces fichiers sont encore en conflit et ne peuvent pas être validés :\n{files}",
+		"abortHint": "« {command} » abandonne toute la modification, les fichiers retrouvent leur état d’avant.",
+		"markersLeft": "Ces fichiers sont indexés avec des marqueurs de conflit (<<<<<<<, =======, >>>>>>>). Supprimez les marqueurs et indexez à nouveau les fichiers :\n{files}",
+		"mergeOpen": "La fusion n’est pas terminée.",
+		"rebaseOpen": "Le rebase n’est pas terminé.",
+		"cherryPickOpen": "Le cherry-pick n’est pas terminé.",
+		"fileCount": "Fichiers en conflit : {count}",
+		"finishWithCommit": "Terminez par un commit.",
 		"allResolved": "Tous les conflits sont résolus.",
 		"cannotSplit": "Ce conflit ne peut pas être résolu en colonnes.",
 		"cannotSplitDetail": "Le fichier est binaire, supprimé d’un côté ou sans marqueurs de conflit. Garder un côté entier ?",

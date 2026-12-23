@@ -178,6 +178,15 @@
 		"plainText": "Text"
 	},
 	"conflict": {
+		"commitBlocked": "Lösen Sie zuerst den Konflikt.",
+		"commitBlockedDetail": "Diese Dateien haben noch einen Konflikt und können nicht committet werden:\n{files}",
+		"abortHint": "„{command}“ verwirft die ganze Änderung, die Dateien kehren in den Zustand davor zurück.",
+		"markersLeft": "Diese Dateien sind mit Konfliktmarkierungen (<<<<<<<, =======, >>>>>>>) vorgemerkt. Entfernen Sie die Markierungen und merken Sie die Dateien erneut vor:\n{files}",
+		"mergeOpen": "Die Zusammenführung ist nicht abgeschlossen.",
+		"rebaseOpen": "Der Rebase ist nicht abgeschlossen.",
+		"cherryPickOpen": "Der Cherry-Pick ist nicht abgeschlossen.",
+		"fileCount": "Dateien mit Konflikt: {count}",
+		"finishWithCommit": "Schließen Sie den Vorgang mit einem Commit ab.",
 		"allResolved": "Alle Konflikte sind gelöst.",
 		"cannotSplit": "Dieser Konflikt lässt sich nicht nebeneinander lösen.",
 		"cannotSplitDetail": "Die Datei ist binär, auf einer Seite gelöscht oder hat keine Konfliktmarkierungen. Eine Seite ganz behalten?",

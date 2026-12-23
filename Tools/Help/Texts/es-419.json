@@ -258,7 +258,8 @@
 		},
 		"conflicts": {
 			"title": "Conflictos",
-			"p1": "Haz Control-clic en un archivo con conflicto en la sección Git y elige <b>Resolver conflicto…</b>. Los dos lados aparecen junto al resultado, toma uno, el otro o ambos en cada lugar, o edita el resultado. <b>Resolver y preparar</b> termina el archivo."
+			"p1": "Haz Control-clic en un archivo con conflicto en la sección Git y elige <b>Resolver conflicto…</b>. Los dos lados aparecen junto al resultado, toma uno, el otro o ambos en cada lugar, o edita el resultado. <b>Resolver y preparar</b> termina el archivo.",
+			"p2": "Hasta entonces no se puede confirmar nada. Una barra en la sección Git muestra la fusión, el rebase o el cherry-pick sin terminar. Si no quieres resolver el conflicto, elige ahí <b>Abort Merge…</b> (o <b>Cancelar rebase…</b>, <b>Cancelar cherry-pick…</b>), los archivos vuelven a su estado anterior."
 		},
 		"blame": {
 			"title": "Historial y blame",

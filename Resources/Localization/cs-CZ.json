@@ -196,6 +196,15 @@
 		"plainText": "Text"
 	},
 	"conflict": {
+		"commitBlocked": "Nejdřív vyřešte konflikt.",
+		"commitBlockedDetail": "Tyto soubory jsou stále v konfliktu a nejde je commitnout:\n{files}",
+		"abortHint": "„{command}“ celou změnu zahodí a soubory se vrátí do stavu před ní.",
+		"markersLeft": "Tyto soubory jsou přidané do commitu se značkami konfliktu (<<<<<<<, =======, >>>>>>>). Značky odstraňte a soubory přidejte znovu:\n{files}",
+		"mergeOpen": "Sloučení není dokončené.",
+		"rebaseOpen": "Rebase není dokončený.",
+		"cherryPickOpen": "Cherry-pick není dokončený.",
+		"fileCount": "Soubory v konfliktu: {count}",
+		"finishWithCommit": "Dokončete ho commitem.",
 		"allResolved": "Všechny konflikty jsou vyřešené.",
 		"cannotSplit": "Tento konflikt nejde řešit ve sloupcích.",
 		"cannotSplitDetail": "Soubor je binární, na jedné straně smazaný nebo nemá značky konfliktu. Ponechat jednu stranu celou?",

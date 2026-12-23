@@ -258,7 +258,8 @@
 		},
 		"conflicts": {
 			"title": "Konflikte",
-			"p1": "Klicken Sie im Git-Bereich bei gedrückter Ctrl-Taste auf eine Datei mit Konflikt und wählen Sie <b>Konflikt lösen…</b>. Beide Seiten stehen mit dem Ergebnis nebeneinander, übernehmen Sie für jede Stelle eine, die andere oder beide, oder bearbeiten Sie das Ergebnis. <b>Lösen und vormerken</b> schließt die Datei ab."
+			"p1": "Klicken Sie im Git-Bereich bei gedrückter Ctrl-Taste auf eine Datei mit Konflikt und wählen Sie <b>Konflikt lösen…</b>. Beide Seiten stehen mit dem Ergebnis nebeneinander, übernehmen Sie für jede Stelle eine, die andere oder beide, oder bearbeiten Sie das Ergebnis. <b>Lösen und vormerken</b> schließt die Datei ab.",
+			"p2": "Bis dahin ist kein Commit möglich. Eine Leiste im Git-Bereich zeigt die Zusammenführung, den Rebase oder den Cherry-Pick, der nicht abgeschlossen ist. Wenn Sie den Konflikt nicht lösen möchten, wählen Sie dort <b>Abort Merge…</b> (oder <b>Rebase abbrechen…</b>, <b>Cherry-Pick abbrechen…</b>), die Dateien kehren in den Zustand davor zurück."
 		},
 		"blame": {
 			"title": "Verlauf und Blame",
