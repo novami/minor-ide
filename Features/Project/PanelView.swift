@@ -2,8 +2,9 @@ import AppKit
 import MinorUI
 
 /// A side or bottom panel with sections switched by a segmented control. Titles that do not fit into the
-/// first row go to a second one, and when even that is too short, icons stand for them. Related sections share a segment and are switched above the content. Sections
-/// without content show an empty state saying what belongs there (HIG).
+/// first row go to a second one, and when even that is too short, icons stand for them. Related
+/// sections share a segment and are switched above the content. Sections without content show an
+/// empty state saying what belongs there (HIG).
 @MainActor
 final class PanelView: NSView {
 	struct Section {

@@ -19,7 +19,6 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 	public var autoSave: Bool?
 	/// Soft wrap long lines in every editor (off unless set).
 	public var wrapLines: Bool?
-	/// Pin the lines that open the enclosing blocks at the top of editors (on unless set).
 	/// Git blame column left of the line numbers (off unless set).
 	public var blameColumn: Bool?
 	/// What the blame column shows of the author: "name", "email" or "both" (name unless set).

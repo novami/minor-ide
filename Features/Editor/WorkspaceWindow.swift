@@ -377,9 +377,11 @@ extension WorkspaceWindow {
 		}
 		guard let panels, window.isKeyWindow else { return }
 		let d = UserDefaults.standard
-		d.set(panels.side.isCollapsed, forKey: Self.panelKeys.side)
-		d.set(panels.inspector.isCollapsed, forKey: Self.panelKeys.inspector)
-		d.set(panels.bottom.isCollapsed, forKey: Self.panelKeys.bottom)
+		// Every step of a dragged divider comes here.
+		for (item, key) in [(panels.side, Self.panelKeys.side), (panels.inspector, Self.panelKeys.inspector), (panels.bottom, Self.panelKeys.bottom)]
+			where d.bool(forKey: key) != item.isCollapsed {
+			d.set(item.isCollapsed, forKey: key)
+		}
 	}
 
 	/// Between the side panels.
