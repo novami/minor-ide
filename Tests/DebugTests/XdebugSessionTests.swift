@@ -39,6 +39,22 @@ final class DBGpTests: XCTestCase {
 		XCTAssertEqual(properties[1].childCount, 2)
 	}
 
+	func testValuesAsCodeToEdit() throws {
+		func literal(_ type: String, _ value: String, size: Int? = nil) throws -> String {
+			let size = size.map { " size=\"\($0)\"" } ?? ""
+			let xml = "<property name=\"$x\" type=\"\(type)\"\(size) encoding=\"base64\">\(Data(value.utf8).base64EncodedString())</property>"
+			return DBGp.literal(DBGp.property(try XCTUnwrap(DBGp.parse(Data(xml.utf8)))))
+		}
+		XCTAssertEqual(try literal("int", "5"), "5")
+		XCTAssertEqual(try literal("bool", "1"), "true")
+		XCTAssertEqual(try literal("null", ""), "null")
+		XCTAssertEqual(try literal("string", #"a'b\c"#, size: 5), #"'a\'b\\c'"#)
+		// Only the start came, or it does not fit the field: writing it back would lose the rest.
+		XCTAssertEqual(try literal("string", "abc", size: 5000), "")
+		XCTAssertEqual(try literal("string", "a\nb", size: 3), "")
+		XCTAssertEqual(try literal("array", ""), "")
+	}
+
 	func testErrorsAndFileURIs() throws {
 		let node = try XCTUnwrap(DBGp.parse(Data(#"<response><error code="206"><message><![CDATA[bad]]></message></error></response>"#.utf8)))
 		XCTAssertEqual(DBGp.failure(in: node), DBGp.Failure(code: 206, message: "bad"))
@@ -184,6 +200,51 @@ final class XdebugSessionTests: XCTestCase {
 		for _ in 0..<300 where events.all.filter({ $0 == .waiting(port: port) }).count < 2 { try await Task.sleep(for: .milliseconds(10)) }
 		XCTAssertEqual(events.all.filter { $0 == .waiting(port: port) }.count, 2, "\(events.all)")
 		XCTAssertTrue(peer.received.contains { $0.hasPrefix("stop") })
+		session.stop()
+		peer.hangUp()
+	}
+
+	func testStopsOnExceptionsAndChangesAValue() async throws {
+		let events = Events(), ns = Self.ns
+		let session = XdebugSession(port: 0, mappings: [], stopsOnExceptions: true) { events.add($0) }
+		try await session.start(breakpoints: [:])
+		let peer = try XCTUnwrap(FakeXdebug(port: session.listeningPort))
+		peer.answer = { name, id, line in
+			let head = "<response \(ns) command=\"\(name)\" transaction_id=\"\(id)\""
+			switch name {
+			case "breakpoint_set": return head + " id=\"\(line.contains("Error") ? 8 : 7)\"/>"
+			case "run":
+				return head + " status=\"break\" reason=\"ok\"><xdebug:message filename=\"file:///a.php\" lineno=\"5\" exception=\"LogicException\">"
+					+ "<![CDATA[no]]></xdebug:message></response>"
+			case "context_get":
+				return line.contains("-c 0") ? head + "><property name=\"$i\" fullname=\"$i\" type=\"int\"><![CDATA[2]]></property>"
+					+ "<property name=\"$this\" fullname=\"$this\" type=\"object\"/></response>"
+					: head + "><property name=\"E_ALL\" fullname=\"E_ALL\" type=\"int\"><![CDATA[1]]></property></response>"
+			case "property_set": return head + " success=\"\(line.hasSuffix(Data("7".utf8).base64EncodedString()) ? 1 : 0)\"/>"
+			default: return head + " success=\"1\"/>"
+			}
+		}
+		peer.run()
+		peer.send("<init \(ns) fileuri=\"file:///a.php\"/>")
+		let reached = await events.wait(for: .stopped(thread: 1, reason: "exception", message: "LogicException: no"))
+		XCTAssertTrue(reached, "\(events.all)")
+		XCTAssertEqual(peer.received.filter { $0.hasPrefix("breakpoint_set") }.map { $0.components(separatedBy: " -x ").last }, ["Exception", "Error"])
+
+		let variables = try await session.variables(frame: 1)
+		XCTAssertNil(variables[1].target)
+		let constants = try await session.variables(reference: try XCTUnwrap(variables.last).reference)
+		XCTAssertNil(constants.first?.target)
+		let target = try XCTUnwrap(variables.first?.target)
+		XCTAssertEqual(target.literal, "2")
+		try await session.setValue("7", of: target)
+		XCTAssertTrue(peer.received.contains { $0.hasPrefix("property_set") && $0.contains("-n $i -d 1 -c 0 -- ") }, "\(peer.received)")
+		do {
+			try await session.setValue("7 +", of: target)
+			XCTFail("a refused value was taken")
+		} catch let failure as XdebugSession.Failure { XCTAssertEqual(failure.message, Strings.debug.valueRefused) }
+
+		try await session.setStopsOnExceptions(false)
+		XCTAssertEqual(peer.received.filter { $0.hasPrefix("breakpoint_remove") }.map { $0.suffix(1) }, ["7", "8"])
 		session.stop()
 		peer.hangUp()
 	}

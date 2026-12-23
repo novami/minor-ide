@@ -118,7 +118,7 @@ Debug File, Listen for Xdebug Connections and the connection check of the Xdebug
 in settings.json (9003 by default). One connection is taken at a time and one that does not speak the protocol of
 Xdebug is refused. The protocol knows no password, so another program on this Mac can pose as the debugged script: it
 then learns the breakpoints with the paths of their files and can show made-up values, output and positions. An
-expression the user evaluates or watches runs as PHP in the stopped script, calls included.
+expression the user evaluates, watches or gives a variable as its new value runs as PHP in the stopped script, calls included.
 
 ## Run, tests and Git
 

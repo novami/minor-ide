@@ -27,6 +27,9 @@ extension DocumentWindow {
 		project.debugger.start(php: .listen)
 	}
 
+	/// Run › Stop on PHP Exceptions, remembered for the project.
+	@objc func debugExceptions(_ sender: Any?) { project?.debugger.stopsOnExceptions.toggle() }
+
 	@objc func debugContinue(_ sender: Any?) { project?.debugger.step(.resume) }
 	@objc func debugPause(_ sender: Any?) { project?.debugger.pause() }
 	@objc func debugStepOver(_ sender: Any?) { project?.debugger.step(.over) }
@@ -44,13 +47,16 @@ extension DocumentWindow {
 		case #selector(debugListen(_:)):
 			item?.state = project?.debugger.isListening == true ? .on : .off
 			return project?.isTrusted == true && (state == .idle || project?.debugger.isListening == true)
+		case #selector(debugExceptions(_:)):
+			item?.state = project?.debugger.stopsOnExceptions == true ? .on : .off
+			return project?.isTrusted == true
 		case #selector(debugFileTests(_:)): return debugTarget(tests: true) != nil
 		case #selector(debugTestAtCursor(_:)): return testAtCursor() != nil
 		case #selector(debugWithArguments(_:)): return argumentsTarget() != nil
 		case #selector(debugContinue(_:)), #selector(debugStepOver(_:)), #selector(debugStepInto(_:)),
 		     #selector(debugStepOut(_:)):
 			return isPaused
-		case #selector(debugPause(_:)): return state == .running
+		case #selector(debugPause(_:)): return project?.debugger.canPause == true
 		case #selector(debugStop(_:)): return state != .idle
 		default: return nil
 		}

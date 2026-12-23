@@ -41,7 +41,7 @@ enum MenuIcons {
 		"debugTestAtCursor:": "ladybug", "debugListen:": "antenna.radiowaves.left.and.right",
 		"debugContinue:": "forward", "debugPause:": "pause", "debugStepOver:": "arrow.uturn.forward",
 		"debugStepInto:": "arrow.down.to.line", "debugStepOut:": "arrow.up.to.line", "debugStop:": "stop",
-		"toggleBreakpoint:": "record.circle",
+		"toggleBreakpoint:": "record.circle", "debugExceptions:": "exclamationmark.octagon",
 		"up:": "arrow.up.circle", "startContainers:": "play", "stopClicked:": "stop",
 		"restartClicked:": "arrow.clockwise", "buildServices:": "hammer", "logs:": "doc.plaintext",
 		"shell:": "terminal", "remove:": "trash",

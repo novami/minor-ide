@@ -82,6 +82,70 @@ final class XdebugRealTests: XCTestCase {
 		XCTAssertTrue(events.all.contains(.ended(exitCode: 0)), "\(events.all)")
 	}
 
+	/// A caught exception, a changed value in both frames and `xdebug_break()`.
+	func testStopsOnExceptionsAndChangesValues() async throws {
+		let env = ProcessInfo.processInfo.environment
+		guard let extensionPath = env["MINORIDE_XDEBUG_SO"],
+		      let php = ["/opt/homebrew/bin/php", "/usr/local/bin/php"].first(where: FileManager.default.isExecutableFile) else {
+			throw XCTSkip("no Xdebug build given")
+		}
+		let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		defer { try? FileManager.default.removeItem(at: folder) }
+		let script = folder.appendingPathComponent("a.php")
+		try Data("""
+		<?php
+		class Box { private int $n = 1; public readonly int $r; function __construct() { $this->r = 1; }
+		function f(array $list) { echo $undefined;
+		throw new LogicException('no'); } }
+		$out = 'x'; $box = new Box;
+		try { $box->f(['k' => 1]); } catch (LogicException) {}
+		xdebug_break();
+		echo "out=$out";
+		""".utf8).write(to: script)
+		let events = Events()
+		let session = XdebugSession(port: 0, mappings: [], stopsOnExceptions: true, launch: { port in
+			XdebugSession.Launch(executable: php, arguments: ["-dzend_extension=" + extensionPath, "-dxdebug.mode=debug",
+			                                                   "-dxdebug.start_with_request=yes", "-dxdebug.client_host=127.0.0.1",
+			                                                   "-dxdebug.client_port=\(port)", script.path],
+			                     directory: folder, environment: ["PATH": "/usr/bin:/bin"])
+		}, onEvent: { events.add($0) })
+		try await session.start(breakpoints: [:])
+		defer { session.stop() }
+		// The warning about `$undefined` before it does not stop.
+		guard await events.wait("the exception", { if case .stopped = $0 { true } else { false } }) else { return }
+		XCTAssertTrue(events.all.contains(.stopped(thread: 1, reason: "exception", message: "LogicException: no")), "\(events.all)")
+
+		let inner = try await session.variables(frame: 0)
+		let list = try XCTUnwrap(inner.first { $0.name == "$list" })
+		let items = try await session.variables(reference: list.reference)
+		let item = try XCTUnwrap(items.first?.target)
+		try await session.setValue("[1, 2]", of: item)
+		let changed = try await session.variables(reference: list.reference)
+		XCTAssertEqual(changed.first?.value, "array(2)")
+		let this = try XCTUnwrap(inner.first { $0.name == "$this" })
+		XCTAssertNil(this.target)
+		let properties = try await session.variables(reference: this.reference)
+		try await session.setValue("5", of: try XCTUnwrap(properties.first { $0.name == "n" }?.target))
+		for (name, value) in [("n", "'text'"), ("n", "5 +"), ("r", "2")] {
+			do {
+				try await session.setValue(value, of: try XCTUnwrap(properties.first { $0.name == name }?.target))
+				XCTFail("\(name) = \(value) was taken")
+			} catch is XdebugSession.Failure {}
+		}
+		let outer = try await session.variables(frame: 1)
+		let out = try XCTUnwrap(outer.first { $0.name == "$out" }?.target)
+		XCTAssertEqual(out.literal, "'x'")
+		try await session.setValue("'changed'", of: out)
+
+		try await session.step(.resume, thread: 1)
+		guard await events.wait("xdebug_break()", { if case .stopped = $0 { true } else { false } }, count: 2) else { return }
+		try await session.step(.resume, thread: 1)
+		_ = await events.wait("the end", { if case .ended = $0 { true } else { false } })
+		let output = events.all.compactMap { event -> String? in if case .output(let text) = event { text } else { nil } }.joined()
+		XCTAssertTrue(output.contains("out=changed"), output)
+	}
+
 	/// A script started by something else connects to the listening session, which waits for the next one.
 	func testListeningSessionTakesAScriptThatConnects() async throws {
 		let env = ProcessInfo.processInfo.environment

@@ -108,6 +108,10 @@ final class BreakpointTests: XCTestCase {
 		let breakpoints = [Breakpoint(line: 1, condition: secret)]
 		BreakpointStore(project: project, defaults: defaults).set(breakpoints, of: file)
 		XCTAssertEqual(BreakpointStore(project: project, defaults: defaults).breakpoints(of: file), breakpoints)
+		XCTAssertFalse(BreakpointStore(project: project, defaults: defaults).stopsOnExceptions)
+		BreakpointStore(project: project, defaults: defaults).stopsOnExceptions = true
+		XCTAssertTrue(BreakpointStore(project: project, defaults: defaults).stopsOnExceptions)
+		XCTAssertFalse(BreakpointStore(project: file, defaults: defaults).stopsOnExceptions)
 		XCTAssertNil(defaults.dictionary(forKey: "BreakpointConditions")?[project.path])
 	}
 

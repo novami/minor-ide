@@ -31,6 +31,7 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 	private var everConnected = false
 	private var ended = false
 	private var desired: [URL: [Breakpoint]] = [:]
+	private var stopsOnExceptions: Bool
 	private var nextReference = 1
 	private var references: [Int: Reference] = [:]
 	private(set) var boundPort = 0
@@ -41,10 +42,11 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 	}
 
 	/// `port` 0 takes a free one (a started program is told which).
-	public init(port: UInt16, mappings: [PathMapping], launch: (@Sendable (Int) -> Launch)? = nil,
+	public init(port: UInt16, mappings: [PathMapping], stopsOnExceptions: Bool = false, launch: (@Sendable (Int) -> Launch)? = nil,
 	            onEvent: @escaping @Sendable (DebugEvent) -> Void) {
 		self.port = port
 		self.mappings = mappings
+		self.stopsOnExceptions = stopsOnExceptions
 		self.launch = launch
 		self.onEvent = onEvent
 	}
@@ -202,10 +204,13 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 			// A feature the Xdebug version lacks is no reason to stop.
 			_ = try? await connection.send("feature_set", [("n", name), ("v", value)])
 		}
-		let all = lock.withLock { desired }
+		let (all, exceptions) = lock.withLock { (desired, stopsOnExceptions) }
 		for (file, list) in all {
 			let rejected = try await apply(list, to: file, on: connection)
 			for item in rejected { onEvent(.output(Strings.debug.breakpointRejected(file: file.lastPathComponent, line: item.line, message: item.message) + "\n")) }
+		}
+		if exceptions, let message = try await applyExceptions(true, on: connection) {
+			onEvent(.output(Strings.debug.exceptionsRejected(message: message) + "\n"))
 		}
 		try await execute("run", on: connection)
 	}
@@ -335,7 +340,19 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 	private func variable(_ property: DBGp.Property, context: Int, depth: Int) -> DebugVariable {
 		let reference = property.childCount > 0
 			? makeReference(.property(name: property.fullName, context: context, depth: depth)) : 0
-		return DebugVariable(name: property.name, value: DBGp.shown(property), reference: reference)
+		// Constants stay as they are, and `$this` is refused by PHP.
+		let target = context == 2 || property.fullName == "$this" || !property.fullName.hasPrefix("$") ? nil
+			: DebugValueTarget(name: property.fullName, context: context, frame: depth, literal: DBGp.literal(property))
+		return DebugVariable(name: property.name, value: DBGp.shown(property), reference: reference, target: target)
+	}
+
+	/// Xdebug runs `name = value` in the frame: `value` is a PHP expression.
+	public func setValue(_ value: String, of target: DebugValueTarget) async throws {
+		let response = try await requireConnection().send("property_set", [("n", target.name), ("d", String(target.frame)), ("c", String(target.context))],
+		                                                  data: value)
+		if let failure = DBGp.failure(in: response) { throw failure }
+		// A syntax error, a wrong type or a readonly property: Xdebug says no more than this.
+		guard response["success"] == "1" else { throw Failure(message: Strings.debug.valueRefused) }
 	}
 
 	private func makeReference(_ reference: Reference) -> Int {
@@ -386,6 +403,30 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 		}
 		connection.remember(ids, of: remote)
 		return rejected
+	}
+
+	/// Stops where an exception or an error is thrown, a caught one too.
+	public func setStopsOnExceptions(_ stops: Bool) async throws {
+		lock.withLock { stopsOnExceptions = stops }
+		guard let connection = active, connection.isConfigured else { return }
+		if let message = try await applyExceptions(stops, on: connection) { throw Failure(message: message) }
+	}
+
+	/// The reason of a refusal, nil when it worked.
+	private func applyExceptions(_ stops: Bool, on connection: Connection) async throws -> String? {
+		// No file is called this.
+		let key = "exceptions"
+		for id in connection.takeBreakpoints(of: key) { _ = try? await connection.send("breakpoint_remove", [("d", id)]) }
+		guard stops else { return nil }
+		var ids: [String] = []
+		defer { connection.remember(ids, of: key) }
+		// Every throwable extends one of them. The wildcard `*` would stop at warnings and notices too.
+		for name in ["Exception", "Error"] {
+			let response = try await connection.send("breakpoint_set", [("t", "exception"), ("x", name)])
+			if let failure = DBGp.failure(in: response) { return failure.message }
+			if let id = response["id"] { ids.append(id) }
+		}
+		return nil
 	}
 
 	// MARK: Ending

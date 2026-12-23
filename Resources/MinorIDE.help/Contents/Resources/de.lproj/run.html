@@ -21,6 +21,7 @@
 <h2>PHP mit Xdebug debuggen</h2>
 <p><b>Ausführen › Datei debuggen</b> (⌃D) startet die geöffnete PHP-Datei mit Xdebug 3 und hält an Ihren Breakpoints. In <code>php.ini</code> muss nur die Erweiterung geladen sein.</p>
 <p>Für eine Anfrage aus dem Browser wählen Sie <b>Auf Xdebug-Verbindungen warten</b> und laden die Seite neu. PHP braucht dann <code>xdebug.mode=debug</code> und verbindet sich mit Port 9003 oder dem, der als <code>xdebug_port</code> in <code>settings.json</code> steht. <b>Xdebug-Einrichtung prüfen …</b> zeigt, was fehlt, und bietet die Einstellungen zum Kopieren an.</p>
+<p><b>Ausführen › Bei PHP-Exceptions anhalten</b> hält auch dort an, wo eine Exception oder ein Fehler ausgelöst wird, selbst wenn das Skript sie abfängt. Doppelklicken Sie im angehaltenen Skript auf eine Variable oder wählen Sie im Kontextmenü <b>Wert ändern…</b> und geben Sie einen PHP-Ausdruck ein.</p>
 <p>Mit PHP in einem Container (<b>Ablage › Toolchains…</b>) läuft das Skript im gewählten Dienst und seine Pfade werden dem Projekt zugeordnet. Ein laufendes Skript lässt sich nicht pausieren, es hält nur an einem Breakpoint.</p>
 </main>
 </body>

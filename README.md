@@ -83,7 +83,9 @@ Design decisions:
 - PHP debugging: own DBGp client for Xdebug 3 (no library). Debug File starts `php` with Xdebug
   pointed at a free loopback port (also in the Compose service chosen as the project's PHP, with
   paths mapped from its mounts). Listen for Xdebug Connections waits for scripts started elsewhere on
-  `127.0.0.1:9003` (`xdebug_port` in settings.json), one connection at a time. Nothing listens in
+  `127.0.0.1:9003` (`xdebug_port` in settings.json), one connection at a time. Exceptions stop the script
+  through breakpoints on `Exception` and `Error`, a wildcard would stop at warnings too. A running script cannot be paused,
+  Xdebug has no command for it on macOS. Nothing listens in
   Restricted Mode, and the Xdebug section of the bottom panel checks PHP, the extension, the port and
   the connection from PHP.
 - PHP and Go toolchains: existing installations are detected (Homebrew, `/usr/local`, asdf, mise, `~/sdk`, PATH) and a trusted project can choose among them, MinorIDE

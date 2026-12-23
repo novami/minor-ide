@@ -214,7 +214,8 @@
 			"title": "Depurar PHP con Xdebug",
 			"p1": "<b>Ejecutar › Depurar archivo</b> (⌃D) inicia el archivo PHP abierto con Xdebug 3 y se detiene en tus breakpoints. En <code>php.ini</code> basta con que la extensión esté cargada.",
 			"p2": "Para una petición del navegador, elige <b>Escuchar conexiones de Xdebug</b> y recarga la página. PHP necesita entonces <code>xdebug.mode=debug</code> y se conecta al puerto 9003, o al definido como <code>xdebug_port</code> en <code>settings.json</code>. <b>Comprobar configuración de Xdebug…</b> muestra lo que falta y ofrece los ajustes para copiarlos.",
-			"p3": "Con PHP en un contenedor (<b>Archivo › Toolchains…</b>), el script se ejecuta en el servicio elegido y sus rutas se asignan al proyecto. Un script en ejecución no se puede pausar, solo se detiene en un breakpoint."
+			"p3": "Con PHP en un contenedor (<b>Archivo › Toolchains…</b>), el script se ejecuta en el servicio elegido y sus rutas se asignan al proyecto. Un script en ejecución no se puede pausar, solo se detiene en un breakpoint.",
+			"p4": "<b>Ejecutar › Detener en excepciones de PHP</b> también se detiene donde se lanza una excepción o un error, aunque el script lo capture. En un script detenido, haz doble clic en una variable o elige <b>Cambiar valor…</b> en su menú contextual y escribe una expresión de PHP."
 		}
 	},
 	"code": {
