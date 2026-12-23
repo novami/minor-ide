@@ -1279,6 +1279,11 @@ nonisolated extension L10n {
 			"copyPath": "Copy Path",
 			"copyRelativePath": "Copy Relative Path",
 			"excludeFromSearch": "Exclude from Search",
+			"exclusionAccept": "I Understand, Exclude",
+			"exclusionProblems": "If PHP code that Composer does not load stays in the folder, unknown classes and functions are no longer reported in the whole project.",
+			"exclusionRename": "After you rename the folder, exclude it again.",
+			"exclusionTitle": "Before you exclude a folder",
+			"exclusionUsages": "Find Usages and Rename in PHP leave the folder out too. Do not exclude code you still use.",
 			"fileNotCreated": "The file could not be created.",
 			"findInFolder": "Find in Folder…",
 			"includeInSearch": "Include in Search",
@@ -2632,6 +2637,11 @@ nonisolated public enum Strings {
 		public static var copyPath: String { L10n.string("sidebar.copyPath") }
 		public static var copyRelativePath: String { L10n.string("sidebar.copyRelativePath") }
 		public static var excludeFromSearch: String { L10n.string("sidebar.excludeFromSearch") }
+		public static var exclusionAccept: String { L10n.string("sidebar.exclusionAccept") }
+		public static var exclusionProblems: String { L10n.string("sidebar.exclusionProblems") }
+		public static var exclusionRename: String { L10n.string("sidebar.exclusionRename") }
+		public static var exclusionTitle: String { L10n.string("sidebar.exclusionTitle") }
+		public static var exclusionUsages: String { L10n.string("sidebar.exclusionUsages") }
 		public static var fileNotCreated: String { L10n.string("sidebar.fileNotCreated") }
 		public static var findInFolder: String { L10n.string("sidebar.findInFolder") }
 		public static var includeInSearch: String { L10n.string("sidebar.includeInSearch") }
