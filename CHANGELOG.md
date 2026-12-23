@@ -11,6 +11,7 @@ All notable changes are listed here.
 - The toolbar can be customized (View › Customize Toolbar…). Fetch is in the branch menu and Format Code in the Code menu, both can be put back into the toolbar.
 - The Navigate menu tells that Shift pressed twice opens Search Everywhere.
 - Add to Git in the context menu of the project tree adds a new file, or all new files of a folder, to the next commit. It is there only in a trusted project with a repository.
+- The bottom panel has no arrow for hiding at its right end. The button at the left end of the status bar, there also with the panel hidden, does it.
 - Pin Enclosing Lines is gone, nothing covers the top of the text while scrolling. `sticky_lines` in settings.json is ignored.
 - Fixed: Both sides of the comparison in the Git section scroll together, sideways too, and stay on the same lines at the end of the file.
 - Fixed: Every search by file name kept some memory until the application quit.

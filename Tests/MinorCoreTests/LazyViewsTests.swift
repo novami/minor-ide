@@ -6,8 +6,7 @@ import XCTest
 final class LazyViewsTests: XCTestCase {
 	func testPanelBuildsOnlyTheSelectedSection() {
 		let section = PanelView.Section(title: "A", symbol: "terminal", emptyTitle: "", emptyText: "")
-		let panel = PanelView(sections: [section, section], label: "Panel", defaultsKey: "LazyViewsTestsSection",
-		                      hide: (#selector(NSResponder.cancelOperation(_:)), "chevron.down", "Hide"))
+		let panel = PanelView(sections: [section, section], label: "Panel", defaultsKey: "LazyViewsTestsSection")
 		defer { UserDefaults.standard.removeObject(forKey: "LazyViewsTestsSection") }
 		panel.select(0)
 		var built = 0
@@ -27,7 +26,7 @@ final class LazyViewsTests: XCTestCase {
 			PanelView.Section(title: title, symbol: "terminal", emptyTitle: "", emptyText: "", group: group)
 		}
 		let panel = PanelView(sections: [section("Terminal"), section("Problems"), section("Hierarchy"), section("Calls", group: 2)],
-		                      label: "Panel", defaultsKey: "LazyViewsTestsSection", hide: nil)
+		                      label: "Panel", defaultsKey: "LazyViewsTestsSection")
 		defer { UserDefaults.standard.removeObject(forKey: "LazyViewsTestsSection") }
 		func pickers() -> [NSSegmentedControl] {
 			panel.subviews.compactMap { $0 as? NSStackView }.flatMap { $0.arrangedSubviews.compactMap { $0 as? NSSegmentedControl } }

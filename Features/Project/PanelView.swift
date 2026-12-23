@@ -50,11 +50,8 @@ final class PanelView: NSView {
 		}
 	}
 
-	/// `leading` puts the section picker at the leading edge instead of the middle. `hide` is
-	/// sent up the responder chain by the Hide button at the trailing edge of the header, nil
-	/// for a panel without one.
-	init(sections: [Section], label: String, defaultsKey: String, leading: Bool = false,
-	     hide: (action: Selector, symbol: String, title: String)?) {
+	/// `leading` puts the section picker at the leading edge instead of the middle.
+	init(sections: [Section], label: String, defaultsKey: String, leading: Bool = false) {
 		self.sections = sections
 		self.defaultsKey = defaultsKey
 		tabs = sections.indices.filter { sections[$0].inPicker && sections[$0].group == nil }
@@ -77,7 +74,7 @@ final class PanelView: NSView {
 			body.trailingAnchor.constraint(equalTo: trailingAnchor),
 			body.bottomAnchor.constraint(equalTo: bottomAnchor),
 		])
-		addHeader(hide: hide, leading: leading)
+		addHeader(leading: leading)
 		setAccessibilityRole(.group)
 		setAccessibilityLabel(label)
 		let saved = UserDefaults.standard.integer(forKey: defaultsKey)
@@ -87,8 +84,8 @@ final class PanelView: NSView {
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("not supported") }
 
-	/// The section picker, and the Hide button if the panel has one, above the content.
-	private func addHeader(hide: (action: Selector, symbol: String, title: String)?, leading: Bool) {
+	/// The section picker above the content.
+	private func addHeader(leading: Bool) {
 		let separator = NSBox()
 		separator.boxType = .separator
 		let picker = NSStackView(views: rows)
@@ -103,6 +100,7 @@ final class PanelView: NSView {
 		}
 		NSLayoutConstraint.activate([
 			picker.topAnchor.constraint(equalTo: topAnchor, constant: 6),
+			picker.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -8),
 			leading ? picker.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8)
 				: picker.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 8),
 			separator.topAnchor.constraint(equalTo: picker.bottomAnchor, constant: 6),
@@ -111,31 +109,13 @@ final class PanelView: NSView {
 			body.topAnchor.constraint(equalTo: separator.bottomAnchor),
 		])
 		if !leading { picker.centerXAnchor.constraint(equalTo: centerXAnchor).isActive = true }
-		guard let hide else {
-			picker.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -8).isActive = true
-			return
-		}
-		let hideButton = NSButton(image: NSImage.symbol(hide.symbol, hide.title),
-		                          target: nil, action: hide.action)
-		hideButton.isBordered = false
-		hideButton.controlSize = .small
-		hideButton.contentTintColor = .secondaryLabelColor
-		hideButton.toolTip = hide.title
-		hideButton.translatesAutoresizingMaskIntoConstraints = false
-		addSubview(hideButton)
-		NSLayoutConstraint.activate([
-			hideButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
-			hideButton.centerYAnchor.constraint(equalTo: rows[0].centerYAnchor),
-			hideButton.leadingAnchor.constraint(greaterThanOrEqualTo: picker.trailingAnchor, constant: 8),
-		])
 	}
 
 	override func layout() {
 		if bounds.width > 0 {
 			let widths = titledWidths ?? (width(of: [tabs]), width(of: Self.halves(tabs)))
 			titledWidths = widths
-			// 44 for the margins and the Hide button.
-			let room = bounds.width - 44
+			let room = bounds.width - 16 // the margins
 			let fitting: Arrangement = widths.one <= room ? .oneRow : widths.two <= room ? .twoRows : .icons
 			if fitting != arrangement { arrange(fitting) }
 		}
@@ -305,7 +285,7 @@ final class PanelView: NSView {
 extension PanelView {
 	/// Right panel (a trailing sidebar item): saved databases and server browsers (phases 6 and 6b fill them).
 	static func inspector(project: Project) -> PanelView {
-		let panel = PanelView(sections: rightSections, label: Strings.panel.rightPanel, defaultsKey: "InspectorSection", leading: true, hide: nil)
+		let panel = PanelView(sections: rightSections, label: Strings.panel.rightPanel, defaultsKey: "InspectorSection", leading: true)
 		panel.setContent(at: 1) { project.serverBrowser.view }
 		panel.solidBackground = true
 		return panel
@@ -382,8 +362,7 @@ extension PanelView {
 	}
 
 	static func bottom() -> PanelView {
-		PanelView(sections: bottomSections, label: Strings.panel.bottomPanel, defaultsKey: "BottomPanelSection", leading: true,
-		   hide: (#selector(DocumentWindow.toggleBottomPanel(_:)), "chevron.down", Strings.panel.hideBottomPanel))
+		PanelView(sections: bottomSections, label: Strings.panel.bottomPanel, defaultsKey: "BottomPanelSection", leading: true)
 	}
 }
 
