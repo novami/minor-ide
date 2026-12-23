@@ -14,6 +14,7 @@ All notable changes are listed here.
 - The files of a project are tabs of one window. Another tab changes only the editor, the project tree, the panels and their sizes stay as they are. A file opens faster and a tab takes about 2 MB of memory instead of 35 MB. A tab can no longer be moved into a window of its own, two files side by side are in the split editor.
 - Window › Show Next Tab and Show Previous Tab (⌃⇥ and ⌃⇧⇥, also ⇧⌘] and ⇧⌘[). The Window menu lists a project once.
 - A tab moves to another place by dragging, also between rows. The files open in the order of the tabs after the next start.
+- The names of the sections in the bottom panel fill the first row before the rest goes to a second one.
 - The bottom panel has no arrow for hiding at its right end. The button at the left end of the status bar, there also with the panel hidden, does it.
 - Pin Enclosing Lines is gone, nothing covers the top of the text while scrolling. `sticky_lines` in settings.json is ignored.
 - Fixed: Both sides of the comparison in the Git section scroll together, sideways too, and stay on the same lines at the end of the file.

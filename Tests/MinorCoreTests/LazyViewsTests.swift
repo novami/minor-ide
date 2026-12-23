@@ -25,7 +25,8 @@ final class LazyViewsTests: XCTestCase {
 		func section(_ title: String, group: Int? = nil) -> PanelView.Section {
 			PanelView.Section(title: title, symbol: "terminal", emptyTitle: "", emptyText: "", group: group)
 		}
-		let panel = PanelView(sections: [section("Terminal"), section("Problems"), section("Hierarchy"), section("Calls", group: 2)],
+		let panel = PanelView(sections: [section("Terminal"), section("Problems"), section("Hierarchy"), section("Calls", group: 2),
+		                                 section("Git"), section("Docker")],
 		                      label: "Panel", defaultsKey: "LazyViewsTestsSection")
 		defer { UserDefaults.standard.removeObject(forKey: "LazyViewsTestsSection") }
 		func pickers() -> [NSSegmentedControl] {
@@ -37,11 +38,12 @@ final class LazyViewsTests: XCTestCase {
 			panel.layoutSubtreeIfNeeded()
 			return pickers().map(\.segmentCount)
 		}
-		XCTAssertEqual(layOut(width: 1000), [3, 0])
+		XCTAssertEqual(layOut(width: 1000), [5, 0])
 		let oneRow = try XCTUnwrap(pickers().first).intrinsicContentSize.width
-		XCTAssertEqual(layOut(width: oneRow), [2, 1])
+		XCTAssertEqual(layOut(width: oneRow), [4, 1])
+		XCTAssertEqual(pickers()[1].label(forSegment: 0), "Docker")
 		XCTAssertEqual(pickers()[0].label(forSegment: 0), "Terminal")
-		XCTAssertEqual(layOut(width: 100), [3, 0])
+		XCTAssertEqual(layOut(width: 100), [5, 0])
 		XCTAssertEqual(pickers()[0].label(forSegment: 0), "")
 		// The hidden member of a group selects its group's segment.
 		panel.select(3)

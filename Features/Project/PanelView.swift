@@ -1,8 +1,8 @@
 import AppKit
 import MinorUI
 
-/// A side or bottom panel with sections switched by a segmented control, in two rows when the titles
-/// do not fit into one. Related sections share a segment and are switched above the content. Sections
+/// A side or bottom panel with sections switched by a segmented control. Titles that do not fit into the
+/// first row go to a second one, and when even that is too short, icons stand for them. Related sections share a segment and are switched above the content. Sections
 /// without content show an empty state saying what belongs there (HIG).
 @MainActor
 final class PanelView: NSView {
@@ -32,10 +32,14 @@ final class PanelView: NSView {
 	private let defaultsKey: String
 	/// Views of sections that have content (the rest show their empty state).
 	private var contents: [Int: () -> NSView] = [:]
-	private enum Arrangement { case oneRow, twoRows, icons }
-	private var arrangement = Arrangement.oneRow
-	/// The widths the titled picker needs in one row and in two.
-	private var titledWidths: (one: CGFloat, two: CGFloat)?
+	/// The sections of the segments in each row, with titles or only icons.
+	private struct Arrangement: Equatable {
+		var parts: [[Int]]
+		var titled = true
+	}
+	private var arrangement: Arrangement
+	/// The width with titles of the first so many segments, and of the rest after them.
+	private var titledWidths: [(first: CGFloat, rest: CGFloat)] = []
 	/// Draws the window background instead of letting the sidebar material show through.
 	var solidBackground = false {
 		didSet { wantsLayer = solidBackground; needsDisplay = true }
@@ -55,6 +59,7 @@ final class PanelView: NSView {
 		self.sections = sections
 		self.defaultsKey = defaultsKey
 		tabs = sections.indices.filter { sections[$0].inPicker && sections[$0].group == nil }
+		arrangement = Arrangement(parts: [tabs, []])
 		super.init(frame: .zero)
 		for row in rows {
 			row.trackingMode = .selectOne
@@ -66,7 +71,7 @@ final class PanelView: NSView {
 			row.action = #selector(picked(_:))
 			row.setAccessibilityLabel(label)
 		}
-		arrange(.oneRow)
+		arrange(arrangement)
 		body.translatesAutoresizingMaskIntoConstraints = false
 		addSubview(body)
 		NSLayoutConstraint.activate([
@@ -113,26 +118,28 @@ final class PanelView: NSView {
 
 	override func layout() {
 		if bounds.width > 0 {
-			let widths = titledWidths ?? (width(of: [tabs]), width(of: Self.halves(tabs)))
-			titledWidths = widths
-			let room = bounds.width - 16 // the margins
-			let fitting: Arrangement = widths.one <= room ? .oneRow : widths.two <= room ? .twoRows : .icons
+			let fitting = arrangement(in: bounds.width - 16) // the margins
 			if fitting != arrangement { arrange(fitting) }
 		}
 		super.layout()
 	}
 
-	private static func halves(_ tabs: [Int]) -> [[Int]] {
-		let first = (tabs.count + 1) / 2
-		return [Array(tabs.prefix(first)), Array(tabs.dropFirst(first))]
+	/// The first row takes all it has room for.
+	private func arrangement(in room: CGFloat) -> Arrangement {
+		if titledWidths.isEmpty {
+			titledWidths = (0...tabs.count).map { (width(of: tabs.prefix($0)), width(of: tabs.dropFirst($0))) }
+		}
+		guard let count = titledWidths.lastIndex(where: { $0.first <= room }), titledWidths[count].rest <= room else {
+			return Arrangement(parts: [tabs, []], titled: false)
+		}
+		return Arrangement(parts: [Array(tabs.prefix(count)), Array(tabs.dropFirst(count))])
 	}
 
-	private func width(of rows: [[Int]]) -> CGFloat {
-		rows.map { sections in
-			let control = NSSegmentedControl()
-			fill(control, with: sections, titled: true)
-			return control.intrinsicContentSize.width
-		}.max() ?? 0
+	private func width(of tabs: ArraySlice<Int>) -> CGFloat {
+		guard !tabs.isEmpty else { return 0 }
+		let control = NSSegmentedControl()
+		fill(control, with: Array(tabs), titled: true)
+		return control.intrinsicContentSize.width
 	}
 
 	private func fill(_ control: NSSegmentedControl, with indices: [Int], titled: Bool) {
@@ -149,9 +156,8 @@ final class PanelView: NSView {
 
 	private func arrange(_ new: Arrangement) {
 		arrangement = new
-		let parts = new == .twoRows ? Self.halves(tabs) : [tabs, []]
-		for (row, part) in zip(rows, parts) {
-			fill(row, with: part, titled: new != .icons)
+		for (row, part) in zip(rows, new.parts) {
+			fill(row, with: part, titled: new.titled)
 			row.isHidden = part.isEmpty
 		}
 		markSelected()
@@ -160,8 +166,7 @@ final class PanelView: NSView {
 	/// The segment of the shown section, none for a section without one.
 	private func markSelected() {
 		let tab = sections.indices.contains(selected) ? sections[selected].group ?? selected : -1
-		let parts = arrangement == .twoRows ? Self.halves(tabs) : [tabs, []]
-		for (row, part) in zip(rows, parts) { row.selectedSegment = part.firstIndex(of: tab) ?? -1 }
+		for (row, part) in zip(rows, arrangement.parts) { row.selectedSegment = part.firstIndex(of: tab) ?? -1 }
 	}
 
 	func select(_ index: Int) {
@@ -227,10 +232,9 @@ final class PanelView: NSView {
 	var onPick: ((Int) -> Void)?
 
 	@objc private func picked(_ sender: NSSegmentedControl) {
-		let row = sender === rows[1] ? 1 : 0
-		let parts = arrangement == .twoRows ? Self.halves(tabs) : [tabs, []]
-		guard parts[row].indices.contains(sender.selectedSegment) else { return }
-		let tab = parts[row][sender.selectedSegment]
+		let part = arrangement.parts[sender === rows[1] ? 1 : 0]
+		guard part.indices.contains(sender.selectedSegment) else { return }
+		let tab = part[sender.selectedSegment]
 		show(lastOfGroup[tab] ?? tab)
 	}
 
@@ -245,11 +249,11 @@ final class PanelView: NSView {
 #if DEBUG
 	/// Snapshot mode: a click on the segment of a section.
 	func click(_ index: Int) {
-		guard let tab = tabs.firstIndex(of: index) else { return }
-		let parts = arrangement == .twoRows ? Self.halves(tabs) : [tabs, []]
-		let row = tab < parts[0].count ? 0 : 1
-		rows[row].selectedSegment = tab - (row == 0 ? 0 : parts[0].count)
-		rows[row].sendAction(rows[row].action, to: rows[row].target)
+		for (row, part) in zip(rows, arrangement.parts) {
+			guard let segment = part.firstIndex(of: index) else { continue }
+			row.selectedSegment = segment
+			row.sendAction(row.action, to: row.target)
+		}
 	}
 #endif
 
