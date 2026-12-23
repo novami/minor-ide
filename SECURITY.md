@@ -29,7 +29,7 @@ connections.
 | Man in the middle | forged SSH host | Git runs SSH with `StrictHostKeyChecking=yes` (unless `GIT_SSH_COMMAND` is already set). An unknown key is added to `known_hosts` only after the user confirms its fingerprint, a changed one is never offered. A database tunnel asks before trusting an unknown host key and refuses a changed one |
 | Forged update | compromised GitHub account | MinorUpdater: HTTPS only, SHA-256 of the archive, same Developer ID Team ID, no downgrade |
 | Compromised dependency or CI | moved tag, malicious new version | `Package.resolved` pins commits, workflows and GitHub Actions are pinned by commit, release secrets are passed one by one |
-| Local network attack | another process connects to the app | the app opens no listening ports. The socket of an SSH tunnel is in a folder only the user can enter |
+| Local network attack | another process connects to the app | the app listens on a port only while PHP is debugged, and only on `127.0.0.1` (see [Debugging PHP](#debugging-php)). The sockets of an SSH tunnel and of Delve are in folders only the user can enter |
 | Data loss | crash while saving, replace in files | atomic save preserving permissions, owner, extended attributes and symlink targets. Files that do not decode open read only. Replacing never writes characters the encoding cannot store. Local History. Crash backups. Deleted files go to the Trash |
 | Path traversal | `../` in Composer manifests, links out of a project | autoload paths must stay inside the project, a project’s toolchain choice is taken only when it names an installed PHP or Go. Rename does not follow links out of it |
 
@@ -111,6 +111,15 @@ are recognized by name only: arguments named like one (or holding an address wit
 not stored and are masked in the Debug panel, and a condition or watch comparing such a name with a
 literal is not stored.
 
+### Debugging PHP
+
+Debug File, Listen for Xdebug Connections and the connection check of the Xdebug section listen on a TCP port of
+`127.0.0.1`, only in a trusted project and only until they end. Debug File takes a free port, the other two the port set
+in settings.json (9003 by default). One connection is taken at a time and one that does not speak the protocol of
+Xdebug is refused. The protocol knows no password, so another program on this Mac can pose as the debugged script: it
+then learns the breakpoints with the paths of their files and can show made-up values, output and positions. An
+expression the user evaluates or watches runs as PHP in the stopped script, calls included.
+
 ## Run, tests and Git
 
 Run commands are fixed argument lists without a composed shell string. Composer scripts and tests
@@ -131,7 +140,9 @@ Not built yet, and needs its protection and test when it is: run configurations 
 - Processes start with an argument array (`ToolProcess`), never through a shell with a composed
   string. Shells run only to read the login environment, to relaunch after an update (without user
   data) and, with fixed scripts, to copy the output of `go test` into its report, to pass the
-  questions of `ssh` and their answers through pipes and to end `ssh` with the app.
+  questions of `ssh` and their answers through pipes, to end `ssh` with the app and to hand Git the plan
+  of an interactive rebase. A terminal on a server starts the login shell of the user there, the folder
+  is quoted.
 - Hardened runtime without exceptions (`disable-library-validation`, `allow-jit` and similar are forbidden).
 - Network access only for update checks (can be turned off) and what the user asks for. Git ›
   Remotes… asks the server of a new address with `git ls-remote` before it saves it, and loads

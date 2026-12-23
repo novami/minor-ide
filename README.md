@@ -1,18 +1,28 @@
 # MinorIDE
 
-A native IDE for PHP and Go on macOS, written in Swift. Status: in development, first release 0.1.0 is out.
+A native IDE for PHP and Go on macOS, written in Swift. In active development, see the [changelog](CHANGELOG.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/editor-dark.png">
+  <img src=".github/images/editor-light.png" alt="A PHP class in the editor, the project tree colored by Git and the call hierarchy of a method">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/git-dark.png">
+  <img src=".github/images/git-light.png" alt="Changed files chosen for a commit, compared with the last commit">
+</picture>
 
 ## Features (current)
 
-- Own editor (rope, Core Text rendering, folding, matching brackets and quotes, find and replace, local history)
+- Own editor (rope, Core Text rendering, folding, matching brackets and quotes, find and replace, bookmarks, split view, local history)
 - Go: gopls integration (completion, navigation, hover, diagnostics, rename, formatting)
 - PHP, Latte and NEON highlighting and syntax errors (own lexer and parser, no LSP)
-- PHP intelligence from an own index and type inference: completion, jump to definition, hover, find usages, type and call hierarchy, rename, inline variable, safe delete, unused imports, unknown classes and functions
+- PHP intelligence from an own index and type inference: completion, jump to definition, hover, find usages, type and call hierarchy, rename, extract variable and method, inline variable, change signature, move class, safe delete, unused imports, unknown classes and functions
 - NEON: class names with jump, usages and rename. Latte: tag pairing, warnings for links to unknown presenters, actions and signals, navigation between templates and presenters, typed completion, hover, usages and rename
 - Run menu in trusted projects: the open PHP file or Go package, `go test`, PHPUnit and Nette Tester (all or the open file), Composer install, update and scripts, in terminal tabs. Failed tests listed in the bottom panel with a jump to the line
 - PHPStan in trusted projects with a PHPStan configuration: saved files and, on request, the whole project
 - PHP formatting in trusted projects by DressCode or PHP CS Fixer (the project’s `vendor/bin`, else the one on PATH): ⌥⌘L formats the whole file by the project’s configuration, without one by PSR-12. Without either tool the app applies PSR-12 itself, and Format › Set Up PHP Formatter… installs one with Composer. Format on save (Settings) only with a configuration and only for the files it covers, PHP CS Fixer works on a temporary copy (with PHP in a container in `.minoride/`)
-- Git in trusted projects: changed files with an editable comparison against the last commit, whole files, single changed places or single lines in or out of the commit, untracked files in a group of their own, commit and amend, discard (the current version moves to the Trash), branches (switch, create, pull, merge, rebase, rename, delete), fetch, fast-forward pull, push, push to a chosen remote branch, remotes (add, remove)
+- Git in trusted projects: changed files with an editable comparison against the last commit, whole files, single changed places or single lines in or out of the commit, untracked files in a group of their own, commit and amend, discard (the current version moves to the Trash), branches (switch, create, pull, merge, rebase, rename, delete), fetch, fast-forward pull, push, push to a chosen remote branch, remotes (add, remove), clone, stashes, cherry-pick, interactive rebase, history and blame
 - Docker in trusted projects: the services of the project’s Compose file with their state. Up (with a warning for privileged mode, host sharing, a provider program or paths outside the project, also in a build, asked before Up and Build), stop, restart, down (volumes stay), build, logs and a shell in terminal tabs. All containers (start, stop, restart, remove, logs, shell, processor and memory use) and images (remove), removal only after showing what goes away
 - PHP in a container: File › Toolchains… can choose a service of the Compose file as the project’s PHP, PHP files, PHPUnit, Nette Tester, Composer, PHPStan and the built-in declarations then run through `docker compose exec`, with paths mapped from the service’s mounts (the service has to run and mount the project folder)
 - Go debugger (Delve) in trusted projects: breakpoints with conditions, stepping, variables, watches, goroutines, debugging a test at the cursor
@@ -42,14 +52,14 @@ Tools/l10n.sh generate    # after editing Resources/Localization/en-US.json
 
 The project is an Xcode project with synchronized folders. All build settings are in `Config/*.xcconfig`
 (identity in `App.xcconfig`, version in `Version.xcconfig`). It is built on
-[minor-swift-core](https://github.com/novami/minor-swift-core) (MinorKeychain, MinorUpdater)
+[minor-swift-core](https://github.com/novami/minor-swift-core) (MinorKeychain, MinorUpdater, MinorUI)
 and the [minor-swift-starter](https://github.com/novami/minor-swift-starter) template.
 
 - `App/` — entry point, menus, windows. The workspace window is AppKit, settings and panels are SwiftUI.
 - `Core/` — engine code below the UI: `Text` (rope), `Highlight`, `Editor`, `LSP` (gopls client), `PHP`,
   `Nette` (NEON, Latte), `Project`, `Database`, `Debug`, `Docker`, `Remote`, `Security`, `Localization`, `Support`. Everything except `Editor`
   must not import AppKit. Default actor isolation is MainActor, so these folders are marked `nonisolated`.
-- `Features/` — UI features (editor, project, settings, database).
+- `Features/` — UI features (editor, project, settings, database, terminal).
 - `Tests/` — XCTest. `Resources/` — language files, help book, licenses. `Tools/` — localization and Help book generator, icon script.
 
 Design decisions:
@@ -83,21 +93,20 @@ Design decisions:
 
 ## Roadmap
 
-Done: editor, Go with gopls and Delve, PHP (parser, index, diagnostics, PHPStan, formatting), Nette, Latte and NEON, run and tests, Git, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL with SSH tunnels. Next: manual testing of the first release.
-After the first release: Redis, Node.js tooling, more languages.
+Done: editor, Go with gopls and Delve, PHP (parser, index, diagnostics, PHPStan, formatting), Nette, Latte and NEON, run and tests, Git, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL with SSH tunnels. Later: Redis, Node.js tooling, more languages.
 
 ## Dependencies
 
-- minor-swift-core (`upToNextMinorVersion` from 0.1.1), MIT.
+- minor-swift-core (`upToNextMinorVersion` from 0.2.0), MIT.
 
 Everything else uses Apple system frameworks. PHP and Go tools (PHPStan, DressCode, PHP CS Fixer, Composer, gopls, …) are only run as external programs. A new dependency needs a discussion first.
 
 ## Releases
 
 A tag `X.Y.Z` runs `release.yml`: a check that the tests of the commit passed on `main`, build, Developer ID signing, notarization and a GitHub Release with
-`MinorIDE-X.Y.Z.zip`. **A release fails until these repository secrets exist:** `DEVELOPER_ID_P12`,
-`DEVELOPER_ID_P12_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`. Set `DEVELOPMENT_TEAM` in
-`Config/App.xcconfig` first.
+`MinorIDE-X.Y.Z.zip`. It needs these repository secrets (a fork has to set its own): `DEVELOPER_ID_P12`,
+`DEVELOPER_ID_P12_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, and its own `DEVELOPMENT_TEAM` in
+`Config/App.xcconfig`.
 
 ## License
 
