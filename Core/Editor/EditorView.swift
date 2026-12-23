@@ -258,6 +258,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		let columns = wraps.map { $0.column + 2 } ?? (max(document.maxColumns, companion?.document.maxColumns ?? 0) / 64 + 1) * 64
 		let content = textInset + CGFloat(columns) * ascii.advances[0x20] + newlineWidth
 		let size = NSSize(width: max(0, visible, content), height: max(visibleHeight, textHeight + trailingSpace))
+		defer { hideNeedlessScroller(visible: visible) }
 		guard size != frame.size else { return }
 		let oldWidth = frame.width
 		setFrameSize(size)
@@ -268,6 +269,14 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 			let strip = NSRect(x: oldWidth, y: 0, width: size.width - oldWidth, height: size.height).intersection(visibleRect)
 			if !strip.isEmpty { setNeedsDisplay(strip) }
 		}
+	}
+
+	/// The scroll view shows a scroller while it is laid out narrower than the text for a moment,
+	/// and hides it only when asked again.
+	private func hideNeedlessScroller(visible: CGFloat) {
+		guard let scroll = enclosingScrollView, scroll.autohidesScrollers, scroll.horizontalScroller?.isHidden == false,
+		      visible > 0, frame.width <= visible else { return }
+		scroll.reflectScrolledClipView(scroll.contentView)
 	}
 
 	/// Height of the rows, with an empty one below them.

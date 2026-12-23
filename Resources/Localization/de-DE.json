@@ -740,7 +740,9 @@
 		"moveClass": "Klasse verschieben…",
 		"changeSignature": "Signatur ändern…",
 		"inlineVariable": "Variable inline einsetzen",
-		"safeDelete": "Sicher löschen…"
+		"safeDelete": "Sicher löschen…",
+		"showNextTab": "Nächsten Tab einblenden",
+		"showPreviousTab": "Vorherigen Tab einblenden"
 	},
 	"navigation": {
 		"showAllUsages": {

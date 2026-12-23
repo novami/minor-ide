@@ -824,7 +824,9 @@
 		"moveClass": "Move Class…",
 		"changeSignature": "Change Signature…",
 		"inlineVariable": "Inline Variable",
-		"safeDelete": "Safe Delete…"
+		"safeDelete": "Safe Delete…",
+		"showNextTab": "Show Next Tab",
+		"showPreviousTab": "Show Previous Tab"
 	},
 	"navigation": {
 		"showAllUsages": {

@@ -1,28 +1,13 @@
 import AppKit
 
-/// Window whose File › Close (⌘W) closes the focused split pane before the window.
+/// Window whose File › Close (⌘W) closes the focused split pane, then the tab, before the window.
 final class EditorWindow: NSWindow {
-	/// Returns true when it closed a pane instead of the window.
-	var closesPane: (() -> Bool)?
-
-	/// The system's tab bar comes as an accessory of the title bar. `FileTabStrip` shows the tabs instead.
-	override func addTitlebarAccessoryViewController(_ controller: NSTitlebarAccessoryViewController) {
-		super.addTitlebarAccessoryViewController(controller)
-		hideTabBar(controller)
-	}
-
-	override func insertTitlebarAccessoryViewController(_ controller: NSTitlebarAccessoryViewController, at index: Int) {
-		super.insertTitlebarAccessoryViewController(controller, at: index)
-		hideTabBar(controller)
-	}
-
-	private func hideTabBar(_ controller: NSTitlebarAccessoryViewController) {
-		if controller.layoutAttribute == .bottom { controller.isHidden = true }
-	}
+	/// Returns true when it closed a pane or a tab instead of the window.
+	var closesTab: (() -> Bool)?
 
 	override func performClose(_ sender: Any?) {
-		// The close button closes the window. Only the menu item (⌘W) closes a pane.
-		if sender is NSMenuItem, closesPane?() == true { return }
+		// The close button closes the window. Only the menu item (⌘W) closes a pane or a tab.
+		if sender is NSMenuItem, closesTab?() == true { return }
 		super.performClose(sender)
 	}
 
@@ -34,11 +19,6 @@ final class EditorWindow: NSWindow {
 		default: super.otherMouseDown(with: event)
 		}
 	}
-}
-
-extension NSWindow {
-	/// On screen, not behind another tab of its group.
-	var isFrontTab: Bool { isVisible && (tabGroup?.selectedWindow ?? self) === self }
 }
 
 /// One part of a window's editor: a file's editor with the bar for changes on disk above it.
@@ -148,7 +128,7 @@ extension DocumentWindow {
 
 	private func showPane(_ pane: EditorPane) {
 		window.makeFirstResponder(pane.editor)
-		if let url = pane.document.url { sidebar?.reveal(url) }
+		if let url = pane.document.url { shell.sidebar?.reveal(url) }
 	}
 
 	private func makePane(_ doc: FileDocument) -> EditorPane {
@@ -327,7 +307,7 @@ extension DocumentWindow {
 			signatureHelp?.textOrCaretsChanged()
 			hover?.textOrCaretsChanged()
 			guard let self, editor === find.editor else { return }
-			statusBar.setNeedsUpdate()
+			if isInFront { shell.statusBar.setNeedsUpdate() }
 		}
 		updateBanner(pane)
 	}

@@ -741,7 +741,9 @@
 		"moveClass": "Déplacer la classe…",
 		"changeSignature": "Modifier la signature…",
 		"inlineVariable": "Intégrer la variable",
-		"safeDelete": "Supprimer en toute sécurité…"
+		"safeDelete": "Supprimer en toute sécurité…",
+		"showNextTab": "Afficher l’onglet suivant",
+		"showPreviousTab": "Afficher l’onglet précédent"
 	},
 	"navigation": {
 		"showAllUsages": {

@@ -740,7 +740,9 @@
 		"moveClass": "Mover clase…",
 		"changeSignature": "Cambiar firma…",
 		"inlineVariable": "Integrar variable",
-		"safeDelete": "Eliminar de forma segura…"
+		"safeDelete": "Eliminar de forma segura…",
+		"showNextTab": "Mostrar pestaña siguiente",
+		"showPreviousTab": "Mostrar pestaña anterior"
 	},
 	"navigation": {
 		"showAllUsages": {

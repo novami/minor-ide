@@ -12,7 +12,6 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 	var onOpenInSplit: ((URL) -> Void)?
 	/// A file or folder was renamed (open windows follow it).
 	var onMoved: ((URL, URL) -> Void)?
-	private var restoring = false
 	/// What the source list keeps left and right of its column.
 	private static let margin: CGFloat = 40
 
@@ -43,54 +42,13 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 		project.fileKinds.onChange.append { [weak self] in self?.updateColors() }
 		NotificationCenter.default.addObserver(self, selector: #selector(updateColors), name: .fileTabsDidChange, object: nil)
 		installMenu()
-		restoreExpansion()
-		contentView.postsBoundsChangedNotifications = true
-		NotificationCenter.default.addObserver(self, selector: #selector(scrolled(_:)),
-		                                       name: NSView.boundsDidChangeNotification, object: contentView)
-	}
-
-	@objc private func scrolled(_ notification: Notification) {
-		if window?.isFrontTab == true { project.treeScroll = contentView.bounds.origin }
-	}
-
-	/// Expands and scrolls the tree as it was in the tab in front before this one.
-	func matchLastTab() {
-		restoring = true
-		syncExpansion(of: project.root, expanded: !project.rootCollapsed)
-		restoring = false
+		outline.reloadData()
+		outline.expandItem(project.root) // the single top row
 		updateWidth()
-		guard let origin = project.treeScroll, origin != contentView.bounds.origin else { return }
-		contentView.scroll(to: contentView.constrainBoundsRect(NSRect(origin: origin, size: contentView.bounds.size)).origin)
-		reflectScrolledClipView(contentView)
-	}
-
-	private func syncExpansion(of node: FileNode, expanded: Bool) {
-		if outline.isItemExpanded(node) != expanded {
-			if expanded { outline.expandItem(node) } else { outline.collapseItem(node) }
-		}
-		guard expanded else { return }
-		for child in node.children where child.isDirectory { syncExpansion(of: child, expanded: project.expanded.contains(child.url)) }
 	}
 
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("not supported") }
-
-	/// Expands the folders other tabs had open. The project folder is the single top row,
-	/// expanded unless the user collapsed it.
-	func restoreExpansion() {
-		restoring = true
-		defer { restoring = false }
-		func expand(_ node: FileNode) {
-			for child in node.children where child.isDirectory && project.expanded.contains(child.url) {
-				outline.expandItem(child)
-				expand(child)
-			}
-		}
-		outline.reloadData()
-		if !project.rootCollapsed { outline.expandItem(project.root) }
-		expand(project.root)
-		updateWidth()
-	}
 
 	/// The files changed since the last commit have the colours of the Git section, their folders a dot.
 	/// Names ignored by Git or left out of the search are dimmed.
@@ -135,7 +93,7 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 
 	/// Makes the column as wide as the longest visible name, or as the sidebar when that is wider.
 	private func updateWidth() {
-		guard !restoring, let column = outline.tableColumns.first else { return }
+		guard let column = outline.tableColumns.first else { return }
 		var widest: CGFloat = 0
 		for row in 0..<outline.numberOfRows {
 			guard let node = outline.item(atRow: row) as? FileNode else { continue }
@@ -244,17 +202,8 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 		return cell
 	}
 
-	func outlineViewItemDidExpand(_ notification: Notification) {
-		updateWidth()
-		guard !restoring, let node = notification.userInfo?["NSObject"] as? FileNode else { return }
-		if node === project.root { project.rootCollapsed = false } else { project.expanded.insert(node.url) }
-	}
-
-	func outlineViewItemDidCollapse(_ notification: Notification) {
-		updateWidth()
-		guard !restoring, let node = notification.userInfo?["NSObject"] as? FileNode else { return }
-		if node === project.root { project.rootCollapsed = true } else { project.expanded.remove(node.url) }
-	}
+	func outlineViewItemDidExpand(_ notification: Notification) { updateWidth() }
+	func outlineViewItemDidCollapse(_ notification: Notification) { updateWidth() }
 }
 
 final class TreeCell: NSTableCellView {

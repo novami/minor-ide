@@ -50,7 +50,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	}
 
 	func applicationDidFinishLaunching(_ notification: Notification) {
-		observeFrontTabs()
 		NSApp.mainMenu = MainMenu.build(target: self)
 		let args = CommandLine.arguments.dropFirst()
 		WindowFrameKeeper.enabled = !utilityMode
@@ -58,6 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 #if DEBUG
 		if runUtility(args) { return }
 #endif
+		NSWindow.allowsAutomaticWindowTabbing = false // the tabs are the window's own (FileTabStrip)
 		Self.loadEditorSettings()
 		if !utilityMode { installSearchEverywhereGesture() }
 		if !utilityMode { AppUpdates.updater.startAutomaticChecks() }
@@ -127,8 +127,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		let project = projects.filter { $0.contains(url) }.max { $0.url.path.count < $1.url.path.count } ?? origin
 			?? RemoteCopy(at: url).flatMap { copy in projects.first { $0.url.path == copy.project } }
 		if let project, !project.contains(url), RemoteCopy(at: url) == nil { project.languageServers.adopt(url) }
-		let doc = DocumentWindow(document: file, project: project)
-		if let project { addTab(doc, in: project) } else { add(doc) }
+		if let project { addTab(file, in: project) } else { addLoose(file) }
 		if RemoteCopy(at: url) == nil { NSDocumentController.shared.noteNewRecentDocumentURL(url) }
 	}
 
@@ -241,8 +240,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	/// is opened, which then replaces it.
 	func openProject(_ url: URL) {
 		let root = url.standardizedFileURL
-		if let doc = documents.first(where: { $0.project?.url == root }) {
-			doc.show()
+		if let shell = documents.first(where: { $0.project?.url == root })?.shell {
+			shell.show()
 			return
 		}
 		let project = Project(root: root)
@@ -272,12 +271,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	private func observeFocusForAutoSave() {
 		let center = NotificationCenter.default
 		center.addObserver(forName: NSWindow.didResignKeyNotification, object: nil, queue: .main) { [weak self] note in
-			// A sheet taking focus (Save changes?) must not save before the user answers.
 			guard let window = note.object as? NSWindow else { return }
 			let id = ObjectIdentifier(window)
 			MainActor.assumeIsolated {
-				guard let self, Self.autoSaveEnabled, window.attachedSheet == nil else { return }
-				self.documents.first { ObjectIdentifier($0.window) == id }?.documents.forEach { $0.autoSave() }
+				guard let tab = self?.documents.first(where: { ObjectIdentifier($0.window) == id })?.shell.current else { return }
+				self?.autoSave(tab)
 			}
 		}
 		center.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { _ in
@@ -286,6 +284,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 				FileDocument.all.forEach { $0.autoSave() }
 			}
 		}
+	}
+
+	/// The user leaves `tab`. A sheet taking the focus (Save changes?) must not save before the answer.
+	func autoSave(_ tab: DocumentWindow) {
+		guard Self.autoSaveEnabled, tab.window.attachedSheet == nil else { return }
+		tab.documents.forEach { $0.autoSave() }
 	}
 
 	/// Settings every editor shares (settings.json in Application Support).
@@ -336,41 +340,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	func newQuery(in project: Project, text: String = "") {
 		let file = FileDocument(text: text)
 		file.text.language = .sql
-		addTab(DocumentWindow(document: file, project: project), in: project)
+		addTab(file, in: project)
 	}
 
-	/// Adds a file's window as a tab of the project's window group.
-	/// The Window menu and the menu of the Dock icon list a project once, with the file of its tab
-	/// in front. Every tab is a window, so a project with many files would push the others out.
-	private func listFrontTabsOnly() {
-		for window in documents.lazy.filter({ $0.project != nil }).map(\.window) {
-			let isBehind = (window.tabGroup?.selectedWindow ?? window) !== window
-			if window.isExcludedFromWindowsMenu != isBehind { window.isExcludedFromWindowsMenu = isBehind }
+	/// Opens a file as a tab of the project's window, after the tab in front.
+	private func addTab(_ file: FileDocument, in project: Project) {
+		guard let shell = documents.last(where: { $0.project === project })?.shell else {
+			return add(DocumentWindow(document: file, project: project))
 		}
-	}
-
-	/// Once the tab groups have settled.
-	private func observeFrontTabs() {
-		for name in [.fileTabsDidChange, NSWindow.didBecomeKeyNotification, NSWindow.willCloseNotification] {
-			NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
-				DispatchQueue.main.async { [weak self] in self?.listFrontTabsOnly() }
-			}
-		}
-	}
-
-	private func addTab(_ doc: DocumentWindow, in project: Project) {
-		let host = documents.first { $0.project === project && $0.window.isKeyWindow }
-			?? documents.last { $0.project === project }
-		guard let host else { return add(doc) }
-		documents.append(doc)
-		observeClose(doc)
-		host.window.addTabbedWindow(doc.window, ordered: .above)
-		doc.showAsTab()
+		let front = shell.current
+		addTab(file, to: shell)
 		// The empty editor a project opens with gives way to the first file.
-		if host.panes.count == 1 && host.url == nil && !host.document.isEdited && host.editor.rope.isEmpty {
-			host.window.close()
-			doc.finishFirstFrame()
+		if let front, front.panes.count == 1, front.url == nil, !front.document.isEdited, front.editor.rope.isEmpty { shell.remove(front) }
+	}
+
+	private func addTab(_ file: FileDocument, to shell: WorkspaceWindow) {
+		let tab = DocumentWindow(document: file, project: shell.project, in: shell)
+		documents.append(tab)
+		observeClose(tab)
+		tab.show()
+	}
+
+	/// A file outside projects has a window of its own, a tab only when the system prefers tabs.
+	private func addLoose(_ file: FileDocument) {
+		let shell = documents.last { $0.project == nil && $0.window.isVisible }?.shell
+		let prefersTabs = switch NSWindow.userTabbingPreference {
+		case .always: true
+		case .inFullScreen: shell?.window.styleMask.contains(.fullScreen) == true
+		default: false
 		}
+		guard prefersTabs, let shell else { return add(DocumentWindow(document: file)) }
+		addTab(file, to: shell)
+		watchLooseFiles()
 	}
 
 	private func add(_ doc: DocumentWindow) {
@@ -385,25 +386,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	}
 
 	private func observeClose(_ doc: DocumentWindow) {
-		NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: doc.window, queue: .main) { [weak self, weak doc] _ in
-			MainActor.assumeIsolated {
-				guard let self else { return }
-				let project = doc?.project
-				if let url = doc?.url { self.closedFiles.append(url) }
-				self.documents.removeAll { $0 === doc }
-				if project == nil { self.watchLooseFiles() }
-				if let project { self.lastClosed = Session.Window(project: project.url.path, file: doc?.url?.path) }
-				// The last window of a project closes the project (stops watching its files).
-				if let project, !self.documents.contains(where: { $0.project === project }) {
-					project.close()
-					self.projects.removeAll { $0 === project }
-				}
-			}
+		doc.onClosed = { [weak self, weak doc] in
+			guard let self, let doc else { return }
+			let project = doc.project
+			if let url = doc.url { closedFiles.append(url) }
+			documents.removeAll { $0 === doc }
+			guard let project else { return watchLooseFiles() }
+			lastClosed = Session.Window(project: project.url.path, file: doc.url?.path)
+			// The last tab of a project closes the project (stops watching its files).
+			guard !documents.contains(where: { $0.project === project }) else { return }
+			project.close()
+			projects.removeAll { $0 === project }
 		}
 	}
 
 	private var current: DocumentWindow? {
-		documents.first { $0.window == NSApp.keyWindow } ?? documents.last
+		(documents.first { $0.window == NSApp.keyWindow } ?? documents.last)?.shell.current
 	}
 
 	// MARK: Menu actions

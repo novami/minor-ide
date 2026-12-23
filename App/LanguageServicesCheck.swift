@@ -99,7 +99,7 @@ extension LanguageServices {
 		editor.setSelections(SelectionSet(caret: 0))
 		stdWindow?.navigateBack(nil)
 		print("back from the standard library:", stdWindow != nil && editor.caret == before,
-		      "tab in front:", editor.window.map { $0.tabGroup?.selectedWindow === $0 } ?? false)
+		      "tab in front:", editor.window?.isKeyWindow == true)
 		editor.undo(nil)
 		// Documentation under the resting mouse, then parameter info while typing a call.
 		let e6 = editor.rope.byteCount

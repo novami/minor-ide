@@ -6,7 +6,7 @@ extension DocumentWindow {
 	func chooseLanguage(_ language: SyntaxLanguage?) {
 		guard let url = document.url else {
 			document.text.language = language
-			statusBar.update()
+			shell.statusBar.update()
 			return
 		}
 		let fileExtension = LanguageChoices.fileExtension(url.path)
