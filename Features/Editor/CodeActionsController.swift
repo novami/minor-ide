@@ -92,6 +92,8 @@ final class CodeActionController {
 	/// Inline Variable and Safe Delete in PHP files.
 	var localInline: (() -> LocalInline?)?
 	var localDeletion: (() -> LocalDeletion?)?
+	/// Extract Constant, Property and Parameter in PHP files.
+	var localIntroduce: (() -> LocalIntroduce?)?
 	/// Lists places in the Usages panel.
 	var showUsages: ((String, @escaping @MainActor () async -> [NavigationTarget]?) -> Void)?
 	var canShowActions: Bool { endpoint()?.server.supportsCodeActions == true || localActions?() != nil }
@@ -331,7 +333,7 @@ final class CodeActionController {
 		}
 	}
 
-	private func rename(with local: @escaping LocalRename) {
+	func rename(with local: @escaping LocalRename) {
 		guard let editor, renameSheet == nil else { return NSSound.beep() }
 		let rope = editor.rope, caret = editor.caret, version = editor.document.version
 		generation += 1
@@ -390,6 +392,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	private let remarks = NSTextField(wrappingLabelWithString: "")
 	private let original: String
 	private let allowsEmpty: Bool
+	private let isProposal: Bool
 	private let hint: String
 	private let root: URL?
 	private let compute: @MainActor (String) async throws -> WorkspaceEdit?
@@ -410,11 +413,14 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		let field: String
 		/// Whether an empty field is a valid answer.
 		var allowsEmpty = false
+		/// Whether what the field holds at first already is an answer, as the proposed name of something new.
+		var isProposal = false
 	}
 
 	init(name: String, root: URL?, style: Style? = nil, compute: @escaping @MainActor (String) async throws -> WorkspaceEdit?) {
 		original = style?.field ?? name
 		allowsEmpty = style?.allowsEmpty ?? false
+		isProposal = style?.isProposal ?? false
 		hint = style?.hint ?? Strings.codeActions.typeNewName
 		self.root = root
 		self.compute = compute
@@ -487,6 +493,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		panel.makeFirstResponder(field)
 		field.currentEditor()?.selectAll(nil)
 		status.stringValue = hint
+		if isProposal { refresh() }
 	}
 
 	// MARK: Preview
@@ -511,7 +518,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		renameButton.isEnabled = false
 		remarks.isHidden = true
 		let name = field.stringValue.trimmingCharacters(in: .whitespaces)
-		guard allowsEmpty || !name.isEmpty, name != original else {
+		guard allowsEmpty || !name.isEmpty, isProposal || name != original else {
 			show([], status: hint)
 			return
 		}
@@ -576,6 +583,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 			cell.identifier = id
 			let text = NSTextField(labelWithString: "")
 			text.lineBreakMode = .byTruncatingTail
+			text.maximumNumberOfLines = 1
 			text.translatesAutoresizingMaskIntoConstraints = false
 			cell.addSubview(text)
 			cell.textField = text
@@ -608,6 +616,10 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		}
 		text.append(NSAttributedString(string: String(decoding: bytes[min(at, bytes.count)...], as: UTF8.self),
 		                               attributes: [.font: mono, .foregroundColor: NSColor.labelColor]))
+		// Text with attributes wraps by its own style, whatever the field says.
+		let style = NSMutableParagraphStyle()
+		style.lineBreakMode = .byTruncatingTail
+		text.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: text.length))
 		cell.textField?.attributedStringValue = text
 		return cell
 	}

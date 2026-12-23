@@ -159,7 +159,8 @@ nonisolated public struct FuzzyPath: Sendable {
 	public init(_ path: String) {
 		self.path = path
 		bytes = Array(path.utf8)
-		lower = bytes.map { $0 >= 0x41 && $0 <= 0x5A ? $0 + 32 : $0 }
+		// Most paths have no capitals and keep their bytes once.
+		lower = bytes.contains { $0 >= 0x41 && $0 <= 0x5A } ? bytes.map { $0 >= 0x41 && $0 <= 0x5A ? $0 + 32 : $0 } : bytes
 		nameStart = (bytes.lastIndex(of: UInt8(ascii: "/")) ?? -1) + 1
 	}
 }

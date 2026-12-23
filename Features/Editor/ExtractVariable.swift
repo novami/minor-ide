@@ -1,6 +1,6 @@
 import AppKit
 
-extension PHPExtractVariable.Refusal {
+nonisolated extension PHPExtractVariable.Refusal {
 	var message: String {
 		switch self {
 		case .noExpression: Strings.refactor.extractNoExpression

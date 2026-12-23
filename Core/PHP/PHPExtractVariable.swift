@@ -33,14 +33,13 @@ nonisolated public struct PHPExtractVariable: Sendable {
 	private let used: Set<String>
 
 	public static func prepare(source: [UInt8], selection: Range<Int>) throws -> PHPExtractVariable {
-		var from = selection.lowerBound, to = selection.upperBound
-		guard from >= 0, to <= source.count, from < to else { throw Refusal.noExpression }
-		while from < to, isSpace(source[from]) { from += 1 }
-		while to > from, isSpace(source[to - 1]) { to -= 1 }
-		guard from < to else { throw Refusal.noExpression }
+		let range = trimmed(selection, in: source)
+		guard !range.isEmpty else { throw Refusal.noExpression }
 		let tree = PHPParser.parse(source)
 		let walk = Walk(tree)
-		guard let target = walk.expression(at: from..<to) else { throw Refusal.noExpression }
+		guard let target = walk.expression(at: range) else { throw Refusal.noExpression }
+		// `&$a` is no value but a link to the variable.
+		if source[range.lowerBound] == UInt8(ascii: "&") { throw Refusal.notExtractable }
 		let statement = try walk.statement(holding: target)
 		// A broken statement may have been read differently than written.
 		let around = walk.span(statement)
@@ -62,8 +61,8 @@ nonisolated public struct PHPExtractVariable: Sendable {
 			? newline + String(decoding: indent, as: UTF8.self) : " "
 		let used = walk.variables(in: walk.scope(of: target))
 		return PHPExtractVariable(
-			expression: from..<to, suggestedName: walk.suggestion(for: target, avoiding: used),
-			statementStart: start, separator: separator, text: String(decoding: source[from..<to], as: UTF8.self), used: used)
+			expression: range, suggestedName: walk.suggestion(for: target, avoiding: used),
+			statementStart: start, separator: separator, text: String(decoding: source[range], as: UTF8.self), used: used)
 	}
 
 	/// The edits in file order. `name` may start with `$`.
@@ -71,11 +70,25 @@ nonisolated public struct PHPExtractVariable: Sendable {
 		let bare = name.hasPrefix("$") ? String(name.dropFirst()) : name
 		guard Self.isValid(bare), bare != "this" else { throw Refusal.invalidName }
 		guard !used.contains(bare) else { throw Refusal.taken }
-		let assignment = "$\(bare) = \(text);\(separator)"
+		return edits(assigningTo: "$" + bare, with: "=")
+	}
+
+	/// The edits with the value kept in `place`, a variable or a property.
+	func edits(assigningTo place: String, with op: String) -> [(Range<Int>, String)] {
+		let assignment = "\(place) \(op) \(text);\(separator)"
 		if statementStart == expression.lowerBound {
-			return [(expression, assignment + "$" + bare)]
+			return [(expression, assignment + place)]
 		}
-		return [(statementStart..<statementStart, assignment), (expression, "$" + bare)]
+		return [(statementStart..<statementStart, assignment), (expression, place)]
+	}
+
+	/// The selection without the spaces around it, empty when it is not in the text.
+	static func trimmed(_ selection: Range<Int>, in source: [UInt8]) -> Range<Int> {
+		var from = selection.lowerBound, to = selection.upperBound
+		guard from >= 0, to <= source.count else { return 0..<0 }
+		while from < to, isSpace(source[from]) { from += 1 }
+		while to > from, isSpace(source[to - 1]) { to -= 1 }
+		return from..<to
 	}
 
 	static func isValid(_ name: String) -> Bool {

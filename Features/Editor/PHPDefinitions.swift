@@ -23,6 +23,13 @@ typealias LocalQuickActions = @MainActor (Int, Rope) async -> [PHPQuickActions.A
 /// The changes that put the value of the variable at a byte offset in its place.
 typealias LocalInline = @MainActor (Int, Rope) async throws -> [(range: Range<Int>, text: String)]
 
+/// Moves the selected expression of a file's current text into something new.
+struct LocalIntroduce {
+	/// A constant or property, which changes only this file.
+	let member: @MainActor (PHPIntroduce.Kind, Range<Int>, Rope) async throws -> PHPIntroduce
+	let parameter: @MainActor (Range<Int>, Rope) async throws -> PreparedRename
+}
+
 /// A declaration about to be deleted, and what may still use it.
 struct PreparedDeletion {
 	let plan: PHPSafeDelete
@@ -153,6 +160,30 @@ extension Project {
 					}.edits
 				}
 			}.value
+		}
+	}
+
+	/// Extract Constant, Property and Parameter in a PHP file of this project.
+	func phpIntroduce(for doc: FileDocument) -> LocalIntroduce? {
+		guard let context = phpContext(for: doc) else { return nil }
+		return LocalIntroduce { kind, selection, rope in
+			_ = await context.referencingFiles() // the index is complete then
+			let query = context.query()
+			return try await Task.detached(priority: .userInitiated) {
+				try PHPQuery.explaining { try query.introduce(kind, selection, in: rope) }
+			}.value
+		} parameter: { selection, rope in
+			let refactoring = context.refactoring {
+				try $0.introduceParameter(selection, at: $1, in: $2, files: $3)
+			} edit: {
+				try $0.edit($1.change, named: $2, introducing: $1.plan)
+			} sheet: { prepared in
+				(prepared.plan.suggestedName, RenameSheet.Style(
+					title: Strings.menu.extractParameter.replacingOccurrences(of: "…", with: ""), label: Strings.refactor.introduceParameterName,
+					hint: Strings.refactor.introduceParameterHint, button: Strings.refactor.changeSignatureButton,
+					field: "$" + prepared.plan.suggestedName, isProposal: true))
+			}
+			return try await refactoring(selection.lowerBound, rope)
 		}
 	}
 
@@ -534,8 +565,26 @@ nonisolated private struct PHPQuery: Sendable {
 		return (change, texts.kept(where: change.paths.contains))
 	}
 
+	func introduce(_ kind: PHPIntroduce.Kind, _ selection: Range<Int>, in rope: Rope) throws -> PHPIntroduce {
+		try PHPIntroduce.prepare(kind, source: rope.allBytes, selection: selection, path: path, index: index) { source(of: $0, asked: rope) }
+	}
+
+	func introduceParameter(_ selection: Range<Int>, at offset: Int, in rope: Rope,
+	                        files: [String]) throws -> (plan: PHPIntroduce, change: (change: PHPChangeSignature, texts: [String: Rope])) {
+		let plan = try introduce(.parameter, selection, in: rope)
+		return (plan, try changeSignature(at: plan.function ?? offset, in: rope, files: files))
+	}
+
+	func edit(_ prepared: (change: PHPChangeSignature, texts: [String: Rope]), named name: String,
+	          introducing plan: PHPIntroduce) throws -> WorkspaceEdit {
+		edit(prepared, by: try plan.edits(name: name, with: prepared.change))
+	}
+
 	func edit(_ prepared: (change: PHPChangeSignature, texts: [String: Rope]), to list: String) throws -> WorkspaceEdit {
-		let plan = try prepared.change.plan(to: list)
+		edit(prepared, by: try prepared.change.plan(to: list))
+	}
+
+	private func edit(_ prepared: (change: PHPChangeSignature, texts: [String: Rope]), by plan: PHPChangeSignature.Plan) -> WorkspaceEdit {
 		let files = plan.edits.sorted { $0.key < $1.key }.compactMap { file, edits -> WorkspaceEdit.FileEdit? in
 			guard let text = prepared.texts[file] else { return nil }
 			let list = edits.map {
@@ -580,6 +629,25 @@ nonisolated extension PHPInlineVariable.Refusal: PHPRefusal {
 		case .order: Strings.refactor.inlineOrder
 		case .unused: Strings.refactor.inlineUnused
 		case .comment: Strings.refactor.inlineComment
+		}
+	}
+}
+
+nonisolated extension PHPExtractVariable.Refusal: PHPRefusal {}
+
+nonisolated extension PHPIntroduce.Refusal: PHPRefusal {
+	var message: String {
+		switch self {
+		case .notConstant: Strings.refactor.introduceNotConstant
+		case .notInClass: Strings.refactor.introduceNotInClass
+		case .notInFunction: Strings.refactor.introduceNotInFunction
+		case .noProperties: Strings.refactor.introduceNoProperties
+		case .noTraitConstants: Strings.refactor.introduceNoTraitConstants
+		case .notReplaceable: Strings.refactor.introduceNotReplaceable
+		case .loop: Strings.refactor.extractLoop
+		case .insideClosure: Strings.refactor.introduceInsideClosure
+		case .invalidName: Strings.refactor.introduceInvalidName
+		case .taken: Strings.refactor.introduceTaken
 		}
 	}
 }

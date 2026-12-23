@@ -99,6 +99,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 	}
 
 	public let name: String
+	/// The asked file.
+	let path: String
 	public let parameters: [Parameter]
 	/// The parameters as one line.
 	public var list: String { parameters.map(\.text).joined(separator: ", ") }
@@ -301,7 +303,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		if declared.contains(where: { $0.map(\.name) != parameters.map(\.name) }) { throw Refusal.differs }
 		// PHP rejects a repeated name and the calls could not be matched to it.
 		if Set(parameters.map(\.name)).count != parameters.count { throw Refusal.unsupported }
-		return PHPChangeSignature(name: PHPDefinition.short(first.symbol.name), parameters: parameters, uncertain: uncertain,
+		return PHPChangeSignature(name: PHPDefinition.short(first.symbol.name), path: path, parameters: parameters, uncertain: uncertain,
 		                          byName: byName, checks: checks,
 		                          sites: sites, used: used, opaque: opaque, readsArguments: readsArguments)
 	}

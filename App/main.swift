@@ -50,7 +50,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	}
 
 	func applicationDidFinishLaunching(_ notification: Notification) {
-		NSApp.mainMenu = MainMenu.build(target: self)
+		let menu = MainMenu.build(target: self)
+		NSApp.mainMenu = menu
+		MenuIcons.applyWhenOpened(menu)
 		let args = CommandLine.arguments.dropFirst()
 		WindowFrameKeeper.enabled = !utilityMode
 		if utilityMode { setvbuf(stdout, nil, _IOLBF, 0) } // results survive even if the run is killed

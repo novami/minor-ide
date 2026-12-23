@@ -226,6 +226,7 @@
 			"title": "Refaktoryzacja PHP",
 			"p1": "Menu <b>Refaktoryzacja</b> zmienia kod PHP bez zmiany jego działania. Gdy nie można tego zagwarantować, MinorIDE podaje powód i zostawia kod bez zmian. Zmianę nazwy i szybkie akcje opisuje strona <a href=\"projects.html\">Pliki i projekty</a>.",
 			"li1": "<b>Wyodrębnij metodę…</b> (⌥⌘M) przenosi zaznaczone instrukcje do nowej metody, a <b>Wyodrębnij zmienną…</b> (⌥⌘V) zaznaczone wyrażenie do zmiennej.",
+			"liValue": "<b>Wyodrębnij stałą…</b> (⌥⌘C) nadaje zaznaczonej wartości nazwę w klasie, na życzenie wszędzie, gdzie klasa ma tę samą wartość. <b>Wyodrębnij właściwość…</b> (⌥⌘F) przechowuje zaznaczone wyrażenie we właściwości. <b>Wyodrębnij parametr…</b> (⌥⌘P) robi z niego parametr funkcji z wartością domyślną, więc wywołania pozostają bez zmian, i najpierw pokazuje zmiany.",
 			"li2": "<b>Wstaw wartość zmiennej</b> (⌥⌘N) robi odwrotnie: wstawia wartość tam, gdzie używana jest zmienna.",
 			"li3": "<b>Zmień sygnaturę…</b> zmienia parametry funkcji lub metody i jej wywołania. <b>Przenieś klasę…</b> przenosi klasę do innej przestrzeni nazw, razem z plikiem i importami. Oba polecenia najpierw pokazują zmiany.",
 			"li4": "<b>Usuń bezpiecznie…</b> przed usunięciem deklaracji szuka miejsc, które jej używają. Nazw składanych w trakcie działania programu nie da się znaleźć."
@@ -406,6 +407,8 @@
 		"row38Shortcut": "⌥⌘L",
 		"row39Action": "Wyodrębnij metodę…, Wyodrębnij zmienną…, Wstaw wartość zmiennej",
 		"row39Shortcut": "⌥⌘M, ⌥⌘V, ⌥⌘N",
+		"row43Action": "Wyodrębnij stałą…, Wyodrębnij właściwość…, Wyodrębnij parametr…",
+		"row43Shortcut": "⌥⌘C, ⌥⌘F, ⌥⌘P",
 		"row40Action": "Hierarchia typów, Hierarchia wywołań",
 		"row40Shortcut": "⌃H, ⌃⌥H",
 		"row41Action": "Uruchom testy, Testuj ten plik, Uruchom ponownie",

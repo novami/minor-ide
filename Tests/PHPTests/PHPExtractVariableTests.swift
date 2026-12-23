@@ -54,6 +54,7 @@ final class PHPExtractVariableTests: XCTestCase {
 		XCTAssertEqual(refusal("<?php\necho ^($i = 1) + 2~;\n"), .sideEffects)
 		XCTAssertEqual(refusal("<?php\necho \"a ^$b->c~ d\";\n"), .inString)
 		XCTAssertEqual(refusal("<?php\necho ^$a~ + 1;\n"), .noExpression)
+		XCTAssertEqual(refusal("<?php\n$f = function () use (^&$a~) {};\n"), .notExtractable)
 	}
 
 	func testAcceptsOnceEvaluatedParts() throws {

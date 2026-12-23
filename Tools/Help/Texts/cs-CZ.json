@@ -226,6 +226,7 @@
 			"title": "Refaktory PHP",
 			"p1": "Nabídka <b>Refaktorovat</b> upraví kód PHP, aniž by změnila, co dělá. Když to nejde zaručit, MinorIDE řekne proč a kód nechá být. Přejmenování a rychlé akce popisuje stránka <a href=\"projects.html\">Soubory a projekty</a>.",
 			"li1": "<b>Extrahovat metodu…</b> (⌥⌘M) přesune vybrané příkazy do nové metody, <b>Extrahovat proměnnou…</b> (⌥⌘V) vybraný výraz do proměnné.",
+			"liValue": "<b>Extrahovat konstantu…</b> (⌥⌘C) pojmenuje vybranou hodnotu ve třídě, na přání všude, kde třída stejnou hodnotu má. <b>Extrahovat vlastnost…</b> (⌥⌘F) uloží vybraný výraz do vlastnosti. <b>Extrahovat parametr…</b> (⌥⌘P) z něj udělá parametr funkce s výchozí hodnotou, takže volání zůstanou beze změny, a změny nejdřív ukáže.",
 			"li2": "<b>Vložit hodnotu proměnné</b> (⌥⌘N) udělá opak: vloží hodnotu tam, kde se proměnná používá.",
 			"li3": "<b>Změnit signaturu…</b> upraví parametry funkce nebo metody i její volání. <b>Přesunout třídu…</b> přesune třídu do jiného jmenného prostoru, i se souborem a importy. Oba příkazy změny nejdřív ukážou.",
 			"li4": "<b>Bezpečně smazat…</b> před smazáním deklarace vyhledá místa, která ji používají. Názvy složené až za běhu programu najít nejde."
@@ -406,6 +407,8 @@
 		"row38Shortcut": "⌥⌘L",
 		"row39Action": "Extrahovat metodu…, Extrahovat proměnnou…, Vložit hodnotu proměnné",
 		"row39Shortcut": "⌥⌘M, ⌥⌘V, ⌥⌘N",
+		"row43Action": "Extrahovat konstantu…, Extrahovat vlastnost…, Extrahovat parametr…",
+		"row43Shortcut": "⌥⌘C, ⌥⌘F, ⌥⌘P",
 		"row40Action": "Hierarchie typů, Hierarchie volání",
 		"row40Shortcut": "⌃H, ⌃⌥H",
 		"row41Action": "Spustit testy, Testovat tento soubor, Spustit znovu",
