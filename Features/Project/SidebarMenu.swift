@@ -59,7 +59,29 @@ extension ProjectSidebar: NSMenuDelegate {
 		(window?.delegate as? DocumentWindow)?.findInProject(folder: rel)
 	}
 
-	@objc private func excludeFromSearch(_ sender: Any?) { setSearched(false, sender) }
+	private static let exclusionKnownKey = "searchExclusionKnown"
+
+	/// What an exclusion brings has to be acknowledged once, before the first one.
+	@objc private func excludeFromSearch(_ sender: Any?) {
+		guard !UserDefaults.standard.bool(forKey: Self.exclusionKnownKey), let window else { return setSearched(false, sender) }
+		Self.exclusionNotice().beginSheetModal(for: window) { response in
+			MainActor.assumeIsolated {
+				guard response == .alertFirstButtonReturn else { return }
+				UserDefaults.standard.set(true, forKey: Self.exclusionKnownKey)
+				self.setSearched(false, sender)
+			}
+		}
+	}
+
+	static func exclusionNotice() -> NSAlert {
+		let alert = NSAlert()
+		alert.messageText = Strings.sidebar.exclusionTitle
+		alert.informativeText = [Strings.sidebar.exclusionUsages, Strings.sidebar.exclusionProblems, Strings.sidebar.exclusionRename]
+			.joined(separator: "\n\n")
+		alert.addButton(withTitle: Strings.sidebar.exclusionAccept)
+		alert.addButton(withTitle: Strings.common.cancel)
+		return alert
+	}
 
 	@objc private func includeInSearch(_ sender: Any?) { setSearched(true, sender) }
 
