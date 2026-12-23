@@ -20,6 +20,9 @@ extension DocumentWindow {
 	@objc func moveClass(_ sender: Any?) { focusedPane.codeActions?.moveClass() }
 	@objc func changeSignature(_ sender: Any?) { focusedPane.codeActions?.changeSignature() }
 	@objc func extractVariable(_ sender: Any?) { focusedPane.codeActions?.extractVariable() }
+	@objc func extractConstant(_ sender: Any?) { focusedPane.codeActions?.introduce(.constant) }
+	@objc func extractProperty(_ sender: Any?) { focusedPane.codeActions?.introduce(.property) }
+	@objc func extractParameter(_ sender: Any?) { focusedPane.codeActions?.introduce(.parameter) }
 	@objc func inlineVariable(_ sender: Any?) { focusedPane.codeActions?.inlineVariable() }
 	@objc func safeDelete(_ sender: Any?) { focusedPane.codeActions?.safeDelete() }
 	@objc func formatCode(_ sender: Any?) { focusedPane.codeActions?.format() }
@@ -195,6 +198,8 @@ extension DocumentWindow {
 		case #selector(moveClass(_:)): return focusedPane.codeActions?.canMoveClass ?? false
 		case #selector(changeSignature(_:)): return focusedPane.codeActions?.canChangeSignature ?? false
 		case #selector(extractVariable(_:)): return focusedPane.codeActions?.canExtractVariable ?? false
+		case #selector(extractConstant(_:)), #selector(extractProperty(_:)), #selector(extractParameter(_:)):
+			return focusedPane.codeActions?.canIntroduce ?? false
 		case #selector(inlineVariable(_:)): return focusedPane.codeActions?.canInlineVariable ?? false
 		case #selector(safeDelete(_:)): return focusedPane.codeActions?.canSafeDelete ?? false
 		case #selector(formatCode(_:)): return focusedPane.codeActions?.canFormat ?? false

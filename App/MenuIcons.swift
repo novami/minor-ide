@@ -73,6 +73,27 @@ enum MenuIcons {
 		"closeTab:": "xmark", "closeOthers:": "xmark.square", "closeSaved:": "xmark.circle",
 	]
 
+	/// The icon of an item whose action does not tell it.
+	struct Symbol {
+		let name: String
+	}
+
+	/// Icons of the menu bar take 4 MB, so they are made when it is used for the first time.
+	static func applyWhenOpened(_ menu: NSMenu) {
+		NotificationCenter.default.addObserver(Opening.shared, selector: #selector(Opening.began(_:)),
+		                                       name: NSMenu.didBeginTrackingNotification, object: menu)
+	}
+
+	private final class Opening: NSObject {
+		static let shared = Opening()
+
+		@objc func began(_ notification: Notification) {
+			guard let menu = notification.object as? NSMenu else { return }
+			NotificationCenter.default.removeObserver(self, name: NSMenu.didBeginTrackingNotification, object: menu)
+			apply(to: menu)
+		}
+	}
+
 	/// Icons of the items of `menu` and its submenus. A submenu of one command (branches to merge)
 	/// shows the icon on its parent only.
 	static func apply(to menu: NSMenu) {
@@ -84,7 +105,7 @@ enum MenuIcons {
 					continue
 				}
 				apply(to: submenu)
-			} else if let symbol = symbol(for: item.action) {
+			} else if let symbol = symbol(for: item.action) ?? (item.representedObject as? Symbol)?.name {
 				item.image = image(symbol)
 			}
 		}

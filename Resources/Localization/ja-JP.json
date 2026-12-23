@@ -646,6 +646,9 @@
 		"enterFullScreen": "フルスクリーンにする",
 		"extractMethod": "メソッドに抽出…",
 		"extractVariable": "変数に抽出…",
+		"extractConstant": "定数に抽出…",
+		"extractProperty": "プロパティに抽出…",
+		"extractParameter": "パラメータに抽出…",
 		"file": "ファイル",
 		"findAndReplace": "検索と置換…",
 		"findUsages": "使用箇所を検索",
@@ -854,6 +857,22 @@
 		"extractNotExtractable": "この式はここでは変数に移動できません。",
 		"extractSideEffects": "この式は代入、加算、yield、throw を行います。移動すると効果の順序が変わる可能性があります。",
 		"extractTaken": "この名前の変数はこのスコープにすでにあります。",
+		"introduceEverywhere": {
+			"other": "クラス内の {count} か所をすべて置き換える"
+		},
+		"introduceConstantName": "新しい定数の名前",
+		"introducePropertyName": "新しいプロパティの名前",
+		"introduceParameterName": "新しいパラメータ",
+		"introduceParameterHint": "名前を入力してください。パラメータには既定値が付くため、呼び出しは変わりません。",
+		"introduceNotConstant": "定数の値は変数や呼び出しに依存できません。",
+		"introduceNotInClass": "選択範囲がクラスの中にありません。",
+		"introduceNotInFunction": "選択範囲が名前のあるメソッドまたは関数の中にありません。",
+		"introduceNoProperties": "インターフェイスと enum にはプロパティがなく、readonly クラスのプロパティには一度しか代入できません。",
+		"introduceNoTraitConstants": "トレイトの定数には PHP 8.2 が必要です。このトレイトにはまだ定数がないため、最初の定数は手作業で追加してください。",
+		"introduceNotReplaceable": "この式はここに書かれたままにする必要があります。",
+		"introduceInsideClosure": "選択範囲がクロージャの中にあり、外側の関数の新しいパラメータを参照できません。",
+		"introduceInvalidName": "名前として正しくありません。",
+		"introduceTaken": "この名前はここまたは親クラスですでに使われています。",
 		"changeSignatureButton": "変更",
 		"changeSignatureByName": {
 			"other": "型が不明な呼び出し {count} 件を変更しました。同じ名前のメソッドが他にないためです。プレビューで確認してください。"

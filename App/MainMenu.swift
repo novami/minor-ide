@@ -178,6 +178,9 @@ enum MainMenu {
 			m.addItem(.separator())
 			m.item(Strings.menu.extractMethod, #selector(DocumentWindow.extractMethod(_:)), "m", [.command, .option])
 			m.item(Strings.menu.extractVariable, #selector(DocumentWindow.extractVariable(_:)), "v", [.command, .option])
+			m.item(Strings.menu.extractConstant, #selector(DocumentWindow.extractConstant(_:)), "c", [.command, .option])
+			m.item(Strings.menu.extractProperty, #selector(DocumentWindow.extractProperty(_:)), "f", [.command, .option])
+			m.item(Strings.menu.extractParameter, #selector(DocumentWindow.extractParameter(_:)), "p", [.command, .option])
 			m.item(Strings.menu.inlineVariable, #selector(DocumentWindow.inlineVariable(_:)), "n", [.command, .option])
 			m.addItem(.separator())
 			m.item(Strings.menu.safeDelete, #selector(DocumentWindow.safeDelete(_:)))
@@ -278,7 +281,6 @@ enum MainMenu {
 			m.item(Strings.about.supportMinoride.withEllipsis, #selector(AppDelegate.showSupport(_:)), target: target)
 			NSApp.helpMenu = m // AppKit adds the menu search field
 		}
-		MenuIcons.apply(to: main)
 		return main
 	}
 
@@ -294,7 +296,7 @@ enum MainMenu {
 			for (index, section) in sections.enumerated() {
 				let item = menu.item(section.title, action(index))
 				item.tag = index
-				item.image = MenuIcons.image(section.symbol)
+				item.representedObject = MenuIcons.Symbol(name: section.symbol)
 			}
 		}
 		add(PanelView.bottomSections) { own[$0] ?? #selector(DocumentWindow.showBottomSection(_:)) }

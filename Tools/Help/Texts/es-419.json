@@ -226,6 +226,7 @@
 			"title": "Refactorizar PHP",
 			"p1": "El menú <b>Refactorizar</b> cambia el código PHP sin cambiar lo que hace. Cuando no se puede garantizar, MinorIDE explica por qué y deja el código como está. El cambio de nombre y las acciones rápidas se describen en <a href=\"projects.html\">Archivos y proyectos</a>.",
 			"li1": "<b>Extraer método…</b> (⌥⌘M) mueve las instrucciones seleccionadas a un método nuevo, <b>Extraer variable…</b> (⌥⌘V) la expresión seleccionada a una variable.",
+			"liValue": "<b>Extraer constante…</b> (⌥⌘C) da un nombre en la clase al valor seleccionado y, si lo pides, en todos los lugares donde la clase tiene el mismo valor. <b>Extraer propiedad…</b> (⌥⌘F) guarda la expresión seleccionada en una propiedad. <b>Extraer parámetro…</b> (⌥⌘P) la convierte en un parámetro de la función con un valor predeterminado, así las llamadas no cambian, y muestra primero los cambios.",
 			"li2": "<b>Integrar variable</b> (⌥⌘N) hace lo contrario: pone el valor donde se usa la variable.",
 			"li3": "<b>Cambiar firma…</b> edita los parámetros de una función o un método y sus llamadas. <b>Mover clase…</b> mueve una clase a otro espacio de nombres, con su archivo y sus importaciones. Ambos muestran antes los cambios.",
 			"li4": "<b>Eliminar de forma segura…</b> busca los lugares que usan una declaración antes de eliminarla. Los nombres que se forman durante la ejecución no se pueden encontrar."
@@ -406,6 +407,8 @@
 		"row38Shortcut": "⌥⌘L",
 		"row39Action": "Extraer método…, Extraer variable…, Integrar variable",
 		"row39Shortcut": "⌥⌘M, ⌥⌘V, ⌥⌘N",
+		"row43Action": "Extraer constante…, Extraer propiedad…, Extraer parámetro…",
+		"row43Shortcut": "⌥⌘C, ⌥⌘F, ⌥⌘P",
 		"row40Action": "Jerarquía de tipos, Jerarquía de llamadas",
 		"row40Shortcut": "⌃H, ⌃⌥H",
 		"row41Action": "Ejecutar pruebas, Probar este archivo, Ejecutar de nuevo",

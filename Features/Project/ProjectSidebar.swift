@@ -68,7 +68,7 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 			GitChange.Kind.allCases.compactMap { kind in changes.counts[kind].map { "\(GitPanel.look(kind).1): \($0)" } }.joined(separator: ", ")
 		}
 		cell.dotColor = changes.map { GitPanel.look($0.kind).2 }
-		cell.dot.setAccessibilityLabel(summary)
+		cell.dot?.setAccessibilityLabel(summary)
 		let lines = [node === project.root ? project.url.path : nil, summary].compactMap(\.self)
 		cell.toolTip = lines.isEmpty ? nil : lines.joined(separator: "\n")
 	}
@@ -174,7 +174,7 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 			let image = NSImageView()
 			let text = NSTextField(labelWithString: "")
 			text.lineBreakMode = .byClipping // the column is as wide as the longest name
-			for v in [image, text, c.dot] as [NSView] {
+			for v in [image, text] as [NSView] {
 				v.translatesAutoresizingMaskIntoConstraints = false
 				c.addSubview(v)
 			}
@@ -188,10 +188,6 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 				text.leadingAnchor.constraint(equalTo: image.trailingAnchor, constant: 5),
 				text.trailingAnchor.constraint(lessThanOrEqualTo: c.trailingAnchor),
 				text.centerYAnchor.constraint(equalTo: c.centerYAnchor),
-				c.dot.leadingAnchor.constraint(equalTo: text.trailingAnchor, constant: TreeCell.dotGap),
-				c.dot.centerYAnchor.constraint(equalTo: c.centerYAnchor),
-				c.dot.widthAnchor.constraint(equalToConstant: TreeCell.dotSize),
-				c.dot.heightAnchor.constraint(equalToConstant: TreeCell.dotSize),
 			])
 			return c
 		}()
@@ -210,16 +206,32 @@ final class TreeCell: NSTableCellView {
 	static let dotSize: CGFloat = 6
 	static let dotGap: CGFloat = 5
 
-	/// After the name of a folder with changes.
-	let dot: NSImageView = {
-		let view = NSImageView(image: .symbol("circle.fill", nil))
+	private static let dotImage = NSImage.symbol("circle.fill", nil)
+
+	/// After the name of a folder with changes. Few rows have it, so it is made for the first change shown.
+	private(set) var dot: NSImageView?
+
+	private func addDot() {
+		guard dot == nil, let textField else { return }
+		let view = NSImageView(image: Self.dotImage)
 		view.imageScaling = .scaleProportionallyUpOrDown
-		return view
-	}()
+		view.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(view)
+		NSLayoutConstraint.activate([
+			view.leadingAnchor.constraint(equalTo: textField.trailingAnchor, constant: Self.dotGap),
+			view.centerYAnchor.constraint(equalTo: centerYAnchor),
+			view.widthAnchor.constraint(equalToConstant: Self.dotSize),
+			view.heightAnchor.constraint(equalToConstant: Self.dotSize),
+		])
+		dot = view
+	}
 
 	/// nil hides the dot.
 	var dotColor: NSColor? {
-		didSet { updateColor() }
+		didSet {
+			if dotColor != nil { addDot() }
+			updateColor()
+		}
 	}
 
 	/// nil is the usual colour, which a chosen row always has: it would not stand out on its background.
@@ -241,8 +253,8 @@ final class TreeCell: NSTableCellView {
 			field.stringValue = ""
 			field.stringValue = name
 		}
-		dot.isHidden = dotColor == nil
-		dot.contentTintColor = isChosen ? .labelColor : dotColor
+		dot?.isHidden = dotColor == nil
+		dot?.contentTintColor = isChosen ? .labelColor : dotColor
 	}
 }
 

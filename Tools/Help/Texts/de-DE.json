@@ -226,6 +226,7 @@
 			"title": "PHP-Refactoring",
 			"p1": "Das Menü <b>Refactoring</b> ändert PHP-Code, ohne sein Verhalten zu ändern. Lässt sich das nicht garantieren, nennt MinorIDE den Grund und lässt den Code unverändert. Umbenennen und Schnellaktionen beschreibt <a href=\"projects.html\">Dateien und Projekte</a>.",
 			"li1": "<b>Methode extrahieren…</b> (⌥⌘M) verschiebt die ausgewählten Anweisungen in eine neue Methode, <b>Variable extrahieren…</b> (⌥⌘V) den ausgewählten Ausdruck in eine Variable.",
+			"liValue": "<b>Konstante extrahieren…</b> (⌥⌘C) gibt dem ausgewählten Wert einen Namen in der Klasse, auf Wunsch überall, wo die Klasse denselben Wert hat. <b>Eigenschaft extrahieren…</b> (⌥⌘F) hält den ausgewählten Ausdruck in einer Eigenschaft. <b>Parameter extrahieren…</b> (⌥⌘P) macht ihn zu einem Parameter der Funktion mit einem Standardwert, damit die Aufrufe unverändert bleiben, und zeigt die Änderungen zuerst.",
 			"li2": "<b>Variable inline einsetzen</b> (⌥⌘N) macht das Gegenteil: Der Wert kommt dorthin, wo die Variable verwendet wird.",
 			"li3": "<b>Signatur ändern…</b> bearbeitet die Parameter einer Funktion oder Methode und ihre Aufrufe. <b>Klasse verschieben…</b> verschiebt eine Klasse mit Datei und Importen in einen anderen Namensraum. Beide zeigen die Änderungen vorher.",
 			"li4": "<b>Sicher löschen…</b> sucht vor dem Löschen einer Deklaration die Stellen, die sie verwenden. Namen, die erst zur Laufzeit entstehen, lassen sich nicht finden."
@@ -406,6 +407,8 @@
 		"row38Shortcut": "⌥⌘L",
 		"row39Action": "Methode extrahieren…, Variable extrahieren…, Variable inline einsetzen",
 		"row39Shortcut": "⌥⌘M, ⌥⌘V, ⌥⌘N",
+		"row43Action": "Konstante extrahieren…, Eigenschaft extrahieren…, Parameter extrahieren…",
+		"row43Shortcut": "⌥⌘C, ⌥⌘F, ⌥⌘P",
 		"row40Action": "Typhierarchie, Aufrufhierarchie",
 		"row40Shortcut": "⌃H, ⌃⌥H",
 		"row41Action": "Tests ausführen, Diese Datei testen, Erneut ausführen",

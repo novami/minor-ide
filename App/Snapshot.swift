@@ -633,9 +633,14 @@ extension AppDelegate {
 				RunLoop.main.run(until: Date().addingTimeInterval(1))
 			}
 			// MINORIDE_FORMAT=1 formats the opened file and prints it, =setup saves the setup dialog as <png>-setup.png,
-			// =delete the Safe Delete dialog for the name at MINORIDE_CARET=<byte>.
+			// =delete the Safe Delete dialog for the name at MINORIDE_CARET=<byte>, =constant, =property
+			// and =parameter the one for the expression at MINORIDE_CARET=<from>-<to>.
 			if let mode = ProcessInfo.processInfo.environment["MINORIDE_FORMAT"], let doc = documents.last {
-				if mode == "setup" || mode == "delete" {
+				let introduced: [String: Selector] = [
+					"constant": #selector(DocumentWindow.extractConstant(_:)), "property": #selector(DocumentWindow.extractProperty(_:)),
+					"parameter": #selector(DocumentWindow.extractParameter(_:)),
+				]
+				if mode == "setup" || mode == "delete" || introduced[mode] != nil {
 					NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
 					try? doc.project?.setTrusted(true)
 				}
@@ -645,6 +650,10 @@ extension AppDelegate {
 					let caret = ProcessInfo.processInfo.environment["MINORIDE_CARET"].flatMap(Int.init) ?? 0
 					doc.editor.reveal(caret..<caret)
 					doc.safeDelete(nil)
+				} else if let command = introduced[mode] {
+					let ends = (ProcessInfo.processInfo.environment["MINORIDE_CARET"] ?? "").split(separator: "-").compactMap { Int($0) }
+					if ends.count == 2, ends[0] <= ends[1] { doc.editor.reveal(ends[0]..<ends[1]) }
+					doc.perform(command, with: nil)
 				} else {
 					doc.formatCode(nil)
 				}

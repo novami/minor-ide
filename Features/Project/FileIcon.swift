@@ -8,10 +8,20 @@ enum FileIcon {
 		let color: NSColor
 	}
 
+	/// One image for each symbol, not for each row that shows it.
+	private static var images: [String: NSImage] = [:]
+
+	private static func image(_ symbol: String) -> NSImage {
+		if let known = images[symbol] { return known }
+		let image = NSImage.symbol(symbol, nil)
+		images[symbol] = image
+		return image
+	}
+
 	/// Shows the icon of a file or folder. The tint stays readable in a selected row.
 	static func show(_ name: String, isDirectory: Bool = false, in view: NSImageView, pointSize: CGFloat = 13) {
 		let look = look(of: name, isDirectory: isDirectory)
-		view.image = NSImage(systemSymbolName: look.symbol, accessibilityDescription: nil)
+		view.image = image(look.symbol)
 		view.symbolConfiguration = .init(pointSize: pointSize, weight: .medium)
 		view.contentTintColor = look.color
 	}

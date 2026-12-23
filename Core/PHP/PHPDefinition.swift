@@ -277,6 +277,19 @@ nonisolated public struct PHPDefinition {
 		return []
 	}
 
+	/// The names of all members of the kinds in the types, their traits, parents and interfaces.
+	mutating func memberNames(_ kinds: Set<PHPSymbol.Kind>, in start: [(path: String, symbol: PHPSymbol)]) -> Set<String> {
+		var names: Set<String> = []
+		var level = start
+		var seen = Set(start.map { $0.symbol.name.lowercased() })
+		while !level.isEmpty, seen.count <= Self.maxTypes {
+			for type in level { names.formUnion(type.symbol.members.filter { kinds.contains($0.kind) }.map(\.name)) }
+			let next = level.flatMap { $0.symbol.traits + $0.symbol.extends + $0.symbol.implements }
+			level = lookup(next.filter { seen.insert($0.lowercased()).inserted })
+		}
+		return names
+	}
+
 	// MARK: Index
 
 	/// The index, with unsaved files read from their current text.

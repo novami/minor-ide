@@ -758,6 +758,9 @@ nonisolated extension L10n {
 			"enterFullScreen": "Enter Full Screen",
 			"extractMethod": "Extract Method…",
 			"extractVariable": "Extract Variable…",
+			"extractConstant": "Extract Constant…",
+			"extractProperty": "Extract Property…",
+			"extractParameter": "Extract Parameter…",
 			"file": "File",
 			"findAndReplace": "Find and Replace…",
 			"findUsages": "Find Usages",
@@ -1017,6 +1020,23 @@ nonisolated extension L10n {
 			"extractNotExtractable": "This expression cannot be moved into a variable here.",
 			"extractSideEffects": "This expression assigns, increments, yields or throws. Moving it could change the order of effects.",
 			"extractTaken": "A variable with this name already exists in this scope.",
+			"introduceEverywhere": {
+				"one": "Replace {count} occurrence in the class",
+				"other": "Replace all {count} occurrences in the class"
+			},
+			"introduceConstantName": "Name of the new constant",
+			"introducePropertyName": "Name of the new property",
+			"introduceParameterName": "New parameter",
+			"introduceParameterHint": "Type the name. The parameter gets a default value, so calls stay as they are.",
+			"introduceNotConstant": "The value of a constant cannot depend on variables or calls.",
+			"introduceNotInClass": "The selection is not inside a class.",
+			"introduceNotInFunction": "The selection is not inside a method or function with a name.",
+			"introduceNoProperties": "Interfaces and enums have no properties, and those of a readonly class can be assigned only once.",
+			"introduceNoTraitConstants": "Constants in traits need PHP 8.2. This trait has none yet, so add the first one by hand.",
+			"introduceNotReplaceable": "This expression must stay as it is written here.",
+			"introduceInsideClosure": "The selection is inside a closure, which does not see a new parameter of the function around it.",
+			"introduceInvalidName": "This is not a valid name.",
+			"introduceTaken": "This name is already used here or in a parent class.",
 			"changeSignatureButton": "Change",
 			"changeSignatureByName": {
 				"one": "{count} call on a type that is not known was changed, because no other method is called like this. Check it in the preview.",
@@ -2157,7 +2177,10 @@ nonisolated public enum Strings {
 		public static var duplicateLine: String { L10n.string("menu.duplicateLine") }
 		public static var edit: String { L10n.string("menu.edit") }
 		public static var enterFullScreen: String { L10n.string("menu.enterFullScreen") }
+		public static var extractConstant: String { L10n.string("menu.extractConstant") }
 		public static var extractMethod: String { L10n.string("menu.extractMethod") }
+		public static var extractParameter: String { L10n.string("menu.extractParameter") }
+		public static var extractProperty: String { L10n.string("menu.extractProperty") }
 		public static var extractVariable: String { L10n.string("menu.extractVariable") }
 		public static var file: String { L10n.string("menu.file") }
 		public static var findAndReplace: String { L10n.string("menu.findAndReplace") }
@@ -2429,6 +2452,20 @@ nonisolated public enum Strings {
 		public static var inlineOutside: String { L10n.string("refactor.inlineOutside") }
 		public static var inlineReference: String { L10n.string("refactor.inlineReference") }
 		public static var inlineUnused: String { L10n.string("refactor.inlineUnused") }
+		public static var introduceConstantName: String { L10n.string("refactor.introduceConstantName") }
+		public static func introduceEverywhere(count: Int) -> String { L10n.string("refactor.introduceEverywhere", count: count) }
+		public static var introduceInsideClosure: String { L10n.string("refactor.introduceInsideClosure") }
+		public static var introduceInvalidName: String { L10n.string("refactor.introduceInvalidName") }
+		public static var introduceNoProperties: String { L10n.string("refactor.introduceNoProperties") }
+		public static var introduceNoTraitConstants: String { L10n.string("refactor.introduceNoTraitConstants") }
+		public static var introduceNotConstant: String { L10n.string("refactor.introduceNotConstant") }
+		public static var introduceNotInClass: String { L10n.string("refactor.introduceNotInClass") }
+		public static var introduceNotInFunction: String { L10n.string("refactor.introduceNotInFunction") }
+		public static var introduceNotReplaceable: String { L10n.string("refactor.introduceNotReplaceable") }
+		public static var introduceParameterHint: String { L10n.string("refactor.introduceParameterHint") }
+		public static var introduceParameterName: String { L10n.string("refactor.introduceParameterName") }
+		public static var introducePropertyName: String { L10n.string("refactor.introducePropertyName") }
+		public static var introduceTaken: String { L10n.string("refactor.introduceTaken") }
 		public static var moveClassButton: String { L10n.string("refactor.moveClassButton") }
 		public static var moveClassField: String { L10n.string("refactor.moveClassField") }
 		public static func moveClassFileMoves(path: some CustomStringConvertible) -> String { L10n.string("refactor.moveClassFileMoves", ["path": .text(String(describing: path))]) }
