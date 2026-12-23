@@ -1340,7 +1340,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Pasek narzędzi ma przyciski Git, uruchamiania i testów oraz pokazuje oczekujące commity.\nPasek stanu pokazuje klikalną ścieżkę do kursora.\nJęzyk można zmienić dla pliku lub rozszerzenia.\nPrawy przycisk na numerze wiersza kopiuje ścieżkę z wierszem.\nKlonowanie, Fetch, Pull i Push pytają o klucz nieznanego serwera SSH.",
+		"notes": "Pliki na serwerze można edytować i wysyłać, ze sprawdzeniem zmian wprowadzonych przez innych.\nDo commita można wybrać pojedyncze wiersze.\n„Szukaj wszędzie” znajduje też tekst w plikach i pokazuje kod wokół.\nKarty plików i drzewo projektu mają kolory według stanu Git.\nPHP jest formatowany według PSR-12 także bez formatera.\nDla PHP doszły hierarchia wywołań, wstawianie wartości zmiennej i bezpieczne usuwanie.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
