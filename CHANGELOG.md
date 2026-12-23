@@ -27,6 +27,7 @@ All notable changes are listed here.
 - The bottom panel has no arrow for hiding at its right end. The button at the left end of the status bar, there also with the panel hidden, does it.
 - Pin Enclosing Lines is gone, nothing covers the top of the text while scrolling. `sticky_lines` in settings.json is ignored.
 - Fixed: Both sides of the comparison in the Git section scroll together, sideways too, and stay on the same lines at the end of the file.
+- Fixed: Stage and the space bar on several files in the Git section leave out those in conflict, which were marked as resolved. A file in conflict is staged only when it is the only one selected.
 - Fixed: Every search by file name kept some memory until the application quit.
 - Fixed: The list of files and the PHP index could stay outdated after more changes than the system reports one by one.
 - Fixed: The first letters of the lines were hidden under the line numbers after a jump to a place in a file with lines longer than the window, and in a split editor.

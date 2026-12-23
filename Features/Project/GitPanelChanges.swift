@@ -35,7 +35,7 @@ extension GitPanel: NSOutlineViewDataSource, NSOutlineViewDelegate, NSMenuDelega
 		add(Strings.git.showDiff, #selector(showDiffItem(_:)), enabled: single != nil)
 		add(Strings.git.openFile, #selector(openFileItem(_:)), enabled: single.map { $0.kind != .deleted } ?? false)
 		menu.addItem(.separator())
-		add(Strings.git.stage, #selector(stageItem(_:)), enabled: !busy && changes.contains { $0.staging != .full })
+		add(Strings.git.stage, #selector(stageItem(_:)), enabled: !busy && !Self.stageable(changes).isEmpty)
 		add(Strings.git.unstage, #selector(unstageItem(_:)), enabled: !busy && changes.contains { $0.staging != .none })
 		menu.addItem(.separator())
 		add(Strings.git.discard.withEllipsis, #selector(discard(_:)), enabled: !busy && changes.contains(where: \.canDiscard))
@@ -58,7 +58,7 @@ extension GitPanel: NSOutlineViewDataSource, NSOutlineViewDelegate, NSMenuDelega
 		UploadFilesSheet.present(files, in: root, project: project, over: window)
 	}
 
-	@objc private func stageItem(_ sender: Any?) { stage(targetChanges.filter { $0.staging != .full }) }
+	@objc private func stageItem(_ sender: Any?) { stage(Self.stageable(targetChanges)) }
 	@objc private func unstageItem(_ sender: Any?) { unstage(targetChanges.filter { $0.staging != .none }) }
 	@objc private func resolveConflictItem(_ sender: Any?) { targetChanges.first.map(resolveConflict) }
 	@objc private func showDiffItem(_ sender: Any?) { targetChanges.first.map(showDiff) }
