@@ -239,6 +239,9 @@ nonisolated extension L10n {
 			"rebaseOpen": "The rebase is not finished.",
 			"cherryPickOpen": "The cherry-pick is not finished.",
 			"fileCount": "Files in conflict: {count}",
+			"diverged": "The branches have diverged.",
+			"divergedCounts": "Commits only here: {ahead}. Commits only in “{upstream}”: {behind}.",
+			"divergedDetail": "Merge joins both with a new commit. Rebase puts your commits on top of the others as new ones. A conflict can be resolved or the whole change given up in the Git section.",
 			"finishWithCommit": "Finish it with a commit.",
 			"allResolved": "All conflicts are resolved.",
 			"cannotSplit": "This conflict cannot be resolved side by side.",
@@ -1735,6 +1738,9 @@ nonisolated public enum Strings {
 		public static var chooseSide: String { L10n.string("conflict.chooseSide") }
 		public static var commitBlocked: String { L10n.string("conflict.commitBlocked") }
 		public static func commitBlockedDetail(files: some CustomStringConvertible) -> String { L10n.string("conflict.commitBlockedDetail", ["files": .text(String(describing: files))]) }
+		public static var diverged: String { L10n.string("conflict.diverged") }
+		public static func divergedCounts(ahead: some CustomStringConvertible, upstream: some CustomStringConvertible, behind: some CustomStringConvertible) -> String { L10n.string("conflict.divergedCounts", ["ahead": .text(String(describing: ahead)), "upstream": .text(String(describing: upstream)), "behind": .text(String(describing: behind))]) }
+		public static var divergedDetail: String { L10n.string("conflict.divergedDetail") }
 		public static func fileCount(count: some CustomStringConvertible) -> String { L10n.string("conflict.fileCount", ["count": .text(String(describing: count))]) }
 		public static var finishWithCommit: String { L10n.string("conflict.finishWithCommit") }
 		public static var keepOurs: String { L10n.string("conflict.keepOurs") }

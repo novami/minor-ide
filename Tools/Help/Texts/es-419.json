@@ -245,7 +245,7 @@
 		"changes": {
 			"title": "Commit y push",
 			"p1": "En un repositorio de confianza, <b>Git › Mostrar cambios</b> (⌘K) abre la sección Git del panel inferior. Marca los archivos para el commit. La comparación de al lado permite incluir o quitar cambios o líneas sueltas, y su lado derecho se puede editar. Los archivos nuevos tienen su propio grupo, también puedes agregarlos con <b>Add to Git</b> en el menú contextual del árbol del proyecto.",
-			"p2": "<b>Pull</b> (⌘T) solo avanza la rama y <b>Push</b> (⇧⌘K) nunca fuerza nada. Fetch, las ramas nuevas y los comandos de cada rama (cambiar, merge, rebase, renombrar, eliminar) están en el menú de la rama en la barra de herramientas."
+			"p2": "<b>Pull</b> (⌘T) avanza la rama y pregunta si hacer merge o rebase cuando ambos lados tienen commits nuevos. <b>Push</b> (⇧⌘K) nunca fuerza nada. Fetch, las ramas nuevas y los comandos de cada rama (cambiar, merge, rebase, renombrar, eliminar) están en el menú de la rama en la barra de herramientas."
 		},
 		"stash": {
 			"title": "Guardar cambios (stash)",

@@ -22,6 +22,7 @@ import AppKit
 //        MINORIDE_GIT_PANEL=<changed file> with --snapshot <png> <repository> shows the Git section, clicks
 //        a check box, types in the preview, opens the untracked group and the New Branch and Push To sheets and Remotes, saving
 //        <png>-1.png to -7.png. With an unfinished merge it shows what Commit says and aborts the merge
+//        MINORIDE_PULL=merge|rebase before it pulls a diverged branch and answers the question
 //        MINORIDE_REMOTE=<ssh>:<file> with --snapshot <png> <folder> edits a file of a server through that ssh,
 //        changes it there meanwhile, uploads over the comparison and saves the bar and the sheets. Also
 //        prints what has the focus after a click on the Terminal section
@@ -305,6 +306,20 @@ extension AppDelegate {
 			content.cacheDisplay(in: content.bounds, to: rep)
 			try? rep.representation(using: .png, properties: [:])?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
+		}
+		if let answer = ProcessInfo.processInfo.environment["MINORIDE_PULL"] {
+			project.git.pull(nil)
+			wait(4)
+			guard let sheet = doc.window.attachedSheet, let content = sheet.contentView,
+			      let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return print("no pull sheet") }
+			print("sheet", all(NSTextField.self, in: content).map(\.stringValue), all(NSButton.self, in: content).map(\.title))
+			content.cacheDisplay(in: content.bounds, to: rep)
+			try? rep.representation(using: .png, properties: [:])?
+				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-0.png")))
+			doc.window.endSheet(sheet, returnCode: answer == "merge" ? .alertFirstButtonReturn : .alertSecondButtonReturn)
+			wait(4)
+			if let failure = doc.window.attachedSheet { doc.window.endSheet(failure, returnCode: .cancel) }
+			return save(1)
 		}
 		let row = (0..<outline.numberOfRows).first { (outline.item(atRow: $0) as? GitNode)?.change?.path == file }
 		guard let row else { return print("not changed", rows()) }

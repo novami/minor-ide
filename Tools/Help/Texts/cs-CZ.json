@@ -245,7 +245,7 @@
 		"changes": {
 			"title": "Commit a push",
 			"p1": "V důvěryhodném repozitáři otevře <b>Git › Zobrazit změny</b> (⌘K) sekci Git ve spodním panelu. Zaškrtněte soubory pro commit. V porovnání vedle nich přidáte nebo vynecháte i jednotlivé změny nebo řádky a jeho pravou stranu můžete upravovat. Nové soubory mají vlastní skupinu, přidáte je i volbou <b>Add to Git</b> v kontextové nabídce stromu projektu.",
-			"p2": "<b>Pull</b> (⌘T) větev jen posune vpřed a <b>Push</b> (⇧⌘K) nikdy nepřepisuje silou. Fetch, nová větev a příkazy jednotlivých větví (přepnout, merge, rebase, přejmenovat, smazat) jsou v nabídce větve v horní liště."
+			"p2": "<b>Pull</b> (⌘T) větev posune vpřed, a když mají nové commity obě strany, zeptá se na merge nebo rebase. <b>Push</b> (⇧⌘K) nikdy nepřepisuje silou. Fetch, nová větev a příkazy jednotlivých větví (přepnout, merge, rebase, přejmenovat, smazat) jsou v nabídce větve v horní liště."
 		},
 		"stash": {
 			"title": "Odložení změn (stash)",

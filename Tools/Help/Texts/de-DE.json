@@ -245,7 +245,7 @@
 		"changes": {
 			"title": "Commit und Push",
 			"p1": "In einem vertrauten Repository öffnet <b>Git › Änderungen anzeigen</b> (⌘K) den Git-Bereich unten. Markieren Sie die Dateien für den Commit. Im Vergleich daneben nehmen Sie einzelne Änderungen oder Zeilen auf oder heraus, die rechte Seite lässt sich bearbeiten. Neue Dateien stehen in einer eigenen Gruppe, Sie fügen sie auch mit <b>Add to Git</b> im Kontextmenü des Projektbaums hinzu.",
-			"p2": "<b>Pull</b> (⌘T) bewegt den Branch nur vorwärts und <b>Push</b> (⇧⌘K) erzwingt nie etwas. Fetch, neue Branches und die Befehle jedes Branches (wechseln, Merge, Rebase, umbenennen, löschen) stehen im Branch-Menü der Symbolleiste."
+			"p2": "<b>Pull</b> (⌘T) bewegt den Branch vorwärts und fragt nach Merge oder Rebase, wenn beide Seiten neue Commits haben. <b>Push</b> (⇧⌘K) erzwingt nie etwas. Fetch, neue Branches und die Befehle jedes Branches (wechseln, Merge, Rebase, umbenennen, löschen) stehen im Branch-Menü der Symbolleiste."
 		},
 		"stash": {
 			"title": "Änderungen zurücklegen (Stash)",

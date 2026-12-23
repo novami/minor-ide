@@ -244,7 +244,7 @@
 		"changes": {
 			"title": "Commit and push",
 			"p1": "In a trusted repository <b>Git › Show Changes</b> (⌘K) opens the Git section of the bottom panel. Tick the files to commit. The comparison next to them takes single changes or lines in or out, and its right side can be edited. New files are in a group of their own, you can also add them with <b>Add to Git</b> in the context menu of the project tree.",
-			"p2": "<b>Pull</b> (⌘T) only moves the branch forward and <b>Push</b> (⇧⌘K) never forces. Fetch, new branches and the commands of each branch (switch, merge, rebase, rename, delete) are in the branch menu in the toolbar."
+			"p2": "<b>Pull</b> (⌘T) moves the branch forward, and asks whether to merge or rebase when both sides have new commits. <b>Push</b> (⇧⌘K) never forces. Fetch, new branches and the commands of each branch (switch, merge, rebase, rename, delete) are in the branch menu in the toolbar."
 		},
 		"stash": {
 			"title": "Stash changes",

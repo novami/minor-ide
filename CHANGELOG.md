@@ -24,6 +24,7 @@ All notable changes are listed here.
 - The application takes less memory: icons of the menu bar are made when it is used for the first time, and the list of files in a project keeps names without capitals only once.
 - Commit with a file in conflict tells which files to resolve first. Files staged with conflict markers (`<<<<<<<`) are not committed either, and a rebase does not continue with them.
 - A bar in the Git section shows a merge, rebase or cherry-pick that is not finished, with buttons to resolve the conflict or to give the whole change up.
+- Pull of a branch with new commits on both sides asks whether to merge or rebase instead of failing.
 - The close button of a file tab is highlighted under the mouse.
 - The names of the sections in the bottom panel fill the first row before the rest goes to a second one.
 - The bottom panel has no arrow for hiding at its right end. The button at the left end of the status bar, there also with the panel hidden, does it.
