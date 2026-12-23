@@ -216,9 +216,8 @@ final class PanelView: NSView {
 	}
 
 	/// Shows the view `content` returns as the section's content. It is asked for only while
-	/// the section is selected, so a section never opened costs nothing. A view shared by several
-	/// panels (the project's terminal in each tab) moves into this one. Call again when this
-	/// panel comes to the front.
+	/// the section is selected, so a section never opened costs nothing. Call again when
+	/// the project made another view.
 	func setContent(at index: Int, _ content: @escaping () -> NSView) {
 		contents[index] = content
 		if selected == index, content().superview !== body { select(index) }
@@ -284,9 +283,8 @@ final class PanelView: NSView {
 
 extension PanelView {
 	/// Right panel (a trailing sidebar item): saved databases and server browsers (phases 6 and 6b fill them).
-	static func inspector(project: Project) -> PanelView {
+	static func inspector() -> PanelView {
 		let panel = PanelView(sections: rightSections, label: Strings.panel.rightPanel, defaultsKey: "InspectorSection", leading: true)
-		panel.setContent(at: 1) { project.serverBrowser.view }
 		panel.solidBackground = true
 		return panel
 	}

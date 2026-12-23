@@ -90,7 +90,7 @@ extension AppDelegate {
 			} else if let file = ProcessInfo.processInfo.environment["MINORIDE_GIT_PANEL"] {
 				snapshotGitPanel(selecting: file, to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_SIDEBAR"] != nil {
-				documents.last?.checkSidebarButtons(to: args[args.startIndex + 1])
+				documents.last?.shell.checkSidebarButtons(to: args[args.startIndex + 1])
 			} else if let section = ProcessInfo.processInfo.environment["MINORIDE_INSPECTOR"].flatMap(Int.init) {
 				snapshotInspector(section: section, to: args[args.startIndex + 1])
 			} else {
@@ -139,37 +139,33 @@ extension AppDelegate {
 		try? Servers.store(.project(project.url)).save(server)
 		NotificationCenter.default.post(name: .databasesDidChange, object: nil)
 		NotificationCenter.default.post(name: .serversDidChange, object: nil)
-		if doc.window.tabbedWindows != nil { doc.window.makeKeyAndOrderFront(nil) } // a tab bar needs a shown window
 		// MINORIDE_TABS=1 switches to the first tab, edits it and closes the saved ones.
-		if ProcessInfo.processInfo.environment["MINORIDE_TABS"] != nil, let content = doc.window.contentView,
-		   let strip = all(FileTabStrip.self, in: content).first, let first = doc.window.tabbedWindows?.first {
+		if ProcessInfo.processInfo.environment["MINORIDE_TABS"] != nil, let first = doc.shell.tabs.first {
+			let shell = doc.shell, strip = shell.tabStrip
 			wait()
-			func listed() -> [String] { NSApp.windowsMenu?.items.filter { $0.target is NSWindow }.map(\.title) ?? [] }
-			print("window menu", listed())
 			let tab = strip.subviews.first { $0.menu != nil }
 			_ = tab?.accessibilityPerformPress()
 			wait()
-			print("selected first", first.tabGroup?.selectedWindow === first, "window menu", listed())
-			(first.delegate as? DocumentWindow)?.editor.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
-			print("edited", first.isDocumentEdited, (first.delegate as? DocumentWindow)?.document.isEdited ?? false)
-			doc.window.makeKeyAndOrderFront(nil)
+			print("selected first", shell.current === first, "editor in the window", first.editor.window === shell.window, "focused", shell.window.firstResponder === first.editor)
+			first.editor.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
+			print("edited", first.isEdited, "window", shell.window.isDocumentEdited)
+			doc.show()
 			wait()
-			print("edited later", first.isDocumentEdited, "tabs", doc.window.tabbedWindows?.count ?? 0)
+			print("edited later", first.isEdited, "tabs", shell.tabs.count)
 			if let menu = tab?.menu {
 				menu.delegate?.menuNeedsUpdate?(menu)
 				print("menu", menu.items.map(\.title))
 				menu.performActionForItem(at: menu.items.count - 1)
 			}
 			wait()
-			print("window menu", listed())
-			print("left", documents.map { $0.window.tab.title ?? "" }, "edited", documents.map(\.window.isDocumentEdited))
-			save(first.contentView?.superview, "closed")
-			(first.delegate as? DocumentWindow)?.document.discardChanges()
+			print("left", documents.map(\.tabTitle), "edited", documents.map(\.isEdited))
+			save(shell.window.contentView?.superview, "closed")
+			first.document.discardChanges()
 			return
 		}
 		guard let panel = doc.showInspector(section: section) else { return }
 		wait()
-		print("tabs", doc.window.tabbedWindows?.count ?? 0, "window", NSStringFromRect(doc.window.frame), "content",
+		print("tabs", doc.shell.tabs.count, "window", NSStringFromRect(doc.window.frame), "content",
 		      NSStringFromRect(doc.window.contentView?.frame ?? .zero))
 		let frame = panel.convert(panel.bounds, to: nil)
 		print("panel", NSStringFromRect(frame), "layout rect", NSStringFromRect(doc.window.contentLayoutRect),
@@ -221,11 +217,11 @@ extension AppDelegate {
 		func wait(_ seconds: Double) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
 		func save(_ name: String) {
 			guard let doc = documents.last, let frame = doc.window.contentView?.superview else { return }
-			if let outline = doc.sidebar?.outline, let tree = doc.sidebar {
+			if let outline = doc.shell.sidebar?.outline, let tree = doc.shell.sidebar {
 				print(name, "tree", NSStringFromRect(tree.convert(tree.bounds, to: nil)), "scroll", NSStringFromPoint(tree.contentView.bounds.origin),
 				      "rows", outline.numberOfRows, "selected", outline.selectedRow)
 			}
-			let branch = doc.branchButton
+			let branch = doc.shell.branchButton
 			print(name, "window", NSStringFromRect(doc.window.frame), "branch", NSStringFromRect(branch.convert(branch.bounds, to: nil)),
 			      "toolbar", doc.window.toolbar?.visibleItems?.count ?? 0)
 			guard let rep = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) else { return }
@@ -237,7 +233,7 @@ extension AppDelegate {
 		documents.last?.window.setContentSize(NSSize(width: 1300, height: 850))
 		for file in ProcessInfo.processInfo.environment["MINORIDE_OPEN"]?.split(separator: ":") ?? [] { open(URL(fileURLWithPath: String(file))) }
 		wait(2)
-		if let tree = documents.last?.sidebar { // the user scrolled the tree
+		if let tree = documents.last?.shell.sidebar { // the user scrolled the tree
 			tree.contentView.scroll(to: NSPoint(x: 0, y: 150))
 			tree.reflectScrolledClipView(tree.contentView)
 		}
@@ -389,14 +385,14 @@ extension AppDelegate {
 		}
 		NSApp.appearance = NSAppearance(named: .aqua)
 		documents.last?.window.setContentSize(NSSize(width: 1300, height: 800))
-		documents.last?.checkTerminalFocus()
+		documents.last?.shell.checkTerminalFocus()
 		// Every item of View › Panels shows its section.
 		@MainActor func items(_ menu: NSMenu) -> [NSMenuItem] { menu.items.flatMap { [$0] + ($0.submenu.map(items) ?? []) } }
 		for item in items(NSApp.mainMenu ?? NSMenu()) where [#selector(DocumentWindow.showBottomSection(_:)), #selector(DocumentWindow.showRightSection(_:))].contains(item.action) {
 			guard let doc = documents.last, doc.validateMenuItem(item) else { return print("disabled", item.title) }
 			_ = doc.perform(item.action, with: item)
 			wait(0.3)
-			print("panel", item.title, doc.shownSections, doc.window.firstResponder.map { String(describing: Swift.type(of: $0)) } ?? "none")
+			print("panel", item.title, doc.shell.shownSections, doc.window.firstResponder.map { String(describing: Swift.type(of: $0)) } ?? "none")
 		}
 		ServerConnector.ssh = ssh
 		let server = RemoteServer(name: "Test server", host: "127.0.0.1")
@@ -563,13 +559,13 @@ extension AppDelegate {
 			if let file = ProcessInfo.processInfo.environment["MINORIDE_OPEN"] { open(URL(fileURLWithPath: file)) }
 			let window = (documents.last ?? doc).window
 			window.displayIfNeeded()
-			if let bar = documents.last?.statusBar {
+			if let bar = documents.last?.shell.statusBar {
 				print("status bar", NSStringFromRect(bar.convert(bar.bounds, to: nil)), bar.summary)
 			}
-			if ProcessInfo.processInfo.environment["MINORIDE_BOTTOM_CHECK"] != nil { documents.last?.checkBottomPanelButton() }
+			if ProcessInfo.processInfo.environment["MINORIDE_BOTTOM_CHECK"] != nil { documents.last?.shell.checkBottomPanelButton() }
 			if ProcessInfo.processInfo.environment["MINORIDE_LSP_CHECK"] != nil, let doc = documents.last, let project = doc.project, let url = doc.url {
 				project.languageServers.checkForSnapshot(doc.editor, url: url, pane: doc.focusedPane, usages: project.usages)
-				print("status bar after:", doc.statusBar.summary)
+				print("status bar after:", doc.shell.statusBar.summary)
 			}
 			if let query = ProcessInfo.processInfo.environment["MINORIDE_FIND_IN_PROJECT"], let doc = documents.last, let project = doc.project {
 				doc.findInProject(nil)
@@ -598,7 +594,7 @@ extension AppDelegate {
 					for row in project.calls.rowsForSnapshot { print("  ", row) }
 				default:
 					doc.showProblems(nil)
-					doc.bottomPanel?.select(PanelView.usagesSection)
+					doc.shell.bottomPanel?.select(PanelView.usagesSection)
 					let rope = doc.editor.rope
 					let found = doc.url.map { [NavigationTarget(url: $0, bytes: rope.lineRange(0), in: rope)] }
 					project.usages.show("sample") { found }

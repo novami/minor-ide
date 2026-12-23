@@ -788,7 +788,9 @@
 		"moveClass": "Przenieś klasę…",
 		"changeSignature": "Zmień sygnaturę…",
 		"inlineVariable": "Wstaw wartość zmiennej",
-		"safeDelete": "Usuń bezpiecznie…"
+		"safeDelete": "Usuń bezpiecznie…",
+		"showNextTab": "Pokaż następną kartę",
+		"showPreviousTab": "Pokaż poprzednią kartę"
 	},
 	"navigation": {
 		"showAllUsages": {

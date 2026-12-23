@@ -716,7 +716,9 @@
 		"moveClass": "クラスを移動…",
 		"changeSignature": "シグネチャを変更…",
 		"inlineVariable": "変数をインライン化",
-		"safeDelete": "安全に削除…"
+		"safeDelete": "安全に削除…",
+		"showNextTab": "次のタブを表示",
+		"showPreviousTab": "前のタブを表示"
 	},
 	"navigation": {
 		"showAllUsages": {

@@ -828,7 +828,9 @@ nonisolated extension L10n {
 			"moveClass": "Move Class…",
 			"changeSignature": "Change Signature…",
 			"inlineVariable": "Inline Variable",
-			"safeDelete": "Safe Delete…"
+			"safeDelete": "Safe Delete…",
+			"showNextTab": "Show Next Tab",
+			"showPreviousTab": "Show Previous Tab"
 		},
 		"navigation": {
 			"showAllUsages": {
@@ -2180,7 +2182,9 @@ nonisolated public enum Strings {
 		public static var showCallHierarchy: String { L10n.string("menu.showCallHierarchy") }
 		public static var showCompletions: String { L10n.string("menu.showCompletions") }
 		public static var showDocumentation: String { L10n.string("menu.showDocumentation") }
+		public static var showNextTab: String { L10n.string("menu.showNextTab") }
 		public static var showParameterInfo: String { L10n.string("menu.showParameterInfo") }
+		public static var showPreviousTab: String { L10n.string("menu.showPreviousTab") }
 		public static var showProblems: String { L10n.string("menu.showProblems") }
 		public static var showSidebar: String { L10n.string("menu.showSidebar") }
 		public static var showTodos: String { L10n.string("menu.showTodos") }

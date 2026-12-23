@@ -2,7 +2,7 @@ import AppKit
 
 /// The buttons over the editor of a project window: Back and Forward, the Git branch, then
 /// running, Git and formatting.
-extension DocumentWindow: NSToolbarItemValidation {
+extension WorkspaceWindow: NSToolbarDelegate {
 	static let backItem = NSToolbarItem.Identifier("back")
 	static let forwardItem = NSToolbarItem.Identifier("forward")
 	static let branchItem = NSToolbarItem.Identifier("branch")
@@ -14,18 +14,41 @@ extension DocumentWindow: NSToolbarItemValidation {
 	static let commitItem = NSToolbarItem.Identifier("commit")
 	static let formatItem = NSToolbarItem.Identifier("format")
 
+	func installToolbar() {
+		// Unified toolbar (HIG): sidebar button for projects, file name as the title, Find.
+		let toolbar = NSToolbar(identifier: project == nil ? "Editor" : "ProjectEditor")
+		toolbar.delegate = self
+		toolbar.displayMode = .iconOnly
+		toolbar.allowsUserCustomization = project != nil
+		toolbar.autosavesConfiguration = project != nil
+		window.toolbar = toolbar
+		window.toolbarStyle = .unified
+	}
+
+	/// Marks the items whose commands the tab in front carries out.
+	private static let tabCommand = 1
+
+	private func aim(_ item: NSToolbarItem) {
+		item.tag = Self.tabCommand
+		item.target = current
+	}
+
+	func aimToolbar(at tab: DocumentWindow) {
+		for item in window.toolbar?.items ?? [] where item.tag == Self.tabCommand { item.target = tab }
+	}
+
 	func actionItem(_ id: NSToolbarItem.Identifier) -> NSToolbarItem? {
 		let (label, symbol, action): (String, String, Selector) = switch id {
-		case Self.backItem: (Strings.menu.back, "chevron.left", #selector(navigateBack(_:)))
-		case Self.forwardItem: (Strings.menu.forward, "chevron.right", #selector(navigateForward(_:)))
-		case Self.runItem: (Strings.run.runFile, "play", #selector(runFile(_:)))
-		case Self.testsItem: (Strings.run.runTests, "checkmark.diamond", #selector(runTests(_:)))
-		case Self.fetchItem: (Strings.git.fetch, MenuIcons.fetch, #selector(gitFetch(_:)))
-		case Self.pullItem: (Strings.git.pull, "arrow.down.to.line", #selector(gitPull(_:)))
-		case Self.pushItem: (Strings.git.push, "arrow.up.to.line", #selector(gitPush(_:)))
-		case Self.commitItem: (Strings.git.commit, "checkmark.circle", #selector(showGitChanges(_:)))
-		case Self.formatItem: (Strings.menu.formatCode, MenuIcons.formatCode, #selector(formatCode(_:)))
-		default: ("", "", #selector(showFind(_:)))
+		case Self.backItem: (Strings.menu.back, "chevron.left", #selector(DocumentWindow.navigateBack(_:)))
+		case Self.forwardItem: (Strings.menu.forward, "chevron.right", #selector(DocumentWindow.navigateForward(_:)))
+		case Self.runItem: (Strings.run.runFile, "play", #selector(DocumentWindow.runFile(_:)))
+		case Self.testsItem: (Strings.run.runTests, "checkmark.diamond", #selector(DocumentWindow.runTests(_:)))
+		case Self.fetchItem: (Strings.git.fetch, MenuIcons.fetch, #selector(DocumentWindow.gitFetch(_:)))
+		case Self.pullItem: (Strings.git.pull, "arrow.down.to.line", #selector(DocumentWindow.gitPull(_:)))
+		case Self.pushItem: (Strings.git.push, "arrow.up.to.line", #selector(DocumentWindow.gitPush(_:)))
+		case Self.commitItem: (Strings.git.commit, "checkmark.circle", #selector(DocumentWindow.showGitChanges(_:)))
+		case Self.formatItem: (Strings.menu.formatCode, MenuIcons.formatCode, #selector(DocumentWindow.formatCode(_:)))
+		default: ("", "", #selector(DocumentWindow.showFind(_:)))
 		}
 		guard !label.isEmpty else { return nil }
 		let item = NSToolbarItem(itemIdentifier: id)
@@ -33,7 +56,7 @@ extension DocumentWindow: NSToolbarItemValidation {
 		item.toolTip = label
 		item.image = MenuIcons.image(symbol)
 		item.action = action
-		item.target = self
+		aim(item)
 		item.isBordered = true
 		return item
 	}
@@ -137,12 +160,146 @@ extension DocumentWindow: NSToolbarItemValidation {
 		item.image = passed.flatMap { symbol?.withSymbolConfiguration(.init(paletteColors: [$0 ? .systemGreen : .systemRed])) } ?? symbol
 	}
 
-	@objc private func branchClicked(_ sender: NSButton) { showBranches(from: sender) }
+	@objc private func branchClicked(_ sender: NSButton) { current?.showBranches(from: sender) }
+	@objc private func rightPanelClicked(_ sender: Any?) { toggle(\.inspector) }
 
+	/// As wide as its text with a margin, up to a limit.
+	func updateTitleWidth() {
+		let width = max(28, min(ceil(titleLabel.intrinsicContentSize.width) + 12, Self.maxTitleWidth)) // the toolbar centers a narrower item
+		if titleWidth.constant != width { titleWidth.constant = width }
+	}
+
+	/// The empty item before the sidebar button fills what the window buttons leave of the sidebar,
+	/// so the button follows its edge also while the sidebar slides. A flexible space would spread
+	/// next to a hidden sidebar.
+	func updateSidebarSpace() {
+		guard let split = panelSplitViews.first, split.arrangedSubviews.count > 1 else { return }
+		let edge = isSidebarCollapsed && animatingPanels == 0 ? 0 : split.arrangedSubviews[1].frame.minX - split.dividerThickness
+		let width = max(1, edge - Self.toolbarWidthBesideSpace)
+		if sidebarSpaceWidth.constant != width { sidebarSpaceWidth.constant = width }
+	}
+}
+
+extension WorkspaceWindow {
+	static let maxTitleWidth: CGFloat = 220
+	/// The window buttons and the sidebar button.
+	static let toolbarWidthBesideSpace: CGFloat = 146
+	static let findItem = NSToolbarItem.Identifier("find")
+	static let sidebarSpaceItem = NSToolbarItem.Identifier("sidebarSpace")
+	static let titleItem = NSToolbarItem.Identifier("title")
+	static let sidebarItem = NSToolbarItem.Identifier("sidebar")
+	static let rightPanelItem = NSToolbarItem.Identifier("rightPanel")
+	static let rightSeparatorItem = NSToolbarItem.Identifier("rightPanelSeparator")
+	static let renameProjectItem = NSToolbarItem.Identifier("renameProject")
+
+	func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+		project == nil ? [.flexibleSpace, Self.findItem]
+			: [Self.sidebarSpaceItem, Self.sidebarItem, .sidebarTrackingSeparator,
+			   Self.titleItem, Self.renameProjectItem, .space, Self.backItem, Self.forwardItem, Self.branchItem, .flexibleSpace,
+			   Self.runItem, Self.testsItem, Self.pullItem, Self.pushItem, Self.commitItem, Self.findItem,
+			   Self.rightSeparatorItem, .flexibleSpace, Self.rightPanelItem]
+	}
+
+	func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+		toolbarDefaultItemIdentifiers(toolbar) + (project == nil ? [] : [Self.fetchItem, Self.formatItem])
+	}
+
+	/// What holds the toolbar together with the panels below it.
+	func toolbarImmovableItemIdentifiers(_ toolbar: NSToolbar) -> Set<NSToolbarItem.Identifier> {
+		[Self.sidebarSpaceItem, Self.sidebarItem, .sidebarTrackingSeparator, Self.titleItem, Self.rightSeparatorItem, Self.rightPanelItem]
+	}
+
+	func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+		if id == Self.sidebarItem {
+			let (item, button) = Self.panelItem(id, "sidebar.left", Strings.menu.showSidebar)
+			button.target = projectSplit
+			button.action = #selector(NSSplitViewController.toggleSidebar(_:))
+			sidebarButton = button
+			updatePanelButtons()
+			return item
+		}
+		if id == Self.rightPanelItem {
+			let (item, button) = Self.panelItem(id, "sidebar.right", Strings.panel.rightPanel)
+			button.target = self
+			button.action = #selector(rightPanelClicked(_:))
+			rightPanelButton = button
+			updatePanelButtons()
+			return item
+		}
+		if id == Self.rightSeparatorItem, let split = panelSplitViews.first {
+			// The system's inspector separator follows only an inspector item.
+			return NSTrackingSeparatorToolbarItem(identifier: id, splitView: split, dividerIndex: 1)
+		}
+		if id == Self.sidebarSpaceItem {
+			updateSidebarSpace()
+			sidebarSpaceWidth.isActive = true
+			let item = NSToolbarItem(itemIdentifier: id)
+			item.view = sidebarSpace
+			item.isBordered = false
+			return item
+		}
+		if id == Self.titleItem {
+			titleLabel.font = .titleBarFont(ofSize: 15)
+			titleLabel.lineBreakMode = .byTruncatingMiddle
+			titleLabel.alignment = .center
+			titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+			titleLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
+			updateTitleWidth()
+			titleWidth.isActive = true
+			let item = NSToolbarItem(itemIdentifier: id)
+			item.view = titleLabel
+			item.isBordered = false
+			item.visibilityPriority = .high
+			return item
+		}
+		if id == Self.renameProjectItem {
+			let item = NSToolbarItem(itemIdentifier: id)
+			item.label = Strings.window.renameProject
+			item.toolTip = Strings.window.renameProject
+			item.image = NSImage(systemSymbolName: "pencil", accessibilityDescription: Strings.window.renameProject)
+			item.action = #selector(DocumentWindow.renameProject(_:))
+			aim(item)
+			item.isBordered = true
+			return item
+		}
+		if id == Self.branchItem { return branchToolbarItem() }
+		guard id == Self.findItem else { return actionItem(id) }
+		let item = NSToolbarItem(itemIdentifier: id)
+		item.label = Strings.common.find
+		item.toolTip = Strings.common.find
+		item.image = NSImage(systemSymbolName: "magnifyingglass", accessibilityDescription: Strings.common.find)
+		item.action = #selector(DocumentWindow.showFind(_:))
+		aim(item)
+		item.isBordered = true
+		return item
+	}
+}
+
+extension WorkspaceWindow {
+	/// What a click on the button of a side panel does now.
+	static func describe(_ button: NSButton?, _ action: String) {
+		button?.toolTip = action
+		button?.setAccessibilityLabel(action)
+	}
+
+	/// Looks the same with the panel shown and hidden, like the sidebar buttons of the system's applications.
+	private static func panelItem(_ id: NSToolbarItem.Identifier, _ symbol: String, _ label: String) -> (NSToolbarItem, NSButton) {
+		let button = NSButton(image: NSImage.symbol(symbol, label), target: nil, action: nil)
+		button.bezelStyle = .toolbar
+		button.setButtonType(.momentaryPushIn)
+		let item = NSToolbarItem(itemIdentifier: id)
+		item.label = label
+		item.view = button
+		return (item, button)
+	}
+}
+
+/// Items of the toolbar are enabled like the menu items of the same command.
+extension DocumentWindow: NSToolbarItemValidation {
 	func validateToolbarItem(_ item: NSToolbarItem) -> Bool {
 		guard let action = item.action else { return true }
 		// The commit button shows the Git panel, which needs a repository here.
-		if item.itemIdentifier == Self.commitItem { return project?.gitHead != nil }
+		if item.itemIdentifier == WorkspaceWindow.commitItem { return project?.gitHead != nil }
 		return validateMenuItem(NSMenuItem(title: "", action: action, keyEquivalent: ""))
 	}
 }

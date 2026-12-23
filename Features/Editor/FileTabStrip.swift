@@ -6,22 +6,21 @@ extension Notification.Name {
 	static let fileTabsDidChange = Notification.Name("MinorIDE.fileTabsDidChange")
 }
 
-/// The tabs of a window's tab group above its editor, in as many rows as they need. It stands in
-/// for the system's tab bar (`EditorWindow` hides it), which only shortens and hides names.
+/// The tabs of a window above its editor, in as many rows as they need. The system's tab bar would
+/// shorten and hide names, and each of its tabs is a window with its own copy of everything around the editor.
 @MainActor
 final class FileTabStrip: NSView, NSMenuDelegate {
 	static let rowHeight: CGFloat = 24
 	private static let gap: CGFloat = 4
-	private weak var owner: NSWindow?
+	private weak var owner: WorkspaceWindow?
 	private var tabs: [Tab] = []
 	private lazy var height = heightAnchor.constraint(equalToConstant: 0)
-	private var observers: [NSObjectProtocol] = []
 	private let separator = NSBox()
 
 	override var isFlipped: Bool { true }
 
-	/// Shows the tabs of `window`'s group, nothing while it is alone in it.
-	func attach(to window: NSWindow) {
+	/// Shows the tabs of `window`, nothing while there is only one.
+	func attach(to window: WorkspaceWindow) {
 		owner = window
 		separator.boxType = .separator
 		addSubview(separator)
@@ -29,18 +28,14 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		setAccessibilityElement(true)
 		setAccessibilityRole(.tabGroup)
 		setAccessibilityLabel(Strings.window.openFiles)
-		let names: [(Notification.Name, AnyObject?)] = [(.fileTabsDidChange, nil), (NSWindow.didBecomeKeyNotification, window)]
-		observers = names.map { name, object in
-			NotificationCenter.default.addObserver(forName: name, object: object, queue: .main) { [weak self] _ in
-				// Later, the group changes after the notification of a closing window.
-				DispatchQueue.main.async { self?.reload() }
-			}
-		}
+		NotificationCenter.default.addObserver(self, selector: #selector(tabsChanged), name: .fileTabsDidChange, object: nil)
 	}
 
+	@objc private func tabsChanged() { reload() }
+
 	func reload() {
-		let windows = owner?.tabbedWindows ?? []
-		let shown = windows.count > 1 ? windows : []
+		let all = owner?.tabs ?? []
+		let shown = all.count > 1 ? all : []
 		while tabs.count > shown.count { tabs.removeLast().removeFromSuperview() }
 		while tabs.count < shown.count {
 			let tab = Tab()
@@ -50,7 +45,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 			addSubview(tab)
 			tabs.append(tab)
 		}
-		for (tab, window) in zip(tabs, shown) { tab.show(window, selected: window === owner) }
+		for (tab, file) in zip(tabs, shown) { tab.show(file, selected: file === owner?.current) }
 		isHidden = shown.isEmpty
 		needsLayout = true
 	}
@@ -75,44 +70,36 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 
 	func menuNeedsUpdate(_ menu: NSMenu) {
 		menu.removeAllItems()
-		guard let window = tabs.first(where: { $0.menu === menu })?.shownWindow else { return }
+		guard let file = tabs.first(where: { $0.menu === menu })?.file else { return }
 		let close = menu.addItem(withTitle: Strings.menu.close, action: #selector(closeTab(_:)), keyEquivalent: "")
 		close.target = self
-		close.representedObject = window
+		close.representedObject = file
 		let others = menu.addItem(withTitle: Strings.window.closeOtherTabs, action: #selector(closeOthers(_:)), keyEquivalent: "")
 		others.target = self
-		others.representedObject = window
-		others.isEnabled = (owner?.tabbedWindows?.count ?? 0) > 1
+		others.representedObject = file
 		menu.addItem(withTitle: Strings.window.closeSavedTabs, action: #selector(closeSaved(_:)), keyEquivalent: "").target = self
 		MenuIcons.apply(to: menu)
 	}
 
 	@objc private func closeTab(_ sender: NSMenuItem) {
-		(sender.representedObject as? NSWindow).map(Self.close)
+		guard let file = sender.representedObject as? DocumentWindow else { return }
+		owner?.close([file])
 	}
 
-	/// Closes every tab but the chosen one. An edited file asks first, as when closed alone.
+	/// Closes every tab but the chosen one, which comes to the front.
 	@objc private func closeOthers(_ sender: NSMenuItem) {
-		guard let keep = sender.representedObject as? NSWindow, let windows = keep.tabbedWindows else { return }
-		for window in windows where window !== keep { Self.close(window) }
-		keep.makeKeyAndOrderFront(nil)
-		NotificationCenter.default.post(name: .fileTabsDidChange, object: nil)
+		guard let owner, let keep = sender.representedObject as? DocumentWindow else { return }
+		owner.select(keep)
+		owner.close(owner.tabs.filter { $0 !== keep })
 	}
 
 	/// Closes every tab without unsaved changes. When that would be all of them, the one in front
 	/// stays, so the project does not close with them.
 	@objc private func closeSaved(_ sender: Any?) {
-		guard let owner, let windows = owner.tabbedWindows else { return }
-		var saved = windows.filter { !$0.isDocumentEdited }
-		if saved.count == windows.count { saved.removeAll { $0 === owner } }
-		for window in saved { window.close() }
-		NotificationCenter.default.post(name: .fileTabsDidChange, object: nil)
-	}
-
-	/// An edited file asks first, in front.
-	fileprivate static func close(_ window: NSWindow) {
-		if window.isDocumentEdited { window.makeKeyAndOrderFront(nil) }
-		window.performClose(nil)
+		guard let owner else { return }
+		var saved = owner.tabs.filter { !$0.isEdited }
+		if saved.count == owner.tabs.count { saved.removeAll { $0 === owner.current } }
+		owner.close(saved)
 	}
 
 	/// One tab: the file's type and name. The type gives way to a dot for unsaved changes and to a
@@ -121,7 +108,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 	private final class Tab: NSView {
 		private let label = NSTextField(labelWithString: "")
 		private let button = NSButton()
-		private(set) weak var shownWindow: NSWindow?
+		private(set) weak var file: DocumentWindow?
 		private var selected = false
 		private var edited = false
 		private var hovered = false
@@ -164,15 +151,15 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		@available(*, unavailable)
 		required init?(coder: NSCoder) { fatalError("not supported") }
 
-		func show(_ window: NSWindow, selected: Bool) {
-			shownWindow = window
+		func show(_ file: DocumentWindow, selected: Bool) {
+			self.file = file
 			self.selected = selected
-			edited = window.isDocumentEdited
-			label.stringValue = window.tab.title
-			gitKind = (window.delegate as? DocumentWindow)?.document.text.gitKind
+			edited = file.isEdited
+			label.stringValue = file.tabTitle
+			gitKind = file.document.text.gitKind
 			let state = gitKind.map { GitPanel.look($0).1 }
-			toolTip = [window.representedURL?.path, state].compactMap(\.self).joined(separator: "\n")
-			setAccessibilityLabel([window.tab.title, state].compactMap(\.self).joined(separator: ", "))
+			toolTip = [file.url?.path, state].compactMap(\.self).joined(separator: "\n")
+			setAccessibilityLabel([file.tabTitle, state].compactMap(\.self).joined(separator: ", "))
 			setAccessibilityValue(selected)
 			update()
 		}
@@ -180,7 +167,7 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		private func update() {
 			// The place of the close button shows the file's type, or a dot for unsaved changes.
 			let symbol = hovered ? "xmark" : edited ? "circle.fill" : nil
-			let type = FileIcon.look(of: shownWindow?.representedURL?.lastPathComponent ?? shownWindow?.tab.title ?? "")
+			let type = FileIcon.look(of: file?.url?.lastPathComponent ?? file?.tabTitle ?? "")
 			button.image = NSImage.symbol(symbol ?? type.symbol, Strings.menu.close)
 			button.symbolConfiguration = .init(pointSize: symbol == nil ? 11 : 9, weight: symbol == nil ? .medium : .semibold)
 			button.contentTintColor = symbol == nil ? type.color : .secondaryLabelColor
@@ -204,8 +191,8 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		override func mouseDown(with event: NSEvent) { select() }
 
 		override func otherMouseDown(with event: NSEvent) {
-			guard event.buttonNumber == 2, let shownWindow else { return super.otherMouseDown(with: event) }
-			FileTabStrip.close(shownWindow)
+			guard event.buttonNumber == 2 else { return super.otherMouseDown(with: event) }
+			close()
 		}
 
 		override func accessibilityPerformPress() -> Bool {
@@ -214,11 +201,18 @@ final class FileTabStrip: NSView, NSMenuDelegate {
 		}
 
 		private func select() {
-			shownWindow?.makeKeyAndOrderFront(nil)
+			guard let file else { return }
+			file.shell.select(file)
+			file.window.makeFirstResponder(file.find.editor)
 		}
 
 		@objc private func closeClicked(_ sender: Any?) {
-			shownWindow.map(FileTabStrip.close)
+			close()
+		}
+
+		private func close() {
+			guard let file else { return }
+			file.shell.close([file])
 		}
 	}
 }

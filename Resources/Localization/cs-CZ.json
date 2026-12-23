@@ -788,7 +788,9 @@
 		"moveClass": "Přesunout třídu…",
 		"changeSignature": "Změnit signaturu…",
 		"inlineVariable": "Vložit hodnotu proměnné",
-		"safeDelete": "Bezpečně smazat…"
+		"safeDelete": "Bezpečně smazat…",
+		"showNextTab": "Zobrazit další panel",
+		"showPreviousTab": "Zobrazit předchozí panel"
 	},
 	"navigation": {
 		"showAllUsages": {

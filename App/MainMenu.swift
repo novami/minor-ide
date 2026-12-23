@@ -249,6 +249,17 @@ enum MainMenu {
 			m.item(Strings.menu.minimize, #selector(NSWindow.performMiniaturize(_:)), "m")
 			m.item(Strings.menu.zoom, #selector(NSWindow.performZoom(_:)))
 			m.addItem(.separator())
+			m.item(Strings.menu.showNextTab, #selector(DocumentWindow.showNextTab(_:)), "\t", .control)
+			m.item(Strings.menu.showPreviousTab, #selector(DocumentWindow.showPreviousTab(_:)), "\t", [.control, .shift])
+			// The other usual shortcuts of the same commands.
+			for (title, action, key, code) in [(Strings.menu.showNextTab, #selector(DocumentWindow.showNextTab(_:)), "]", kVK_ANSI_RightBracket),
+			                                   (Strings.menu.showPreviousTab, #selector(DocumentWindow.showPreviousTab(_:)), "[", kVK_ANSI_LeftBracket)] {
+				let item = m.item(title, action, key, [.command, .shift])
+				item.isHidden = true
+				item.allowsKeyEquivalentWhenHidden = true
+				KeyboardLayout.bind(item, keyCode: UInt16(code))
+			}
+			m.addItem(.separator())
 			m.item(Strings.menu.welcomeMinoride, #selector(AppDelegate.showWelcome(_:)), "1", [.command, .shift], target: target)
 			m.addItem(.separator())
 			m.item(Strings.menu.bringAllToFront, #selector(NSApplication.arrangeInFront(_:)))
