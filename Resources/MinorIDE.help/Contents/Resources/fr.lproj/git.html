@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Commit, push, stash, rebase et résolution des conflits.">
+<title>Git</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Accueil de l’aide</a></nav>
+<main>
+<h1>Git</h1>
+<h2>Commit et push</h2>
+<p>Dans un dépôt approuvé, <b>Git › Afficher les modifications</b> (⌘K) ouvre la section Git du panneau inférieur. Cochez les fichiers du commit. La comparaison à côté permet d’inclure ou d’exclure des changements ou des lignes, et son côté droit est modifiable. Les nouveaux fichiers ont leur propre groupe, vous pouvez aussi les ajouter avec <b>Add to Git</b> dans le menu contextuel de l’arborescence.</p>
+<p><b>Pull</b> (⌘T) fait seulement avancer la branche et <b>Push</b> (⇧⌘K) ne force jamais. Fetch, les nouvelles branches et les commandes de chaque branche (basculer, merge, rebase, renommer, supprimer) sont dans le menu de la branche de la barre d’outils.</p>
+<h2>Mettre des changements de côté (stash)</h2>
+<p><b>Git › Mettre les changements de côté…</b> met de côté les changements sans commit, au besoin avec les fichiers non suivis, et ramène les fichiers au dernier commit. <b>Git › Stashes…</b> en donne la liste : <b>Appliquer</b> restitue les changements et garde le stash, <b>Appliquer et supprimer</b> le supprime aussi, <b>Supprimer</b> le supprime seulement.</p>
+<h2>Rebase</h2>
+<p>Le sous-menu d’une branche dans le menu des branches rejoue votre branche actuelle par-dessus. <b>Git › Rebase interactif…</b> réécrit les derniers commits : changez leur ordre, reformulez un message, réunissez un commit avec le précédent ou écartez-le.</p>
+<p>Quand un rebase s’arrête sur un conflit, résolvez-le et choisissez <b>Poursuivre le rebase</b> dans le menu de la branche. <b>Annuler le rebase</b> ramène la branche à son état précédent. Si vous réécrivez des commits déjà présents sur le dépôt distant, le push est refusé, MinorIDE vous prévient avant.</p>
+<h2>Conflits</h2>
+<p>Cliquez avec Contrôle sur un fichier en conflit dans la section Git et choisissez <b>Résoudre le conflit…</b>. Les deux côtés figurent à côté du résultat, prenez l’un, l’autre ou les deux à chaque endroit, ou modifiez le résultat. <b>Résoudre et indexer</b> termine le fichier.</p>
+</main>
+</body>
+</html>

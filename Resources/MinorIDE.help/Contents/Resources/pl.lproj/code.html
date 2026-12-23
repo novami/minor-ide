@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bezpieczna refaktoryzacja kodu PHP i podgląd, kto co wywołuje.">
+<title>Refaktoryzacja i hierarchia</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Strona główna pomocy</a></nav>
+<main>
+<h1>Refaktoryzacja i hierarchia</h1>
+<h2>Refaktoryzacja PHP</h2>
+<p>Menu <b>Refaktoryzacja</b> zmienia kod PHP bez zmiany jego działania. Gdy nie można tego zagwarantować, MinorIDE podaje powód i zostawia kod bez zmian. Zmianę nazwy i szybkie akcje opisuje strona <a href="projects.html">Pliki i projekty</a>.</p>
+<ul>
+<li><b>Wyodrębnij metodę…</b> (⌥⌘M) przenosi zaznaczone instrukcje do nowej metody, a <b>Wyodrębnij zmienną…</b> (⌥⌘V) zaznaczone wyrażenie do zmiennej.</li>
+<li><b>Wstaw wartość zmiennej</b> (⌥⌘N) robi odwrotnie: wstawia wartość tam, gdzie używana jest zmienna.</li>
+<li><b>Zmień sygnaturę…</b> zmienia parametry funkcji lub metody i jej wywołania. <b>Przenieś klasę…</b> przenosi klasę do innej przestrzeni nazw, razem z plikiem i importami. Oba polecenia najpierw pokazują zmiany.</li>
+<li><b>Usuń bezpiecznie…</b> przed usunięciem deklaracji szuka miejsc, które jej używają. Nazw składanych w trakcie działania programu nie da się znaleźć.</li>
+</ul>
+<h2>Hierarchia wywołań i typów</h2>
+<p>Umieść kursor w funkcji lub metodzie PHP i wybierz <b>Nawigacja › Hierarchia wywołań</b> (⌃⌥H). Sekcja <b>Hierarchia</b> w dolnym panelu pokaże <b>Wywołujący</b> i <b>Wywoływane</b>. Rozwiń wiersz, aby zejść poziom niżej, kliknij dwukrotnie, aby otworzyć miejsce. Wywołanie oznaczone <i>niepewne</i> ma tę samą nazwę, ale jego typ nie jest znany.</p>
+<p><b>Nawigacja › Hierarchia typów</b> (⌃H) pokazuje w tej samej sekcji przodków i potomków klasy, interfejsu lub traitu PHP.</p>
+</main>
+</body>
+</html>

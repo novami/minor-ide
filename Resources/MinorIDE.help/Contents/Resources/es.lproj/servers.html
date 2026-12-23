@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Edita archivos en un servidor y sube los cambios de un proyecto.">
+<title>Servidores</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Inicio de la ayuda</a></nav>
+<main>
+<h1>Servidores</h1>
+<h2>Conectarse a un servidor</h2>
+<p>Agrega un servidor SSH o SFTP en la sección <b>Servidor</b> del panel derecho (⌃⌘I). Las contraseñas se guardan en el llavero, la clave puede venir de tu configuración SSH. Define la carpeta remota y la carpeta local que le corresponde. Un servidor marcado como <b>Servidor de producción</b> se muestra en rojo y pregunta antes de cada subida.</p>
+<h2>Editar un archivo del servidor</h2>
+<p>Haz doble clic en un archivo o elige <b>Editar</b> en su menú contextual. ⌘S guarda solo una copia en este Mac, <b>Subir</b> en la barra sobre el editor la envía al servidor. Si el archivo cambió allí entretanto, no se sobrescribe nada: se abre una comparación con ambos cambios unidos y decides tú.</p>
+<h2>Subir archivos del proyecto</h2>
+<p>Primero abre el servidor. <b>Archivo › Subir al servidor…</b> envía el archivo abierto a su lugar en el servidor tras una comparación. <b>Git › Subir archivos modificados…</b> envía todos los archivos cambiados, la ventana <b>Historial</b> los de un commit. Los archivos cuya versión en el servidor no está en Git se marcan y se comparan antes. En el servidor nunca se elimina nada.</p>
+<p><b>Sincronizar con rsync…</b> en el menú contextual de una carpeta copia la carpeta entera en un sentido u otro. Usa antes <b>Vista previa</b> para ver qué cambiaría. Solo aquí se pueden eliminar archivos en el destino, si marcas esa opción.</p>
+</main>
+</body>
+</html>

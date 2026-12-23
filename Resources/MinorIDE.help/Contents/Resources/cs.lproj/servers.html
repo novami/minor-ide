@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Úprava souborů na serveru a nahrávání změn projektu.">
+<title>Servery</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Obsah nápovědy</a></nav>
+<main>
+<h1>Servery</h1>
+<h2>Připojení k serveru</h2>
+<p>Server SSH nebo SFTP přidáte v sekci <b>Server</b> v pravém panelu (⌃⌘I). Hesla jsou v Klíčence, klíč se může vzít z vaší konfigurace SSH. Nastavte vzdálenou složku a místní složku, která k ní patří. Server označený <b>Produkční server</b> je červený a před každým nahráním se zeptá.</p>
+<h2>Úprava souboru na serveru</h2>
+<p>Na soubor dvakrát klikněte nebo v jeho kontextové nabídce zvolte <b>Upravit</b>. ⌘S uloží jen kopii na tomto Macu, na server ji pošle <b>Nahrát</b> v liště nad editorem. Když se soubor na serveru mezitím změnil, nic se nepřepíše: otevře se porovnání, ve kterém jsou obě změny spojené, a rozhodnete vy.</p>
+<h2>Nahrání souborů projektu</h2>
+<p>Nejdřív server otevřete. <b>Soubor › Nahrát na server…</b> pošle otevřený soubor po porovnání na jeho místo na serveru. <b>Git › Nahrát změněné soubory…</b> pošle všechny změněné soubory, okno <b>Historie</b> soubory jednoho commitu. Soubory, jejichž verze na serveru není v Gitu, jsou označené a nejdřív se porovnají. Na serveru se přitom nikdy nic nemaže.</p>
+<p><b>Synchronizovat přes rsync…</b> v kontextové nabídce složky zkopíruje celou složku jedním nebo druhým směrem. Volba <b>Náhled</b> nejdřív ukáže, co by se změnilo. Jen tady se mohou v cíli mazat soubory, a to když tu možnost zaškrtnete.</p>
+</main>
+</body>
+</html>

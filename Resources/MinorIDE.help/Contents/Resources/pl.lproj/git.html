@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Commit, push, stash, rebase i rozwiązywanie konfliktów.">
+<title>Git</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Strona główna pomocy</a></nav>
+<main>
+<h1>Git</h1>
+<h2>Commit i push</h2>
+<p>W zaufanym repozytorium <b>Git › Pokaż zmiany</b> (⌘K) otwiera sekcję Git w dolnym panelu. Zaznacz pliki do commita. W porównaniu obok dołączysz lub pominiesz pojedyncze zmiany i wiersze, a jego prawą stronę można edytować. Nowe pliki mają własną grupę, dodasz je też poleceniem <b>Add to Git</b> w menu kontekstowym drzewa projektu.</p>
+<p><b>Pull</b> (⌘T) tylko przesuwa gałąź do przodu, a <b>Push</b> (⇧⌘K) nigdy niczego nie wymusza. Fetch, nowe gałęzie i polecenia każdej gałęzi (przełączenie, merge, rebase, zmiana nazwy, usunięcie) są w menu gałęzi na pasku narzędzi.</p>
+<h2>Odkładanie zmian (stash)</h2>
+<p><b>Git › Odłóż zmiany…</b> odkłada niezatwierdzone zmiany, opcjonalnie z plikami nieśledzonymi, i przywraca pliki do ostatniego commita. <b>Git › Stashe…</b> pokazuje, co odłożono: <b>Zastosuj</b> przywraca zmiany i zostawia stash, <b>Zastosuj i usuń</b> także go usuwa, a <b>Usuń</b> tylko go usuwa.</p>
+<h2>Rebase</h2>
+<p>Podmenu gałęzi w menu gałęzi odtwarza bieżącą gałąź na jej końcu. <b>Git › Interaktywny rebase…</b> przepisuje ostatnie commity: zmienisz ich kolejność, poprawisz wiadomość, połączysz commit z poprzednim lub go pominiesz.</p>
+<p>Gdy rebase zatrzyma się na konflikcie, rozwiąż go i wybierz <b>Kontynuuj rebase</b> w menu gałęzi. <b>Przerwij rebase</b> przywraca wcześniejszy stan gałęzi. Po przepisaniu commitów, które są już w repozytorium zdalnym, push zostanie odrzucony, MinorIDE ostrzega o tym wcześniej.</p>
+<h2>Konflikty</h2>
+<p>Kliknij z Control plik z konfliktem w sekcji Git i wybierz <b>Rozwiąż konflikt…</b>. Obie strony są obok wyniku, w każdym miejscu weź jedną, drugą lub obie albo edytuj wynik. <b>Rozwiąż i dodaj</b> kończy pracę z plikiem.</p>
+</main>
+</body>
+</html>

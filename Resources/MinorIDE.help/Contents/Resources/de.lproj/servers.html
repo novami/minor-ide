@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Dateien auf einem Server bearbeiten und Änderungen eines Projekts hochladen.">
+<title>Server</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Hilfe-Startseite</a></nav>
+<main>
+<h1>Server</h1>
+<h2>Mit einem Server verbinden</h2>
+<p>Fügen Sie im Bereich <b>Server</b> rechts (⌃⌘I) einen SSH- oder SFTP-Server hinzu. Passwörter liegen im Schlüsselbund, ein Schlüssel kann aus Ihrer SSH-Konfiguration kommen. Legen Sie den entfernten Ordner und den zugehörigen lokalen Ordner fest. Ein Server mit der Markierung <b>Produktionsserver</b> erscheint rot und fragt vor jedem Hochladen.</p>
+<h2>Datei auf dem Server bearbeiten</h2>
+<p>Doppelklicken Sie auf eine Datei oder wählen Sie im Kontextmenü <b>Bearbeiten</b>. ⌘S sichert nur eine Kopie auf diesem Mac, <b>Hochladen</b> in der Leiste über dem Editor schickt sie an den Server. Wurde die Datei dort inzwischen geändert, wird nichts überschrieben: Ein Vergleich mit beiden zusammengeführten Änderungen öffnet sich und Sie entscheiden.</p>
+<h2>Projektdateien hochladen</h2>
+<p>Öffnen Sie zuerst den Server. <b>Ablage › Auf Server hochladen…</b> schickt die geöffnete Datei nach einem Vergleich an ihren Platz auf dem Server. <b>Git › Geänderte Dateien hochladen…</b> schickt alle geänderten Dateien, das Fenster <b>Verlauf</b> die eines Commits. Dateien, deren Version auf dem Server nicht in Git ist, sind markiert und werden zuerst verglichen. Auf dem Server wird dabei nie etwas gelöscht.</p>
+<p><b>Mit rsync synchronisieren…</b> im Kontextmenü eines Ordners kopiert den ganzen Ordner in die eine oder andere Richtung. <b>Vorschau</b> zeigt zuerst, was sich ändern würde. Nur hier können Dateien am Ziel gelöscht werden, wenn Sie diese Option markieren.</p>
+</main>
+</body>
+</html>

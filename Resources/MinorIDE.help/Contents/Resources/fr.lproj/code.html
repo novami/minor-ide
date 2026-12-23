@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Refactoriser du code PHP en sécurité et voir qui appelle quoi.">
+<title>Refactorisation et hiérarchie</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Accueil de l’aide</a></nav>
+<main>
+<h1>Refactorisation et hiérarchie</h1>
+<h2>Refactoriser PHP</h2>
+<p>Le menu <b>Refactoriser</b> modifie le code PHP sans changer ce qu’il fait. Quand cela ne peut pas être garanti, MinorIDE dit pourquoi et laisse le code intact. Le renommage et les actions rapides sont décrits dans <a href="projects.html">Fichiers et projets</a>.</p>
+<ul>
+<li><b>Extraire la méthode…</b> (⌥⌘M) déplace les instructions sélectionnées dans une nouvelle méthode, <b>Extraire la variable…</b> (⌥⌘V) l’expression sélectionnée dans une variable.</li>
+<li><b>Intégrer la variable</b> (⌥⌘N) fait l’inverse : la valeur prend la place de la variable là où elle est utilisée.</li>
+<li><b>Modifier la signature…</b> modifie les paramètres d’une fonction ou d’une méthode et ses appels. <b>Déplacer la classe…</b> déplace une classe vers un autre espace de noms, avec son fichier et ses imports. Les deux montrent d’abord les changements.</li>
+<li><b>Supprimer en toute sécurité…</b> cherche les endroits qui utilisent une déclaration avant de la supprimer. Les noms composés pendant l’exécution sont introuvables.</li>
+</ul>
+<h2>Hiérarchie des appels et des types</h2>
+<p>Placez le curseur dans une fonction ou une méthode PHP et choisissez <b>Navigation › Hiérarchie des appels</b> (⌃⌥H). La section <b>Hiérarchie</b> du panneau inférieur montre <b>Appelants</b> et <b>Appelés</b>. Dépliez une ligne pour descendre d’un niveau, double-cliquez pour ouvrir l’endroit. Un appel marqué <i>incertain</i> porte le même nom, mais son type n’est pas connu.</p>
+<p><b>Navigation › Hiérarchie des types</b> (⌃H) montre dans la même section les parents et les descendants d’une classe, d’une interface ou d’un trait PHP.</p>
+</main>
+</body>
+</html>

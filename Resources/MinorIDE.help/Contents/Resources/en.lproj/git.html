@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Commit, push, stash, rebase and resolve conflicts.">
+<title>Git</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Help home</a></nav>
+<main>
+<h1>Git</h1>
+<h2>Commit and push</h2>
+<p>In a trusted repository <b>Git › Show Changes</b> (⌘K) opens the Git section of the bottom panel. Tick the files to commit. The comparison next to them takes single changes or lines in or out, and its right side can be edited. New files are in a group of their own, you can also add them with <b>Add to Git</b> in the context menu of the project tree.</p>
+<p><b>Pull</b> (⌘T) only moves the branch forward and <b>Push</b> (⇧⌘K) never forces. Fetch, new branches and the commands of each branch (switch, merge, rebase, rename, delete) are in the branch menu in the toolbar.</p>
+<h2>Stash changes</h2>
+<p><b>Git › Stash Changes…</b> puts your uncommitted changes aside, optionally with untracked files, and returns the files to the last commit. <b>Git › Stashes…</b> lists what you put aside: <b>Apply</b> brings the changes back and keeps the stash, <b>Pop</b> also removes it, <b>Drop</b> only removes it.</p>
+<h2>Rebase</h2>
+<p>The submenu of a branch in the branch menu replays your current branch on top of it. <b>Git › Interactive Rebase…</b> rewrites the last commits: change their order, reword a message, join a commit with the one before it or leave it out.</p>
+<p>When a rebase stops at a conflict, resolve it and choose <b>Continue Rebase</b> in the branch menu. <b>Abort Rebase</b> returns the branch to its state before. Rewriting commits that are already on the remote means a push is refused, MinorIDE warns you first.</p>
+<h2>Conflicts</h2>
+<p>Control-click a file with a conflict in the Git section and choose <b>Resolve Conflict…</b>. Both sides are next to each other with the result, take one, the other or both for each place, or edit the result. <b>Resolve and Stage</b> finishes the file.</p>
+</main>
+</body>
+</html>

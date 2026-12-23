@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PHP-Code sicher umbauen und sehen, wer was aufruft.">
+<title>Refactoring und Hierarchie</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Hilfe-Startseite</a></nav>
+<main>
+<h1>Refactoring und Hierarchie</h1>
+<h2>PHP-Refactoring</h2>
+<p>Das Menü <b>Refactoring</b> ändert PHP-Code, ohne sein Verhalten zu ändern. Lässt sich das nicht garantieren, nennt MinorIDE den Grund und lässt den Code unverändert. Umbenennen und Schnellaktionen beschreibt <a href="projects.html">Dateien und Projekte</a>.</p>
+<ul>
+<li><b>Methode extrahieren…</b> (⌥⌘M) verschiebt die ausgewählten Anweisungen in eine neue Methode, <b>Variable extrahieren…</b> (⌥⌘V) den ausgewählten Ausdruck in eine Variable.</li>
+<li><b>Variable inline einsetzen</b> (⌥⌘N) macht das Gegenteil: Der Wert kommt dorthin, wo die Variable verwendet wird.</li>
+<li><b>Signatur ändern…</b> bearbeitet die Parameter einer Funktion oder Methode und ihre Aufrufe. <b>Klasse verschieben…</b> verschiebt eine Klasse mit Datei und Importen in einen anderen Namensraum. Beide zeigen die Änderungen vorher.</li>
+<li><b>Sicher löschen…</b> sucht vor dem Löschen einer Deklaration die Stellen, die sie verwenden. Namen, die erst zur Laufzeit entstehen, lassen sich nicht finden.</li>
+</ul>
+<h2>Aufruf- und Typhierarchie</h2>
+<p>Setzen Sie den Cursor in eine PHP-Funktion oder -Methode und wählen Sie <b>Navigieren › Aufrufhierarchie</b> (⌃⌥H). Der Bereich <b>Hierarchie</b> unten zeigt <b>Aufrufer</b> und <b>Aufgerufene</b>. Klappen Sie eine Zeile auf, um eine Ebene tiefer zu gehen, ein Doppelklick öffnet die Stelle. Ein Aufruf mit dem Vermerk <i>unsicher</i> hat denselben Namen, aber sein Typ ist nicht bekannt.</p>
+<p><b>Navigieren › Typhierarchie</b> (⌃H) zeigt im selben Bereich die Eltern und Nachfahren einer PHP-Klasse, eines Interfaces oder Traits.</p>
+</main>
+</body>
+</html>

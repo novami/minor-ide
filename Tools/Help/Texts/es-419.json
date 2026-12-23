@@ -20,7 +20,11 @@
 			"li3": "<a href=\"find.html\">Buscar y reemplazar</a> <span>Barra de búsqueda, expresiones regulares y reemplazo</span>",
 			"li4": "<a href=\"format.html\">Formato de archivo y ajustes</a> <span>Finales de línea, sangría, codificación, .editorconfig y settings.json</span>",
 			"li5": "<a href=\"shortcuts.html\">Atajos de teclado</a> <span>Todos los atajos en una tabla</span>",
-			"li6": "<a href=\"support.html\">Comentarios y apoyo</a> <span>Informar de un error, contribuir, apoyar al autor</span>"
+			"li6": "<a href=\"support.html\">Comentarios y apoyo</a> <span>Informar de un error, contribuir, apoyar al autor</span>",
+			"li7": "<a href=\"run.html\">Ejecutar y depurar</a> <span>Configuraciones, pruebas, depuración de Go y PHP</span>",
+			"li8": "<a href=\"code.html\">Refactorización y jerarquía</a> <span>Extraer, integrar, mover y eliminar código PHP, quién llama a qué</span>",
+			"li9": "<a href=\"git.html\">Git</a> <span>Commit, stash, rebase y conflictos</span>",
+			"li10": "<a href=\"servers.html\">Servidores</a> <span>Editar archivos en un servidor y subir cambios</span>"
 		}
 	},
 	"projects": {
@@ -35,7 +39,8 @@
 		},
 		"tabs": {
 			"title": "Pestañas",
-			"p1": "Los archivos de un proyecto se abren como pestañas de una sola ventana. Cambia de pestaña con ⌃Tab y ⌃⇧Tab. <b>Archivo › Reabrir pestaña cerrada</b> (⇧⌘T) recupera el último archivo cerrado. Un punto en el botón de cierre de una pestaña indica que la ventana tiene cambios sin guardar."
+			"p1": "Los archivos de un proyecto se abren como pestañas de una sola ventana. Cambia de pestaña con ⌃Tab y ⌃⇧Tab. <b>Archivo › Reabrir pestaña cerrada</b> (⇧⌘T) recupera el último archivo cerrado. Un punto en el botón de cierre de una pestaña indica que el archivo tiene cambios sin guardar.",
+			"p2": "Arrastra una pestaña para moverla, también a otra fila. El orden se conserva tras reiniciar."
 		},
 		"theFileTree": {
 			"title": "El árbol de archivos",
@@ -72,10 +77,6 @@
 			"title": "Archivos binarios y grandes",
 			"p1": "Los archivos binarios no se abren como texto. Puedes ver sus bytes con <b>Mostrar hexadecimal</b> o previsualizarlos en el Finder. Los archivos de más de 5 MB o con líneas muy largas se abren sin coloreado de sintaxis para mantener la rapidez. Los archivos de más de 256 MB se abren en solo lectura: puedes leer, buscar y copiar, pero no modificarlos (la barra de estado muestra <b>Solo lectura</b>).",
 			"p2": "En un proyecto de confianza que sea un repositorio de Git, el extremo izquierdo de la barra de estado muestra la rama actual (o el commit cuando no hay ninguna rama activa)."
-		},
-		"debuggingGo": {
-			"title": "Depurar Go",
-			"p1": "En un proyecto de confianza, <b>Ejecutar › Depurar archivo</b> (⌃D) compila con Delve el paquete de un archivo de Go y lo inicia. <b>Depurar pruebas de este paquete</b> (⌃⇧D) hace lo mismo con sus pruebas. Haz clic en un número de línea o elige <b>Alternar punto de interrupción</b> (⌘F8) para detenerte allí. La sección <b>Depuración</b> del panel inferior avanza paso a paso por el programa y muestra marcos, variables y salida. El programa no recibe entrada de teclado. Delve se instala con <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, y macOS puede pedir permiso la primera vez."
 		},
 		"goLanguageServer": {
 			"title": "Servidor de lenguaje de Go",
@@ -131,7 +132,7 @@
 		},
 		"splitEditor": {
 			"title": "Editor dividido",
-			"p1": "<b>Visualización › Dividir editor en columnas</b> o <b>en filas</b> muestra el archivo dos veces. Cada parte conserva su propio cursor y posición de desplazamiento. ⌥-clic en un archivo del árbol muestra otro archivo en la otra parte. ⌘W cierra la parte enfocada. El título de la ventana, el guardado y el menú Formato siguen a la parte enfocada."
+			"p1": "<b>Visualización › Dividir editor en columnas</b> o <b>en filas</b> muestra el archivo dos veces. Cada parte conserva su propio cursor y posición de desplazamiento. ⌥-clic en un archivo del árbol muestra otro archivo en la otra parte. ⌘W cierra la parte enfocada. El título de la ventana, el guardado y el menú Código siguen a la parte enfocada."
 		},
 		"syntaxColouring": {
 			"title": "Coloreado de sintaxis",
@@ -151,6 +152,11 @@
 			"li4": "<b>Reemplazar todo</b> es un solo paso de Deshacer.",
 			"li5": "⇧⌘E usa la selección como reemplazo. El menú <b>Edición</b> la usa como texto de búsqueda, compartido con otras apps del Mac.",
 			"p2": "Cada ventana tiene su propia búsqueda."
+		},
+		"project": {
+			"title": "Buscar en el proyecto",
+			"p1": "<b>Buscar en el proyecto…</b> (⇧⌘F) busca en todo el proyecto, en una carpeta o en los archivos abiertos, y puede reemplazar tras una vista previa. Una máscara como <code>*.php, !tests/**</code> limita la búsqueda. Pulsa Mayúsculas dos veces para buscar a la vez nombres de archivos, símbolos, comandos y texto.",
+			"p2": "Se omiten los archivos ignorados por Git, <code>node_modules</code> y los paquetes de Composer. En un proyecto de confianza puedes cambiarlo para una carpeta: haz Control-clic en ella en el árbol del proyecto y elige <b>Excluir de la búsqueda</b> o <b>Incluir en la búsqueda</b>. Una carpeta excluida también se omite al buscar usos y renombrar en PHP, así que no excluyas código que uses."
 		}
 	},
 	"format": {
@@ -171,13 +177,100 @@
 			"li1": "tus ajustes: <b>MinorIDE › Ajustes…</b> (⌘,), pestaña <b>Formato</b>, para todos los lenguajes o para uno (se guardan en <code>settings.json</code>, que muestra <b>Abrir settings.json</b>).",
 			"li2": "el proyecto: <code>.minoride/settings.json</code> en la carpeta del proyecto.",
 			"li3": "los archivos <code>.editorconfig</code>.",
-			"p2": "Los cambios en estos archivos se aplican de inmediato a los archivos abiertos. Un archivo con sangría conserva la suya, y uno cuyo formato cambió en el menú Formato conserva su elección.",
+			"p2": "Los cambios en estos archivos se aplican de inmediato a los archivos abiertos. Un archivo con sangría conserva la suya, y uno cuyo formato cambió en el menú Código conserva su elección.",
 			"p3": "Si el texto contiene caracteres que la codificación del archivo no puede almacenar (por ejemplo € en ISO-8859-2), MinorIDE pregunta antes de guardar y ofrece guardar el archivo en UTF-8."
 		},
 		"tools": {
 			"title": "Herramientas",
 			"p1": "<b>MinorIDE › Ajustes…</b>, pestaña <b>Herramientas</b>, muestra qué herramientas externas (git, go, gopls, php…) se encontraron, con sus versiones, y cómo instalar una que falte. MinorIDE las encuentra con el PATH de tu shell de inicio de sesión, así que las herramientas instaladas con Homebrew funcionan aunque MinorIDE se abra desde el Finder.",
 			"p2": "El guardado es atómico y conserva los permisos de los archivos y los enlaces simbólicos."
+		}
+	},
+	"run": {
+		"description": "Ejecuta programas y pruebas, guarda configuraciones y depura Go y PHP.",
+		"title": "Ejecutar y depurar",
+		"nav": "Inicio de la ayuda",
+		"h1": "Ejecutar y depurar",
+		"running": {
+			"title": "Ejecutar un programa o pruebas",
+			"p1": "Todo lo de esta página requiere un proyecto de confianza. <b>Ejecutar › Ejecutar archivo</b> (⌃R) inicia el archivo PHP o el paquete Go abierto en una pestaña de la terminal. <b>Ejecutar pruebas</b> (⌘U) inicia todas las pruebas del proyecto (<code>go test</code>, PHPUnit, Nette Tester), <b>Probar este archivo</b> (⌃⇧R) las del archivo abierto. Las pruebas fallidas aparecen en la sección <b>Pruebas</b> del panel inferior. <b>Ejecutar de nuevo</b> (⌃⌥R) repite la última ejecución."
+		},
+		"configurations": {
+			"title": "Configuraciones de ejecución",
+			"p1": "<b>Ejecutar › Configuraciones › Editar configuraciones…</b> guarda una ejecución con un nombre: un archivo PHP o Go, pruebas o un script de Composer, con argumentos y variables de entorno. Elígela en el mismo menú para ejecutarla. Mantén ⌥ en el menú para depurar con ella un archivo PHP o Go.",
+			"p2": "Las configuraciones se guardan en <code>.minoride/local.json</code>, solo para ti y fuera de Git. Una variable con nombre de contraseña o token va al llavero, puedes cambiarlo con su casilla. Los argumentos con una contraseña se rechazan, porque otros programas pueden verlos."
+		},
+		"debuggingGo": {
+			"title": "Depurar Go",
+			"p1": "En un proyecto de confianza, <b>Ejecutar › Depurar archivo</b> (⌃D) compila con Delve el paquete de un archivo de Go y lo inicia. <b>Depurar pruebas de este paquete</b> (⌃⇧D) hace lo mismo con sus pruebas. Haz clic en un número de línea o elige <b>Alternar punto de interrupción</b> (⌘F8) para detenerte allí. La sección <b>Depuración</b> del panel inferior avanza paso a paso por el programa y muestra marcos, variables y salida. El programa no recibe entrada de teclado. Delve se instala con <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, y macOS puede pedir permiso la primera vez."
+		},
+		"debuggingPHP": {
+			"title": "Depurar PHP con Xdebug",
+			"p1": "<b>Ejecutar › Depurar archivo</b> (⌃D) inicia el archivo PHP abierto con Xdebug 3 y se detiene en tus breakpoints. En <code>php.ini</code> basta con que la extensión esté cargada.",
+			"p2": "Para una petición del navegador, elige <b>Escuchar conexiones de Xdebug</b> y recarga la página. PHP necesita entonces <code>xdebug.mode=debug</code> y se conecta al puerto 9003, o al definido como <code>xdebug_port</code> en <code>settings.json</code>. <b>Comprobar configuración de Xdebug…</b> muestra lo que falta y ofrece los ajustes para copiarlos.",
+			"p3": "Con PHP en un contenedor (<b>Archivo › Toolchains…</b>), el script se ejecuta en el servicio elegido y sus rutas se asignan al proyecto. Un script en ejecución no se puede pausar, solo se detiene en un breakpoint."
+		}
+	},
+	"code": {
+		"description": "Refactoriza código PHP con seguridad y mira quién llama a qué.",
+		"title": "Refactorización y jerarquía",
+		"nav": "Inicio de la ayuda",
+		"h1": "Refactorización y jerarquía",
+		"refactoring": {
+			"title": "Refactorizar PHP",
+			"p1": "El menú <b>Refactorizar</b> cambia el código PHP sin cambiar lo que hace. Cuando no se puede garantizar, MinorIDE explica por qué y deja el código como está. El cambio de nombre y las acciones rápidas se describen en <a href=\"projects.html\">Archivos y proyectos</a>.",
+			"li1": "<b>Extraer método…</b> (⌥⌘M) mueve las instrucciones seleccionadas a un método nuevo, <b>Extraer variable…</b> (⌥⌘V) la expresión seleccionada a una variable.",
+			"li2": "<b>Integrar variable</b> (⌥⌘N) hace lo contrario: pone el valor donde se usa la variable.",
+			"li3": "<b>Cambiar firma…</b> edita los parámetros de una función o un método y sus llamadas. <b>Mover clase…</b> mueve una clase a otro espacio de nombres, con su archivo y sus importaciones. Ambos muestran antes los cambios.",
+			"li4": "<b>Eliminar de forma segura…</b> busca los lugares que usan una declaración antes de eliminarla. Los nombres que se forman durante la ejecución no se pueden encontrar."
+		},
+		"hierarchy": {
+			"title": "Jerarquía de llamadas y de tipos",
+			"p1": "Coloca el cursor en una función o un método PHP y elige <b>Navegar › Jerarquía de llamadas</b> (⌃⌥H). La sección <b>Jerarquía</b> del panel inferior muestra <b>Quién llama</b> y <b>A quién llama</b>. Expande una fila para bajar un nivel, haz doble clic para abrir el lugar. Una llamada marcada como <i>incierto</i> tiene el mismo nombre, pero su tipo no se conoce.",
+			"p2": "<b>Navegar › Jerarquía de tipos</b> (⌃H) muestra en la misma sección los ascendientes y descendientes de una clase, interfaz o trait de PHP."
+		}
+	},
+	"git": {
+		"description": "Commit, push, stash, rebase y resolución de conflictos.",
+		"title": "Git",
+		"nav": "Inicio de la ayuda",
+		"h1": "Git",
+		"changes": {
+			"title": "Commit y push",
+			"p1": "En un repositorio de confianza, <b>Git › Mostrar cambios</b> (⌘K) abre la sección Git del panel inferior. Marca los archivos para el commit. La comparación de al lado permite incluir o quitar cambios o líneas sueltas, y su lado derecho se puede editar. Los archivos nuevos tienen su propio grupo, también puedes agregarlos con <b>Add to Git</b> en el menú contextual del árbol del proyecto.",
+			"p2": "<b>Pull</b> (⌘T) solo avanza la rama y <b>Push</b> (⇧⌘K) nunca fuerza nada. Fetch, las ramas nuevas y los comandos de cada rama (cambiar, merge, rebase, renombrar, eliminar) están en el menú de la rama en la barra de herramientas."
+		},
+		"stash": {
+			"title": "Guardar cambios (stash)",
+			"p1": "<b>Git › Guardar cambios en stash…</b> aparta los cambios sin commit, opcionalmente con los archivos sin seguimiento, y devuelve los archivos al último commit. <b>Git › Stashes…</b> muestra lo apartado: <b>Aplicar</b> recupera los cambios y conserva el stash, <b>Aplicar y eliminar</b> además lo elimina, <b>Eliminar</b> solo lo elimina."
+		},
+		"rebase": {
+			"title": "Rebase",
+			"p1": "El submenú de una rama en el menú de ramas reaplica la rama actual sobre ella. <b>Git › Rebase interactivo…</b> reescribe los últimos commits: cambia su orden, corrige un mensaje, une un commit con el anterior o déjalo fuera.",
+			"p2": "Si un rebase se detiene por un conflicto, resuélvelo y elige <b>Continuar rebase</b> en el menú de la rama. <b>Cancelar rebase</b> devuelve la rama a su estado anterior. Si reescribes commits que ya están en el remoto, el push se rechaza, MinorIDE avisa antes."
+		},
+		"conflicts": {
+			"title": "Conflictos",
+			"p1": "Haz Control-clic en un archivo con conflicto en la sección Git y elige <b>Resolver conflicto…</b>. Los dos lados aparecen junto al resultado, toma uno, el otro o ambos en cada lugar, o edita el resultado. <b>Resolver y preparar</b> termina el archivo."
+		}
+	},
+	"servers": {
+		"description": "Edita archivos en un servidor y sube los cambios de un proyecto.",
+		"title": "Servidores",
+		"nav": "Inicio de la ayuda",
+		"h1": "Servidores",
+		"connecting": {
+			"title": "Conectarse a un servidor",
+			"p1": "Agrega un servidor SSH o SFTP en la sección <b>Servidor</b> del panel derecho (⌃⌘I). Las contraseñas se guardan en el llavero, la clave puede venir de tu configuración SSH. Define la carpeta remota y la carpeta local que le corresponde. Un servidor marcado como <b>Servidor de producción</b> se muestra en rojo y pregunta antes de cada subida."
+		},
+		"editing": {
+			"title": "Editar un archivo del servidor",
+			"p1": "Haz doble clic en un archivo o elige <b>Editar</b> en su menú contextual. ⌘S guarda solo una copia en este Mac, <b>Subir</b> en la barra sobre el editor la envía al servidor. Si el archivo cambió allí entretanto, no se sobrescribe nada: se abre una comparación con ambos cambios unidos y decides tú."
+		},
+		"uploading": {
+			"title": "Subir archivos del proyecto",
+			"p1": "Primero abre el servidor. <b>Archivo › Subir al servidor…</b> envía el archivo abierto a su lugar en el servidor tras una comparación. <b>Git › Subir archivos modificados…</b> envía todos los archivos cambiados, la ventana <b>Historial</b> los de un commit. Los archivos cuya versión en el servidor no está en Git se marcan y se comparan antes. En el servidor nunca se elimina nada.",
+			"p2": "<b>Sincronizar con rsync…</b> en el menú contextual de una carpeta copia la carpeta entera en un sentido u otro. Usa antes <b>Vista previa</b> para ver qué cambiaría. Solo aquí se pueden eliminar archivos en el destino, si marcas esa opción."
 		}
 	},
 	"shortcuts": {
@@ -262,7 +355,19 @@
 		"row35Action": "Continuar",
 		"row35Shortcut": "⌥⌘R",
 		"row36Action": "Detener depuración",
-		"row36Shortcut": "⌘F2"
+		"row36Shortcut": "⌘F2",
+		"row37Action": "Buscar en el proyecto…",
+		"row37Shortcut": "⇧⌘F",
+		"row38Action": "Formatear código",
+		"row38Shortcut": "⌥⌘L",
+		"row39Action": "Extraer método…, Extraer variable…, Integrar variable",
+		"row39Shortcut": "⌥⌘M, ⌥⌘V, ⌥⌘N",
+		"row40Action": "Jerarquía de tipos, Jerarquía de llamadas",
+		"row40Shortcut": "⌃H, ⌃⌥H",
+		"row41Action": "Ejecutar pruebas, Probar este archivo, Ejecutar de nuevo",
+		"row41Shortcut": "⌘U, ⌃⇧R, ⌃⌥R",
+		"row42Action": "Mostrar cambios, Pull, Push",
+		"row42Shortcut": "⌘K, ⌘T, ⇧⌘K"
 	},
 	"support": {
 		"description": "Informa de un error, sugiere una idea, contribuye con código o apoya al autor.",

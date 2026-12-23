@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Commit, push, stash, rebase y resolución de conflictos.">
+<title>Git</title>
+<link rel="stylesheet" href="../shared/help.css">
+</head>
+<body>
+<nav><a href="index.html">Inicio de la ayuda</a></nav>
+<main>
+<h1>Git</h1>
+<h2>Commit y push</h2>
+<p>En un repositorio de confianza, <b>Git › Mostrar cambios</b> (⌘K) abre la sección Git del panel inferior. Marca los archivos para el commit. La comparación de al lado permite incluir o quitar cambios o líneas sueltas, y su lado derecho se puede editar. Los archivos nuevos tienen su propio grupo, también puedes agregarlos con <b>Add to Git</b> en el menú contextual del árbol del proyecto.</p>
+<p><b>Pull</b> (⌘T) solo avanza la rama y <b>Push</b> (⇧⌘K) nunca fuerza nada. Fetch, las ramas nuevas y los comandos de cada rama (cambiar, merge, rebase, renombrar, eliminar) están en el menú de la rama en la barra de herramientas.</p>
+<h2>Guardar cambios (stash)</h2>
+<p><b>Git › Guardar cambios en stash…</b> aparta los cambios sin commit, opcionalmente con los archivos sin seguimiento, y devuelve los archivos al último commit. <b>Git › Stashes…</b> muestra lo apartado: <b>Aplicar</b> recupera los cambios y conserva el stash, <b>Aplicar y eliminar</b> además lo elimina, <b>Eliminar</b> solo lo elimina.</p>
+<h2>Rebase</h2>
+<p>El submenú de una rama en el menú de ramas reaplica la rama actual sobre ella. <b>Git › Rebase interactivo…</b> reescribe los últimos commits: cambia su orden, corrige un mensaje, une un commit con el anterior o déjalo fuera.</p>
+<p>Si un rebase se detiene por un conflicto, resuélvelo y elige <b>Continuar rebase</b> en el menú de la rama. <b>Cancelar rebase</b> devuelve la rama a su estado anterior. Si reescribes commits que ya están en el remoto, el push se rechaza, MinorIDE avisa antes.</p>
+<h2>Conflictos</h2>
+<p>Haz Control-clic en un archivo con conflicto en la sección Git y elige <b>Resolver conflicto…</b>. Los dos lados aparecen junto al resultado, toma uno, el otro o ambos en cada lugar, o edita el resultado. <b>Resolver y preparar</b> termina el archivo.</p>
+</main>
+</body>
+</html>
