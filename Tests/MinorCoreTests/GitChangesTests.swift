@@ -485,3 +485,20 @@ final class GitBranchNameTests: XCTestCase {
 		XCTAssertTrue(GitBranchName.isPaste(from: "main", to: "fix-"))
 	}
 }
+
+final class GitFolderChangesTests: XCTestCase {
+	func testFolders() {
+		let folders = GitFolderChanges.folders(of: [
+			"readme.md": .untracked, "app/a.php": .modified, "app/Model/b.php": .added, "app/Model/c.php": .added,
+			"old/d.php": .deleted, "nested/": .untracked, "www/e.php": .conflicted, "www/f.php": .modified,
+		])
+		XCTAssertEqual(Set(folders.keys), ["", "app", "app/Model", "old", "nested", "www"])
+		XCTAssertEqual(folders["app"]?.counts, [.modified: 1, .added: 2])
+		XCTAssertEqual(folders["app"]?.kind, .modified)
+		XCTAssertEqual(folders["app/Model"], GitFolderChanges(.added, .added))
+		XCTAssertEqual(folders["app/Model"]?.kind, .added)
+		XCTAssertEqual(folders["old"]?.kind, .deleted)
+		XCTAssertEqual(folders["www"]?.kind, .conflicted)
+		XCTAssertEqual(folders[""]?.counts.values.reduce(0, +), 8)
+	}
+}

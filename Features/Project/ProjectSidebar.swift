@@ -92,16 +92,30 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 		updateWidth()
 	}
 
-	/// The files changed since the last commit have the colours of the Git section.
+	/// The files changed since the last commit have the colours of the Git section, their folders a dot.
 	@objc private func updateColors() {
 		let rows = outline.rows(in: outline.visibleRect)
 		for row in rows.lowerBound..<rows.upperBound {
-			(outline.view(atColumn: 0, row: row, makeIfNecessary: false) as? TreeCell)?.gitColor = color(outline.item(atRow: row) as? FileNode)
+			guard let cell = outline.view(atColumn: 0, row: row, makeIfNecessary: false) as? TreeCell,
+			      let node = outline.item(atRow: row) as? FileNode else { continue }
+			showChanges(of: node, in: cell)
 		}
 	}
 
-	private func color(_ node: FileNode?) -> NSColor? {
-		guard let node, !node.isDirectory else { return nil }
+	private func showChanges(of node: FileNode, in cell: TreeCell) {
+		cell.gitColor = color(node)
+		let changes = node.isDirectory ? project.fileKinds.changes(in: node.url) : nil
+		let summary = changes.map { changes in
+			GitChange.Kind.allCases.compactMap { kind in changes.counts[kind].map { "\(GitPanel.look(kind).1): \($0)" } }.joined(separator: ", ")
+		}
+		cell.dotColor = changes.map { GitPanel.look($0.kind).2 }
+		cell.dot.setAccessibilityLabel(summary)
+		let lines = [node === project.root ? project.url.path : nil, summary].compactMap(\.self)
+		cell.toolTip = lines.isEmpty ? nil : lines.joined(separator: "\n")
+	}
+
+	private func color(_ node: FileNode) -> NSColor? {
+		guard !node.isDirectory else { return nil }
 		return project.fileKinds.kind(of: node.url).map { GitPanel.look($0).2 }
 	}
 
@@ -125,7 +139,8 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 			let font = node === project.root ? TreeRow.boldFont : TreeRow.font
 			let name = ceil((node.name as NSString).size(withAttributes: [.font: font]).width)
 			// The icon, the gaps around it and the padding of the label.
-			widest = max(widest, outline.frameOfCell(atColumn: 0, row: row).minX + TreeRow.iconSize + name + 17)
+			let dot = node.isDirectory ? TreeCell.dotGap + TreeCell.dotSize : 0
+			widest = max(widest, outline.frameOfCell(atColumn: 0, row: row).minX + TreeRow.iconSize + name + dot + 17)
 		}
 		let margin = Self.margin
 		let width = max(widest, contentSize.width - margin)
@@ -198,7 +213,7 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 			let image = NSImageView()
 			let text = NSTextField(labelWithString: "")
 			text.lineBreakMode = .byClipping // the column is as wide as the longest name
-			for v in [image, text] as [NSView] {
+			for v in [image, text, c.dot] as [NSView] {
 				v.translatesAutoresizingMaskIntoConstraints = false
 				c.addSubview(v)
 			}
@@ -210,16 +225,19 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 				image.widthAnchor.constraint(equalToConstant: TreeRow.iconSize),
 				image.heightAnchor.constraint(equalToConstant: TreeRow.iconSize),
 				text.leadingAnchor.constraint(equalTo: image.trailingAnchor, constant: 5),
-				text.trailingAnchor.constraint(equalTo: c.trailingAnchor),
+				text.trailingAnchor.constraint(lessThanOrEqualTo: c.trailingAnchor),
 				text.centerYAnchor.constraint(equalTo: c.centerYAnchor),
+				c.dot.leadingAnchor.constraint(equalTo: text.trailingAnchor, constant: TreeCell.dotGap),
+				c.dot.centerYAnchor.constraint(equalTo: c.centerYAnchor),
+				c.dot.widthAnchor.constraint(equalToConstant: TreeCell.dotSize),
+				c.dot.heightAnchor.constraint(equalToConstant: TreeCell.dotSize),
 			])
 			return c
 		}()
 		cell.textField?.stringValue = node.name
 		if let image = cell.imageView { FileIcon.show(node.name, isDirectory: node.isDirectory, in: image, pointSize: TreeRow.symbolSize) }
 		cell.textField?.font = node === project.root ? TreeRow.boldFont : TreeRow.font
-		cell.gitColor = color(node)
-		cell.toolTip = node === project.root ? project.url.path : nil
+		showChanges(of: node, in: cell)
 		return cell
 	}
 
@@ -237,6 +255,21 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 }
 
 private final class TreeCell: NSTableCellView {
+	static let dotSize: CGFloat = 6
+	static let dotGap: CGFloat = 5
+
+	/// After the name of a folder with changes.
+	let dot: NSImageView = {
+		let view = NSImageView(image: .symbol("circle.fill", nil))
+		view.imageScaling = .scaleProportionallyUpOrDown
+		return view
+	}()
+
+	/// nil hides the dot.
+	var dotColor: NSColor? {
+		didSet { updateColor() }
+	}
+
 	/// nil is the usual colour, which a chosen row always has: it would not stand out on its background.
 	var gitColor: NSColor? {
 		didSet { updateColor() }
@@ -246,7 +279,12 @@ private final class TreeCell: NSTableCellView {
 		didSet { updateColor() }
 	}
 
-	private func updateColor() { textField?.textColor = backgroundStyle == .emphasized ? .labelColor : gitColor ?? .labelColor }
+	private func updateColor() {
+		let isChosen = backgroundStyle == .emphasized
+		textField?.textColor = isChosen ? .labelColor : gitColor ?? .labelColor
+		dot.isHidden = dotColor == nil
+		dot.contentTintColor = isChosen ? .labelColor : dotColor
+	}
 }
 
 /// The source list sizes a cell to the visible width, this one to the column, so a long name
