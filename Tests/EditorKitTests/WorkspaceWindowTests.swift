@@ -182,4 +182,16 @@ final class WorkspaceWindowTests: XCTestCase {
 		first.updateTitle()
 		XCTAssertFalse(shell.window.isDocumentEdited)
 	}
+
+	/// The window closed without a question when a file was shown by two of its tabs.
+	func testAFileInTwoTabsAsksBeforeTheWindowCloses() {
+		let first = tab(), second = tab()
+		second.openInSplit(first.document)
+		XCTAssertTrue(shell.unsavedFiles.isEmpty)
+		first.editor.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
+		XCTAssertFalse(first.asksBeforeClosing) // the other tab keeps the file
+		XCTAssertEqual(shell.unsavedFiles.count, 1)
+		XCTAssertTrue(shell.unsavedFiles.first?.file === first.document)
+		first.document.discardChanges()
+	}
 }

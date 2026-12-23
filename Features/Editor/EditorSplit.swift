@@ -263,6 +263,10 @@ extension DocumentWindow {
 				guard let self, let doc else { return nil }
 				return project?.phpInline(for: doc)
 			}
+			codeActions.localInlineMethod = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpInlineMethod(for: doc)
+			}
 			codeActions.localIntroduce = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
 				return project?.phpIntroduce(for: doc)

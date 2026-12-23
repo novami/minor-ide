@@ -91,6 +91,7 @@ final class CodeActionController {
 	var localActions: (() -> LocalQuickActions?)?
 	/// Inline Variable and Safe Delete in PHP files.
 	var localInline: (() -> LocalInline?)?
+	var localInlineMethod: (() -> LocalRename?)?
 	var localDeletion: (() -> LocalDeletion?)?
 	/// Extract Constant, Property and Parameter in PHP files.
 	var localIntroduce: (() -> LocalIntroduce?)?
@@ -386,6 +387,8 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 
 	private let panel: NSPanel
 	private let field = NSTextField()
+	/// Stands in for the field.
+	private let choice: NSPopUpButton?
 	private let table = NSTableView()
 	private let status = NSTextField(labelWithString: "")
 	private let renameButton = NSButton()
@@ -415,6 +418,8 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		var allowsEmpty = false
 		/// Whether what the field holds at first already is an answer, as the proposed name of something new.
 		var isProposal = false
+		/// Choices instead of the field. The answer is the number of the chosen one.
+		var choices: [String] = []
 	}
 
 	init(name: String, root: URL?, style: Style? = nil, compute: @escaping @MainActor (String) async throws -> WorkspaceEdit?) {
@@ -422,6 +427,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		allowsEmpty = style?.allowsEmpty ?? false
 		isProposal = style?.isProposal ?? false
 		hint = style?.hint ?? Strings.codeActions.typeNewName
+		choice = style.flatMap { $0.choices.isEmpty ? nil : NSPopUpButton() }
 		self.root = root
 		self.compute = compute
 		panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 600, height: 380), styleMask: [.titled, .resizable], backing: .buffered, defer: true)
@@ -435,7 +441,11 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		field.font = .monospacedSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
 		field.delegate = self
 		field.setAccessibilityLabel(style?.label ?? Strings.codeActions.newName)
-		let grid = NSGridView(views: [[NSTextField(labelWithString: style?.label ?? Strings.common.newName.label), field]])
+		choice?.addItems(withTitles: style?.choices ?? [])
+		choice?.target = self
+		choice?.action = #selector(choicePicked(_:))
+		choice?.setAccessibilityLabel(style?.label)
+		let grid = NSGridView(views: [[NSTextField(labelWithString: style?.label ?? Strings.common.newName.label), choice ?? field]])
 		grid.rowAlignment = .firstBaseline
 
 		let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("Change"))
@@ -490,7 +500,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 
 	func begin(on window: NSWindow) {
 		window.beginSheet(panel)
-		panel.makeFirstResponder(field)
+		panel.makeFirstResponder(choice ?? field)
 		field.currentEditor()?.selectAll(nil)
 		status.stringValue = hint
 		if isProposal { refresh() }
@@ -499,6 +509,8 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	// MARK: Preview
 
 	func controlTextDidChange(_ obj: Notification) { refresh() }
+
+	@objc private func choicePicked(_ sender: Any?) { refresh() }
 
 #if DEBUG
 	/// For the language server check: types `name`, then the state of the preview.
@@ -517,7 +529,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		edit = nil
 		renameButton.isEnabled = false
 		remarks.isHidden = true
-		let name = field.stringValue.trimmingCharacters(in: .whitespaces)
+		let name = choice.map { String($0.indexOfSelectedItem) } ?? field.stringValue.trimmingCharacters(in: .whitespaces)
 		guard allowsEmpty || !name.isEmpty, isProposal || name != original else {
 			show([], status: hint)
 			return

@@ -160,6 +160,7 @@ final class RunConfigurationsMenu: NSMenu, NSMenuDelegate {
 	func menuNeedsUpdate(_ menu: NSMenu) {
 		let window = NSApp.target(forAction: #selector(DocumentWindow.editRunConfigurations(_:))) as? DocumentWindow
 		fill(window?.project.map(RunConfigurations.load) ?? [])
+		MenuIcons.apply(to: menu) // made anew after those of the menu bar
 	}
 
 	func fill(_ configurations: [RunConfiguration]) {

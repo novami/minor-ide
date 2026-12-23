@@ -21,6 +21,8 @@ nonisolated public struct PHPSafeDelete: Sendable {
 	public let possible: [PHPUsages.Usage]
 	/// PHP, a framework or a test runner may call it by its name, or a package declares it too.
 	public let isImplicit: Bool
+	/// Another type declares the same method, property or constant, which overrides it or is overridden.
+	let isInherited: Bool
 
 	private static let types: Set<PHPNodeKind> = [.classDeclaration, .interfaceDeclaration, .traitDeclaration, .enumDeclaration]
 	private static let deletable: Set<PHPNodeKind> = types.union([.function, .method, .constElement, .enumCase, .propertyElement])
@@ -54,15 +56,17 @@ nonisolated public struct PHPSafeDelete: Sendable {
 		let target = PHPUsages.Target(path: path, start: declared.nameRange.lowerBound)
 		var related: Set<PHPUsages.Target> = [target]
 		var isImplicit = isCalledByName(name, kind) || !tree.children(of: node, .attributeGroup).isEmpty
+		var isUnclear = false
 		let isPrivate = declared.modifiers.contains(.private) && owner?.kind != .traitType
 		if [.method, .property, .classConstant].contains(kind), !isPrivate {
 			let code = files.filter { !PHPReading.isNEON($0) && !PHPReading.isLatte($0) }
 			do {
 				_ = try Hierarchy(files: code, index: index, read: read)
 					.expand(&related, kind: kind, name: name, own: Set(files), inherited: true)
-			} catch { isImplicit = true }
+			} catch { (isImplicit, isUnclear) = (true, true) }
 		}
 		related.remove(target)
+		let isInherited = isUnclear || !related.isEmpty
 		// Nothing outside the file reaches a private member.
 		search.run(target, related: related, in: isPrivate ? [path] : files)
 		if let owner { search.findDynamic(in: owner.range, tree, walk) }
@@ -75,7 +79,8 @@ nonisolated public struct PHPSafeDelete: Sendable {
 		}
 		return PHPSafeDelete(name: name, range: range,
 		                     isWholeFile: types.contains(tree.nodes[node].kind) && isAlone(node, tree),
-		                     usages: outside(search.sure), possible: outside(search.possible.subtracting(search.sure)), isImplicit: isImplicit)
+		                     usages: outside(search.sure), possible: outside(search.possible.subtracting(search.sure)), isImplicit: isImplicit,
+		                     isInherited: isInherited)
 	}
 
 	/// Called without the name being written anywhere the search could see.

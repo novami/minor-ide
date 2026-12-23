@@ -832,7 +832,7 @@ nonisolated extension L10n {
 			"previousBookmark": "Previous Bookmark",
 			"moveClass": "Move Class…",
 			"changeSignature": "Change Signature…",
-			"inlineVariable": "Inline Variable",
+			"inline": "Inline Variable or Method",
 			"safeDelete": "Safe Delete…",
 			"showNextTab": "Show Next Tab",
 			"showPreviousTab": "Show Previous Tab"
@@ -1082,6 +1082,27 @@ nonisolated extension L10n {
 			"moveClassTargetExists": "A file already exists at the new location.",
 			"moveClassTitle": "Move “{name}”",
 			"moveClassUnknown": "Place the caret on a class, interface, trait or enum of this project.",
+			"inlineMethodAll": "All that can be replaced",
+			"inlineMethodArguments": "A call has unpacked, missing or surplus arguments.",
+			"inlineMethodButton": "Inline",
+			"inlineMethodCalls": "Calls",
+			"inlineMethodComments": "Comments in the body that belong to no statement are lost.",
+			"inlineMethodHidden": "The body uses members or names of its class that cannot be used at the place of the call.",
+			"inlineMethodImplicit": "The declaration stays, because PHP or a framework may call it by its name.",
+			"inlineMethodNoCalls": "No call of it was found.",
+			"inlineMethodOne": "Only this one",
+			"inlineMethodOverridden": "Another class or interface declares the same method, so it is not certain which one a call runs.",
+			"inlineMethodPlace": "The code of the body would run at another time at the place of the call, or its statements do not fit there.",
+			"inlineMethodRecursive": "The function calls itself.",
+			"inlineMethodRemoves": "Nothing else uses the declaration, so it is removed.",
+			"inlineMethodReturns": "The function returns before its end, which cannot be done at the place of the call.",
+			"inlineMethodStays": {
+				"one": "The declaration stays, because {count} other place uses it or may use it.",
+				"other": "The declaration stays, because {count} other places use it or may use it."
+			},
+			"inlineMethodTitle": "Inline “{name}”",
+			"inlineMethodUnknown": "Place the caret on the name of a function or method. Constructors and magic methods cannot be inlined.",
+			"inlineMethodUnsupported": "The body cannot move: it uses references, static or global variables, variables by name, yield or declarations.",
 			"inlineNoVariable": "Place the caret on a local variable of a function or method.",
 			"inlineNotOnce": "The variable must be assigned exactly once, by a plain statement, and not change later.",
 			"inlineReference": "The variable is used by reference, in a closure, in a string or by its name, so its value cannot stand there.",
@@ -2195,7 +2216,7 @@ nonisolated public enum Strings {
 		public static var help: String { L10n.string("menu.help") }
 		public static var hideMinoride: String { L10n.string("menu.hideMinoride") }
 		public static var hideOthers: String { L10n.string("menu.hideOthers") }
-		public static var inlineVariable: String { L10n.string("menu.inlineVariable") }
+		public static var inline: String { L10n.string("menu.inline") }
 		public static var installGopls: String { L10n.string("menu.installGopls") }
 		public static var jumpToDefinition: String { L10n.string("menu.jumpToDefinition") }
 		public static var jumpToImplementation: String { L10n.string("menu.jumpToImplementation") }
@@ -2446,6 +2467,24 @@ nonisolated public enum Strings {
 		public static var extractSideEffects: String { L10n.string("refactor.extractSideEffects") }
 		public static var extractTaken: String { L10n.string("refactor.extractTaken") }
 		public static var inlineComment: String { L10n.string("refactor.inlineComment") }
+		public static var inlineMethodAll: String { L10n.string("refactor.inlineMethodAll") }
+		public static var inlineMethodArguments: String { L10n.string("refactor.inlineMethodArguments") }
+		public static var inlineMethodButton: String { L10n.string("refactor.inlineMethodButton") }
+		public static var inlineMethodCalls: String { L10n.string("refactor.inlineMethodCalls") }
+		public static var inlineMethodComments: String { L10n.string("refactor.inlineMethodComments") }
+		public static var inlineMethodHidden: String { L10n.string("refactor.inlineMethodHidden") }
+		public static var inlineMethodImplicit: String { L10n.string("refactor.inlineMethodImplicit") }
+		public static var inlineMethodNoCalls: String { L10n.string("refactor.inlineMethodNoCalls") }
+		public static var inlineMethodOne: String { L10n.string("refactor.inlineMethodOne") }
+		public static var inlineMethodOverridden: String { L10n.string("refactor.inlineMethodOverridden") }
+		public static var inlineMethodPlace: String { L10n.string("refactor.inlineMethodPlace") }
+		public static var inlineMethodRecursive: String { L10n.string("refactor.inlineMethodRecursive") }
+		public static var inlineMethodRemoves: String { L10n.string("refactor.inlineMethodRemoves") }
+		public static var inlineMethodReturns: String { L10n.string("refactor.inlineMethodReturns") }
+		public static func inlineMethodStays(count: Int) -> String { L10n.string("refactor.inlineMethodStays", count: count) }
+		public static func inlineMethodTitle(name: some CustomStringConvertible) -> String { L10n.string("refactor.inlineMethodTitle", ["name": .text(String(describing: name))]) }
+		public static var inlineMethodUnknown: String { L10n.string("refactor.inlineMethodUnknown") }
+		public static var inlineMethodUnsupported: String { L10n.string("refactor.inlineMethodUnsupported") }
 		public static var inlineNoVariable: String { L10n.string("refactor.inlineNoVariable") }
 		public static var inlineNotOnce: String { L10n.string("refactor.inlineNotOnce") }
 		public static var inlineOrder: String { L10n.string("refactor.inlineOrder") }

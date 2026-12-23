@@ -1,13 +1,23 @@
 import AppKit
 
-/// Inline Variable (⌥⌘N) and Safe Delete of the PHP name at the caret.
+/// Inline Variable or Method (⌥⌘N) and Safe Delete of the PHP name at the caret.
 extension CodeActionController {
-	var canInlineVariable: Bool { isPHP?() == true && localInline?() != nil }
+	var canInline: Bool { isPHP?() == true && localInline?() != nil }
 	var canSafeDelete: Bool { isPHP?() == true && localDeletion?() != nil }
 
-	func inlineVariable() {
-		guard canInlineVariable, let local = localInline?() else { return NSSound.beep() }
+	func inline() {
+		guard canInline, let editor, let local = localInline?() else { return NSSound.beep() }
+		if !Self.isVariable(at: editor.caret, in: editor.rope), let method = localInlineMethod?() { return rename(with: method) }
 		ask(local) { editor, edits, _ in editor.replace(edits.map { ($0.range, $0.text) }) }
+	}
+
+	/// Whether the word at a byte offset starts with `$`.
+	static func isVariable(at offset: Int, in rope: Rope) -> Bool {
+		let before = rope.bytes(in: max(0, offset - 200)..<offset)
+		if before.last == UInt8(ascii: "$") { return true }
+		if offset < rope.byteCount, rope.bytes(in: offset..<(offset + 1)).first == UInt8(ascii: "$") { return true }
+		let word = before.reversed().prefix { $0 == 95 || $0 >= 0x80 || (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) }
+		return before.dropLast(word.count).last == UInt8(ascii: "$")
 	}
 
 	func safeDelete() {

@@ -30,7 +30,7 @@ nonisolated public struct PHPInlineVariable: Sendable {
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: tree)
 		// Other files may use the variables of a script.
 		guard let local = finder.localScope(at: offset), local.owner != 0 else { throw Refusal.noVariable }
-		var inline = Inline(tree: tree, walk: PHPExtractVariable.Walk(tree), finder: finder, owner: local.owner, read: read)
+		var inline = PHPInlining(tree: tree, walk: PHPExtractVariable.Walk(tree), finder: finder, owner: local.owner, read: read)
 		return PHPInlineVariable(edits: try inline.edits(of: local))
 	}
 
@@ -48,7 +48,8 @@ nonisolated public struct PHPInlineVariable: Sendable {
 	}
 }
 
-nonisolated private struct Inline {
+/// How the variables of one function are used, and where a value may stand instead of one.
+nonisolated struct PHPInlining {
 	typealias Refusal = PHPInlineVariable.Refusal
 
 	let tree: PHPSyntaxTree
@@ -58,7 +59,7 @@ nonisolated private struct Inline {
 	let read: (String) -> [UInt8]?
 
 	/// How a variable is used at one place.
-	private enum Use { case read, written, reference }
+	enum Use { case read, written, reference }
 
 	private static let containers: Set<PHPNodeKind> = [.block, .caseClause, .defaultClause]
 	private static let functions: Set<PHPNodeKind> = [.function, .method, .closure, .arrowFunction, .anonymousClass]
@@ -134,7 +135,7 @@ nonisolated private struct Inline {
 	}
 
 	/// Refuses scopes that reach variables by name and strings with the variable in a form the tree does not split.
-	private func refuseNames(_ variable: String, besides places: [Int]) throws {
+	func refuseNames(_ variable: String, besides places: [Int]) throws {
 		let known = Set(places.map { walk.span($0).lowerBound })
 		let wanted = Array(variable.utf8), braced = Array("${\(variable.dropFirst())".utf8)
 		let node = tree.nodes[owner]
@@ -167,7 +168,7 @@ nonisolated private struct Inline {
 		byte == 95 || byte >= 0x80 || (48...57).contains(byte) || (65...90).contains(byte) || (97...122).contains(byte)
 	}
 
-	private func use(of place: Int) -> Use {
+	func use(of place: Int) -> Use {
 		if isReference(place) { return .reference }
 		var child = place, parent = walk.parents[child]
 		if tree.nodes[parent].kind == .closureUse {
@@ -185,6 +186,10 @@ nonisolated private struct Inline {
 			case .unset, .catchClause: return .written
 			case .global, .staticVariables: return .reference
 			case .foreachStatement:
+				// `foreach ($x as &$item)` changes the items of it.
+				if isFirst, child == place || Self.chain.contains(tree.nodes[child].kind), tree.children(of: parent).dropFirst().contains(where: {
+					tree.nodes[$0].kind != .block && (tree.text(of: $0).hasPrefix("&") || tokenBefore($0).map { tree.text(of: $0) } == "&")
+				}) { return .reference }
 				return isFirst || tree.nodes[child].kind == .block ? .read : .written
 			case .arrayAccess, .propertyFetch:
 				guard isFirst else { return .read }
@@ -238,7 +243,7 @@ nonisolated private struct Inline {
 	}
 
 	/// Whether the variable is an argument of a function known to take it by reference.
-	private mutating func takesReference(_ place: Int) throws -> Bool {
+	mutating func takesReference(_ place: Int) throws -> Bool {
 		var item = place, list = walk.parents[place]
 		if tree.nodes[list].kind == .argument { item = list; list = walk.parents[list] }
 		guard tree.nodes[list].kind == .argumentList, let position = tree.children(of: list).firstIndex(of: item) else { return false }
@@ -352,19 +357,23 @@ nonisolated private struct Inline {
 	}
 
 	private func needsParentheses(_ value: Int, at place: Int) -> Bool {
+		let parent = walk.parents[place]
+		return Self.needsParentheses(tree.nodes[value].kind, in: tree.nodes[parent].kind, isFirst: tree.children(of: parent).first == place)
+	}
+
+	/// Whether a value needs them as a child of `parent`.
+	static func needsParentheses(_ value: PHPNodeKind, in parent: PHPNodeKind, isFirst: Bool) -> Bool {
 		let simple: Set<PHPNodeKind> = [
 			.literal, .name, .variable, .interpolatedString, .parenthesized, .arrayLiteral, .call, .methodCall, .staticCall,
 			.propertyFetch, .staticPropertyFetch, .classConstFetch, .arrayAccess,
 		]
-		let parent = walk.parents[place], kind = tree.nodes[parent].kind
-		let isFirst = tree.children(of: parent).first == place
-		if simple.contains(tree.nodes[value].kind) {
+		if simple.contains(value) {
 			// `FOO()` and `'foo'::bar()` would mean something else than the value of the constant or string.
-			return isFirst && [.name, .literal, .interpolatedString, .propertyFetch, .staticPropertyFetch, .classConstFetch].contains(tree.nodes[value].kind)
-				&& [.call, .methodCall, .staticCall, .propertyFetch, .staticPropertyFetch, .classConstFetch].contains(kind)
-				&& !(tree.nodes[value].kind == .propertyFetch && [.methodCall, .propertyFetch].contains(kind))
+			return isFirst && [.name, .literal, .interpolatedString, .propertyFetch, .staticPropertyFetch, .classConstFetch].contains(value)
+				&& [.call, .methodCall, .staticCall, .propertyFetch, .staticPropertyFetch, .classConstFetch].contains(parent)
+				&& !(value == .propertyFetch && [.methodCall, .propertyFetch].contains(parent))
 		}
-		switch kind {
+		switch parent {
 		case .parenthesized, .argument, .argumentList, .echo, .returnStatement, .arrayElement, .arrayLiteral, .expressionStatement, .ifStatement,
 		     .switchStatement, .foreachStatement: return false
 		case .assignment, .arrayAccess: return isFirst
@@ -385,7 +394,7 @@ nonisolated private struct Inline {
 		return Int(tree.tokens[at].start)..<span.upperBound
 	}
 
-	private func isInside(_ index: Int, _ ancestor: Int) -> Bool {
+	func isInside(_ index: Int, _ ancestor: Int) -> Bool {
 		var at = index
 		while at >= 0 {
 			if at == ancestor { return true }
@@ -394,13 +403,13 @@ nonisolated private struct Inline {
 		return false
 	}
 
-	private func tokenAfter(_ index: Int) -> PHPToken? {
+	func tokenAfter(_ index: Int) -> PHPToken? {
 		var at = Int(tree.nodes[index].endToken)
 		while tree.tokens.indices.contains(at), tree.tokens[at].isTrivia { at += 1 }
 		return tree.tokens.indices.contains(at) ? tree.tokens[at] : nil
 	}
 
-	private func tokenBefore(_ index: Int) -> PHPToken? {
+	func tokenBefore(_ index: Int) -> PHPToken? {
 		var at = Int(tree.nodes[index].firstToken) - 1
 		while at >= 0, tree.tokens[at].isTrivia { at -= 1 }
 		return at >= 0 ? tree.tokens[at] : nil
