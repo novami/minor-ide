@@ -2,10 +2,6 @@
 
 All notable changes are listed here.
 
-## Unreleased
-
-- Fixed: A Git that does not start on this Mac, as an old one for Intel processors in `/usr/local/bin`, is skipped and the next one in PATH is used. When none starts, the Git panel says so instead of "Not a Git repository".
-
 ## 0.15.0 - 2026-12-23
 
 - Folders in the project tree have a dot after their name when something inside them changed since the last commit, also when a file was only deleted. The dot has the colour of the change, the one of a modified file for a mixture. The numbers are in its tooltip.
@@ -13,6 +9,8 @@ All notable changes are listed here.
 - The search leaves out `node_modules` and the packages installed by Composer also when Git does not ignore them. Completion and jumps into the packages work as before.
 - A folder can be excluded from the search or included in it in the context menu of the project tree. The files of an excluded folder are not found by name or text and its PHP code is not indexed, except what Composer loads. The choice is kept in `.minoride/local.json`. The first time a notice says what else leaves the folder out and has to be acknowledged.
 - Find in Folder searches also a folder that is left out of the search of the whole project.
+- Fixed: A Git that does not start on this Mac, as an old one for Intel processors in `/usr/local/bin`, is skipped and the next one in PATH is used. When none starts, the Git panel says so instead of "Not a Git repository".
+- Fixed: The application no longer hangs while quitting to install an update.
 
 ## 0.14.0 - 2026-12-22
 
