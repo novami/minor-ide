@@ -427,6 +427,11 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 		change.kind != .conflicted && change.kind != .untracked && change.staging != .full
 	}
 
+	/// What Stage adds of the chosen files: a conflicted one only when it is the only one chosen.
+	static func stageable(_ changes: [GitChange]) -> [GitChange] {
+		changes.filter { $0.staging != .full && ($0.kind != .conflicted || changes.count == 1) }
+	}
+
 	@objc private func stageAll(_ sender: Any?) {
 		stage(state.changes.filter(Self.stagesWithAll))
 	}
@@ -451,7 +456,7 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 		if changes.allSatisfy({ $0.staging == .full }) {
 			unstage(changes)
 		} else {
-			stage(changes.filter { $0.staging != .full })
+			stage(Self.stageable(changes))
 		}
 	}
 

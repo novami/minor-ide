@@ -38,4 +38,13 @@ final class MinorIDETests: XCTestCase {
         XCTAssertEqual(tree.last?.path, GitNode.unversioned)
         XCTAssertNotEqual(tree[0].path, tree[1].children[0].path)
     }
+
+    func testSeveralFilesAreStagedWithoutTheConflictedOnes() {
+        func change(_ path: String, _ kind: GitChange.Kind, _ staging: GitChange.Staging = .none) -> GitChange {
+            GitChange(path: path, original: nil, kind: kind, staging: staging, isSubmodule: false)
+        }
+        let conflict = change("a", .conflicted)
+        XCTAssertEqual(GitPanel.stageable([conflict, change("b", .modified), change("c", .added, .full)]).map(\.path), ["b"])
+        XCTAssertEqual(GitPanel.stageable([conflict]), [conflict])
+    }
 }
