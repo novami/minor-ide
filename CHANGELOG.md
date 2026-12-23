@@ -21,6 +21,7 @@ All notable changes are listed here.
 - Help describes databases, Docker, the formatting of PHP and blame.
 - Refactor › Extract Constant (⌥⌘C) names the selected PHP value in its class, on request everywhere the class has the same value. Extract Property (⌥⌘F) keeps the selected expression in a property. Extract Parameter (⌥⌘P) turns it into a parameter with a default value, so the calls stay as they are, also in the methods that override it.
 - The application takes less memory: icons of the menu bar are made when it is used for the first time, and the list of files in a project keeps names without capitals only once.
+- The close button of a file tab is highlighted under the mouse.
 - The names of the sections in the bottom panel fill the first row before the rest goes to a second one.
 - The bottom panel has no arrow for hiding at its right end. The button at the left end of the status bar, there also with the panel hidden, does it.
 - Pin Enclosing Lines is gone, nothing covers the top of the text while scrolling. `sticky_lines` in settings.json is ignored.
