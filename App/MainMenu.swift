@@ -2,6 +2,7 @@ import AppKit
 import Carbon
 
 /// Standard macOS menu bar (Apple HIG): app, File, Edit, View, Window and Help, and between them what an editor of code adds.
+/// The shortcuts of those additions are the ones widespread among IDEs, so the hands need not relearn them.
 /// Items without a responder that implements their action stay disabled automatically.
 @MainActor
 enum MainMenu {
@@ -69,25 +70,25 @@ enum MainMenu {
 			let find = m.item(Strings.common.find, nil)
 			find.submenu = NSMenu(title: Strings.common.find)
 			find.menuOrEmpty.item(Strings.common.find.withEllipsis, #selector(DocumentWindow.showFind(_:)), "f")
-			find.menuOrEmpty.item(Strings.menu.findAndReplace, #selector(DocumentWindow.showFindAndReplace(_:)), "f", [.command, .option])
+			find.menuOrEmpty.item(Strings.menu.findAndReplace, #selector(DocumentWindow.showFindAndReplace(_:)), "r")
 			find.menuOrEmpty.item(Strings.findInFiles.title.withEllipsis, #selector(DocumentWindow.findInProject(_:)), "f", [.command, .shift])
 			find.menuOrEmpty.item(Strings.find.findNext, #selector(DocumentWindow.findNextMatch(_:)), "g")
 			find.menuOrEmpty.item(Strings.find.findPrevious, #selector(DocumentWindow.findPreviousMatch(_:)), "g", [.command, .shift])
-			find.menuOrEmpty.item(Strings.menu.useSelectionForFind, #selector(DocumentWindow.useSelectionForFind(_:)), "e")
+			find.menuOrEmpty.item(Strings.menu.useSelectionForFind, #selector(DocumentWindow.useSelectionForFind(_:)))
 			find.menuOrEmpty.item(Strings.menu.useSelectionForReplace, #selector(DocumentWindow.useSelectionForReplace(_:)), "e", [.command, .shift])
 			find.menuOrEmpty.item(Strings.menu.jumpToSelection, #selector(NSResponder.centerSelectionInVisibleArea(_:)), "j")
 		}
 
 		main.add(submenu: Strings.menu.code) { m in
 			m.item(Strings.menu.showCompletions, #selector(EditorView.showCompletions(_:)), " ", .control)
-			m.item(Strings.menu.showParameterInfo, #selector(DocumentWindow.showParameterInfo(_:)), " ", [.control, .shift])
-			m.item(Strings.menu.showDocumentation, #selector(DocumentWindow.showDocumentation(_:)), functionKeyString(NSF1FunctionKey), [])
+			m.item(Strings.menu.showParameterInfo, #selector(DocumentWindow.showParameterInfo(_:)), "p")
+			m.item(Strings.menu.showDocumentation, #selector(DocumentWindow.showDocumentation(_:)), "j", .control)
 			m.addItem(.separator())
 			KeyboardLayout.bind(m.item(Strings.menu.commentSelection, #selector(EditorView.toggleComment(_:)), "/"), keyCode: UInt16(kVK_ANSI_Slash))
 			let up = functionKeyString(NSUpArrowFunctionKey), down = functionKeyString(NSDownArrowFunctionKey)
-			m.item(Strings.menu.duplicateLine, #selector(EditorView.duplicateLines(_:)), "d", [.command, .shift])
-			m.item(Strings.menu.moveLineUp, #selector(EditorView.moveLinesUp(_:)), up, [.command, .option])
-			m.item(Strings.menu.moveLineDown, #selector(EditorView.moveLinesDown(_:)), down, [.command, .option])
+			m.item(Strings.menu.duplicateLine, #selector(EditorView.duplicateLines(_:)), "d")
+			m.item(Strings.menu.moveLineUp, #selector(EditorView.moveLinesUp(_:)), up, [.option, .shift])
+			m.item(Strings.menu.moveLineDown, #selector(EditorView.moveLinesDown(_:)), down, [.option, .shift])
 			m.addItem(.separator())
 			m.item(Strings.menu.formatCode, #selector(DocumentWindow.formatCode(_:)), "l", [.command, .option])
 			m.item(Strings.menu.setUpFormatter.withEllipsis, #selector(DocumentWindow.setUpPHPFormatter(_:)))
@@ -114,10 +115,10 @@ enum MainMenu {
 		}
 
 		main.add(submenu: Strings.menu.view) { m in
-			m.item(Strings.menu.showSidebar, #selector(NSSplitViewController.toggleSidebar(_:)), "s", [.command, .control])
+			m.item(Strings.menu.showSidebar, #selector(NSSplitViewController.toggleSidebar(_:)), "1")
 			m.item(Strings.panel.showRightPanel, #selector(DocumentWindow.toggleRightPanel(_:)), "i", [.command, .control])
 			KeyboardLayout.bind(m.item(Strings.panel.showBottomPanel, #selector(DocumentWindow.toggleBottomPanel(_:)), "`", .control), keyCode: UInt16(kVK_ANSI_Grave))
-			KeyboardLayout.bind(m.item(Strings.menu.newTerminalTab, #selector(DocumentWindow.newTerminalTab(_:)), "`", [.control, .shift]), keyCode: UInt16(kVK_ANSI_Grave))
+			m.item(Strings.menu.newTerminalTab, #selector(DocumentWindow.newTerminalTab(_:)), functionKeyString(NSF12FunctionKey), .option)
 			let panels = m.item(Strings.panel.panels, nil)
 			panels.submenu = NSMenu(title: Strings.panel.panels)
 			addPanels(to: panels.menuOrEmpty)
@@ -131,8 +132,8 @@ enum MainMenu {
 			let folding = m.item(Strings.menu.codeFolding, nil)
 			folding.submenu = NSMenu(title: Strings.menu.codeFolding)
 			let left = functionKeyString(NSLeftArrowFunctionKey), right = functionKeyString(NSRightArrowFunctionKey)
-			folding.menuOrEmpty.item(Strings.menu.fold, #selector(EditorView.fold(_:)), left, [.command, .option])
-			folding.menuOrEmpty.item(Strings.menu.unfold, #selector(EditorView.unfold(_:)), right, [.command, .option])
+			KeyboardLayout.bind(folding.menuOrEmpty.item(Strings.menu.fold, #selector(EditorView.fold(_:)), "-"), keyCode: UInt16(kVK_ANSI_Minus))
+			KeyboardLayout.bind(folding.menuOrEmpty.item(Strings.menu.unfold, #selector(EditorView.unfold(_:)), "="), keyCode: UInt16(kVK_ANSI_Equal))
 			folding.menuOrEmpty.item(Strings.menu.foldAll, #selector(EditorView.foldAll(_:)), left, [.command, .option, .shift])
 			folding.menuOrEmpty.item(Strings.menu.unfoldAll, #selector(EditorView.unfoldAll(_:)), right, [.command, .option, .shift])
 			m.addItem(.separator())
@@ -141,10 +142,9 @@ enum MainMenu {
 		}
 
 		main.add(submenu: Strings.menu.navigate) { m in
-			let left = functionKeyString(NSLeftArrowFunctionKey), right = functionKeyString(NSRightArrowFunctionKey)
-			m.item(Strings.menu.back, #selector(DocumentWindow.navigateBack(_:)), left, [.command, .control])
-			m.item(Strings.menu.forward, #selector(DocumentWindow.navigateForward(_:)), right, [.command, .control])
-			m.item(Strings.quickOpen.recentFiles.withEllipsis, #selector(DocumentWindow.showRecentFiles(_:)), "e", [.command, .control])
+			KeyboardLayout.bind(m.item(Strings.menu.back, #selector(DocumentWindow.navigateBack(_:)), "["), keyCode: UInt16(kVK_ANSI_LeftBracket))
+			KeyboardLayout.bind(m.item(Strings.menu.forward, #selector(DocumentWindow.navigateForward(_:)), "]"), keyCode: UInt16(kVK_ANSI_RightBracket))
+			m.item(Strings.quickOpen.recentFiles.withEllipsis, #selector(DocumentWindow.showRecentFiles(_:)), "e")
 			m.item(Strings.quickOpen.searchEverywhere.withEllipsis, #selector(DocumentWindow.searchEverywhere(_:)))
 			m.item(Strings.quickOpen.goToSymbol.withEllipsis, #selector(DocumentWindow.goToSymbol(_:)), "o", [.command, .option])
 			m.addItem(.separator())
@@ -183,27 +183,27 @@ enum MainMenu {
 		}
 
 		main.add(submenu: Strings.run.menu) { m in
-			m.item(Strings.run.runFile, #selector(DocumentWindow.runFile(_:)), "r")
+			m.item(Strings.run.runFile, #selector(DocumentWindow.runFile(_:)), "r", .control)
 			m.item(Strings.run.runTests, #selector(DocumentWindow.runTests(_:)), "u")
-			m.item(Strings.run.testFile, #selector(DocumentWindow.runFileTests(_:)), "u", [.command, .control])
-			m.item(Strings.run.runAgain, #selector(DocumentWindow.runAgain(_:)), "r", [.command, .control])
+			m.item(Strings.run.testFile, #selector(DocumentWindow.runFileTests(_:)), "r", [.control, .shift])
+			m.item(Strings.run.runAgain, #selector(DocumentWindow.runAgain(_:)), "r", [.control, .option])
 			m.addItem(.separator())
-			m.item(Strings.debug.file, #selector(DocumentWindow.debugFile(_:)), "y")
-			m.item(Strings.debug.testFile, #selector(DocumentWindow.debugFileTests(_:)), "y", [.command, .option])
+			m.item(Strings.debug.file, #selector(DocumentWindow.debugFile(_:)), "d", .control)
+			m.item(Strings.debug.testFile, #selector(DocumentWindow.debugFileTests(_:)), "d", [.control, .shift])
 			m.item(Strings.debug.testAtCursor, #selector(DocumentWindow.debugTestAtCursor(_:)))
 			m.item(Strings.debug.withArguments, #selector(DocumentWindow.debugWithArguments(_:)))
 			m.addItem(.separator())
 			m.item(Strings.debug.listen, #selector(DocumentWindow.debugListen(_:)))
 			m.item(Strings.xdebug.menu, #selector(DocumentWindow.showXdebugCheck(_:)))
 			m.addItem(.separator())
-			m.item(Strings.debug.resume, #selector(DocumentWindow.debugContinue(_:)), "y", [.command, .control])
+			m.item(Strings.debug.resume, #selector(DocumentWindow.debugContinue(_:)), "r", [.command, .option])
 			m.item(Strings.debug.pause, #selector(DocumentWindow.debugPause(_:)))
-			m.item(Strings.debug.stepOver, #selector(DocumentWindow.debugStepOver(_:)), functionKeyString(NSF6FunctionKey), [])
+			m.item(Strings.debug.stepOver, #selector(DocumentWindow.debugStepOver(_:)), functionKeyString(NSF8FunctionKey), [])
 			m.item(Strings.debug.stepInto, #selector(DocumentWindow.debugStepInto(_:)), functionKeyString(NSF7FunctionKey), [])
-			m.item(Strings.debug.stepOut, #selector(DocumentWindow.debugStepOut(_:)), functionKeyString(NSF8FunctionKey), [])
-			m.item(Strings.debug.stop, #selector(DocumentWindow.debugStop(_:)), "y", [.command, .shift])
+			m.item(Strings.debug.stepOut, #selector(DocumentWindow.debugStepOut(_:)), functionKeyString(NSF8FunctionKey), .shift)
+			m.item(Strings.debug.stop, #selector(DocumentWindow.debugStop(_:)), functionKeyString(NSF2FunctionKey), .command)
 			m.addItem(.separator())
-			KeyboardLayout.bind(m.item(Strings.debug.toggleBreakpoint, #selector(EditorView.toggleBreakpoint(_:)), "\\"), keyCode: UInt16(kVK_ANSI_Backslash))
+			m.item(Strings.debug.toggleBreakpoint, #selector(EditorView.toggleBreakpoint(_:)), functionKeyString(NSF8FunctionKey))
 			m.item(Strings.debug.condition, #selector(EditorView.editBreakpointCondition(_:)))
 			m.addItem(.separator())
 			let composer = m.item("Composer", nil)
@@ -224,7 +224,7 @@ enum MainMenu {
 			m.item(Strings.git.showChanges, #selector(DocumentWindow.showGitChanges(_:)), "k", .command)
 			m.addItem(.separator())
 			m.item(Strings.git.fetch, #selector(DocumentWindow.gitFetch(_:)))
-			m.item(Strings.git.pull, #selector(DocumentWindow.gitPull(_:)))
+			m.item(Strings.git.pull, #selector(DocumentWindow.gitPull(_:)), "t")
 			m.item(Strings.git.push, #selector(DocumentWindow.gitPush(_:)), "k", [.command, .shift])
 			m.item(Strings.git.pushTo.withEllipsis, #selector(DocumentWindow.gitPushTo(_:)))
 			m.item(Strings.remotes.title.withEllipsis, #selector(DocumentWindow.gitShowRemotes(_:)))
@@ -282,6 +282,12 @@ enum MainMenu {
 			}
 		}
 		add(PanelView.bottomSections) { own[$0] ?? #selector(DocumentWindow.showBottomSection(_:)) }
+		let keys: [Selector: String] = [
+			#selector(DocumentWindow.showDebugger(_:)): "5",
+			#selector(DocumentWindow.showProblems(_:)): "6",
+			#selector(DocumentWindow.showOutline(_:)): functionKeyString(NSF12FunctionKey),
+		]
+		for item in menu.items { item.keyEquivalent = item.action.flatMap { keys[$0] } ?? "" }
 		menu.item(Strings.menu.showTodos, #selector(DocumentWindow.showTodos(_:)))
 		menu.addItem(.separator())
 		add(PanelView.rightSections) { _ in #selector(DocumentWindow.showRightSection(_:)) }

@@ -4,7 +4,9 @@ All notable changes are listed here.
 
 ## Unreleased
 
-- The choice between the menu shortcuts of MinorIDE and of another editor is gone from Settings, the shortcuts are those of MinorIDE. `keymap` in settings.json is ignored.
+- The menu shortcuts are now the ones widespread among IDEs, among others ⌘D duplicates a line, ⌥⇧↑ and ⌥⇧↓ move it, ⌘R replaces, ⌘E shows recent files, ⌃R runs, ⌃D debugs, F8 steps over, ⌘F8 toggles a breakpoint and ⌘1 shows the sidebar. Use Selection for Find has no shortcut any more. The choice of a keymap is gone from Settings and `keymap` in settings.json is ignored.
+- Control with a letter typed in the terminal goes to the shell, also when a menu command has the same shortcut.
+- Settings are shorter. Wrap Lines and Pin Enclosing Lines stay in the View menu, the blame author and the detection of indentation in settings.json, and Formatting keeps the coding standard, indentation and format on save. The other properties are read from .editorconfig and settings.json as before.
 - The bottom panel has fewer sections: call and type hierarchy share one, the Xdebug check is in the Debug section, Language Servers opens from View › Panels or the status bar. On a narrower window the titles stay, in two rows, icons alone only when even that does not fit.
 - Fixed: The arrow of the branch button in the toolbar was black, in the dark appearance too.
 - Fixed: Starting the application with options, as Xcode and its test runner do, no longer says that a file named like an option does not exist.

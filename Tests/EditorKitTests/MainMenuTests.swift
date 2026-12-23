@@ -28,6 +28,25 @@ final class MainMenuTests: XCTestCase {
 		check(MainMenu.build(target: AppDelegate()))
 	}
 
+	func testControlWithALetterGoesToTheFocusedTerminalBeforeTheMenu() throws {
+		let terminal = TerminalView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
+		let window = NSWindow(contentRect: terminal.frame, styleMask: [.titled], backing: .buffered, defer: true)
+		window.isReleasedWhenClosed = false
+		defer { window.close() }
+		window.contentView?.addSubview(terminal)
+		func press(_ character: String, _ flags: NSEvent.ModifierFlags) throws -> Bool {
+			let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
+			                                          windowNumber: window.windowNumber, context: nil, characters: character,
+			                                          charactersIgnoringModifiers: character, isARepeat: false, keyCode: 2))
+			return terminal.performKeyEquivalent(with: event)
+		}
+		XCTAssertFalse(try press("d", .control), "not focused")
+		window.makeFirstResponder(terminal)
+		XCTAssertTrue(try press("d", .control))
+		XCTAssertFalse(try press("d", .command))
+		XCTAssertFalse(try press("r", [.control, .shift]))
+	}
+
 	func testOptionsOfTheCommandLineAreNotOpenedAsFiles() {
 		XCTAssertEqual(AppDelegate.fileArgument(["a.php"]), "a.php")
 		XCTAssertNil(AppDelegate.fileArgument(["-NSTreatUnknownArgumentsAsOpen", "NO"]))

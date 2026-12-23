@@ -40,7 +40,7 @@
 		"theFileTree": {
 			"title": "Strom souborů",
 			"p1": "Kliknutím soubor otevřete, nebo ho vyberte a stiskněte Return. S klávesou Option (⌥+klik nebo ⌥Return) se soubor otevře ve druhé části rozděleného editoru. Klik s Controlem na soubor nebo složku nabídne <b>Nový soubor…</b>, <b>Nová složka…</b>, <b>Přejmenovat…</b>, <b>Přesunout do koše</b>, <b>Ukázat ve Finderu</b> a kopírování cesty.",
-			"p2": "Strom zobrazíte nebo skryjete přes <b>Zobrazení › Zobrazit boční panel</b> (⌃⌘S), pravý panel ⌃⌘I a spodní panel ⌃`."
+			"p2": "Strom zobrazíte nebo skryjete přes <b>Zobrazení › Zobrazit boční panel</b> (⌘1), pravý panel ⌃⌘I a spodní panel ⌃`."
 		},
 		"filesChangedOnDisk": {
 			"title": "Soubory změněné na disku",
@@ -75,19 +75,19 @@
 		},
 		"debuggingGo": {
 			"title": "Ladění Go",
-			"p1": "V důvěryhodném projektu sestaví <b>Spustit › Ladit soubor</b> (⌘Y) balíček souboru Go pomocí Delve a spustí ho. <b>Ladit testy tohoto balíčku</b> (⌥⌘Y) udělá totéž s jeho testy. Kliknutím na číslo řádku nebo volbou <b>Přepnout breakpoint</b> (⌘\\) se tam program zastaví. Sekce <b>Ladění</b> v dolním panelu program krokuje a ukazuje rámce, proměnné a výstup. Program nedostává vstup z klávesnice. Delve nainstalujete příkazem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS se poprvé může zeptat na povolení."
+			"p1": "V důvěryhodném projektu sestaví <b>Spustit › Ladit soubor</b> (⌃D) balíček souboru Go pomocí Delve a spustí ho. <b>Ladit testy tohoto balíčku</b> (⌃⇧D) udělá totéž s jeho testy. Kliknutím na číslo řádku nebo volbou <b>Přepnout breakpoint</b> (⌘F8) se tam program zastaví. Sekce <b>Ladění</b> v dolním panelu program krokuje a ukazuje rámce, proměnné a výstup. Program nedostává vstup z klávesnice. Delve nainstalujete příkazem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS se poprvé může zeptat na povolení."
 		},
 		"goLanguageServer": {
 			"title": "Jazykový server Go",
 			"p1": "Když v důvěryhodném projektu otevřete soubor Go, MinorIDE pro projekt spustí <code>gopls</code> (najde ho v PATH vašeho shellu nebo ve složce bin pro Go). <code>go.work</code> a víc modulů zvládá gopls sám. Během načítání balíčků ukazuje stavový řádek průběh. Když gopls chybí, klikněte ve stavovém řádku na <b>Nainstalovat gopls…</b>: MinorIDE se zeptá a spustí <code>go install golang.org/x/tools/gopls@v0.24.0</code>. Sekce <b>Jazykové servery</b> ve spodním panelu ukazuje stav a log, tlačítko <b>Restartovat</b> server spustí znovu (po pádu se spouští sám, nejvýš třikrát za minutu).",
 			"p2": "<b>Napovídání:</b> při psaní slova nebo po tečce se pod kurzorem otevře seznam návrhů z gopls, který se psaním zužuje. Vybírá se šipkami ↑ ↓, vkládá Returnem nebo Tabem, zavírá Esc. <b>Kód › Zobrazit doplnění</b> (⌃mezerník, také ⌥Esc) ho otevře kdekoli. Když ⌃mezerník přepíná vstupní zdroj (Nastavení systému › Klávesnice › Klávesové zkratky › Vstupní zdroje), použijte ⌥Esc. S více kurzory se položka vloží ke každému. U vybrané položky se ukáže její dokumentace. Vložené volání může mít zástupná místa: Tab skočí na další, ⇧Tab zpět, Esc je opustí. Chybějící import se přidá spolu s položkou, v jednom kroku Zpět.",
-			"p3": "<b>Dokumentace a parametry:</b> když ukazatel chvíli spočine na symbolu, pod ním se ukáže jeho dokumentace z gopls. Ukazatelem do ní můžete najet, posouvat ji a klikat na odkazy, psaní nebo Esc ji zavře. <b>Kód › Zobrazit dokumentaci</b> (F1) ji ukáže pro symbol u kurzoru. Po napsání otevírací závorky nebo čárky ve volání se nad kurzorem ukáže hlavička funkce s tučně zvýrazněným parametrem, který právě píšete, a jeho dokumentací. Sleduje kurzor a zavře se, když volání opustíte, nebo Esc. <b>Kód › Zobrazit informace o parametrech</b> (⌃⇧mezerník) ji ukáže u kurzoru.",
+			"p3": "<b>Dokumentace a parametry:</b> když ukazatel chvíli spočine na symbolu, pod ním se ukáže jeho dokumentace z gopls. Ukazatelem do ní můžete najet, posouvat ji a klikat na odkazy, psaní nebo Esc ji zavře. <b>Kód › Zobrazit dokumentaci</b> (⌃J) ji ukáže pro symbol u kurzoru. Po napsání otevírací závorky nebo čárky ve volání se nad kurzorem ukáže hlavička funkce s tučně zvýrazněným parametrem, který právě píšete, a jeho dokumentací. Sleduje kurzor a zavře se, když volání opustíte, nebo Esc. <b>Kód › Zobrazit informace o parametrech</b> (⌘P) ji ukáže u kurzoru.",
 			"p4": "<b>Proklik:</b> se stisknutým ⌘ se symbol pod ukazatelem, který někam vede, podtrhne. ⌘+klik nebo klik kolečkem myši skočí na jeho definici (i do jiného souboru). Klik na samotnou deklaraci ukáže její použití. Když cílů je víc, vyberete ho z nabídky. Menu <b>Navigace</b>: Přejít na definici (⌘B), na implementaci (⌥⌘B), na definici typu (⇧⌘B) pro symbol u kurzoru a <b>Najít použití</b> (⌥F7), které vypíše všechna použití do sekce <b>Použití</b> ve spodním panelu. Výběr řádku ho ukáže v editoru, Return do něj přesune fokus.",
 			"p5": "<b>Problémy:</b> chyby a varování od jazykového serveru se podtrhnou vlnovkou (chyby červeně, varování oranžově, poznámky modře, tipy tečkovaně. Nepoužitý kód je vybledlý), u čísla řádku je tečka (její popisek ukáže zprávu) a značka u pravého okraje editoru (klik na ni tam skočí). Zprávu ukáže i ukazatel podržený na podtrženém slově. <b>Navigace › Další problém</b> (F2) a <b>Předchozí problém</b> (⇧F2) posunou kurzor a ukážou zprávu. <b>Zobrazení › Panely › Problémy</b> otevře sekci <b>Problémy</b> ve spodním panelu s problémy celého projektu po souborech.",
 			"p6": "<b>PHPStan:</b> v důvěryhodném projektu se souborem <code>phpstan.neon</code>, <code>phpstan.neon.dist</code> nebo <code>phpstan.dist.neon</code> se každý uložený PHP soubor analyzuje pomocí <code>vendor/bin/phpstan</code>, jinak programem <code>phpstan</code> z PATH. <b>Kód › Analyzovat projekt PHPStanem</b> analyzuje vše, co uvádí konfigurace. Stejná položka menu běžící analýzu zastaví.",
 			"p7": "<b>Rychlé akce a přejmenování:</b> <b>Refaktorovat › Rychlé akce…</b> (⌥↩) ukáže u kurzoru menu s opravami problémů na tom místě (doporučená nahoře) a s refaktoringy výběru. Šedé položky v popisku řeknou proč. V PHP souboru naimportuje neznámou třídu, odstraní nepoužitý import a uvnitř třídy vygeneruje konstruktor, gettery a settery nebo metody, které vyžadují její rozhraní a abstraktní předci. <b>Refaktorovat › Přejmenovat…</b> (⇧F6) přejmenuje symbol u kurzoru všude: napište nový název a sheet ukáže každý změněný řádek tak, jak bude vypadat. Otevřené soubory se změní v editoru a jde to vrátit. Ostatní se hned uloží a jejich předchozí verze zůstanou v Místní historii.",
 			"p8": "<b>Barvy z gopls:</b> jakmile gopls soubor načte, dostanou názvy barvu podle toho, co jsou: typy, funkce a metody, pole, konstanty. Do té doby a chvíli po psaní na řádku barví jen editor sám.",
-			"p9": "<b>Zpět a vpřed:</b> každý skok (na definici, na použití, přes Otevřít rychle nebo z výsledků hledání) si zapamatuje, odkud vedl. <b>Navigace › Zpět</b> (⌃⌘←, také boční tlačítko myši) vás vrátí, <b>Vpřed</b> (⌃⌘→) zase dopředu, i mezi taby. Místa se posouvají s úpravami textu. <b>Navigace › Nedávné soubory…</b> (⌃⌘E) nabídne naposledy otevřené soubory projektu. Psaním je zúžíte. <b>Navigace › Přejít na symbol…</b> (⌥⌘O) najde třídy, funkce a členy podle názvu, <code>Třída::metoda</code> hledá jen v jedné třídě. <b>Nápověda › Najít akci…</b> (⇧⌘A) spustí kterýkoli příkaz z menu podle názvu."
+			"p9": "<b>Zpět a vpřed:</b> každý skok (na definici, na použití, přes Otevřít rychle nebo z výsledků hledání) si zapamatuje, odkud vedl. <b>Navigace › Zpět</b> (⌘[, také boční tlačítko myši) vás vrátí, <b>Vpřed</b> (⌘]) zase dopředu, i mezi taby. Místa se posouvají s úpravami textu. <b>Navigace › Nedávné soubory…</b> (⌘E) nabídne naposledy otevřené soubory projektu. Psaním je zúžíte. <b>Navigace › Přejít na symbol…</b> (⌥⌘O) najde třídy, funkce a členy podle názvu, <code>Třída::metoda</code> hledá jen v jedné třídě. <b>Nápověda › Najít akci…</b> (⇧⌘A) spustí kterýkoli příkaz z menu podle názvu."
 		}
 	},
 	"editing": {
@@ -103,7 +103,7 @@
 		},
 		"lines": {
 			"title": "Řádky",
-			"p1": "<b>Duplikovat řádek</b> (⇧⌘D) a <b>Přesunout řádek nahoru/dolů</b> (⌥⌘↑ / ⌥⌘↓) pracují se všemi vybranými řádky."
+			"p1": "<b>Duplikovat řádek</b> (⌘D) a <b>Přesunout řádek nahoru/dolů</b> (⌥⇧↑ / ⌥⇧↓) pracují se všemi vybranými řádky."
 		},
 		"commentsAndBrackets": {
 			"title": "Komentáře a závorky",
@@ -111,7 +111,7 @@
 		},
 		"codeFolding": {
 			"title": "Sbalování kódu",
-			"p1": "Klikněte na šipku v okraji vedle čísel řádků, nebo použijte <b>Zobrazení › Sbalování kódu</b>: sbalit (⌥⌘←), rozbalit (⌥⌘→), sbalit vše (⌥⇧⌘←) a rozbalit vše (⌥⇧⌘→)."
+			"p1": "Klikněte na šipku v okraji vedle čísel řádků, nebo použijte <b>Zobrazení › Sbalování kódu</b>: sbalit (⌘-), rozbalit (⌘=), sbalit vše (⌥⇧⌘←) a rozbalit vše (⌥⇧⌘→)."
 		},
 		"font": {
 			"title": "Písmo",
@@ -119,11 +119,11 @@
 		},
 		"wrappingLines": {
 			"title": "Zalamování řádků",
-			"p1": "<b>Zobrazení › Zalamovat řádky</b> (nebo Nastavení › Obecné) zapne zalamování ve všech editorech. Řádek se zalomí na délce řádku z karty Formát (bez ní na 120 znacích), pokud možno za mezerou. Šipky nahoru a dolů a ⌘← / ⌘→ se pohybují po zobrazených řádcích, ⌃A a ⌃E po celých řádcích textu. Velké a minifikované soubory se nezalamují. Řádky, které se nezalomí, a okno užší než délka řádku jdou posunout vodorovně (trackpadem nebo posuvníkem). Editor se posune i za kurzorem."
+			"p1": "<b>Zobrazení › Zalamovat řádky</b> zapne zalamování ve všech editorech. Řádek se zalomí na délce řádku <code>max_line_length</code> z <code>.editorconfig</code> nebo <code>settings.json</code> (bez ní na 120 znacích), pokud možno za mezerou. Šipky nahoru a dolů a ⌘← / ⌘→ se pohybují po zobrazených řádcích, ⌃A a ⌃E po celých řádcích textu. Velké a minifikované soubory se nezalamují. Řádky, které se nezalomí, a okno užší než délka řádku jdou posunout vodorovně (trackpadem nebo posuvníkem). Editor se posune i za kurzorem."
 		},
 		"pinnedEnclosingLines": {
 			"title": "Připnuté nadřazené řádky",
-			"p1": "Při posouvání zůstávají nad textem připnuté řádky, které otevírají třídu, funkci a bloky kolem horního okraje editoru (nejvýš tři), podle odsazení. Klik na řádek na něj přejde. Vypnout je jde v <b>Zobrazení › Připnout nadřazené řádky</b> (nebo Nastavení › Obecné)."
+			"p1": "Při posouvání zůstávají nad textem připnuté řádky, které otevírají třídu, funkci a bloky kolem horního okraje editoru (nejvýš tři), podle odsazení. Klik na řádek na něj přejde. Vypnout je jde v <b>Zobrazení › Připnout nadřazené řádky</b>."
 		},
 		"draggingTextAndLookUp": {
 			"title": "Přetahování a vyhledání slova",
@@ -148,12 +148,12 @@
 		"nav": "Obsah nápovědy",
 		"h1": "Hledat a nahradit",
 		"intro": {
-			"p1": "<b>Úpravy › Najít › Najít…</b> (⌘F) otevře lištu hledání nad editorem. <b>Najít a nahradit…</b> (⌥⌘F) přidá pole pro nahrazení. Lišta ukazuje počet shod a která je vybraná.",
+			"p1": "<b>Úpravy › Najít › Najít…</b> (⌘F) otevře lištu hledání nad editorem. <b>Najít a nahradit…</b> (⌘R) přidá pole pro nahrazení. Lišta ukazuje počet shod a která je vybraná.",
 			"li1": "Return a ⇧Return, nebo ⌘G a ⇧⌘G, přejdou na další a předchozí shodu.",
 			"li2": "Volby: <b>Aa</b> rozlišovat velikost písmen, <b>W</b> celá slova, <b>.*</b> regulární výraz, <b>AB</b> zachovat velikost písmen při nahrazení.",
 			"li3": "U regulárních výrazů použijte v nahrazení <code>$1</code> pro skupiny a <code>\\n</code>, <code>\\t</code>.",
 			"li4": "<b>Nahradit vše</b> je jeden krok Zpět.",
-			"li5": "⌘E použije výběr jako hledaný text (sdílený s ostatními aplikacemi), ⇧⌘E jako nahrazení.",
+			"li5": "⇧⌘E použije výběr jako text nahrazení. Výběr jako hledaný text (sdílený s ostatními aplikacemi) použijete v nabídce <b>Úpravy</b>.",
 			"p2": "Každé okno má vlastní hledání."
 		}
 	},
@@ -210,19 +210,19 @@
 		"row07Action": "Přidat kurzor, sloupcový výběr",
 		"row07Shortcut": "⌥+klik, ⌥+tažení",
 		"row08Action": "Duplikovat řádek",
-		"row08Shortcut": "⇧⌘D",
+		"row08Shortcut": "⌘D",
 		"row09Action": "Přesunout řádek nahoru, dolů",
-		"row09Shortcut": "⌥⌘↑, ⌥⌘↓",
+		"row09Shortcut": "⌥⇧↑, ⌥⇧↓",
 		"row10Action": "Zakomentovat výběr",
 		"row10Shortcut": "⌘/",
 		"row11Action": "Zobrazit informace o parametrech, dokumentaci",
-		"row11Shortcut": "⌃⇧mezerník, F1",
+		"row11Shortcut": "⌘P, ⌃J",
 		"row12Action": "Najít…, Najít a nahradit…",
-		"row12Shortcut": "⌘F, ⌥⌘F",
+		"row12Shortcut": "⌘F, ⌘R",
 		"row13Action": "Najít další, předchozí",
 		"row13Shortcut": "⌘G, ⇧⌘G",
-		"row14Action": "Použít výběr pro hledání, nahrazení",
-		"row14Shortcut": "⌘E, ⇧⌘E",
+		"row14Action": "Použít výběr pro nahrazení",
+		"row14Shortcut": "⇧⌘E",
 		"row15Action": "Přejít na výběr",
 		"row15Shortcut": "⌘J",
 		"row16Action": "Přejít na definici",
@@ -238,23 +238,35 @@
 		"row21Action": "Přejmenovat…",
 		"row21Shortcut": "⇧F6",
 		"row22Action": "Zpět, Vpřed (po skocích)",
-		"row22Shortcut": "⌃⌘←, ⌃⌘→, boční tlačítka myši",
+		"row22Shortcut": "⌘[, ⌘], boční tlačítka myši",
 		"row23Action": "Nedávné soubory…",
-		"row23Shortcut": "⌃⌘E",
+		"row23Shortcut": "⌘E",
 		"row24Action": "Sbalit, Rozbalit",
-		"row24Shortcut": "⌥⌘←, ⌥⌘→",
+		"row24Shortcut": "⌘-, ⌘=",
 		"row25Action": "Sbalit vše, Rozbalit vše",
 		"row25Shortcut": "⌥⇧⌘←, ⌥⇧⌘→",
 		"row26Action": "Otevřít ve druhé části rozděleného editoru",
 		"row26Shortcut": "⌥+klik, ⌥Return ve stromu",
 		"row27Action": "Boční, pravý a spodní panel",
-		"row27Shortcut": "⌃⌘S, ⌃⌘I, ⌃`",
+		"row27Shortcut": "⌘1, ⌃⌘I, ⌃`",
 		"row28Action": "Další, předchozí tab",
 		"row28Shortcut": "⌃Tab, ⌃⇧Tab",
 		"row29Action": "Celá obrazovka",
 		"row29Shortcut": "⌃⌘F",
 		"row30Action": "Nápověda MinorIDE",
-		"row30Shortcut": "⌘?"
+		"row30Shortcut": "⌘?",
+		"row31Action": "Spustit soubor",
+		"row31Shortcut": "⌃R",
+		"row32Action": "Ladit soubor",
+		"row32Shortcut": "⌃D",
+		"row33Action": "Přepnout breakpoint",
+		"row33Shortcut": "⌘F8",
+		"row34Action": "Krok přes, Krok dovnitř, Krok ven",
+		"row34Shortcut": "F8, F7, ⇧F8",
+		"row35Action": "Pokračovat",
+		"row35Shortcut": "⌥⌘R",
+		"row36Action": "Ukončit ladění",
+		"row36Shortcut": "⌘F2"
 	},
 	"support": {
 		"description": "Nahlášení chyby, nápady, příspěvky do kódu a podpora autora.",
