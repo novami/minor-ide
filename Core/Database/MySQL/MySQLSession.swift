@@ -287,6 +287,34 @@ nonisolated public final class MySQLSession: DatabaseSession {
 		}
 	}
 
+	public func structures() async throws -> [TableStructure] {
+		let tables = try await tables()
+		return try await queue.perform {
+			// The database is named only when tables of several are listed.
+			let schema = "IF(DATABASE() IS NULL, TABLE_SCHEMA, NULL)"
+			let own = "IF(DATABASE() IS NULL, TABLE_SCHEMA NOT IN \(Self.systemSchemas), TABLE_SCHEMA = DATABASE())"
+			func name(_ schema: DatabaseValue, _ table: DatabaseValue) -> String {
+				SchemaTable(name: Self.string(table), schema: schema == .null ? nil : Self.string(schema)).displayName
+			}
+			let columns = try await self.read("""
+			SELECT \(schema), TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_KEY FROM information_schema.COLUMNS
+			WHERE \(own) ORDER BY TABLE_SCHEMA, TABLE_NAME, ORDINAL_POSITION
+			""").map { row in
+				(name(row[0], row[1]), SchemaColumn(name: Self.string(row[2]), type: Self.string(row[3]),
+				                                    notNull: Self.string(row[4]) == "NO", primaryKey: Self.string(row[5]) == "PRI"))
+			}
+			let keys = try await self.read("""
+			SELECT \(schema), TABLE_NAME, CONSTRAINT_NAME, COLUMN_NAME,
+				IF(REFERENCED_TABLE_SCHEMA = DATABASE(), NULL, REFERENCED_TABLE_SCHEMA), REFERENCED_TABLE_NAME, REFERENCED_COLUMN_NAME
+			FROM information_schema.KEY_COLUMN_USAGE WHERE \(own) AND REFERENCED_TABLE_NAME IS NOT NULL
+			ORDER BY TABLE_SCHEMA, TABLE_NAME, CONSTRAINT_NAME, ORDINAL_POSITION
+			""").map { row in
+				(name(row[0], row[1]), Self.string(row[2]), Self.string(row[3]), name(row[4], row[5]), Self.string(row[6]))
+			}
+			return TableStructure.assemble(tables, columns: columns, keys: keys)
+		}
+	}
+
 	private static func identifier(_ table: SchemaTable) -> String {
 		[table.schema, table.name].compactMap { $0 }
 			.map { "`" + $0.replacingOccurrences(of: "`", with: "``") + "`" }

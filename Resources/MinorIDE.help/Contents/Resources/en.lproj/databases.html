@@ -16,6 +16,8 @@
 <p>A connection marked <b>Production database</b> is shown in red and is read-only until you tick <b>Allow Writes</b> in the SQL section. This guards against mistakes, the real limit is what the database user may do.</p>
 <h2>Run SQL</h2>
 <p><b>Database › New SQL Query</b> opens a tab for SQL. ⌘↩ runs the selection, or the statement at the cursor, and the rows appear in the SQL section of the bottom panel. Right-click the result to copy it or export it as CSV or JSON. <b>Database › SQL History…</b> brings back earlier statements.</p>
+<h2>Table diagram</h2>
+<p><b>Database › Table Diagram</b>, or its button in the right panel, draws the tables of the connection with lines from foreign keys to what they refer to. Click a table to highlight its lines, drag it to move it, double-click it to show its data. Pinch to zoom. <b>Only keys</b> hides the other columns, and the diagram can be saved as PDF.</p>
 <h2>SQL in PHP code</h2>
 <p>SQL statements in PHP strings are colored. ⌘↩ runs the one at the cursor, MinorIDE first asks for the values of variables and placeholders. While the connection is open, typing offers tables and columns, and names the database does not know are underlined. What depends on a variable is not checked. With Nette Database, tables and columns are offered also in <code>table()</code>, <code>where()</code> and at the properties of a row.</p>
 <h2>Redis and Valkey</h2>

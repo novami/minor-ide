@@ -16,6 +16,8 @@
 <p>Una conexión marcada como <b>Base de datos de producción</b> se muestra en rojo y es de solo lectura hasta que marques <b>Permitir escritura</b> en la sección SQL. Esto protege de errores, el límite real son los permisos del usuario de la base de datos.</p>
 <h2>Ejecutar SQL</h2>
 <p><b>Base de datos › Nueva consulta SQL</b> abre una pestaña para SQL. ⌘↩ ejecuta la selección o la sentencia en el cursor, y las filas aparecen en la sección SQL del panel inferior. Haz clic derecho en el resultado para copiarlo o exportarlo como CSV o JSON. <b>Base de datos › Historial de SQL…</b> recupera sentencias anteriores.</p>
+<h2>Diagrama de tablas</h2>
+<p><b>Base de datos › Diagrama de tablas</b>, o su botón en el panel derecho, dibuja las tablas de la conexión con líneas de las claves foráneas a lo que refieren. Haz clic en una tabla para resaltar sus líneas, arrástrala para moverla y haz doble clic para ver sus datos. Pellizca para cambiar el zoom. <b>Solo claves</b> oculta las demás columnas, y el diagrama se puede guardar como PDF.</p>
 <h2>SQL en el código PHP</h2>
 <p>Las sentencias SQL en cadenas de PHP se colorean. ⌘↩ ejecuta la que está en el cursor y MinorIDE pregunta antes por los valores de las variables y los marcadores. Con la conexión abierta, al escribir se ofrecen tablas y columnas, y se subrayan los nombres que la base de datos no conoce. Lo que depende de una variable no se comprueba. Con Nette Database, las tablas y columnas se ofrecen también en <code>table()</code>, <code>where()</code> y en las propiedades de una fila.</p>
 <h2>Redis y Valkey</h2>

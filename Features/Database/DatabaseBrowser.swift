@@ -129,6 +129,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		}
 		let picker = SavedPicker(.databases, project: project, buttons: [
 			button("square.and.pencil", Strings.database.newQuery, #selector(newQuery(_:))),
+			button("point.3.connected.trianglepath.dotted", Strings.diagram.title.titleCased, #selector(showDiagram(_:))),
 			button("arrow.clockwise", Strings.common.refresh, #selector(refresh(_:))),
 			button("xmark", Strings.database.disconnect, #selector(disconnect(_:))),
 		], content: schema)
@@ -305,6 +306,11 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		(NSApp.delegate as? AppDelegate)?.newQuery(in: project)
 	}
 
+	@objc private func showDiagram(_ sender: Any?) {
+		guard let opened, opened.connection.kind != .redis else { return NSSound.beep() }
+		project.showDiagram(of: opened)
+	}
+
 	private var clicked: Any? {
 		let row = outline.clickedRow >= 0 ? outline.clickedRow : outline.selectedRow
 		return outline.item(atRow: row)
@@ -315,10 +321,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		      let window = view.window?.delegate as? DocumentWindow else { return }
 		Task {
 			do {
-				let session = try await project.databases.session(for: target)
-				window.showQueryPanel()
-				project.query.select(target)
-				project.query.run(session.selectAll(from: item.table), on: target, editing: item.table)
+				try await window.showData(of: item.table, in: target)
 			} catch is CancellationError {
 				// The connection changed meanwhile.
 			} catch {

@@ -48,7 +48,7 @@ enum MenuIcons {
 		"shell:": "terminal", "remove:": "trash",
 		// Database and server
 		"newSQLQuery:": "plus.rectangle", "runSQLStatement:": "play", "stopSQLQuery:": "stop",
-		"showSQLHistory:": "clock.arrow.circlepath", "showData:": "tablecells", "copyName:": "doc.on.doc",
+		"showSQLHistory:": "clock.arrow.circlepath", "showTableDiagram:": "point.3.connected.trianglepath.dotted", "showData:": "tablecells", "copyName:": "doc.on.doc",
 		"copyValue:": "doc.on.doc", "copyRows:": "doc.on.doc", "setNull:": "nosign", "insertRow:": "plus",
 		"deleteRows:": "minus", "discardChanges:": "arrow.uturn.backward", "exportResult:": "square.and.arrow.up",
 		"sync:": "arrow.triangle.2.circlepath", "compare:": "doc.on.doc", "download:": "arrow.down.doc",

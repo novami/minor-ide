@@ -90,6 +90,12 @@ final class MySQLSessionTests: XCTestCase {
 		XCTAssertEqual(big.rows.count, 1)
 	}
 
+	func testReadsTheDiagram() async throws {
+		let session = try await MySQLSession.open(options(), writable: true)
+		defer { session.close() }
+		try await TableDiagramTests.check(session)
+	}
+
 	func testCancelStopsTheStatementOnly() async throws {
 		let session = try await MySQLSession.open(options(), writable: true)
 		defer { session.close() }

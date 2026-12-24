@@ -450,6 +450,7 @@ final class Project {
 	/// Files of servers edited in the project's windows.
 	private(set) lazy var remoteFiles = RemoteFiles(project: self)
 	var historyWindow: SQLHistoryWindow?
+	var diagramWindow: TableDiagramWindow?
 	/// What the SQL editors complete from.
 	let sqlSchema = SQLSchemaCache()
 	let netteServiceCache = NetteServiceCache()
@@ -478,6 +479,7 @@ final class Project {
 		madeGit?.stop()
 		madeDocker?.stop()
 		madeQuery?.stop(nil)
+		diagramWindow?.window.close()
 		databases.close()
 		php?.stop()
 		php = nil

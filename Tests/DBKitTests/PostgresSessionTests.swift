@@ -103,6 +103,12 @@ final class PostgresSessionTests: XCTestCase {
 		XCTAssertFalse(closed.inTransaction)
 	}
 
+	func testReadsTheDiagram() async throws {
+		let session = try await PostgresSession.open(options(), writable: true)
+		defer { session.close() }
+		try await TableDiagramTests.check(session)
+	}
+
 	func testCancelStopsTheStatementOnly() async throws {
 		for writable in [true, false] {
 			let session = try await PostgresSession.open(options(), writable: writable)

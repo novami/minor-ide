@@ -329,6 +329,10 @@
 			"title": "Run SQL",
 			"p1": "<b>Database › New SQL Query</b> opens a tab for SQL. ⌘↩ runs the selection, or the statement at the cursor, and the rows appear in the SQL section of the bottom panel. Right-click the result to copy it or export it as CSV or JSON. <b>Database › SQL History…</b> brings back earlier statements."
 		},
+		"diagram": {
+			"title": "Table diagram",
+			"p1": "<b>Database › Table Diagram</b>, or its button in the right panel, draws the tables of the connection with lines from foreign keys to what they refer to. Click a table to highlight its lines, drag it to move it, double-click it to show its data. Pinch to zoom. <b>Only keys</b> hides the other columns, and the diagram can be saved as PDF."
+		},
 		"redis": {
 			"title": "Redis and Valkey",
 			"p1": "Keys are listed in folders by the parts of their names between colons, at most 10,000 of them. Expand a key to see when it expires, its length and memory, double-click it to show its content. In an SQL file with this connection chosen a line is one command, quoted as in <code>redis-cli</code>: <code>HGETALL user:1</code>. Without allowed writes only commands that change nothing run. Commands such as <code>SUBSCRIBE</code> and <code>MONITOR</code> are not supported."

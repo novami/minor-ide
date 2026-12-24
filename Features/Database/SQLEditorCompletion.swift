@@ -51,7 +51,7 @@ extension DatabaseTarget {
 
 extension Project {
 	/// The connection statements run against, also before the SQL section was shown.
-	private var chosenDatabase: DatabaseTarget? {
+	var chosenDatabase: DatabaseTarget? {
 		if let madeQuery { return madeQuery.chosen }
 		if let remembered = databases.remembered { return remembered }
 		let targets = databases.targets

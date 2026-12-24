@@ -16,6 +16,8 @@
 <p>Une connexion marquée <b>Base de données de production</b> s’affiche en rouge et reste en lecture seule tant que vous ne cochez pas <b>Autoriser l’écriture</b> dans la section SQL. Cela évite les erreurs, la vraie limite reste les droits de l’utilisateur de la base.</p>
 <h2>Exécuter du SQL</h2>
 <p><b>Base de données › Nouvelle requête SQL</b> ouvre un onglet pour le SQL. ⌘↩ exécute la sélection ou l’instruction au curseur, et les lignes s’affichent dans la section SQL du panneau inférieur. Un clic droit sur le résultat permet de le copier ou de l’exporter en CSV ou JSON. <b>Base de données › Historique SQL…</b> retrouve les instructions précédentes.</p>
+<h2>Diagramme des tables</h2>
+<p><b>Base de données › Diagramme des tables</b>, ou son bouton dans le panneau droit, dessine les tables de la connexion avec des lignes des clés étrangères vers ce qu’elles référencent. Un clic met en évidence les lignes d’une table, glisser la déplace, un double-clic affiche ses données. Pincez pour zoomer. <b>Clés seulement</b> masque les autres colonnes, et le diagramme peut être enregistré en PDF.</p>
 <h2>SQL dans le code PHP</h2>
 <p>Les instructions SQL dans les chaînes PHP sont colorées. ⌘↩ exécute celle au curseur, MinorIDE demande d’abord les valeurs des variables et des paramètres. Quand la connexion est ouverte, la saisie propose les tables et les colonnes, et les noms que la base de données ne connaît pas sont soulignés. Ce qui dépend d’une variable n’est pas vérifié. Avec Nette Database, les tables et les colonnes sont aussi proposées dans <code>table()</code>, <code>where()</code> et pour les propriétés d’une ligne.</p>
 <h2>Redis et Valkey</h2>
