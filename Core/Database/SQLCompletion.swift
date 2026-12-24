@@ -108,12 +108,12 @@ nonisolated public enum SQLCompletion {
 		var tables: [TableReference]
 		var column: String?
 
-		/// The table of the name and the column as the database calls it, nil when it knows none.
-		func find(in known: [SchemaTable], columns: (SchemaTable) async -> [SchemaColumn]) async -> (table: SchemaTable, column: String?)? {
+		/// The table of the name and its column, nil when the database knows none.
+		func find(in known: [SchemaTable], columns: (SchemaTable) async -> [SchemaColumn]) async -> (table: SchemaTable, column: SchemaColumn?)? {
 			for reference in tables.prefix(8) {
 				guard let table = SQLCompletion.table(reference, in: known) else { continue }
 				guard let column else { return (table, nil) }
-				if let found = await columns(table).first(where: { $0.name.caseInsensitiveCompare(column) == .orderedSame }) { return (table, found.name) }
+				if let found = await columns(table).first(where: { $0.name.caseInsensitiveCompare(column) == .orderedSame }) { return (table, found) }
 			}
 			return nil
 		}

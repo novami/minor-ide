@@ -381,13 +381,7 @@ nonisolated extension PHPHover {
 	static func markup(for members: [PHPDefinition.RowMember]) -> Markup? {
 		var blocks: [MarkupBlock] = []
 		for member in members.prefix(3) {
-			let column = member.column
-			var line = column.name
-			if !column.type.isEmpty { line += " " + column.type }
-			if column.notNull { line += " NOT NULL" }
-			if column.primaryKey { line += " PRIMARY KEY" }
-			blocks.append(.code(line, language: "sql"))
-			blocks.append(.plain(member.table + (member.target.map { " → " + $0 } ?? "")))
+			blocks += SchemaDescription.column(member.column, of: member.table, target: member.target)
 		}
 		return blocks.isEmpty ? nil : Markup(blocks: blocks)
 	}

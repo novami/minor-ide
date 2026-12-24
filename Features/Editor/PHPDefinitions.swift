@@ -74,6 +74,33 @@ extension Project {
 
 	/// What shows the table or column named at a place of an SQL or PHP file or a template, once its connection is open.
 	func schemaNavigation(for doc: FileDocument) -> LocalSchema? {
+		guard let target = chosenDatabase, let search = schemaSearch(for: doc) else { return nil }
+		return { [weak self] offset, rope in
+			guard let found = await search(offset, rope) else { return nil }
+			return { [weak self] window in
+				window.shell.show(rightSection: 0)
+				self?.databaseBrowser.reveal(found.table, column: found.column?.name, in: target)
+			}
+		}
+	}
+
+	/// The description of the table or column at such a place.
+	private func schemaHover(for doc: FileDocument) -> LocalHover? {
+		guard let target = chosenDatabase, let search = schemaSearch(for: doc) else { return nil }
+		return { [weak self] offset, rope in
+			guard let (table, column) = await search(offset, rope), let self else { return nil }
+			guard let column else {
+				guard let schema = await openSchema() else { return nil }
+				return await Markup(blocks: SchemaDescription.table(table.displayName, schema.columns(table)))
+			}
+			// The keys may still be read.
+			let keys = databases.openSession(for: target).flatMap { self.sqlSchema.database(of: target, in: $0) }
+			let referred = keys?.target(of: column.name, in: table.displayName)
+			return Markup(blocks: SchemaDescription.column(column, of: table.displayName, target: referred))
+		}
+	}
+
+	private func schemaSearch(for doc: FileDocument) -> (@MainActor (Int, Rope) async -> (table: SchemaTable, column: SchemaColumn?)?)? {
 		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis else { return nil }
 		let isSQL = doc.text.language?.name == SyntaxLanguage.sql.name, php = isSQL ? nil : phpContext(for: doc, includingLatte: true)
 		guard isSQL || php != nil else { return nil }
@@ -84,11 +111,7 @@ extension Project {
 				if let query { return query.schemaName(at: offset, in: rope, dialect: dialect) }
 				return SQLCompletion.schemaName(in: rope.allBytes, at: offset, dialect: dialect)
 			}.value
-			guard let found = await name?.find(in: schema.tables, columns: schema.columns) else { return nil }
-			return { [weak self] window in
-				window.shell.show(rightSection: 0)
-				self?.databaseBrowser.reveal(found.table, column: found.column, in: target)
-			}
+			return await name?.find(in: schema.tables, columns: schema.columns)
 		}
 	}
 
@@ -251,8 +274,16 @@ extension Project {
 		}
 	}
 
-	/// Documentation of a name in a PHP file or Latte template of this project.
-	func phpHover(for doc: FileDocument) -> LocalHover? {
+	/// Documentation of a name in a PHP file or template, and of a table or column of the open database also in an SQL file.
+	func localHover(for doc: FileDocument) -> LocalHover? {
+		guard let code = phpHover(for: doc) else { return schemaHover(for: doc) }
+		return { [weak self] offset, rope in
+			if let found = await code(offset, rope) { return found }
+			return await self?.schemaHover(for: doc)?(offset, rope)
+		}
+	}
+
+	private func phpHover(for doc: FileDocument) -> LocalHover? {
 		guard let context = phpContext(for: doc, includingLatte: true) else { return nil }
 		return { [weak self] offset, rope in
 			let query = context.query(self?.phpDatabase), builtIn = context.indexer.builtInPath
