@@ -121,8 +121,8 @@ nonisolated extension PHPSyntaxTree {
 			literal = value
 		}
 		guard nodes[literal].kind == .literal, let quote = text(of: literal).utf8.first, quote == UInt8(ascii: "'") || quote == UInt8(ascii: "\"") else { return nil }
-		let text = text(of: literal)
-		return text.utf8.count > 2 && !text.contains("\\") ? String(text.dropFirst().dropLast()) : nil
+		let written = text(of: literal)
+		return written.utf8.count > 2 && !written.contains("\\") ? String(written.dropFirst().dropLast()) : nil
 	}
 }
 

@@ -297,7 +297,7 @@ nonisolated extension PHPDefinition {
 	/// The columns that the name at a place of `$row->name` or `$row['name']` stands for.
 	static func rowMembers(at offset: Int, source: [UInt8], path: String, index: PHPIndex, database: PHPDatabase,
 	                       bound: [String: [PHPIndex.Declaration]] = [:], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [RowMember] {
-		guard let (found, token) = finder(at: offset, tree: PHPParser.parse(source), path: path, index: index, database: database, bound: bound, unsaved: unsaved) else { return [] }
+		guard let (found, token) = prepared(at: offset, tree: PHPParser.parse(source), path: path, index: index, database: database, bound: bound, unsaved: unsaved) else { return [] }
 		var finder = found
 		return finder.rowMembers(before: token)
 	}
@@ -309,7 +309,7 @@ nonisolated extension PHPDefinition {
 		if let statement = PHPEmbeddedSQL.at(offset, in: tree) {
 			return SQLCompletion.schemaName(in: statement.sql, at: offset - statement.range.lowerBound, dialect: dialect)
 		}
-		guard let (found, token) = finder(at: offset, tree: tree, path: path, index: index, database: database, bound: bound, unsaved: unsaved) else { return nil }
+		guard let (found, token) = prepared(at: offset, tree: tree, path: path, index: index, database: database, bound: bound, unsaved: unsaved) else { return nil }
 		var finder = found
 		if let member = finder.rowMembers(before: token).first {
 			if member.isReference { return member.target.map { .init(tables: [.init(written: $0)]) } }
@@ -319,8 +319,8 @@ nonisolated extension PHPDefinition {
 	}
 
 	/// Ready to tell the types at the name at `offset`.
-	private static func finder(at offset: Int, tree: PHPSyntaxTree, path: String, index: PHPIndex, database: PHPDatabase?,
-	                           bound: [String: [PHPIndex.Declaration]], unsaved: @escaping (String) -> [UInt8]?) -> (PHPDefinition, token: Int)? {
+	private static func prepared(at offset: Int, tree: PHPSyntaxTree, path: String, index: PHPIndex, database: PHPDatabase?,
+	                             bound: [String: [PHPIndex.Declaration]], unsaved: @escaping (String) -> [UInt8]?) -> (PHPDefinition, token: Int)? {
 		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: tree)
 		finder.followsTraitUsers = true
 		finder.database = database
