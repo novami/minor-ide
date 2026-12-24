@@ -679,7 +679,6 @@
 		"hint": "Tip",
 		"information": "Informace",
 		"parameterInfo": "Informace o parametrech",
-		"phpManual": "Dokumentace PHP",
 		"warning": "Varování"
 	},
 	"interactiveRebase": {

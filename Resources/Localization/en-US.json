@@ -709,7 +709,6 @@
 		"hint": "Hint",
 		"information": "Information",
 		"parameterInfo": "Parameter Info",
-		"phpManual": "PHP Manual",
 		"warning": "Warning"
 	},
 	"interactiveRebase": {

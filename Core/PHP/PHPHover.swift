@@ -29,7 +29,7 @@ nonisolated public enum PHPHover {
 			if parts.count > 1 { blocks.append(.plain(parts.dropLast().joined(separator: "\\"))) }
 			blocks.append(.code(signature, language: "php"))
 			if let comment { blocks.append(.plain(comment)) }
-			if let page = manual(declaration) { blocks.append(.markdown("[\(Strings.hover.phpManual)](\(page.absoluteString))")) }
+			if let page = manual(declaration) { blocks.append(.markdown("[\(page.absoluteString)](\(page.absoluteString))")) }
 		}
 		return blocks.isEmpty ? nil : Markup(blocks: blocks)
 	}
