@@ -1432,7 +1432,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Zkratky nabídek se změnily na ty rozšířené mezi vývojovými prostředími, seznam je v Nápovědě.\nSpodní panel má méně záložek a jejich názvy zůstávají i v užším okně.\nNastavení je kratší.\nCtrl s písmenem v terminálu dostane shell.",
+		"notes": "Soubory projektu jsou záložkami jednoho okna. Otevírají se rychleji a zaberou méně paměti.\nSpuštění souborů, testů a skriptů lze uložit i s argumenty a proměnnými prostředí.\nTesty PHP a Go ukážou v editoru, které řádky prošly.\nXdebug umí zastavit na výjimce a změnit hodnotu proměnné.\nDoplňování nabízí vaše vlastní šablony kódu.\nNedokončené sloučení nebo rebase lze v sekci Git vyřešit nebo zahodit.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",

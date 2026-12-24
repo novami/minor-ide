@@ -1356,7 +1356,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Die Kurzbefehle der Menüs sind jetzt die in IDEs verbreiteten, die Liste steht in der Hilfe.\nDas untere Fach hat weniger Bereiche und behält ihre Titel auch in schmaleren Fenstern.\nDie Einstellungen sind kürzer.\nControl mit einem Buchstaben geht im Terminal an die Shell.",
+		"notes": "Die Dateien eines Projekts sind Tabs eines Fensters. Sie öffnen schneller und brauchen weniger Speicher.\nAusführungen von Dateien, Tests und Skripten lassen sich mit Argumenten und Umgebungsvariablen speichern.\nTests von PHP und Go zeigen im Editor, welche Zeilen sie ausgeführt haben.\nXdebug kann bei Ausnahmen anhalten und den Wert einer Variable ändern.\nDie Vervollständigung bietet Ihre eigenen Codevorlagen an.\nEin unfertiger Merge oder Rebase lässt sich im Bereich Git lösen oder verwerfen.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",
