@@ -11,6 +11,8 @@ nonisolated public struct PullRequest: Equatable, Sendable {
 	public let branch: String
 	public let base: String
 	public let isDraft: Bool
+	/// Its branch lies in another repository, so its author may not be able to write to this one.
+	public let isFromFork: Bool
 	public let updated: Date?
 	public let url: URL?
 	public let checks: Checks
@@ -45,7 +47,7 @@ nonisolated public struct GitHubTool: Sendable {
 	/// The open ones, the latest changed first.
 	public func pullRequests(in root: URL) -> Result<[PullRequest], Failure> {
 		run(["pr", "list", "--state", "open", "--limit", "100", "--json",
-		     "number,title,body,author,headRefName,baseRefName,isDraft,updatedAt,url,statusCheckRollup"], in: root)
+		     "number,title,body,author,headRefName,baseRefName,isDraft,isCrossRepository,updatedAt,url,statusCheckRollup"], in: root)
 			.flatMap { Self.pullRequests($0).map(Result.success) ?? .failure(.message("")) }
 	}
 
@@ -57,7 +59,7 @@ nonisolated public struct GitHubTool: Sendable {
 			func text(_ key: String) -> String { item[key]?.stringValue ?? "" }
 			let url = URL(string: text("url")).flatMap { $0.scheme == "https" ? $0 : nil }
 			return PullRequest(number: number, title: text("title"), body: text("body"), author: item["author"]?["login"]?.stringValue ?? "",
-			                   branch: text("headRefName"), base: text("baseRefName"), isDraft: item["isDraft"] == true,
+			                   branch: text("headRefName"), base: text("baseRefName"), isDraft: item["isDraft"] == true, isFromFork: item["isCrossRepository"] != false,
 			                   updated: try? Date(text("updatedAt"), strategy: .iso8601), url: url,
 			                   checks: checks(item["statusCheckRollup"]?.arrayValue ?? []))
 		}.sorted { ($0.updated ?? .distantPast) > ($1.updated ?? .distantPast) }

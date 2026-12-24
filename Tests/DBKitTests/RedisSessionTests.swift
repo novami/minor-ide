@@ -79,12 +79,14 @@ final class RedisCommandTests: XCTestCase {
 	}
 }
 
-/// Against a real server, empty in the given database: `TEST_RUNNER_MINORIDE_REDIS=port|user|password|database`. Skipped without it.
+/// Against a real server, empty in the given database: `TEST_RUNNER_MINORIDE_REDIS=port|user|password|database`, over TLS with
+/// `TEST_RUNNER_MINORIDE_REDIS_CA`, the file of its authority. Skipped without it.
 final class RedisSessionTests: XCTestCase {
 	private func options() throws -> ServerOptions {
 		guard let text = ProcessInfo.processInfo.environment["MINORIDE_REDIS"] else { throw XCTSkip("no Redis") }
 		let parts = text.components(separatedBy: "|")
-		return ServerOptions(host: "127.0.0.1", port: try XCTUnwrap(Int(parts[0])), user: parts[1], password: parts[2], database: parts[3])
+		return ServerOptions(host: "127.0.0.1", port: try XCTUnwrap(Int(parts[0])), user: parts[1], password: parts[2], database: parts[3],
+		                     caFile: ProcessInfo.processInfo.environment["MINORIDE_REDIS_CA"])
 	}
 
 	func testKeysValuesAndErrors() async throws {
@@ -132,6 +134,11 @@ final class RedisSessionTests: XCTestCase {
 		_ = try await session.run("SELECT 9\nDBSIZE", limit: 1)
 		let again = try await session.run("DBSIZE", limit: 1)
 		XCTAssertEqual(again.rows, [[.integer(7)]])
+		// Also when a transaction of two runs chose it.
+		_ = try await session.run("MULTI\nSELECT 9", limit: 1)
+		_ = try await session.run("EXEC", limit: 1)
+		let own = try await session.run("DBSIZE", limit: 1)
+		XCTAssertEqual(own.rows, [[.integer(7)]])
 		let open = try await session.run("MULTI\nINCR n", limit: 1)
 		XCTAssertTrue(open.inTransaction)
 		let closed = try await session.run("EXEC", limit: 1)

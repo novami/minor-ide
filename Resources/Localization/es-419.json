@@ -1581,6 +1581,8 @@
 		"checksPassed": "comprobaciones correctas",
 		"checksRunning": "comprobaciones en curso",
 		"draft": "borrador",
+		"forkDetail": "El proyecto es de confianza, por lo que las pruebas, PHPStan, golangci-lint y otras herramientas ejecutarán lo que contiene esta rama.\nRevise primero sus cambios.",
+		"forkQuestion": "¿Cambiar al código del fork de {author}?",
 		"loading": "Cargando pull requests…",
 		"new": "Nueva pull request",
 		"noGitHub": "El remoto origin no es un repositorio de GitHub, o no hay ninguna rama activa.",

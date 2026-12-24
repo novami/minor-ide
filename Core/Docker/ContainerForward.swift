@@ -18,14 +18,18 @@ nonisolated extension SSHForward: DatabaseTunnel {
 /// socket is one `docker exec`, which passes it on with what the container has: `bash` or `nc`.
 nonisolated final class ContainerForward: DatabaseTunnel {
 	/// The host and port are arguments, never part of the script. Either side closing ends both copies.
+	/// The copies have to be waited for: one left behind would go to the first process of the container, and
+	/// PostgreSQL there takes a killed one for its own that crashed and restarts. `dd` passes on at once what
+	/// it reads, `cat` of BusyBox may wait for more.
 	private static let script = #"""
 	if command -v bash >/dev/null 2>&1; then
 	exec bash -c 'exec 3<>"/dev/tcp/$1/$2" || exit 1
 	exec 4<&0
-	cat <&3 & a=$!
-	cat <&4 >&3 & b=$!
+	dd bs=65536 <&3 2>/dev/null & a=$!
+	dd bs=65536 <&4 >&3 2>/dev/null & b=$!
 	wait -n
-	kill "$a" "$b" 2>/dev/null' bridge "$1" "$2"
+	kill "$a" "$b" 2>/dev/null
+	wait' bridge "$1" "$2"
 	fi
 	command -v nc >/dev/null 2>&1 && exec nc "$1" "$2"
 	echo "bash or nc is needed in the container" >&2
@@ -60,19 +64,19 @@ nonisolated final class ContainerForward: DatabaseTunnel {
 		var address = sockaddr_un()
 		address.sun_family = sa_family_t(AF_UNIX)
 		let path = Array(socketPath.utf8)
-		guard listener >= 0, path.count < MemoryLayout.size(ofValue: address.sun_path) else { throw fail() }
+		func give(up error: DatabaseError) -> DatabaseError {
+			if listener >= 0 { Darwin.close(listener) }
+			try? FileManager.default.removeItem(atPath: folder)
+			return error
+		}
+		guard listener >= 0, path.count < MemoryLayout.size(ofValue: address.sun_path) else { throw give(up: fail()) }
 		withUnsafeMutableBytes(of: &address.sun_path) { $0.copyBytes(from: path) }
 		_ = fcntl(listener, F_SETFD, FD_CLOEXEC)
 		_ = fcntl(listener, F_SETFL, O_NONBLOCK)
 		let bound = withUnsafePointer(to: &address) { pointer in
 			pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(listener, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) }
 		}
-		guard bound == 0, listen(listener, 16) == 0 else {
-			let error = fail()
-			Darwin.close(listener)
-			try? FileManager.default.removeItem(atPath: folder)
-			throw error
-		}
+		guard bound == 0, listen(listener, 16) == 0 else { throw give(up: fail()) }
 		source = DispatchSource.makeReadSource(fileDescriptor: listener, queue: DispatchQueue(label: "cz.novami.minor.ide.container"))
 		source.setCancelHandler { Darwin.close(listener) }
 		let arguments = ["exec", "-i", container, "sh", "-c", Self.script, "bridge", host, String(port)]

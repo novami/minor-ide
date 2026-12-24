@@ -7,6 +7,8 @@ import WebKit
 final class MarkdownPreview: NSObject, NSWindowDelegate, WKNavigationDelegate {
 	private static var open: [ObjectIdentifier: MarkdownPreview] = [:]
 	private nonisolated static let maxImage = 8 << 20
+	/// Of one page, which may show the same picture many times.
+	private nonisolated static let maxImages = 64 << 20
 
 	let window: NSWindow
 	let web: WKWebView
@@ -62,7 +64,12 @@ final class MarkdownPreview: NSObject, NSWindowDelegate, WKNavigationDelegate {
 			window.subtitle = Strings.menu.markdownPreview
 			let text = document.text.rope.string, folder = document.url?.deletingLastPathComponent()
 			let page = await Task.detached(priority: .userInitiated) {
-				MarkdownHTML.page(MarkdownHTML.body(text) { path in folder.flatMap { Self.image(path, in: $0) } }, title: name)
+				var left = Self.maxImages
+				return MarkdownHTML.page(MarkdownHTML.body(text) { path in
+					guard left > 0, let source = folder.flatMap({ Self.image(path, in: $0) }) else { return nil }
+					left -= source.utf8.count
+					return source
+				}, title: name)
 			}.value
 			guard !Task.isCancelled, page != shown else { return }
 			let position = try? await web.evaluateJavaScript("window.scrollY") as? CGFloat

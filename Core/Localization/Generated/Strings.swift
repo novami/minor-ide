@@ -1663,6 +1663,8 @@ nonisolated extension L10n {
 			"checksPassed": "checks passed",
 			"checksRunning": "checks running",
 			"draft": "draft",
+			"forkDetail": "The project is trusted, so tests, PHPStan, golangci-lint and other tools will run what this branch contains.\nLook through its changes first.",
+			"forkQuestion": "Check out code from the fork of {author}?",
 			"loading": "Loading pull requests…",
 			"new": "New Pull Request",
 			"noGitHub": "The remote origin is not a repository on GitHub, or no branch is checked out.",
@@ -2638,6 +2640,8 @@ nonisolated public enum Strings {
 		public static var checksPassed: String { L10n.string("pullRequests.checksPassed") }
 		public static var checksRunning: String { L10n.string("pullRequests.checksRunning") }
 		public static var draft: String { L10n.string("pullRequests.draft") }
+		public static var forkDetail: String { L10n.string("pullRequests.forkDetail") }
+		public static func forkQuestion(author: some CustomStringConvertible) -> String { L10n.string("pullRequests.forkQuestion", ["author": .text(String(describing: author))]) }
 		public static var loading: String { L10n.string("pullRequests.loading") }
 		public static var new: String { L10n.string("pullRequests.new") }
 		public static var noGitHub: String { L10n.string("pullRequests.noGitHub") }

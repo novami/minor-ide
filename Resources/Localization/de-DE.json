@@ -1581,6 +1581,8 @@
 		"checksPassed": "Prüfungen bestanden",
 		"checksRunning": "Prüfungen laufen",
 		"draft": "Entwurf",
+		"forkDetail": "Das Projekt ist vertrauenswürdig, daher führen Tests, PHPStan, golangci-lint und andere Werkzeuge aus, was dieser Branch enthält.\nSehen Sie sich zuerst die Änderungen an.",
+		"forkQuestion": "Code aus dem Fork von {author} auschecken?",
 		"loading": "Pull-Requests werden geladen…",
 		"new": "Neuer Pull-Request",
 		"noGitHub": "Das Remote origin ist kein Repository auf GitHub, oder es ist kein Branch aktiv.",

@@ -1663,6 +1663,8 @@
 		"checksPassed": "kontrole zaliczone",
 		"checksRunning": "kontrole w toku",
 		"draft": "szkic",
+		"forkDetail": "Projekt jest zaufany, więc testy, PHPStan, golangci-lint i inne narzędzia uruchomią to, co zawiera ta gałąź.\nNajpierw przejrzyj jej zmiany.",
+		"forkQuestion": "Przełączyć na kod z forka użytkownika {author}?",
 		"loading": "Wczytywanie pull requestów…",
 		"new": "Nowy pull request",
 		"noGitHub": "Zdalne repozytorium origin nie jest na GitHubie albo żadna gałąź nie jest aktywna.",

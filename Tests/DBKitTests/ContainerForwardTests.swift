@@ -92,4 +92,32 @@ final class ContainerForwardTests: XCTestCase {
 		database.close()
 		two.close()
 	}
+
+	/// `TEST_RUNNER_MINORIDE_CONTAINER_POSTGRES=<docker>|<container>|<password of postgres>`. Skipped without it.
+	func testRealPostgres() async throws {
+		let environment = ProcessInfo.processInfo.environment
+		guard let parts = environment["MINORIDE_CONTAINER_POSTGRES"]?.components(separatedBy: "|"), parts.count == 3 else { throw XCTSkip("no container") }
+		let forward = try ContainerForward(container: parts[1], host: "localhost", port: 5432, docker: parts[0], environment: environment)
+		defer { forward.close() }
+		let options = ServerOptions(host: "localhost", port: 5432, user: "postgres", password: parts[2], database: "postgres", socket: forward.socketPath)
+		let session = try await PostgresSession.open(options, writable: false)
+		// Closing one connection must not touch the others, the server is the first process of its container.
+		let short = try await PostgresSession.open(options, writable: false)
+		short.close()
+		try await Task.sleep(for: .seconds(1))
+		let sum = try await session.run("SELECT 1 + 1 AS two, length(repeat('x', 3000000)) AS long", limit: 1)
+		XCTAssertEqual(sum.rows, [[.integer(2), .integer(3_000_000)]])
+		// Stopping needs a second connection.
+		let started = Date()
+		Task {
+			try await Task.sleep(for: .milliseconds(300))
+			session.cancel()
+		}
+		do {
+			_ = try await session.run("SELECT pg_sleep(20)", limit: 1)
+			XCTFail("not stopped")
+		} catch { XCTAssertTrue(error is CancellationError, "\(error)") }
+		XCTAssertLessThan(Date().timeIntervalSince(started), 5)
+		session.close()
+	}
 }
