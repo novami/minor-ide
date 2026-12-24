@@ -543,6 +543,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 			],
 			"rename": ["prepareSupport": true],
 			"formatting": [:],
+			"inlayHint": [:],
 			"rangeFormatting": [:],
 			"publishDiagnostics": ["relatedInformation": true, "versionSupport": true, "tagSupport": ["valueSet": [1, 2]], "codeDescriptionSupport": true],
 			"hover": ["contentFormat": ["markdown", "plaintext"]],

@@ -19,6 +19,8 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 	public var autoSave: Bool?
 	/// Soft wrap long lines in every editor (off unless set).
 	public var wrapLines: Bool?
+	/// Names of parameters and types shown between the code (on unless set).
+	public var inlayHints: Bool?
 	/// Git blame column left of the line numbers (off unless set).
 	public var blameColumn: Bool?
 	/// What the blame column shows of the author: "name", "email" or "both" (name unless set).
@@ -40,6 +42,7 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 		if case .bool(let b)? = value["detect_indent"] { detectIndent = b }
 		if case .bool(let b)? = value["auto_save"] { autoSave = b }
 		if case .bool(let b)? = value["wrap_lines"] { wrapLines = b }
+		if case .bool(let b)? = value["inlay_hints"] { inlayHints = b }
 		if case .bool(let b)? = value["blame_column"] { blameColumn = b }
 		if case .string(let a)? = value["blame_author"] { blameAuthor = a }
 		if case .string(let f)? = value["font_family"], !f.isEmpty { fontFamily = f }

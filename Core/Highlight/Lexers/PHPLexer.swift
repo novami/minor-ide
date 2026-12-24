@@ -4,6 +4,8 @@
 nonisolated public struct PHPLexer: Lexer {
 	enum Mode: UInt8 {
 		case html = 0, php, single, double, block, doc, heredoc, nowdoc, htmlComment, htmlTag, attrDouble, attrSingle
+		/// Strings that hold an SQL statement.
+		case sqlSingle, sqlDouble, sqlHeredoc, sqlNowdoc
 	}
 
 	static let keywords = WordSet("""
@@ -22,9 +24,9 @@ nonisolated public struct PHPLexer: Lexer {
 
 	public func openString(at state: LexState) -> OpenString? {
 		switch Mode(rawValue: state.mode) {
-		case .double, .attrDouble: .quoted(0x22)
-		case .single, .attrSingle: .quoted(0x27)
-		case .heredoc, .nowdoc: .raw
+		case .double, .attrDouble, .sqlDouble: .quoted(0x22)
+		case .single, .attrSingle, .sqlSingle: .quoted(0x27)
+		case .heredoc, .nowdoc, .sqlHeredoc, .sqlNowdoc: .raw
 		default: nil
 		}
 	}
@@ -33,7 +35,7 @@ nonisolated public struct PHPLexer: Lexer {
 		var s = LineScanner(line)
 		var after: UInt8 = 0 // 1: function name follows, 2: class name follows, 3: member after -> or ::
 		// A heredoc or nowdoc ends on a line starting (after indentation) with its delimiter.
-		if state.mode == Mode.heredoc.rawValue || state.mode == Mode.nowdoc.rawValue {
+		if openString(at: state) == .raw {
 			var i = 0
 			while i < s.count && Bytes.isSpace(s[i]) { i += 1 }
 			let d = state.text
@@ -44,6 +46,8 @@ nonisolated public struct PHPLexer: Lexer {
 				state.text = []
 			}
 		}
+		// The statement may begin on the line after the quote.
+		if let sql = Self.sqlMode(of: state.mode), PHPEmbeddedSQL.begins(line[(s.base + s.pos)...]) { state.mode = sql.rawValue }
 		while !s.atEnd {
 			let start = s.pos
 			switch Mode(rawValue: state.mode) ?? .html {
@@ -65,6 +69,10 @@ nonisolated public struct PHPLexer: Lexer {
 				lexSingle(&s, &state, &tokens)
 			case .double, .heredoc:
 				lexInterpolated(&s, &state, &tokens, closing: state.mode == Mode.double.rawValue ? 0x22 : nil)
+			case .sqlSingle: lexSQL(&s, &state, &tokens, closing: 0x27, interpolated: false)
+			case .sqlDouble: lexSQL(&s, &state, &tokens, closing: 0x22, interpolated: true)
+			case .sqlHeredoc: lexSQL(&s, &state, &tokens, closing: nil, interpolated: true)
+			case .sqlNowdoc: lexSQL(&s, &state, &tokens, closing: nil, interpolated: false)
 			case .nowdoc:
 				tokens.append(Token(start, s.count - start, .string))
 				s.pos = s.count
@@ -90,6 +98,89 @@ nonisolated public struct PHPLexer: Lexer {
 			}
 		}
 	}
+
+	/// The mode of the same string when it holds SQL.
+	private static func sqlMode(of mode: UInt8) -> Mode? {
+		switch Mode(rawValue: mode) {
+		case .single: .sqlSingle
+		case .double: .sqlDouble
+		case .heredoc: .sqlHeredoc
+		case .nowdoc: .sqlNowdoc
+		default: nil
+		}
+	}
+
+	/// Whether the text after the line's first `column` bytes continues an SQL statement of a string.
+	static func isInSQL(_ line: ArraySlice<UInt8>, from state: LexState) -> Bool {
+		var state = state, tokens: [Token] = []
+		PHPLexer().lex(line, state: &state, tokens: &tokens)
+		return [Mode.sqlSingle, .sqlDouble, .sqlHeredoc, .sqlNowdoc].contains { $0.rawValue == state.mode }
+	}
+
+	/// A string with SQL: its keywords, functions, numbers and placeholders. The rest stays the color of the string.
+	private func lexSQL(_ s: inout LineScanner, _ state: inout LexState, _ tokens: inout [Token], closing: UInt8?, interpolated: Bool) {
+		var segment = s.pos
+		func add(_ from: Int, _ kind: TokenKind, _ s: LineScanner) {
+			if from > segment { tokens.append(Token(segment, from - segment, .string)) }
+			tokens.append(Token(from, s.pos - from, kind))
+			segment = s.pos
+		}
+		/// The quote of a value or name inside of the statement.
+		var quote: UInt8?
+		while !s.atEnd {
+			let start = s.pos, b = s.peek()
+			if let closing, b == closing {
+				s.pos += 1
+				state.mode = Mode.php.rawValue
+				break
+			}
+			if b == 0x5C, s.pos + 1 < s.count, interpolated || s.peek(1) == 0x27 || s.peek(1) == 0x5C {
+				if s.peek(1) == closing { quote = quote == nil ? closing : nil }
+				s.pos += 2
+				add(start, .escape, s)
+			} else if interpolated, scanInterpolation(&s) {
+				add(start, .variable, s)
+			} else if b == quote {
+				quote = nil
+				s.pos += 1
+			} else if quote != nil {
+				s.pos += 1
+			} else if b == 0x27 || b == 0x22 || b == 0x60 {
+				quote = b
+				s.pos += 1
+			} else if s.starts(with: "-- ") {
+				while !s.atEnd, s.peek() != closing { s.pos += 1 }
+				add(start, .comment, s)
+			} else if b == 0x3F || b == 0x3A && Bytes.isIdentStart(s.peek(1)) {
+				s.pos += 1
+				s.skipIdent()
+				add(start, .variable, s)
+			} else if b == 0x3A, s.peek(1) == b {
+				s.pos += 2
+			} else if s.scanNumber() {
+				add(start, .number, s)
+			} else if Bytes.isIdentStart(b) {
+				s.skipIdent()
+				let word = s.slice(start, s.pos)
+				if SQLLexer.constants.contains(word) {
+					add(start, .constant, s)
+				} else if SQLLexer.keywords.contains(word), word.allSatisfy({ $0 < 0x61 }) || Self.sqlWords.contains(word) {
+					add(start, .keyword, s)
+				} else if s.peek() == 0x28 {
+					add(start, .function, s)
+				}
+			} else {
+				s.pos += 1
+			}
+		}
+		if s.pos > segment { tokens.append(Token(segment, s.pos - segment, .string)) }
+	}
+
+	/// Keywords that are no names of columns, also in lowercase.
+	private static let sqlWords = WordSet("""
+		and as asc between by delete desc distinct from group having in inner insert into is join left like limit not on or
+		order select set union update values where
+		""", caseInsensitive: true)
 
 	/// `<?php`, `<?=` or a short `<?` at the position: emits it, pushes PHP mode and flushes
 	/// the text before it (from `flushFrom`) as a string token.
@@ -192,18 +283,9 @@ nonisolated public struct PHPLexer: Lexer {
 				tokens.append(Token(s.pos, 2, .escape))
 				s.pos += 2
 				segment = s.pos
-			} else if b == 0x24 && Bytes.isIdentStart(s.peek(1)) || (b == 0x7B && s.peek(1) == 0x24) {
-				flush(s)
-				let v = s.pos
-				if b == 0x7B { s.pos += 1 }
-				s.pos += 1
-				s.skipIdent()
-				if s.starts(with: "->") && Bytes.isIdentStart(s.peek(2)) {
-					s.pos += 2
-					s.skipIdent()
-				}
-				if b == 0x7B { while !s.atEnd && s.peek() != 0x7D { s.pos += 1 }; if !s.atEnd { s.pos += 1 } }
-				tokens.append(Token(v, s.pos - v, .variable))
+			} else if case let before = s, scanInterpolation(&s) {
+				flush(before)
+				tokens.append(Token(before.pos, s.pos - before.pos, .variable))
 				segment = s.pos
 			} else {
 				s.pos += 1
@@ -214,6 +296,21 @@ nonisolated public struct PHPLexer: Lexer {
 			}
 		}
 		flush(s)
+	}
+
+	/// `$var`, `$obj->prop` or `{$…}` at the position.
+	private func scanInterpolation(_ s: inout LineScanner) -> Bool {
+		let b = s.peek()
+		guard b == 0x24 && Bytes.isIdentStart(s.peek(1)) || b == 0x7B && s.peek(1) == 0x24 else { return false }
+		if b == 0x7B { s.pos += 1 }
+		s.pos += 1
+		s.skipIdent()
+		if s.starts(with: "->") && Bytes.isIdentStart(s.peek(2)) {
+			s.pos += 2
+			s.skipIdent()
+		}
+		if b == 0x7B { while !s.atEnd && s.peek() != 0x7D { s.pos += 1 }; if !s.atEnd { s.pos += 1 } }
+		return true
 	}
 
 	private func lexPHP(_ s: inout LineScanner, _ state: inout LexState, _ tokens: inout [Token], after: inout UInt8) {
@@ -256,13 +353,13 @@ nonisolated public struct PHPLexer: Lexer {
 		if b == 0x27 {
 			s.pos += 1
 			tokens.append(Token(start, 1, .string))
-			state.mode = Mode.single.rawValue
+			state.mode = (startsSQL(s) ? Mode.sqlSingle : .single).rawValue
 			return
 		}
 		if b == 0x22 {
 			s.pos += 1
 			tokens.append(Token(start, 1, .string))
-			state.mode = Mode.double.rawValue
+			state.mode = (startsSQL(s) ? Mode.sqlDouble : .double).rawValue
 			return
 		}
 		if s.starts(with: "<<<") {
@@ -277,7 +374,8 @@ nonisolated public struct PHPLexer: Lexer {
 				if quote != nil && i < s.count && s[i] == quote { i += 1 }
 				tokens.append(Token(start, i - start, .string))
 				s.pos = i
-				state.mode = quote == 0x27 ? Mode.nowdoc.rawValue : Mode.heredoc.rawValue
+				let isSQL = state.text.elementsEqual("SQL".utf8)
+				state.mode = (quote == 0x27 ? isSQL ? Mode.sqlNowdoc : .nowdoc : isSQL ? .sqlHeredoc : .heredoc).rawValue
 				return
 			}
 		}
@@ -343,6 +441,12 @@ nonisolated public struct PHPLexer: Lexer {
 			if after != 2 || b != 0x2C { after = 0 } // "implements A, B" keeps class context
 		}
 		s.pos += 1
+	}
+
+	/// Whether a string opened right before holds a statement or, after a concatenation, a clause of one.
+	private func startsSQL(_ s: LineScanner) -> Bool {
+		let rest = s.slice(s.pos, s.count)
+		return PHPEmbeddedSQL.begins(rest) || PHPEmbeddedSQL.continues(rest)
 	}
 
 	/// ALL_CAPS names (at least two characters) read as constants.

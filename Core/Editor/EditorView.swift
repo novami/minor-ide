@@ -75,7 +75,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 
 	private var layoutCache = LayoutCache()
 	private var numberCache = LayoutCache()
-	private var ascii: AsciiGlyphs
+	var ascii: AsciiGlyphs
 	private var batchGlyphs: [CGGlyph] = []
 	private var batchPositions: [CGPoint] = []
 	private(set) var textAttributes: [NSAttributedString.Key: Any]
@@ -128,6 +128,11 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	}
 	/// The bracket or quote at the caret and its counterpart.
 	var pairMarks: [PairMark] = []
+	/// Places of the name at the caret (OccurrenceMarks.swift).
+	var occurrences: [Range<Int>] = []
+	var occurrenceSearch: Task<Void, Never>?
+	/// What Extend Selection went through, for the way back.
+	var selectionSteps: [(from: SelectionSet, to: SelectionSet, version: Int)] = []
 	/// Folded regions as byte ranges (`Rope.foldRange`), sorted by start. Nested folds allowed.
 	public internal(set) var folds: [Range<Int>] = []
 	/// Rows on screen after folding and wrapping.
@@ -256,7 +261,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		// Unwrapped: rounded up to 64 columns, so typing at the end of the widest line does
 		// not widen the view (and expose a strip to redraw) with every key.
 		let columns = wraps.map { $0.column + 2 } ?? (max(document.maxColumns, companion?.document.maxColumns ?? 0) / 64 + 1) * 64
-		let content = textInset + CGFloat(columns) * ascii.advances[0x20] + newlineWidth
+		let content = textInset + CGFloat(columns + hintColumns) * ascii.advances[0x20] + newlineWidth
 		let size = NSSize(width: max(0, visible, content), height: max(visibleHeight, textHeight + trailingSpace))
 		defer { hideNeedlessScroller(visible: visible) }
 		guard size != frame.size else { return }
@@ -346,12 +351,14 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 			drawChangeBands(ctx)
 			drawFindMatches(ctx, lines: first...last)
 			drawExecutionLine(ctx, lines: first...last)
+			drawOccurrences(ctx, lines: first...last)
 			drawSelectionBackground(ctx, visible, lines: first...last)
 			drawPairMarks(ctx, lines: first...last)
 			if let snippetSession { drawSnippetStops(ctx, snippetSession, lines: first...last) }
 			highlighter?.prepare(upTo: last, in: rope)
 			drawText(ctx, rows: rows(inY: dirtyRect.minY, dirtyRect.maxY), highlighter: highlighter, textColor: textColor,
 			         xRange: dirtyRect.minX...dirtyRect.maxX)
+			drawInlayHints(ctx, lines: shown)
 			if !foldedHeaders.isEmpty { drawFoldPlaceholders(ctx, lines: shown) }
 			if !document.diagnosticMarks.isEmpty { drawDiagnostics(ctx, lines: first...last) }
 			if linkRange != nil { drawLink(ctx, lines: first...last) }
@@ -476,9 +483,17 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 
 	func layout(_ line: Int) -> LineLayout {
 		if let cached = layoutCache[line] { return cached }
-		let l = LineLayout(bytes: rope.bytes(in: rope.lineRange(line)), font: ctFont, ascii: ascii, tabWidth: format.tabWidth, attributes: textAttributes)
+		let l = withHints(LineLayout(bytes: rope.bytes(in: rope.lineRange(line)), font: ctFont, ascii: ascii, tabWidth: format.tabWidth, attributes: textAttributes), line: line)
 		layoutCache[line] = l
 		return l
+	}
+
+	/// Lays the lines out again, all of them for nil.
+	func hintsChanged(lines: Set<Int>?) {
+		if let lines { for line in lines { layoutCache[line] = nil } } else { layoutCache.removeAll() }
+		updateSize()
+		needsDisplay = true
+		setNeedsCaretUpdate()
 	}
 
 	func numberLayout(_ line: Int) -> LineLayout {
@@ -508,9 +523,11 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 
 	// MARK: Selections
 
-	public func setSelections(_ new: SelectionSet) { setSelections(new, keepGoal: false) }
+	public func setSelections(_ new: SelectionSet) { setSelections(new, scrolls: true) }
 
-	private func setSelections(_ new: SelectionSet, keepGoal: Bool) {
+	private func setSelections(_ new: SelectionSet, keepGoal: Bool) { setSelections(new, keepGoal: keepGoal, scrolls: true) }
+
+	func setSelections(_ new: SelectionSet, keepGoal: Bool = false, scrolls: Bool) {
 		if !keepGoal { goalXs = nil }
 		guard new != selections else { return }
 		invalidate(selections)
@@ -519,7 +536,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		setNeedsCaretUpdate()
 		postAccessibilityChange(edited: false)
 		invalidate(selections)
-		scrollCaretVisible()
+		if scrolls { scrollCaretVisible() }
 	}
 
 	func moveCaret(to offset: Int) {
@@ -668,6 +685,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		hoveredWord = nil
 		if linkRange != nil { linkRange = nil }
 		if !findMatches.isEmpty { findMatches = changes.mapUntouched(findMatches) }
+		if !occurrences.isEmpty { occurrences = changes.mapUntouched(occurrences) }
 		snippetSession?.map(through: changes)
 		var foldsChanged = false
 		if !folds.isEmpty {
@@ -1020,6 +1038,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		guard selections.all.contains(where: { !$0.isEmpty }) else { return }
 		NSPasteboard.general.clearContents()
 		NSPasteboard.general.setString(selectedText, forType: .string)
+		ClipboardHistory.add(selectedText)
 	}
 
 	@objc public func cut(_ sender: Any?) {
@@ -1146,7 +1165,7 @@ extension EditorView: NSMenuItemValidation {
 		case #selector(paste(_:)): NSPasteboard.general.string(forType: .string) != nil
 		case #selector(unfold(_:)), #selector(unfoldAll(_:)): !folds.isEmpty
 		case #selector(toggleComment(_:)): language != nil
-		case #selector(toggleBreakpoint(_:)), #selector(editBreakpointCondition(_:)): document.allowsBreakpoints
+		case #selector(toggleBreakpoint(_:)), #selector(editBreakpointCondition(_:)), #selector(editBreakpointLog(_:)): document.allowsBreakpoints
 		case #selector(showCompletions(_:)): commandInterceptor != nil
 		case #selector(stopSpeaking(_:)): speech.isSpeaking
 		case #selector(moveLinesUp(_:)): selectedLineBlocks().first.map { $0.lowerBound > 0 } ?? false

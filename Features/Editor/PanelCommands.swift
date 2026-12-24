@@ -52,11 +52,32 @@ extension DocumentWindow {
 		project.historyWindow = history
 	}
 
+	/// Whether a statement can be run: in an SQL file or in a string of PHP.
+	var canRunSQL: Bool {
+		guard project != nil else { return false }
+		return document.text.language?.name == SyntaxLanguage.sql.name || find.editor.isInNamedString(find.editor.caret) && embeddedSQL != nil
+	}
+
+	private var embeddedSQL: PHPEmbeddedSQL? {
+		let rope = find.editor.rope
+		return PHPEmbeddedSQL.at(find.editor.caret, in: PHPParser.parse(rope.bytes(in: 0..<rope.byteCount)))
+	}
+
 	/// Database › Run SQL Statement: the selection, else the statement at the cursor.
 	@objc func runSQLStatement(_ sender: Any?) {
-		guard let project, document.text.language?.name == SyntaxLanguage.sql.name else { return }
+		guard let project else { return }
 		let editor = find.editor
 		let selection = editor.selections.primary
+		if document.text.language?.name == SyntaxLanguage.php.name {
+			guard let statement = embeddedSQL else { return NSSound.beep() }
+			let source = editor.rope.bytes(in: 0..<editor.rope.byteCount)
+			SQLValuesAlert.ask(for: statement, source: source, dialect: project.query.dialect, in: window) { [weak self] sql in
+				self?.showQueryPanel()
+				project.query.run(sql)
+			}
+			return
+		}
+		guard document.text.language?.name == SyntaxLanguage.sql.name else { return }
 		let sql = selection.isEmpty ? SQLStatements.statement(in: editor.rope.string, at: editor.caret, dialect: project.query.dialect)
 			: editor.rope.string(in: selection.range)
 		guard let sql else { return NSSound.beep() }
@@ -110,6 +131,8 @@ extension DocumentWindow {
 	@objc func gitCherryPick(_ sender: Any?) { withGitPanel { $0.showCherryPick(sender) } }
 	@objc func gitInteractiveRebase(_ sender: Any?) { withGitPanel { $0.showInteractiveRebase(sender) } }
 	@objc func gitStash(_ sender: Any?) { withGitPanel { $0.stashChanges(sender) } }
+	@objc func gitShowPullRequests(_ sender: Any?) { withGitPanel { $0.showPullRequests() } }
+	@objc func gitShowWorktrees(_ sender: Any?) { withGitPanel { $0.showWorktrees() } }
 	@objc func gitShowStashes(_ sender: Any?) { withGitPanel { $0.showStashes(sender) } }
 
 	/// The open file when Git may run for it: the project is a trusted repository (`gitHead` is

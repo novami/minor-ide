@@ -16,6 +16,7 @@
 <li>⌥-click adds a cursor. ⌥-drag selects a column.</li>
 <li><b>Edit › Select Next Occurrence</b> (⌃G) adds the next match of the selection. ⌃⌘G selects all of them.</li>
 <li>Esc returns to a single cursor.</li>
+<li><b>Edit › Extend Selection</b> (⌥↑) selects the word, string, content of brackets, statement and block around the cursor step by step. <b>Shrink Selection</b> (⌥↓) goes back. <b>Edit › Paste from History…</b> (⇧⌘V) offers the texts copied since the application started, they stay in memory only.</li>
 </ul>
 <h2>Lines</h2>
 <p><b>Duplicate Line</b> (⌘D) and <b>Move Line Up/Down</b> (⌥⇧↑ / ⌥⇧↓) work on every selected line.</p>
@@ -23,6 +24,11 @@
 <p><b>Comment Selection</b> (⌘/) comments or uncomments the selected lines in the comment style of the language. Return keeps the indentation and indents after an opening bracket, and a closing bracket typed on a blank line moves one level out. Nothing is added that you did not type.</p>
 <h2>Code templates</h2>
 <p><b>Code › Code Templates…</b> keeps your own pieces of code. Type the name of a template in the editor and press Return or Tab. Tab then goes through the places <code>$1</code>, <code>$2</code> or <code>$&#123;1:text&#125;</code> and ends at <code>$0</code>. A <code>$</code> without a number is ordinary code. Code selected in the editor starts a new template. Templates are saved in <code>settings.json</code>.</p>
+<p><b>Code › Surround With…</b> (⌥⌘T) puts a condition, a loop or <code>try</code> around the selected lines. In PHP a dot after an expression offers statements made of it, such as <code>$items.foreach</code> or <code>$user.if</code>. Return after <code>/**</code> above a PHP function fills in its doc comment.</p>
+<h2>Hints in code</h2>
+<p>The name of the parameter stands before values in calls, and after a variable the type it gets from a call. They are not in the file. <b>View › Show Hints in Code</b> hides them.</p>
+<h2>Markdown and scratch files</h2>
+<p><b>View › Markdown Preview</b> shows a Markdown file as a page and renews it as you write. <b>File › Scratch Files</b> are for trying something outside the project, PHP and Go ones can also be run.</p>
 <h2>Code folding</h2>
 <p>Click the arrow in the gutter, or use <b>View › Code Folding</b>: fold (⌘-), unfold (⌘=), fold all (⌥⇧⌘←) and unfold all (⌥⇧⌘→).</p>
 <h2>Font</h2>

@@ -105,6 +105,7 @@ final class LanguageServices {
 			entry.doc?.text.setDiagnostics([])
 			entry.doc?.text.showsDiagnostics = false
 			entry.doc?.text.setSemanticTokens([])
+			entry.doc?.text.setInlayHints([])
 			semanticTasks.removeValue(forKey: entry.uri)?.cancel()
 			edits[entry.uri] = nil
 			opened[id] = nil
@@ -130,6 +131,7 @@ final class LanguageServices {
 			// Problems the server found before the file was opened (positions in the text on disk).
 			if let report = problems[uri] {
 				let encoding = server.positionEncoding
+				defer { project.golangci.show(in: doc) }
 				text.setDiagnostics(zip(report.diagnostics, report.diagnostics.map { text.rope.range(of: $0.range, encoding: encoding) }).map(Self.diagnostic))
 			}
 		}
@@ -160,10 +162,13 @@ final class LanguageServices {
 			}.value
 			guard let lines, !Task.isCancelled, text.version == version, opened[ObjectIdentifier(doc)]?.uri == uri else { return }
 			text.setSemanticTokens(lines)
+			guard EditorView.showsInlayHints, let hints = try? await server.inlayHints(uri: uri, in: rope),
+			      !Task.isCancelled, text.version == version, opened[ObjectIdentifier(doc)]?.uri == uri else { return }
+			text.setInlayHints(hints)
 		}
 	}
 
-	private func refreshSemanticTokens() {
+	func refreshSemanticTokens() {
 		for entry in opened.values {
 			if let doc = entry.doc { scheduleSemanticTokens(doc, uri: entry.uri, delay: .zero) }
 		}
@@ -191,6 +196,7 @@ final class LanguageServices {
 			// Too old to move to the current text: the server publishes again for the newer one.
 			if let ranges = report.ranges, let version = report.version, let current = moved(ranges, uri: report.uri, from: version, to: doc.text.version) {
 				doc.text.setDiagnostics(zip(report.diagnostics, current).map(Self.diagnostic))
+				project?.golangci.show(in: doc)
 			}
 		}
 		for handler in onProblems { handler() }

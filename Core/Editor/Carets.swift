@@ -47,7 +47,10 @@ extension EditorView {
 		let first = line(atY: visible.minY)
 		let last = min(rope.lineCount, line(atY: visible.maxY) + 1)
 		if !caretsDirty && caretLines.lowerBound <= first && caretLines.upperBound >= last { return }
-		if caretsDirty { updatePairMarks() }
+		if caretsDirty {
+			updatePairMarks()
+			scheduleOccurrences()
+		}
 		caretsDirty = false
 		// Carets one screen above and below are included, so short scrolls keep the path.
 		let page = max(1, last - first)

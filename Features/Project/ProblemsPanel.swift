@@ -51,7 +51,7 @@ final class ProblemsPanel: ResultsPanel {
 		self.project = project
 		super.init(label: Strings.panel.problems)
 		project.languageServers.onProblems.append { [weak self] in self?.scheduleReload() }
-		project.phpstan.onChange.append { [weak self] in self?.scheduleReload() }
+		for analysis in project.analyses { analysis.onChange.append { [weak self] in self?.scheduleReload() } }
 		observers.append(NotificationCenter.default.addObserver(forName: FileDocument.textDidChange, object: nil, queue: .main) { [weak self] note in
 			guard let doc = note.object as? FileDocument else { return }
 			MainActor.assumeIsolated {
@@ -107,16 +107,16 @@ final class ProblemsPanel: ResultsPanel {
 				                              range: nil, lspRange: d.range))
 			}
 		}
-		for (path, found) in project.phpstan.results {
+		for analysis in project.analyses { for (path, found) in analysis.results {
 			let url = project.url.appendingPathComponent(path).standardizedFileURL
 			guard !tracked.contains(url) else { continue }
 			let f = file(url)
 			for problem in found.problems {
 				let start = Position(line: problem.line - 1, character: 0)
-				f.problems.append(ProblemItem(f, severity: .error, message: problem.message, source: PHPStan.source, line: problem.line,
+				f.problems.append(ProblemItem(f, severity: analysis.tool.severity, message: problem.message, source: analysis.tool.source, line: problem.line,
 				                              column: 1, range: nil, lspRange: LSPRange(start: start, end: start)))
 			}
-		}
+		} }
 		for f in byURL.values { f.problems.sort { ($0.line, $0.column, $0.severity) < ($1.line, $1.column, $1.severity) } }
 		// Keep the selected problem selected.
 		let selected = (outline.item(atRow: outline.selectedRow) as? ProblemItem).map { ($0.file.url, $0.line, $0.message) }
@@ -144,7 +144,7 @@ final class ProblemsPanel: ResultsPanel {
 		if all.isEmpty {
 			var running = false
 			if case .server(.running) = project.languageServers.status { running = true }
-			if running || project.phpstan.hasReport || FileDocument.all.contains(where: isChecked) {
+			if running || project.analyses.contains(where: \.hasReport) || FileDocument.all.contains(where: isChecked) {
 				status.stringValue = Strings.problems.noProblems
 			} else {
 				status.stringValue = Strings.panel.problemsEmpty
@@ -157,14 +157,18 @@ final class ProblemsPanel: ResultsPanel {
 			status.stringValue = parts.joined(separator: ", ") + " " + Strings.common.inFiles(count: files.count)
 		}
 		status.toolTip = nil
-		switch project.phpstan.status {
-		case .idle: break
-		case .running: status.stringValue = Strings.phpstan.analyzing + " " + (all.isEmpty ? "" : status.stringValue)
-		case .notFound: status.stringValue = Strings.phpstan.notFound
-		case .noResult: status.stringValue = Strings.phpstan.noResult
-		case .failed(let said):
-			status.stringValue = Strings.phpstan.failed(message: said.split(whereSeparator: \.isNewline).joined(separator: " "))
-			status.toolTip = said
+		for analysis in project.analyses {
+			let isPHP = analysis === project.phpstan
+			switch analysis.status {
+			case .idle: break
+			case .running: status.stringValue = (isPHP ? Strings.phpstan.analyzing : Strings.golangci.analyzing) + " " + (all.isEmpty ? "" : status.stringValue)
+			case .notFound: status.stringValue = isPHP ? Strings.phpstan.notFound : Strings.golangci.notFound
+			case .noResult: status.stringValue = isPHP ? Strings.phpstan.noResult : Strings.golangci.noResult
+			case .failed(let said):
+				let message = said.split(whereSeparator: \.isNewline).joined(separator: " ")
+				status.stringValue = isPHP ? Strings.phpstan.failed(message: message) : Strings.golangci.failed(message: message)
+				status.toolTip = said
+			}
 		}
 		if status.stringValue != old { NSAccessibility.post(element: status, notification: .valueChanged) }
 	}

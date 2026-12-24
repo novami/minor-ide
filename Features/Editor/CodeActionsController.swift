@@ -119,6 +119,32 @@ final class CodeActionController {
 		}
 	}
 
+	/// Code › Surround With (⌥⌘T): the statements that can go around the selected lines.
+	func showSurround() {
+		guard let editor else { return }
+		let choices = Surround.choices(for: editor.document.language)
+		guard !choices.isEmpty, editor.selections.count == 1, !editor.document.isReadOnly else { return NSSound.beep() }
+		let selection = editor.selections.primary.range
+		let menu = NSMenu()
+		menu.autoenablesItems = false
+		for choice in choices {
+			menu.addItem(MenuAction(choice.title) { [weak editor] in
+				guard let editor else { return }
+				let (range, snippet) = choice.snippet(for: selection, in: editor.rope, indent: editor.document.format.indentUnit)
+				editor.insertSnippet(snippet, replacing: range)
+			})
+		}
+		show(menu, at: selection.lowerBound, in: editor)
+	}
+
+	private func show(_ menu: NSMenu, at offset: Int, in editor: EditorView) {
+		guard let window = editor.window else { return }
+		let utf16 = editor.rope.utf16Offset(ofByte: offset)
+		let screen = editor.firstRect(forCharacterRange: NSRange(location: utf16, length: 0), actualRange: nil)
+		let rect = editor.convert(window.convertFromScreen(screen), from: nil)
+		menu.popUp(positioning: nil, at: NSPoint(x: rect.minX, y: rect.maxY), in: editor)
+	}
+
 	private func showLocalActions(_ local: @escaping LocalQuickActions) {
 		guard let editor else { return }
 		generation += 1
@@ -126,7 +152,7 @@ final class CodeActionController {
 		let version = editor.document.version
 		Task { [weak self] in
 			let actions = await local(offset, rope)
-			guard let self, gen == generation, let editor = self.editor, let window = editor.window else { return }
+			guard let self, gen == generation, let editor = self.editor else { return }
 			let menu = NSMenu()
 			menu.autoenablesItems = false
 			for (i, action) in actions.enumerated() {
@@ -141,10 +167,7 @@ final class CodeActionController {
 				item.isEnabled = false
 				menu.addItem(item)
 			}
-			let utf16 = editor.rope.utf16Offset(ofByte: offset)
-			let screen = editor.firstRect(forCharacterRange: NSRange(location: utf16, length: 0), actualRange: nil)
-			let rect = editor.convert(window.convertFromScreen(screen), from: nil)
-			menu.popUp(positioning: nil, at: NSPoint(x: rect.minX, y: rect.maxY), in: editor)
+			show(menu, at: offset, in: editor)
 		}
 	}
 

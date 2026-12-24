@@ -308,12 +308,7 @@ nonisolated struct LatteCode {
 					let symbol = declaration.symbol
 					for member in symbol.members where member.kind == .property && seen.insert(member.name).inserted {
 						guard member.modifiers.isDisjoint(with: [.private, .protected, .static]) else { continue }
-						func full(_ names: [String]) -> String {
-							names.map { "\\" + ($0 == "static" ? String(own) : $0) }.joined(separator: "|")
-						}
-						var types = member.type.classes.isEmpty ? [] : [full(member.type.classes)]
-						if !member.type.elements.isEmpty { types.append("array<\(full(member.type.elements))>") }
-						if !types.isEmpty { append("/** @var \(types.joined(separator: "|")) $\(member.name) */\n") }
+						if let type = member.type.withoutTemplates.text(static: String(own)) { append("/** @var \(type) $\(member.name) */\n") }
 						append("$\(member.name);\n")
 						declared.insert(member.name)
 						bound[member.name] = [PHPIndex.Declaration(path: declaration.path, symbol: member)]

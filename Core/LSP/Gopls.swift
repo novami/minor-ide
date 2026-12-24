@@ -11,7 +11,10 @@ nonisolated public enum Gopls {
 
 	/// Answer to `workspace/configuration` (section "gopls").
 	public static let settings: JSONValue = ["gopls": initializationOptions]
-	public static let initializationOptions: JSONValue = ["staticcheck": true, "semanticTokens": true]
+	public static let initializationOptions: JSONValue = [
+		"staticcheck": true, "semanticTokens": true,
+		"hints": ["parameterNames": true, "assignVariableTypes": true, "rangeVariableTypes": true, "constantValues": true],
+	]
 
 	/// Web pages gopls may show in the browser: its own ones on this Mac and the documentation of packages.
 	public static func mayOpen(_ url: URL) -> Bool {

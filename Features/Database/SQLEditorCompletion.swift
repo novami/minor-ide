@@ -38,35 +38,120 @@ final class SQLSchemaCache {
 	}
 }
 
+extension DatabaseTarget {
+	var dialect: SQLStatements.Dialect {
+		switch connection.kind {
+		case .mysql: .mysql
+		case .postgresql: .postgresql
+		case .sqlite: .sqlite
+		}
+	}
+}
+
 extension Project {
+	/// The connection statements run against, also before the SQL section was shown.
+	private var chosenDatabase: DatabaseTarget? {
+		if let madeQuery { return madeQuery.chosen }
+		if let remembered = databases.remembered { return remembered }
+		let targets = databases.targets
+		return targets.count == 1 ? targets.first : nil
+	}
+
+	/// The tables of the chosen connection and what reads their columns, nil unless it is open.
+	private func openSchema() async -> (tables: [SchemaTable], columns: (SchemaTable) async -> [SchemaColumn])? {
+		guard databases.hasOpenSession, let target = chosenDatabase, let session = databases.openSession(for: target) else { return nil }
+		let schema = sqlSchema
+		return (await schema.tables(of: target, in: session), { [schema] table in await schema.columns(of: table, in: session) })
+	}
+
 	/// Names of the chosen connection and keywords in an SQL file.
 	func sqlCompletion(for doc: FileDocument) -> LocalCompletion? {
 		guard doc.text.language?.name == SyntaxLanguage.sql.name else { return nil }
 		return { [weak self] offset, rope in
 			// A dump of megabytes is not parsed on every key.
 			guard let self, rope.byteCount <= 1 << 19 else { return CompletionList(.null) }
-			let panel = query, schema = sqlSchema
-			let dialect = panel.dialect
-			guard let analysis = SQLCompletion.analyze(rope.string, caret: offset, dialect: dialect) else { return CompletionList(.null) }
-			var tables: [SchemaTable] = []
-			var read: (SchemaTable) async -> [SchemaColumn] = { _ in [] }
-			if let target = panel.chosen, let session = databases.openSession(for: target) {
-				tables = await schema.tables(of: target, in: session)
-				read = { [schema] table in await schema.columns(of: table, in: session) }
+			return await proposals(for: rope.string, caret: offset, escaping: nil)
+		}
+	}
+
+	/// `quote` is that of the PHP string the statement is in.
+	private func proposals(for sql: String, caret: Int, escaping quote: UInt8?) async -> CompletionList {
+		let dialect = chosenDatabase?.dialect ?? .sqlite
+		guard let analysis = SQLCompletion.analyze(sql, caret: caret, dialect: dialect) else { return CompletionList(.null) }
+		let schema = await openSchema()
+		let found = await SQLCompletion.proposals(for: analysis, tables: schema?.tables ?? [], dialect: dialect, columns: schema?.columns ?? { _ in [] })
+		return list(found, escaping: quote)
+	}
+
+	private func list(_ found: [SQLCompletion.Proposal], escaping quote: UInt8?) -> CompletionList {
+		let mark = quote.map { String(UnicodeScalar($0)) }
+		let items = found.enumerated().map { number, proposal -> JSONValue in
+			let text = mark.map { proposal.insertText.replacingOccurrences(of: $0, with: "\\" + $0) } ?? proposal.insertText
+			var json: [String: JSONValue] = [
+				"label": .string(proposal.label), "filterText": .string(proposal.label),
+				"insertText": .string(text), "sortText": .string(String(100_000 + number)),
+				"kind": .number(proposal.kind == .column ? 5 : proposal.kind == .table ? 7 : 14),
+			]
+			if let detail = proposal.detail { json["detail"] = .string(detail) }
+			return .object(json)
+		}
+		var list = CompletionList(["isIncomplete": .bool(false), "items": .array(items)])
+		list.silentWords = SQLCompletion.silentWords
+		return list
+	}
+
+	// MARK: PHP
+
+	/// Tables, columns and keys for the string at the caret of a PHP file, nil when it holds something else.
+	func stringCompletion(_ context: PHPStringContext) async -> CompletionList {
+		if let (statement, caret) = context.sql { return await proposals(for: statement.text, caret: caret, escaping: statement.quote) }
+		if context.wantsService { return Self.list(await netteServices()?.services.filter(\.isNamed) ?? []) }
+		// Names of `Nette\Database` are written without quotes.
+		var found = context.keys.map { SQLCompletion.Proposal(label: $0, insertText: $0, detail: nil, kind: .column) }
+		if context.wantsTable, let schema = await openSchema() {
+			found += schema.tables.map { .init(label: $0.name, insertText: $0.name, detail: $0.isView ? "view" : nil, kind: .table) }
+		}
+		found += await columns(of: context.tables)
+		return list(found, escaping: nil)
+	}
+
+	/// The columns of tables, by their names.
+	func columns(of names: [String]) async -> [SQLCompletion.Proposal] {
+		guard !names.isEmpty, let schema = await openSchema() else { return [] }
+		var result: [SQLCompletion.Proposal] = []
+		for name in names {
+			guard let table = schema.tables.first(where: { $0.name.lowercased() == name.lowercased() }) else { continue }
+			for column in await schema.columns(table) where !result.contains(where: { $0.label == column.name }) {
+				result.append(.init(label: column.name, insertText: column.name, detail: column.type.isEmpty ? table.name : table.name + " · " + column.type, kind: .column))
 			}
-			let found = await SQLCompletion.proposals(for: analysis, tables: tables, dialect: dialect, columns: read)
-			let items = found.enumerated().map { number, proposal -> JSONValue in
-				var json: [String: JSONValue] = [
-					"label": .string(proposal.label), "filterText": .string(proposal.label),
-					"insertText": .string(proposal.insertText), "sortText": .string(String(100_000 + number)),
-					"kind": .number(proposal.kind == .column ? 5 : proposal.kind == .table ? 7 : 14),
-				]
-				if let detail = proposal.detail { json["detail"] = .string(detail) }
-				return .object(json)
+		}
+		return result
+	}
+
+	/// The names in the statements of a PHP file that the open connection does not know.
+	func unknownNames(in statements: [PHPEmbeddedSQL]) async -> [SQLCheck.Problem] {
+		guard let schema = await openSchema(), let target = chosenDatabase else { return [] }
+		let created = Set(statements.flatMap { SQLCheck.created(in: $0.sql) })
+		var result: [SQLCheck.Problem] = []
+		for statement in statements {
+			for var problem in await SQLCheck.problems(in: statement.sql, tables: schema.tables, created: created, dialect: target.dialect, columns: schema.columns) {
+				problem.range = problem.range.lowerBound + statement.range.lowerBound..<problem.range.upperBound + statement.range.lowerBound
+				result.append(problem)
 			}
-			var list = CompletionList(["isIncomplete": .bool(false), "items": .array(items)])
-			list.silentWords = SQLCompletion.silentWords
-			return list
+		}
+		return result
+	}
+
+	/// Checks the statements of open PHP files again after the connection or its schema changed.
+	func watch(_ databases: DatabaseWorkspace) {
+		let check: @MainActor () -> Void = { [weak self] in
+			for doc in FileDocument.all where doc.url.map({ self?.contains($0) == true }) == true && doc.text.sqlInspection != nil {
+				doc.text.scheduleSyntaxCheck()
+			}
+		}
+		databases.onOpen.append(check)
+		NotificationCenter.default.addObserver(forName: .databaseSchemaDidChange, object: databases, queue: .main) { _ in
+			MainActor.assumeIsolated { check() }
 		}
 	}
 }

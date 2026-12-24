@@ -34,7 +34,10 @@ extension EditorView {
 		let column = wrapColumn
 		if column == nil && wraps == nil { return }
 		if column == wraps?.column && format.tabWidth == wraps?.tabWidth { return }
+		let hadHints = hintColumns > 0
 		wraps = column.map { WrapMap(rope: rope, column: $0, tabWidth: format.tabWidth) }
+		// Wrapped lines have no room for hints, their gaps go or come back.
+		if hadHints != (hintColumns > 0) { hintsChanged(lines: nil) }
 		rebuildDisplay()
 		updateSize()
 		needsDisplay = true

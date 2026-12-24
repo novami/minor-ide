@@ -29,15 +29,15 @@ enum MenuIcons {
 		"toggleBottomPanel:": "rectangle.bottomthird.inset.filled", "newTerminalTab:": "terminal",
 		"splitEditorSideBySide:": "rectangle.split.2x1", "splitEditorTopAndBottom:": "rectangle.split.1x2",
 		"navigateBack:": "chevron.left", "navigateForward:": "chevron.right", "showRecentFiles:": "clock",
-		"searchEverywhere:": "magnifyingglass", "goToSymbol:": "number", "jumpToDefinition:": "arrow.right.to.line",
+		"searchEverywhere:": "magnifyingglass", "goToSymbol:": "number", "showNetteServices:": "shippingbox", "jumpToDefinition:": "arrow.right.to.line",
 		"jumpToImplementation:": "arrow.down.right", "findUsages:": "scope", "goToLine:": "arrow.right",
 		"showProblems:": "exclamationmark.triangle", "toggleBookmark:": "bookmark",
-		"showOutline:": "list.bullet.indent", "showCallHierarchy:": "arrow.left.arrow.right", "showTodos:": "checklist", "analyzeProject:": "stethoscope",
+		"showOutline:": "list.bullet.indent", "showCallHierarchy:": "arrow.left.arrow.right", "showTodos:": "checklist", "analyzeProject:": "stethoscope", "analyzeGoProject:": "stethoscope",
 		"editCodeTemplates:": "text.badge.plus",
 		// Refactor
 		"showQuickActions:": "lightbulb", "renameSymbol:": "pencil",
 		// Run and Docker
-		"runFile:": "play", "runTests:": "checkmark.diamond", "runFileTests:": "checkmark.diamond", "runTestsWithCoverage:": "chart.bar", "hideCoverage:": "eye.slash",
+		"runFile:": "play", "runTests:": "checkmark.diamond", "runFileTests:": "checkmark.diamond", "runTestAtCursor:": "play.circle", "runFailedTests:": "arrow.clockwise.circle", "runTestsWithCoverage:": "chart.bar", "hideCoverage:": "eye.slash", "profileFile:": "gauge.with.needle",
 		"runAgain:": "arrow.counterclockwise", "runConfiguration:": "play", "debugConfiguration:": "ladybug", "debugFile:": "ladybug", "debugFileTests:": "ladybug",
 		"debugTestAtCursor:": "ladybug", "debugListen:": "antenna.radiowaves.left.and.right",
 		"debugContinue:": "forward", "debugPause:": "pause", "debugStepOver:": "arrow.uturn.forward",
@@ -55,7 +55,7 @@ enum MenuIcons {
 		"upload:": "arrow.up.doc", "uploadToServer:": "arrow.up.doc", "uploadItems:": "arrow.up.doc", "gitUploadChanges:": "arrow.up.doc", "editOnServer:": "square.and.pencil", "copyPath:": "doc.on.clipboard", "copyRelativePath:": "doc.on.clipboard",
 		// Git
 		"showGitChanges:": "checklist", "addToGit:": "plus.circle", "gitFetch:": fetch, "fetch:": fetch, "gitPull:": "arrow.down.to.line",
-		"gitPush:": "arrow.up.to.line", "gitPushTo:": "arrow.up.forward", "gitShowRemotes:": "network",
+		"gitPush:": "arrow.up.to.line", "gitPushTo:": "arrow.up.forward", "gitShowRemotes:": "network", "gitShowPullRequests:": "arrow.triangle.pull", "gitShowWorktrees:": "square.stack.3d.up",
 		"gitNewBranch:": "arrow.triangle.branch", "newBranch:": "arrow.triangle.branch",
 		"gitCherryPick:": "arrow.turn.down.right", "gitInteractiveRebase:": "list.number",
 		"gitStash:": "tray.and.arrow.down", "gitShowStashes:": "tray.full",

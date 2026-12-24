@@ -21,6 +21,14 @@ extension EditorView {
 		return kind == .string || kind == .comment || kind == .escape
 	}
 
+	/// Whether names of a database or keys of an array may go to the string at the place.
+	func isInNamedString(_ offset: Int) -> Bool {
+		guard let highlighter, language?.name == SyntaxLanguage.php.name else { return false }
+		let line = rope.line(containing: offset), start = rope.offset(ofLine: line)
+		let before = rope.bytes(in: start..<offset)
+		return PHPLexer.isInSQL(before[...], from: highlighter.state(atLine: line, in: rope)) || PHPStringContext.isPossible(at: offset, before: before[...])
+	}
+
 	/// Kind of the token holding the byte before `offset`.
 	private func tokenKind(endingAt offset: Int) -> TokenKind? {
 		guard offset > 0, let highlighter else { return nil }
@@ -137,7 +145,25 @@ extension EditorView {
 
 	/// Enter: keeps the line's indentation and adds a level after an opening bracket (or ":" in
 	/// NEON). Between a bracket pair the closing one moves to its own line.
+	/// Return after `/**` above a PHP function fills its doc comment in.
+	private func insertDocComment() -> Bool {
+		guard language?.name == SyntaxLanguage.php.name, selections.count == 1, selections.primary.isEmpty, rope.byteCount <= 1 << 20 else { return false }
+		let line = rope.lineRange(rope.line(containing: caret))
+		let text = rope.string(in: line), indent = String(text.prefix { $0 == " " || $0 == "\t" })
+		guard text.trimmingCharacters(in: .whitespaces) == "/**", caret >= line.lowerBound + indent.utf8.count + 3 else { return false }
+		// The open comment would hide the function from the parser.
+		var bytes = rope.bytes(in: 0..<rope.byteCount)
+		for at in line { bytes[at] = 0x20 }
+		guard let (_, lines) = PHPDocGenerator.comment(at: line.upperBound, in: PHPParser.parse(bytes), below: true) else { return false }
+		let first = "\n" + indent + " * "
+		apply(ChangeSet([(caret..<line.upperBound, first + lines.map { "\n" + indent + " * " + $0 }.joined() + "\n" + indent + " */")]), kind: .other) { cs in
+			SelectionSet(caret: cs.map(line.upperBound, bias: .before))
+		}
+		return true
+	}
+
 	func insertNewlineSmart() {
+		if insertDocComment() { return }
 		var plans: [(range: Range<Int>, text: String, caret: Int)] = [] // caret: bytes into text
 		for s in selections.all {
 			let p = s.range.lowerBound

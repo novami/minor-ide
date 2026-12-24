@@ -138,7 +138,7 @@ final class Project {
 		if service != phpService { try PHPContainer.save(service, project: url) }
 		toolchainRevision += 1
 		loadPHPStubs()
-		phpstan.reset()
+		for analysis in analyses { analysis.reset() }
 		languageServers.reload()
 	}
 
@@ -195,7 +195,7 @@ final class Project {
 		refreshGitBases()
 		loadPHPStubs()
 		if !trusted {
-			phpstan.reset()
+			for analysis in analyses { analysis.reset() }
 			debugger.stop()
 		}
 		languageServers.sync()
@@ -292,7 +292,7 @@ final class Project {
 		languageServers.filesChanged(paths)
 		self.paths.update(changed: paths)
 		php?.changed(paths)
-		phpstan.filesChanged(paths)
+		for analysis in analyses { analysis.filesChanged(paths) }
 		refreshNewFiles(paths)
 		// What Git ignores does not change its state.
 		if !paths.allSatisfy(fileKinds.isIgnored(path:)) {
@@ -346,7 +346,7 @@ final class Project {
 	/// one that cannot be saved without asking, nil when all are saved.
 	func saveEditedFiles() -> String? {
 		for doc in FileDocument.all {
-			guard doc.isEdited, let url = doc.url, contains(url), !doc.autoSave() else { continue }
+			guard doc.isEdited, let url = doc.url, contains(url) || ScratchFiles.contains(url), !doc.autoSave() else { continue }
 			return url.lastPathComponent
 		}
 		return nil
@@ -440,7 +440,11 @@ final class Project {
 	var docker: DockerPanel { made(&madeDocker) { DockerPanel(project: self) } }
 	private(set) var madeDocker: DockerPanel?
 	/// Database connections, their browser in the right panel and the SQL results.
-	private(set) lazy var databases = DatabaseWorkspace(project: self)
+	private(set) lazy var databases = {
+		let workspace = DatabaseWorkspace(project: self)
+		watch(workspace)
+		return workspace
+	}()
 	private(set) lazy var databaseBrowser = DatabaseBrowser(project: self)
 	private(set) lazy var serverBrowser = ServerBrowser(project: self)
 	/// Files of servers edited in the project's windows.
@@ -448,13 +452,17 @@ final class Project {
 	var historyWindow: SQLHistoryWindow?
 	/// What the SQL editors complete from.
 	let sqlSchema = SQLSchemaCache()
+	let netteServiceCache = NetteServiceCache()
 	var query: QueryPanel { made(&madeQuery) { QueryPanel(workspace: databases) } }
 	private(set) var madeQuery: QueryPanel?
 	/// Back and Forward of the project's windows.
 	let jumps = JumpHistory()
 
 	/// Static analysis of the project's PHP code, in a trusted project only.
-	private(set) lazy var phpstan = PHPStanAnalysis(project: self)
+	private(set) lazy var phpstan = ToolAnalysis(project: self, tool: .phpstan)
+	/// The same of its Go code.
+	private(set) lazy var golangci = ToolAnalysis(project: self, tool: .golangci)
+	var analyses: [ToolAnalysis] { [phpstan, golangci] }
 
 	/// gopls and later other language servers of the project.
 	private(set) lazy var languageServers = LanguageServices(project: self)
@@ -463,7 +471,7 @@ final class Project {
 
 	func close() {
 		languageServers.close()
-		phpstan.reset()
+		for analysis in analyses { analysis.reset() }
 		debugger.stop()
 		madeGit?.stop()
 		madeDocker?.stop()

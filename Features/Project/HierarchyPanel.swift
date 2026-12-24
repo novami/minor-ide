@@ -1,8 +1,8 @@
 import AppKit
 import MinorUI
 
-/// Type Hierarchy: a section of the bottom panel with the parents and the descendants of the PHP
-/// type at the caret, from the index. Return or a double click opens a type, a click only shows it.
+/// Type Hierarchy: a section of the bottom panel with the parents and the descendants of the
+/// type at the caret, for PHP from the index, for Go from gopls. Return or a double click opens a type, a click only shows it.
 @MainActor
 final class HierarchyPanel: ResultsPanel {
 	private unowned let project: Project
@@ -33,9 +33,10 @@ final class HierarchyPanel: ResultsPanel {
 
 	/// Shows the hierarchy of the type at `offset` of the document, or says there is none.
 	func show(_ doc: FileDocument, at offset: Int) {
-		guard let url = doc.url, PHPAutoload.isPHP(url.path) else { return apply(nil, Strings.panel.noHierarchy) }
 		generation += 1
 		let gen = generation
+		if let (server, uri) = project.languageServers.endpoint(for: doc) { return showGo(server, uri, offset, doc.text.rope, gen) }
+		guard let url = doc.url, PHPAutoload.isPHP(url.path) else { return apply(nil, Strings.panel.noHierarchy) }
 		let indexer = project.startPHPIndex()
 		let paths = project.paths, root = project.url
 		let rope = doc.text.rope
@@ -70,6 +71,28 @@ final class HierarchyPanel: ResultsPanel {
 			let groups = [Node(title: Strings.panel.supertypes, children: up.map(convert), isGroup: true),
 			              Node(title: Strings.panel.subtypes, children: down.map(convert), isGroup: true)]
 			apply(groups, name)
+		}
+	}
+
+	/// The interfaces a Go type satisfies and the types that satisfy it. gopls names all of them at once,
+	/// so there is no deeper level.
+	private func showGo(_ server: LanguageServer, _ uri: String, _ offset: Int, _ rope: Rope, _ gen: Int) {
+		status.stringValue = ""
+		Task { [weak self] in
+			let item = try? await server.hierarchyItem(ofTypes: true, uri: uri, offset: offset, in: rope)
+			var groups: [Node] = []
+			if let item {
+				for (kind, title) in [(HierarchyKind.supertypes, Strings.panel.supertypes), (.subtypes, Strings.panel.subtypes)] {
+					var children: [Node] = []
+					for type in ((try? await server.hierarchy(kind, of: item)) ?? []).sorted(by: { ($0.name, $0.key) < ($1.name, $1.key) }) {
+						let target = await NavigationTarget.resolve([type.location], encoding: server.positionEncoding).first
+						children.append(Node(title: type.name, kind: type.isInterface ? .interfaceType : .classType, url: target?.url, range: target?.range))
+					}
+					groups.append(Node(title: title, children: children, isGroup: true))
+				}
+			}
+			guard let self, gen == generation else { return }
+			apply(item == nil ? nil : groups, item?.name ?? Strings.panel.noHierarchy)
 		}
 	}
 

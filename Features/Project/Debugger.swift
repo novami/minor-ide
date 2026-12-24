@@ -77,7 +77,7 @@ final class Debugger {
 	private func breakpoints(of url: URL) -> [Breakpoint] {
 		let open = FileDocument.document(for: url)?.text
 		let breakpoints = open?.allowsBreakpoints == true ? open?.breakpoints ?? [] : store.breakpoints(of: url)
-		return breakpoints.map { Breakpoint(line: $0.line + 1, condition: $0.condition) }
+		return breakpoints.map { Breakpoint(line: $0.line + 1, condition: $0.condition, log: $0.log) }
 	}
 
 	// MARK: Session

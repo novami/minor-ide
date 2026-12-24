@@ -65,7 +65,7 @@ final class PHPStanTests: XCTestCase {
 		text.setDiagnostics([builtIn])
 		let problems = [PHPStan.Problem(line: 2, message: "Not found", identifier: "class.notFound"),
 		                PHPStan.Problem(line: 9, message: "Past the end", identifier: nil)]
-		text.setDiagnostics(PHPStanAnalysis.diagnostics(problems, in: text.rope), from: PHPStan.source)
+		text.setDiagnostics(ToolAnalysis.diagnostics(problems, in: text.rope), from: PHPStan.source)
 		XCTAssertEqual(text.diagnostics.map(\.message), ["Not found", "Past the end"])
 		XCTAssertEqual(text.diagnostics.first?.range, 7..<21)
 		text.setDiagnostics([], from: PHPStan.source)

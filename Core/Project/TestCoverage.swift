@@ -27,7 +27,7 @@ nonisolated public enum TestCoverage {
 		// A report written in a container names the files as they are there.
 		if let container = command.container { data = Data(container.hostText(String(decoding: data, as: UTF8.self)).utf8) }
 		let found = switch suite {
-		case .go: go(String(decoding: data, as: UTF8.self), root: root)
+		case .go: go(String(decoding: data, as: UTF8.self), module: GoModules.base(of: command.directory, root: root), root: root)
 		case .phpunit, .tester: clover(data, root: root)
 		}
 		return found.isEmpty ? nil : found
@@ -45,8 +45,8 @@ nonisolated public enum TestCoverage {
 		}
 	}
 
-	private static func path(_ name: String, root: URL) -> String? {
-		TestReport.projectFile(name, in: root, root: root)?.standardizedFileURL.path
+	private static func path(_ name: String, in folder: URL, root: URL) -> String? {
+		TestReport.projectFile(name, in: folder, root: root)?.standardizedFileURL.path
 	}
 
 	// MARK: Clover
@@ -58,7 +58,7 @@ nonisolated public enum TestCoverage {
 		guard parser.parse() else { return [:] }
 		var result: [String: FileCoverage] = [:]
 		for (name, lines) in reader.files where !lines.isEmpty {
-			guard let path = path(name, root: root) else { continue }
+			guard let path = path(name, in: root, root: root) else { continue }
 			var file = FileCoverage()
 			file.lines = lines
 			file.total = lines.count
@@ -92,9 +92,8 @@ nonisolated public enum TestCoverage {
 
 	/// Lines like `example.com/m/pkg/a.go:3.14,5.2 2 1`: a block from line 3 to 5 with two statements
 	/// that ran.
-	static func go(_ profile: String, root: URL) -> [String: FileCoverage] {
-		guard let module = BoundedRead.text(root.appendingPathComponent("go.mod"))?
-			.firstMatch(of: #/(?m)^module\s+"?([^\s"]+)/#).map({ String($0.1) }) else { return [:] }
+	static func go(_ profile: String, module base: URL, root: URL) -> [String: FileCoverage] {
+		guard let module = GoModules.name(base) else { return [:] }
 		struct Block: Hashable { let first, last: Int, place: Substring }
 		// A package tested from several others has each block several times.
 		var files: [Substring: [Block: (statements: Int, ran: Bool)]] = [:]
@@ -110,7 +109,7 @@ nonisolated public enum TestCoverage {
 		}
 		var result: [String: FileCoverage] = [:]
 		for (name, blocks) in files {
-			guard name.hasPrefix(module + "/"), let path = path(String(name.dropFirst(module.count + 1)), root: root) else { continue }
+			guard name.hasPrefix(module + "/"), let path = path(String(name.dropFirst(module.count + 1)), in: base, root: root) else { continue }
 			var file = FileCoverage()
 			for (block, value) in blocks where value.statements > 0 {
 				file.total += value.statements

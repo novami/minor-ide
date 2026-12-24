@@ -101,7 +101,8 @@
 			"title": "Multiple cursors and selections",
 			"li1": "⌥-click adds a cursor. ⌥-drag selects a column.",
 			"li2": "<b>Edit › Select Next Occurrence</b> (⌃G) adds the next match of the selection. ⌃⌘G selects all of them.",
-			"li3": "Esc returns to a single cursor."
+			"li3": "Esc returns to a single cursor.",
+			"li4": "<b>Edit › Extend Selection</b> (⌥↑) selects the word, string, content of brackets, statement and block around the cursor step by step. <b>Shrink Selection</b> (⌥↓) goes back. <b>Edit › Paste from History…</b> (⇧⌘V) offers the texts copied since the application started, they stay in memory only."
 		},
 		"lines": {
 			"title": "Lines",
@@ -113,7 +114,8 @@
 		},
 		"codeTemplates": {
 			"title": "Code templates",
-			"p1": "<b>Code › Code Templates…</b> keeps your own pieces of code. Type the name of a template in the editor and press Return or Tab. Tab then goes through the places <code>$1</code>, <code>$2</code> or <code>$&#123;1:text&#125;</code> and ends at <code>$0</code>. A <code>$</code> without a number is ordinary code. Code selected in the editor starts a new template. Templates are saved in <code>settings.json</code>."
+			"p1": "<b>Code › Code Templates…</b> keeps your own pieces of code. Type the name of a template in the editor and press Return or Tab. Tab then goes through the places <code>$1</code>, <code>$2</code> or <code>$&#123;1:text&#125;</code> and ends at <code>$0</code>. A <code>$</code> without a number is ordinary code. Code selected in the editor starts a new template. Templates are saved in <code>settings.json</code>.",
+			"p2": "<b>Code › Surround With…</b> (⌥⌘T) puts a condition, a loop or <code>try</code> around the selected lines. In PHP a dot after an expression offers statements made of it, such as <code>$items.foreach</code> or <code>$user.if</code>. Return after <code>/**</code> above a PHP function fills in its doc comment."
 		},
 		"codeFolding": {
 			"title": "Code folding",
@@ -142,6 +144,14 @@
 		"syntaxColouring": {
 			"title": "Syntax colouring",
 			"p1": "Go, PHP, Latte, NEON, SQL, JSON, JavaScript and TypeScript, CSS and SCSS, HTML, XML and SVG, YAML, shell scripts, Dockerfile, Makefile, .env and Markdown. Colours follow light and dark mode."
+		},
+		"hints": {
+			"title": "Hints in code",
+			"p1": "The name of the parameter stands before values in calls, and after a variable the type it gets from a call. They are not in the file. <b>View › Show Hints in Code</b> hides them."
+		},
+		"preview": {
+			"title": "Markdown and scratch files",
+			"p1": "<b>View › Markdown Preview</b> shows a Markdown file as a page and renews it as you write. <b>File › Scratch Files</b> are for trying something outside the project, PHP and Go ones can also be run."
 		}
 	},
 	"find": {
@@ -202,8 +212,10 @@
 		"h1": "Running and debugging",
 		"running": {
 			"title": "Run a program or tests",
-			"p1": "Everything on this page needs a trusted project. <b>Run › Run File</b> (⌃R) starts the open PHP file or Go package in a tab of the terminal. <b>Run Tests</b> (⌘U) starts all tests of the project (<code>go test</code>, PHPUnit, Nette Tester), <b>Test This File</b> (⌃⇧R) those of the open file. Failed tests are listed in the <b>Tests</b> section of the bottom panel. <b>Run Again</b> (⌃⌥R) repeats the last run.",
-			"p2": "<b>Run › Run Tests with Coverage</b> also finds out which lines the tests run. A thin green bar beside the text marks a line that ran, a wide red one a line no test reached. The <b>Tests</b> section lists the files, the least covered first. PHP needs the PCOV or Xdebug extension for it, and PHPUnit the source folders in its configuration. <b>Hide Coverage</b> removes the marks."
+			"p1": "Everything on this page needs a trusted project. <b>Run › Run File</b> (⌃R) starts the open PHP file or Go package in a tab of the terminal. <b>Run Tests</b> (⌘U) starts all tests of the project (<code>go test</code>, PHPUnit, Nette Tester), also of Go modules in its folders, <b>Test This File</b> (⌃⇧R) those of the open file. Failed tests are listed in the <b>Tests</b> section of the bottom panel. <b>Run Again</b> (⌃⌥R) repeats the last run.",
+			"p2": "<b>Run › Run Tests with Coverage</b> also finds out which lines the tests run. A thin green bar beside the text marks a line that ran, a wide red one a line no test reached. The <b>Tests</b> section lists the files, the least covered first. PHP needs the PCOV or Xdebug extension for it, and PHPUnit the source folders in its configuration. <b>Hide Coverage</b> removes the marks.",
+			"p3": "The arrow beside a line number runs or debugs one test, <b>Run › Run Test at Cursor</b> the one at the cursor. <b>Run Failed Tests Again</b> runs only those that failed. <b>Navigate › Go to Test or Tested Code</b> goes between a class and its test.",
+			"p4": "<b>Run › Profile File</b> runs a PHP file with Xdebug, or the tests and benchmarks of a Go package, and lists the functions by time. A double click opens the function."
 		},
 		"configurations": {
 			"title": "Run configurations",
@@ -212,7 +224,8 @@
 		},
 		"debuggingGo": {
 			"title": "Debugging Go",
-			"p1": "In a trusted project, <b>Run › Debug File</b> (⌃D) builds the package of a Go file with Delve and starts it. <b>Debug Tests of This Package</b> (⌃⇧D) does the same with its tests. Click a line number or choose <b>Toggle Breakpoint</b> (⌘F8) to stop there. The <b>Debug</b> section of the bottom panel steps through the program and shows frames, variables and output. The program gets no keyboard input. Delve is installed with <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS may ask for permission the first time."
+			"p1": "In a trusted project, <b>Run › Debug File</b> (⌃D) builds the package of a Go file with Delve and starts it. <b>Debug Tests of This Package</b> (⌃⇧D) does the same with its tests. Click a line number or choose <b>Toggle Breakpoint</b> (⌘F8) to stop there. The <b>Debug</b> section of the bottom panel steps through the program and shows frames, variables and output. The program gets no keyboard input. Delve is installed with <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS may ask for permission the first time.",
+			"p2": "<b>Run › Log at Breakpoint…</b> writes a text with the values in braces instead of stopping, in Go and PHP."
 		},
 		"debuggingPHP": {
 			"title": "Debugging PHP with Xdebug",
@@ -238,8 +251,16 @@
 		},
 		"hierarchy": {
 			"title": "Call and type hierarchy",
-			"p1": "Put the caret in a PHP function or method and choose <b>Navigate › Call Hierarchy</b> (⌃⌥H). The <b>Hierarchy</b> section of the bottom panel shows its <b>Callers</b> and <b>Callees</b>. Expand a row to go a level deeper, double-click it to open the place. A call marked <i>Uncertain</i> has the same name, but its type is not known.",
-			"p2": "<b>Navigate › Type Hierarchy</b> (⌃H) shows the parents and descendants of a PHP class, interface or trait in the same section."
+			"p1": "Put the caret in a PHP or Go function or method and choose <b>Navigate › Call Hierarchy</b> (⌃⌥H). The <b>Hierarchy</b> section of the bottom panel shows its <b>Callers</b> and <b>Callees</b>. Expand a row to go a level deeper, double-click it to open the place. A call marked <i>Uncertain</i> has the same name, but its type is not known.",
+			"p2": "<b>Navigate › Type Hierarchy</b> (⌃H) shows the parents and descendants of a PHP class, interface or trait in the same section. For a Go type it shows the interfaces it satisfies and the types that satisfy it."
+		},
+		"checks": {
+			"title": "Checks of the code",
+			"p1": "In PHP unknown classes, functions, methods and properties are reported, a wrong number of arguments, variables nobody reads and unused private members. What is not certain is not reported. In Go gopls reports problems, in a project with its configuration golangci-lint too, <b>Code › Analyze Project with golangci-lint</b> checks the whole project. YAML and JSON are checked for their syntax, Compose files, GitHub Actions and composer.json also for keys and values."
+		},
+		"types": {
+			"title": "Types and services in PHP",
+			"p1": "The type of a value comes from the code and from comments: <code>Selection&lt;User&gt;</code>, <code>class-string&lt;T&gt;</code>, keys of arrays <code>array&#123;user: User&#125;</code> and parameters of callbacks. <b>Navigate › Nette Services…</b> lists the services of a Nette application and goes to where they are written. Jump to Definition works also from a <code>@name</code> in NEON. By the container that the application compiled in <code>temp/cache</code>, a type without a service or with several of them is reported at constructors."
 		}
 	},
 	"git": {
@@ -269,6 +290,10 @@
 		"blame": {
 			"title": "History and blame",
 			"p1": "<b>Git › History…</b> lists the commits of the open file, <b>Blame</b> there shows the file as of the selected one. <b>Git › Blame…</b> shows who last changed each line. To see what a line was before, right-click it and choose <b>Blame Before This Commit</b>, <b>Back</b> returns."
+		},
+		"github": {
+			"title": "GitHub and worktrees",
+			"p1": "<b>Git › Pull Requests…</b> lists the open pull requests with their description, changes and checks and switches to their branch. It needs the <code>gh</code> tool signed in with <code>gh auth login</code>. <b>Git › Worktrees…</b> manages more working copies of the repository, each with another branch."
 		}
 	},
 	"servers": {
@@ -307,6 +332,10 @@
 		"rows": {
 			"title": "Edit rows",
 			"p1": "Double-click a table in the right panel to show its data. A table with a primary key can be edited in the grid. Changes wait until <b>Apply Changes</b>, which first shows the SQL and then runs it in one transaction."
+		},
+		"php": {
+			"title": "SQL in PHP code",
+			"p1": "SQL statements in PHP strings are colored. ⌘↩ runs the one at the cursor, MinorIDE first asks for the values of variables and placeholders. While the connection is open, typing offers tables and columns, and names the database does not know are underlined. What depends on a variable is not checked. With Nette Database, tables and columns are offered also in <code>table()</code>, <code>where()</code> and at the properties of a row."
 		}
 	},
 	"docker": {
@@ -420,7 +449,13 @@
 		"row41Action": "Run Tests, Test This File, Run Again",
 		"row41Shortcut": "⌘U, ⌃⇧R, ⌃⌥R",
 		"row42Action": "Show Changes, Pull, Push",
-		"row42Shortcut": "⌘K, ⌘T, ⇧⌘K"
+		"row42Shortcut": "⌘K, ⌘T, ⇧⌘K",
+		"row44Action": "Extend Selection, Shrink Selection",
+		"row44Shortcut": "⌥↑, ⌥↓",
+		"row45Action": "Paste from History…",
+		"row45Shortcut": "⇧⌘V",
+		"row46Action": "Surround With…",
+		"row46Shortcut": "⌥⌘T"
 	},
 	"support": {
 		"description": "Report a bug, suggest an idea, contribute code or support the author.",

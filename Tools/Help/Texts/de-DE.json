@@ -102,7 +102,8 @@
 			"title": "Mehrere Cursor und Auswahlen",
 			"li1": "Mit ⌥-Klick fügen Sie einen Cursor hinzu. Mit ⌥-Ziehen wählen Sie eine Spalte aus.",
 			"li2": "<b>Bearbeiten › Nächstes Vorkommen auswählen</b> (⌃G) fügt den nächsten Treffer der Auswahl hinzu. ⌃⌘G wählt alle aus.",
-			"li3": "Esc kehrt zu einem einzelnen Cursor zurück."
+			"li3": "Esc kehrt zu einem einzelnen Cursor zurück.",
+			"li4": "<b>Bearbeiten › Auswahl erweitern</b> (⌥↑) wählt nacheinander das Wort, die Zeichenkette, den Inhalt der Klammern, die Anweisung und den Block um die Einfügemarke. <b>Auswahl verkleinern</b> (⌥↓) geht zurück. <b>Bearbeiten › Aus Verlauf einsetzen…</b> (⇧⌘V) bietet die seit dem Start kopierten Texte an, sie bleiben nur im Speicher."
 		},
 		"lines": {
 			"title": "Zeilen",
@@ -114,7 +115,8 @@
 		},
 		"codeTemplates": {
 			"title": "Codevorlagen",
-			"p1": "<b>Code › Codevorlagen…</b> bewahrt Ihre eigenen Codestücke auf. Geben Sie im Editor den Namen einer Vorlage ein und drücken Sie Return oder Tab. Tab springt dann durch die Stellen <code>$1</code>, <code>$2</code> oder <code>$&#123;1:Text&#125;</code> und endet bei <code>$0</code>. Ein <code>$</code> ohne Zahl ist gewöhnlicher Code. Aus im Editor ausgewähltem Code entsteht eine neue Vorlage. Vorlagen werden in <code>settings.json</code> gesichert."
+			"p1": "<b>Code › Codevorlagen…</b> bewahrt Ihre eigenen Codestücke auf. Geben Sie im Editor den Namen einer Vorlage ein und drücken Sie Return oder Tab. Tab springt dann durch die Stellen <code>$1</code>, <code>$2</code> oder <code>$&#123;1:Text&#125;</code> und endet bei <code>$0</code>. Ein <code>$</code> ohne Zahl ist gewöhnlicher Code. Aus im Editor ausgewähltem Code entsteht eine neue Vorlage. Vorlagen werden in <code>settings.json</code> gesichert.",
+			"p2": "<b>Code › Umschließen mit…</b> (⌥⌘T) setzt eine Bedingung, eine Schleife oder <code>try</code> um die ausgewählten Zeilen. In PHP bietet ein Punkt nach einem Ausdruck Anweisungen daraus an, etwa <code>$items.foreach</code> oder <code>$user.if</code>. Return nach <code>/**</code> über einer PHP-Funktion ergänzt den Dokumentationskommentar."
 		},
 		"codeFolding": {
 			"title": "Code-Faltung",
@@ -143,6 +145,14 @@
 		"syntaxColouring": {
 			"title": "Syntaxfärbung",
 			"p1": "Go, PHP, Latte, NEON, SQL, JSON, JavaScript und TypeScript, CSS und SCSS, HTML, XML und SVG, YAML, Shell-Skripte, Dockerfile, Makefile, .env und Markdown. Die Farben folgen dem hellen und dem dunklen Modus."
+		},
+		"hints": {
+			"title": "Hinweise im Code",
+			"p1": "Vor Werten in Aufrufen steht der Name des Parameters und hinter einer Variable der Typ, den sie aus einem Aufruf erhält. In der Datei stehen sie nicht. <b>Darstellung › Hinweise im Code anzeigen</b> blendet sie aus."
+		},
+		"preview": {
+			"title": "Markdown und Notizdateien",
+			"p1": "<b>Darstellung › Markdown-Vorschau</b> zeigt eine Markdown-Datei als Seite und aktualisiert sie beim Schreiben. <b>Ablage › Notizdateien</b> sind zum Ausprobieren außerhalb des Projekts, PHP und Go lassen sich daraus auch ausführen."
 		}
 	},
 	"find": {
@@ -203,8 +213,10 @@
 		"h1": "Ausführen und Debuggen",
 		"running": {
 			"title": "Programm oder Tests ausführen",
-			"p1": "Alles auf dieser Seite setzt ein vertrautes Projekt voraus. <b>Ausführen › Datei ausführen</b> (⌃R) startet die geöffnete PHP-Datei oder das Go-Paket in einem Tab des Terminals. <b>Tests ausführen</b> (⌘U) startet alle Tests des Projekts (<code>go test</code>, PHPUnit, Nette Tester), <b>Diese Datei testen</b> (⌃⇧R) die der geöffneten Datei. Fehlgeschlagene Tests stehen im Bereich <b>Tests</b> unten. <b>Erneut ausführen</b> (⌃⌥R) wiederholt den letzten Lauf.",
-			"p2": "<b>Ausführen › Tests mit Abdeckung ausführen</b> ermittelt auch, welche Zeilen die Tests ausführen. Ein schmaler grüner Balken neben dem Text markiert eine ausgeführte Zeile, ein breiter roter eine Zeile, die kein Test erreicht hat. Der Bereich <b>Tests</b> listet die Dateien auf, die am wenigsten abgedeckten zuerst. PHP benötigt dafür die Erweiterung PCOV oder Xdebug, PHPUnit außerdem die Quellordner in seiner Konfiguration. <b>Abdeckung ausblenden</b> entfernt die Markierungen."
+			"p1": "Alles auf dieser Seite setzt ein vertrautes Projekt voraus. <b>Ausführen › Datei ausführen</b> (⌃R) startet die geöffnete PHP-Datei oder das Go-Paket in einem Tab des Terminals. <b>Tests ausführen</b> (⌘U) startet alle Tests des Projekts (<code>go test</code>, PHPUnit, Nette Tester), auch der Go-Module in seinen Ordnern, <b>Diese Datei testen</b> (⌃⇧R) die der geöffneten Datei. Fehlgeschlagene Tests stehen im Bereich <b>Tests</b> unten. <b>Erneut ausführen</b> (⌃⌥R) wiederholt den letzten Lauf.",
+			"p2": "<b>Ausführen › Tests mit Abdeckung ausführen</b> ermittelt auch, welche Zeilen die Tests ausführen. Ein schmaler grüner Balken neben dem Text markiert eine ausgeführte Zeile, ein breiter roter eine Zeile, die kein Test erreicht hat. Der Bereich <b>Tests</b> listet die Dateien auf, die am wenigsten abgedeckten zuerst. PHP benötigt dafür die Erweiterung PCOV oder Xdebug, PHPUnit außerdem die Quellordner in seiner Konfiguration. <b>Abdeckung ausblenden</b> entfernt die Markierungen.",
+			"p3": "Der Pfeil neben der Zeilennummer führt einen Test aus oder debuggt ihn, <b>Ausführen › Test an der Einfügemarke ausführen</b> den an der Einfügemarke. <b>Fehlgeschlagene Tests erneut ausführen</b> startet nur die fehlgeschlagenen. <b>Navigieren › Gehe zum Test oder getesteten Code</b> wechselt zwischen einer Klasse und ihrem Test.",
+			"p4": "<b>Ausführen › Datei profilieren</b> führt eine PHP-Datei mit Xdebug oder die Tests und Benchmarks eines Go-Pakets aus und listet die Funktionen nach Zeit auf. Ein Doppelklick öffnet die Funktion."
 		},
 		"configurations": {
 			"title": "Konfigurationen",
@@ -213,7 +225,8 @@
 		},
 		"debuggingGo": {
 			"title": "Go debuggen",
-			"p1": "In einem vertrauenswürdigen Projekt erstellt <b>Ausführen › Datei debuggen</b> (⌃D) das Paket einer Go-Datei mit Delve und startet es. <b>Tests dieses Pakets debuggen</b> (⌃⇧D) tut dasselbe mit seinen Tests. Klicken Sie auf eine Zeilennummer oder wählen Sie <b>Haltepunkt ein/aus</b> (⌘F8), um dort anzuhalten. Der Abschnitt <b>Debugging</b> im unteren Bereich führt das Programm schrittweise aus und zeigt Frames, Variablen und die Ausgabe. Das Programm erhält keine Tastatureingabe. Delve wird mit <code>go install github.com/go-delve/delve/cmd/dlv@latest</code> installiert. macOS fragt beim ersten Mal möglicherweise nach einer Erlaubnis."
+			"p1": "In einem vertrauenswürdigen Projekt erstellt <b>Ausführen › Datei debuggen</b> (⌃D) das Paket einer Go-Datei mit Delve und startet es. <b>Tests dieses Pakets debuggen</b> (⌃⇧D) tut dasselbe mit seinen Tests. Klicken Sie auf eine Zeilennummer oder wählen Sie <b>Haltepunkt ein/aus</b> (⌘F8), um dort anzuhalten. Der Abschnitt <b>Debugging</b> im unteren Bereich führt das Programm schrittweise aus und zeigt Frames, Variablen und die Ausgabe. Das Programm erhält keine Tastatureingabe. Delve wird mit <code>go install github.com/go-delve/delve/cmd/dlv@latest</code> installiert. macOS fragt beim ersten Mal möglicherweise nach einer Erlaubnis.",
+			"p2": "<b>Ausführen › Am Haltepunkt ausgeben…</b> gibt statt anzuhalten einen Text mit den Werten in geschweiften Klammern aus, in Go und PHP."
 		},
 		"debuggingPHP": {
 			"title": "PHP mit Xdebug debuggen",
@@ -239,8 +252,16 @@
 		},
 		"hierarchy": {
 			"title": "Aufruf- und Typhierarchie",
-			"p1": "Setzen Sie den Cursor in eine PHP-Funktion oder -Methode und wählen Sie <b>Navigieren › Aufrufhierarchie</b> (⌃⌥H). Der Bereich <b>Hierarchie</b> unten zeigt <b>Aufrufer</b> und <b>Aufgerufene</b>. Klappen Sie eine Zeile auf, um eine Ebene tiefer zu gehen, ein Doppelklick öffnet die Stelle. Ein Aufruf mit dem Vermerk <i>unsicher</i> hat denselben Namen, aber sein Typ ist nicht bekannt.",
-			"p2": "<b>Navigieren › Typhierarchie</b> (⌃H) zeigt im selben Bereich die Eltern und Nachfahren einer PHP-Klasse, eines Interfaces oder Traits."
+			"p1": "Setzen Sie den Cursor in eine Funktion oder Methode in PHP oder Go und wählen Sie <b>Navigieren › Aufrufhierarchie</b> (⌃⌥H). Der Bereich <b>Hierarchie</b> unten zeigt <b>Aufrufer</b> und <b>Aufgerufene</b>. Klappen Sie eine Zeile auf, um eine Ebene tiefer zu gehen, ein Doppelklick öffnet die Stelle. Ein Aufruf mit dem Vermerk <i>unsicher</i> hat denselben Namen, aber sein Typ ist nicht bekannt.",
+			"p2": "<b>Navigieren › Typhierarchie</b> (⌃H) zeigt im selben Bereich die Eltern und Nachfahren einer PHP-Klasse, eines Interfaces oder Traits. Bei einem Go-Typ zeigt es die Interfaces, die er erfüllt, und die Typen, die ihn erfüllen."
+		},
+		"checks": {
+			"title": "Prüfungen des Codes",
+			"p1": "In PHP werden unbekannte Klassen, Funktionen, Methoden und Eigenschaften gemeldet, eine falsche Anzahl von Argumenten, Variablen, die niemand liest, und ungenutzte private Elemente. Was nicht sicher ist, wird nicht gemeldet. In Go meldet gopls Probleme, in Projekten mit Konfiguration auch golangci-lint, das ganze Projekt prüft <b>Code › Projekt mit golangci-lint analysieren</b>. Bei YAML und JSON wird die Schreibweise geprüft, bei Compose-Dateien, GitHub Actions und composer.json auch Schlüssel und Werte."
+		},
+		"types": {
+			"title": "Typen und Dienste in PHP",
+			"p1": "Der Typ eines Werts kommt aus dem Code und aus den Kommentaren: <code>Selection&lt;User&gt;</code>, <code>class-string&lt;T&gt;</code>, Schlüssel von Arrays <code>array&#123;user: User&#125;</code> und Parameter von Callbacks. <b>Navigieren › Nette-Dienste…</b> listet die Dienste einer Nette-Anwendung auf und öffnet die Stelle, an der sie stehen. Der Sprung zur Definition geht auch von einem <code>@Namen</code> in NEON. Nach dem Container, den die Anwendung in <code>temp/cache</code> erstellt hat, wird bei Konstruktoren ein Typ ohne Dienst oder mit mehreren Diensten gemeldet."
 		}
 	},
 	"git": {
@@ -270,6 +291,10 @@
 		"blame": {
 			"title": "Verlauf und Blame",
 			"p1": "<b>Git › Verlauf…</b> listet die Commits der geöffneten Datei auf, <b>Blame</b> zeigt dort die Datei zum Stand des ausgewählten. <b>Git › Blame…</b> zeigt, wer jede Zeile zuletzt geändert hat. Was vorher in einer Zeile stand, sehen Sie per Rechtsklick mit <b>Blame vor diesem Commit</b>, <b>Zurück</b> führt zurück."
+		},
+		"github": {
+			"title": "GitHub und Arbeitskopien",
+			"p1": "<b>Git › Pull-Requests…</b> listet offene Pull-Requests mit Beschreibung, Änderungen und Prüfungen auf und wechselt zu ihrem Branch. Dafür wird das Werkzeug <code>gh</code> gebraucht, angemeldet mit <code>gh auth login</code>. <b>Git › Arbeitskopien…</b> verwaltet weitere Arbeitskopien des Repositorys, jede mit einem anderen Branch."
 		}
 	},
 	"servers": {
@@ -308,6 +333,10 @@
 		"rows": {
 			"title": "Zeilen bearbeiten",
 			"p1": "Ein Doppelklick auf eine Tabelle rechts zeigt ihre Daten. Eine Tabelle mit Primärschlüssel lässt sich direkt im Raster bearbeiten. Änderungen warten auf <b>Änderungen anwenden</b>: Zuerst wird das SQL angezeigt, dann läuft es in einer Transaktion."
+		},
+		"php": {
+			"title": "SQL im PHP-Code",
+			"p1": "SQL-Anweisungen in PHP-Zeichenketten werden eingefärbt. ⌘↩ führt die an der Einfügemarke aus, nach den Werten von Variablen und Platzhaltern fragt MinorIDE vorher. Ist die Verbindung offen, werden beim Schreiben Tabellen und Spalten angeboten und Namen unterstrichen, die die Datenbank nicht kennt. Was von einer Variable abhängt, wird nicht geprüft. Mit Nette Database werden Tabellen und Spalten auch in <code>table()</code>, <code>where()</code> und bei den Eigenschaften einer Zeile angeboten."
 		}
 	},
 	"docker": {
@@ -421,7 +450,13 @@
 		"row41Action": "Tests ausführen, Diese Datei testen, Erneut ausführen",
 		"row41Shortcut": "⌘U, ⌃⇧R, ⌃⌥R",
 		"row42Action": "Änderungen anzeigen, Pull, Push",
-		"row42Shortcut": "⌘K, ⌘T, ⇧⌘K"
+		"row42Shortcut": "⌘K, ⌘T, ⇧⌘K",
+		"row44Action": "Auswahl erweitern, Auswahl verkleinern",
+		"row44Shortcut": "⌥↑, ⌥↓",
+		"row45Action": "Aus Verlauf einsetzen…",
+		"row45Shortcut": "⇧⌘V",
+		"row46Action": "Umschließen mit…",
+		"row46Shortcut": "⌥⌘T"
 	},
 	"support": {
 		"description": "Einen Fehler melden, eine Idee vorschlagen, Code beisteuern oder den Autor unterstützen.",

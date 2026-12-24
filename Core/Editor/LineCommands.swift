@@ -197,8 +197,7 @@ extension EditorView {
 	/// against the string's, so both stay.
 	private func belongsToString(line: Int) -> Bool {
 		guard let highlighter else { return false }
-		let mode = highlighter.state(atLine: line, in: rope).mode
-		if document.language?.lexer is PHPLexer, mode == PHPLexer.Mode.heredoc.rawValue || mode == PHPLexer.Mode.nowdoc.rawValue { return true }
+		if document.language?.lexer is PHPLexer, PHPLexer().openString(at: highlighter.state(atLine: line, in: rope)) != nil { return true }
 		return highlighter.tokens(line: line, in: rope).first { $0.start == 0 }?.kind == .string
 	}
 

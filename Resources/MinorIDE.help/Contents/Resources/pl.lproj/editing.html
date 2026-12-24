@@ -16,6 +16,7 @@
 <li>Kliknięcie z ⌥ dodaje kursor. Przeciągnięcie z ⌥ zaznacza kolumnę.</li>
 <li><b>Edycja › Zaznacz następne wystąpienie</b> (⌃G) dodaje następne dopasowanie zaznaczenia. ⌃⌘G zaznacza wszystkie.</li>
 <li>Esc wraca do jednego kursora.</li>
+<li><b>Edycja › Rozszerz zaznaczenie</b> (⌥↑) zaznacza po kolei słowo, ciąg znaków, zawartość nawiasów, instrukcję i blok wokół kursora. <b>Zawęź zaznaczenie</b> (⌥↓) wraca. <b>Edycja › Wklej z historii…</b> (⇧⌘V) pokazuje teksty skopiowane od uruchomienia aplikacji, zostają tylko w pamięci.</li>
 </ul>
 <h2>Wiersze</h2>
 <p><b>Duplikuj wiersz</b> (⌘D) i <b>Przesuń wiersz w górę/w dół</b> (⌥⇧↑ / ⌥⇧↓) działają na każdym zaznaczonym wierszu.</p>
@@ -23,6 +24,11 @@
 <p><b>Zakomentuj zaznaczenie</b> (⌘/) komentuje lub odkomentowuje zaznaczone wiersze w stylu komentarzy danego języka. Return zachowuje wcięcie i zwiększa je po nawiasie otwierającym, a nawias zamykający wpisany w pustym wierszu cofa się o poziom. Nie jest dodawane nic, czego nie wpisano.</p>
 <h2>Szablony kodu</h2>
 <p><b>Kod › Szablony kodu…</b> przechowuje własne fragmenty kodu. Wpisz nazwę szablonu w edytorze i naciśnij Return lub Tab. Tab przechodzi potem przez miejsca <code>$1</code>, <code>$2</code> lub <code>$&#123;1:tekst&#125;</code> i kończy na <code>$0</code>. Znak <code>$</code> bez numeru to zwykły kod. Z kodu zaznaczonego w edytorze powstaje nowy szablon. Szablony są zapisywane w <code>settings.json</code>.</p>
+<p><b>Kod › Otocz…</b> (⌥⌘T) otacza zaznaczone wiersze warunkiem, pętlą lub <code>try</code>. W PHP kropka za wyrażeniem podpowiada zbudowane z niego instrukcje, na przykład <code>$items.foreach</code> albo <code>$user.if</code>. Return po <code>/**</code> nad funkcją PHP uzupełnia komentarz dokumentacyjny.</p>
+<h2>Podpowiedzi w kodzie</h2>
+<p>Przed wartościami w wywołaniach stoi nazwa parametru, a za zmienną typ, który dostała z wywołania. Nie ma ich w pliku. <b>Widok › Pokaż podpowiedzi w kodzie</b> je ukrywa.</p>
+<h2>Markdown i pliki robocze</h2>
+<p><b>Widok › Podgląd Markdown</b> pokazuje plik Markdown jako stronę i odświeża ją podczas pisania. <b>Plik › Pliki robocze</b> służą do prób poza projektem, te w PHP i Go można też uruchomić.</p>
 <h2>Zwijanie kodu</h2>
 <p>Kliknij strzałkę na marginesie albo użyj <b>Widok › Zwijanie kodu</b>: zwiń (⌘-), rozwiń (⌘=), zwiń wszystko (⌥⇧⌘←) i rozwiń wszystko (⌥⇧⌘→).</p>
 <h2>Czcionka</h2>

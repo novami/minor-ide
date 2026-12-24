@@ -20,6 +20,12 @@ nonisolated public struct PHPDefinition {
 	var budget = 500
 	/// The parent of every node, filled in when the flow of variables is followed.
 	var parents: [Int32] = []
+	/// Expressions whose class the code asks about, filled in with `parents`.
+	var asked: Set<String> = []
+	/// Where the code gives values to properties and elements, by what is written there.
+	var assigned: [String: [Int]] = [:]
+	/// Templates and aliases in effect inside a class or function, by its node.
+	var templates: [Int: (names: [String: PHPType], bounds: [String: PHPType])] = [:]
 
 	/// Declarations of the name at the byte `offset` of `source`. Empty when unknown.
 	public static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
@@ -219,6 +225,8 @@ nonisolated public struct PHPDefinition {
 
 	/// The classes written before `->` or `::`.
 	struct Receiver {
+		/// The classes with their arguments.
+		var written = PHPType()
 		var types: [(path: String, symbol: PHPSymbol)] = []
 		/// `$this`, `self`, `static` or `parent`.
 		var isRelative = false
@@ -237,6 +245,7 @@ nonisolated public struct PHPDefinition {
 			// Also in anonymous classes, which have no name to look up.
 			result.isRelative = true
 			if let own = enclosingType() { result.types = [(path, own)] }
+			result.written = PHPType(classes: result.types.map(\.symbol.name))
 		} else if !isInstance, tree.nodes[object].kind == .name {
 			let written = tree.text(of: object)
 			result.isRelative = ["self", "static", "parent"].contains(written.lowercased())
@@ -246,9 +255,13 @@ nonisolated public struct PHPDefinition {
 			} else {
 				result.types = lookup(classNames(written))
 			}
+			result.written = PHPType(classes: result.types.map(\.symbol.name))
 		} else {
 			let use = use ?? Int(tree.nodes[node].firstToken)
-			result.types = lookup(type(of: object, before: use, depth: depth).classes)
+			result.written = type(of: object, before: use, depth: depth)
+			// `$class::create()` with the name of a class.
+			if !isInstance { result.written.add(result.written.namedClasses) }
+			result.types = lookup(result.written.classes)
 		}
 		return result
 	}
@@ -260,14 +273,16 @@ nonisolated public struct PHPDefinition {
 	/// Breadth first: the type itself, then its traits, parents and interfaces.
 	mutating func search(_ name: String, _ kinds: Set<PHPSymbol.Kind>,
 	                     in start: [(path: String, symbol: PHPSymbol)]) -> [PHPIndex.Declaration] {
+		let lowered = name.lowercased()
 		var level = start
 		var seen = Set(start.map { $0.symbol.name.lowercased() })
 		while !level.isEmpty, seen.count <= Self.maxTypes {
 			let found = level.flatMap { type in
 				type.symbol.members.filter { member in
 					// Only method names ignore case.
-					kinds.contains(member.kind) && (member.kind == .method
-						? member.name.lowercased() == name.lowercased() : member.name == name)
+					// The length first: this runs over all members for every name asked about.
+					kinds.contains(member.kind) && member.name.utf8.count == name.utf8.count && (member.kind == .method
+						? member.name.lowercased() == lowered : member.name == name)
 				}.map { PHPIndex.Declaration(path: type.path, symbol: $0) }
 			}
 			if !found.isEmpty { return found }

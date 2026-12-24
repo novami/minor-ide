@@ -53,8 +53,10 @@ extension Project {
 		let latte = doc.url?.pathExtension == "latte"
 			? latteTargets(for: doc) { $0.definitions(at: $1, source: $2, path: $3) } : nil
 		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
-		return { offset, rope in
+		let isNEON = doc.url.map { PHPReading.isNEON($0.lastPathComponent) } == true
+		return { [weak self] offset, rope in
 			if let found = await latte?(offset, rope), !found.isEmpty { return found }
+			if latte == nil, let found = await self?.serviceDefinition(at: offset, in: rope, isNEON: isNEON), !found.isEmpty { return found }
 			let query = context.query()
 			return await Task.detached(priority: .userInitiated) {
 				var texts = PHPTexts(query, rope)
@@ -240,11 +242,20 @@ extension Project {
 	/// Completion in a PHP file or Latte template of this project.
 	func phpCompletion(for doc: FileDocument) -> LocalCompletion? {
 		guard let context = phpContext(for: doc, includingLatte: true) else { return nil }
-		return { offset, rope in
+		return { [weak self] offset, rope in
 			let query = context.query()
-			return await Task.detached(priority: .userInitiated) {
-				query.proposals(at: offset, in: rope).list(in: rope)
+			let (found, string) = await Task.detached(priority: .userInitiated) {
+				let string = query.stringContext(at: offset, in: rope)
+				return (string == nil ? query.proposals(at: offset, in: rope) : PHPProposals(), string)
 			}.value
+			guard let self else { return CompletionList(.null) }
+			if let string { return await stringCompletion(string) }
+			var proposals = found
+			let columns = await columns(of: found.tables)
+			proposals.items.insert(contentsOf: columns.map {
+				PHPProposal(label: $0.label, kind: .property, detail: $0.detail, filterText: $0.label, insertText: $0.label)
+			}, at: 0)
+			return proposals.list(in: rope)
 		}
 	}
 
@@ -255,7 +266,7 @@ extension Project {
 
 	/// Has the index report unknown names and unused imports of a file of the project itself.
 	func inspectPHP(_ doc: FileDocument) {
-		phpstan.show(in: doc)
+		for analysis in analyses { analysis.show(in: doc) }
 		guard let indexer = php, let url = doc.url, contains(url),
 		      let path = paths.relative(url.standardizedFileURL.path),
 		      !path.split(separator: "/").contains("vendor") else { return }
@@ -280,6 +291,17 @@ extension Project {
 			doc.text.scheduleSyntaxCheck()
 		}
 		guard PHPAutoload.isPHP(url.lastPathComponent) else { return }
+		// As on the disk, where the index has its places from.
+		let stored = PHPQuery(index: indexer.index, paths: paths, path: path, open: [:])
+		doc.text.phpHints = { tree in
+			PHPMemberInspector.hints(in: tree, path: path, index: indexer.index) { stored.source(of: $0) }
+		}
+		let services = netteServiceCache, root = self.url
+		doc.text.serviceInspection = { tree in
+			guard indexer.knowsAllNames, let services = await Self.services(from: services, indexer, root) else { return [] }
+			return services.problems(in: tree, path: path, index: indexer.index) { NetteServiceCache.date($0.hasPrefix("/") ? URL(fileURLWithPath: $0) : root.appendingPathComponent($0)) }
+		}
+		doc.text.sqlInspection = { [weak self] statements in await self?.unknownNames(in: statements) ?? [] }
 		doc.text.phpInspection = { tree in
 			PHPInspection.problems(in: tree, path: path, index: indexer.index, unknownNames: indexer.knowsAllNames)
 		}
@@ -477,6 +499,12 @@ nonisolated private struct PHPQuery: Sendable {
 			guard let text = texts.stored(target.path), target.range.upperBound <= text.byteCount else { return nil }
 			return NavigationTarget(url: url(of: target.path), bytes: target.range, in: text)
 		}
+	}
+
+	/// What the string at the place may hold, nil outside of strings and in templates.
+	func stringContext(at offset: Int, in rope: Rope) -> PHPStringContext? {
+		guard !path.hasSuffix(".latte") else { return nil }
+		return PHPStringContext.find(at: offset, source: rope.allBytes, path: path, index: index) { open[$0]?.allBytes }
 	}
 
 	func usages(at offset: Int, in rope: Rope, files: [String]) -> [NavigationTarget] {

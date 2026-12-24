@@ -14,7 +14,7 @@ extension TextDocument {
 	private static func isChecked(_ language: SyntaxLanguage?) -> Bool { checker(language) != nil }
 
 	/// Who reports the problems of the built-in checks. Also the names of their languages.
-	static let builtInSources = [PHPSyntaxCheck.source, NEONSyntaxCheck.source, LatteSyntaxCheck.source]
+	static let builtInSources = [PHPSyntaxCheck.source, NEONSyntaxCheck.source, LatteSyntaxCheck.source, "YAML", "JSON"]
 
 	/// The language's name when it has a built-in check. It is the source of its problems.
 	private static func checker(_ language: SyntaxLanguage?) -> String? {
@@ -31,6 +31,7 @@ extension TextDocument {
 			setDiagnostics([])
 			postSyntaxCheckChange()
 		}
+		if old?.name == PHPSyntaxCheck.source { setInlayHints([]) }
 	}
 
 	func scheduleSyntaxCheck(after delay: Duration = .zero) {
@@ -66,17 +67,33 @@ extension TextDocument {
 					+ Array(inspections.prefix(PHPSyntaxCheck.limit)).map { $0.diagnostic(source: LatteSyntaxCheck.source) })
 				return
 			}
-			let inspect = self?.phpInspection
-			let (errors, inspections) = await Task.detached(priority: .utility) {
+			if let name = self?.language?.name, name == "YAML" || name == "JSON" {
+				let check = self?.dataCheck ?? DataCheck(path: "", read: { _ in nil })
+				let problems = await Task.detached(priority: .utility) {
+					check.problems(in: rope.bytes(in: 0..<rope.byteCount), yaml: name == "YAML")
+				}.value
+				guard !Task.isCancelled, let self, self.version == version else { return }
+				report(problems.prefix(PHPSyntaxCheck.limit).map { $0.diagnostic(source: name) })
+				return
+			}
+			let inspect = self?.phpInspection, inspectServices = self?.serviceInspection, findHints = EditorView.showsInlayHints ? self?.phpHints : nil
+			let readsSQL = self?.sqlInspection != nil
+			let (errors, inspections, hints, statements) = await Task.detached(priority: .utility) {
 				let tree = PHPParser.parse(rope.bytes(in: 0..<rope.byteCount))
 				let errors = PHPSyntaxCheck.problems(in: tree)
 				// A tree with errors may miss uses of a name.
-				let inspections = errors.isEmpty ? inspect?(tree) ?? [] : []
-				return (errors, Array(inspections.prefix(PHPSyntaxCheck.limit)))
+				var inspections = errors.isEmpty ? inspect?(tree) ?? [] : []
+				if errors.isEmpty, let inspectServices { inspections += await inspectServices(tree) }
+				return (errors, Array(inspections.prefix(PHPSyntaxCheck.limit)), errors.isEmpty ? findHints?(tree) : nil,
+				        readsSQL && errors.isEmpty ? PHPEmbeddedSQL.all(in: tree) : [])
 			}.value
+			let names = statements.isEmpty ? [] : await self?.sqlInspection?(statements) ?? []
 			// Edited meanwhile: checked again later.
 			guard !Task.isCancelled, let self, self.version == version, checksSyntax else { return }
-			report(errors.map(\.diagnostic) + inspections.map { $0.diagnostic(source: PHPSyntaxCheck.source) })
+			// Those of the last correct code stay while a line is being written.
+			if let hints { setInlayHints(hints) }
+			report(errors.map(\.diagnostic) + inspections.map { $0.diagnostic(source: PHPSyntaxCheck.source) }
+				+ names.prefix(PHPSyntaxCheck.limit).map { $0.diagnostic(source: PHPSyntaxCheck.source) })
 		}
 	}
 
@@ -196,23 +213,79 @@ enum LatteSyntaxCheck {
 	}
 }
 
+private extension SQLCheck.Problem {
+	@MainActor func diagnostic(source: String) -> EditorDiagnostic {
+		let message = switch kind {
+		case .unknownTable: Strings.phpSyntax.unknownTable(name: name)
+		case .unknownColumn(let table?): Strings.phpSyntax.unknownColumn(table: table, name: name)
+		case .unknownColumn(nil): Strings.phpSyntax.unknownColumnAnywhere(name: name)
+		}
+		return EditorDiagnostic(range: range, severity: .warning, message: message, source: source)
+	}
+}
+
+private extension DataProblem {
+	@MainActor func diagnostic(source: String) -> EditorDiagnostic {
+		var severity = EditorDiagnostic.Severity.error
+		let message: String
+		switch kind {
+		case .unexpected(let token): message = Strings.syntax.unexpected(token: token)
+		case .unexpectedEnd: message = Strings.syntax.unexpectedEnd
+		case .unterminatedString: message = Strings.syntax.unterminatedString
+		case .tab: message = Strings.dataSyntax.tab
+		case .indentation: message = Strings.neonSyntax.badIndentation
+		case .tooDeep: (message, severity) = (Strings.neonSyntax.tooDeep, .warning)
+		case .duplicateKey(let name): message = Strings.neonSyntax.duplicateKey(name: name)
+		case .unknownKey(let name, let known?): (message, severity) = (Strings.dataSyntax.misspelledKey(name: name, known: known), .warning)
+		// The tool may be newer than what is known here.
+		case .unknownKey(let name, nil): (message, severity) = (Strings.dataSyntax.unknownKey(name: name), .information)
+		case .missingKey(let name): (message, severity) = (Strings.dataSyntax.missingKey(name: name), .warning)
+		case .wrongType(let expected):
+			let names = expected.map { type in
+				switch type {
+				case "object": Strings.dataSyntax.typeObject
+				case "array": Strings.dataSyntax.typeArray
+				case "boolean": "true / false"
+				case "number", "integer": Strings.dataSyntax.typeNumber
+				case "string": Strings.dataSyntax.typeString
+				default: type
+				}
+			}
+			(message, severity) = (Strings.dataSyntax.wrongType(types: names.joined(separator: ", ")), .warning)
+		case .notOneOf(let values): (message, severity) = (Strings.dataSyntax.notOneOf(values: values.prefix(12).joined(separator: ", ") + (values.count > 12 ? "…" : "")), .warning)
+		}
+		return EditorDiagnostic(range: range, severity: severity, message: message, source: source)
+	}
+}
+
 private extension PHPInspection {
 	@MainActor func diagnostic(source: String) -> EditorDiagnostic {
 		let message = switch kind {
 		case .unusedImport: Strings.phpSyntax.unusedImport(name: name)
 		case .unknownClass: Strings.phpSyntax.unknownClass(name: name)
 		case .unknownFunction: Strings.phpSyntax.unknownFunction(name: name)
+		case .unknownMethod: Strings.phpSyntax.unknownMethod(name: name)
+		case .unknownProperty: Strings.phpSyntax.unknownProperty(name: name)
+		case .missingArguments: Strings.phpSyntax.missingArguments(name: name, limit: limit, passed: count)
+		case .extraArguments: Strings.phpSyntax.extraArguments(name: name, limit: limit, passed: count)
+		case .unusedVariable: Strings.phpSyntax.unusedVariable(name: name)
+		case .unusedPrivate: Strings.phpSyntax.unusedPrivate(name: name)
 		case .unknownPresenter: Strings.phpSyntax.unknownPresenter(name: name)
 		case .unknownAction: Strings.phpSyntax.unknownAction(name: name)
 		case .unknownSignal: Strings.phpSyntax.unknownSignal(name: name)
+		case .missingService: Strings.phpSyntax.missingService(name: name)
+		case .ambiguousService: Strings.phpSyntax.ambiguousService(name: name, services: detail)
 		}
-		let unused = kind == .unusedImport
+		let unused = [.unusedImport, .unusedVariable, .unusedPrivate].contains(kind)
 		// PHPStan's identifiers, so that it does not list the same name twice.
 		let code: String? = switch kind {
-		case .unusedImport: nil
+		case .unusedImport, .unusedVariable, .unusedPrivate: nil
 		case .unknownClass: "class.notFound"
 		case .unknownFunction: "function.notFound"
-		case .unknownPresenter, .unknownAction, .unknownSignal: nil
+		case .unknownMethod: "method.notFound"
+		case .unknownProperty: "property.notFound"
+		case .missingArguments, .extraArguments: "arguments.count"
+		case .unknownPresenter, .unknownAction, .unknownSignal, .missingService, .ambiguousService: nil
 		}
 		return EditorDiagnostic(range: range, severity: unused ? .information : .warning, message: message,
 		                        source: source, code: code, unnecessary: unused)

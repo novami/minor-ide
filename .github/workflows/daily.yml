@@ -1,0 +1,28 @@
+name: Daily release
+
+# Both times are UTC, the shared workflow lets through the one that is 8:00 in Prague that day.
+on:
+  schedule:
+    - cron: "0 6 * * *"
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Only say what would be released
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  release:
+    permissions:
+      contents: read
+      checks: read
+      actions: write
+    uses: novami/minor-swift-core/.github/workflows/daily-release.yml@9e15353e199087b87af993b1a4e8090737c0ceea # main, after 0.2.2
+    with:
+      tools-ref: 9e15353e199087b87af993b1a4e8090737c0ceea # the same commit
+      dry-run: ${{ inputs.dry-run || false }}
+    secrets:
+      TEST_PR_TOKEN: ${{ secrets.TEST_PR_TOKEN }}

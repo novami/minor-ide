@@ -20,9 +20,13 @@
 <li><b>Zmień sygnaturę…</b> zmienia parametry funkcji lub metody i jej wywołania. <b>Przenieś klasę…</b> przenosi klasę do innej przestrzeni nazw, razem z plikiem i importami. Oba polecenia najpierw pokazują zmiany.</li>
 <li><b>Usuń bezpiecznie…</b> przed usunięciem deklaracji szuka miejsc, które jej używają. Nazw składanych w trakcie działania programu nie da się znaleźć.</li>
 </ul>
+<h2>Kontrole kodu</h2>
+<p>W PHP zgłaszane są nieznane klasy, funkcje, metody i właściwości, zła liczba argumentów, zmienne, których nikt nie odczytuje, i nieużywane prywatne składowe. To, co nie jest pewne, nie jest zgłaszane. W Go problemy zgłasza gopls, a w projekcie z konfiguracją także golangci-lint, cały projekt sprawdza <b>Kod › Analizuj projekt za pomocą golangci-lint</b>. W YAML i JSON sprawdzana jest składnia, w plikach Compose, GitHub Actions i composer.json także klucze i wartości.</p>
+<h2>Typy i usługi w PHP</h2>
+<p>Typ wartości pochodzi z kodu i z komentarzy: <code>Selection&lt;User&gt;</code>, <code>class-string&lt;T&gt;</code>, klucze tablic <code>array&#123;user: User&#125;</code> i parametry wywołań zwrotnych. <b>Nawigacja › Usługi Nette…</b> wyświetla usługi aplikacji Nette i przechodzi do miejsca, gdzie są zapisane. Przejście do definicji działa też z <code>@nazwy</code> w NEON. Według kontenera, który aplikacja skompilowała w <code>temp/cache</code>, przy konstruktorach zgłaszany jest typ bez usługi lub z kilkoma usługami.</p>
 <h2>Hierarchia wywołań i typów</h2>
-<p>Umieść kursor w funkcji lub metodzie PHP i wybierz <b>Nawigacja › Hierarchia wywołań</b> (⌃⌥H). Sekcja <b>Hierarchia</b> w dolnym panelu pokaże <b>Wywołujący</b> i <b>Wywoływane</b>. Rozwiń wiersz, aby zejść poziom niżej, kliknij dwukrotnie, aby otworzyć miejsce. Wywołanie oznaczone <i>niepewne</i> ma tę samą nazwę, ale jego typ nie jest znany.</p>
-<p><b>Nawigacja › Hierarchia typów</b> (⌃H) pokazuje w tej samej sekcji przodków i potomków klasy, interfejsu lub traitu PHP.</p>
+<p>Umieść kursor w funkcji lub metodzie PHP albo Go i wybierz <b>Nawigacja › Hierarchia wywołań</b> (⌃⌥H). Sekcja <b>Hierarchia</b> w dolnym panelu pokaże <b>Wywołujący</b> i <b>Wywoływane</b>. Rozwiń wiersz, aby zejść poziom niżej, kliknij dwukrotnie, aby otworzyć miejsce. Wywołanie oznaczone <i>niepewne</i> ma tę samą nazwę, ale jego typ nie jest znany.</p>
+<p><b>Nawigacja › Hierarchia typów</b> (⌃H) pokazuje w tej samej sekcji przodków i potomków klasy, interfejsu lub traitu PHP. Dla typu Go pokazuje interfejsy, które spełnia, i typy, które go spełniają.</p>
 </main>
 </body>
 </html>

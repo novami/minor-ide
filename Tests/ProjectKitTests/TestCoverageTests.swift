@@ -17,6 +17,21 @@ final class TestCoverageTests: XCTestCase {
 
 	private func key(_ path: String) -> String { root.appendingPathComponent(path).standardizedFileURL.path }
 
+	func testGoModuleInFolder() throws {
+		let folder = root.appendingPathComponent("api")
+		try FileManager.default.createDirectory(at: folder.appendingPathComponent("p"), withIntermediateDirectories: true)
+		try Data("module example.com/api\n".utf8).write(to: folder.appendingPathComponent("go.mod"))
+		try Data().write(to: folder.appendingPathComponent("p/b_test.go"))
+		let command = ProjectRun.Command(title: "", executable: "go", arguments: [], directory: folder, suite: .go)
+		let report = root.appendingPathComponent("report")
+		try Data("mode: set\nexample.com/api/p/b_test.go:1.1,2.2 1 1\n".utf8).write(to: report)
+		XCTAssertEqual(TestCoverage.files(of: command, report: report, root: root)?.keys.first, key("api/p/b_test.go"))
+		try Data("--- FAIL: TestA (0.00s)\n    b_test.go:4: no\nFAIL\texample.com/api/p\t0.1s\n".utf8).write(to: report)
+		let failure = try XCTUnwrap(TestReport.failures(of: command, report: report, root: root)?.first)
+		XCTAssertEqual(failure.file?.path, root.appendingPathComponent("api/p/b_test.go").path)
+		XCTAssertEqual(failure.line, 4)
+	}
+
 	func testGoProfile() throws {
 		let found = TestCoverage.go("""
 		mode: set
@@ -28,7 +43,7 @@ final class TestCoverageTests: XCTestCase {
 		example.com/m/../../etc/passwd:1.1,2.2 1 1
 		example.com/m/pkg/a.go:9.1,99999999999.2 1 1
 		broken
-		""", root: root)
+		""", module: root, root: root)
 		XCTAssertEqual(Array(found.keys), [key("pkg/a.go")])
 		let file = try XCTUnwrap(found.values.first)
 		XCTAssertEqual(file.lines, [4: true, 5: false, 6: false, 7: true])

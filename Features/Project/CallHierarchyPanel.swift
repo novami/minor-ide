@@ -2,23 +2,38 @@ import AppKit
 import MinorUI
 
 /// Call Hierarchy: a section of the bottom panel with the callers and the callees of the PHP
-/// function or method at the caret. Each level is searched when its row is expanded. A caller opens
+/// or Go function at the caret. Each level is searched when its row is expanded. A caller opens
 /// at its call, a callee at its declaration.
 @MainActor
 final class CallHierarchyPanel: ResultsPanel {
 	private unowned let project: Project
 
+	/// A function of either language.
+	private struct Call {
+		let title: String
+		let symbol: String
+		/// The first call of a caller, the declaration of anything else. nil when unknown.
+		let target: NavigationTarget?
+		var count = 1
+		var isCertain = true
+		/// The same for the same declaration.
+		let key: String
+		/// Whether its own calls can be searched.
+		let hasCalls: Bool
+		let search: @MainActor (_ callers: Bool) async -> [Call]
+	}
+
 	private final class Node: ResultRow {
 		enum Content {
 			case group(String)
-			case call(PHPCalls.Row)
+			case call(Call)
 			/// Says that a search runs or found nothing.
 			case note(String)
 		}
 
 		let content: Content
 		/// The function whose calls are below, nil for a row with nothing to search.
-		let item: PHPCallHierarchy.Item?
+		let item: Call?
 		let showsCallers: Bool
 		/// Declarations from the top to this row, so a recursion ends.
 		let path: Set<String>
@@ -26,15 +41,14 @@ final class CallHierarchyPanel: ResultsPanel {
 		var children: [Node]?
 		var isSearching = false
 
-		init(_ content: Content, item: PHPCallHierarchy.Item? = nil, showsCallers: Bool = false, path: Set<String> = []) {
+		init(_ content: Content, item: Call? = nil, showsCallers: Bool = false, path: Set<String> = []) {
 			(self.content, self.item, self.showsCallers, self.path) = (content, item, showsCallers, path)
 			if item == nil { children = [] }
 		}
 
-		convenience init(_ row: PHPCalls.Row, below parent: Node) {
-			let item = row.item
-			let isOpen = item.kind != .file && item.path != nil && !parent.path.contains(item.key)
-			self.init(.call(row), item: isOpen ? item : nil, showsCallers: parent.showsCallers, path: parent.path.union([item.key]))
+		convenience init(_ call: Call, below parent: Node) {
+			let isOpen = call.hasCalls && !parent.path.contains(call.key)
+			self.init(.call(call), item: isOpen ? call : nil, showsCallers: parent.showsCallers, path: parent.path.union([call.key]))
 		}
 
 		/// Until searched it holds a note, so the row can be expanded.
@@ -44,7 +58,6 @@ final class CallHierarchyPanel: ResultsPanel {
 	}
 
 	private var nodes: [Node] = []
-	private var calls: PHPCalls?
 	private var generation = 0
 
 	init(project: Project) {
@@ -59,16 +72,24 @@ final class CallHierarchyPanel: ResultsPanel {
 		let gen = generation
 		nodes = []
 		outline.reloadData()
-		project.startPHPIndex()
-		calls = project.phpCalls(for: doc)
-		guard let calls else { return status.stringValue = Strings.panel.noCallHierarchy }
 		status.stringValue = Strings.findInFiles.searching
 		let rope = doc.text.rope
+		let find: @MainActor () async -> Call?
+		if let (server, uri) = project.languageServers.endpoint(for: doc) {
+			find = {
+				guard let item = try? await server.hierarchyItem(ofTypes: false, uri: uri, offset: offset, in: rope) else { return nil }
+				return Self.call(item, target: nil, server)
+			}
+		} else {
+			project.startPHPIndex()
+			guard let calls = project.phpCalls(for: doc) else { return status.stringValue = Strings.panel.noCallHierarchy }
+			find = { await calls.item(at: offset, in: rope).map { Self.call($0, calls) } }
+		}
 		Task { [weak self] in
-			let found = await calls.item(at: offset, in: rope)
+			let found = await find()
 			guard let self, gen == generation else { return }
-			guard let item = found?.item else { return status.stringValue = Strings.panel.noCallHierarchy }
-			status.stringValue = Self.title(of: item)
+			guard let item = found else { return status.stringValue = Strings.panel.noCallHierarchy }
+			status.stringValue = item.title
 			nodes = [Node(.group(Strings.panel.callers), item: item, showsCallers: true, path: [item.key]),
 			         Node(.group(Strings.panel.callees), item: item, path: [item.key])]
 			outline.reloadData()
@@ -77,16 +98,42 @@ final class CallHierarchyPanel: ResultsPanel {
 	}
 
 	private func search(_ node: Node) {
-		guard node.children == nil, !node.isSearching, let item = node.item, let calls else { return }
+		guard node.children == nil, !node.isSearching, let item = node.item else { return }
 		node.isSearching = true
 		let gen = generation
 		Task { [weak self] in
-			let rows = node.showsCallers ? await calls.callers(of: item) : await calls.callees(of: item)
+			let rows = await item.search(node.showsCallers)
 			guard let self, gen == generation else { return }
 			node.isSearching = false
 			node.children = rows.map { Node($0, below: node) }
 			if rows.isEmpty, case .group = node.content { node.children = [Node(.note(Strings.panel.noCalls))] }
 			outline.reloadItem(node, reloadChildren: true)
+		}
+	}
+
+	private static func call(_ row: PHPCalls.Row, _ calls: PHPCalls) -> Call {
+		let item = row.item
+		let symbol = switch item.kind {
+		case .function: "f.square"
+		case .method: "m.square"
+		case .file: "doc"
+		}
+		return Call(title: title(of: item), symbol: symbol, target: row.target, count: item.calls.count, isCertain: item.isCertain, key: item.key,
+		            hasCalls: item.kind != .file && item.path != nil) { callers in
+			(callers ? await calls.callers(of: item) : await calls.callees(of: item)).map { Self.call($0, calls) }
+		}
+	}
+
+	/// From gopls.
+	private static func call(_ item: HierarchyItem, target: NavigationTarget?, _ server: LanguageServer) -> Call {
+		Call(title: item.name + "()", symbol: "f.square", target: target, count: item.calls.count, key: item.key, hasCalls: true) { callers in
+			let found = (try? await server.hierarchy(callers ? .callers : .callees, of: item)) ?? []
+			var calls: [Call] = []
+			for one in found {
+				let place = callers ? one.calls.first.map { Location(uri: one.location.uri, range: $0) } ?? one.location : one.location
+				calls.append(call(one, target: await NavigationTarget.resolve([place], encoding: server.positionEncoding).first, server))
+			}
+			return calls
 		}
 	}
 
@@ -132,21 +179,16 @@ final class CallHierarchyPanel: ResultsPanel {
 			symbol = nil
 			cell.textField?.attributedStringValue = Self.text("", detail: text)
 		case .call(let call):
-			let item = call.item
-			symbol = switch item.kind {
-			case .function: "f.square"
-			case .method: "m.square"
-			case .file: "doc"
-			}
+			symbol = call.symbol
 			var detail: [String] = []
 			if let target = call.target {
 				detail.append(NavigationController.path(target.url, root: project.url) + ":" + String(target.line.line + 1))
 				cell.toolTip = target.line.text.trimmingCharacters(in: .whitespaces)
 			}
-			if item.calls.count > 1 { detail.append("\(item.calls.count)×") }
-			if !item.isCertain { detail.append(Strings.panel.uncertainCall) }
-			let text = NSMutableAttributedString(attributedString: Self.text(Self.title(of: item), detail: detail.map { "  ·  " + $0 }.joined()))
-			if !item.isCertain || call.target == nil {
+			if call.count > 1 { detail.append("\(call.count)×") }
+			if !call.isCertain { detail.append(Strings.panel.uncertainCall) }
+			let text = NSMutableAttributedString(attributedString: Self.text(call.title, detail: detail.map { "  ·  " + $0 }.joined()))
+			if !call.isCertain || call.target == nil {
 				text.addAttribute(.foregroundColor, value: NSColor.secondaryLabelColor, range: NSRange(location: 0, length: text.length))
 			}
 			cell.textField?.attributedStringValue = text

@@ -20,6 +20,9 @@ final class CompletionController {
 	/// The user's code templates for the file.
 	var templates: (() -> [CompletionItem])?
 
+	/// Statements made of the expression before a dot, for the word at an offset up to the caret.
+	var postfix: ((Int, Int, Rope) -> [CompletionItem])?
+
 	private enum Source {
 		case server(LanguageServer, uri: String, CompletionSupport)
 		case local(LocalCompletion)
@@ -79,7 +82,7 @@ final class CompletionController {
 	/// Text typed in the editor (after it went in).
 	func typed(_ text: String) {
 		guard session == nil, let editor, text.utf8.count == 1, let c = text.utf8.first,
-		      editor.selections.all.allSatisfy(\.isEmpty), !editor.typedInStringOrComment(editor.caret),
+		      editor.selections.all.allSatisfy(\.isEmpty), !editor.typedInStringOrComment(editor.caret) || editor.isInNamedString(editor.caret),
 		      let source = source() else { return }
 		if isTrigger(c, for: source) {
 			start(.character(c), source)
@@ -171,6 +174,8 @@ final class CompletionController {
 		if case .server(_, _, let support) = source { return support.triggerCharacters.contains(c) }
 		guard let editor, editor.caret > 0 else { return false }
 		if c == UInt8(ascii: "$") { return true }
+		if c == UInt8(ascii: "@") { return editor.language?.name == SyntaxLanguage.neon.name }
+		if c == UInt8(ascii: "'") || c == UInt8(ascii: "\"") { return editor.isInNamedString(editor.caret) }
 		if c == UInt8(ascii: ".") { return localDotTriggers?() == true }
 		// Only the last character of `->` and `::`.
 		guard editor.caret > 1 else { return false }
@@ -240,7 +245,10 @@ final class CompletionController {
 		guard var s = session, s.id == id else { return }
 		s.inFlight = nil
 		if var list {
-			if offersTemplates(at: s.anchor, in: rope), let templates = templates?() { list.add(templates: templates) }
+			// Templates are code, not names inside of a string.
+			let isString = editor?.isInNamedString(s.anchor) == true
+			if !isString, offersTemplates(at: s.anchor, in: rope), let templates = templates?() { list.add(templates: templates) }
+			if !isString, let found = postfix?(s.anchor, caret, rope), !found.isEmpty { list.add(templates: found) }
 			let old = s.shown.isEmpty ? nil : s.list.items[s.shown[s.selected]].label
 			s.list = list
 			s.generation += 1

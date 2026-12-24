@@ -20,4 +20,15 @@ nonisolated public struct PHPSymbol: Equatable, Sendable {
 	public var members: [PHPSymbol] = []
 	/// Of the value of a property or enum case, or what a function or method returns.
 	public var type = PHPType()
+	/// How many arguments a function or method takes, nil when the code does not say.
+	public var arity: PHPArity?
+	/// Templates and what depends on them, nil for most declarations.
+	public var generics: PHPGenerics?
+}
+
+/// How many arguments a call may have.
+nonisolated public struct PHPArity: Equatable, Sendable {
+	public var required: Int16
+	/// Nil for any number: `...$rest`, or a function that asks for all its arguments.
+	public var maximum: Int16?
 }

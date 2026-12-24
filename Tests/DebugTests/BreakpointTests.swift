@@ -28,6 +28,16 @@ final class BreakpointTests: XCTestCase {
 		XCTAssertEqual(document.breakpoints, [])
 	}
 
+	func testLogMessages() throws {
+		XCTAssertEqual(LogMessage.parts(of: "a {f({b})}{c} {} {d"), [.text("a "), .expression("f({b})"), .expression("c"), .text(" {} {d")])
+		XCTAssertEqual(LogMessage.parts(of: "id = {$user->id}"), [.text("id = "), .expression("$user->id")])
+		let defaults = try XCTUnwrap(UserDefaults(suiteName: "log-" + UUID().uuidString)), file = URL(fileURLWithPath: "/p/a.php")
+		let store = BreakpointStore(project: URL(fileURLWithPath: "/p"), defaults: defaults)
+		let list = [Breakpoint(line: 1, condition: "$a"), Breakpoint(line: 3, log: "{$a}"), Breakpoint(line: 5)]
+		store.set(list, of: file)
+		XCTAssertEqual(store.breakpoints(of: file), list)
+	}
+
 	func testArguments() {
 		XCTAssertEqual(DebugArguments.split(#" -v  "a b" 'c\d' e\ f "" "g\"h\i" "#), ["-v", "a b", #"c\d"#, "e f", "", #"g"h\i"#])
 		XCTAssertNil(DebugArguments.split("\"a"))

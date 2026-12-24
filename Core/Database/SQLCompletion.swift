@@ -99,7 +99,7 @@ nonisolated public enum SQLCompletion {
 
 	// MARK: Reading
 
-	private struct Token {
+	struct Token {
 		enum Kind { case word, quoted, string, comment, symbol }
 		var kind: Kind
 		var range: Range<Int>
@@ -133,7 +133,7 @@ nonisolated public enum SQLCompletion {
 	}
 
 	/// nil when the caret is inside a string, a comment or a quoted name.
-	private static func tokenize(_ b: [UInt8], caret: Int, mysql: Bool) -> [Token]? {
+	static func tokenize(_ b: [UInt8], caret: Int, mysql: Bool) -> [Token]? {
 		var tokens: [Token] = []
 		var i = 0
 		func text(_ r: Range<Int>) -> String { String(decoding: b[r], as: UTF8.self) }
@@ -210,13 +210,17 @@ nonisolated public enum SQLCompletion {
 	}
 
 	/// Tables after FROM, JOIN, UPDATE and INTO with their aliases.
-	private static func references(_ tokens: [Token]) -> [TableReference] {
-		var result: [TableReference] = []
+	static func references(_ tokens: [Token]) -> [TableReference] { placedReferences(tokens).map(\.reference) }
+
+	/// Also with the token that names the table.
+	static func placedReferences(_ tokens: [Token]) -> [(reference: TableReference, token: Int)] {
+		var result: [(TableReference, Int)] = []
 		var i = 0
 		while i < tokens.count {
-			guard tokens[i].isWord(["from", "join", "update", "into"]) else { i += 1; continue }
-			let list = tokens[i].isWord(["from"])
+			guard tokens[i].isWord(["from", "join", "update", "into"]), namesTable(after: i, tokens) else { i += 1; continue }
+			let list = tokens[i].isWord(["from"]), isInsert = tokens[i].isWord(["into"])
 			i += 1
+			while i < tokens.count, tokens[i].isWord(["low_priority", "ignore", "only"]) { i += 1 }
 			while i < tokens.count, tokens[i].kind == .word || tokens[i].kind == .quoted {
 				var parts = [tokens[i].name]
 				i += 1
@@ -224,19 +228,41 @@ nonisolated public enum SQLCompletion {
 					parts.append(tokens[i + 1].name)
 					i += 2
 				}
+				let place = i - 1
+				// `FROM unnest(…)` calls a function.
+				if !isInsert, i < tokens.count, tokens[i].isSymbol("(") { break }
 				var reference = TableReference(schema: parts.count > 1 ? parts[parts.count - 2] : nil, name: parts[parts.count - 1], alias: nil)
 				if i < tokens.count, tokens[i].isWord(["as"]) { i += 1 }
 				if i < tokens.count, tokens[i].kind == .quoted || tokens[i].kind == .word && !tokens[i].isWord(afterTable) {
 					reference.alias = tokens[i].name
 					i += 1
 				}
-				result.append(reference)
+				result.append((reference, place))
 				// A list of tables: `FROM a x, b y`.
 				guard list, i < tokens.count, tokens[i].isSymbol(",") else { break }
 				i += 1
 			}
 		}
 		return result
+	}
+
+	/// `ON DUPLICATE KEY UPDATE a = 1`, `EXTRACT(YEAR FROM a)`, `IS DISTINCT FROM a` and `SELECT a INTO @b` name none.
+	private static func namesTable(after index: Int, _ tokens: [Token]) -> Bool {
+		let previous = index > 0 ? tokens[index - 1] : nil
+		if tokens[index].isWord(["update"]) { return previous?.isWord(["key", "do", "for", "on"]) != true }
+		if tokens[index].isWord(["into"]) { return previous?.isWord(["insert", "replace", "ignore", "merge", "low_priority", "delayed"]) == true }
+		guard tokens[index].isWord(["from"]) else { return true }
+		if previous?.isWord(["distinct"]) == true, index > 1, tokens[index - 2].isWord(["is", "not"]) { return false }
+		var depth = 0, i = index - 1
+		while i >= 0 {
+			if tokens[i].isSymbol(")") { depth += 1 }
+			if tokens[i].isSymbol("(") {
+				if depth == 0 { return tokens[i + 1].isWord(["select", "delete", "with"]) || tokens[i + 1].isSymbol("(") }
+				depth -= 1
+			}
+			i -= 1
+		}
+		return true
 	}
 
 	/// Words typed in full are code of their own, Return must not turn them into a name.
@@ -256,7 +282,7 @@ nonisolated public enum SQLCompletion {
 		+ ["table", "index", "key", "order", "group", "user", "default", "check", "column", "constraint"])
 }
 
-nonisolated private extension UInt8 {
+nonisolated extension UInt8 {
 	var isASCIIDigit: Bool { self >= 0x30 && self <= 0x39 }
 	var isASCIIAlphanumeric: Bool { isASCIIDigit || (self | 0x20) >= 0x61 && (self | 0x20) <= 0x7A }
 	var isASCIISpace: Bool { self == 0x20 || self == 0x09 || self == 0x0A || self == 0x0D || self == 0x0C }

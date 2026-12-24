@@ -20,7 +20,7 @@ connections.
 | Threat | Example | Protection |
 |---|---|---|
 | Stolen stored secrets | malware reads files in `~/Library` | passwords only in the Keychain (login keychain, no iCloud), settings files hold only item IDs, a project's items have Keychain accounts of their own |
-| Malicious project | `.git/config` hooks, Composer scripts, PHPStan bootstrap files and extensions, formatter configurations and rules, a shell prompt that runs Git | **Restricted Mode**: until the user trusts the project, no Git, gopls, PHP, PHPStan, formatter, Composer or Run command is started for it and no shell starts by itself. Built-in parsers still work because they never execute code. Trust is stored per path outside the project |
+| Malicious project | `.git/config` hooks, Composer scripts, PHPStan bootstrap files and extensions, formatter configurations and rules, a shell prompt that runs Git | **Restricted Mode**: until the user trusts the project, no Git, `gh`, gopls, golangci-lint, PHP, PHPStan, formatter, Composer or Run command is started for it and no shell starts by itself. Built-in parsers still work because they never execute code. Trust is stored per path outside the project. The compiled container of a Nette application is parsed as text too, it is never included |
 | Hostile project files | a `.gitignore` or `.editorconfig` pattern that takes forever to match, a link to `/dev/zero` or a FIFO in place of a settings file | globs match without backtracking. Project settings files are read only as regular files within a size limit. The PHP parser has a nesting and time limit. Messages of a language server have a size limit |
 | Terminal output | a remote host reads the clipboard or disguises a link | OSC 52 can neither read nor write the clipboard. Links open only on ⌘+click and only for `http`, `https` and `mailto`. Pasted text loses control characters, so it cannot end a bracketed paste. Programs inherit no open file, pipe or connection of the app |
 | Credentials in a clone address | a token in the process table and `.git/config` | addresses with a password or token are refused; `http://` and `git://` are refused. Hooks and the `ext` transport are off |
@@ -94,7 +94,7 @@ declarations go after 30 days without use, Local History versions after 14 days.
 
 ## Environment of started programs
 
-Git, gopls, `go`, `dlv`, PHPStan, the PHP formatters, Docker and the `ssh` of a tunnel get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
+Git, `gh`, gopls, `go`, `dlv`, PHPStan, golangci-lint, the PHP formatters, Docker and the `ssh` of a tunnel get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
 `GOFLAGS`, `SSH_AUTH_SOCK`, `DOCKER_HOST` and `DOCKER_CONTEXT` taken from the login shell. The terminal starts a login shell with the
 app's environment. Variables set for the app are therefore visible to all of them. The PHP that
 generates stubs gets only `PATH`, `HOME` and `TMPDIR`. With PHP in a container it is started through
@@ -135,6 +135,13 @@ run code of the project, so they need a trusted project. A test run writes its r
 temporary folder, deleted once read. Only files inside the project are linked from it. A commit,
 branch switch, pull or push from the Git panel runs the project's Git hooks and the transports its
 Git configuration allows. Passwords come only from the SSH agent or a Git credential helper.
+
+## Preview, pull requests and schemas
+
+The Markdown preview leaves out HTML, runs no scripts, and its policy forbids every request. Pictures come only from the folder of
+the document. Links open in the browser, only `http`, `https` and `mailto`. Pull requests are read by the user's `gh`, which keeps
+its own sign-in, the app never sees the token. A JSON Schema is read only from the project, one on the web is not fetched. Copied
+texts are kept in memory until the app quits, those another app marks as concealed are not offered.
 
 ## Planned
 

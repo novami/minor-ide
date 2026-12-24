@@ -185,12 +185,14 @@ extension DocumentWindow {
 		project?.bookmarks.attach(pane.document)
 		project?.testResults.showCoverage(in: pane.document)
 		project?.inspectPHP(pane.document)
+		project?.findTests(in: pane.document)
+		project?.checkData(of: pane.document)
 		project?.languageServers.scheduleSync()
 		editor.setAccessibilityLabel(Strings.split.editor)
 		editor.contextMenuProvider = { DocumentWindow.contextMenu(for: $0) }
 		editor.lineMenuItems = { [weak self, weak doc = pane.document] line in
 			guard let self, let url = doc?.url else { return [] }
-			return lineMenuItems(line: line, of: url)
+			return testMenuItems(line: line, in: doc) + lineMenuItems(line: line, of: url)
 		}
 		if let services = project?.languageServers {
 			let completion = CompletionController(editor: editor) { [weak services, weak doc = pane.document] in
@@ -199,11 +201,17 @@ extension DocumentWindow {
 			}
 			completion.local = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
-				return project?.phpCompletion(for: doc) ?? project?.sqlCompletion(for: doc)
+				return project?.phpCompletion(for: doc) ?? project?.sqlCompletion(for: doc) ?? project?.serviceCompletion(for: doc)
 			}
-			completion.localDotTriggers = { [weak doc = pane.document] in doc?.text.language?.name == SyntaxLanguage.sql.name }
+			completion.localDotTriggers = { [weak editor, weak doc = pane.document] in
+				doc?.text.language?.name == SyntaxLanguage.sql.name || editor.map { $0.isInNamedString($0.caret) } == true
+			}
 			completion.templates = { [weak doc = pane.document] in
 				doc.map { CodeTemplates.items(for: $0.text, path: $0.url?.path) } ?? []
+			}
+			completion.postfix = { [weak doc = pane.document] anchor, caret, rope in
+				guard let text = doc?.text, text.language?.name == SyntaxLanguage.php.name else { return [] }
+				return PHPPostfix.items(at: anchor, caret: caret, in: rope, indent: text.format.indentUnit)
 			}
 			pane.completion = completion
 			let signatureHelp = SignatureHelpController(editor: editor) { [weak services, weak doc = pane.document] in
@@ -240,6 +248,10 @@ extension DocumentWindow {
 			navigation.counterparts = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
 				return project?.latteCounterparts(for: doc)
+			}
+			navigation.tests = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.testCounterparts(for: doc)
 			}
 			navigation.localUsages = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }

@@ -367,7 +367,7 @@ extension GitPanel {
 
 	/// Windows that run Git close when the project goes back to Restricted Mode.
 	func closeCommandWindows() {
-		let windows = [stashWindow?.window, remotesWindow?.window, cherryPickWindow?.window, rebaseWindow?.window, previewWindow]
+		let windows = [stashWindow?.window, remotesWindow?.window, pullRequestsWindow?.window, worktreesWindow?.window, cherryPickWindow?.window, rebaseWindow?.window, previewWindow]
 		for window in windows { window?.close() }
 	}
 
@@ -454,6 +454,27 @@ extension GitPanel {
 		stashes.onChange = { [weak self] in self?.refresh() }
 		stashes.onClose = { [weak self] in self?.stashWindow = nil }
 		stashWindow = stashes
+	}
+
+	/// Git › Pull Requests…
+	func showPullRequests() {
+		guard project.isTrusted, isRepository, let root else { return }
+		if let pullRequestsWindow { return pullRequestsWindow.window.makeKeyAndOrderFront(nil) }
+		let requests = PullRequestsWindow(root: root)
+		requests.prepare = { [weak self] in self?.saveProject() ?? false }
+		requests.onChange = { [weak self] in self?.refresh() }
+		requests.onClose = { [weak self] in self?.pullRequestsWindow = nil }
+		pullRequestsWindow = requests
+	}
+
+	/// Git › Worktrees…
+	func showWorktrees() {
+		guard project.isTrusted, isRepository, let root else { return }
+		if let worktreesWindow { return worktreesWindow.window.makeKeyAndOrderFront(nil) }
+		let worktrees = WorktreesWindow(root: root)
+		worktrees.onOpen = { (NSApp.delegate as? AppDelegate)?.openProject($0) }
+		worktrees.onClose = { [weak self] in self?.worktreesWindow = nil }
+		worktreesWindow = worktrees
 	}
 
 	/// Git › Remotes…

@@ -39,6 +39,8 @@ nonisolated public struct PHPModifiers: OptionSet, Sendable {
 	public static let byReference = Self(rawValue: 1 << 10)
 	/// `...` on a parameter.
 	public static let variadic = Self(rawValue: 1 << 11)
+	/// `#[AllowDynamicProperties]` on a class.
+	public static let dynamicProperties = Self(rawValue: 1 << 12)
 }
 
 nonisolated public struct PHPNode: Sendable {

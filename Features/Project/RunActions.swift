@@ -22,6 +22,17 @@ extension DocumentWindow {
 		if let url = document.url { run(.testFile(url)) }
 	}
 
+	@objc func runTestAtCursor(_ sender: Any?) {
+		if let request = testRequestAtCursor() { run(request) }
+	}
+
+	/// The failed tests of the last run once more, all others stay out.
+	@objc func runFailedTests(_ sender: Any?) {
+		guard let project, project.isTrusted, saveBeforeRun(project), let terminal = showTerminal() else { return }
+		project.testResults.runFailed(in: terminal)
+		terminal.focus()
+	}
+
 	@objc func runAgain(_ sender: Any?) {
 		switch project?.lastRun {
 		case .request(let request): run(request)
@@ -40,14 +51,18 @@ extension DocumentWindow {
 	/// Whether a Run menu item applies, nil for other actions.
 	func validateRunItem(_ action: Selector?) -> Bool? {
 		let project = project.flatMap { $0.isTrusted ? $0 : nil }
-		let file = document.url.flatMap { url in project?.contains(url) == true ? url : nil }
+		let file = document.url.flatMap { url in project?.contains(url) == true || project != nil && ScratchFiles.contains(url) ? url : nil }
 		switch action {
 		case #selector(runFile(_:)): return file.map(ProjectRun.canRun) ?? false
+		case #selector(profileFile(_:)): return file.map(ProjectRun.canProfile) ?? false
 		case #selector(hideCoverage(_:)): return project?.testResults.hasCoverage == true
 		case #selector(runTests(_:)), #selector(runTestsWithCoverage(_:)): return project.map { ProjectRun.canTest($0.url) } ?? false
 		case #selector(runFileTests(_:)):
 			guard let project, let file else { return false }
 			return ProjectRun.canTest(file: file, root: project.url)
+		case #selector(runTestOfItem(_:)), #selector(debugTestOfItem(_:)): return project != nil
+		case #selector(runTestAtCursor(_:)): return testRequestAtCursor() != nil
+		case #selector(runFailedTests(_:)): return project?.testResults.hasFailures == true
 		case #selector(runAgain(_:)):
 			// A configuration may have been removed meanwhile.
 			if case .configuration(let id) = project?.lastRun { return configuration(id) != nil }

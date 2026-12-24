@@ -2,6 +2,37 @@
 
 All notable changes are listed here.
 
+## Unreleased
+
+- An arrow in the gutter marks each test of Go, PHPUnit and Nette Tester, a click runs or debugs it. Run › Run Test at Cursor runs the one around the cursor, Run Failed Tests Again only those that failed.
+- Navigate › Go to Test or Tested Code goes from a PHP or Go file to its tests and back.
+- PHP code is also checked for unknown methods and properties, missing or extra arguments, variables that are never read and private members nothing uses. Only what is certain is reported: a class with magic methods, an interface or an unknown parent is left alone.
+- Edit › Extend Selection (⌥↑) selects the word, string, brackets, statement and block around the cursor step by step, Shrink Selection (⌥↓) goes back.
+- Other places of the name at the cursor are highlighted.
+- Names of parameters stand before plain values in PHP and Go calls, and types after variables that get them from a call. They are not in the file, View › Show Hints in Code hides them.
+- Code › Surround With… (⌥⌘T) puts an `if`, a loop, `try` or a function around the selected lines of PHP, Go, JavaScript, Latte and HTML.
+- A dot after a PHP expression offers statements made of it: `$items.foreach`, `$user.if`, `$x.return`.
+- Return after `/**` above a PHP function, or Quick Actions on its head, writes a doc comment with its parameters, return type and exceptions.
+- golangci-lint checks the packages of saved Go files in trusted projects with its configuration, Code › Analyze Project with golangci-lint checks all of them.
+- Run › Log at Breakpoint… writes a message with values in braces (`id = {$id}`) to the output of the debugger instead of stopping the program, in PHP and Go.
+- View › Markdown Preview shows a Markdown file as a page beside the editor and follows the writing. Nothing in the page runs or loads from the web.
+- Edit › Paste from History… (⇧⌘V) offers the texts copied since the start of the application. They stay in memory only.
+- File › Scratch Files keeps files to try something in outside of projects. PHP and Go ones run with the tools of the project in front.
+- Git › Pull Requests… lists the open pull requests of a GitHub repository with their description, changes and checks, switches to the branch of one and opens the page for a new one. It uses the `gh` tool with its sign-in.
+- Git › Worktrees… lists the working copies of the repository, opens one as a project, adds and removes them.
+- Run › Profile File runs a PHP file under Xdebug, or the tests and benchmarks of a Go package, and lists the functions by the time they took. A double click opens one.
+- YAML and JSON files are checked as they are written: syntax, repeated keys and tabs. Compose files, GitHub workflows and actions and composer.json also for misspelled and missing keys and wrong values. Other files use the JSON Schema they name in the project.
+- Types in PHP follow the templates of doc comments (`@template`, `Selection<User>`, `class-string<T>`), keys of arrays, callbacks and checks like `is_a()` and `match`, so completion, usages and rename find more.
+- Statements in strings of PHP are colored as SQL, complete tables and columns of the open connection, mark names it does not know and run with ⌘↩, which asks for the values of variables and placeholders.
+- `Nette\Database`: names of tables and columns are offered in `table()`, `where()`, `insert()` and at the properties of rows.
+- Finding usages in PHP is much faster.
+- Navigate › Nette Services… lists the services of a Nette application, `@name` in NEON and `getService('name')` lead to their definition and their names are completed.
+- Constructors and injected properties mark a type that has no service in the container, or several of them.
+- Call Hierarchy and Type Hierarchy also work in Go: who calls a function and what it calls, which interfaces a type satisfies and which types satisfy an interface.
+- Tests, coverage and golangci-lint also find Go modules in folders of the project (`backend/go.mod`), not only in its root.
+- Fixed: Test coverage with PHPUnit also works when `phpunit.xml` does not list the source files, `src` and `app` are measured then.
+- Fixed: The summary of a test run separates the number of failed tests from the coverage.
+
 ## 0.17.0 - 2026-12-24
 
 - PHP code of a project is indexed on several processor cores.
