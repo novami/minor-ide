@@ -91,6 +91,46 @@ final class PHPHoverTests: XCTestCase {
 		XCTAssertEqual(documentation("(new Collator)->com"), ["compare": ""])
 	}
 
+	func testLongSignaturesTakeLines() {
+		let index = PHPIndex()
+		index.update("a.php", source: Array("""
+		<?php
+		function long(#[A(1, 2)] ?callable $callback, array $array = [1, 2], string|int ...$other): array {}
+		function one(string $aVeryLongNameOfTheOnlyParameter = 'and its long default value'): void {}
+		""".utf8))
+		func signature(_ name: String) -> MarkupBlock? {
+			PHPHover.markup(for: index.declarations(of: name, in: .function)) { _ in
+				Array("""
+				<?php
+				function long(#[A(1, 2)] ?callable $callback, array $array = [1, 2], string|int ...$other): array {}
+				function one(string $aVeryLongNameOfTheOnlyParameter = 'and its long default value'): void {}
+				""".utf8)
+			}?.blocks.first
+		}
+		XCTAssertEqual(signature("long"), .code("function long(\n\t#[A(1, 2)] ?callable $callback,\n\tarray $array = [1, 2],\n\tstring|int ...$other\n): array",
+		                                        language: "php"))
+		XCTAssertEqual(signature("one"), .code("function one(string $aVeryLongNameOfTheOnlyParameter = 'and its long default value'): void", language: "php"))
+	}
+
+	/// The signature has no opening tag, and lines of tags are coloured by their parts.
+	@MainActor
+	func testColorsOfADescription() throws {
+		let light = try XCTUnwrap(NSAppearance(named: .aqua))
+		let markup = Markup(blocks: [.plain("Lib"), .code("function make(int $id): self", language: "php"),
+		                             .plain("Makes one.\n@param array<int, string> $names The names.")])
+		let text = MarkupText.attributed(markup, codeFont: .monospacedSystemFont(ofSize: 12, weight: .regular), appearance: light)
+		func attribute(_ key: NSAttributedString.Key, _ part: String) -> Any? {
+			text.attribute(key, at: (text.string as NSString).range(of: part).location, effectiveRange: nil)
+		}
+		let plain = NSColor.labelColor
+		for part in ["function", "make", "$id", "@param", "array<", "string>", "$names"] {
+			XCTAssertNotEqual(attribute(.foregroundColor, part) as? NSColor, plain, part)
+		}
+		for part in ["Makes", "The names"] { XCTAssertEqual(attribute(.foregroundColor, part) as? NSColor, plain, part) }
+		XCTAssertEqual((attribute(.font, "make") as? NSFont)?.fontDescriptor.symbolicTraits.contains(.bold), true)
+		for part in ["function", "Makes"] { XCTAssertEqual((attribute(.paragraphStyle, part) as? NSParagraphStyle)?.paragraphSpacingBefore, 8, part) }
+	}
+
 	func testSignaturesAndComments() {
 		XCTAssertEqual(blocks("Lib\\LIMIT", in: .constant),
 		               [.plain("Lib"), .code("const LIMIT = 10", language: "php"), .plain("The limit.")])
