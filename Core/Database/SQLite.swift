@@ -109,14 +109,14 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 	}
 
 	public func columns(of table: SchemaTable) async throws -> [SchemaColumn] {
-		// Hidden columns of virtual tables (1) are left out, generated ones (2, 3) stay.
-		let sql = "SELECT name, type, \"notnull\", pk FROM pragma_table_xinfo(?1) WHERE hidden <> 1"
-		return try await perform { db in
-			try self.query(db, sql, bind: table.name) {
-				SchemaColumn(name: Self.string($0, 0), type: Self.string($0, 1),
-				             notNull: sqlite3_column_int($0, 2) != 0, primaryKey: sqlite3_column_int($0, 3) != 0)
-			}
-		}
+		try await perform { db in try self.query(db, Self.columnsSQL, bind: table.name, row: Self.column) }
+	}
+
+	/// Hidden columns of virtual tables (1) are left out, generated ones (2, 3) stay.
+	private static let columnsSQL = "SELECT name, type, \"notnull\", pk FROM pragma_table_xinfo(?1) WHERE hidden <> 1"
+
+	private static func column(_ row: OpaquePointer) -> SchemaColumn {
+		SchemaColumn(name: string(row, 0), type: string(row, 1), notNull: sqlite3_column_int(row, 2) != 0, primaryKey: sqlite3_column_int(row, 3) != 0)
 	}
 
 	public func indexes(of table: SchemaTable) async throws -> [SchemaObject] {
@@ -154,6 +154,24 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 			try self.query(db, sql, bind: table.name) {
 				SchemaObject(name: Self.string($0, 0), detail: SchemaObject.triggerEvent(in: Self.string($0, 1)))
 			}
+		}
+	}
+
+	public func structures() async throws -> [TableStructure] {
+		let tables = try await tables().filter { !$0.isView }
+		return try await perform { db in
+			var columns: [(String, SchemaColumn)] = [], keys: [(String, String, String, String, String)] = []
+			for table in tables.map(\.name) {
+				guard !self.isCancelled else { throw CancellationError() }
+				columns += try self.query(db, Self.columnsSQL, bind: table) { (table, Self.column($0)) }
+				let sql = "SELECT id, \"table\", \"from\", \"to\" FROM pragma_foreign_key_list(?1) ORDER BY id, seq"
+				keys += try self.query(db, sql, bind: table) { row in
+					// Written in any case, unlike the name of the table.
+					let target = Self.string(row, 1), known = tables.first { $0.name.caseInsensitiveCompare(target) == .orderedSame }?.name
+					return (table, Self.string(row, 0), Self.string(row, 2), known ?? target, Self.string(row, 3))
+				}
+			}
+			return TableStructure.assemble(tables, columns: columns, keys: keys)
 		}
 	}
 

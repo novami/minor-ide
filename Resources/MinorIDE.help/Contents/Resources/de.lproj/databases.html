@@ -16,6 +16,8 @@
 <p>Eine Verbindung mit der Markierung <b>Produktionsdatenbank</b> erscheint rot und ist schreibgeschützt, bis Sie im SQL-Bereich <b>Schreiben erlauben</b> aktivieren. Das schützt vor Versehen, die eigentliche Grenze sind die Rechte des Datenbankbenutzers.</p>
 <h2>SQL ausführen</h2>
 <p><b>Datenbank › Neue SQL-Abfrage</b> öffnet einen Tab für SQL. ⌘↩ führt die Auswahl oder die Anweisung am Cursor aus, die Zeilen erscheinen im SQL-Bereich unten. Per Rechtsklick kopieren Sie das Ergebnis oder exportieren es als CSV oder JSON. <b>Datenbank › SQL-Verlauf…</b> holt frühere Anweisungen zurück.</p>
+<h2>Tabellendiagramm</h2>
+<p><b>Datenbank › Tabellendiagramm</b> oder die Taste in der rechten Leiste zeichnet die Tabellen der Verbindung mit Linien von Fremdschlüsseln zu ihrem Ziel. Ein Klick hebt die Linien einer Tabelle hervor, Ziehen verschiebt sie, ein Doppelklick zeigt ihre Daten. Zum Zoomen zwei Finger zusammen- oder auseinanderziehen. <b>Nur Schlüssel</b> blendet die übrigen Spalten aus, und das Diagramm lässt sich als PDF sichern.</p>
 <h2>SQL im PHP-Code</h2>
 <p>SQL-Anweisungen in PHP-Zeichenketten werden eingefärbt. ⌘↩ führt die an der Einfügemarke aus, nach den Werten von Variablen und Platzhaltern fragt MinorIDE vorher. Ist die Verbindung offen, werden beim Schreiben Tabellen und Spalten angeboten und Namen unterstrichen, die die Datenbank nicht kennt. Was von einer Variable abhängt, wird nicht geprüft. Mit Nette Database werden Tabellen und Spalten auch in <code>table()</code>, <code>where()</code> und bei den Eigenschaften einer Zeile angeboten.</p>
 <h2>Redis und Valkey</h2>

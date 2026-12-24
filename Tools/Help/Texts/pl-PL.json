@@ -330,6 +330,10 @@
 			"title": "Uruchamianie SQL",
 			"p1": "<b>Baza danych › Nowe zapytanie SQL</b> otwiera kartę na SQL. ⌘↩ uruchamia zaznaczenie lub polecenie przy kursorze, a wiersze pojawiają się w sekcji SQL dolnego panelu. Prawym przyciskiem skopiujesz wynik albo wyeksportujesz go do CSV lub JSON. Do wcześniejszych poleceń wrócisz przez <b>Baza danych › Historia SQL…</b>."
 		},
+		"diagram": {
+			"title": "Diagram tabel",
+			"p1": "<b>Baza danych › Diagram tabel</b> lub przycisk w prawym panelu rysuje tabele połączenia z liniami od kluczy obcych do tego, do czego się odwołują. Kliknięcie wyróżnia linie tabeli, przeciągnięcie ją przesuwa, a dwukrotne kliknięcie pokazuje jej dane. Powiększenie zmienia się gestem szczypania. <b>Tylko klucze</b> ukrywa pozostałe kolumny, a diagram można zapisać jako PDF."
+		},
 		"redis": {
 			"title": "Redis i Valkey",
 			"p1": "Klucze są w folderach według części nazwy między dwukropkami, najwyżej 10 000. Rozwiń klucz, aby zobaczyć, kiedy wygasa, jego długość i pamięć, kliknij dwukrotnie, aby pokazać zawartość. W pliku SQL z wybranym tym połączeniem każdy wiersz to jedno polecenie, cudzysłowy działają jak w <code>redis-cli</code>: <code>HGETALL user:1</code>. Bez zezwolenia na zapis działają tylko polecenia, które niczego nie zmieniają. Polecenia takie jak <code>SUBSCRIBE</code> i <code>MONITOR</code> nie są obsługiwane."

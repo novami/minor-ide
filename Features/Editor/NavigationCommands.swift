@@ -251,6 +251,7 @@ extension DocumentWindow {
 			return project != nil
 		case #selector(showToolchains(_:)): return project?.isTrusted == true
 		case #selector(newSQLQuery(_:)), #selector(showSQLHistory(_:)): return project != nil
+		case #selector(showTableDiagram(_:)): return project?.chosenDatabase.map { $0.connection.kind != .redis } ?? false
 		case #selector(runSQLStatement(_:)):
 			return canRunSQL
 		case #selector(stopSQLQuery(_:)): return project?.madeQuery?.isRunning == true

@@ -14,7 +14,7 @@ import AppKit
 //        MINORIDE_WELCOME=1 with --snapshot saves the welcome window and prints its frames
 //        MINORIDE_SETTINGS=<tab> with --snapshot saves that Settings tab (0 General, 1 Formatting)
 //        MINORIDE_INSPECTOR=<0|1> with --snapshot <png> <folder> saves the right panel with a saved
-//        database or server opened and its settings sheet
+//        database or server opened and its settings sheet, for a database also its diagram, with MINORIDE_FIND=<name> searched
 //        MINORIDE_OPEN=<file>:<file> and MINORIDE_TABS=1 with MINORIDE_INSPECTOR open tabs, switch and
 //        close the saved ones
 //        MINORIDE_OPEN_CHECK=<file> with --snapshot <png> <folder> saves the window before, right after and a
@@ -248,6 +248,19 @@ extension AppDelegate {
 			save(content, "tested")
 		}
 		if let sheet = doc.window.attachedSheet { doc.window.endSheet(sheet) }
+		if section == 0, redis == nil {
+			doc.showTableDiagram(nil)
+			wait()
+			if let diagram = project.diagramWindow {
+				save(diagram.window.contentView?.superview, "diagram")
+				if let word = ProcessInfo.processInfo.environment["MINORIDE_FIND"] {
+					diagram.diagram.find(word)
+					wait(0.5)
+					save(diagram.window.contentView?.superview, "found")
+				}
+				try? diagram.diagram.pdf().write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-diagram.pdf")))
+			}
+		}
 		doc.toggleRightPanel(nil)
 		wait()
 		save(doc.window.contentView?.superview, "hidden")

@@ -120,6 +120,8 @@ nonisolated public protocol DatabaseSession: AnyObject, Sendable {
 	func indexes(of table: SchemaTable) async throws -> [SchemaObject]
 	func foreignKeys(of table: SchemaTable) async throws -> [SchemaObject]
 	func triggers(of table: SchemaTable) async throws -> [SchemaObject]
+	/// All tables but views with their columns and foreign keys, read at once.
+	func structures() async throws -> [TableStructure]
 	/// Runs one or more statements. The rows are those of the last one returning any, at most
 	/// `limit`. Throws `CancellationError` after `cancel()`.
 	func run(_ sql: String, limit: Int) async throws -> QueryResult

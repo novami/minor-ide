@@ -187,6 +187,8 @@ nonisolated public final class RedisSession: DatabaseSession {
 
 	public func indexes(of table: SchemaTable) async throws -> [SchemaObject] { [] }
 	public func foreignKeys(of table: SchemaTable) async throws -> [SchemaObject] { [] }
+
+	public func structures() async throws -> [TableStructure] { [] }
 	public func triggers(of table: SchemaTable) async throws -> [SchemaObject] { [] }
 
 	/// The command that reads a key. Sets and hashes are read by scanning, which does not hold up the server.

@@ -247,6 +247,7 @@ enum MainMenu {
 			m.item(Strings.database.runStatement, #selector(DocumentWindow.runSQLStatement(_:)), "\r", .command)
 			m.item(Strings.database.stopQuery, #selector(DocumentWindow.stopSQLQuery(_:)))
 			m.addItem(.separator())
+			m.item(Strings.diagram.title.titleCased, #selector(DocumentWindow.showTableDiagram(_:)))
 			m.item(Strings.history.menu.withEllipsis, #selector(DocumentWindow.showSQLHistory(_:)))
 		}
 

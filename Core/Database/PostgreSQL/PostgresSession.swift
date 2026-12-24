@@ -310,6 +310,45 @@ nonisolated public final class PostgresSession: DatabaseSession {
 		}
 	}
 
+	public func structures() async throws -> [TableStructure] {
+		let tables = try await tables()
+		return try await queue.perform {
+			try await self.leaveTransaction()
+			func name(_ schema: DatabaseValue, _ table: DatabaseValue) -> String {
+				SchemaTable(name: Self.string(table), schema: Self.string(schema) == "public" ? nil : Self.string(schema)).displayName
+			}
+			let own = "n.nspname <> 'information_schema' AND n.nspname !~ '^pg_'"
+			let columns = try await schemaRows(self.execute("""
+			SELECT n.nspname, c.relname, a.attname, pg_catalog.format_type(a.atttypid, a.atttypmod), a.attnotnull,
+				EXISTS (SELECT 1 FROM pg_catalog.pg_index i
+					WHERE i.indrelid = c.oid AND i.indisprimary AND a.attnum = ANY (i.indkey))
+			FROM pg_catalog.pg_attribute a
+			JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+			JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+			WHERE c.relkind IN ('r', 'p', 'f') AND \(own) AND a.attnum > 0 AND NOT a.attisdropped
+			ORDER BY n.nspname, c.relname, a.attnum
+			""", limit: .max).rows).map { row in
+				(name(row[0], row[1]), SchemaColumn(name: Self.string(row[2]), type: Self.string(row[3]),
+				                                    notNull: Self.string(row[4]) == "t", primaryKey: Self.string(row[5]) == "t"))
+			}
+			let keys = try await schemaRows(self.execute("""
+			SELECT n.nspname, t.relname, c.conname, a.attname, fn.nspname, ft.relname, fa.attname
+			FROM pg_catalog.pg_constraint c
+			CROSS JOIN LATERAL generate_subscripts(c.conkey, 1) AS k(nr)
+			JOIN pg_catalog.pg_class t ON t.oid = c.conrelid
+			JOIN pg_catalog.pg_namespace n ON n.oid = t.relnamespace
+			JOIN pg_catalog.pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[k.nr]
+			JOIN pg_catalog.pg_class ft ON ft.oid = c.confrelid
+			JOIN pg_catalog.pg_namespace fn ON fn.oid = ft.relnamespace
+			JOIN pg_catalog.pg_attribute fa ON fa.attrelid = c.confrelid AND fa.attnum = c.confkey[k.nr]
+			WHERE c.contype = 'f' AND \(own) ORDER BY n.nspname, t.relname, c.conname, k.nr
+			""", limit: .max).rows).map { row in
+				(name(row[0], row[1]), Self.string(row[2]), Self.string(row[3]), name(row[4], row[5]), Self.string(row[6]))
+			}
+			return TableStructure.assemble(tables, columns: columns, keys: keys)
+		}
+	}
+
 	private func catalog(_ sql: String, _ table: SchemaTable, _ map: @escaping @Sendable ([DatabaseValue]) -> SchemaObject)
 		async throws -> [SchemaObject] {
 		try await queue.perform {
