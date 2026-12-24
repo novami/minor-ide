@@ -52,7 +52,11 @@ nonisolated extension PHPDefinition {
 			guard let array = children.first else { return PHPType() }
 			if let checked = checkedType(of: node, before: use) { return checked }
 			let type = inner(array)
-			if children.count > 1, let key = key(children[1]), let field = type.field(key) { return field }
+			if children.count > 1, let key = key(children[1]) {
+				if let field = type.field(key) { return field }
+				// A row holds columns and is not a list of something.
+				if !type.rowSources.isEmpty { return rowType(key, of: type) }
+			}
 			return element(of: type, depth: depth + 1)
 		case .closure, .arrowFunction:
 			return PHPType(parts: [.init(name: "Closure"), .init(kind: .callable, arguments: [result(of: node, depth: depth + 1)])])

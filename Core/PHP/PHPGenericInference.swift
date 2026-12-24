@@ -93,7 +93,7 @@ nonisolated extension PHPDefinition {
 	mutating func memberType(of node: Int, before use: Int, depth: Int) -> PHPType {
 		guard let (member, receiver, name) = member(of: node, before: use, depth: depth) else { return PHPType() }
 		guard let member else {
-			if tree.nodes[node].kind == .propertyFetch { return receiver.written.field(name) ?? PHPType() }
+			if tree.nodes[node].kind == .propertyFetch { return receiver.written.field(name) ?? rowType(name, of: receiver.written) }
 			let enums = PHPType(classes: receiver.types.filter { $0.symbol.kind == .enumType }.map(\.symbol.name))
 			guard tree.nodes[node].kind == .staticCall, !enums.isEmpty else { return PHPType() }
 			switch name.lowercased() {
@@ -102,20 +102,12 @@ nonisolated extension PHPDefinition {
 			default: return PHPType()
 			}
 		}
-		if let known = PHPBuiltInValues.result(of: name, in: member.declaring) { return known }
+		if let known = PHPBuiltInValues.result(of: name, in: member.declaring) { return known.from(rows(of: node, name, receiver.written)) }
 		var templates = member.templates
 		if let generics = member.symbol.generics, member.symbol.type.hasTemplates {
 			templates.merge(solve(generics, in: node, templates: templates, before: use, depth: depth)) { $1 }
 		}
-		return member.symbol.type.replacing(templates, owner: member.owner).withoutTemplates.from(table: table(of: node, name, receiver.written))
-	}
-
-	/// The database table whose rows a call gives: `->table('users')`, `->related('orders.user_id')` or that of the receiver.
-	private func table(of node: Int, _ name: String, _ receiver: PHPType) -> String? {
-		guard tree.nodes[node].kind == .methodCall else { return nil }
-		guard ["ref", "related", "table"].contains(name.lowercased()) else { return receiver.tables.first }
-		let first = tree.child(node, .argumentList).flatMap { tree.children(of: $0).first }
-		return first.flatMap(key).map { String($0.prefix { $0 != "." }) }
+		return member.symbol.type.replacing(templates, owner: member.owner).withoutTemplates.from(rows(of: node, name, receiver.written))
 	}
 
 	mutating func callType(of node: Int, before use: Int, depth: Int) -> PHPType {
@@ -255,11 +247,11 @@ nonisolated extension PHPDefinition {
 			if part.kind == .array {
 				if let value = part.arguments.last { result.add(value) } else { for field in part.fields { result.add(field.type) } }
 			} else if part.kind == .named, !part.arguments.isEmpty {
-				result.add(iterated(part, depth: depth + 1).from(table: part.table))
+				result.add(iterated(part, depth: depth + 1).from(part.rows))
 			}
 		}
 		// `Selection|User[]` says it all by the array.
-		if result.isEmpty { for part in type.parts where part.kind == .named && part.arguments.isEmpty { result.add(iterated(part, depth: depth + 1).from(table: part.table)) } }
+		if result.isEmpty { for part in type.parts where part.kind == .named && part.arguments.isEmpty { result.add(iterated(part, depth: depth + 1).from(part.rows)) } }
 		return result
 	}
 
@@ -449,11 +441,13 @@ nonisolated enum PHPBuiltInValues {
 		"getparameters": "ReflectionParameter", "getproperties": "ReflectionProperty", "getreflectionconstants": "ReflectionClassConstant",
 		"gettraits": "ReflectionClass", "gettypes": "ReflectionNamedType",
 	]
+	private static let rows = ["nette\\database\\connection", "nette\\database\\context", "nette\\database\\explorer"]
 	private static let objects = ["domnodelist::item": "DOMElement", "domxpath::query": "DOMNodeList"]
 
 	static func result(of method: String, in type: String) -> PHPType? {
 		let method = method.lowercased(), type = type.lowercased()
 		if let one = objects[type + "::" + method] { return PHPType(classes: [one]) }
+		if method == "fetchall", rows.contains(type) { return PHPType(element: PHPType(classes: ["Nette\\Database\\Row"])) }
 		guard type.hasPrefix("reflection"), !type.contains("\\") else { return nil }
 		return arrays[method].map { PHPType(element: PHPType(classes: [$0])) }
 	}

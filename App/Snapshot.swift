@@ -73,8 +73,14 @@ extension AppDelegate {
 		}
 		if args.first == "--dump-menu" { // prints the menu bar (checks structure and localization)
 			for item in NSApp.mainMenu?.items ?? [] {
-				let sub = item.submenu?.items.map { $0.isSeparatorItem ? "—" : $0.title + ($0.keyEquivalent.isEmpty ? "" : " ⌘" + $0.keyEquivalent)
-					+ ($0.isAlternate ? " (alt)" : "") + ($0.isHidden ? " (hidden)" : "") } ?? []
+				let sub = (item.submenu?.items ?? []).map { (entry: NSMenuItem) -> String in
+					guard !entry.isSeparatorItem else { return "—" }
+					var text = entry.title
+					if !entry.keyEquivalent.isEmpty { text += " ⌘" + entry.keyEquivalent }
+					if entry.isAlternate { text += " (alt)" }
+					if entry.isHidden { text += " (hidden)" }
+					return text
+				}
 				print("\(item.submenu?.title ?? item.title): \(sub.joined(separator: " | "))")
 			}
 			NSApp.terminate(nil)
@@ -845,6 +851,7 @@ extension AppDelegate {
 						Task {
 							let list = await doc.project?.phpCompletion(for: doc.document)?(caret, rope)
 							print("offered at", caret, list?.items.prefix(8).map { $0.label + ($0.detail.map { " (\($0))" } ?? "") } ?? [], "named string", doc.editor.isInNamedString(caret))
+							print("described at", caret, await doc.project?.phpHover(for: doc.document)?(caret, rope)?.blocks ?? [])
 							done = true
 						}
 						while !done { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }

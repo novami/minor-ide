@@ -106,15 +106,24 @@ nonisolated struct LatteCode {
 
 	// MARK: Questions
 
-	static func definitions(at offset: Int, template: [UInt8], path: String, index: PHPIndex,
+	static func definitions(at offset: Int, template: [UInt8], path: String, index: PHPIndex, database: PHPDatabase? = nil,
 	                        unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPIndex.Declaration] {
 		let code = LatteCode(template: template, index: index, at: offset)
 		guard let place = code.offset(of: offset) else { return [] }
 		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(code.source))
 		finder.bound = code.bound
+		finder.database = database
 		// Nothing is declared by a template itself.
 		let found = finder.find(at: place).filter { $0.path != path }
 		return found.isEmpty ? code.local(at: offset, path: path) : found
+	}
+
+	/// The columns that the name at `offset` stands for.
+	static func rowMembers(at offset: Int, template: [UInt8], path: String, index: PHPIndex, database: PHPDatabase,
+	                       unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPDefinition.RowMember] {
+		let code = LatteCode(template: template, index: index, at: offset)
+		guard let place = code.offset(of: offset) else { return [] }
+		return PHPDefinition.rowMembers(at: place, source: code.source, path: path, index: index, database: database, bound: code.bound, unsaved: unsaved)
 	}
 
 	/// Where the variable at `offset` got the value or type it has there.
@@ -134,7 +143,7 @@ nonisolated struct LatteCode {
 
 	/// Members, variables, filters, and classes and functions written with their namespace,
 	/// as a template takes no `use`.
-	static func proposals(at offset: Int, template: [UInt8], path: String, index: PHPIndex,
+	static func proposals(at offset: Int, template: [UInt8], path: String, index: PHPIndex, database: PHPDatabase? = nil,
 	                      unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPProposals {
 		guard offset >= 0, offset <= template.count else { return PHPProposals() }
 		var template = template
@@ -157,7 +166,7 @@ nonisolated struct LatteCode {
 		}
 		guard let place = code.offset(of: offset) else { return PHPProposals() }
 		if before.last == UInt8(ascii: "$") || before.elementsEqual("->".utf8) || before.elementsEqual("::".utf8) {
-			var members = PHPCompletion.proposals(at: place, source: code.source, path: path, index: index, unsaved: unsaved)
+			var members = PHPCompletion.proposals(at: place, source: code.source, path: path, index: index, database: database, unsaved: unsaved)
 			members.items.removeAll { $0.importText != nil }
 			return members
 		}

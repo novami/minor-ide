@@ -7,6 +7,8 @@ final class SQLSchemaCache {
 	private var target: DatabaseTarget?
 	private var tables: [SchemaTable]?
 	private var columns: [String: [SchemaColumn]] = [:]
+	private var database: PHPDatabase?
+	private var reading: Task<Void, Never>?
 	/// Lives as long as the project, so the observer is never removed.
 	init() {
 		NotificationCenter.default.addObserver(forName: .databaseSchemaDidChange, object: nil, queue: .main) { [weak self] _ in
@@ -17,6 +19,25 @@ final class SQLSchemaCache {
 	private func clear() {
 		tables = nil
 		columns = [:]
+		database = nil
+		reading?.cancel()
+		reading = nil
+	}
+
+	/// All tables with their columns and keys, nil until they are read. The editor never waits for them.
+	func database(of target: DatabaseTarget, in session: any DatabaseSession) -> PHPDatabase? {
+		if self.target != target {
+			self.target = target
+			clear()
+		}
+		if reading == nil {
+			reading = Task { [weak self] in
+				// What cannot be read is not asked for again until the schema changes.
+				guard let found = try? await session.structures(), !Task.isCancelled else { return }
+				self?.database = PHPDatabase(found, dialect: target.dialect)
+			}
+		}
+		return database
 	}
 
 	func tables(of target: DatabaseTarget, in session: any DatabaseSession) async -> [SchemaTable] {
@@ -63,6 +84,13 @@ extension Project {
 		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis, let session = databases.openSession(for: target) else { return nil }
 		let schema = sqlSchema
 		return (await schema.tables(of: target, in: session), { [schema] table in await schema.columns(of: table, in: session) })
+	}
+
+	/// The tables of the chosen connection when it is open and the code uses `Nette\Database`.
+	var phpDatabase: PHPDatabase? {
+		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis, let session = databases.openSession(for: target),
+		      php?.index.declarations(of: "Nette\\Database\\Row", in: .type).isEmpty == false else { return nil }
+		return sqlSchema.database(of: target, in: session)
 	}
 
 	/// Names of the chosen connection and keywords in an SQL file.
@@ -126,8 +154,10 @@ extension Project {
 		if context.wantsService { return Self.list(await netteServices()?.services.filter(\.isNamed) ?? []) }
 		// Names of `Nette\Database` are written without quotes.
 		var found = context.keys.map { SQLCompletion.Proposal(label: $0, insertText: $0, detail: nil, kind: .column) }
+		found += context.related.map { .init(label: $0.name, insertText: $0.name, detail: $0.detail, kind: .table) }
 		if context.wantsTable, let schema = await openSchema() {
-			found += schema.tables.map { .init(label: $0.name, insertText: $0.name, detail: $0.isView ? "view" : nil, kind: .table) }
+			let related = Set(found.map(\.label))
+			found += schema.tables.filter { !related.contains($0.name) }.map { .init(label: $0.name, insertText: $0.name, detail: $0.isView ? "view" : nil, kind: .table) }
 		}
 		found += await columns(of: context.tables)
 		return list(found, escaping: nil)
@@ -138,7 +168,7 @@ extension Project {
 		guard !names.isEmpty, let schema = await openSchema() else { return [] }
 		var result: [SQLCompletion.Proposal] = []
 		for name in names {
-			guard let table = schema.tables.first(where: { $0.name.lowercased() == name.lowercased() }) else { continue }
+			guard let table = schema.tables.first(where: { $0.displayName.lowercased() == name.lowercased() || $0.name.lowercased() == name.lowercased() }) else { continue }
 			for column in await schema.columns(table) where !result.contains(where: { $0.label == column.name }) {
 				result.append(.init(label: column.name, insertText: column.name, detail: column.type.isEmpty ? table.name : table.name + " · " + column.type, kind: .column))
 			}
@@ -168,6 +198,8 @@ extension Project {
 			}
 		}
 		databases.onOpen.append(check)
+		// Read ahead, so the first question about a row has an answer.
+		databases.onOpen.append { [weak self] in _ = self?.phpDatabase }
 		NotificationCenter.default.addObserver(forName: .databaseSchemaDidChange, object: databases, queue: .main) { _ in
 			MainActor.assumeIsolated { check() }
 		}

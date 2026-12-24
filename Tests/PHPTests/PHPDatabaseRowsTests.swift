@@ -1,0 +1,142 @@
+import XCTest
+@testable import MinorIDE
+
+/// Rows of `Nette\Database` with the columns and keys of the open connection.
+final class PHPDatabaseRowsTests: XCTestCase {
+	private let library = """
+	<?php
+	namespace Nette\\Utils { class DateTime extends \\DateTime {} }
+	namespace { class DateTime { public function format(string $format): string {} } class DateInterval { public int $h; } }
+	namespace Nette\\Database {
+		class Row {}
+		class ResultSet implements \\Iterator { public function fetch(): ?Row {} /** @return Row[] */ public function fetchAll(): array {} public function current(): Row|false|null {} }
+		class Explorer {
+			public function table(string $table): Table\\Selection {}
+			public function query(string $sql, ...$params): ResultSet {}
+			public function fetch(string $sql, ...$params): ?Row {}
+			public function fetchAll(string $sql, ...$params): array {}
+		}
+	}
+	namespace Nette\\Database\\Table {
+		class ActiveRow { public function ref(string $key, ?string $column = null): ?self {} public function related(string $key): GroupedSelection {} }
+		/** @template T of ActiveRow
+		 * @implements \\Iterator<T> */
+		class Selection implements \\Iterator {
+			/** @return static<T> */ public function where($c): static {}
+			/** @return static<T> */ public function select($c): static {}
+			/** @return ?T */ public function fetch(): ?ActiveRow {}
+		}
+		class GroupedSelection extends Selection {}
+	}
+	namespace {
+		class Books {
+			public function __construct(private Nette\\Database\\Explorer $db) {}
+			public function find(int $id): ?Nette\\Database\\Row { return $this->db->fetch('SELECT id, created FROM books WHERE id = ?', $id); }
+			public function both(): Nette\\Database\\Row { $this->db->fetch('SELECT * FROM users'); return $this->db->fetch('SELECT * FROM books'); }
+		}
+	}
+	"""
+
+	private let database = {
+		func column(_ name: String, _ type: String = "int", key: Bool = false) -> SchemaColumn { SchemaColumn(name: name, type: type, notNull: key, primaryKey: key) }
+		func key(_ column: String, _ target: String) -> TableStructure.ForeignKey { .init(columns: [column], target: target, targetColumns: ["id"]) }
+		return PHPDatabase([
+			TableStructure(table: SchemaTable(name: "users"), columns: [column("id", key: true), column("name", "varchar(50)"), column("born", "date")]),
+			TableStructure(table: SchemaTable(name: "books"), columns: [
+				column("id", key: true), column("author_id"), column("translatorId"), column("created", "timestamp(6) with time zone"), column("length", "time"),
+			], keys: [key("author_id", "users"), key("translatorId", "users")]),
+			TableStructure(table: SchemaTable(name: "book_tags"), columns: [column("book_id")], keys: [key("book_id", "books")]),
+		], dialect: .mysql)
+	}()
+
+	private func index() -> PHPIndex {
+		let index = PHPIndex()
+		index.update("lib.php", source: Array(library.utf8))
+		return index
+	}
+
+	private func marked(_ code: String) -> (offset: Int, source: [UInt8]) {
+		var bytes = Array(("<?php function f(Nette\\Database\\Explorer $db, Books $books, Nette\\Database\\Table\\ActiveRow $row) { " + code + " }").utf8)
+		let offset = bytes.firstIndex(of: UInt8(ascii: "^")) ?? 0
+		bytes.remove(at: offset)
+		return (offset, bytes)
+	}
+
+	/// The names offered, those of whole tables as `table.*`.
+	private func offered(_ code: String, connected: Bool = true) -> [String] {
+		let (offset, source) = marked(code)
+		let found = PHPCompletion.proposals(at: offset, source: source, path: "main.php", index: index(), database: connected ? database : nil)
+		return found.tables.map { $0 + ".*" } + found.items.filter { $0.kind == .property || $0.label == "format" }.map(\.label)
+	}
+
+	func testTypesOfColumnsAndReferences() {
+		let cases: [(String, [String])] = [
+			("$db->table('books')->fetch()->created->^", ["format"]),
+			("$db->table('books')->fetch()['created']->^", ["format"]),
+			("$db->table('books')->fetch()->length->^", ["h"]),
+			("$db->table('books')->fetch()->author_id->^", []),
+			("$db->table('books')->fetch()->^", ["books.*", "author", "translator"]),
+			("$db->table('books')->fetch()->author->^", ["users.*"]),
+			("$db->table('books')->fetch()->author->born->^", ["format"]),
+			("foreach ($db->table('books') as $b) { $b->ref('translator')->^ }", ["users.*"]),
+			("$db->table('books')->fetch()->ref('users', 'author_id')->^", ["users.*"]),
+			("foreach ($db->table('users')->fetch()->related('book') as $b) { $b->^ }", ["books.*", "author", "translator"]),
+			("$db->table('books')->select('id, UPPER(name) AS title, author.born AS since')->fetch()->^", ["books.*", "id", "title", "since", "author", "translator"]),
+			// Nothing is known about where it is from.
+			("$row->created->^", []),
+		]
+		for (code, expected) in cases { XCTAssertEqual(offered(code), expected, code) }
+	}
+
+	func testRowsOfStatements() {
+		let cases: [(String, [String])] = [
+			("$db->fetch('SELECT * FROM books WHERE id = ?', 1)->^", ["books.*"]),
+			("$db->fetch('SELECT * FROM books')->created->^", ["format"]),
+			("foreach ($db->fetchAll('SELECT b.*, u.name AS author FROM books b JOIN users u ON u.id = b.author_id') as $b) { $b->^ }", ["books.*", "author"]),
+			("foreach ($db->query('SELECT u.born day, COUNT(*) total, MAX(id) FROM users u GROUP BY 1') as $r) { $r->^ }", ["day", "total"]),
+			("$db->query('SELECT u.born AS day FROM users u')->fetch()->day->^", ["format"]),
+			("$db->query('SELECT born FROM books JOIN users')->fetchAll()[0]->born->^", ["format"]),
+			("$db->fetch('SELECT NULL AS created, (SELECT born FROM users) AS x FROM books')->created->^", []),
+			("$db->fetch(\"SELECT id, {$x}name, created FROM {$x}books\")->^", ["id", "created"]),
+			("$books->find(1)->^", ["id", "created"]),
+			("$books->find(1)->created->^", ["format"]),
+			("$books->both()->^", []),
+			("$db->fetch('UPDATE books SET id = 1')->^", []),
+			// A row of a statement holds only values.
+			("$db->fetch('SELECT * FROM books')->author->^", []),
+		]
+		for (code, expected) in cases { XCTAssertEqual(offered(code), expected, code) }
+		XCTAssertEqual(offered("$db->fetch('SELECT id, name AS title FROM users')->^", connected: false), ["id", "title"])
+	}
+
+	func testDescriptionsOfColumns() {
+		func described(_ code: String) -> [String] {
+			let (offset, source) = marked(code)
+			let found = PHPDefinition.rowMembers(at: offset, source: source, path: "main.php", index: index(), database: database)
+			return PHPHover.markup(for: found)?.blocks.map { block in
+				switch block {
+				case .code(let text, _), .plain(let text), .markdown(let text): text
+				}
+			} ?? []
+		}
+		XCTAssertEqual(described("$db->table('users')->fetch()->na^me;"), ["name varchar(50)", "users"])
+		XCTAssertEqual(described("$db->table('users')->fetch()['i^d'];"), ["id int NOT NULL PRIMARY KEY", "users"])
+		XCTAssertEqual(described("$db->table('books')->fetch()->author_id^;"), ["author_id int", "books → users"])
+		XCTAssertEqual(described("$db->table('books')->fetch()->auth^or;"), ["author_id int", "books → users"])
+		XCTAssertEqual(described("$db->table('books')->fe^tch();"), [])
+	}
+
+	func testRelatedTablesAndTemplates() {
+		func related(_ code: String) -> [String] {
+			let (offset, source) = marked(code)
+			return PHPStringContext.find(at: offset, source: source, path: "main.php", index: index(), database: database)?.related.map(\.name) ?? []
+		}
+		XCTAssertEqual(related("$db->table('users')->fetch()->related('^');"), ["books.author_id", "books.translatorId"])
+		XCTAssertEqual(related("$db->table('books')->fetch()->related('^');"), ["book_tags"])
+		XCTAssertEqual(related("$db->table('books')->fetch()->ref('^');"), ["author", "translator"])
+
+		let template = Array("{varType Nette\\Database\\Table\\ActiveRow $row}{var $b = $row->ref('books', 'id')}{$b->created}".utf8)
+		let place = template.count - 3
+		XCTAssertEqual(LatteCode.rowMembers(at: place, template: template, path: "a.latte", index: index(), database: database).map(\.column.name), ["created"])
+	}
+}
