@@ -126,6 +126,14 @@ nonisolated struct LatteCode {
 		return PHPDefinition.rowMembers(at: place, source: code.source, path: path, index: index, database: database, bound: code.bound, unsaved: unsaved)
 	}
 
+	/// The table or column of a database that the name at `offset` stands for.
+	static func schemaName(at offset: Int, template: [UInt8], path: String, index: PHPIndex, database: PHPDatabase?, dialect: SQLStatements.Dialect,
+	                       unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> SQLCompletion.SchemaName? {
+		let code = LatteCode(template: template, index: index, at: offset)
+		guard let place = code.offset(of: offset) else { return nil }
+		return PHPDefinition.schemaName(at: place, source: code.source, path: path, index: index, database: database, dialect: dialect, bound: code.bound, unsaved: unsaved)
+	}
+
 	/// Where the variable at `offset` got the value or type it has there.
 	private func local(at offset: Int, path: String) -> [PHPIndex.Declaration] {
 		var start = min(offset, template.count)

@@ -24,6 +24,8 @@ nonisolated public struct PHPDefinition {
 	/// The tables of the open connection, for the columns of rows. Also only for completion and navigation.
 	var database: PHPDatabase?
 	private var traitUsers: [String: [(path: String, symbol: PHPSymbol)]] = [:]
+	/// Calls of the own methods in the file, by their lowercase names. Filled in on first use.
+	var ownCalls: [String: [Int]]?
 	/// Values being typed, a loop may lead from one back to itself.
 	var typing: Set<Int> = []
 	/// The parent of every node, filled in when the flow of variables is followed.

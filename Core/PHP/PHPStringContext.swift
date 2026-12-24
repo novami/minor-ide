@@ -64,11 +64,11 @@ nonisolated struct PHPStringContext: Sendable {
 		return finder.stringContext(token)
 	}
 
-	fileprivate static func takesColumns(_ method: String) -> Bool { columnMethods.contains(method) }
+	static func takesColumns(_ method: String) -> Bool { columnMethods.contains(method) }
 }
 
-nonisolated private extension PHPDefinition {
-	mutating func stringContext(_ token: Int) -> PHPStringContext? {
+nonisolated extension PHPDefinition {
+	fileprivate mutating func stringContext(_ token: Int) -> PHPStringContext? {
 		guard chain.count > 2, let node = chain.last, tree.nodes[node].kind == .literal else { return nil }
 		var result = PHPStringContext()
 		let parent = chain[chain.count - 2]

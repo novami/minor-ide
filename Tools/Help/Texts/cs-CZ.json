@@ -344,7 +344,7 @@
 		},
 		"php": {
 			"title": "SQL v kódu PHP",
-			"p1": "Příkazy SQL v řetězcích PHP se obarví. ⌘↩ spustí ten u kurzoru, na hodnoty proměnných a zástupných znaků se MinorIDE nejdřív zeptá. Když je připojení otevřené, psaní nabízí tabulky a sloupce a názvy, které databáze nezná, se podtrhnou. Co závisí na proměnné, se nekontroluje. U knihovny Nette Database se tabulky a sloupce nabízejí i v <code>table()</code>, <code>where()</code> a u vlastností řádku. Editor ví, co ve sloupcích je, i u řádků z <code>fetch('SELECT …')</code>: ukazatel nad sloupcem zobrazí jeho typ a klíč, datum nabídne své metody a <code>$book-&gt;author</code> sloupce tabulky, do které vede cizí klíč."
+			"p1": "Příkazy SQL v řetězcích PHP se obarví. ⌘↩ spustí ten u kurzoru, na hodnoty proměnných a zástupných znaků se MinorIDE nejdřív zeptá. Když je připojení otevřené, psaní nabízí tabulky a sloupce a názvy, které databáze nezná, se podtrhnou. Co závisí na proměnné, se nekontroluje. U knihovny Nette Database se tabulky a sloupce nabízejí i v <code>table()</code>, <code>where()</code> a u vlastností řádku. Editor ví, co ve sloupcích je, i u řádků z <code>fetch('SELECT …')</code>: ukazatel nad sloupcem zobrazí jeho typ a klíč, datum nabídne své metody a <code>$book-&gt;author</code> sloupce tabulky, do které vede cizí klíč. ⌘+klik na tabulku nebo sloupec v SQL, v takovém řetězci nebo u řádku je vybere v sekci Databáze."
 		}
 	},
 	"docker": {

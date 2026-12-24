@@ -10,6 +10,14 @@ nonisolated public struct PHPRowSource: Equatable, Sendable {
 		var table: String?
 	}
 
+	/// `$this->users->find()`: the method of the class, or of what its property holds.
+	struct Call: Equatable, Sendable {
+		var property: String?
+		var method: String
+	}
+
+	/// The rows are those of another method, which only the index tells.
+	var call: Call?
 	/// The tables all of whose columns are in a row.
 	var tables: [String] = []
 	/// Columns listed one by one.
@@ -18,6 +26,8 @@ nonisolated public struct PHPRowSource: Equatable, Sendable {
 	var read: [String] = []
 
 	init(table: String) { tables = [table] }
+
+	init(call: Call) { self.call = call }
 
 	/// What a SELECT gives, nil for anything else.
 	init?(statement sql: [UInt8]) {
@@ -260,7 +270,7 @@ nonisolated extension PHPDefinition {
 		guard let first = arguments.first else { return own }
 		switch name.lowercased() {
 		case "table":
-			return key(first).map { PHPRowSource(table: $0) }
+			return tree.constantText(first).map(PHPRowSource.init(table:))
 		case "ref":
 			guard let key = key(first) else { return nil }
 			// With a second argument the first one is the table.
@@ -287,23 +297,82 @@ nonisolated extension PHPDefinition {
 	/// The columns that the name at a place of `$row->name` or `$row['name']` stands for.
 	static func rowMembers(at offset: Int, source: [UInt8], path: String, index: PHPIndex, database: PHPDatabase,
 	                       bound: [String: [PHPIndex.Declaration]] = [:], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [RowMember] {
-		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(source))
+		guard let (found, token) = finder(at: offset, tree: PHPParser.parse(source), path: path, index: index, database: database, bound: bound, unsaved: unsaved) else { return [] }
+		var finder = found
+		return finder.rowMembers(before: token)
+	}
+
+	/// The table or column that the name at a place stands for: in a statement, a row or a string that `Nette\Database` reads.
+	static func schemaName(at offset: Int, source: [UInt8], path: String, index: PHPIndex, database: PHPDatabase?, dialect: SQLStatements.Dialect,
+	                       bound: [String: [PHPIndex.Declaration]] = [:], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> SQLCompletion.SchemaName? {
+		let tree = PHPParser.parse(source)
+		if let statement = PHPEmbeddedSQL.at(offset, in: tree) {
+			return SQLCompletion.schemaName(in: statement.sql, at: offset - statement.range.lowerBound, dialect: dialect)
+		}
+		guard let (found, token) = finder(at: offset, tree: tree, path: path, index: index, database: database, bound: bound, unsaved: unsaved) else { return nil }
+		var finder = found
+		if let member = finder.rowMembers(before: token).first {
+			if member.isReference { return member.target.map { .init(tables: [.init(written: $0)]) } }
+			return .init(tables: [.init(written: member.table)], column: member.column.name)
+		}
+		return finder.schemaName(inString: token, at: offset, source)
+	}
+
+	/// Ready to tell the types at the name at `offset`.
+	private static func finder(at offset: Int, tree: PHPSyntaxTree, path: String, index: PHPIndex, database: PHPDatabase?,
+	                           bound: [String: [PHPIndex.Declaration]], unsaved: @escaping (String) -> [UInt8]?) -> (PHPDefinition, token: Int)? {
+		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: tree)
 		finder.followsTraitUsers = true
 		finder.database = database
 		finder.bound = bound
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		let kinds: Set<PHPTokenKind> = [.ident, .name, .string]
 		func find(_ isAt: (PHPToken) -> Bool) -> Int? { finder.tree.tokens.firstIndex { kinds.contains($0.kind) && isAt($0) } }
-		guard let token = find({ Int($0.start) <= offset && offset < Int($0.end) }) ?? find({ Int($0.end) == offset }) else { return [] }
+		guard let token = find({ Int($0.start) <= offset && offset < Int($0.end) }) ?? find({ Int($0.end) == offset }) else { return nil }
 		finder.readScope(before: token)
 		finder.locate(token)
-		guard let node = finder.chain.last, finder.chain.count > 1 else { return [] }
-		let parent = finder.chain[finder.chain.count - 2], children = finder.tree.children(of: parent)
+		return (finder, token)
+	}
+
+	private mutating func rowMembers(before token: Int) -> [RowMember] {
+		guard let node = chain.last, chain.count > 1 else { return [] }
+		let parent = chain[chain.count - 2], children = tree.children(of: parent)
 		guard children.count > 1, children[1] == node else { return [] }
-		let isProperty = finder.tree.nodes[parent].kind == .propertyFetch
-		guard isProperty || finder.tree.nodes[parent].kind == .arrayAccess,
-		      let name = isProperty ? finder.tree.text(of: node) : finder.key(node) else { return [] }
-		return finder.rowMembers(name, of: finder.type(of: children[0], before: token))
+		let isProperty = tree.nodes[parent].kind == .propertyFetch
+		guard isProperty || tree.nodes[parent].kind == .arrayAccess, let name = isProperty ? tree.text(of: node) : key(node) else { return [] }
+		return rowMembers(name, of: type(of: children[0], before: token))
+	}
+
+	/// `table('users')`, `where('name', …)`, `insert(['name' => …])`.
+	private mutating func schemaName(inString token: Int, at offset: Int, _ source: [UInt8]) -> SQLCompletion.SchemaName? {
+		guard chain.count > 2, let node = chain.last, tree.nodes[node].kind == .literal else { return nil }
+		var list = chain[chain.count - 2], isKey = false
+		if tree.nodes[list].kind == .arrayElement, chain.count > 4, tree.children(of: list).first == node {
+			list = chain[chain.count - 4]
+			isKey = true
+		}
+		guard tree.nodes[list].kind == .argumentList, let at = chain.firstIndex(of: list), at > 0,
+		      let (method, receiver) = called(by: list, before: token) else { return nil }
+		let isFirst = tree.children(of: list).first == node
+		if !isKey, isFirst, ["table", "ref", "related"].contains(method) {
+			guard receiver.parts.contains(where: { $0.name.lowercased().hasPrefix("nette\\database\\") }) else { return nil }
+			return rows(of: chain[at - 1], method, receiver)?.tables.first.map { .init(tables: [.init(written: $0)]) }
+		}
+		guard isKey ? ["insert", "update", "where"].contains(method) : PHPStringContext.takesColumns(method) && (isFirst || method == "fetchpairs") else { return nil }
+		var start = offset, end = offset
+		while start > 0, PHPCompletion.isWord(source[start - 1]) { start -= 1 }
+		while end < source.count, PHPCompletion.isWord(source[end]) { end += 1 }
+		let database = database
+		func table(_ key: String) -> String { receiver.tables.lazy.compactMap { database?.reference(key, from: $0)?.table }.first ?? key }
+		let name = String(decoding: source[start..<end], as: UTF8.self)
+		guard !name.isEmpty else { return nil }
+		let dot = UInt8(ascii: ".")
+		// `author.born` is a column of the table that `author_id` refers to.
+		if end < source.count, source[end] == dot { return .init(tables: [.init(written: table(name))]) }
+		guard start > 0, source[start - 1] == dot else { return .init(tables: receiver.tables.map { .init(written: $0) }, column: name) }
+		var before = start - 1
+		while before > 0, PHPCompletion.isWord(source[before - 1]) { before -= 1 }
+		return .init(tables: [.init(written: table(String(decoding: source[before..<(start - 1)], as: UTF8.self)))], column: name)
 	}
 }
 

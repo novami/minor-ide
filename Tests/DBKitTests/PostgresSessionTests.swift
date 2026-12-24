@@ -107,6 +107,7 @@ final class PostgresSessionTests: XCTestCase {
 		let session = try await PostgresSession.open(options(), writable: true)
 		defer { session.close() }
 		try await TableDiagramTests.check(session)
+		try await PHPDatabaseRowsTests.check(session, .postgresql, moment: "TIMESTAMP WITH TIME ZONE")
 	}
 
 	func testCancelStopsTheStatementOnly() async throws {

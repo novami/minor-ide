@@ -94,6 +94,7 @@ final class MySQLSessionTests: XCTestCase {
 		let session = try await MySQLSession.open(options(), writable: true)
 		defer { session.close() }
 		try await TableDiagramTests.check(session)
+		try await PHPDatabaseRowsTests.check(session, .mysql, moment: "DATETIME")
 	}
 
 	func testCancelStopsTheStatementOnly() async throws {

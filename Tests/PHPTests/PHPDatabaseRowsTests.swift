@@ -29,6 +29,7 @@ final class PHPDatabaseRowsTests: XCTestCase {
 		class GroupedSelection extends Selection {}
 	}
 	namespace {
+		function array_map(?callable $callback, array $array, array ...$arrays): array {}
 		class Books {
 			public function __construct(private Nette\\Database\\Explorer $db) {}
 			public function find(int $id): ?Nette\\Database\\Row { return $this->db->fetch('SELECT id, created FROM books WHERE id = ?', $id); }
@@ -63,10 +64,34 @@ final class PHPDatabaseRowsTests: XCTestCase {
 	}
 
 	/// The names offered, those of whole tables as `table.*`.
-	private func offered(_ code: String, connected: Bool = true) -> [String] {
+	private func offered(_ code: String, _ other: PHPDatabase? = nil, connected: Bool = true) -> [String] {
 		let (offset, source) = marked(code)
-		let found = PHPCompletion.proposals(at: offset, source: source, path: "main.php", index: index(), database: connected ? database : nil)
+		let found = PHPCompletion.proposals(at: offset, source: source, path: "main.php", index: index(), database: connected ? other ?? database : nil)
 		return found.tables.map { $0 + ".*" } + found.items.filter { $0.kind == .property || $0.label == "format" }.map(\.label)
+	}
+
+	/// What a running server says about its tables, the same for each database.
+	static func check(_ session: any DatabaseSession, _ dialect: SQLStatements.Dialect, moment: String) async throws {
+		let drop = "DROP TABLE IF EXISTS r_books; DROP TABLE IF EXISTS r_users;"
+		_ = try await session.run(drop, limit: 1)
+		_ = try await session.run("""
+		CREATE TABLE r_users (id INTEGER NOT NULL PRIMARY KEY, name VARCHAR(20) NOT NULL, born DATE, seen \(moment), changed TIMESTAMP(6) NULL, opens TIME);
+		CREATE TABLE r_books (id INTEGER NOT NULL PRIMARY KEY, author_id INTEGER NOT NULL, FOREIGN KEY (author_id) REFERENCES r_users (id));
+		""", limit: 1)
+		let database = try await PHPDatabase(session.structures(), dialect: dialect)
+		let classes = ["id", "name", "born", "seen", "changed", "opens"].map { name in
+			database.column(name, of: "r_users").map { database.valueClass(of: $0) ?? "" } ?? "missing"
+		}
+		let date = "Nette\\Utils\\DateTime"
+		XCTAssertEqual(classes, ["", "", date, date, date, dialect == .mysql ? "DateInterval" : date])
+		XCTAssertEqual(database.references(from: "r_books").map(\.name), ["author"])
+		XCTAssertEqual(database.references(from: "r_books").map(\.table), ["r_users"])
+		XCTAssertEqual(database.related(to: "r_users").map(\.name), ["r_books"])
+
+		let test = PHPDatabaseRowsTests()
+		XCTAssertEqual(test.offered("$db->table('r_books')->fetch()->author->seen->^", database), ["format"])
+		XCTAssertEqual(test.offered("$db->fetch('SELECT u.changed AS last FROM r_books b JOIN r_users u ON u.id = b.author_id')->last->^", database), ["format"])
+		_ = try await session.run(drop, limit: 1)
 	}
 
 	func testTypesOfColumnsAndReferences() {
@@ -100,13 +125,55 @@ final class PHPDatabaseRowsTests: XCTestCase {
 			("$db->fetch(\"SELECT id, {$x}name, created FROM {$x}books\")->^", ["id", "created"]),
 			("$books->find(1)->^", ["id", "created"]),
 			("$books->find(1)->created->^", ["format"]),
-			("$books->both()->^", []),
+			("$books->both()->^", ["books.*"]),
 			("$db->fetch('UPDATE books SET id = 1')->^", []),
 			// A row of a statement holds only values.
 			("$db->fetch('SELECT * FROM books')->author->^", []),
 		]
 		for (code, expected) in cases { XCTAssertEqual(offered(code), expected, code) }
 		XCTAssertEqual(offered("$db->fetch('SELECT id, name AS title FROM users')->^", connected: false), ["id", "title"])
+	}
+
+	func testRowsOfOtherMethodsAndParameters() {
+		let source = """
+		<?php
+		use Nette\\Database\\Table\\ActiveRow;
+		class Store {
+			private const Table = 'users';
+			public function __construct(private Nette\\Database\\Explorer $db, private Cache $cache) {}
+			public function find(int $id): ?ActiveRow { return $this->cache->load($id, function () use ($id): ?ActiveRow { return $this->db->table('books')->fetch() ?: null; }); }
+			public function user(): ActiveRow { return $this->db->table(self::Table)->fetch(); }
+			/** @return ActiveRow[] */ public function all(): array { $all = []; foreach ($this->db->table('users') as $row) { $all[$row->id][] = $row; } return $all; }
+			public function one(int $id): ?ActiveRow { return $this->all()[$id] ?? null; }
+			public function either(bool $a): ActiveRow { if ($a) { return $this->db->table('users')->fetch(); } return $this->db->table('books')->fetch(); }
+			public function loop(): ActiveRow { return $this->loop(); }
+			public function fetch(int $id): ActiveRow { return $this->user(); }
+			public function fetched(): ActiveRow { return $this->fetch(1); }
+		}
+		class Shop {
+			public function __construct(private Store $store) {}
+			public function require(int $id): ActiveRow { $book = $this->store->find($id); if (!$book) { throw new Exception; } return $book; }
+			public function show() { $this->draw(1, $this->require(1)); $this->draw(row: $this->store->user(), size: 2); }
+			private function draw(int $size, ActiveRow $row) { $row->^A; }
+			private function other(ActiveRow $row) { $row->^B; }
+			public function test() { CODE }
+		}
+		"""
+		func tables(_ code: String, at mark: String = "^C") -> [String] {
+			var text = source.replacingOccurrences(of: "CODE", with: code + "->^C;")
+			let offset = text.range(of: mark).map { text[..<$0.lowerBound].replacingOccurrences(of: "^A", with: "").replacingOccurrences(of: "^B", with: "").utf8.count } ?? 0
+			for one in ["^A", "^B", "^C"] { text = text.replacingOccurrences(of: one, with: "") }
+			return PHPCompletion.proposals(at: offset, source: Array(text.utf8), path: "main.php", index: index(), database: database).tables
+		}
+		let cases = [
+			"$this->store->find(1)": ["books"], "$this->store->user()": ["users"], "$this->store->all()[1]": ["users"], "$this->store->one(1)": ["users"],
+			"$this->require(1)": ["books"], "$this->store->either(true)": [], "$this->store->loop()": [], "$this->store->fetched()": ["users"],
+			"array_map(fn(ActiveRow $r) => $r, $this->store->all())[0]": ["users"],
+		]
+		for (code, expected) in cases { XCTAssertEqual(tables(code), expected, code) }
+		// What the calls in the file give to the parameter.
+		XCTAssertEqual(tables("$x", at: "^A").sorted(), ["books", "users"])
+		XCTAssertEqual(tables("$x", at: "^B"), [])
 	}
 
 	func testDescriptionsOfColumns() {
@@ -124,6 +191,41 @@ final class PHPDatabaseRowsTests: XCTestCase {
 		XCTAssertEqual(described("$db->table('books')->fetch()->author_id^;"), ["author_id int", "books → users"])
 		XCTAssertEqual(described("$db->table('books')->fetch()->auth^or;"), ["author_id int", "books → users"])
 		XCTAssertEqual(described("$db->table('books')->fe^tch();"), [])
+	}
+
+	func testNamesLeadToTheDatabase() {
+		func place(_ code: String) -> String? {
+			let (offset, source) = marked(code)
+			let found = PHPDefinition.schemaName(at: offset, source: source, path: "main.php", index: index(), database: database, dialect: .mysql)
+			return found.map { $0.tables.map(\.name).joined(separator: ",") + ($0.column.map { "." + $0 } ?? "") }
+		}
+		let cases: [(String, String?)] = [
+			("$db->table('us^ers');", "users"),
+			("$db->table('books')->fetch()->author_^id;", "books.author_id"),
+			("$db->table('books')->fetch()->auth^or;", "users"),
+			("$db->table('books')->fetch()->ref('auth^or');", "users"),
+			("$db->table('users')->fetch()->related('book_^tags');", "book_tags"),
+			("$db->table('books')->where('id > ? AND crea^ted < ?', 1, 2);", "books.created"),
+			("$db->table('books')->where('author.bo^rn', 1);", "users.born"),
+			("$db->table('books')->where('auth^or.born', 1);", "users"),
+			("$db->table('books')->where(['crea^ted' => 1]);", "books.created"),
+			("$db->table('books')->where(['created' => 'i^d']);", nil),
+			("$db->fetch('SELECT b.crea^ted FROM books b');", "books.created"),
+			("$db->fetch('SELECT ^b.created FROM books b');", "books"),
+			("$db->fetch('SELECT created FROM boo^ks');", "books"),
+			("strlen('us^ers');", nil),
+		]
+		for (code, expected) in cases { XCTAssertEqual(place(code), expected, code) }
+	}
+
+	/// Generated code may give many variables to each other, which are read only for a while.
+	func testManyVariablesGivenToEachOther() {
+		let names = (0..<14).map { "$v\($0)" }
+		let body = names.map { to in names.map { "\(to) = \($0);" }.joined() }.joined()
+		let source = "<?php class A { function all(): Nette\\Database\\Table\\ActiveRow { \(body) return $v0; } }"
+		let start = ContinuousClock.now
+		_ = PHPSymbolCollector.symbols(in: PHPParser.parse(Array(source.utf8)))
+		XCTAssertLessThan(ContinuousClock.now - start, .seconds(2))
 	}
 
 	func testRelatedTablesAndTemplates() {

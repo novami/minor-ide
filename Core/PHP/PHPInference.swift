@@ -8,7 +8,7 @@ nonisolated extension PHPDefinition {
 	/// Elements of one array literal looked at.
 	private static let maxElements = 50
 	/// How much of the budget a value brought back by a loop takes, loops in loops branch quickly.
-	private static let loopCost = 5
+	static let loopCost = 5
 	static let functionKinds: Set<PHPNodeKind> = [.function, .method, .closure, .arrowFunction]
 
 	/// The type of the expression `node`, for a read at the token `use`.
