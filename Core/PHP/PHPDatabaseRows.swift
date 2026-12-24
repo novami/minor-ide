@@ -311,11 +311,16 @@ nonisolated extension PHPDefinition {
 		}
 		guard let (found, token) = prepared(at: offset, tree: tree, path: path, index: index, database: database, bound: bound, unsaved: unsaved) else { return nil }
 		var finder = found
-		if let member = finder.rowMembers(before: token).first {
+		return finder.schemaName(before: token, at: offset)
+	}
+
+	/// The same for the name at a located token outside of statements.
+	mutating func schemaName(before token: Int, at offset: Int) -> SQLCompletion.SchemaName? {
+		if let member = rowMembers(before: token).first {
 			if member.isReference { return member.target.map { .init(tables: [.init(written: $0)]) } }
 			return .init(tables: [.init(written: member.table)], column: member.column.name)
 		}
-		return finder.schemaName(inString: token, at: offset, source)
+		return schemaName(inString: token, at: offset)
 	}
 
 	/// Ready to tell the types at the name at `offset`.
@@ -344,7 +349,8 @@ nonisolated extension PHPDefinition {
 	}
 
 	/// `table('users')`, `where('name', …)`, `insert(['name' => …])`.
-	private mutating func schemaName(inString token: Int, at offset: Int, _ source: [UInt8]) -> SQLCompletion.SchemaName? {
+	private mutating func schemaName(inString token: Int, at offset: Int) -> SQLCompletion.SchemaName? {
+		let source = tree.source
 		guard chain.count > 2, let node = chain.last, tree.nodes[node].kind == .literal else { return nil }
 		var list = chain[chain.count - 2], isKey = false
 		if tree.nodes[list].kind == .arrayElement, chain.count > 4, tree.children(of: list).first == node {

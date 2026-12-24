@@ -364,6 +364,20 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		}
 	}
 
+	/// The table of a row, or that of its column.
+	private var clickedName: (table: SchemaTable, column: String?)? {
+		if let item = clicked as? TableItem { return item.table.reference == nil ? (item.table, nil) : nil }
+		guard let item = clicked as? ColumnItem, let table = outline.parent(forItem: outline.parent(forItem: item)) as? TableItem else { return nil }
+		return (table.table, item.column.name)
+	}
+
+	@objc private func findUsages(_ sender: Any?) {
+		guard let (table, column) = clickedName, let target = opened, let window = view.window?.delegate as? DocumentWindow else { return }
+		window.showUsages(column.map { table.displayName + "." + $0 } ?? table.displayName) { [weak project] in
+			await project?.schemaUsages(of: table, column: column, in: target)
+		}
+	}
+
 	@objc private func copyName(_ sender: Any?) {
 		let name = (clicked as? FolderItem)?.folder.path ?? (clicked as? TableItem)?.table.displayName ?? (clicked as? ColumnItem)?.column.name
 			?? (clicked as? ObjectItem)?.object.name
@@ -377,6 +391,9 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		guard clicked != nil else { return }
 		if clicked is TableItem {
 			menu.addItem(withTitle: Strings.database.showData, action: #selector(showData(_:)), keyEquivalent: "").target = self
+		}
+		if clickedName != nil {
+			menu.addItem(withTitle: Strings.menu.findUsages, action: #selector(findUsages(_:)), keyEquivalent: "").target = self
 		}
 		menu.addItem(withTitle: Strings.database.copyName, action: #selector(copyName(_:)), keyEquivalent: "").target = self
 		MenuIcons.apply(to: menu)

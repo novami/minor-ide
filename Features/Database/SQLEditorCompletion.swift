@@ -80,7 +80,7 @@ extension Project {
 	}
 
 	/// The tables of the chosen connection and what reads their columns, nil unless it is open.
-	func openSchema() async -> (tables: [SchemaTable], columns: (SchemaTable) async -> [SchemaColumn])? {
+	func openSchema() async -> (tables: [SchemaTable], columns: @MainActor @Sendable (SchemaTable) async -> [SchemaColumn])? {
 		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis, let session = databases.openSession(for: target) else { return nil }
 		let schema = sqlSchema
 		return (await schema.tables(of: target, in: session), { [schema] table in await schema.columns(of: table, in: session) })
@@ -125,7 +125,8 @@ extension Project {
 		let dialect = chosenDatabase?.dialect ?? .sqlite
 		guard let analysis = SQLCompletion.analyze(sql, caret: caret, dialect: dialect) else { return CompletionList(.null) }
 		let schema = await openSchema()
-		let found = await SQLCompletion.proposals(for: analysis, tables: schema?.tables ?? [], dialect: dialect, columns: schema?.columns ?? { _ in [] })
+		let columns: @MainActor @Sendable (SchemaTable) async -> [SchemaColumn] = { await schema?.columns($0) ?? [] }
+		let found = await SQLCompletion.proposals(for: analysis, tables: schema?.tables ?? [], dialect: dialect, columns: columns)
 		return list(found, escaping: quote)
 	}
 
@@ -194,15 +195,7 @@ extension Project {
 
 	private func unknownNames(in statements: [(start: Int, sql: [UInt8])]) async -> [SQLCheck.Problem] {
 		guard !statements.isEmpty, let schema = await openSchema(), let target = chosenDatabase else { return [] }
-		let created = Set(statements.flatMap { SQLCheck.created(in: $0.sql) })
-		var result: [SQLCheck.Problem] = []
-		for statement in statements {
-			for var problem in await SQLCheck.problems(in: statement.sql, tables: schema.tables, created: created, dialect: target.dialect, columns: schema.columns) {
-				problem.range = problem.range.lowerBound + statement.start..<problem.range.upperBound + statement.start
-				result.append(problem)
-			}
-		}
-		return result
+		return await SQLCheck.problems(inAll: statements, tables: schema.tables, dialect: target.dialect, columns: schema.columns)
 	}
 
 	/// Checks the statements of open files again after the connection or its schema changed.

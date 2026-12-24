@@ -99,6 +99,14 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		}
 	}
 
+	/// Gives the PHP files and templates of the project itself, and its SQL files.
+	func filesNamingTables(_ body: @escaping @Sendable (_ code: [String], _ sql: [String]) -> Void) {
+		whenIdle { [self] in
+			let files = paths.trackedFiles().filter { !isInstalled($0) }.sorted()
+			body(files.filter { isOwn($0) || PHPReading.isLatte($0) }, files.filter { $0.lowercased().hasSuffix(".sql") })
+		}
+	}
+
 	private var isStopped: Bool { lock.withLock { stopped } }
 
 	/// Reads the manifests again, parses new and modified files and forgets the rest.
