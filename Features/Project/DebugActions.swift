@@ -103,7 +103,7 @@ extension DocumentWindow {
 		                  hidden: store.isPrivate(target.directory)))
 	}
 
-	private func debug(_ target: DebugTarget) {
+	func debug(_ target: DebugTarget) {
 		guard let project, project.isTrusted, saveBeforeRun(project) else { return }
 		showDebugger()
 		project.debugger.start(target)

@@ -102,7 +102,8 @@
 			"title": "Wiele kursorów i zaznaczeń",
 			"li1": "Kliknięcie z ⌥ dodaje kursor. Przeciągnięcie z ⌥ zaznacza kolumnę.",
 			"li2": "<b>Edycja › Zaznacz następne wystąpienie</b> (⌃G) dodaje następne dopasowanie zaznaczenia. ⌃⌘G zaznacza wszystkie.",
-			"li3": "Esc wraca do jednego kursora."
+			"li3": "Esc wraca do jednego kursora.",
+			"li4": "<b>Edycja › Rozszerz zaznaczenie</b> (⌥↑) zaznacza po kolei słowo, ciąg znaków, zawartość nawiasów, instrukcję i blok wokół kursora. <b>Zawęź zaznaczenie</b> (⌥↓) wraca. <b>Edycja › Wklej z historii…</b> (⇧⌘V) pokazuje teksty skopiowane od uruchomienia aplikacji, zostają tylko w pamięci."
 		},
 		"lines": {
 			"title": "Wiersze",
@@ -114,7 +115,8 @@
 		},
 		"codeTemplates": {
 			"title": "Szablony kodu",
-			"p1": "<b>Kod › Szablony kodu…</b> przechowuje własne fragmenty kodu. Wpisz nazwę szablonu w edytorze i naciśnij Return lub Tab. Tab przechodzi potem przez miejsca <code>$1</code>, <code>$2</code> lub <code>$&#123;1:tekst&#125;</code> i kończy na <code>$0</code>. Znak <code>$</code> bez numeru to zwykły kod. Z kodu zaznaczonego w edytorze powstaje nowy szablon. Szablony są zapisywane w <code>settings.json</code>."
+			"p1": "<b>Kod › Szablony kodu…</b> przechowuje własne fragmenty kodu. Wpisz nazwę szablonu w edytorze i naciśnij Return lub Tab. Tab przechodzi potem przez miejsca <code>$1</code>, <code>$2</code> lub <code>$&#123;1:tekst&#125;</code> i kończy na <code>$0</code>. Znak <code>$</code> bez numeru to zwykły kod. Z kodu zaznaczonego w edytorze powstaje nowy szablon. Szablony są zapisywane w <code>settings.json</code>.",
+			"p2": "<b>Kod › Otocz…</b> (⌥⌘T) otacza zaznaczone wiersze warunkiem, pętlą lub <code>try</code>. W PHP kropka za wyrażeniem podpowiada zbudowane z niego instrukcje, na przykład <code>$items.foreach</code> albo <code>$user.if</code>. Return po <code>/**</code> nad funkcją PHP uzupełnia komentarz dokumentacyjny."
 		},
 		"codeFolding": {
 			"title": "Zwijanie kodu",
@@ -143,6 +145,14 @@
 		"syntaxColouring": {
 			"title": "Kolorowanie składni",
 			"p1": "Go, PHP, Latte, NEON, SQL, JSON, JavaScript i TypeScript, CSS i SCSS, HTML, XML i SVG, YAML, skrypty powłoki, Dockerfile, Makefile, .env i Markdown. Kolory podążają za trybem jasnym i ciemnym."
+		},
+		"hints": {
+			"title": "Podpowiedzi w kodzie",
+			"p1": "Przed wartościami w wywołaniach stoi nazwa parametru, a za zmienną typ, który dostała z wywołania. Nie ma ich w pliku. <b>Widok › Pokaż podpowiedzi w kodzie</b> je ukrywa."
+		},
+		"preview": {
+			"title": "Markdown i pliki robocze",
+			"p1": "<b>Widok › Podgląd Markdown</b> pokazuje plik Markdown jako stronę i odświeża ją podczas pisania. <b>Plik › Pliki robocze</b> służą do prób poza projektem, te w PHP i Go można też uruchomić."
 		}
 	},
 	"find": {
@@ -203,8 +213,10 @@
 		"h1": "Uruchamianie i debugowanie",
 		"running": {
 			"title": "Uruchamianie programu lub testów",
-			"p1": "Wszystko na tej stronie wymaga zaufanego projektu. <b>Uruchom › Uruchom plik</b> (⌃R) uruchamia otwarty plik PHP lub pakiet Go w karcie terminala. <b>Uruchom testy</b> (⌘U) uruchamia wszystkie testy projektu (<code>go test</code>, PHPUnit, Nette Tester), a <b>Testuj ten plik</b> (⌃⇧R) testy otwartego pliku. Nieudane testy wymienia sekcja <b>Testy</b> w dolnym panelu. <b>Uruchom ponownie</b> (⌃⌥R) powtarza ostatnie uruchomienie.",
-			"p2": "<b>Uruchom › Uruchom testy z pokryciem</b> sprawdza też, które wiersze wykonują testy. Wąski zielony pasek obok tekstu oznacza wykonany wiersz, szeroki czerwony wiersz, do którego nie dotarł żaden test. Sekcja <b>Testy</b> pokazuje pliki od najmniej pokrytych. PHP potrzebuje do tego rozszerzenia PCOV lub Xdebug, a PHPUnit folderów ze źródłami w swojej konfiguracji. <b>Ukryj pokrycie</b> usuwa znaczniki."
+			"p1": "Wszystko na tej stronie wymaga zaufanego projektu. <b>Uruchom › Uruchom plik</b> (⌃R) uruchamia otwarty plik PHP lub pakiet Go w karcie terminala. <b>Uruchom testy</b> (⌘U) uruchamia wszystkie testy projektu (<code>go test</code>, PHPUnit, Nette Tester), także modułów Go w jego folderach, a <b>Testuj ten plik</b> (⌃⇧R) testy otwartego pliku. Nieudane testy wymienia sekcja <b>Testy</b> w dolnym panelu. <b>Uruchom ponownie</b> (⌃⌥R) powtarza ostatnie uruchomienie.",
+			"p2": "<b>Uruchom › Uruchom testy z pokryciem</b> sprawdza też, które wiersze wykonują testy. Wąski zielony pasek obok tekstu oznacza wykonany wiersz, szeroki czerwony wiersz, do którego nie dotarł żaden test. Sekcja <b>Testy</b> pokazuje pliki od najmniej pokrytych. PHP potrzebuje do tego rozszerzenia PCOV lub Xdebug, a PHPUnit folderów ze źródłami w swojej konfiguracji. <b>Ukryj pokrycie</b> usuwa znaczniki.",
+			"p3": "Strzałka obok numeru wiersza uruchamia lub debuguje jeden test, <b>Uruchom › Uruchom test przy kursorze</b> ten przy kursorze. <b>Uruchom ponownie nieudane testy</b> uruchamia tylko te, które się nie powiodły. <b>Nawigacja › Przejdź do testu lub testowanego kodu</b> przechodzi między klasą a jej testem.",
+			"p4": "<b>Uruchom › Profiluj plik</b> uruchamia plik PHP z Xdebugiem albo testy i benchmarki pakietu Go i pokazuje funkcje według czasu. Dwukrotne kliknięcie otwiera funkcję."
 		},
 		"configurations": {
 			"title": "Konfiguracje uruchamiania",
@@ -213,7 +225,8 @@
 		},
 		"debuggingGo": {
 			"title": "Debugowanie Go",
-			"p1": "W zaufanym projekcie <b>Uruchom › Debuguj plik</b> (⌃D) buduje pakiet pliku Go za pomocą Delve i go uruchamia. <b>Debuguj testy tego pakietu</b> (⌃⇧D) robi to samo z jego testami. Kliknij numer wiersza lub wybierz <b>Przełącz punkt przerwania</b> (⌘F8), aby się tam zatrzymać. Sekcja <b>Debugowanie</b> dolnego panelu wykonuje program krok po kroku i pokazuje ramki, zmienne i wyjście. Program nie otrzymuje wejścia z klawiatury. Delve instaluje się poleceniem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, przy pierwszym użyciu macOS może poprosić o zgodę."
+			"p1": "W zaufanym projekcie <b>Uruchom › Debuguj plik</b> (⌃D) buduje pakiet pliku Go za pomocą Delve i go uruchamia. <b>Debuguj testy tego pakietu</b> (⌃⇧D) robi to samo z jego testami. Kliknij numer wiersza lub wybierz <b>Przełącz punkt przerwania</b> (⌘F8), aby się tam zatrzymać. Sekcja <b>Debugowanie</b> dolnego panelu wykonuje program krok po kroku i pokazuje ramki, zmienne i wyjście. Program nie otrzymuje wejścia z klawiatury. Delve instaluje się poleceniem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, przy pierwszym użyciu macOS może poprosić o zgodę.",
+			"p2": "<b>Uruchom › Wypisz w punkcie przerwania…</b> zamiast zatrzymywać wypisuje tekst z wartościami w nawiasach klamrowych, w Go i w PHP."
 		},
 		"debuggingPHP": {
 			"title": "Debugowanie PHP z Xdebugiem",
@@ -239,8 +252,16 @@
 		},
 		"hierarchy": {
 			"title": "Hierarchia wywołań i typów",
-			"p1": "Umieść kursor w funkcji lub metodzie PHP i wybierz <b>Nawigacja › Hierarchia wywołań</b> (⌃⌥H). Sekcja <b>Hierarchia</b> w dolnym panelu pokaże <b>Wywołujący</b> i <b>Wywoływane</b>. Rozwiń wiersz, aby zejść poziom niżej, kliknij dwukrotnie, aby otworzyć miejsce. Wywołanie oznaczone <i>niepewne</i> ma tę samą nazwę, ale jego typ nie jest znany.",
-			"p2": "<b>Nawigacja › Hierarchia typów</b> (⌃H) pokazuje w tej samej sekcji przodków i potomków klasy, interfejsu lub traitu PHP."
+			"p1": "Umieść kursor w funkcji lub metodzie PHP albo Go i wybierz <b>Nawigacja › Hierarchia wywołań</b> (⌃⌥H). Sekcja <b>Hierarchia</b> w dolnym panelu pokaże <b>Wywołujący</b> i <b>Wywoływane</b>. Rozwiń wiersz, aby zejść poziom niżej, kliknij dwukrotnie, aby otworzyć miejsce. Wywołanie oznaczone <i>niepewne</i> ma tę samą nazwę, ale jego typ nie jest znany.",
+			"p2": "<b>Nawigacja › Hierarchia typów</b> (⌃H) pokazuje w tej samej sekcji przodków i potomków klasy, interfejsu lub traitu PHP. Dla typu Go pokazuje interfejsy, które spełnia, i typy, które go spełniają."
+		},
+		"checks": {
+			"title": "Kontrole kodu",
+			"p1": "W PHP zgłaszane są nieznane klasy, funkcje, metody i właściwości, zła liczba argumentów, zmienne, których nikt nie odczytuje, i nieużywane prywatne składowe. To, co nie jest pewne, nie jest zgłaszane. W Go problemy zgłasza gopls, a w projekcie z konfiguracją także golangci-lint, cały projekt sprawdza <b>Kod › Analizuj projekt za pomocą golangci-lint</b>. W YAML i JSON sprawdzana jest składnia, w plikach Compose, GitHub Actions i composer.json także klucze i wartości."
+		},
+		"types": {
+			"title": "Typy i usługi w PHP",
+			"p1": "Typ wartości pochodzi z kodu i z komentarzy: <code>Selection&lt;User&gt;</code>, <code>class-string&lt;T&gt;</code>, klucze tablic <code>array&#123;user: User&#125;</code> i parametry wywołań zwrotnych. <b>Nawigacja › Usługi Nette…</b> wyświetla usługi aplikacji Nette i przechodzi do miejsca, gdzie są zapisane. Przejście do definicji działa też z <code>@nazwy</code> w NEON. Według kontenera, który aplikacja skompilowała w <code>temp/cache</code>, przy konstruktorach zgłaszany jest typ bez usługi lub z kilkoma usługami."
 		}
 	},
 	"git": {
@@ -270,6 +291,10 @@
 		"blame": {
 			"title": "Historia i blame",
 			"p1": "<b>Git › Historia…</b> pokazuje commity otwartego pliku, a <b>Blame</b> w tym oknie plik z wybranego commita. <b>Git › Blame…</b> pokazuje, kto ostatnio zmienił każdy wiersz. Aby zobaczyć, co było w wierszu wcześniej, kliknij go prawym przyciskiem i wybierz <b>Blame przed tym commitem</b>, <b>Wstecz</b> wraca."
+		},
+		"github": {
+			"title": "GitHub i drzewa robocze",
+			"p1": "<b>Git › Pull requesty…</b> pokazuje otwarte pull requesty z opisem, zmianami i kontrolami i przełącza na ich gałąź. Potrzebuje narzędzia <code>gh</code> zalogowanego poleceniem <code>gh auth login</code>. <b>Git › Drzewa robocze…</b> zarządza kolejnymi kopiami roboczymi repozytorium, każdą z inną gałęzią."
 		}
 	},
 	"servers": {
@@ -308,6 +333,10 @@
 		"rows": {
 			"title": "Edycja wierszy",
 			"p1": "Dwukrotne kliknięcie tabeli w prawym panelu pokaże jej dane. Tabelę z kluczem głównym można edytować wprost w siatce. Zmiany czekają na <b>Zastosuj zmiany</b>: najpierw zobaczysz SQL, a potem wykona się on w jednej transakcji."
+		},
+		"php": {
+			"title": "SQL w kodzie PHP",
+			"p1": "Polecenia SQL w ciągach PHP są kolorowane. ⌘↩ uruchamia to przy kursorze, a o wartości zmiennych i symboli zastępczych MinorIDE najpierw pyta. Gdy połączenie jest otwarte, podczas pisania pojawiają się tabele i kolumny, a nazwy nieznane bazie danych są podkreślane. To, co zależy od zmiennej, nie jest sprawdzane. W Nette Database tabele i kolumny są podpowiadane także w <code>table()</code>, <code>where()</code> i przy właściwościach wiersza."
 		}
 	},
 	"docker": {
@@ -421,7 +450,13 @@
 		"row41Action": "Uruchom testy, Testuj ten plik, Uruchom ponownie",
 		"row41Shortcut": "⌘U, ⌃⇧R, ⌃⌥R",
 		"row42Action": "Pokaż zmiany, Pull, Push",
-		"row42Shortcut": "⌘K, ⌘T, ⇧⌘K"
+		"row42Shortcut": "⌘K, ⌘T, ⇧⌘K",
+		"row44Action": "Rozszerz zaznaczenie, Zawęź zaznaczenie",
+		"row44Shortcut": "⌥↑, ⌥↓",
+		"row45Action": "Wklej z historii…",
+		"row45Shortcut": "⇧⌘V",
+		"row46Action": "Otocz…",
+		"row46Shortcut": "⌥⌘T"
 	},
 	"support": {
 		"description": "Zgłoś błąd, podaj pomysł, dołóż się do kodu lub wesprzyj autora.",

@@ -9,7 +9,7 @@ import MinorUI
 /// any empty place and opens where it was left, relative to the project window.
 @MainActor
 final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSTextFieldDelegate {
-	enum Mode { case files, recentFiles, symbols, actions, everything }
+	enum Mode { case files, recentFiles, symbols, services, actions, everything }
 
 	/// Where a result list comes from, so Search Everywhere can keep them apart while they arrive.
 	private enum Source: Int, CaseIterable {
@@ -196,6 +196,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		case .files: Strings.quickOpen.openQuickly
 		case .recentFiles: Strings.quickOpen.recentFiles
 		case .symbols: Strings.quickOpen.goToSymbol
+		case .services: Strings.quickOpen.netteServices
 		case .actions: Strings.quickOpen.findAction
 		case .everything: Strings.quickOpen.searchEverywhere
 		}
@@ -266,6 +267,7 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 		switch mode {
 		case .files, .recentFiles: searchFiles(text)
 		case .symbols: searchSymbols(text)
+		case .services: searchServices(text)
 		case .actions: show(searchActions(text), empty: text.isEmpty ? Strings.quickOpen.typeToSearch : Strings.quickOpen.noMatches)
 		case .everything:
 			sections = [:]
@@ -358,15 +360,19 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 	private func searchSymbols(_ query: String) {
 		guard !query.isEmpty else { return show([], empty: Strings.quickOpen.typeToSearch, from: .symbols) }
 		let gen = generation
-		if project.php != nil { return searchSymbols(query, generation: gen) }
-		// The index starts with the first PHP file opened, or here when the project has one.
+		withPHPIndex(gen) { [weak self] in self?.searchSymbols(query, generation: gen) }
+	}
+
+	/// The index starts with the first PHP file opened, or here when the project has one.
+	private func withPHPIndex(_ gen: Int, _ body: @escaping @MainActor () -> Void) {
+		if project.php != nil { return body() }
 		let paths = project.paths
 		paths.whenReady { [weak self] in
 			let hasPHP = paths.trackedFiles().contains(where: PHPAutoload.isPHP)
 			DispatchQueue.main.async { [weak self] in
 				guard let self, gen == generation else { return }
 				if hasPHP { project.startPHPIndex() }
-				searchSymbols(query, generation: gen)
+				body()
 			}
 		}
 	}
@@ -407,6 +413,34 @@ final class QuickOpenPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 			}
 			rows.sort { $0.score > $1.score }
 			show(rows.prefix(200).map(\.row), empty: Strings.quickOpen.noMatches, from: .symbols)
+		}
+	}
+
+	/// Services of the Nette application by name or class. All of them without a query.
+	private func searchServices(_ query: String) {
+		let gen = generation
+		withPHPIndex(gen) { [weak self] in self?.searchServices(query, generation: gen) }
+	}
+
+	private func searchServices(_ query: String, generation gen: Int) {
+		let root = project.url
+		Task { [weak self, project] in
+			let services = await project.netteServices()?.services ?? []
+			guard let self, gen == generation else { return }
+			let fuzzy = FuzzyQuery(query)
+			let rows = services.compactMap { service -> (score: Int, row: Row)? in
+				let short = service.type.map(PHPDefinition.short) ?? ""
+				let title = service.isNamed ? service.name : short
+				guard !title.isEmpty, let target = project.target(of: service) else { return nil }
+				let scores = [title, short].compactMap { query.isEmpty ? 0 : fuzzy.score(FuzzyPath($0)) }
+				guard let score = scores.max() else { return nil }
+				return (score, Row(title: title, detail: Self.detail(service.isNamed ? short : "", target.file, root), icon: .symbol("shippingbox"), matched: query, score: score,
+				                   place: Place(url: target.file, position: .offset(target.range.lowerBound), highlight: "")) { [weak owner] split in
+					if split == nil { owner?.recordJump() }
+					(NSApp.delegate as? AppDelegate)?.open(target.file, range: target.range, inSplitOf: split)
+				})
+			}.sorted { $0.score == $1.score ? $0.row.title.localizedStandardCompare($1.row.title) == .orderedAscending : $0.score > $1.score }
+			show(rows.prefix(500).map(\.row), empty: services.isEmpty ? Strings.quickOpen.noServices : Strings.quickOpen.noMatches)
 		}
 	}
 

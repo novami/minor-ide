@@ -298,6 +298,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	static func loadEditorSettings() {
 		let settings = SettingsFile.load(SettingsFile.userURL)
 		EditorView.wrapsLines = settings?.wrapLines ?? false
+		EditorView.showsInlayHints = settings?.inlayHints ?? true
 		EditorView.showsBlameColumn = settings?.blameColumn ?? false
 		EditorView.blameAuthor = settings?.blameAuthor.flatMap(EditorView.BlameAuthor.init(rawValue:)) ?? .name
 		var size = settings?.fontSize
@@ -313,6 +314,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		let url = SettingsFile.userURL
 		try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
 		if let data = try? SettingsFile.updating(try? Data(contentsOf: url), section: nil, key: "wrap_lines", value: .bool(EditorView.wrapsLines)) {
+			try? data.write(to: url, options: .atomic)
+		}
+	}
+
+	/// View › Show Hints in Code: parameter names and types in every editor, kept in settings.json.
+	@objc func toggleInlayHints(_ sender: Any?) {
+		EditorView.showsInlayHints.toggle()
+		// They are looked for only while they show.
+		if EditorView.showsInlayHints {
+			for project in projects { project.languageServers.refreshSemanticTokens() }
+			for document in FileDocument.all { document.text.scheduleSyntaxCheck() }
+		}
+		let url = SettingsFile.userURL
+		try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+		if let data = try? SettingsFile.updating(try? Data(contentsOf: url), section: nil, key: "inlay_hints", value: .bool(EditorView.showsInlayHints)) {
 			try? data.write(to: url, options: .atomic)
 		}
 	}
@@ -621,6 +637,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		}
 		if item.action == #selector(toggleWrapLines(_:)) {
 			item.state = EditorView.wrapsLines ? .on : .off
+			return true
+		}
+		if item.action == #selector(toggleInlayHints(_:)) {
+			item.state = EditorView.showsInlayHints ? .on : .off
 			return true
 		}
 		if item.action == #selector(toggleBlameColumn(_:)) {

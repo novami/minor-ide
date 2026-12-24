@@ -80,6 +80,9 @@ public final class GutterView: NSRulerView {
 		if Self.dotColumn.contains(point.x) {
 			let line = editor.line(atY: convert(point, to: editor).y)
 			if let d = editor.worstDiagnostics(lines: line...line)[line] { return editor.activate(d) }
+			if editor.document.testPoints.contains(where: { $0.line == line }), let menu = menu(for: event) {
+				return NSMenu.popUpContextMenu(menu, with: event, for: self)
+			}
 		}
 		guard point.x >= bounds.width - editor.annotateWidth - 14 else {
 			let y = convert(point, to: editor).y
@@ -103,7 +106,7 @@ public final class GutterView: NSRulerView {
 		guard editor.document.allowsBreakpoints else { return menu.items.isEmpty ? super.menu(for: event) : menu }
 		if !menu.items.isEmpty { menu.addItem(.separator()) }
 		for (title, action) in [(Strings.debug.toggleBreakpoint, #selector(toggleBreakpointOfItem(_:))),
-		                        (Strings.debug.condition, #selector(editConditionOfItem(_:)))] {
+		                        (Strings.debug.condition, #selector(editConditionOfItem(_:))), (Strings.debug.log, #selector(editLogOfItem(_:)))] {
 			let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
 			item.target = self
 			item.representedObject = line
@@ -114,6 +117,8 @@ public final class GutterView: NSRulerView {
 	@objc private func toggleBreakpointOfItem(_ sender: NSMenuItem) {
 		if let line = sender.representedObject as? Int { editor?.document.toggleBreakpoint(line: line) }
 	}
+
+	@objc private func editLogOfItem(_ sender: NSMenuItem) { editor?.editBreakpointLog(sender) }
 
 	@objc private func editConditionOfItem(_ sender: NSMenuItem) { editor?.editBreakpointCondition(sender) }
 
@@ -139,6 +144,7 @@ public final class GutterView: NSRulerView {
 		editor.drawLineNumbers(ctx, in: inEditor, rightEdge: bounds.width - annotate - 15)
 		editor.drawGitChanges(ctx, in: inEditor)
 		editor.drawCoverage(ctx, in: inEditor, rightEdge: bounds.width - annotate)
+		editor.drawTestPoints(ctx, in: inEditor)
 		editor.drawDiagnosticMarks(ctx, in: inEditor)
 		ctx.restoreGState()
 	}

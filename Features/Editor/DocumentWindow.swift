@@ -208,6 +208,9 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSMenuItemValidation {
 			menu.item(Strings.menu.quickActions, #selector(DocumentWindow.showQuickActions(_:)))
 			menu.item(Strings.codeActions.rename.withEllipsis, #selector(DocumentWindow.renameSymbol(_:)))
 			menu.item(Strings.menu.formatCode, #selector(DocumentWindow.formatCode(_:)))
+			if (editor.window?.delegate as? DocumentWindow)?.canRunSQL == true {
+				menu.item(Strings.database.runStatement, #selector(DocumentWindow.runSQLStatement(_:)))
+			}
 			menu.addItem(.separator())
 		}
 		menu.item(Strings.common.cut, #selector(NSText.cut(_:)))

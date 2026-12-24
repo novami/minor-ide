@@ -328,6 +328,8 @@ nonisolated extension L10n {
 			},
 			"fileExists": "“{name}” or its journal already exists. Enter another name, or use Choose for an existing database.",
 			"fileLabel": "File",
+			"fillValues": "Values for the Statement",
+			"fillValuesInfo": "Numbers and NULL are used as they are, other values as text.\nParts from the PHP code go in exactly as written.",
 			"firstRows": {
 				"one": "First {count} row",
 				"other": "First {count} rows"
@@ -426,6 +428,9 @@ nonisolated extension L10n {
 			"frames": "Frames",
 			"goroutine": "Goroutine",
 			"listen": "Listen for Xdebug Connections",
+			"log": "Log at Breakpoint…",
+			"logHint": "E.g. {example}. Empty to stop",
+			"logTitle": "Log instead of stopping",
 			"noCalls": "Calling functions of the program is not supported.",
 			"noProgram": "No program is connected.",
 			"notFound": "dlv not found. Install it with: go install github.com/go-delve/delve/cmd/dlv@latest",
@@ -785,6 +790,7 @@ nonisolated extension L10n {
 			"edit": "Edit",
 			"customizeToolbar": "Customize Toolbar",
 			"enterFullScreen": "Enter Full Screen",
+			"extendSelection": "Extend Selection",
 			"extractMethod": "Extract Method…",
 			"extractVariable": "Extract Variable…",
 			"extractConstant": "Extract Constant…",
@@ -800,6 +806,7 @@ nonisolated extension L10n {
 			"fourSpaces": "4 Spaces",
 			"goToCounterpart": "Go to Template or Presenter",
 			"goToLine": "Go to Line",
+			"goToTest": "Go to Test or Tested Code",
 			"help": "Help",
 			"hideMinoride": "Hide MinorIDE",
 			"hideOthers": "Hide Others",
@@ -809,15 +816,18 @@ nonisolated extension L10n {
 			"jumpToSelection": "Jump to Selection",
 			"jumpToTypeDefinition": "Jump to Type Definition",
 			"localHistory": "Local History",
+			"markdownPreview": "Markdown Preview",
 			"minimize": "Minimize",
 			"minorideHelp": "MinorIDE Help",
 			"moveLineDown": "Move Line Down",
 			"moveLineUp": "Move Line Up",
 			"navigate": "Navigate",
 			"new": "New",
+			"newScratchFile": "New Scratch File",
 			"newTerminalTab": "New Terminal Tab",
 			"nextProblem": "Next Problem",
 			"openRecent": "Open Recent",
+			"pasteFromHistory": "Paste from History…",
 			"previousProblem": "Previous Problem",
 			"quickActions": "Quick Actions…",
 			"quitAndKeepWindows": "Quit and Keep Windows",
@@ -827,6 +837,7 @@ nonisolated extension L10n {
 			"reopenClosedTab": "Reopen Closed Tab",
 			"reportIssue": "Report an Issue…",
 			"saveAs": "Save As…",
+			"scratchFiles": "Scratch Files",
 			"secureKeyboardEntry": "Secure Keyboard Entry",
 			"selectAll": "Select All",
 			"selectAllOccurrences": "Select All Occurrences",
@@ -838,13 +849,17 @@ nonisolated extension L10n {
 			"showCallHierarchy": "Call Hierarchy",
 			"showCompletions": "Show Completions",
 			"showDocumentation": "Show Documentation",
+			"showHints": "Show Hints in Code",
+			"showScratchFiles": "Show in Finder",
 			"showTodos": "TODO",
 			"showParameterInfo": "Show Parameter Info",
 			"showProblems": "Show Problems",
 			"showSidebar": "Show Sidebar",
 			"showTypeHierarchy": "Type Hierarchy",
+			"shrinkSelection": "Shrink Selection",
 			"splitSideBySide": "Split Editor Side by Side",
 			"splitTopBottom": "Split Editor Top and Bottom",
+			"surround": "Surround With",
 			"trustProject": "Trust Project…",
 			"twoSpaces": "2 Spaces",
 			"undo": "Undo",
@@ -887,7 +902,7 @@ nonisolated extension L10n {
 			"bookmarksEmpty": "Lines marked with Toggle Bookmark will appear here.",
 			"bottomPanel": "Bottom Panel",
 			"callHierarchy": "Call Hierarchy",
-			"callHierarchyEmpty": "Put the caret in a PHP function or method and choose Navigate › Call Hierarchy.",
+			"callHierarchyEmpty": "Put the caret in a PHP or Go function or method and choose Navigate › Call Hierarchy.",
 			"callees": "Callees",
 			"callers": "Callers",
 			"databasesEmpty": "Connections to MySQL, MariaDB, PostgreSQL and SQLite databases will appear here.",
@@ -896,7 +911,7 @@ nonisolated extension L10n {
 			"hideSidebar": "Hide Sidebar",
 			"hierarchy": "Type Hierarchy",
 			"hierarchyTab": "Hierarchy",
-			"hierarchyEmpty": "Put the caret in a PHP class, interface or trait and choose Navigate › Type Hierarchy.",
+			"hierarchyEmpty": "Put the caret in a PHP or Go type and choose Navigate › Type Hierarchy.",
 			"languageServers": "Language Servers",
 			"languageServersEmpty": "The state and log of gopls will appear here.",
 			"noBookmarks": "No Bookmarks",
@@ -937,6 +952,7 @@ nonisolated extension L10n {
 			"xdebugEmpty": "Choose Run › Check Xdebug Setup… to see how Xdebug is set up for this project."
 		},
 		"phpSyntax": {
+			"ambiguousService": "Several services have the type “{name}”: {services}.",
 			"expected": "Expected “{token}”.",
 			"expectedClassName": "Expected a class name.",
 			"expectedDeclaration": "Expected a declaration.",
@@ -947,14 +963,24 @@ nonisolated extension L10n {
 			"expectedStatement": "Expected a statement.",
 			"expectedType": "Expected a type.",
 			"expectedVariable": "Expected a variable.",
+			"extraArguments": "“{name}” takes at most {limit} arguments, {passed} given.",
+			"missingArguments": "“{name}” needs at least {limit} arguments, {passed} given.",
+			"missingService": "The container has no service of the type “{name}”.",
 			"timeLimit": "The file takes too long to check. Later errors are not shown.",
 			"tooDeep": "The code is nested too deeply to check.",
 			"unknownAction": "No action or template for the link “{name}”.",
 			"unknownClass": "Unknown class “{name}”.",
+			"unknownColumn": "The table “{table}” has no column “{name}”.",
+			"unknownColumnAnywhere": "No table of the statement has the column “{name}”.",
 			"unknownFunction": "Unknown function “{name}”.",
+			"unknownMethod": "Unknown method “{name}”.",
 			"unknownPresenter": "Unknown presenter “{name}”.",
+			"unknownProperty": "Unknown property “{name}”.",
 			"unknownSignal": "No signal handler for the link “{name}”.",
-			"unusedImport": "Unused import “{name}”."
+			"unknownTable": "The connected database has no table “{name}”.",
+			"unusedImport": "Unused import “{name}”.",
+			"unusedPrivate": "The private “{name}” is never used.",
+			"unusedVariable": "The variable “{name}” is never read."
 		},
 		"phpstan": {
 			"analyzeProject": "Analyze Project with PHPStan",
@@ -982,6 +1008,7 @@ nonisolated extension L10n {
 		},
 		"quickActions": {
 			"constructor": "Generate Constructor",
+			"docComment": "Generate Doc Comment",
 			"gettersAndSetters": "Generate Getters and Setters",
 			"implementMethods": {
 				"one": "Implement {count} Method",
@@ -1003,9 +1030,11 @@ nonisolated extension L10n {
 			"hintOpen": "Open",
 			"hintSplit": "Open in Split",
 			"matchingFiles": "Matching files",
+			"netteServices": "Nette Services",
 			"noMatches": "No matches",
 			"noMatchingFiles": "No matching files",
 			"noRecentFiles": "No recent files",
+			"noServices": "The project has no Nette services",
 			"openQuickly": "Open Quickly",
 			"placeholder": "File, symbol, command or text",
 			"recentFiles": "Recent Files",
@@ -1179,9 +1208,12 @@ nonisolated extension L10n {
 			"notFound": "{tool} not found. Install it or add it to your PATH.",
 			"notRunnable": "This file cannot be run.",
 			"runAgain": "Run Again",
+			"runFailed": "Run Failed Tests Again",
 			"runFile": "Run File",
+			"runNamed": "Run “{name}”",
 			"runTests": "Run Tests",
 			"saveFirst": "Save “{name}” first.",
+			"testAtCursor": "Run Test at Cursor",
 			"testFile": "Test This File"
 		},
 		"runConfiguration": {
@@ -1481,6 +1513,7 @@ nonisolated extension L10n {
 			"goCodeIntelligence": "Go code intelligence",
 			"goDebugging": "Go debugging",
 			"goLanguageFeatures": "Go language features",
+			"goLinters": "More checks of Go code",
 			"installCommandLineTools": "Install the Command Line Tools: xcode-select --install",
 			"installGo": "Install Go from go.dev or with Homebrew: brew install go",
 			"installed": "Installed",
@@ -1510,7 +1543,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "The files of a project are tabs of one window. They open faster and take less memory.\nRuns of files, tests and scripts can be saved with arguments and environment variables.\nTests of PHP and Go show in the editor which lines they ran.\nXdebug can stop on exceptions and change the value of a variable.\nCompletion offers your own code templates.\nAn unfinished merge or rebase can be resolved or given up in the Git section.",
+			"notes": "Tests run and debug from an arrow beside the code, one by one or only the failed ones.\nPHP is checked for unknown methods, wrong arguments and unused code.\nSQL inside PHP strings is colored, completed and can be run.\nNette services are listed and lead to their definition.\nPull requests of GitHub and worktrees are in the Git menu.\nGo has a call and type hierarchy.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -1597,6 +1630,64 @@ nonisolated extension L10n {
 			"portTitle": "Port {port}",
 			"settingsHint": "Settings for php.ini or a file in conf.d:",
 			"verify": "Verify Connection"
+		},
+		"golangci": {
+			"analyzeProject": "Analyze Project with golangci-lint",
+			"analyzing": "golangci-lint is analyzing…",
+			"failed": "golangci-lint failed: {message}",
+			"noResult": "golangci-lint did not finish.",
+			"notFound": "golangci-lint not found. Install it, for example with brew install golangci-lint.",
+			"stopAnalysis": "Stop golangci-lint Analysis"
+		},
+		"pullRequests": {
+			"checkOut": "Check Out",
+			"checksFailed": "checks failed",
+			"checksPassed": "checks passed",
+			"checksRunning": "checks running",
+			"draft": "draft",
+			"loading": "Loading pull requests…",
+			"new": "New Pull Request",
+			"noGitHub": "The remote origin is not a repository on GitHub, or no branch is checked out.",
+			"none": "There are no open pull requests.",
+			"notInstalled": "Pull requests are read by the gh tool. Install it with brew install gh and sign in with gh auth login.",
+			"openInBrowser": "Open in Browser",
+			"title": "Pull Requests"
+		},
+		"worktrees": {
+			"add": "New Worktree",
+			"addDetail": "A branch that does not exist is created from the current commit.\nWithout a folder, one beside the project named after the branch is used.",
+			"branch": "Branch:",
+			"clean": "Everything is committed.",
+			"current": "this project",
+			"folder": "Folder:",
+			"missing": "folder missing",
+			"remove": "Remove",
+			"removeDetail": "Its folder is deleted, the branch and commits stay.\nGit refuses to remove one with changes that are not committed.",
+			"removeQuestion": "Remove the worktree “{name}”?",
+			"title": "Worktrees"
+		},
+		"profile": {
+			"calls": "Calls",
+			"function": "Function",
+			"menu": "Profile File",
+			"noGoProfile": "No profile was written. The package needs a test or benchmark that runs for at least a few hundredths of a second.",
+			"noXdebugProfile": "No profile was written. PHP needs the Xdebug 3 extension for it.",
+			"own": "Own Time",
+			"place": "Place",
+			"title": "Profile",
+			"total": "Total Time"
+		},
+		"dataSyntax": {
+			"missingKey": "The key “{name}” is missing.",
+			"misspelledKey": "Unknown key “{name}”. Did you mean “{known}”?",
+			"notOneOf": "Possible values: {values}.",
+			"tab": "YAML does not allow tabs for indentation.",
+			"typeArray": "a list",
+			"typeNumber": "a number",
+			"typeObject": "keys with values",
+			"typeString": "text",
+			"unknownKey": "Unknown key “{name}”.",
+			"wrongType": "Expected here: {types}."
 		}
 	}
 
@@ -1811,6 +1902,18 @@ nonisolated public enum Strings {
 		public static var title: String { L10n.string("coverage.title") }
 		public static func total(percent: some CustomStringConvertible) -> String { L10n.string("coverage.total", ["percent": .text(String(describing: percent))]) }
 	}
+	nonisolated public enum dataSyntax {
+		public static func missingKey(name: some CustomStringConvertible) -> String { L10n.string("dataSyntax.missingKey", ["name": .text(String(describing: name))]) }
+		public static func misspelledKey(name: some CustomStringConvertible, known: some CustomStringConvertible) -> String { L10n.string("dataSyntax.misspelledKey", ["name": .text(String(describing: name)), "known": .text(String(describing: known))]) }
+		public static func notOneOf(values: some CustomStringConvertible) -> String { L10n.string("dataSyntax.notOneOf", ["values": .text(String(describing: values))]) }
+		public static var tab: String { L10n.string("dataSyntax.tab") }
+		public static var typeArray: String { L10n.string("dataSyntax.typeArray") }
+		public static var typeNumber: String { L10n.string("dataSyntax.typeNumber") }
+		public static var typeObject: String { L10n.string("dataSyntax.typeObject") }
+		public static var typeString: String { L10n.string("dataSyntax.typeString") }
+		public static func unknownKey(name: some CustomStringConvertible) -> String { L10n.string("dataSyntax.unknownKey", ["name": .text(String(describing: name))]) }
+		public static func wrongType(types: some CustomStringConvertible) -> String { L10n.string("dataSyntax.wrongType", ["types": .text(String(describing: types))]) }
+	}
 	nonisolated public enum database {
 		public static var addDatabase: String { L10n.string("database.addDatabase") }
 		public static var allowWrites: String { L10n.string("database.allowWrites") }
@@ -1850,6 +1953,8 @@ nonisolated public enum Strings {
 		public static func exported(count: Int) -> String { L10n.string("database.exported", count: count) }
 		public static func fileExists(name: some CustomStringConvertible) -> String { L10n.string("database.fileExists", ["name": .text(String(describing: name))]) }
 		public static var fileLabel: String { L10n.string("database.fileLabel") }
+		public static var fillValues: String { L10n.string("database.fillValues") }
+		public static var fillValuesInfo: String { L10n.string("database.fillValuesInfo") }
 		public static func firstRows(count: Int) -> String { L10n.string("database.firstRows", count: count) }
 		public static var foreignKeysGroup: String { L10n.string("database.foreignKeysGroup") }
 		public static var history: String { L10n.string("database.history") }
@@ -1939,6 +2044,9 @@ nonisolated public enum Strings {
 		public static var frames: String { L10n.string("debug.frames") }
 		public static var goroutine: String { L10n.string("debug.goroutine") }
 		public static var listen: String { L10n.string("debug.listen") }
+		public static var log: String { L10n.string("debug.log") }
+		public static func logHint(example: some CustomStringConvertible) -> String { L10n.string("debug.logHint", ["example": .text(String(describing: example))]) }
+		public static var logTitle: String { L10n.string("debug.logTitle") }
 		public static var noCalls: String { L10n.string("debug.noCalls") }
 		public static var noProgram: String { L10n.string("debug.noProgram") }
 		public static var notFound: String { L10n.string("debug.notFound") }
@@ -2167,6 +2275,14 @@ nonisolated public enum Strings {
 		public static var revert: String { L10n.string("gitGutter.revert") }
 		public static var revertHint: String { L10n.string("gitGutter.revertHint") }
 	}
+	nonisolated public enum golangci {
+		public static var analyzeProject: String { L10n.string("golangci.analyzeProject") }
+		public static var analyzing: String { L10n.string("golangci.analyzing") }
+		public static func failed(message: some CustomStringConvertible) -> String { L10n.string("golangci.failed", ["message": .text(String(describing: message))]) }
+		public static var noResult: String { L10n.string("golangci.noResult") }
+		public static var notFound: String { L10n.string("golangci.notFound") }
+		public static var stopAnalysis: String { L10n.string("golangci.stopAnalysis") }
+	}
 	nonisolated public enum hex {
 		public static var hexView: String { L10n.string("hex.hexView") }
 		public static func truncated(size: some BinaryInteger) -> String { L10n.string("hex.truncated", ["size": .integer(Int(size))]) }
@@ -2269,6 +2385,7 @@ nonisolated public enum Strings {
 		public static var duplicateLine: String { L10n.string("menu.duplicateLine") }
 		public static var edit: String { L10n.string("menu.edit") }
 		public static var enterFullScreen: String { L10n.string("menu.enterFullScreen") }
+		public static var extendSelection: String { L10n.string("menu.extendSelection") }
 		public static var extractConstant: String { L10n.string("menu.extractConstant") }
 		public static var extractMethod: String { L10n.string("menu.extractMethod") }
 		public static var extractParameter: String { L10n.string("menu.extractParameter") }
@@ -2284,6 +2401,7 @@ nonisolated public enum Strings {
 		public static var fourSpaces: String { L10n.string("menu.fourSpaces") }
 		public static var goToCounterpart: String { L10n.string("menu.goToCounterpart") }
 		public static var goToLine: String { L10n.string("menu.goToLine") }
+		public static var goToTest: String { L10n.string("menu.goToTest") }
 		public static var help: String { L10n.string("menu.help") }
 		public static var hideMinoride: String { L10n.string("menu.hideMinoride") }
 		public static var hideOthers: String { L10n.string("menu.hideOthers") }
@@ -2294,6 +2412,7 @@ nonisolated public enum Strings {
 		public static var jumpToSelection: String { L10n.string("menu.jumpToSelection") }
 		public static var jumpToTypeDefinition: String { L10n.string("menu.jumpToTypeDefinition") }
 		public static var localHistory: String { L10n.string("menu.localHistory") }
+		public static var markdownPreview: String { L10n.string("menu.markdownPreview") }
 		public static var minimize: String { L10n.string("menu.minimize") }
 		public static var minorideHelp: String { L10n.string("menu.minorideHelp") }
 		public static var moveClass: String { L10n.string("menu.moveClass") }
@@ -2301,10 +2420,12 @@ nonisolated public enum Strings {
 		public static var moveLineUp: String { L10n.string("menu.moveLineUp") }
 		public static var navigate: String { L10n.string("menu.navigate") }
 		public static var new: String { L10n.string("menu.new") }
+		public static var newScratchFile: String { L10n.string("menu.newScratchFile") }
 		public static var newTerminalTab: String { L10n.string("menu.newTerminalTab") }
 		public static var nextBookmark: String { L10n.string("menu.nextBookmark") }
 		public static var nextProblem: String { L10n.string("menu.nextProblem") }
 		public static var openRecent: String { L10n.string("menu.openRecent") }
+		public static var pasteFromHistory: String { L10n.string("menu.pasteFromHistory") }
 		public static var previousBookmark: String { L10n.string("menu.previousBookmark") }
 		public static var previousProblem: String { L10n.string("menu.previousProblem") }
 		public static var quickActions: String { L10n.string("menu.quickActions") }
@@ -2316,6 +2437,7 @@ nonisolated public enum Strings {
 		public static var reportIssue: String { L10n.string("menu.reportIssue") }
 		public static var safeDelete: String { L10n.string("menu.safeDelete") }
 		public static var saveAs: String { L10n.string("menu.saveAs") }
+		public static var scratchFiles: String { L10n.string("menu.scratchFiles") }
 		public static var secureKeyboardEntry: String { L10n.string("menu.secureKeyboardEntry") }
 		public static var selectAll: String { L10n.string("menu.selectAll") }
 		public static var selectAllOccurrences: String { L10n.string("menu.selectAllOccurrences") }
@@ -2327,15 +2449,19 @@ nonisolated public enum Strings {
 		public static var showCallHierarchy: String { L10n.string("menu.showCallHierarchy") }
 		public static var showCompletions: String { L10n.string("menu.showCompletions") }
 		public static var showDocumentation: String { L10n.string("menu.showDocumentation") }
+		public static var showHints: String { L10n.string("menu.showHints") }
 		public static var showNextTab: String { L10n.string("menu.showNextTab") }
 		public static var showParameterInfo: String { L10n.string("menu.showParameterInfo") }
 		public static var showPreviousTab: String { L10n.string("menu.showPreviousTab") }
 		public static var showProblems: String { L10n.string("menu.showProblems") }
+		public static var showScratchFiles: String { L10n.string("menu.showScratchFiles") }
 		public static var showSidebar: String { L10n.string("menu.showSidebar") }
 		public static var showTodos: String { L10n.string("menu.showTodos") }
 		public static var showTypeHierarchy: String { L10n.string("menu.showTypeHierarchy") }
+		public static var shrinkSelection: String { L10n.string("menu.shrinkSelection") }
 		public static var splitSideBySide: String { L10n.string("menu.splitSideBySide") }
 		public static var splitTopBottom: String { L10n.string("menu.splitTopBottom") }
+		public static var surround: String { L10n.string("menu.surround") }
 		public static var toggleBookmark: String { L10n.string("menu.toggleBookmark") }
 		public static var trustProject: String { L10n.string("menu.trustProject") }
 		public static var twoSpaces: String { L10n.string("menu.twoSpaces") }
@@ -2417,6 +2543,7 @@ nonisolated public enum Strings {
 		public static var xdebugEmpty: String { L10n.string("panel.xdebugEmpty") }
 	}
 	nonisolated public enum phpSyntax {
+		public static func ambiguousService(name: some CustomStringConvertible, services: some CustomStringConvertible) -> String { L10n.string("phpSyntax.ambiguousService", ["name": .text(String(describing: name)), "services": .text(String(describing: services))]) }
 		public static func expected(token: some CustomStringConvertible) -> String { L10n.string("phpSyntax.expected", ["token": .text(String(describing: token))]) }
 		public static var expectedClassName: String { L10n.string("phpSyntax.expectedClassName") }
 		public static var expectedDeclaration: String { L10n.string("phpSyntax.expectedDeclaration") }
@@ -2427,14 +2554,24 @@ nonisolated public enum Strings {
 		public static var expectedStatement: String { L10n.string("phpSyntax.expectedStatement") }
 		public static var expectedType: String { L10n.string("phpSyntax.expectedType") }
 		public static var expectedVariable: String { L10n.string("phpSyntax.expectedVariable") }
+		public static func extraArguments(name: some CustomStringConvertible, limit: some CustomStringConvertible, passed: some CustomStringConvertible) -> String { L10n.string("phpSyntax.extraArguments", ["name": .text(String(describing: name)), "limit": .text(String(describing: limit)), "passed": .text(String(describing: passed))]) }
+		public static func missingArguments(name: some CustomStringConvertible, limit: some CustomStringConvertible, passed: some CustomStringConvertible) -> String { L10n.string("phpSyntax.missingArguments", ["name": .text(String(describing: name)), "limit": .text(String(describing: limit)), "passed": .text(String(describing: passed))]) }
+		public static func missingService(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.missingService", ["name": .text(String(describing: name))]) }
 		public static var timeLimit: String { L10n.string("phpSyntax.timeLimit") }
 		public static var tooDeep: String { L10n.string("phpSyntax.tooDeep") }
 		public static func unknownAction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownAction", ["name": .text(String(describing: name))]) }
 		public static func unknownClass(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownClass", ["name": .text(String(describing: name))]) }
+		public static func unknownColumn(table: some CustomStringConvertible, name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownColumn", ["table": .text(String(describing: table)), "name": .text(String(describing: name))]) }
+		public static func unknownColumnAnywhere(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownColumnAnywhere", ["name": .text(String(describing: name))]) }
 		public static func unknownFunction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownFunction", ["name": .text(String(describing: name))]) }
+		public static func unknownMethod(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownMethod", ["name": .text(String(describing: name))]) }
 		public static func unknownPresenter(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownPresenter", ["name": .text(String(describing: name))]) }
+		public static func unknownProperty(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownProperty", ["name": .text(String(describing: name))]) }
 		public static func unknownSignal(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownSignal", ["name": .text(String(describing: name))]) }
+		public static func unknownTable(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownTable", ["name": .text(String(describing: name))]) }
 		public static func unusedImport(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedImport", ["name": .text(String(describing: name))]) }
+		public static func unusedPrivate(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedPrivate", ["name": .text(String(describing: name))]) }
+		public static func unusedVariable(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedVariable", ["name": .text(String(describing: name))]) }
 	}
 	nonisolated public enum phpstan {
 		public static var analyzeProject: String { L10n.string("phpstan.analyzeProject") }
@@ -2451,8 +2588,34 @@ nonisolated public enum Strings {
 		public static func noteCount(count: Int) -> String { L10n.string("problems.noteCount", count: count) }
 		public static func warningCount(count: Int) -> String { L10n.string("problems.warningCount", count: count) }
 	}
+	nonisolated public enum profile {
+		public static var calls: String { L10n.string("profile.calls") }
+		public static var function: String { L10n.string("profile.function") }
+		public static var menu: String { L10n.string("profile.menu") }
+		public static var noGoProfile: String { L10n.string("profile.noGoProfile") }
+		public static var noXdebugProfile: String { L10n.string("profile.noXdebugProfile") }
+		public static var own: String { L10n.string("profile.own") }
+		public static var place: String { L10n.string("profile.place") }
+		public static var title: String { L10n.string("profile.title") }
+		public static var total: String { L10n.string("profile.total") }
+	}
+	nonisolated public enum pullRequests {
+		public static var checkOut: String { L10n.string("pullRequests.checkOut") }
+		public static var checksFailed: String { L10n.string("pullRequests.checksFailed") }
+		public static var checksPassed: String { L10n.string("pullRequests.checksPassed") }
+		public static var checksRunning: String { L10n.string("pullRequests.checksRunning") }
+		public static var draft: String { L10n.string("pullRequests.draft") }
+		public static var loading: String { L10n.string("pullRequests.loading") }
+		public static var new: String { L10n.string("pullRequests.new") }
+		public static var noGitHub: String { L10n.string("pullRequests.noGitHub") }
+		public static var none: String { L10n.string("pullRequests.none") }
+		public static var notInstalled: String { L10n.string("pullRequests.notInstalled") }
+		public static var openInBrowser: String { L10n.string("pullRequests.openInBrowser") }
+		public static var title: String { L10n.string("pullRequests.title") }
+	}
 	nonisolated public enum quickActions {
 		public static var constructor: String { L10n.string("quickActions.constructor") }
+		public static var docComment: String { L10n.string("quickActions.docComment") }
 		public static var gettersAndSetters: String { L10n.string("quickActions.gettersAndSetters") }
 		public static func implementMethods(count: Int) -> String { L10n.string("quickActions.implementMethods", count: count) }
 		public static func importClass(name: some CustomStringConvertible) -> String { L10n.string("quickActions.importClass", ["name": .text(String(describing: name))]) }
@@ -2471,9 +2634,11 @@ nonisolated public enum Strings {
 		public static var hintOpen: String { L10n.string("quickOpen.hintOpen") }
 		public static var hintSplit: String { L10n.string("quickOpen.hintSplit") }
 		public static var matchingFiles: String { L10n.string("quickOpen.matchingFiles") }
+		public static var netteServices: String { L10n.string("quickOpen.netteServices") }
 		public static var noMatches: String { L10n.string("quickOpen.noMatches") }
 		public static var noMatchingFiles: String { L10n.string("quickOpen.noMatchingFiles") }
 		public static var noRecentFiles: String { L10n.string("quickOpen.noRecentFiles") }
+		public static var noServices: String { L10n.string("quickOpen.noServices") }
 		public static var openQuickly: String { L10n.string("quickOpen.openQuickly") }
 		public static var placeholder: String { L10n.string("quickOpen.placeholder") }
 		public static var recentFiles: String { L10n.string("quickOpen.recentFiles") }
@@ -2626,9 +2791,12 @@ nonisolated public enum Strings {
 		public static func notFound(tool: some CustomStringConvertible) -> String { L10n.string("run.notFound", ["tool": .text(String(describing: tool))]) }
 		public static var notRunnable: String { L10n.string("run.notRunnable") }
 		public static var runAgain: String { L10n.string("run.runAgain") }
+		public static var runFailed: String { L10n.string("run.runFailed") }
 		public static var runFile: String { L10n.string("run.runFile") }
+		public static func runNamed(name: some CustomStringConvertible) -> String { L10n.string("run.runNamed", ["name": .text(String(describing: name))]) }
 		public static var runTests: String { L10n.string("run.runTests") }
 		public static func saveFirst(name: some CustomStringConvertible) -> String { L10n.string("run.saveFirst", ["name": .text(String(describing: name))]) }
+		public static var testAtCursor: String { L10n.string("run.testAtCursor") }
 		public static var testFile: String { L10n.string("run.testFile") }
 	}
 	nonisolated public enum runConfiguration {
@@ -2919,6 +3087,7 @@ nonisolated public enum Strings {
 		public static var goCodeIntelligence: String { L10n.string("tools.goCodeIntelligence") }
 		public static var goDebugging: String { L10n.string("tools.goDebugging") }
 		public static var goLanguageFeatures: String { L10n.string("tools.goLanguageFeatures") }
+		public static var goLinters: String { L10n.string("tools.goLinters") }
 		public static var installCommandLineTools: String { L10n.string("tools.installCommandLineTools") }
 		public static var installGo: String { L10n.string("tools.installGo") }
 		public static var installed: String { L10n.string("tools.installed") }
@@ -3006,6 +3175,19 @@ nonisolated public enum Strings {
 		public static func unsupportedCharacters(name: some CustomStringConvertible, encoding: some CustomStringConvertible, character: some CustomStringConvertible) -> String { L10n.string("window.unsupportedCharacters", ["name": .text(String(describing: name)), "encoding": .text(String(describing: encoding)), "character": .text(String(describing: character))]) }
 		public static func unsupportedCharactersInfo(encoding: some CustomStringConvertible) -> String { L10n.string("window.unsupportedCharactersInfo", ["encoding": .text(String(describing: encoding))]) }
 		public static var untitled: String { L10n.string("window.untitled") }
+	}
+	nonisolated public enum worktrees {
+		public static var add: String { L10n.string("worktrees.add") }
+		public static var addDetail: String { L10n.string("worktrees.addDetail") }
+		public static var branch: String { L10n.string("worktrees.branch") }
+		public static var clean: String { L10n.string("worktrees.clean") }
+		public static var current: String { L10n.string("worktrees.current") }
+		public static var folder: String { L10n.string("worktrees.folder") }
+		public static var missing: String { L10n.string("worktrees.missing") }
+		public static var remove: String { L10n.string("worktrees.remove") }
+		public static var removeDetail: String { L10n.string("worktrees.removeDetail") }
+		public static func removeQuestion(name: some CustomStringConvertible) -> String { L10n.string("worktrees.removeQuestion", ["name": .text(String(describing: name))]) }
+		public static var title: String { L10n.string("worktrees.title") }
 	}
 	nonisolated public enum xdebug {
 		public static var check: String { L10n.string("xdebug.check") }

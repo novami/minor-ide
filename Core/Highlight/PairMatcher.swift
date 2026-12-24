@@ -28,6 +28,23 @@ nonisolated public struct PairMatcher {
 		return after ?? before
 	}
 
+	/// The nearest brackets with `start..<end` between them.
+	public func enclosing(_ start: Int, end: Int) -> (open: Int, close: Int)? {
+		let first = rope.line(containing: start)
+		var depths = [Int](repeating: 0, count: language.brackets.count)
+		for line in stride(from: first, through: max(0, first - Self.maxLines), by: -1) {
+			let base = rope.offset(ofLine: line)
+			let found = language.brackets.indices.flatMap { kind in columns(of: language.brackets[kind], line: line).map { (kind: kind, column: $0.column, opens: $0.opens) } }
+			for item in found.sorted(by: { $0.column > $1.column }) where base + item.column < start {
+				depths[item.kind] += item.opens ? -1 : 1
+				guard depths[item.kind] < 0 else { continue }
+				depths[item.kind] = 0
+				if let pair = matchBracket(item.column, line: line, language.brackets[item.kind], forward: true), pair.close >= end { return pair }
+			}
+		}
+		return nil
+	}
+
 	private func match(_ column: Int, line: Int) -> (open: Int, close: Int)? {
 		let bytes = rope.bytes(in: rope.lineRange(line))
 		guard column < bytes.count else { return nil }

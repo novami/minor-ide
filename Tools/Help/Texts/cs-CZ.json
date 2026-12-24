@@ -102,7 +102,8 @@
 			"title": "Víc kurzorů a výběrů",
 			"li1": "⌥+klik přidá kurzor. ⌥+tažení vybere sloupec.",
 			"li2": "<b>Úpravy › Vybrat další výskyt</b> (⌃G) přidá další výskyt výběru. ⌃⌘G vybere všechny.",
-			"li3": "Esc vrátí jediný kurzor."
+			"li3": "Esc vrátí jediný kurzor.",
+			"li4": "<b>Úpravy › Rozšířit výběr</b> (⌥↑) vybere postupně slovo, řetězec, obsah závorek, příkaz a blok kolem kurzoru. <b>Zúžit výběr</b> (⌥↓) se vrací. <b>Úpravy › Vložit z historie…</b> (⇧⌘V) nabídne texty zkopírované od spuštění aplikace, zůstávají jen v paměti."
 		},
 		"lines": {
 			"title": "Řádky",
@@ -114,7 +115,8 @@
 		},
 		"codeTemplates": {
 			"title": "Šablony kódu",
-			"p1": "<b>Kód › Šablony kódu…</b> uchovává vaše vlastní kousky kódu. V editoru napište název šablony a stiskněte Return nebo Tab. Tab pak prochází místa <code>$1</code>, <code>$2</code> nebo <code>$&#123;1:text&#125;</code> a skončí na <code>$0</code>. Znak <code>$</code> bez čísla je obyčejný kód. Z kódu vybraného v editoru vznikne nová šablona. Šablony se ukládají do <code>settings.json</code>."
+			"p1": "<b>Kód › Šablony kódu…</b> uchovává vaše vlastní kousky kódu. V editoru napište název šablony a stiskněte Return nebo Tab. Tab pak prochází místa <code>$1</code>, <code>$2</code> nebo <code>$&#123;1:text&#125;</code> a skončí na <code>$0</code>. Znak <code>$</code> bez čísla je obyčejný kód. Z kódu vybraného v editoru vznikne nová šablona. Šablony se ukládají do <code>settings.json</code>.",
+			"p2": "<b>Kód › Obalit…</b> (⌥⌘T) dá kolem vybraných řádků podmínku, cyklus nebo <code>try</code>. V PHP nabídne tečka za výrazem příkazy z něj, třeba <code>$items.foreach</code> nebo <code>$user.if</code>. Return za <code>/**</code> nad funkcí PHP doplní dokumentační komentář."
 		},
 		"codeFolding": {
 			"title": "Sbalování kódu",
@@ -143,6 +145,14 @@
 		"syntaxColouring": {
 			"title": "Barvení syntaxe",
 			"p1": "Go, PHP, Latte, NEON, SQL, JSON, JavaScript a TypeScript, CSS a SCSS, HTML, XML a SVG, YAML, shellové skripty, Dockerfile, Makefile, .env a Markdown. Barvy se řídí světlým a tmavým režimem."
+		},
+		"hints": {
+			"title": "Nápovědy v kódu",
+			"p1": "Před hodnotami ve volání stojí název parametru a za proměnnou typ, který dostala z volání. V souboru nejsou. <b>Zobrazení › Zobrazit nápovědy v kódu</b> je vypne."
+		},
+		"preview": {
+			"title": "Markdown a dočasné soubory",
+			"p1": "<b>Zobrazení › Náhled Markdownu</b> ukáže soubor Markdown jako stránku a obnovuje ji při psaní. <b>Soubor › Dočasné soubory</b> jsou na zkoušení mimo projekt, PHP a Go z nich jde i spustit."
 		}
 	},
 	"find": {
@@ -203,8 +213,10 @@
 		"h1": "Spouštění a ladění",
 		"running": {
 			"title": "Spuštění programu nebo testů",
-			"p1": "Vše na této stránce potřebuje důvěryhodný projekt. <b>Spustit › Spustit soubor</b> (⌃R) spustí otevřený soubor PHP nebo balíček Go v kartě terminálu. <b>Spustit testy</b> (⌘U) spustí všechny testy projektu (<code>go test</code>, PHPUnit, Nette Tester), <b>Testovat tento soubor</b> (⌃⇧R) testy otevřeného souboru. Neúspěšné testy vypíše sekce <b>Testy</b> ve spodním panelu. <b>Spustit znovu</b> (⌃⌥R) zopakuje poslední spuštění.",
-			"p2": "<b>Spustit › Spustit testy s pokrytím</b> navíc zjistí, které řádky testy provedou. Úzký zelený pruh vedle textu označuje provedený řádek, široký červený řádek, ke kterému se žádný test nedostal. Sekce <b>Testy</b> vypíše soubory od nejméně pokrytých. PHP k tomu potřebuje rozšíření PCOV nebo Xdebug a PHPUnit složky se zdrojovým kódem ve své konfiguraci. <b>Skrýt pokrytí</b> značky odstraní."
+			"p1": "Vše na této stránce potřebuje důvěryhodný projekt. <b>Spustit › Spustit soubor</b> (⌃R) spustí otevřený soubor PHP nebo balíček Go v kartě terminálu. <b>Spustit testy</b> (⌘U) spustí všechny testy projektu (<code>go test</code>, PHPUnit, Nette Tester), i Go modulů v jeho složkách, <b>Testovat tento soubor</b> (⌃⇧R) testy otevřeného souboru. Neúspěšné testy vypíše sekce <b>Testy</b> ve spodním panelu. <b>Spustit znovu</b> (⌃⌥R) zopakuje poslední spuštění.",
+			"p2": "<b>Spustit › Spustit testy s pokrytím</b> navíc zjistí, které řádky testy provedou. Úzký zelený pruh vedle textu označuje provedený řádek, široký červený řádek, ke kterému se žádný test nedostal. Sekce <b>Testy</b> vypíše soubory od nejméně pokrytých. PHP k tomu potřebuje rozšíření PCOV nebo Xdebug a PHPUnit složky se zdrojovým kódem ve své konfiguraci. <b>Skrýt pokrytí</b> značky odstraní.",
+			"p3": "Šipka vedle čísla řádku spustí nebo ladí jeden test, <b>Spustit › Spustit test u kurzoru</b> ten u kurzoru. <b>Znovu spustit neúspěšné testy</b> pustí jen ty, které selhaly. <b>Navigace › Přejít na test nebo testovaný kód</b> přejde mezi třídou a jejím testem.",
+			"p4": "<b>Spustit › Profilovat soubor</b> spustí soubor PHP s Xdebugem, nebo testy a benchmarky balíčku Go, a vypíše funkce podle času. Dvojklik otevře funkci."
 		},
 		"configurations": {
 			"title": "Konfigurace spuštění",
@@ -213,7 +225,8 @@
 		},
 		"debuggingGo": {
 			"title": "Ladění Go",
-			"p1": "V důvěryhodném projektu sestaví <b>Spustit › Ladit soubor</b> (⌃D) balíček souboru Go pomocí Delve a spustí ho. <b>Ladit testy tohoto balíčku</b> (⌃⇧D) udělá totéž s jeho testy. Kliknutím na číslo řádku nebo volbou <b>Přepnout breakpoint</b> (⌘F8) se tam program zastaví. Sekce <b>Ladění</b> v dolním panelu program krokuje a ukazuje rámce, proměnné a výstup. Program nedostává vstup z klávesnice. Delve nainstalujete příkazem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS se poprvé může zeptat na povolení."
+			"p1": "V důvěryhodném projektu sestaví <b>Spustit › Ladit soubor</b> (⌃D) balíček souboru Go pomocí Delve a spustí ho. <b>Ladit testy tohoto balíčku</b> (⌃⇧D) udělá totéž s jeho testy. Kliknutím na číslo řádku nebo volbou <b>Přepnout breakpoint</b> (⌘F8) se tam program zastaví. Sekce <b>Ladění</b> v dolním panelu program krokuje a ukazuje rámce, proměnné a výstup. Program nedostává vstup z klávesnice. Delve nainstalujete příkazem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS se poprvé může zeptat na povolení.",
+			"p2": "<b>Spustit › Vypsat na breakpointu…</b> místo zastavení vypíše text s hodnotami ve složených závorkách, v Go i v PHP."
 		},
 		"debuggingPHP": {
 			"title": "Ladění PHP s Xdebugem",
@@ -239,8 +252,16 @@
 		},
 		"hierarchy": {
 			"title": "Hierarchie volání a typů",
-			"p1": "Umístěte kurzor do funkce nebo metody PHP a zvolte <b>Navigace › Hierarchie volání</b> (⌃⌥H). Sekce <b>Hierarchie</b> ve spodním panelu ukáže <b>Kdo volá</b> a <b>Co volá</b>. Rozbalením řádku jdete o úroveň hlouběji, dvojklikem místo otevřete. Volání označené <i>nejisté</i> má stejný název, ale jeho typ není známý.",
-			"p2": "<b>Navigace › Hierarchie typů</b> (⌃H) ukáže ve stejné sekci předky a potomky třídy, rozhraní nebo traitu PHP."
+			"p1": "Umístěte kurzor do funkce nebo metody PHP či Go a zvolte <b>Navigace › Hierarchie volání</b> (⌃⌥H). Sekce <b>Hierarchie</b> ve spodním panelu ukáže <b>Kdo volá</b> a <b>Co volá</b>. Rozbalením řádku jdete o úroveň hlouběji, dvojklikem místo otevřete. Volání označené <i>nejisté</i> má stejný název, ale jeho typ není známý.",
+			"p2": "<b>Navigace › Hierarchie typů</b> (⌃H) ukáže ve stejné sekci předky a potomky třídy, rozhraní nebo traitu PHP. U typu v Go ukáže rozhraní, která splňuje, a typy, které splňují jeho."
+		},
+		"checks": {
+			"title": "Kontroly kódu",
+			"p1": "V PHP se hlásí neznámé třídy, funkce, metody a vlastnosti, špatný počet argumentů, proměnné, které nikdo nečte, a nepoužité privátní členy. Co není jisté, zůstane bez hlášení. V Go hlásí problémy gopls, v projektu s konfigurací i golangci-lint, celý projekt zkontroluje <b>Kód › Analyzovat projekt pomocí golangci-lint</b>. U YAML a JSON se kontroluje zápis, u souborů Compose, GitHub Actions a composer.json i klíče a hodnoty."
+		},
+		"types": {
+			"title": "Typy a služby v PHP",
+			"p1": "Typ hodnoty se bere z kódu i z komentářů: <code>Selection&lt;User&gt;</code>, <code>class-string&lt;T&gt;</code>, klíče polí <code>array&#123;user: User&#125;</code> i parametry callbacků. <b>Navigace › Služby Nette…</b> vypíše služby aplikace v Nette a přejde na jejich zápis. Skok k definici funguje i z <code>@názvu</code> v NEON. Podle kontejneru, který aplikace sestavila v <code>temp/cache</code>, se u konstruktorů ohlásí typ bez služby nebo s více službami."
 		}
 	},
 	"git": {
@@ -270,6 +291,10 @@
 		"blame": {
 			"title": "Historie a blame",
 			"p1": "<b>Git › Historie…</b> vypíše commity otevřeného souboru, <b>Blame</b> v tomto okně ukáže soubor podle vybraného z nich. <b>Git › Blame…</b> ukáže, kdo který řádek naposledy změnil. Co na řádku bylo dřív, zjistíte pravým tlačítkem a volbou <b>Blame před tímto commitem</b>, <b>Zpět</b> vás vrátí."
+		},
+		"github": {
+			"title": "GitHub a pracovní kopie",
+			"p1": "<b>Git › Pull requesty…</b> vypíše otevřené pull requesty s popisem, změnami a kontrolami a přepne na jejich větev. Potřebuje nástroj <code>gh</code>, přihlášený příkazem <code>gh auth login</code>. <b>Git › Pracovní kopie…</b> spravuje další pracovní kopie repozitáře, každou s jinou větví."
 		}
 	},
 	"servers": {
@@ -308,6 +333,10 @@
 		"rows": {
 			"title": "Úprava řádků",
 			"p1": "Dvojklik na tabulku v pravém panelu ukáže její data. Tabulku s primárním klíčem můžete upravovat přímo v mřížce. Změny čekají na <b>Použít změny</b>: nejdřív se ukáže SQL a pak se provede v jedné transakci."
+		},
+		"php": {
+			"title": "SQL v kódu PHP",
+			"p1": "Příkazy SQL v řetězcích PHP se obarví. ⌘↩ spustí ten u kurzoru, na hodnoty proměnných a zástupných znaků se MinorIDE nejdřív zeptá. Když je připojení otevřené, psaní nabízí tabulky a sloupce a názvy, které databáze nezná, se podtrhnou. Co závisí na proměnné, se nekontroluje. U knihovny Nette Database se tabulky a sloupce nabízejí i v <code>table()</code>, <code>where()</code> a u vlastností řádku."
 		}
 	},
 	"docker": {
@@ -421,7 +450,13 @@
 		"row41Action": "Spustit testy, Testovat tento soubor, Spustit znovu",
 		"row41Shortcut": "⌘U, ⌃⇧R, ⌃⌥R",
 		"row42Action": "Zobrazit změny, Pull, Push",
-		"row42Shortcut": "⌘K, ⌘T, ⇧⌘K"
+		"row42Shortcut": "⌘K, ⌘T, ⇧⌘K",
+		"row44Action": "Rozšířit výběr, Zúžit výběr",
+		"row44Shortcut": "⌥↑, ⌥↓",
+		"row45Action": "Vložit z historie…",
+		"row45Shortcut": "⇧⌘V",
+		"row46Action": "Obalit…",
+		"row46Shortcut": "⌥⌘T"
 	},
 	"support": {
 		"description": "Nahlášení chyby, nápady, příspěvky do kódu a podpora autora.",

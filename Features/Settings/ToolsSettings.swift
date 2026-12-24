@@ -20,6 +20,7 @@ struct ToolSpec: Sendable {
 			         hint: "go " + Gopls.installArguments.joined(separator: " ")),
 			ToolSpec(name: "dlv", arguments: ["version"], minimum: "1.22", purpose: Strings.tools.goDebugging,
 			         hint: "go install github.com/go-delve/delve/cmd/dlv@latest"),
+			ToolSpec(name: "golangci-lint", arguments: ["--version"], minimum: "1.50", purpose: Strings.tools.goLinters, hint: Strings.tools.optional),
 			ToolSpec(name: "php", arguments: ["--version"], minimum: "7.2", purpose: Strings.tools.phpstanFormatters,
 			         hint: Strings.tools.optionalForPHP),
 			ToolSpec(name: "ssh", arguments: ["-V"], minimum: nil, purpose: Strings.tools.sshAndTunnels, hint: Strings.tools.partOfMacOS),

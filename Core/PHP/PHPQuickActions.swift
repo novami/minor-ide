@@ -35,6 +35,14 @@ nonisolated public enum PHPQuickActions {
 		if let type = symbols.first(where: { $0.kind == .classType && $0.range.contains(Int32(offset)) }) {
 			actions += generated(in: type, source: source, index: index, other: other)
 		}
+		if let (at, lines) = PHPDocGenerator.comment(at: offset, in: tree) {
+			let start = source[..<at].lastIndex(of: 10).map { $0 + 1 } ?? 0
+			let indent = String(decoding: source[start..<at], as: UTF8.self)
+			if indent.allSatisfy(\.isWhitespace) {
+				let text = "/**\n" + (lines.isEmpty ? [""] : lines).map { indent + " *" + ($0.isEmpty ? "" : " " + $0) + "\n" }.joined() + indent + " */\n" + indent
+				actions.append(Action(title: Strings.quickActions.docComment, kind: .generate, edits: [Edit(range: at..<at, text: text)]))
+			}
+		}
 		return actions
 	}
 

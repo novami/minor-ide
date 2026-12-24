@@ -16,6 +16,7 @@
 <li>⌥-clic ajoute un curseur. ⌥-glisser sélectionne une colonne.</li>
 <li><b>Édition › Sélectionner l’occurrence suivante</b> (⌃G) ajoute l’occurrence suivante de la sélection. ⌃⌘G les sélectionne toutes.</li>
 <li>Échap revient à un seul curseur.</li>
+<li><b>Édition › Étendre la sélection</b> (⌥↑) sélectionne pas à pas le mot, la chaîne, le contenu des parenthèses, l’instruction et le bloc autour du curseur. <b>Réduire la sélection</b> (⌥↓) revient en arrière. <b>Édition › Coller depuis l’historique…</b> (⇧⌘V) propose les textes copiés depuis le lancement de l’application, ils restent uniquement en mémoire.</li>
 </ul>
 <h2>Lignes</h2>
 <p><b>Dupliquer la ligne</b> (⌘D) et <b>Déplacer la ligne vers le haut ou le bas</b> (⌥⇧↑ / ⌥⇧↓) agissent sur toutes les lignes sélectionnées.</p>
@@ -23,6 +24,11 @@
 <p><b>Commenter la sélection</b> (⌘/) commente ou décommente les lignes sélectionnées avec le style de commentaire du langage. Retour conserve l’indentation et l’augmente après une parenthèse ouvrante, et une parenthèse fermante tapée sur une ligne vide recule d’un niveau. Rien n’est ajouté que vous n’ayez tapé.</p>
 <h2>Modèles de code</h2>
 <p><b>Code › Modèles de code…</b> conserve vos propres morceaux de code. Saisissez le nom d’un modèle dans l’éditeur et appuyez sur Retour ou Tab. Tab parcourt ensuite les emplacements <code>$1</code>, <code>$2</code> ou <code>$&#123;1:texte&#125;</code> et se termine à <code>$0</code>. Un <code>$</code> sans numéro est du code ordinaire. Le code sélectionné dans l’éditeur sert de base à un nouveau modèle. Les modèles sont enregistrés dans <code>settings.json</code>.</p>
+<p><b>Code › Entourer avec…</b> (⌥⌘T) place une condition, une boucle ou <code>try</code> autour des lignes sélectionnées. En PHP, un point après une expression propose des instructions construites avec elle, comme <code>$items.foreach</code> ou <code>$user.if</code>. Retour après <code>/**</code> au-dessus d’une fonction PHP remplit son commentaire de documentation.</p>
+<h2>Indications dans le code</h2>
+<p>Le nom du paramètre précède les valeurs d’un appel, et une variable est suivie du type qu’elle reçoit d’un appel. Ils ne sont pas dans le fichier. <b>Présentation › Afficher les indications dans le code</b> les masque.</p>
+<h2>Markdown et brouillons</h2>
+<p><b>Présentation › Aperçu Markdown</b> affiche un fichier Markdown comme une page et la met à jour pendant l’écriture. <b>Fichier › Fichiers brouillons</b> servent à essayer quelque chose hors du projet, ceux en PHP et Go peuvent aussi être exécutés.</p>
 <h2>Repli du code</h2>
 <p>Cliquez sur la flèche dans la marge ou utilisez <b>Présentation › Repli du code</b> : replier (⌘-), déplier (⌘=), tout replier (⌥⇧⌘←) et tout déplier (⌥⇧⌘→).</p>
 <h2>Police</h2>

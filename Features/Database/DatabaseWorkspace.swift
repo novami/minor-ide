@@ -53,6 +53,8 @@ final class DatabaseWorkspace {
 	private var unlocked: [DatabaseTarget] = []
 	/// Called after connections were added, changed or removed.
 	var onChange: [() -> Void] = []
+	/// Called after a connection was opened or closed.
+	var onOpen: [() -> Void] = []
 	private var observer: NSObjectProtocol?
 
 	init(project: Project, defaults: UserDefaults = .standard) {
@@ -115,7 +117,7 @@ final class DatabaseWorkspace {
 		open.removeAll { $0.target.isSame(target) }
 		abandon { $0.isSame(target) }
 		// Panels showing whether the connection is open follow.
-		for handler in onChange { handler() }
+		for handler in onChange + onOpen { handler() }
 	}
 
 	private func abandon(where matches: (DatabaseTarget) -> Bool) {
@@ -131,6 +133,8 @@ final class DatabaseWorkspace {
 		guard !target.connection.production else { return }
 		history.add(sql, connection: target.connection.name)
 	}
+
+	var hasOpenSession: Bool { open.contains(where: \.isOpen) }
 
 	/// The session of `target` when it is open already, never connecting.
 	func openSession(for target: DatabaseTarget) -> (any DatabaseSession)? {
@@ -172,6 +176,7 @@ final class DatabaseWorkspace {
 				throw CancellationError()
 			}
 			open.append(opened)
+			for handler in onOpen { handler() }
 			return opened.session
 		}
 		return entry

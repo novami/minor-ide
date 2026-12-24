@@ -584,10 +584,6 @@ nonisolated public struct PHPMoveClass: Sendable {
 	}
 }
 
-nonisolated private extension UInt8 {
-	var isASCIISpace: Bool { self == 0x20 || self == 0x09 || self == 0x0A || self == 0x0D }
-}
-
 nonisolated extension PHPDefinition {
 	/// The name a token writes where it names a class, a called function or a constant.
 	/// `scope` must be the one in effect there.

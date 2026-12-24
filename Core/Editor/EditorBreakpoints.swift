@@ -5,10 +5,13 @@ nonisolated public struct Breakpoint: Equatable, Sendable {
 	public var line: Int
 	/// Empty without one.
 	public var condition: String
+	/// Written to the output instead of stopping, with the values of the expressions in braces. Empty to stop.
+	public var log: String
 
-	public init(line: Int, condition: String = "") {
+	public init(line: Int, condition: String = "", log: String = "") {
 		self.line = line
 		self.condition = condition
+		self.log = log
 	}
 }
 
@@ -17,34 +20,35 @@ nonisolated public struct Breakpoint: Equatable, Sendable {
 extension TextDocument {
 	/// By line (0-based), one per line. Where edits joined two, a condition wins.
 	public var breakpoints: [Breakpoint] {
-		var result: [Int: String] = [:]
+		var result: [Int: Breakpoint] = [:]
 		for mark in breakpointMarks {
 			guard let offset = anchors.offset(of: mark.anchor) else { continue }
 			let line = rope.line(containing: offset)
-			if result[line]?.isEmpty != false { result[line] = mark.condition }
+			if let known = result[line], !known.condition.isEmpty || !known.log.isEmpty { continue }
+			result[line] = Breakpoint(line: line, condition: mark.condition, log: mark.log)
 		}
-		return result.sorted { $0.key < $1.key }.map { Breakpoint(line: $0.key, condition: $0.value) }
+		return result.values.sorted { $0.line < $1.line }
 	}
 
 	public func setBreakpoints(_ breakpoints: [Breakpoint]) {
 		for mark in breakpointMarks { anchors.remove(mark.anchor) }
 		breakpointMarks = breakpoints.filter { $0.line >= 0 && $0.line < rope.lineCount }
-			.map { (anchor(line: $0.line), $0.condition) }
+			.map { (anchor(line: $0.line), $0.condition, $0.log) }
 		redrawDebugMarks()
 	}
 
 	public func toggleBreakpoint(line: Int) {
 		guard line >= 0, line < rope.lineCount else { return }
-		if !removeBreakpoints(line: line) { breakpointMarks.append((anchor(line: line), "")) }
+		if !removeBreakpoints(line: line) { breakpointMarks.append((anchor(line: line), "", "")) }
 		redrawDebugMarks()
 		onBreakpointChange?()
 	}
 
-	/// Sets the condition of the line's breakpoint, adding the breakpoint where there is none.
-	public func setCondition(_ condition: String, line: Int) {
+	/// Sets the condition and the message of the line's breakpoint, adding the breakpoint where there is none.
+	public func setCondition(_ condition: String, log: String = "", line: Int) {
 		guard line >= 0, line < rope.lineCount else { return }
 		removeBreakpoints(line: line)
-		breakpointMarks.append((anchor(line: line), condition))
+		breakpointMarks.append((anchor(line: line), condition, log))
 		redrawDebugMarks()
 		onBreakpointChange?()
 	}
@@ -103,8 +107,8 @@ extension EditorView {
 			                       CGPoint(x: box.maxX, y: box.midY), CGPoint(x: box.maxX - 5, y: box.maxY),
 			                       CGPoint(x: box.minX, y: box.maxY)])
 			tag.closeSubpath()
-			let isConditional = !breakpoint.condition.isEmpty
-			let color = isConditional ? NSColor.systemOrange : .controlAccentColor
+			let logs = !breakpoint.log.isEmpty, isConditional = logs || !breakpoint.condition.isEmpty
+			let color = logs ? NSColor.systemPurple : isConditional ? .systemOrange : .controlAccentColor
 			ctx.addPath(tag)
 			ctx.setFillColor(color.withAlphaComponent(0.45).cgColor)
 			ctx.fillPath()
@@ -133,14 +137,19 @@ extension EditorView {
 	}
 
 	/// Run › Breakpoint Condition…, on the caret's line.
-	@objc public func editBreakpointCondition(_ sender: Any?) {
+	@objc public func editBreakpointCondition(_ sender: Any?) { editBreakpoint(sender, log: false) }
+
+	/// Run › Log at Breakpoint…: what is written there instead of stopping.
+	@objc public func editBreakpointLog(_ sender: Any?) { editBreakpoint(sender, log: true) }
+
+	private func editBreakpoint(_ sender: Any?, log: Bool) {
 		guard document.allowsBreakpoints else { return NSSound.beep() }
 		let line = (sender as? NSMenuItem)?.representedObject as? Int ?? rope.line(containing: caret)
 		guard let gutter, line < rope.lineCount else { return }
 		if !visibleRect.contains(CGPoint(x: visibleRect.midX, y: y(ofLine: line) + lineHeight / 2)) { reveal(line: line) }
 		let popover = NSPopover()
 		popover.behavior = .transient
-		popover.contentViewController = BreakpointConditionController(editor: self, line: line, popover: popover)
+		popover.contentViewController = BreakpointConditionController(editor: self, line: line, log: log, popover: popover)
 		let top = gutter.convert(CGPoint(x: 0, y: y(ofLine: line)), from: self).y
 		popover.show(relativeTo: NSRect(x: 0, y: top, width: gutter.bounds.width, height: lineHeight),
 		             of: gutter, preferredEdge: .maxX)
@@ -153,11 +162,13 @@ final class BreakpointConditionController: NSViewController {
 	private weak var editor: EditorView?
 	private weak var popover: NSPopover?
 	private let line: Int
-	private let field = NSTextField()
+	private let field = NSTextField(), logField = NSTextField()
+	private let log: Bool
 
-	init(editor: EditorView, line: Int, popover: NSPopover?) {
+	init(editor: EditorView, line: Int, log: Bool = false, popover: NSPopover?) {
 		self.editor = editor
 		self.line = line
+		self.log = log
 		self.popover = popover
 		super.init(nibName: nil, bundle: nil)
 	}
@@ -168,33 +179,40 @@ final class BreakpointConditionController: NSViewController {
 	override func loadView() {
 		let label = NSTextField(labelWithString: Strings.debug.conditionTitle(line: line + 1))
 		label.font = .boldSystemFont(ofSize: NSFont.smallSystemFontSize)
-		field.stringValue = editor?.document.breakpoints.first { $0.line == line }?.condition ?? ""
-		field.keepOnOneLine()
+		let present = editor?.document.breakpoints.first { $0.line == line }
+		field.stringValue = present?.condition ?? ""
+		logField.stringValue = present?.log ?? ""
 		field.placeholderString = Strings.debug.conditionHint
-		field.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
-		field.setAccessibilityLabel(label.stringValue)
-		// The field itself saves on Return: showing a popover can drop a button's key.
-		field.target = self
-		field.action = #selector(save(_:))
-		field.cell?.sendsActionOnEndEditing = false
+		let logLabel = NSTextField(labelWithString: Strings.debug.logTitle)
+		logLabel.font = .boldSystemFont(ofSize: NSFont.smallSystemFontSize)
+		logField.placeholderString = Strings.debug.logHint(example: "id = {id}")
+		for (field, label) in [(field, label), (logField, logLabel)] {
+			field.keepOnOneLine()
+			field.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+			field.setAccessibilityLabel(label.stringValue)
+			// The field itself saves on Return: showing a popover can drop a button's key.
+			field.target = self
+			field.action = #selector(save(_:))
+			field.cell?.sendsActionOnEndEditing = false
+			field.widthAnchor.constraint(equalToConstant: 280).isActive = true
+		}
 		let save = NSButton(title: Strings.common.ok, target: self, action: #selector(save(_:)))
 		save.controlSize = .small
-		let stack = NSStackView(views: [label, field, save])
+		let stack = NSStackView(views: [label, field, logLabel, logField, save])
 		stack.orientation = .vertical
 		stack.alignment = .leading
 		stack.edgeInsets = NSEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
-		field.widthAnchor.constraint(equalToConstant: 280).isActive = true
 		view = stack
 	}
 
 	override func viewDidAppear() {
 		super.viewDidAppear()
 		view.window?.makeKey()
-		view.window?.makeFirstResponder(field)
+		view.window?.makeFirstResponder(log ? logField : field)
 	}
 
 	@objc private func save(_ sender: Any?) {
-		editor?.document.setCondition(field.stringValue.trimmingCharacters(in: .whitespaces), line: line)
+		editor?.document.setCondition(field.stringValue.trimmingCharacters(in: .whitespaces), log: logField.stringValue.trimmingCharacters(in: .whitespaces), line: line)
 		popover?.performClose(nil)
 	}
 }

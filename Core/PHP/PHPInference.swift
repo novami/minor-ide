@@ -1,112 +1,164 @@
 /// What an expression evaluates to, as far as declared types, doc comments and the assignments
 /// before it tell. The flow is followed roughly: an assignment that always runs replaces the ones
-/// before it, one in a branch, loop or `try` adds to them, and an `instanceof` check narrows the
-/// type inside the branch it guards.
+/// before it, one in a branch, loop or `try` adds to them, and a check of the class narrows the
+/// type inside the branch it guards. Templates are followed in `PHPGenericInference.swift`.
 nonisolated extension PHPDefinition {
 	/// Longest chain of variables and calls followed.
-	private static let maxDepth = 64
-	private static let functionKinds: Set<PHPNodeKind> = [.function, .method, .closure, .arrowFunction]
+	static let maxDepth = 64
+	/// Elements of one array literal looked at.
+	private static let maxElements = 50
+	static let functionKinds: Set<PHPNodeKind> = [.function, .method, .closure, .arrowFunction]
 
 	/// The type of the expression `node`, for a read at the token `use`.
 	mutating func type(of node: Int, before use: Int, depth: Int = 0) -> PHPType {
 		guard depth < Self.maxDepth, budget > 0 else { return PHPType() }
+		let kind = tree.nodes[node].kind
+		if kind == .literal || kind == .interpolatedString { return PHPType() }
 		budget -= 1
 		let children = tree.children(of: node)
-		switch tree.nodes[node].kind {
+		func inner(_ child: Int) -> PHPType { type(of: child, before: use, depth: depth + 1) }
+		switch kind {
 		case .variable:
 			let text = tree.text(of: node)
 			if text == "$this" { return PHPType(classes: enclosingType().map { $0.name.isEmpty ? [] : [$0.name] } ?? []) }
-			return variableType(String(text.dropFirst()), before: use, within: chain.count, depth: depth + 1)
+			return variableType(String(text.dropFirst()), before: use, depth: depth + 1)
 		case .newExpression:
-			return PHPType(classes: tree.child(node, .name).map { classNames(tree.text(of: $0)) } ?? [])
+			return created(node, before: use, depth: depth + 1)
 		case .parenthesized, .cloneExpression:
-			return children.first.map { type(of: $0, before: use, depth: depth + 1) } ?? PHPType()
+			return children.first.map(inner) ?? PHPType()
 		case .assignment:
-			return children.last.map { type(of: $0, before: use, depth: depth + 1) } ?? PHPType()
+			return children.last.map(inner) ?? PHPType()
 		case .ternary, .binary:
 			// Either branch. Of the binary operators only `??` passes objects on.
 			let isCoalesce = children.count > 1 && operatorText(after: children[0]) == "??"
-			guard tree.nodes[node].kind == .ternary || isCoalesce else { return PHPType() }
+			guard kind == .ternary || isCoalesce else { return PHPType() }
 			var result = PHPType()
-			for child in tree.nodes[node].kind == .ternary && children.count > 2 ? Array(children.dropFirst()) : children {
-				result.add(type(of: child, before: use, depth: depth + 1))
-			}
+			for child in kind == .ternary && children.count > 2 ? Array(children.dropFirst()) : children { result.add(inner(child)) }
 			return result
+		case .matchExpression:
+			var result = PHPType()
+			for arm in children where tree.nodes[arm].kind == .matchArm { tree.children(of: arm).last.map { result.add(inner($0)) } }
+			return result
+		case .arrayLiteral:
+			return arrayType(of: children, before: use, depth: depth + 1)
+		case .cast:
+			guard let value = children.first, tree.nodes[value].kind == .arrayLiteral,
+			      tree.text(of: node).dropFirst().drop(while: { $0 == " " }).lowercased().hasPrefix("object") else { return PHPType() }
+			let fields = inner(value).parts.flatMap(\.fields)
+			return PHPType(parts: [.init(name: "stdClass", fields: fields)])
 		case .arrayAccess:
-			return PHPType(classes: children.first.map { type(of: $0, before: use, depth: depth + 1).elements } ?? [])
+			guard let array = children.first else { return PHPType() }
+			if let checked = checkedType(of: node, before: use) { return checked }
+			let type = inner(array)
+			if children.count > 1, let key = key(children[1]), let field = type.field(key) { return field }
+			return element(of: type, depth: depth + 1)
+		case .closure, .arrowFunction:
+			return PHPType(parts: [.init(name: "Closure"), .init(kind: .callable, arguments: [result(of: node, depth: depth + 1)])])
 		case .call:
-			guard let name = children.first, tree.nodes[name].kind == .name else { return PHPType() }
-			return functions(tree.text(of: name)).first?.symbol.type ?? PHPType()
-		case .methodCall, .propertyFetch, .staticCall, .staticPropertyFetch, .classConstFetch:
+			return callType(of: node, before: use, depth: depth + 1)
+		case .classConstFetch where children.count > 1 && tree.text(of: children[1]).lowercased() == "class":
+			let named = tree.nodes[children[0]].kind == .name ? PHPType(classes: classNames(tree.text(of: children[0]))) : inner(children[0])
+			return named.isEmpty ? named : PHPType(parts: [.init(kind: .classString, arguments: [named])])
+		case .propertyFetch, .staticPropertyFetch:
+			return checkedType(of: node, before: use) ?? memberType(of: node, before: use, depth: depth + 1)
+		case .methodCall, .staticCall, .classConstFetch:
 			return memberType(of: node, before: use, depth: depth + 1)
 		default:
 			return PHPType()
 		}
 	}
 
-	private mutating func memberType(of node: Int, before use: Int, depth: Int) -> PHPType {
-		let children = tree.children(of: node)
-		guard children.count > 1 else { return PHPType() }
-		let access = tree.nodes[node].kind
-		let expected: PHPNodeKind = access == .staticPropertyFetch ? .variable : .name
-		guard tree.nodes[children[1]].kind == expected, let receiver = receiver(of: node, before: use, depth: depth) else {
-			return PHPType()
+	/// The keys and values of an array literal.
+	private mutating func arrayType(of elements: [Int], before use: Int, depth: Int) -> PHPType {
+		var values = PHPType(), fields: [PHPType.Field] = []
+		for (position, element) in elements.prefix(Self.maxElements).enumerated() {
+			guard let value = tree.children(of: element).last else { continue }
+			var found = type(of: value, before: use, depth: depth)
+			if tree.nodes[element].modifiers.contains(.variadic) {
+				fields += found.parts.flatMap(\.fields)
+				found = self.element(of: found, depth: depth)
+			} else {
+				let written = tree.children(of: element).dropLast().first
+				if let name = written == nil ? String(position) : key(written ?? 0) { fields.append(.init(name: name, type: found)) }
+			}
+			values.add(found)
 		}
-		var name = tree.text(of: children[1])
-		if access == .staticPropertyFetch { name = String(name.dropFirst()) }
-		let kinds: Set<PHPSymbol.Kind> = switch access {
-		case .methodCall, .staticCall: [.method]
-		case .classConstFetch: [.enumCase]
-		default: [.property]
-		}
-		var result = search(name, kinds, in: receiver.types).first?.symbol.type ?? PHPType()
-		// `static` is the class the member was reached through.
-		// Without repeats: a class declared twice would double the list at every link of a chain.
-		let own = PHPType.unique(receiver.types.map(\.symbol.name).filter { !$0.isEmpty })
-		result.classes = PHPType.unique(result.classes.flatMap { $0 == "static" ? own : [$0] })
-		result.elements = PHPType.unique(result.elements.flatMap { $0 == "static" ? own : [$0] })
-		return result
+		return PHPType(parts: [.init(kind: .array, arguments: values.isEmpty ? [] : [values], fields: Array(fields.prefix(PHPType.maxFields)))])
 	}
 
-	/// The type of `$name` at the token `use`, in the function around it among the first
-	/// `within` nodes of the chain.
-	private mutating func variableType(_ name: String, before use: Int, within: Int, depth: Int) -> PHPType {
+	/// A key written as a plain string or number.
+	func key(_ node: Int) -> String? {
+		guard tree.nodes[node].kind == .literal else { return nil }
+		let text = tree.text(of: node)
+		if let quote = text.first, quote == "'" || quote == "\"" {
+			return text.count > 1 && !text.contains("\\") ? String(text.dropFirst().dropLast()) : nil
+		}
+		return text.allSatisfy(\.isNumber) ? text : nil
+	}
+
+	/// The type of `$name` at the token `use`, in the function around it.
+	private mutating func variableType(_ name: String, before use: Int, depth: Int) -> PHPType {
 		guard depth < Self.maxDepth else { return PHPType() }
 		prepareFlow()
-		let level = chain.prefix(within).lastIndex { Self.functionKinds.contains(tree.nodes[$0].kind) }
+		let level = chain.lastIndex { Self.functionKinds.contains(tree.nodes[$0].kind) }
 		let owner = level.map { chain[$0] } ?? 0
 		let usePath = path(ofToken: use)
-		if let classes = narrowed(name, path: usePath, owner: owner) { return PHPType(classes: classes) }
+		let reaching = reachingDefinitions(of: name, in: owner, before: use, path: usePath)
+		if asked.contains("$" + name), let checked = narrowed("$" + name, path: usePath, owner: owner),
+		   // What the variable gets after the check is not what was checked.
+		   !reaching.contains(where: { $0.token > checked.end }) { return PHPType(classes: checked.classes) }
 		var result = PHPType()
-		var defined = false
-		for found in reachingDefinitions(of: name, in: owner, before: use, path: usePath) {
-			defined = true
+		for found in reaching {
 			switch found.definition {
 			case .written(let type):
-				result.add(type.resolved(in: scope, owner: enclosingType()))
+				result.add(resolved(type))
+			case .parameter(let position, let type):
+				result.add(parameterType(resolved(type), position, of: owner, depth: depth + 1))
 			case .value(let node):
 				result.add(self.type(of: node, before: found.token, depth: depth + 1))
 			case .element(let node):
-				result.add(PHPType(classes: self.type(of: node, before: found.token, depth: depth + 1).elements))
+				result.add(element(of: self.type(of: node, before: found.token, depth: depth + 1), depth: depth + 1))
+			case .part(let node, let keys, let ofElement):
+				var type = self.type(of: node, before: found.token, depth: depth + 1)
+				if ofElement { type = element(of: type, depth: depth + 1) }
+				for key in keys { type = key.flatMap { type.field($0) } ?? element(of: type, depth: depth + 1) }
+				result.add(type)
+			case .added(let node, let key):
+				let type = self.type(of: node, before: found.token, depth: depth + 1)
+				let fields = key.map { [PHPType.Field(name: $0, type: type)] } ?? []
+				result.add(PHPType(parts: [.init(kind: .array, arguments: type.isEmpty ? [] : [type], fields: fields)]))
 			}
 		}
-		if defined { return result }
+		if !reaching.isEmpty { return result }
 		// Closures take outer variables by `use`, arrow functions see them all.
 		guard let level else { return PHPType() }
 		let sees = tree.nodes[owner].kind == .arrowFunction || tree.child(owner, .closureUse).map { clause in
 			tree.children(of: clause).contains { tree.text(of: $0).hasSuffix("$" + name) }
 		} == true
 		guard sees else { return PHPType() }
-		return variableType(name, before: Int(tree.nodes[owner].firstToken), within: level, depth: depth + 1)
+		// Its value may come from other variables that the closure does not see.
+		let saved = chain
+		chain = Array(chain.prefix(level))
+		defer { chain = saved }
+		return variableType(name, before: Int(tree.nodes[owner].firstToken), depth: depth + 1)
 	}
 
 	private enum Definition {
 		/// A type written in the code or a doc comment.
 		case written(PHPType)
+		/// The parameter at the position with its written type.
+		case parameter(Int, PHPType)
 		/// Assigned from an expression.
 		case value(Int)
 		/// A value of the iterated expression.
 		case element(Int)
+		/// `['key' => $name] = …`: what is under the keys, nil for an unknown one, in the expression or its values.
+		case part(Int, keys: [String?], ofElement: Bool)
+		/// `$name[] = …` and `$name['key'] = …`.
+		case added(Int, key: String?)
+
+		/// Whether it leaves what was there before.
+		var isAddition: Bool { if case .added = self { true } else { false } }
 	}
 
 	/// The definitions of `$name` before `use` in the body of `owner` that may be the one in
@@ -122,6 +174,7 @@ nonisolated extension PHPDefinition {
 		}
 		var stack = tree.children(of: owner)
 		var skipped: [Range<Int>] = []
+		var additions = 0
 		while let node = stack.popLast() {
 			let first = Int(tree.nodes[node].firstToken), end = Int(tree.nodes[node].endToken)
 			guard first < use else { continue }
@@ -134,10 +187,11 @@ nonisolated extension PHPDefinition {
 			switch kind {
 			case .parameterList:
 				let documented = tree.documentation(of: owner)?.parameters[name]
-				for parameter in children where tree.child(parameter, .variable).map({ tree.text(of: $0) }) == variable {
+				for (position, parameter) in children.enumerated() where tree.child(parameter, .variable).map({ tree.text(of: $0) }) == variable {
 					var type = tree.writtenType(of: parameter)
 					if let documented { type = type.refined(by: documented) }
-					offer(Int(tree.nodes[parameter].firstToken), .written(type), parameter)
+					if tree.nodes[parameter].modifiers.contains(.variadic) { type = PHPType(element: type) }
+					offer(Int(tree.nodes[parameter].firstToken), .parameter(position, type), parameter)
 				}
 				continue
 			case .assignment where end <= use && children.count == 2 && tree.text(of: children[0]) == variable
@@ -147,11 +201,23 @@ nonisolated extension PHPDefinition {
 				} else {
 					offer(first, .value(children[1]), node)
 				}
+			case .assignment where end <= use && children.count == 2 && operatorText(after: children[0]) == "=":
+				let target = children[0]
+				if tree.nodes[target].kind == .arrayAccess {
+					let access = tree.children(of: target)
+					guard additions < Self.maxElements, tree.nodes[access[0]].kind == .variable, tree.text(of: access[0]) == variable else { break }
+					additions += 1
+					offer(first, .added(children[1], key: access.count > 1 ? key(access[1]) : nil), node)
+				} else if let keys = keys(to: variable, in: target) {
+					offer(first, .part(children[1], keys: keys, ofElement: false), node)
+				}
 			case .foreachStatement where children.count > 2:
 				// `as $value` or `as $key => $value`.
 				let value = operatorText(after: children[1]) == "=>" && children.count > 3 ? children[2] : children[1]
 				if tree.text(of: value).drop(while: { $0 == "&" }) == variable {
 					offer(Int(tree.nodes[value].firstToken), .element(children[0]), value)
+				} else if let keys = keys(to: variable, in: value) {
+					offer(Int(tree.nodes[value].firstToken), .part(children[0], keys: keys, ofElement: true), value)
 				}
 			case .catchClause:
 				if tree.child(node, .variable).map({ tree.text(of: $0) }) == variable {
@@ -175,9 +241,45 @@ nonisolated extension PHPDefinition {
 			let relation = flow(of: found.node, to: usePath)
 			if relation == .exclusive { continue }
 			reaching.append((found.token, found.definition))
-			if relation == .always { break }
+			if relation == .always, !found.definition.isAddition { break }
 		}
 		return reaching
+	}
+
+	/// The keys that lead to `variable` in the target of a destructuring.
+	private func keys(to variable: String, in target: Int, depth: Int = 0) -> [String?]? {
+		guard depth < 4, [.arrayLiteral, .listExpression].contains(tree.nodes[target].kind) else { return nil }
+		for (position, element) in tree.children(of: target).enumerated() {
+			let parts = tree.children(of: element)
+			guard let value = parts.last else { continue }
+			let key = parts.count > 1 ? key(parts[0]) : String(position)
+			if tree.nodes[value].kind == .variable {
+				if tree.text(of: value) == variable { return [key] }
+			} else if let rest = keys(to: variable, in: value, depth: depth + 1) {
+				return [key] + rest
+			}
+		}
+		return nil
+	}
+
+	/// A type written inside the code, where the templates of the class and functions around are what they are at least.
+	mutating func resolved(_ type: PHPType) -> PHPType {
+		let owner = enclosingType()
+		let declaring = chain.filter {
+			[.function, .method, .classDeclaration, .interfaceDeclaration, .traitDeclaration].contains(tree.nodes[$0].kind)
+		}
+		let key = declaring.last ?? 0
+		let known = templates[key] ?? {
+			var names: [String: PHPType] = [:], bounds: [String: PHPType] = [:]
+			for node in declaring {
+				let declared = PHPGenerics.names(in: tree.documentation(of: node), suffix: "", scope: scope, owner: owner, outer: names)
+				names = declared.names
+				for template in declared.templates { bounds[template.key] = template.bound }
+			}
+			return (names, bounds)
+		}()
+		templates[key] = known
+		return type.resolved(in: scope, owner: owner, names: known.names).replacing(known.bounds).withoutTemplates
 	}
 
 	// MARK: Flow
@@ -185,7 +287,7 @@ nonisolated extension PHPDefinition {
 	private enum Relation { case always, sometimes, exclusive }
 
 	/// Parent of every node, built on first use.
-	private mutating func prepareFlow() {
+	mutating func prepareFlow() {
 		guard parents.isEmpty else { return }
 		parents = Array(repeating: -1, count: tree.nodes.count)
 		for node in tree.nodes.indices {
@@ -194,11 +296,18 @@ nonisolated extension PHPDefinition {
 				parents[child] = Int32(node)
 				child = Int(tree.nodes[child].nextSibling)
 			}
+			if let check = check(node) { asked.insert(check.subject) }
+			let first = Int(tree.nodes[node].firstChild)
+			guard first >= 0 else { continue }
+			if tree.nodes[node].kind == .matchExpression, let subject = classSubject(first) { asked.insert(subject) }
+			if tree.nodes[node].kind == .assignment, tree.nodes[first].kind != .variable {
+				assigned[tree.text(of: first), default: []].append(Int(tree.nodes[first].firstToken))
+			}
 		}
 	}
 
 	/// The nodes from the root down to the deepest one covering `token`.
-	private func path(ofToken token: Int) -> [Int] {
+	func path(ofToken token: Int) -> [Int] {
 		var path = [0]
 		while let next = tree.children(of: path[path.count - 1]).first(where: {
 			Int(tree.nodes[$0].firstToken) <= token && token < Int(tree.nodes[$0].endToken)
@@ -262,8 +371,26 @@ nonisolated extension PHPDefinition {
 
 	// MARK: Narrowing
 
-	/// The classes `$name` is known to be at `path`, from `instanceof` checks around it. Nil when there are none.
-	private mutating func narrowed(_ name: String, path: [Int], owner: Int) -> [String]? {
+	/// What a check around says the class is, and the token where the check ends.
+	private struct Checked {
+		var classes: [String]
+		var end: Int
+	}
+
+	/// The type of a property or an element whose class was checked.
+	private mutating func checkedType(of node: Int, before use: Int) -> PHPType? {
+		prepareFlow()
+		guard !asked.isEmpty else { return nil }
+		let text = tree.text(of: node)
+		guard asked.contains(text) else { return nil }
+		let owner = chain.last { Self.functionKinds.contains(tree.nodes[$0].kind) } ?? 0
+		guard let checked = narrowed(text, path: path(ofToken: use), owner: owner), checked.end <= use else { return nil }
+		if assigned[text]?.contains(where: { $0 > checked.end && $0 < use }) == true { return nil }
+		return PHPType(classes: checked.classes)
+	}
+
+	/// The classes `subject` is known to be at `path`, from checks around it. Nil when there are none.
+	private mutating func narrowed(_ subject: String, path: [Int], owner: Int) -> Checked? {
 		guard let start = path.firstIndex(of: owner) else { return nil }
 		var i = path.count - 1
 		while i > start {
@@ -272,62 +399,131 @@ nonisolated extension PHPDefinition {
 			let siblings = tree.children(of: parent)
 			guard let position = siblings.firstIndex(of: child) else { continue }
 			var found: [String]?
+			var condition = siblings[0]
 			switch tree.nodes[parent].kind {
 			case .ifStatement where position > 0:
 				let clause = tree.nodes[child].kind
-				found = narrows(siblings[0], name, positive: clause != .elseIfClause && clause != .elseClause)
+				found = narrows(siblings[0], subject, positive: clause != .elseIfClause && clause != .elseClause)
 			case .elseIfClause where position > 0, .whileStatement where position > 0:
-				found = narrows(siblings[0], name, positive: true)
+				found = narrows(siblings[0], subject, positive: true)
 			case .ternary where siblings.count > 2 && position > 0:
-				found = narrows(siblings[0], name, positive: position == 1)
+				found = narrows(siblings[0], subject, positive: position == 1)
 			case .binary where position > 0:
 				let op = operatorText(after: siblings[0]).lowercased()
 				guard ["&&", "and", "||", "or"].contains(op) else { break }
 				for earlier in siblings[..<position] {
-					found = narrows(earlier, name, positive: op == "&&" || op == "and")
+					found = narrows(earlier, subject, positive: op == "&&" || op == "and")
 					if found != nil { break }
 				}
+			case .matchArm where position > 0 && position == siblings.count - 1 && i > 0:
+				found = matched(siblings[..<position], by: path[i - 1], subject)
+				condition = siblings[position - 1]
 			case .block, .file:
 				// A check that leaves the block when it fails holds for what follows.
 				for earlier in siblings[..<position].reversed() {
-					if let condition = leavingCondition(earlier) ?? assertion(earlier) {
-						found = narrows(condition.node, name, positive: condition.positive)
+					if let left = leavingCondition(earlier) ?? assertion(earlier) {
+						found = narrows(left.node, subject, positive: left.positive)
+						condition = left.node
 						if found != nil { break }
 					}
 				}
 			default: break
 			}
-			if let found { return found }
+			if let found { return Checked(classes: found, end: Int(tree.nodes[condition].endToken)) }
 		}
 		return nil
 	}
 
-	/// The classes `$name` is when the condition `node` is true or false. Nil when it does not say.
-	private mutating func narrows(_ node: Int, _ name: String, positive: Bool) -> [String]? {
+	/// `match (true) { $x instanceof A => …}` and `match ($x::class) { A::class => …}`.
+	private mutating func matched(_ conditions: ArraySlice<Int>, by match: Int, _ subject: String) -> [String]? {
+		guard tree.nodes[match].kind == .matchExpression, let value = tree.children(of: match).first else { return nil }
+		let isTrue = tree.text(of: value).lowercased() == "true"
+		guard isTrue || classSubject(value) == subject else { return nil }
+		var all: [String] = []
+		for condition in conditions {
+			guard let classes = isTrue ? narrows(condition, subject, positive: true) : className(condition) else { return nil }
+			all += classes
+		}
+		return all
+	}
+
+	/// `X` of `X::class` and `get_class(X)`.
+	private func classSubject(_ node: Int) -> String? {
 		let children = tree.children(of: node)
+		guard children.count > 1 else { return nil }
+		switch tree.nodes[node].kind {
+		case .classConstFetch where tree.nodes[children[0]].kind != .name && tree.text(of: children[1]).lowercased() == "class":
+			return tree.text(of: children[0])
+		case .call where tree.text(of: children[0]).lowercased().hasSuffix("get_class"):
+			return tree.children(of: children[1]).first.map(checkedText)
+		default: return nil
+		}
+	}
+
+	/// `Foo::class`.
+	private mutating func className(_ node: Int) -> [String]? {
+		let children = tree.children(of: node)
+		guard tree.nodes[node].kind == .classConstFetch, children.count > 1, tree.nodes[children[0]].kind == .name,
+		      tree.text(of: children[1]).lowercased() == "class" else { return nil }
+		return classNames(tree.text(of: children[0]))
+	}
+
+	/// The checked expression, the variable of `($x = f()) instanceof A`.
+	private func checkedText(_ node: Int) -> String {
+		var node = node
+		while [.parenthesized, .assignment].contains(tree.nodes[node].kind), let inner = tree.children(of: node).first { node = inner }
+		return tree.text(of: node)
+	}
+
+	/// What the condition asks the class of, and the node that names the class.
+	private func check(_ node: Int) -> (subject: String, name: Int)? {
+		let children = tree.children(of: node)
+		guard children.count > 1 else { return nil }
+		switch tree.nodes[node].kind {
+		case .binary:
+			switch operatorText(after: children[0]).lowercased() {
+			case "instanceof": return (checkedText(children[0]), children[1])
+			case "===", "==":
+				if let subject = classSubject(children[0]) { return (subject, children[1]) }
+				return classSubject(children[1]).map { ($0, children[0]) }
+			default: return nil
+			}
+		case .call:
+			let name = PHPNameScope.plain(tree.text(of: children[0])).lowercased()
+			let arguments = tree.children(of: children[1])
+			guard ["is_a", "is_subclass_of"].contains(name), arguments.count > 1 else { return nil }
+			return (checkedText(arguments[0]), arguments[1])
+		default: return nil
+		}
+	}
+
+	/// The classes `subject` is when the condition `node` is true or false. Nil when it does not say.
+	private mutating func narrows(_ node: Int, _ subject: String, positive: Bool) -> [String]? {
+		let children = tree.children(of: node)
+		if let check = check(node) {
+			guard positive, check.subject == subject else { return nil }
+			return tree.nodes[check.name].kind == .name ? classNames(tree.text(of: check.name)) : className(check.name)
+		}
 		switch tree.nodes[node].kind {
 		case .parenthesized:
-			return children.first.flatMap { narrows($0, name, positive: positive) }
+			return children.first.flatMap { narrows($0, subject, positive: positive) }
 		case .unary where tree.text(of: node).hasPrefix("!"):
-			return children.first.flatMap { narrows($0, name, positive: !positive) }
+			return children.first.flatMap { narrows($0, subject, positive: !positive) }
 		case .binary where children.count > 1:
 			switch operatorText(after: children[0]).lowercased() {
-			case "instanceof":
-				guard positive, tree.text(of: children[0]) == "$" + name, tree.nodes[children[1]].kind == .name else { return nil }
-				return classNames(tree.text(of: children[1]))
 			case "&&", "and":
 				guard positive else { return nil }
-				for child in children { if let result = narrows(child, name, positive: true) { return result } }
+				for child in children { if let result = narrows(child, subject, positive: true) { return result } }
 				return nil
 			case "||", "or":
 				if !positive {
-					for child in children { if let result = narrows(child, name, positive: false) { return result } }
+					for child in children { if let result = narrows(child, subject, positive: false) { return result } }
 					return nil
 				}
 				// `$x instanceof A || $x instanceof B`: one of them.
 				var all: [String] = []
 				for child in children {
-					guard let result = narrows(child, name, positive: true) else { return nil }
+					guard let result = narrows(child, subject, positive: true) else { return nil }
 					all += result
 				}
 				return all
@@ -360,7 +556,7 @@ nonisolated extension PHPDefinition {
 	}
 
 	/// The first token after a node, trivia aside.
-	private func operatorText(after node: Int) -> String {
+	func operatorText(after node: Int) -> String {
 		var i = Int(tree.nodes[node].endToken)
 		while i < tree.tokens.count, tree.tokens[i].isTrivia { i += 1 }
 		return i < tree.tokens.count ? tree.text(of: tree.tokens[i]) : ""

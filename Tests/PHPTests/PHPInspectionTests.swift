@@ -32,7 +32,7 @@ final class PHPInspectionTests: XCTestCase {
 		"""
 		XCTAssertEqual(found(main, unknownNames: false), [
 			"unusedImport Lib\\Unused", "unusedImport Lib\\Method", "unusedImport Lib\\stop", "unusedImport Lib\\limit",
-			"unusedImport Lib\\Used",
+			"unusedPrivate $items", "unusedImport Lib\\Used",
 		])
 	}
 

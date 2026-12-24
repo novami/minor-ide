@@ -3,8 +3,12 @@
 nonisolated public struct PHPInspection: Equatable, Sendable {
 	public enum Kind: Equatable, Sendable {
 		case unusedImport, unknownClass, unknownFunction
+		/// See `PHPMemberInspector`.
+		case unknownMethod, unknownProperty, missingArguments, extraArguments, unusedVariable, unusedPrivate
 		/// Links of a Latte template (`LatteNavigation.brokenLinks`).
 		case unknownPresenter, unknownAction, unknownSignal
+		/// What a constructor asks for (`NetteServices.problems`).
+		case missingService, ambiguousService
 	}
 
 	public let kind: Kind
@@ -12,6 +16,10 @@ nonisolated public struct PHPInspection: Equatable, Sendable {
 	public let name: String
 	/// Bytes of the name as written.
 	public let range: Range<Int>
+	/// The arguments of a call, and how many it needs or takes at most.
+	public var count = 0, limit = 0
+	/// The names of more services.
+	public var detail = ""
 
 	/// Unknown names need a complete index (the project, its packages and PHP's built-ins),
 	/// so they are reported only with `unknownNames`. `tree` must be free of syntax errors.
@@ -20,7 +28,8 @@ nonisolated public struct PHPInspection: Equatable, Sendable {
 		var inspector = PHPInspector(tree: tree, path: path, index: index)
 		inspector.walk()
 		let unknown = unknownNames ? inspector.unknown() : []
-		return (inspector.unusedImports() + unknown).sorted { $0.range.lowerBound < $1.range.lowerBound }
+		let members = PHPMemberInspector.problems(in: tree, path: path, index: index, unknownNames: unknownNames)
+		return (inspector.unusedImports() + unknown + members).sorted { $0.range.lowerBound < $1.range.lowerBound }
 	}
 
 	/// Written like calls, but part of the language.

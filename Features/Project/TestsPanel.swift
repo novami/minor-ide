@@ -8,10 +8,13 @@ final class TestsPanel: ResultsPanel {
 	private let project: Project
 
 	private final class RunItem: ResultRow {
-		let title: String
+		let command: ProjectRun.Command
+		/// To repeat it with.
+		let environment: [String: String]
+		var title: String { command.title }
 		var isRunning = true
 		var failures: [FailureItem] = []
-		init(_ title: String) { self.title = title }
+		init(_ command: ProjectRun.Command, environment: [String: String]) { (self.command, self.environment) = (command, environment) }
 		var childCount: Int { failures.count }
 		func child(_ index: Int) -> any ResultRow { failures[index] }
 	}
@@ -83,6 +86,21 @@ final class TestsPanel: ResultsPanel {
 		hideCoverage()
 	}
 
+	var hasFailures: Bool { !runs.contains(where: \.isRunning) && runs.contains { !$0.failures.isEmpty } }
+
+	/// Repeats the runs that failed, each with its failed tests only.
+	func runFailed(in terminal: ProjectTerminal) {
+		let failed = runs.filter { !$0.failures.isEmpty }
+		clear()
+		for item in failed {
+			let failures = item.failures.compactMap(\.failure)
+			// A run that failed otherwise has nothing to choose from.
+			var command = failures.count == item.failures.count ? item.command.rerunning(failures) : item.command
+			command.measuresCoverage = false
+			run(command, in: terminal, environment: item.environment)
+		}
+	}
+
 	// MARK: Coverage
 
 	var hasCoverage: Bool { coverageRow != nil }
@@ -117,7 +135,7 @@ final class TestsPanel: ResultsPanel {
 	func run(_ command: ProjectRun.Command, in terminal: ProjectTerminal, environment: [String: String]) {
 		let report = TemporaryFiles.url(), measured = TemporaryFiles.url().appendingPathExtension("xml")
 		if command.measuresCoverage, coverageRow == nil { coverageStart = Date() }
-		let item = RunItem(command.title)
+		let item = RunItem(command, environment: environment)
 		runs.append(item)
 		reload()
 		let root = project.url
@@ -192,7 +210,8 @@ final class TestsPanel: ResultsPanel {
 			}
 		}
 		if let percent = coverageRow?.percent { parts.append(Strings.coverage.total(percent: percent)) }
-		status.stringValue = parts.joined(separator: " ")
+		// Sentences follow each other, a count without a full stop is set apart.
+		status.stringValue = parts.dropFirst().reduce(parts[0]) { $0 + ($0.last?.isPunctuation == true ? " " : " · ") + $1 }
 		if status.stringValue != old { NSAccessibility.post(element: status, notification: .valueChanged) }
 	}
 

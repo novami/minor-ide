@@ -35,7 +35,8 @@ import AppKit
 //        MINORIDE_PANEL=problems|outline|hierarchy|calls|usages with --snapshot <png> <folder> and MINORIDE_OPEN shows
 //        that section for the file
 //        MINORIDE_RUN=1 with --snapshot <png> <folder> saves the sheet with the folder's run configurations, for each
-//        of them, and runs the first one, =coverage runs the tests with coverage and saves the window
+//        of them, and runs the first one, =coverage runs the tests with coverage and saves the window,
+//        =failed runs all tests, then the failed ones, =test the test at MINORIDE_CARET=<byte> of MINORIDE_OPEN
 //        MINORIDE_SIDEBAR=1 with --snapshot <png> <folder> hides and shows the sidebar and prints where the toolbar
 //        items are meanwhile
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
@@ -115,6 +116,8 @@ extension AppDelegate {
 				snapshotGitPanel(selecting: file, to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_RUN"] == "coverage" {
 				snapshotCoverage(to: args[args.startIndex + 1])
+			} else if let mode = ProcessInfo.processInfo.environment["MINORIDE_RUN"], ["failed", "test", "profile"].contains(mode) {
+				snapshotTests(mode, to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_RUN"] != nil {
 				snapshotRunConfigurations(to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_SIDEBAR"] != nil {
@@ -293,6 +296,47 @@ extension AppDelegate {
 		RunLoop.main.run(until: Date().addingTimeInterval(1))
 		let shown = documents.first { $0.project === project && $0.window.delegate === $0 } ?? doc
 		print("coverage:", project.testResults.statusText, shown.document.text.coverage.sorted { $0.key < $1.key }.map { "\($0.key + 1)\($0.value ? "+" : "-")" })
+		guard let content = doc.window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
+		content.cacheDisplay(in: content.bounds, to: rep)
+		try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path))
+	}
+
+	private func snapshotTests(_ mode: String, to path: String) {
+		guard let doc = documents.last, let project = doc.project, (try? project.setTrusted(true)) != nil else { return }
+		defer { try? project.setTrusted(false) }
+		NSApp.appearance = NSAppearance(named: .aqua)
+		doc.window.setContentSize(NSSize(width: 1200, height: 760))
+		let environment = ProcessInfo.processInfo.environment
+		if let file = environment["MINORIDE_OPEN"] { open(URL(fileURLWithPath: file), from: project) }
+		RunLoop.main.run(until: Date().addingTimeInterval(1))
+		let shown = documents.first { $0.project === project && $0.window.delegate === $0 } ?? doc
+		if let caret = environment["MINORIDE_CARET"].flatMap(Int.init) { shown.focusedPane.editor.reveal(caret..<caret) }
+		print("tests:", shown.document.text.testPoints.map { "\($0.line + 1) \($0.name)" })
+		func run(_ start: () -> Void) {
+			start()
+			RunLoop.main.run(until: Date().addingTimeInterval(1))
+			let deadline = Date().addingTimeInterval(project.lastRun == nil ? 4 : 40)
+			while project.testResults.passed == nil && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+			print("result:", project.testResults.statusText)
+		}
+		if mode == "profile" {
+			shown.profileFile(nil)
+			let deadline = Date().addingTimeInterval(30)
+			var found: NSWindow?
+			while found == nil, Date() < deadline {
+				RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+				found = NSApp.windows.first { $0.title == Strings.profile.title }
+			}
+			RunLoop.main.run(until: Date().addingTimeInterval(1))
+			if let content = found?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+				content.cacheDisplay(in: content.bounds, to: rep)
+				try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-page.png")))
+			}
+		} else if mode == "test" { run { shown.runTestAtCursor(nil) } } else {
+			run { shown.runTests(nil) }
+			run { shown.runFailedTests(nil) }
+		}
+		RunLoop.main.run(until: Date().addingTimeInterval(1))
 		guard let content = doc.window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
 		content.cacheDisplay(in: content.bounds, to: rep)
 		try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path))
@@ -681,14 +725,26 @@ extension AppDelegate {
 			}
 			if let section = ProcessInfo.processInfo.environment["MINORIDE_PANEL"], let doc = documents.last, let project = doc.project {
 				NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
+				// Go asks gopls, which only a trusted project starts. It is trusted for this run only.
+				let isGo = doc.url?.pathExtension == "go"
+				if isGo { try? project.setTrusted(true) }
+				defer { if isGo { try? project.setTrusted(false) } }
+				let deadline = Date().addingTimeInterval(20)
+				while isGo, project.languageServers.endpoint(for: doc.focusedPane.document)?.server.isRunning != true, Date() < deadline {
+					RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+				}
 				RunLoop.main.run(until: Date().addingTimeInterval(2)) // the index
+				// MINORIDE_CARET=<byte> says where.
+				let caret = ProcessInfo.processInfo.environment["MINORIDE_CARET"].flatMap(Int.init) ?? 0
 				switch section {
 				case "problems": doc.showProblems(nil)
 				case "outline": doc.showOutline(nil)
-				case "hierarchy": doc.showTypeHierarchy(nil)
+				case "hierarchy":
+					doc.editor.reveal(caret..<caret)
+					doc.showTypeHierarchy(nil)
+					RunLoop.main.run(until: Date().addingTimeInterval(2))
 				case "calls":
-					// MINORIDE_CARET=<byte> says where, one more level is opened.
-					let caret = ProcessInfo.processInfo.environment["MINORIDE_CARET"].flatMap(Int.init) ?? 0
+					// One more level is opened.
 					doc.editor.reveal(caret..<caret)
 					doc.showCallHierarchy(nil)
 					RunLoop.main.run(until: Date().addingTimeInterval(2))
@@ -707,13 +763,14 @@ extension AppDelegate {
 			// MINORIDE_FORMAT=1 formats the opened file and prints it, =setup saves the setup dialog as <png>-setup.png,
 			// =value the one for a new value in the debugger, =templates the code templates, =template types MINORIDE_TYPE at the end and
 			// presses Return, =delete the Safe Delete and =inline the Inline Method dialog for the name at MINORIDE_CARET=<byte>, =constant, =property
-			// and =parameter the one for the expression at MINORIDE_CARET=<from>-<to>.
+			// and =parameter the one for the expression at MINORIDE_CARET=<from>-<to>. =sql connects the only database of the project,
+			// prints the problems and what is offered at MINORIDE_CARET=<byte>[,<byte>…] and runs the statement at the last one.
 			if let mode = ProcessInfo.processInfo.environment["MINORIDE_FORMAT"], let doc = documents.last {
 				let introduced: [String: Selector] = [
 					"constant": #selector(DocumentWindow.extractConstant(_:)), "property": #selector(DocumentWindow.extractProperty(_:)),
 					"parameter": #selector(DocumentWindow.extractParameter(_:)),
 				]
-				if ["setup", "delete", "inline", "value", "templates"].contains(mode) || introduced[mode] != nil {
+				if ["setup", "delete", "inline", "value", "templates", "markdown", "worktrees", "pulls", "sql"].contains(mode) || introduced[mode] != nil {
 					NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
 					try? doc.project?.setTrusted(true)
 				}
@@ -727,6 +784,43 @@ extension AppDelegate {
 						RunLoop.main.run(until: Date().addingTimeInterval(0.2))
 					}
 					doc.editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+				} else if mode == "sql" {
+					doc.project?.query.connect()
+					RunLoop.main.run(until: Date().addingTimeInterval(3))
+					let rope = doc.editor.rope
+					for problem in doc.document.text.diagnostics { print("problem:", rope.string(in: problem.range), problem.message) }
+					for caret in (ProcessInfo.processInfo.environment["MINORIDE_CARET"] ?? "").split(separator: ",").compactMap({ Int($0) }) {
+						doc.editor.reveal(caret..<caret)
+						var done = false
+						Task {
+							let list = await doc.project?.phpCompletion(for: doc.document)?(caret, rope)
+							print("offered at", caret, list?.items.prefix(8).map { $0.label + ($0.detail.map { " (\($0))" } ?? "") } ?? [], "named string", doc.editor.isInNamedString(caret))
+							done = true
+						}
+						while !done { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+					}
+					doc.runSQLStatement(nil)
+				} else if mode == "worktrees" || mode == "pulls" {
+					RunLoop.main.run(until: Date().addingTimeInterval(2))
+					if mode == "pulls" { doc.gitShowPullRequests(nil) } else { doc.gitShowWorktrees(nil) }
+					RunLoop.main.run(until: Date().addingTimeInterval(5))
+					let title = mode == "pulls" ? Strings.pullRequests.title : Strings.worktrees.title
+					if let content = NSApp.windows.first(where: { $0.title == title })?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+						content.cacheDisplay(in: content.bounds, to: rep)
+						try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-page.png")))
+					}
+				} else if mode == "markdown" {
+					doc.showMarkdownPreview(nil)
+					RunLoop.main.run(until: Date().addingTimeInterval(3))
+					var done = false
+					MarkdownPreview.preview(of: doc.document)?.web.takeSnapshot(with: nil) { image, error in
+						if let error { print("preview:", error) }
+						let rep = image?.cgImage(forProposedRect: nil, context: nil, hints: nil).map(NSBitmapImageRep.init(cgImage:))
+						print("preview:", image?.size ?? .zero, rep?.pixelsWide ?? 0, path)
+						try? rep?.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-page.png")))
+						done = true
+					}
+					while !done { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
 				} else if mode == "templates" {
 					doc.editCodeTemplates(nil)
 				} else if mode == "value" {
@@ -793,6 +887,7 @@ extension AppDelegate {
 				switch ProcessInfo.processInfo.environment["MINORIDE_QUICKOPEN_MODE"] {
 				case "symbols": doc.goToSymbol(nil)
 				case "actions": doc.findAction(nil)
+				case "services": doc.showNetteServices(nil)
 				case "everything": doc.searchEverywhere(nil)
 				default: doc.openQuickly(nil)
 				}

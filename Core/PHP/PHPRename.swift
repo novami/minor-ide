@@ -301,6 +301,8 @@ nonisolated struct Hierarchy {
 		for entry in entries {
 			for type in closure(of: entry) {
 				guard let found = type.symbol.members.first(where: { $0.kind == .method && $0.name.lowercased() == method }) else { continue }
+				// What a template stands for differs from call to call.
+				if found.type.hasTemplates { return nil }
 				let classes = found.type.classes
 				if classes.count == 1, classes[0] != "static" { return classes[0].lowercased() }
 				return classes.count == 1 || classes.isEmpty ? name.lowercased() : nil

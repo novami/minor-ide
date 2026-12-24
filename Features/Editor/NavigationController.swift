@@ -71,6 +71,8 @@ final class NavigationController {
 	var localUsages: (() -> LocalUsages?)?
 	/// Templates of the presenter in the editor, or the presenter of the template.
 	var counterparts: (() -> LocalDefinitions?)?
+	/// Tests of the file in the editor, or what the test tests.
+	var tests: (() -> LocalDefinitions?)?
 	private var hoverTask: Task<Void, Never>?
 	/// Definitions found for the hovered word: a click on it jumps without asking again.
 	private var known: (range: Range<Int>, version: Int, locations: [Location])?
@@ -196,6 +198,10 @@ final class NavigationController {
 	}
 
 	/// Navigate › Go to Template or Presenter (⌃⌘P).
+	func jumpToTest() {
+		if let editor, let local = tests?() { jump(at: editor.caret, in: editor, local) } else { NSSound.beep() }
+	}
+
 	func jumpToCounterpart() {
 		if let editor, let local = counterparts?() { jump(at: editor.caret, in: editor, local) } else { NSSound.beep() }
 	}

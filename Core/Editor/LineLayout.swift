@@ -7,7 +7,7 @@ import Foundation
 /// Anything else (emoji, combining marks, font fallback) is typeset with a CTLine.
 struct LineLayout {
 	/// Fast path: x offset of each UTF-16 unit boundary, `units + 1` entries, tabs expanded.
-	private let unitX: [CGFloat]
+	let unitX: [CGFloat]
 	let glyphs: [CGGlyph]
 	let positions: [CGPoint] // baseline-relative, y = 0
 	/// Fallback path: the typeset line and the units, so offsets are computed only when asked.
@@ -30,6 +30,12 @@ struct LineLayout {
 	@inline(__always) static func nextTabStop(_ x: CGFloat, space: CGFloat, tabWidth: Int) -> CGFloat {
 		let stop = space * CGFloat(tabWidth)
 		return (floor(x / stop + 0.001) + 1) * stop
+	}
+
+	/// A line of the fast path.
+	init(unitX: [CGFloat], glyphs: [CGGlyph], positions: [CGPoint]) {
+		(self.unitX, self.glyphs, self.positions, ctLine, expandedIndex) = (unitX, glyphs, positions, nil, [])
+		width = unitX.last ?? 0
 	}
 
 	init(bytes: [UInt8], font: CTFont, ascii: AsciiGlyphs, tabWidth: Int, attributes: [NSAttributedString.Key: Any]) {

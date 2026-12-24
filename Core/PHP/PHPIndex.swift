@@ -36,8 +36,13 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 
 	private let lock = NSLock()
 	private var files: [String: [PHPSymbol]] = [:]
-	/// Paths declaring each name.
-	private var paths: [Key: Set<String>] = [:]
+	/// Where a name is declared: the file and the position among its declarations. A search through all of them
+	/// would be slow for built-in names, a single file has thousands.
+	private struct Place {
+		let path: String
+		let position: Int
+	}
+	private var places: [Key: [Place]] = [:]
 
 	public init() {}
 
@@ -48,7 +53,7 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 		lock.withLock {
 			drop(path)
 			files[path] = symbols
-			for symbol in symbols { paths[Key(symbol), default: []].insert(path) }
+			for (position, symbol) in symbols.enumerated() { places[Key(symbol), default: []].append(Place(path: path, position: position)) }
 		}
 	}
 
@@ -98,8 +103,8 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 	public func declarations(of name: String, in space: Space) -> [Declaration] {
 		let key = Key(space, name)
 		return lock.withLock {
-			(paths[key] ?? []).sorted().flatMap { path in
-				(files[path] ?? []).filter { Key($0) == key }.map { Declaration(path: path, symbol: $0) }
+			(places[key] ?? []).sorted { ($0.path, $0.position) < ($1.path, $1.position) }.compactMap { place in
+				files[place.path].map { Declaration(path: place.path, symbol: $0[place.position]) }
 			}
 		}
 	}
@@ -108,7 +113,7 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 	func hasNamespace(_ name: String) -> Bool {
 		let prefix = name.lowercased() + "\\"
 		// Keys have the namespace in lowercase.
-		return lock.withLock { paths.keys.contains { $0.name.hasPrefix(prefix) } }
+		return lock.withLock { places.keys.contains { $0.name.hasPrefix(prefix) } }
 	}
 
 	/// Types, functions and constants of `spaces` whose name without the namespace passes `matches`.
@@ -145,8 +150,8 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 	private func drop(_ path: String) {
 		for symbol in files.removeValue(forKey: path) ?? [] {
 			let key = Key(symbol)
-			paths[key]?.remove(path)
-			if paths[key]?.isEmpty == true { paths[key] = nil }
+			places[key]?.removeAll { $0.path == path }
+			if places[key]?.isEmpty == true { places[key] = nil }
 		}
 	}
 }

@@ -40,13 +40,15 @@ nonisolated public enum ProjectRun {
 		/// or Xdebug extension for it.
 		public func measuring(to report: URL) -> Command {
 			var command = self, more: [String] = []
+			let sources = ["src", "app"].map { directory.appendingPathComponent($0).path }.filter { FileManager.default.fileExists(atPath: $0) }
 			switch suite {
 			case .go: more = ["-coverprofile=" + report.path]
-			case .phpunit: more = ["--coverage-clover", report.path]
+			case .phpunit:
+				// Without a list of sources PHPUnit measures nothing.
+				let sources = ProjectRun.namesPHPUnitSources(directory) ? [] : sources
+				more = ["--coverage-clover", report.path] + sources.flatMap { ["--coverage-filter", $0] }
 			case .tester:
 				// Without a folder Nette Tester takes the one its measured files share.
-				let sources = ["src", "app"].map { directory.appendingPathComponent($0).path }
-					.filter { FileManager.default.fileExists(atPath: $0) }
 				more = ["--coverage", report.path] + sources.flatMap { ["--coverage-src", $0] }
 			case nil: return self
 			}
@@ -58,6 +60,40 @@ nonisolated public enum ProjectRun {
 			if suite != .go { command.variables.append(Self.xdebugMode.name) }
 			return command
 		}
+
+		/// The run of the tests that failed only. All of them when a failure does not name its test.
+		public func rerunning(_ failures: [TestFailure]) -> Command {
+			var arguments = arguments
+			switch suite {
+			case .go:
+				// Compiler errors are named by their file.
+				let names = Set(failures.map { String($0.name.prefix { $0 != "/" }) })
+				guard !names.isEmpty, names.allSatisfy({ $0.wholeMatch(of: #/(Test|Example|Fuzz)\w*/#) != nil }) else { return self }
+				arguments = ["test", "-run", Self.pattern(names.sorted())]
+				let folders = failures.map { $0.file?.deletingLastPathComponent().standardizedFileURL.path }
+				let own = directory.standardizedFileURL.path
+				// Without the place of every test the packages are those of the run.
+				if folders.contains(where: { $0.map { $0 == own || $0.hasPrefix(own + "/") } != true }) {
+					arguments += self.arguments.dropFirst()
+				} else {
+					arguments += Set(folders.compactMap { $0 }).sorted().map { "." + $0.dropFirst(own.count) }
+				}
+			case .phpunit:
+				let names = Set(failures.map(\.name))
+				guard !names.isEmpty, names.allSatisfy({ $0.contains("::") }) else { return self }
+				arguments = ["--filter", "/\\b(" + names.sorted().map(NSRegularExpression.escapedPattern).joined(separator: "|") + ")$/"] + arguments
+			case .tester:
+				let files = Set(failures.compactMap(\.file?.path))
+				guard !files.isEmpty, failures.allSatisfy({ $0.file != nil }) else { return self }
+				arguments = ["-C"] + files.sorted()
+			case nil: return self
+			}
+			return Command(title: title, executable: executable, arguments: arguments, directory: directory, suite: suite,
+			               container: container, variables: variables)
+		}
+
+		/// For `go test -run`.
+		static func pattern(_ names: [String]) -> String { names.count == 1 ? "^\(names[0])$" : "^(\(names.joined(separator: "|")))$" }
 
 		/// To be in the environment of a PHP command that measures.
 		public static let xdebugMode = (name: "XDEBUG_MODE", value: "coverage")
@@ -96,6 +132,8 @@ nonisolated public enum ProjectRun {
 		/// All tests, with the lines they run.
 		case coverage
 		case testFile(URL)
+		/// One test function or method of a file.
+		case test(URL, name: String)
 		/// `install`, `update`.
 		case composer(String)
 		case composerScript(String)
@@ -153,6 +191,10 @@ nonisolated public enum ProjectRun {
 		case .file(let file):
 			guard canRun(file) else { throw .notRunnable }
 			if file.pathExtension.lowercased() == "go" {
+				// Every scratch is a program of its own, with the modules of the project.
+				if ScratchFiles.contains(file) {
+					return [Command(title: "go run " + file.lastPathComponent, executable: try tool("go"), arguments: ["run", file.path], directory: root)]
+				}
 				// The package of the file: its other files are part of the program.
 				let folder = file.deletingLastPathComponent()
 				return [Command(title: "go run " + folder.lastPathComponent, executable: try tool("go"),
@@ -169,19 +211,24 @@ nonisolated public enum ProjectRun {
 		case .tests:
 			let found = suites(root)
 			guard !found.isEmpty else { throw .noTests }
-			return try found.map { suite throws(Failure) in
+			var commands: [Command] = []
+			for suite in found {
 				switch suite {
 				case .go:
-					Command(title: "go test", executable: try tool("go"), arguments: ["test", "./..."], directory: root,
-					        suite: .go)
+					let go = try tool("go")
+					commands += GoModules.folders(root).map { folder in
+						Command(title: folder.isEmpty ? "go test" : "go test " + folder, executable: go, arguments: ["test", "./..."],
+						        directory: folder.isEmpty ? root : root.appendingPathComponent(folder), suite: .go)
+					}
 				case .phpunit:
-					Command(title: "PHPUnit", executable: vendor("phpunit"),
-					        arguments: hasPHPUnitConfiguration(root) ? [] : ["tests"], directory: root, suite: .phpunit)
+					commands.append(Command(title: "PHPUnit", executable: vendor("phpunit"),
+					                        arguments: hasPHPUnitConfiguration(root) ? [] : ["tests"], directory: root, suite: .phpunit))
 				case .tester:
-					Command(title: "Nette Tester", executable: vendor("tester"), arguments: ["-C", "tests"], directory: root,
-					        suite: .tester)
+					commands.append(Command(title: "Nette Tester", executable: vendor("tester"), arguments: ["-C", "tests"], directory: root,
+					                        suite: .tester))
 				}
 			}
+			return commands
 		case .testFile(let file):
 			let name = file.lastPathComponent
 			switch suite(of: file, root: root) {
@@ -195,6 +242,23 @@ nonisolated public enum ProjectRun {
 			case .tester:
 				return [Command(title: "Nette Tester " + name, executable: vendor("tester"),
 				                arguments: ["-C", file.path], directory: root, suite: .tester)]
+			case nil: throw .noTests
+			}
+		case .test(let file, let name):
+			// It comes from the text of the file.
+			guard name.wholeMatch(of: #/[\w\x{80}-\x{10FFFF}]+/#) != nil else { throw .noTests }
+			switch suite(of: file, root: root) {
+			case .go:
+				return [Command(title: "go test " + name, executable: try tool("go"),
+				                arguments: ["test", "-run", Command.pattern([name]), "."],
+				                directory: file.deletingLastPathComponent(), suite: .go)]
+			case .phpunit:
+				return [Command(title: "PHPUnit " + name, executable: vendor("phpunit"),
+				                arguments: ["--filter", "/::" + name + "( with data set .*)?$/", file.path], directory: root, suite: .phpunit)]
+			case .tester:
+				// Tester itself starts whole files, its `TestCase` takes the method.
+				return [Command(title: "php " + file.lastPathComponent + " " + name, executable: try tool("php"),
+				                arguments: [file.path, "--method=" + name], directory: root)]
 			case nil: throw .noTests
 			}
 		case .composer(let action):
@@ -212,7 +276,7 @@ nonisolated public enum ProjectRun {
 	/// The kinds of tests the whole project has.
 	private static func suites(_ root: URL) -> [Suite] {
 		var found: [Suite] = []
-		if exists(root, "go.mod") { found.append(.go) }
+		if !GoModules.folders(root).isEmpty { found.append(.go) }
 		let tests = exists(root, "tests")
 		let tester = tests && isExecutable(root, "vendor/bin/tester")
 		// Without a configuration PHPUnit may be there only because a package needs it.
@@ -232,6 +296,13 @@ nonisolated public enum ProjectRun {
 
 	private static func hasPHPUnitConfiguration(_ root: URL) -> Bool {
 		phpunitConfigurations.contains { exists(root, $0) }
+	}
+
+	/// Whether the configuration says which files to measure. The first one found is the one PHPUnit reads.
+	private static func namesPHPUnitSources(_ root: URL) -> Bool {
+		guard let name = phpunitConfigurations.first(where: { exists(root, $0) }), let text = BoundedRead.text(root.appendingPathComponent(name)) else { return false }
+		let live = text.replacing(#/<!--.*?-->/#.dotMatchesNewlines(), with: "")
+		return live.contains(#/<(include|whitelist)[\s>]/#)
 	}
 
 	private static func exists(_ root: URL, _ path: String) -> Bool {

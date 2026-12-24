@@ -16,6 +16,7 @@
 <li>⌥+klik přidá kurzor. ⌥+tažení vybere sloupec.</li>
 <li><b>Úpravy › Vybrat další výskyt</b> (⌃G) přidá další výskyt výběru. ⌃⌘G vybere všechny.</li>
 <li>Esc vrátí jediný kurzor.</li>
+<li><b>Úpravy › Rozšířit výběr</b> (⌥↑) vybere postupně slovo, řetězec, obsah závorek, příkaz a blok kolem kurzoru. <b>Zúžit výběr</b> (⌥↓) se vrací. <b>Úpravy › Vložit z historie…</b> (⇧⌘V) nabídne texty zkopírované od spuštění aplikace, zůstávají jen v paměti.</li>
 </ul>
 <h2>Řádky</h2>
 <p><b>Duplikovat řádek</b> (⌘D) a <b>Přesunout řádek nahoru/dolů</b> (⌥⇧↑ / ⌥⇧↓) pracují se všemi vybranými řádky.</p>
@@ -23,6 +24,11 @@
 <p><b>Zakomentovat výběr</b> (⌘/) zakomentuje nebo odkomentuje vybrané řádky podle jazyka. Return zachová odsazení a po otevírací závorce odsadí dál, zavírací závorka napsaná na prázdném řádku se posune o úroveň zpět. Nedoplňuje se nic, co jste nenapsali.</p>
 <h2>Šablony kódu</h2>
 <p><b>Kód › Šablony kódu…</b> uchovává vaše vlastní kousky kódu. V editoru napište název šablony a stiskněte Return nebo Tab. Tab pak prochází místa <code>$1</code>, <code>$2</code> nebo <code>$&#123;1:text&#125;</code> a skončí na <code>$0</code>. Znak <code>$</code> bez čísla je obyčejný kód. Z kódu vybraného v editoru vznikne nová šablona. Šablony se ukládají do <code>settings.json</code>.</p>
+<p><b>Kód › Obalit…</b> (⌥⌘T) dá kolem vybraných řádků podmínku, cyklus nebo <code>try</code>. V PHP nabídne tečka za výrazem příkazy z něj, třeba <code>$items.foreach</code> nebo <code>$user.if</code>. Return za <code>/**</code> nad funkcí PHP doplní dokumentační komentář.</p>
+<h2>Nápovědy v kódu</h2>
+<p>Před hodnotami ve volání stojí název parametru a za proměnnou typ, který dostala z volání. V souboru nejsou. <b>Zobrazení › Zobrazit nápovědy v kódu</b> je vypne.</p>
+<h2>Markdown a dočasné soubory</h2>
+<p><b>Zobrazení › Náhled Markdownu</b> ukáže soubor Markdown jako stránku a obnovuje ji při psaní. <b>Soubor › Dočasné soubory</b> jsou na zkoušení mimo projekt, PHP a Go z nich jde i spustit.</p>
 <h2>Sbalování kódu</h2>
 <p>Klikněte na šipku v okraji vedle čísel řádků, nebo použijte <b>Zobrazení › Sbalování kódu</b>: sbalit (⌘-), rozbalit (⌘=), sbalit vše (⌥⇧⌘←) a rozbalit vše (⌥⇧⌘→).</p>
 <h2>Písmo</h2>

@@ -22,6 +22,8 @@ nonisolated public struct PHPProposal: Equatable, Sendable {
 
 nonisolated public struct PHPProposals: Sendable {
 	public var items: [PHPProposal] = []
+	/// Database tables whose columns are properties here.
+	var tables: [String] = []
 	/// Names were left out. Asking again with a longer word finds them.
 	public var isIncomplete = false
 
@@ -153,6 +155,7 @@ nonisolated private extension PHPDefinition {
 		let enclosing = enclosingType()?.name.lowercased()
 		let isOwn = receiver.isParent || receiver.types.contains { $0.symbol.name.lowercased() == enclosing }
 		var result = PHPProposals()
+		if !isStatic { result.tables = receiver.written.tables }
 		var seen: Set<String> = []
 		var visited = Set(receiver.types.map { $0.symbol.name.lowercased() })
 		// Private members are visible in the class itself and the traits it uses.

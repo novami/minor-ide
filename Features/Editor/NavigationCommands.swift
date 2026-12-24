@@ -12,6 +12,7 @@ extension DocumentWindow {
 	@objc func jumpToTypeDefinition(_ sender: Any?) { focusedPane.navigation?.jump(.typeDefinition) }
 	@objc func findUsages(_ sender: Any?) { focusedPane.navigation?.findUsages() }
 	@objc func jumpToCounterpart(_ sender: Any?) { focusedPane.navigation?.jumpToCounterpart() }
+	@objc func jumpToTest(_ sender: Any?) { focusedPane.navigation?.jumpToTest() }
 	@objc func showDocumentation(_ sender: Any?) { focusedPane.hover?.invoke() }
 	@objc func showParameterInfo(_ sender: Any?) { focusedPane.signatureHelp?.invoke() }
 	@objc func showQuickActions(_ sender: Any?) { focusedPane.codeActions?.showActions() }
@@ -25,6 +26,8 @@ extension DocumentWindow {
 	@objc func extractParameter(_ sender: Any?) { focusedPane.codeActions?.introduce(.parameter) }
 	@objc func inlineSymbol(_ sender: Any?) { focusedPane.codeActions?.inline() }
 	@objc func safeDelete(_ sender: Any?) { focusedPane.codeActions?.safeDelete() }
+	@objc func showMarkdownPreview(_ sender: Any?) { MarkdownPreview.show(focusedPane.document, beside: window) }
+	@objc func surroundWith(_ sender: Any?) { focusedPane.codeActions?.showSurround() }
 	@objc func formatCode(_ sender: Any?) { focusedPane.codeActions?.format() }
 
 	/// Navigate › Next Problem (F2) / Previous Problem (⇧F2) in the focused file, with its message.
@@ -88,7 +91,7 @@ extension DocumentWindow {
 		project?.outline.focus()
 	}
 
-	/// Navigate › Type Hierarchy (⌃H): the parents and descendants of the PHP type at the caret.
+	/// Navigate › Type Hierarchy (⌃H): the parents and descendants of the PHP or Go type at the caret.
 	@objc func showTypeHierarchy(_ sender: Any?) {
 		guard let project = shell.show(section: PanelView.hierarchySection) else { return }
 		let pane = focusedPane
@@ -96,7 +99,7 @@ extension DocumentWindow {
 		project.hierarchy.focus()
 	}
 
-	/// Navigate › Call Hierarchy (⌃⌥H): the callers and callees of the PHP function at the caret.
+	/// Navigate › Call Hierarchy (⌃⌥H): the callers and callees of the PHP or Go function at the caret.
 	@objc func showCallHierarchy(_ sender: Any?) {
 		guard let project = shell.show(section: PanelView.callsSection) else { return }
 		let pane = focusedPane
@@ -122,7 +125,15 @@ extension DocumentWindow {
 
 	/// Navigate › Analyze Project with PHPStan, or stop the running analysis.
 	@objc func analyzeProject(_ sender: Any?) {
-		guard let analysis = project?.phpstan else { return }
+		if let analysis = project?.phpstan { toggle(analysis, sender) }
+	}
+
+	/// The same with golangci-lint.
+	@objc func analyzeGoProject(_ sender: Any?) {
+		if let analysis = project?.golangci { toggle(analysis, sender) }
+	}
+
+	private func toggle(_ analysis: ToolAnalysis, _ sender: Any?) {
 		if analysis.isRunning { return analysis.stop() }
 		showProblems(sender)
 		analysis.analyseProject()
@@ -152,6 +163,9 @@ extension DocumentWindow {
 
 	/// Navigate › Go to Symbol (⌥⌘O): classes, functions and members by name.
 	@objc func goToSymbol(_ sender: Any?) { showQuickOpen(.symbols) }
+
+	/// Navigate › Nette Services: those of the application's container.
+	@objc func showNetteServices(_ sender: Any?) { showQuickOpen(.services) }
 
 	/// Navigate › Search Everywhere (Shift twice): files, symbols and actions in one list.
 	@objc func searchEverywhere(_ sender: Any?) { showQuickOpen(.everything) }
@@ -190,6 +204,7 @@ extension DocumentWindow {
 		case #selector(jumpToTypeDefinition(_:)): return focusedPane.navigation?.supports(.typeDefinition) ?? false
 		case #selector(findUsages(_:)): return focusedPane.navigation?.supports(.references) ?? false
 		case #selector(jumpToCounterpart(_:)): return focusedPane.navigation?.counterparts?() != nil
+		case #selector(jumpToTest(_:)): return focusedPane.navigation?.tests?() != nil
 		case #selector(showDocumentation(_:)): return focusedPane.hover?.isAvailable ?? false
 		case #selector(showParameterInfo(_:)): return focusedPane.signatureHelp?.isAvailable ?? false
 		case #selector(showQuickActions(_:)): return focusedPane.codeActions?.canShowActions ?? false
@@ -202,27 +217,33 @@ extension DocumentWindow {
 			return focusedPane.codeActions?.canIntroduce ?? false
 		case #selector(inlineSymbol(_:)): return focusedPane.codeActions?.canInline ?? false
 		case #selector(safeDelete(_:)): return focusedPane.codeActions?.canSafeDelete ?? false
+		case #selector(showMarkdownPreview(_:)): return focusedPane.document.text.language?.name == SyntaxLanguage.markdown.name
+		case #selector(surroundWith(_:)): return !Surround.choices(for: focusedPane.editor.document.language).isEmpty
 		case #selector(formatCode(_:)): return focusedPane.codeActions?.canFormat ?? false
 		case #selector(navigateBack(_:)): return project?.jumps.canGoBack ?? false
 		case #selector(nextProblem(_:)), #selector(previousProblem(_:)): return focusedPane.editor.document.hasDiagnostics
 		case #selector(showTypeHierarchy(_:)), #selector(showCallHierarchy(_:)):
-			return project != nil && focusedPane.document.url.map { PHPAutoload.isPHP($0.path) } == true
+			return project != nil && focusedPane.document.url.map { PHPAutoload.isPHP($0.path) || $0.pathExtension == "go" } == true
 		case #selector(showProblems(_:)), #selector(showOutline(_:)), #selector(showTodos(_:)), #selector(showBottomSection(_:)), #selector(showRightSection(_:)),
 		     #selector(nextBookmark(_:)), #selector(previousBookmark(_:)): return project != nil
 		case #selector(analyzeProject(_:)):
 			let running = project?.phpstan.isRunning == true
 			item.title = running ? Strings.phpstan.stopAnalysis : Strings.phpstan.analyzeProject
 			return running || project?.phpstan.canAnalyse == true
+		case #selector(analyzeGoProject(_:)):
+			let running = project?.golangci.isRunning == true
+			item.title = running ? Strings.golangci.stopAnalysis : Strings.golangci.analyzeProject
+			return running || project?.golangci.canAnalyse == true
 		case #selector(navigateForward(_:)): return project?.jumps.canGoForward ?? false
 		case #selector(showRecentFiles(_:)): return project != nil
 		case #selector(showLocalHistory(_:)):
 			return document.url != nil && FileDocument.history != nil
-		case #selector(openQuickly(_:)), #selector(searchEverywhere(_:)), #selector(goToSymbol(_:)), #selector(findAction(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)):
+		case #selector(openQuickly(_:)), #selector(searchEverywhere(_:)), #selector(goToSymbol(_:)), #selector(showNetteServices(_:)), #selector(findAction(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)):
 			return project != nil
 		case #selector(showToolchains(_:)): return project?.isTrusted == true
 		case #selector(newSQLQuery(_:)), #selector(showSQLHistory(_:)): return project != nil
 		case #selector(runSQLStatement(_:)):
-			return project != nil && document.text.language?.name == SyntaxLanguage.sql.name
+			return canRunSQL
 		case #selector(stopSQLQuery(_:)): return project?.madeQuery?.isRunning == true
 		case #selector(toggleProjectTrust(_:)):
 			guard let project else { return false }
@@ -230,7 +251,7 @@ extension DocumentWindow {
 		case #selector(toggleRightPanel(_:)):
 			guard let right = shell.panels?.inspector else { return false }
 			item.title = right.isCollapsed ? Strings.panel.showRightPanel : Strings.panel.hideRightPanel
-		case #selector(gitFetch(_:)), #selector(gitPull(_:)), #selector(gitPush(_:)), #selector(gitPushTo(_:)), #selector(gitShowRemotes(_:)), #selector(gitUploadChanges(_:)), #selector(gitNewBranch(_:)), #selector(gitStash(_:)), #selector(gitShowStashes(_:)), #selector(gitCherryPick(_:)), #selector(gitInteractiveRebase(_:)):
+		case #selector(gitFetch(_:)), #selector(gitPull(_:)), #selector(gitPush(_:)), #selector(gitPushTo(_:)), #selector(gitShowRemotes(_:)), #selector(gitShowPullRequests(_:)), #selector(gitShowWorktrees(_:)), #selector(gitUploadChanges(_:)), #selector(gitNewBranch(_:)), #selector(gitStash(_:)), #selector(gitShowStashes(_:)), #selector(gitCherryPick(_:)), #selector(gitInteractiveRebase(_:)):
 			return project?.gitHead != nil // set only in a trusted repository
 		case #selector(showDeletedFiles(_:)):
 			return project != nil && FileDocument.history != nil

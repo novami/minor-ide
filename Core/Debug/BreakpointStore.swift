@@ -1,13 +1,13 @@
 import Foundation
 
 /// The breakpoints of a project (files by path, 0-based lines), kept in the app's
-/// preferences: nothing is written into the project. A condition that seems to hold a secret
+/// preferences: nothing is written into the project. A condition or message that seems to hold a secret
 /// stays in memory until the app quits.
 @MainActor
 public struct BreakpointStore {
-	private static let linesKey = "Breakpoints", conditionsKey = "BreakpointConditions", exceptionsKey = "ExceptionBreakpoints"
-	/// Those conditions, by project, file and line.
-	private static var unsaved: [String: [String: [Int: String]]] = [:]
+	private static let linesKey = "Breakpoints", conditionsKey = "BreakpointConditions", messagesKey = "BreakpointMessages", exceptionsKey = "ExceptionBreakpoints"
+	/// Those breakpoints, by project, file and line.
+	private static var unsaved: [String: [String: [Int: Breakpoint]]] = [:]
 	private let project: String
 	private let defaults: UserDefaults
 
@@ -18,10 +18,12 @@ public struct BreakpointStore {
 
 	public var all: [String: [Breakpoint]] {
 		let lines = (defaults.dictionary(forKey: Self.linesKey)?[project] as? [String: [Int]]) ?? [:]
-		let conditions = (defaults.dictionary(forKey: Self.conditionsKey)?[project] as? [String: [String: String]]) ?? [:]
+		func texts(_ key: String) -> [String: [String: String]] { (defaults.dictionary(forKey: key)?[project] as? [String: [String: String]]) ?? [:] }
+		let conditions = texts(Self.conditionsKey), messages = texts(Self.messagesKey)
 		return Dictionary(uniqueKeysWithValues: lines.map { path, lines in
 			(path, lines.map { line in
-				Breakpoint(line: line, condition: Self.unsaved[project]?[path]?[line] ?? conditions[path]?[String(line)] ?? "")
+				Self.unsaved[project]?[path]?[line]
+					?? Breakpoint(line: line, condition: conditions[path]?[String(line)] ?? "", log: messages[path]?[String(line)] ?? "")
 			})
 		})
 	}
@@ -41,14 +43,18 @@ public struct BreakpointStore {
 		var files = all
 		let path = file.standardizedFileURL.path
 		files[path] = breakpoints.isEmpty ? nil : breakpoints
-		let secret = breakpoints.filter { DebugArguments.isSecret(expression: $0.condition) }
-		Self.unsaved[project, default: [:]][path] = Dictionary(uniqueKeysWithValues: secret.map { ($0.line, $0.condition) })
+		func isSecret(_ breakpoint: Breakpoint) -> Bool {
+			DebugArguments.isSecret(expression: breakpoint.condition) || DebugArguments.isSecret(expression: breakpoint.log)
+		}
+		let secret = breakpoints.filter(isSecret)
+		Self.unsaved[project, default: [:]][path] = Dictionary(uniqueKeysWithValues: secret.map { ($0.line, $0) })
 		store(files.mapValues { $0.map(\.line) }, forKey: Self.linesKey)
-		store(files.compactMapValues { list in
-			let conditions = list.filter { !$0.condition.isEmpty && !DebugArguments.isSecret(expression: $0.condition) }
-				.map { (String($0.line), $0.condition) }
-			return conditions.isEmpty ? nil : Dictionary(uniqueKeysWithValues: conditions)
-		}, forKey: Self.conditionsKey)
+		for (key, text) in [(Self.conditionsKey, \Breakpoint.condition), (Self.messagesKey, \Breakpoint.log)] {
+			store(files.compactMapValues { list in
+				let texts = list.filter { !$0[keyPath: text].isEmpty && !isSecret($0) }.map { (String($0.line), $0[keyPath: text]) }
+				return texts.isEmpty ? nil : Dictionary(uniqueKeysWithValues: texts)
+			}, forKey: key)
+		}
 	}
 
 	private func store<Value>(_ files: [String: Value], forKey key: String) {

@@ -30,6 +30,10 @@ enum MainMenu {
 
 		main.add(submenu: Strings.menu.file) { m in
 			m.item(Strings.menu.new, #selector(AppDelegate.newDocument(_:)), "n", target: target)
+			let scratches = m.item(Strings.menu.scratchFiles, nil)
+			let scratchMenu = ScratchMenu(target: target)
+			scratchMenu.delegate = scratchMenu
+			scratches.submenu = scratchMenu
 			m.item(Strings.welcome.open.withEllipsis, #selector(AppDelegate.openDocument(_:)), "o", target: target)
 			m.item(Strings.quickOpen.openQuickly.withEllipsis, #selector(DocumentWindow.openQuickly(_:)), "o", [.command, .shift])
 			m.item(Strings.clone.title.withEllipsis, #selector(AppDelegate.cloneRepository(_:)), target: target)
@@ -62,8 +66,11 @@ enum MainMenu {
 			m.item(Strings.common.cut, #selector(NSText.cut(_:)), "x")
 			m.item(Strings.common.copy, #selector(NSText.copy(_:)), "c")
 			m.item(Strings.common.paste, #selector(NSText.paste(_:)), "v")
+			m.item(Strings.menu.pasteFromHistory, #selector(EditorView.pasteFromHistory(_:)), "v", [.command, .shift])
 			m.item(Strings.menu.selectAll, #selector(NSText.selectAll(_:)), "a")
 			m.addItem(.separator())
+			m.item(Strings.menu.extendSelection, #selector(EditorView.extendSelection(_:)), functionKeyString(NSUpArrowFunctionKey), .option)
+			m.item(Strings.menu.shrinkSelection, #selector(EditorView.shrinkSelection(_:)), functionKeyString(NSDownArrowFunctionKey), .option)
 			m.item(Strings.menu.selectNextOccurrence, #selector(EditorView.selectNextOccurrence(_:)), "g", .control)
 			m.item(Strings.menu.selectAllOccurrences, #selector(EditorView.selectAllOccurrences(_:)), "g", [.control, .command])
 			m.addItem(.separator())
@@ -81,6 +88,7 @@ enum MainMenu {
 
 		main.add(submenu: Strings.menu.code) { m in
 			m.item(Strings.menu.showCompletions, #selector(EditorView.showCompletions(_:)), " ", .control)
+			m.item(Strings.menu.surround.withEllipsis, #selector(DocumentWindow.surroundWith(_:)), "t", [.command, .option])
 			m.item(Strings.templates.menu, #selector(DocumentWindow.editCodeTemplates(_:)))
 			m.item(Strings.menu.showParameterInfo, #selector(DocumentWindow.showParameterInfo(_:)), "p")
 			m.item(Strings.menu.showDocumentation, #selector(DocumentWindow.showDocumentation(_:)), "j", .control)
@@ -113,6 +121,7 @@ enum MainMenu {
 			indent.menuOrEmpty.item(Strings.format.convertIndentation, #selector(EditorView.convertIndentation(_:)))
 			m.addItem(.separator())
 			m.item(Strings.phpstan.analyzeProject, #selector(DocumentWindow.analyzeProject(_:)))
+			m.item(Strings.golangci.analyzeProject, #selector(DocumentWindow.analyzeGoProject(_:)))
 		}
 
 		main.add(submenu: Strings.menu.view) { m in
@@ -128,7 +137,10 @@ enum MainMenu {
 			m.item(Strings.menu.splitTopBottom, #selector(DocumentWindow.splitEditorTopAndBottom(_:)))
 			m.item(Strings.menu.closeEditorSplit, #selector(DocumentWindow.closeEditorSplit(_:)))
 			m.addItem(.separator())
+			m.item(Strings.menu.markdownPreview, #selector(DocumentWindow.showMarkdownPreview(_:)))
+			m.addItem(.separator())
 			m.item(Strings.settings.wrapLines.titleCased, #selector(AppDelegate.toggleWrapLines(_:)), target: target)
+			m.item(Strings.menu.showHints, #selector(AppDelegate.toggleInlayHints(_:)), target: target)
 			let folding = m.item(Strings.menu.codeFolding, nil)
 			folding.submenu = NSMenu(title: Strings.menu.codeFolding)
 			let left = functionKeyString(NSLeftArrowFunctionKey), right = functionKeyString(NSRightArrowFunctionKey)
@@ -149,12 +161,14 @@ enum MainMenu {
 			// Shift pressed twice is no key equivalent, so it is told by a badge.
 			m.item(Strings.quickOpen.searchEverywhere.withEllipsis, #selector(DocumentWindow.searchEverywhere(_:))).badge = NSMenuItemBadge(string: "⇧⇧")
 			m.item(Strings.quickOpen.goToSymbol.withEllipsis, #selector(DocumentWindow.goToSymbol(_:)), "o", [.command, .option])
+			m.item(Strings.quickOpen.netteServices.withEllipsis, #selector(DocumentWindow.showNetteServices(_:)))
 			m.addItem(.separator())
 			m.item(Strings.menu.jumpToDefinition, #selector(DocumentWindow.jumpToDefinition(_:)), "b")
 			m.item(Strings.menu.jumpToImplementation, #selector(DocumentWindow.jumpToImplementation(_:)), "b", [.command, .option])
 			m.item(Strings.menu.jumpToTypeDefinition, #selector(DocumentWindow.jumpToTypeDefinition(_:)), "b", [.command, .shift])
 			m.item(Strings.menu.findUsages, #selector(DocumentWindow.findUsages(_:)), functionKeyString(NSF7FunctionKey), .option)
 			m.item(Strings.menu.goToCounterpart, #selector(DocumentWindow.jumpToCounterpart(_:)), "p", [.command, .control])
+			m.item(Strings.menu.goToTest, #selector(DocumentWindow.jumpToTest(_:)))
 			m.item(Strings.menu.goToLine.withEllipsis, #selector(DocumentWindow.goToLine(_:)), "l")
 			m.addItem(.separator())
 			let f2 = functionKeyString(NSF2FunctionKey)
@@ -192,7 +206,10 @@ enum MainMenu {
 			m.item(Strings.run.runTests, #selector(DocumentWindow.runTests(_:)), "u")
 			m.item(Strings.coverage.run, #selector(DocumentWindow.runTestsWithCoverage(_:)))
 			m.item(Strings.coverage.hide, #selector(DocumentWindow.hideCoverage(_:)))
+			m.item(Strings.profile.menu, #selector(DocumentWindow.profileFile(_:)))
 			m.item(Strings.run.testFile, #selector(DocumentWindow.runFileTests(_:)), "r", [.control, .shift])
+			m.item(Strings.run.testAtCursor, #selector(DocumentWindow.runTestAtCursor(_:)))
+			m.item(Strings.run.runFailed, #selector(DocumentWindow.runFailedTests(_:)))
 			m.item(Strings.run.runAgain, #selector(DocumentWindow.runAgain(_:)), "r", [.control, .option])
 			let configurations = m.item(Strings.runConfiguration.menu, nil)
 			let configurationsMenu = RunConfigurationsMenu()
@@ -216,6 +233,7 @@ enum MainMenu {
 			m.addItem(.separator())
 			m.item(Strings.debug.toggleBreakpoint, #selector(EditorView.toggleBreakpoint(_:)), functionKeyString(NSF8FunctionKey))
 			m.item(Strings.debug.condition, #selector(EditorView.editBreakpointCondition(_:)))
+			m.item(Strings.debug.log, #selector(EditorView.editBreakpointLog(_:)))
 			m.item(Strings.debug.stopOnExceptions, #selector(DocumentWindow.debugExceptions(_:)))
 			m.addItem(.separator())
 			let composer = m.item("Composer", nil)
@@ -239,6 +257,8 @@ enum MainMenu {
 			m.item(Strings.git.pull, #selector(DocumentWindow.gitPull(_:)), "t")
 			m.item(Strings.git.push, #selector(DocumentWindow.gitPush(_:)), "k", [.command, .shift])
 			m.item(Strings.git.pushTo.withEllipsis, #selector(DocumentWindow.gitPushTo(_:)))
+			m.item(Strings.pullRequests.title.withEllipsis, #selector(DocumentWindow.gitShowPullRequests(_:)))
+			m.item(Strings.worktrees.title.withEllipsis, #selector(DocumentWindow.gitShowWorktrees(_:)))
 			m.item(Strings.remotes.title.withEllipsis, #selector(DocumentWindow.gitShowRemotes(_:)))
 			m.item(Strings.server.uploadChanged.withEllipsis, #selector(DocumentWindow.gitUploadChanges(_:)))
 			m.addItem(.separator())

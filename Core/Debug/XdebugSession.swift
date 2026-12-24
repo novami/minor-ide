@@ -250,8 +250,44 @@ nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable 
 	/// Sends a command that runs the program and reports the stop that answers it as an event.
 	private func execute(_ command: String, on connection: Connection) async throws {
 		lock.withLock { references = [:] }
-		let response = try await connection.send(command, [])
+		var response = try await connection.send(command, [])
+		// A breakpoint that only logs lets the program go on. While stepping it stops like any other.
+		while command == "run", response["status"] == "break", let (breakpoint, place) = logged(response) {
+			let text = try await message(breakpoint.log, on: connection)
+			onEvent(.output(place + "  " + text + "\n"))
+			guard lock.withLock({ self.connection === connection }) else { return }
+			response = try await connection.send(command, [])
+		}
 		handle(response, on: connection)
+	}
+
+	/// The logging breakpoint the program stands at, with its place to show. Xdebug may move one to the
+	/// next line with code.
+	private func logged(_ response: DBGp.Node) -> (Breakpoint, place: String)? {
+		guard let message = response.child(named: "xdebug:message") ?? response.child(named: "message"), message["exception"] == nil,
+		      let line = message["lineno"].flatMap({ Int($0) }), let path = message["filename"].flatMap(DBGp.path(ofFileURI:)) else { return nil }
+		let file = URL(fileURLWithPath: PathMapping.local(path, mappings)).resolvingSymlinksInPath()
+		let list = lock.withLock { desired.filter { $0.key.resolvingSymlinksInPath() == file }.flatMap(\.value) }
+		guard let nearest = list.min(by: { abs($0.line - line) < abs($1.line - line) }), !nearest.log.isEmpty, abs(nearest.line - line) <= 5 else { return nil }
+		return (nearest, file.lastPathComponent + ":\(line)")
+	}
+
+	/// The text with the values of the expressions in braces.
+	private func message(_ text: String, on connection: Connection) async throws -> String {
+		var result = ""
+		for part in LogMessage.parts(of: text) {
+			switch part {
+			case .text(let text): result += text
+			case .expression(let expression):
+				let response = try await connection.send("eval", [], data: expression)
+				if let failure = DBGp.failure(in: response) {
+					result += "<" + failure.message + ">"
+				} else {
+					result += response.child(named: "property").map { DBGp.shown(DBGp.property($0)) } ?? ""
+				}
+			}
+		}
+		return result
 	}
 
 	private func handle(_ response: DBGp.Node, on connection: Connection) {

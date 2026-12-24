@@ -73,6 +73,7 @@ nonisolated public final class DelveSession: @unchecked Sendable {
 			"breakpoints": .array(breakpoints.map {
 				var item: [String: JSONValue] = ["line": .number(Double($0.line))]
 				if !$0.condition.isEmpty { item["condition"] = .string($0.condition) }
+				if !$0.log.isEmpty { item["logMessage"] = .string($0.log.hasSuffix("\n") ? $0.log : $0.log + "\n") }
 				return .object(item)
 			}),
 		])

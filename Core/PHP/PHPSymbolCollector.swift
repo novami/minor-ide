@@ -3,6 +3,8 @@ nonisolated public struct PHPSymbolCollector {
 	private let tree: PHPSyntaxTree
 	private var scope = PHPNameScope()
 	private var symbols: [PHPSymbol] = []
+	/// Templates and aliases of the type being read.
+	private var typeNames: [String: PHPType] = [:]
 
 	public static func symbols(in tree: PHPSyntaxTree) -> [PHPSymbol] {
 		var collector = PHPSymbolCollector(tree: tree)
@@ -10,8 +12,17 @@ nonisolated public struct PHPSymbolCollector {
 		return collector.symbols
 	}
 
+	/// Tokens that ask for all arguments of the function around them.
+	private let readers: [Int32]
+
 	private init(tree: PHPSyntaxTree) {
 		self.tree = tree
+		readers = tree.tokens.indices.filter { at in
+			let token = tree.tokens[at]
+			// `func_get_args`, `func_get_arg`, `func_num_args`, checked by length first: this runs for every indexed file.
+			guard token.kind == .ident || token.kind == .name, (12...14).contains(token.end - token.start) else { return false }
+			return ["func_get_args", "func_get_arg", "func_num_args"].contains(PHPNameScope.plain(tree.text(of: token)).lowercased())
+		}.map(Int32.init)
 	}
 
 	/// Visits nodes in document order without recursion.
@@ -28,7 +39,8 @@ nonisolated public struct PHPSymbolCollector {
 			case .function:
 				if let name = child(index, .name) {
 					var function = symbol(.function, scope.qualified(tree.text(of: name)), name: name, node: index)
-					function.type = returnType(of: index, owner: nil)
+					describe(&function, index, owner: nil)
+					function.arity = arity(of: index)
 					symbols.append(function)
 				}
 			case .constDeclaration:
@@ -69,6 +81,10 @@ nonisolated public struct PHPSymbolCollector {
 		guard let name = child(index, .name) else { return }
 		var type = symbol(kind, scope.qualified(tree.text(of: name)), name: name, node: index)
 		fill(&type, from: index)
+		let attributes = tree.children(of: index, .attributeGroup).flatMap { tree.children(of: $0, .attribute) }
+		if attributes.contains(where: { child($0, .name).map { PHPDefinition.short(tree.text(of: $0)) } == "AllowDynamicProperties" }) {
+			type.modifiers.insert(.dynamicProperties)
+		}
 		symbols.append(type)
 	}
 
@@ -82,10 +98,24 @@ nonisolated public struct PHPSymbolCollector {
 	}
 
 	/// Supertypes, traits and members of a class-like node.
-	private func fill(_ type: inout PHPSymbol, from index: Int) {
+	private mutating func fill(_ type: inout PHPSymbol, from index: Int) {
 		type.extends = names(in: child(index, .extendsClause))
 		type.implements = names(in: child(index, .implementsClause))
-		defer { addDocumented(from: index, to: &type) }
+		let outer = typeNames
+		let documentation = tree.documentation(of: index)
+		let templates: [PHPGenerics.Template]
+		(typeNames, templates) = PHPGenerics.names(in: documentation, suffix: "", scope: scope, owner: type)
+		var ancestors = documentation?.ancestors ?? []
+		// `@use` stands at the traits themselves.
+		for use in child(index, .classBody).map({ tree.children(of: $0, .traitUse) }) ?? [] {
+			ancestors += tree.documentation(of: use)?.ancestors ?? []
+		}
+		type.generics = PHPGenerics(templates: templates,
+		                            ancestors: PHPType(parts: ancestors).resolved(in: scope, owner: type, names: typeNames).parts)
+		defer {
+			addDocumented(from: index, to: &type)
+			typeNames = outer
+		}
 		for member in child(index, .classBody).map(tree.children(of:)) ?? [] {
 			switch tree.nodes[member].kind {
 			case .traitUse: type.traits += names(in: member)
@@ -116,9 +146,9 @@ nonisolated public struct PHPSymbolCollector {
 		for tag in tree.documentation(of: member)?.variables ?? [] {
 			let name = tag.name ?? ""
 			if name.isEmpty, unnamed == nil {
-				unnamed = native.refined(by: tag.type.resolved(in: scope, owner: type))
+				unnamed = native.refined(by: tag.type.resolved(in: scope, owner: type, names: typeNames))
 			} else if !name.isEmpty, named[name] == nil {
-				named[name] = native.refined(by: tag.type.resolved(in: scope, owner: type))
+				named[name] = native.refined(by: tag.type.resolved(in: scope, owner: type, names: typeNames))
 			}
 		}
 		for element in tree.children(of: member, .propertyElement) {
@@ -133,7 +163,8 @@ nonisolated public struct PHPSymbolCollector {
 	private func addMethod(_ index: Int, to type: inout PHPSymbol) {
 		guard let name = child(index, .name) else { return }
 		var method = symbol(.method, tree.text(of: name), name: name, node: index)
-		method.type = returnType(of: index, owner: type)
+		describe(&method, index, owner: type)
+		method.arity = arity(of: index)
 		type.members.append(method)
 		guard method.name.lowercased() == "__construct", let list = child(index, .parameterList) else { return }
 		let promoting: PHPModifiers = [.public, .protected, .private, .readonly, .final, .publicSet, .protectedSet, .privateSet]
@@ -149,6 +180,25 @@ nonisolated public struct PHPSymbolCollector {
 			promoted.type = resolved(tree.writtenType(of: parameter), documented, owner: type)
 			type.members.append(promoted)
 		}
+	}
+
+	private func arity(of index: Int) -> PHPArity? {
+		guard let list = child(index, .parameterList) else { return nil }
+		var result = PHPArity(required: 0, maximum: 0)
+		for (at, parameter) in tree.children(of: list, .parameter).enumerated() {
+			if tree.nodes[parameter].modifiers.contains(.variadic) {
+				result.maximum = nil
+				break
+			}
+			result.maximum = Int16(clamping: at + 1)
+			let children = tree.children(of: parameter)
+			let variable = children.firstIndex { tree.nodes[$0].kind == .variable } ?? 0
+			let hasDefault = children.dropFirst(variable + 1).contains { tree.nodes[$0].kind != .propertyHook }
+			// One that has a default before one without is required too.
+			if !hasDefault { result.required = Int16(clamping: at + 1) }
+		}
+		if result.maximum != nil, readers.contains(where: { $0 >= tree.nodes[index].firstToken && $0 < tree.nodes[index].endToken }) { result.maximum = nil }
+		return result
 	}
 
 	/// `@property` and `@method` of the class's doc comment.
@@ -198,15 +248,46 @@ nonisolated public struct PHPSymbolCollector {
 		}
 	}
 
-	private func returnType(of index: Int, owner: PHPSymbol?) -> PHPType {
+	/// What a function or method returns, with its templates and the parameters that tell what they are.
+	private func describe(_ symbol: inout PHPSymbol, _ index: Int, owner: PHPSymbol?) {
 		let written = child(index, .returnType).map { tree.writtenType(of: $0) } ?? PHPType()
-		return resolved(written, tree.documentation(of: index)?.returns, owner: owner)
+		let documentation = tree.documentation(of: index)
+		let (names, templates) = PHPGenerics.names(in: documentation, suffix: "()", scope: scope, owner: owner, outer: typeNames)
+		symbol.type = resolved(written, documentation?.returns, owner: owner, names: names)
+		if symbol.type.hasRows { symbol.type = symbol.type.from(table: onlyTable(in: index)) }
+		var parameters: [PHPGenerics.Parameter] = []
+		defer { symbol.generics = PHPGenerics(templates: templates, parameters: parameters) }
+		guard let documentation, !documentation.parameters.isEmpty, let list = child(index, .parameterList) else { return }
+		for (position, parameter) in tree.children(of: list, .parameter).enumerated() {
+			guard let name = child(parameter, .variable).map({ String(tree.text(of: $0).dropFirst()) }),
+			      let type = documentation.parameters[name]?.resolved(in: scope, owner: owner, names: names),
+			      type.hasTemplates || !type.callables.isEmpty else { continue }
+			parameters.append(.init(name: name, position: position,
+			                        isVariadic: tree.nodes[parameter].modifiers.contains(.variadic), type: type))
+		}
 	}
 
-	private func resolved(_ written: PHPType, _ documented: PHPType?, owner: PHPSymbol?) -> PHPType {
+	/// The table a method that returns rows reads, nil when it reads several.
+	private func onlyTable(in index: Int) -> String? {
+		var found: String?
+		var stack = [index]
+		while let node = stack.popLast() {
+			let children = tree.children(of: node)
+			if tree.nodes[node].kind == .methodCall, children.count > 2, tree.text(of: children[1]).lowercased() == "table",
+			   let argument = tree.children(of: children[2]).first {
+				let text = tree.text(of: argument)
+				guard tree.nodes[argument].kind == .literal, text.count > 2, found == nil || found == String(text.dropFirst().dropLast()) else { return nil }
+				found = String(text.dropFirst().dropLast())
+			}
+			stack += children
+		}
+		return found
+	}
+
+	private func resolved(_ written: PHPType, _ documented: PHPType?, owner: PHPSymbol?, names: [String: PHPType]? = nil) -> PHPType {
 		let native = written.resolved(in: scope, owner: owner)
 		guard let documented else { return native }
-		return native.refined(by: documented.resolved(in: scope, owner: owner))
+		return native.refined(by: documented.resolved(in: scope, owner: owner, names: names ?? typeNames))
 	}
 
 	private func property(_ variable: Int, node: Int) -> PHPSymbol {

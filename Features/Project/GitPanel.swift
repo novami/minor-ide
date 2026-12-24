@@ -68,6 +68,8 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 	var compareWindows: [CompareWindow] = []
 	var conflictWindows: [ConflictWindow] = []
 	var stashWindow: StashWindow?
+	var pullRequestsWindow: PullRequestsWindow?
+	var worktreesWindow: WorktreesWindow?
 	var remotesWindow: RemotesWindow?
 	var cherryPickWindow: CherryPickWindow?
 	var rebaseWindow: RebaseWindow?

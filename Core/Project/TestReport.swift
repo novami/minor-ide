@@ -158,16 +158,16 @@ nonisolated public enum TestReport {
 		let plain = output.replacing(#/\x1B\[[0-9;?]*[A-Za-z]/#, with: "")
 			// A terminal ends lines with CR LF, which is one character.
 			.replacing("\r\n", with: "\n").replacing("\r", with: "")
-		let module = BoundedRead.text(root.appendingPathComponent("go.mod"))?
-			.firstMatch(of: #/(?m)^module\s+"?([^\s"]+)/#).map { String($0.1) }
+		let base = GoModules.base(of: directory, root: root)
+		let module = GoModules.name(base)
 		var result: [TestFailure] = []
 		func close(package: String?, passed: Bool = false) {
 			var folder = directory
 			if let package, let module {
 				if package == module {
-					folder = root
+					folder = base
 				} else if package.hasPrefix(module + "/") {
-					folder = root.appendingPathComponent(String(package.dropFirst(module.count + 1)))
+					folder = base.appendingPathComponent(String(package.dropFirst(module.count + 1)))
 				}
 			}
 			// What a passed package printed is not a failure. Compiler errors of another may precede it.

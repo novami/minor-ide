@@ -146,6 +146,25 @@ final class XdebugRealTests: XCTestCase {
 		XCTAssertTrue(output.contains("out=changed"), output)
 	}
 
+	func testLogsWithoutStopping() async throws {
+		let env = ProcessInfo.processInfo.environment
+		guard let extensionPath = env["MINORIDE_XDEBUG_SO"], let script = env["MINORIDE_XDEBUG_PHP"],
+		      let php = ["/opt/homebrew/bin/php", "/usr/local/bin/php"].first(where: FileManager.default.isExecutableFile) else {
+			throw XCTSkip("no Xdebug build given")
+		}
+		let file = URL(fileURLWithPath: script), events = Events()
+		let session = XdebugSession(port: 0, mappings: [], launch: { port in
+			XdebugSession.Launch(executable: php, arguments: ["-dzend_extension=" + extensionPath, "-dxdebug.mode=debug", "-dxdebug.start_with_request=yes",
+			                                                   "-dxdebug.client_host=127.0.0.1", "-dxdebug.client_port=\(port)", script],
+			                     directory: file.deletingLastPathComponent(), environment: ["PATH": "/usr/bin:/bin"])
+		}, onEvent: { events.add($0) })
+		try await session.start(breakpoints: [file: [Breakpoint(line: 3, log: "sum {$a + $b}, {$missing}")]])
+		_ = await events.wait("the end", { if case .ended = $0 { true } else { false } })
+		XCTAssertEqual(events.count { if case .stopped = $0 { true } else { false } }, 0)
+		let output = events.all.compactMap { event -> String? in if case .output(let text) = event { text } else { nil } }.joined()
+		XCTAssertTrue(output.contains(file.lastPathComponent + ":3  sum 5, "), output)
+	}
+
 	/// A script started by something else connects to the listening session, which waits for the next one.
 	func testListeningSessionTakesAScriptThatConnects() async throws {
 		let env = ProcessInfo.processInfo.environment

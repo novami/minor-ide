@@ -16,6 +16,7 @@
 <li>⌥-clic añade un cursor. ⌥-arrastrar selecciona una columna.</li>
 <li><b>Edición › Seleccionar la aparición siguiente</b> (⌃G) añade la siguiente coincidencia de la selección. ⌃⌘G las selecciona todas.</li>
 <li>Esc vuelve a un solo cursor.</li>
+<li><b>Edición › Ampliar la selección</b> (⌥↑) selecciona paso a paso la palabra, la cadena, el contenido de los paréntesis, la instrucción y el bloque alrededor del cursor. <b>Reducir la selección</b> (⌥↓) vuelve atrás. <b>Edición › Pegar del historial…</b> (⇧⌘V) ofrece los textos copiados desde que se abrió la aplicación, permanecen solo en la memoria.</li>
 </ul>
 <h2>Líneas</h2>
 <p><b>Duplicar línea</b> (⌘D) y <b>Mover línea hacia arriba/abajo</b> (⌥⇧↑ / ⌥⇧↓) actúan sobre todas las líneas seleccionadas.</p>
@@ -23,6 +24,11 @@
 <p><b>Comentar selección</b> (⌘/) comenta o descomenta las líneas seleccionadas con el estilo de comentarios del lenguaje. Intro mantiene la sangría y la aumenta después de un paréntesis de apertura, y uno de cierre escrito en una línea vacía retrocede un nivel. No se agrega nada que no haya escrito.</p>
 <h2>Plantillas de código</h2>
 <p><b>Código › Plantillas de código…</b> guarda tus propios fragmentos de código. Escribe el nombre de una plantilla en el editor y presiona Retorno o Tab. Tab recorre los lugares <code>$1</code>, <code>$2</code> o <code>$&#123;1:texto&#125;</code> y termina en <code>$0</code>. Un <code>$</code> sin número es código normal. El código seleccionado en el editor inicia una plantilla nueva. Las plantillas se guardan en <code>settings.json</code>.</p>
+<p><b>Código › Rodear con…</b> (⌥⌘T) pone una condición, un bucle o <code>try</code> alrededor de las líneas seleccionadas. En PHP, un punto después de una expresión ofrece instrucciones con ella, como <code>$items.foreach</code> o <code>$user.if</code>. Retorno después de <code>/**</code> sobre una función PHP completa su comentario de documentación.</p>
+<h2>Indicaciones en el código</h2>
+<p>Delante de los valores de una llamada está el nombre del parámetro y detrás de una variable el tipo que recibe de una llamada. No están en el archivo. <b>Visualización › Mostrar indicaciones en el código</b> las oculta.</p>
+<h2>Markdown y archivos temporales</h2>
+<p><b>Visualización › Vista previa de Markdown</b> muestra un archivo Markdown como página y la actualiza al escribir. <b>Archivo › Archivos temporales</b> sirven para probar algo fuera del proyecto, los de PHP y Go también se pueden ejecutar.</p>
 <h2>Plegado de código</h2>
 <p>Haz clic en la flecha del margen o usa <b>Visualización › Plegado de código</b>: plegar (⌘-), desplegar (⌘=), plegar todo (⌥⇧⌘←) y desplegar todo (⌥⇧⌘→).</p>
 <h2>Fuente</h2>

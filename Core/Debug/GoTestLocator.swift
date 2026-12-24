@@ -30,6 +30,17 @@ nonisolated enum GoTestLocator {
 		return nil
 	}
 
+	/// The lines (0-based) and names of the test functions.
+	static func tests(in source: String) -> [(line: Int, name: String)] {
+		let tokens = scan(source).0
+		return tokens.indices.compactMap { i in
+			guard tokens[i].isAtStart, tokens[i].text == "func", i + 4 < tokens.count, isTestName(tokens[i + 1].text),
+			      tokens[i + 2].text == "(", let end = closing(tokens, i + 2),
+			      !tokens[i + 2..<end].contains(where: { $0.text == "M" }) else { return nil }
+			return (tokens[i].line, String(tokens[i + 1].text))
+		}
+	}
+
 	private static func isTestName(_ name: Substring) -> Bool {
 		guard name.hasPrefix("Test") else { return false }
 		return name.dropFirst(4).first.map { !$0.isLowercase } ?? true

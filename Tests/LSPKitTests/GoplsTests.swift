@@ -113,6 +113,26 @@ final class GoplsTests: XCTestCase {
 		XCTAssertTrue(text.string.hasSuffix("func a() {}\nfunc b() {}\n"))
 		server.change(uri: uri, version: 5, changes: ChangeSet(all), text: text)
 
+		// Who calls what, and which types satisfy an interface.
+		let shapes = "type Shape interface{ Area() int }\ntype Square struct{}\nfunc (Square) Area() int { return helper() + helper() }\n"
+		let bottom = text.byteCount
+		let types = ChangeSet([(bottom..<bottom, shapes)])
+		types.apply(to: &text)
+		server.change(uri: uri, version: 6, changes: types, text: text)
+		func offset(_ word: String) -> Int { text.string.components(separatedBy: word)[0].utf8.count }
+		let function = try await server.hierarchyItem(ofTypes: false, uri: uri, offset: offset("helper()"), in: text)
+		let callers = try await server.hierarchy(.callers, of: XCTUnwrap(function))
+		XCTAssertEqual(callers.map(\.name), ["Area"])
+		XCTAssertEqual(callers.first?.calls.count, 2)
+		let callees = try await server.hierarchy(.callees, of: XCTUnwrap(callers.first))
+		XCTAssertEqual(callees.map(\.key), [function?.key])
+		let shape = try await server.hierarchyItem(ofTypes: true, uri: uri, offset: offset("Shape interface"), in: text)
+		XCTAssertEqual(shape?.isInterface, true)
+		let subtypes = try await server.hierarchy(.subtypes, of: XCTUnwrap(shape))
+		XCTAssertEqual(subtypes.map(\.name), ["Square"])
+		let supertypes = try await server.hierarchy(.supertypes, of: XCTUnwrap(subtypes.first))
+		XCTAssertEqual(supertypes.map(\.name), ["Shape"])
+
 		// Crash: the server restarts and gets the unsaved text again.
 		let pid = try XCTUnwrap(server.processIdentifier)
 		kill(pid, SIGKILL)
@@ -124,7 +144,7 @@ final class GoplsTests: XCTestCase {
 			restarted = (result?.arrayValue ?? []).compactMap { $0["name"]?.stringValue }
 			if restarted.contains("b") { break }
 		}
-		XCTAssertEqual(restarted, ["main", "helper", "use", "z", "a", "b"])
+		XCTAssertEqual(restarted, ["main", "helper", "use", "z", "a", "b", "Shape", "Square", "(Square).Area"])
 		XCTAssertTrue(states.value.contains(.restarting(attempt: 1)))
 		await server.stop()
 	}

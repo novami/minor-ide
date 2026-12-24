@@ -12,7 +12,7 @@ public final class TextDocument {
 	public var allowsBreakpoints = false
 	/// Called after the user adds or removes a breakpoint.
 	public var onBreakpointChange: (() -> Void)?
-	var breakpointMarks: [(anchor: AnchorID, condition: String)] = []
+	var breakpointMarks: [(anchor: AnchorID, condition: String, log: String)] = []
 	var executionAnchor: AnchorID?
 	/// Bookmarks held in `anchors` (EditorBookmarks.swift).
 	var bookmarkAnchors: [AnchorID] = []
@@ -24,13 +24,27 @@ public final class TextDocument {
 	var diagnosticsShown = false
 	/// What the project reports about PHP code without syntax errors.
 	var phpInspection: (@Sendable (PHPSyntaxTree) -> [PHPInspection])?
+	/// Finds services that the container of the application cannot give.
+	var serviceInspection: (@Sendable (PHPSyntaxTree) async -> [PHPInspection])?
+	/// Finds names in SQL strings that the database does not know. Ranges are those of the document.
+	var sqlInspection: (([PHPEmbeddedSQL]) async -> [SQLCheck.Problem])?
 	/// The same for the classes a NEON file names.
 	var neonInspection: (@Sendable ([UInt8]) -> [PHPInspection])?
 	/// The same for the links a Latte template writes.
 	var latteInspection: (@Sendable ([UInt8]) async -> [PHPInspection])?
+	/// What a YAML or JSON file is compared with, by its place.
+	var dataCheck: DataCheck? {
+		didSet { scheduleSyntaxCheck() }
+	}
 	var syntaxCheck: Task<Void, Never>?
 	/// Semantic tokens by line, empty when there are none (SemanticTokens.swift).
 	var semanticLines: [[Token]] = []
+	/// Hints in the text, sorted by offset (InlayHints.swift).
+	var inlayHints: [InlayHint] = []
+	/// Columns the hints of the widest line take.
+	var widestHints = 0
+	/// Finds the hints of PHP code without syntax errors.
+	var phpHints: (@Sendable (PHPSyntaxTree) -> [InlayHint])?
 	/// Called once after every text change, whichever view made it (dirty tracking).
 	public var onChange: (() -> Void)?
 	/// Increases with every text change (language server document versions).
@@ -173,6 +187,7 @@ public final class TextDocument {
 		let old = semanticLines.isEmpty ? nil : rope
 		changes.apply(to: &rope)
 		anchors.apply(changes)
+		moveInlayHints(changes)
 		edit.newLastLine = lastLine + rope.lineCount - edit.oldLines
 		if let old { moveSemanticTokens(changes, old: old, firstLine: edit.firstLine, oldLastLine: lastLine, newLastLine: edit.newLastLine) }
 		edit.syntaxDirty = highlighter?.edit(firstLine: edit.firstLine, oldLastLine: lastLine, newLastLine: edit.newLastLine, in: rope)
@@ -190,6 +205,7 @@ public final class TextDocument {
 		scheduleSyntaxCheck(after: .milliseconds(500))
 		if gitBase != nil { scheduleGitDiff(delay: .milliseconds(200)) }
 		moveCoverage(edit)
+		moveTestPoints(edit)
 		// Marks move with their lines.
 		if rope.lineCount != edit.oldLines, !breakpointMarks.isEmpty || executionAnchor != nil || !bookmarkAnchors.isEmpty {
 			for view in editors { view.gutter?.needsDisplay = true }
@@ -222,6 +238,21 @@ public final class TextDocument {
 			for view in views { view.gutter?.needsDisplay = true }
 		}
 	}
+
+	// MARK: Tests
+
+	/// Finds the tests of the text, set for a test file.
+	public var testFinder: (@Sendable ([UInt8]) -> [TestPoint])? {
+		didSet { scheduleTestSearch(after: .zero) }
+	}
+	/// Lines that start a test, looked for shortly after edits. A click on their mark runs it.
+	public internal(set) var testPoints: [TestPoint] = [] {
+		didSet {
+			guard testPoints != oldValue else { return }
+			for view in views { view.gutter?.needsDisplay = true }
+		}
+	}
+	var testSearch: Task<Void, Never>?
 
 	// MARK: Git changes
 

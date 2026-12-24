@@ -1,12 +1,39 @@
 import Foundation
 
-/// Runs PHPStan over a project's saved files, or over the whole project on request, and
-/// keeps what it found. Only a trusted project with a PHPStan configuration is analysed.
+/// A tool that finds problems in the files of a project.
+nonisolated struct AnalysisTool: Sendable {
+	/// Who reports the problems.
+	let source: String
+	let severity: EditorDiagnostic.Severity
+	/// Whether the project has its configuration.
+	let isConfigured: @Sendable (URL) -> Bool
+	let accepts: @Sendable (_ path: String) -> Bool
+	/// Runs where the project's PHP does.
+	let usesPHPContainer: Bool
+	let binary: @Sendable (_ root: URL, _ which: (String) -> String?) -> String?
+	/// What is analysed for a saved file, the file itself or its folder.
+	let unit: @Sendable (_ path: String) -> String
+	let analyse: @Sendable (_ units: [String], _ binary: String, _ root: URL, _ environment: [String: String], PHPContainer?,
+	                        TimeInterval, CancelToken) -> Result<PHPStan.Report, PHPStan.Failure>
+
+	static let phpstan = AnalysisTool(
+		source: PHPStan.source, severity: .error, isConfigured: PHPStan.isConfigured,
+		accepts: { PHPAutoload.isPHP(($0 as NSString).lastPathComponent) }, usesPHPContainer: true, binary: PHPStan.binary, unit: { $0 },
+		analyse: { PHPStan.analyse($0, binary: $1, root: $2, environment: $3, container: $4, timeout: $5, cancel: $6) })
+
+	static let golangci = AnalysisTool(
+		source: GolangciLint.source, severity: .warning, isConfigured: GolangciLint.isConfigured, accepts: { $0.hasSuffix(".go") },
+		usesPHPContainer: false, binary: { $1("golangci-lint") }, unit: { ($0 as NSString).deletingLastPathComponent },
+		analyse: { GolangciLint.analyse($0, binary: $1, root: $2, environment: $3, timeout: $5, cancel: $6) })
+}
+
+/// Runs a tool over a project's saved files, or over the whole project on request, and
+/// keeps what it found. Only a trusted project with a configuration of the tool is analysed.
 @MainActor
-final class PHPStanAnalysis {
+final class ToolAnalysis {
 	enum Status: Equatable {
 		case idle, running, notFound, noResult
-		/// What PHPStan said when it could not analyse, or its problems without a line.
+		/// What the tool said when it could not analyse, or its problems without a line.
 		case failed(String)
 	}
 
@@ -20,6 +47,7 @@ final class PHPStanAnalysis {
 	private static let projectTimeout: TimeInterval = 1800
 
 	private unowned let project: Project
+	let tool: AnalysisTool
 	private(set) var status = Status.idle {
 		didSet { notify() }
 	}
@@ -37,10 +65,11 @@ final class PHPStanAnalysis {
 	private var observer: (any NSObjectProtocol)?
 
 	var isRunning: Bool { task != nil }
-	var canAnalyse: Bool { project.isTrusted && PHPStan.isConfigured(project.url) }
+	var canAnalyse: Bool { project.isTrusted && tool.isConfigured(project.url) }
 
-	init(project: Project) {
+	init(project: Project, tool: AnalysisTool) {
 		self.project = project
+		self.tool = tool
 		observer = NotificationCenter.default.addObserver(forName: FileDocument.didSave, object: nil, queue: .main) { [weak self] note in
 			guard let doc = note.object as? FileDocument else { return }
 			MainActor.assumeIsolated { self?.saved(doc) }
@@ -54,7 +83,7 @@ final class PHPStanAnalysis {
 
 	private func saved(_ doc: FileDocument) {
 		guard let path = path(of: doc), canAnalyse else { return }
-		pending.insert(path)
+		pending.insert(tool.unit(path))
 		// An older run of single files starts again with this one. The project run goes on.
 		if !analysingProject { token.cancel() }
 		start()
@@ -104,23 +133,23 @@ final class PHPStanAnalysis {
 		guard let path = path(of: doc), !doc.isEdited else { return }
 		let found = results[path]
 		if let found, let url = doc.url, FileStamp(url) != found.stamp { return }
-		doc.text.setDiagnostics(Self.diagnostics(found?.problems ?? [], in: doc.text.rope), from: PHPStan.source)
+		doc.text.setDiagnostics(Self.diagnostics(found?.problems ?? [], of: tool, in: doc.text.rope), from: tool.source)
 		// Brings back what the built-in check left to a problem that is gone.
 		doc.text.scheduleSyntaxCheck()
 	}
 
 	/// Each problem underlines its line without the indentation.
-	static func diagnostics(_ problems: [PHPStan.Problem], in rope: Rope) -> [EditorDiagnostic] {
+	static func diagnostics(_ problems: [PHPStan.Problem], of tool: AnalysisTool = .phpstan, in rope: Rope) -> [EditorDiagnostic] {
 		problems.map { problem in
 			let line = rope.lineRange(min(problem.line, rope.lineCount) - 1)
 			let indent = rope.bytes(in: line).prefix { $0 == UInt8(ascii: " ") || $0 == UInt8(ascii: "\t") }.count
-			return EditorDiagnostic(range: line.lowerBound + indent..<line.upperBound, severity: .error, message: problem.message,
-			                        source: PHPStan.source, code: problem.identifier)
+			return EditorDiagnostic(range: line.lowerBound + indent..<line.upperBound, severity: tool.severity, message: problem.message,
+			                        source: tool.source, code: problem.identifier)
 		}
 	}
 
 	private func path(of doc: FileDocument) -> String? {
-		guard let url = doc.url, PHPAutoload.isPHP(url.lastPathComponent), project.contains(url),
+		guard let url = doc.url, tool.accepts(url.path), project.contains(url),
 		      let path = project.paths.relative(url.standardizedFileURL.path),
 		      !path.split(separator: "/").contains("vendor") else { return nil }
 		return path
@@ -158,7 +187,7 @@ final class PHPStanAnalysis {
 		guard !token.isCancelled else { return }
 		let root = project.url
 		var container: PHPContainer?
-		if project.phpService != nil {
+		if tool.usesPHPContainer, project.phpService != nil {
 			let found = await project.phpContainer(login: login, environment: environment)
 			guard !token.isCancelled else { return }
 			switch found {
@@ -169,18 +198,17 @@ final class PHPStanAnalysis {
 				return
 			}
 		}
-		// In a container the project's PHPStan, else the one on its PATH.
+		// In a container the project's tool, else the one on its PATH.
 		let installed = container == nil ? login.which : { $0 }
-		guard let binary = PHPStan.binary(root: root, which: installed) else {
+		guard let binary = tool.binary(root, installed) else {
 			stop()
 			status = .notFound
 			return
 		}
-		let started = Date(), timeout = whole ? Self.projectTimeout : Self.fileTimeout, service = container
+		let started = Date(), tool = tool, timeout = whole ? Self.projectTimeout : Self.fileTimeout, service = container
 		let result = await withCheckedContinuation { done in
 			DispatchQueue.global(qos: .utility).async {
-				done.resume(returning: PHPStan.analyse(files, binary: binary, root: root, environment: environment,
-				                                       container: service, timeout: timeout, cancel: token))
+				done.resume(returning: tool.analyse(files, binary, root, environment, service, timeout, token))
 			}
 		}
 		// Stopped, or replaced by a newer run.
@@ -198,7 +226,8 @@ final class PHPStanAnalysis {
 	}
 
 	private func keep(_ report: PHPStan.Report, analysed: [String], whole: Bool, started: Date) {
-		let old = whole ? Array(results.keys) : analysed
+		// A run over a folder says everything about its files.
+		let old = whole ? Array(results.keys) : analysed + results.keys.filter { analysed.contains(tool.unit($0)) }
 		for path in old { results[path] = nil }
 		for (path, problems) in report.files {
 			// Written during the run: the lines may not fit any more.

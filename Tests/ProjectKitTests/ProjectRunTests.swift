@@ -37,6 +37,23 @@ final class ProjectRunTests: XCTestCase {
 		XCTAssertEqual(try commands(.tests)[1].arguments, [])
 	}
 
+	func testGoModulesInFolders() throws {
+		try write("vendor/x/go.mod")
+		try write("a/b/c/d/go.mod")
+		XCTAssertFalse(ProjectRun.canTest(root))
+		try write("backend/go.mod")
+		try write("backend/tools/go.mod")
+		try write("services/api/go.mod")
+		let found = try commands(.tests)
+		XCTAssertEqual(found.map(\.title), ["go test backend", "go test services/api"])
+		XCTAssertEqual(found.map(\.directory.lastPathComponent), ["backend", "api"])
+		XCTAssertEqual(GoModules.base(of: root.appendingPathComponent("backend/pkg/x"), root: root).lastPathComponent, "backend")
+		XCTAssertEqual(GoModules.base(of: root.appendingPathComponent("services"), root: root), root)
+		// One in the root stands for the whole project.
+		try write("go.mod")
+		XCTAssertEqual(try commands(.tests).map(\.title), ["go test"])
+	}
+
 	func testCoverageAddsTheOptionsOfEachTool() throws {
 		try write("go.mod")
 		try write("src/a.php")
@@ -49,12 +66,47 @@ final class ProjectRunTests: XCTestCase {
 		XCTAssertFalse(try self.commands(.tests).contains(where: \.measuresCoverage))
 		let measured = commands.map { $0.measuring(to: report) }
 		XCTAssertEqual(measured.map(\.arguments), [
-			["test", "./...", "-coverprofile=/tmp/c.xml"], ["--coverage-clover", "/tmp/c.xml"],
+			["test", "./...", "-coverprofile=/tmp/c.xml"], ["--coverage-clover", "/tmp/c.xml", "--coverage-filter", root.appendingPathComponent("src").path],
 			["--coverage", "/tmp/c.xml", "--coverage-src", root.appendingPathComponent("src").path, "-C", "tests"],
 		])
 		XCTAssertEqual(measured.map(\.variables), [[], ["XDEBUG_MODE"], ["XDEBUG_MODE"]])
+		// Its own list of sources wins, one in a comment does not count.
+		for (text, count) in [("<!-- <include> --><phpunit/>", 4), ("<source><include>\n<file>a.php</file></include></source>", 2)] {
+			try Data(text.utf8).write(to: root.appendingPathComponent("phpunit.xml"))
+			XCTAssertEqual(commands[1].measuring(to: report).arguments.count, count, text)
+		}
 		// The report of failures is written as well.
 		XCTAssertEqual(measured[1].reporting(to: report).arguments.first, "--log-junit")
+	}
+
+	func testOneTest() throws {
+		try write("vendor/bin/tester", executable: true)
+		let php = root.appendingPathComponent("tests/UserTest.php"), go = root.appendingPathComponent("pkg/a_test.go")
+		XCTAssertEqual(try commands(.test(php, name: "testName")).first?.arguments, [php.path, "--method=testName"])
+		XCTAssertNil(try commands(.test(php, name: "testName")).first?.suite)
+		try write("vendor/bin/phpunit", executable: true)
+		XCTAssertEqual(try commands(.test(php, name: "testName")).first?.arguments,
+		               ["--filter", "/::testName( with data set .*)?$/", php.path])
+		XCTAssertEqual(try commands(.test(go, name: "TestA")).first?.arguments, ["test", "-run", "^TestA$", "."])
+		XCTAssertThrowsError(try commands(.test(php, name: "a|b")))
+	}
+
+	func testRunsFailedTestsOnly() throws {
+		func failure(_ name: String, _ file: String?) -> TestFailure {
+			TestFailure(name: name, message: "", file: file.map(root.appendingPathComponent), line: 1)
+		}
+		func run(_ suite: ProjectRun.Suite, _ arguments: [String]) -> ProjectRun.Command {
+			ProjectRun.Command(title: "t", executable: "x", arguments: arguments, directory: root, suite: suite)
+		}
+		let go = run(.go, ["test", "./..."])
+		XCTAssertEqual(go.rerunning([failure("TestB", "pkg/b_test.go"), failure("TestA/sub", "a_test.go")]).arguments,
+		               ["test", "-run", "^(TestA|TestB)$", ".", "./pkg"])
+		XCTAssertEqual(go.rerunning([failure("TestA", nil)]).arguments, ["test", "-run", "^TestA$", "./..."])
+		XCTAssertEqual(go.rerunning([failure("pkg/b.go", "pkg/b.go")]), go)
+		XCTAssertEqual(run(.phpunit, ["tests"]).rerunning([failure(#"ATest::testB with data set "x/y""#, nil), failure("ATest::testA", nil)]).arguments,
+		               ["--filter", #"/\b(ATest::testA|ATest::testB with data set "x\/y")$/"#, "tests"])
+		XCTAssertEqual(run(.tester, ["-C", "tests"]).rerunning([failure("a", "tests/a.phpt"), failure("a b", "tests/a.phpt")]).arguments,
+		               ["-C", root.appendingPathComponent("tests/a.phpt").path])
 	}
 
 	func testTestsOfOneFile() throws {
