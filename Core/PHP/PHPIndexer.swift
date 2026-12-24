@@ -28,6 +28,9 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 	private var hidesFiles = false
 	// Used on `queue` only.
 	private var stubsPath: String?
+	/// The listed path of the built-in declarations.
+	public var builtInPath: String? { lock.withLock { knownStubs } }
+	private var knownStubs: String?
 	private var autoload = PHPAutoload()
 	private var stamps: [String: Stamp] = [:]
 	private var syncPending = false
@@ -69,7 +72,7 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 			if let stubsPath, stubsPath != file.path { index.remove(stubsPath) }
 			stubsPath = file.path
 			index.update(file.path, source: [UInt8](data))
-			lock.withLock { hasStubs = true }
+			lock.withLock { (hasStubs, knownStubs) = (true, file.path) }
 			changedIndex = true
 			notify()
 		}

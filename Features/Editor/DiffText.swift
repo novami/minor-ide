@@ -22,7 +22,7 @@ enum DiffText {
 		let style = NSMutableParagraphStyle()
 		style.firstLineHeadIndent = numberWidth
 		style.headIndent = numberWidth
-		let character = ("0" as NSString).size(withAttributes: [.font: NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)]).width
+		let character = AsciiGlyphs(font: NSFont.monospacedSystemFont(ofSize: 12, weight: .regular) as CTFont).advances[0x30]
 		style.tabStops = (1...60).map { NSTextTab(textAlignment: .left, location: numberWidth + character * CGFloat(4 * $0)) }
 		return style
 	}()

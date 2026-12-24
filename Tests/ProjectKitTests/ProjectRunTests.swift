@@ -52,6 +52,10 @@ final class ProjectRunTests: XCTestCase {
 		// One in the root stands for the whole project.
 		try write("go.mod")
 		XCTAssertEqual(try commands(.tests).map(\.title), ["go test"])
+		// With the modules its workspace names.
+		try Data("go 1.27\n\nuse ./services/api // one\nuse (\n\t.\n\t./backend/tools\n\t../out\n\t./missing\n)\nreplace x => ./backend\n".utf8)
+			.write(to: root.appendingPathComponent("go.work"))
+		XCTAssertEqual(try commands(.tests).map(\.title), ["go test", "go test backend/tools", "go test services/api"])
 	}
 
 	func testCoverageAddsTheOptionsOfEachTool() throws {

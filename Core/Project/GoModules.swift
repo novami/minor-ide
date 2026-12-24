@@ -8,9 +8,9 @@ nonisolated enum GoModules {
 	private static let skipped: Set<String> = ["vendor", "node_modules", "testdata"]
 
 	/// Relative folders with a module, "" for the project itself. A module in the root stands for the
-	/// whole project, one inside another (tools, examples) is left out.
+	/// whole project with those its `go.work` names, another one inside it (tools, examples) is left out.
 	static func folders(_ root: URL) -> [String] {
-		if exists(root) { return [""] }
+		if exists(root) { return [""] + workspace(root) }
 		var found: [String] = [], level = [""], read = 0
 		for _ in 0..<maxDepth {
 			var next: [String] = []
@@ -26,6 +26,29 @@ nonisolated enum GoModules {
 				}
 			}
 			level = next.sorted()
+		}
+		return found.sorted()
+	}
+
+	/// The other modules of the project that `go.work` in the root uses.
+	private static func workspace(_ root: URL) -> [String] {
+		guard let text = BoundedRead.text(root.appendingPathComponent("go.work")) else { return [] }
+		var found: Set<String> = [], isInside = false
+		for line in text.split(whereSeparator: \.isNewline) {
+			var words = line.components(separatedBy: "//")[0].split(whereSeparator: \.isWhitespace)
+			if words.first == "use" {
+				words.removeFirst()
+				isInside = words.first == "("
+				if isInside { words.removeFirst() }
+			} else if !isInside {
+				continue
+			}
+			if words.last == ")" { (words, isInside) = (Array(words.dropLast()), false) }
+			for word in words {
+				let folder = word.trimmingCharacters(in: ["\"", "/"]).replacing(#/^\.\//#, with: "")
+				guard !folder.isEmpty, folder != ".", !folder.split(separator: "/").contains(".."), exists(root.appendingPathComponent(folder)) else { continue }
+				found.insert(folder)
+			}
 		}
 		return found.sorted()
 	}

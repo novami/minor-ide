@@ -404,7 +404,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		table.reloadData()
 		while let column = table.tableColumns.last { table.removeTableColumn(column) }
 		let font = MinorMetrics.dataGrid.font
-		let digit = ("0" as NSString).size(withAttributes: [.font: font]).width
+		let digit = AsciiGlyphs(font: font as CTFont).advances[0x30]
 		for (i, name) in result.columns.enumerated() {
 			let column = NSTableColumn(identifier: .init(String(i)))
 			column.title = name

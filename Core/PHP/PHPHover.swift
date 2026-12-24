@@ -1,11 +1,15 @@
+import Foundation
+
 /// Documentation of a declaration as written in its source: the signature and the doc comment.
 nonisolated public enum PHPHover {
 	private static let maxSignature = 1000
 	/// Declarations of one name shown at once (conditional declarations, copies).
 	private static let maxShown = 3
 
-	/// Blocks describing `declarations`. `source` returns the current text of a listed file.
-	public static func markup(for declarations: [PHPIndex.Declaration], source: (String) -> [UInt8]?) -> Markup? {
+	/// Blocks describing `declarations`. `source` returns the current text of a listed file, `manual` the
+	/// page of a built-in declaration.
+	public static func markup(for declarations: [PHPIndex.Declaration], manual: (PHPIndex.Declaration) -> URL? = { _ in nil },
+	                          source: (String) -> [UInt8]?) -> Markup? {
 		var blocks: [MarkupBlock] = []
 		var seen: Set<String> = []
 		var trees: [String: PHPSyntaxTree] = [:]
@@ -25,6 +29,7 @@ nonisolated public enum PHPHover {
 			if parts.count > 1 { blocks.append(.plain(parts.dropLast().joined(separator: "\\"))) }
 			blocks.append(.code(signature, language: "php"))
 			if let comment { blocks.append(.plain(comment)) }
+			if let page = manual(declaration) { blocks.append(.markdown("[\(Strings.hover.phpManual)](\(page.absoluteString))")) }
 		}
 		return blocks.isEmpty ? nil : Markup(blocks: blocks)
 	}
