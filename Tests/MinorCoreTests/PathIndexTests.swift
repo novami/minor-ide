@@ -5,8 +5,12 @@ import XCTest
 final class PathIndexTests: XCTestCase {
 	private func rank(_ query: String, _ paths: [String]) -> [String] {
 		let q = FuzzyQuery(query)
-		return paths.compactMap { p in q.score(FuzzyPath(p)).map { (p, $0) } }
-			.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.count < $1.0.count }.map(\.0)
+		var found: [(path: String, score: Int)] = []
+		for path in paths {
+			if let score = q.score(FuzzyPath(path)) { found.append((path, score)) }
+		}
+		found.sort { a, b in a.score == b.score ? a.path.count < b.path.count : a.score > b.score }
+		return found.map(\.path)
 	}
 
 	func testRanksWordStartsCamelCaseAndFileNames() {
