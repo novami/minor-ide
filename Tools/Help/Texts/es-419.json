@@ -323,12 +323,16 @@
 		"h1": "Bases de datos",
 		"connecting": {
 			"title": "Conectar a una base de datos",
-			"p1": "Agrega una base de datos SQLite, MySQL, MariaDB o PostgreSQL en la sección <b>Base de datos</b> del panel derecho (⌃⌘I). <b>Probar conexión</b> la prueba antes de guardar. Las contraseñas se guardan en el llavero. Para un servidor que no es accesible directamente, usa <b>Conectar mediante un túnel SSH</b>.",
+			"p1": "Agrega una base de datos SQLite, MySQL, MariaDB, PostgreSQL o Redis en la sección <b>Base de datos</b> del panel derecho (⌃⌘I). <b>Probar conexión</b> la prueba antes de guardar. Las contraseñas se guardan en el llavero. Para un servidor que no es accesible directamente, usa <b>Conectar mediante un túnel SSH</b>. A un servidor en un contenedor de Docker sin puerto publicado se llega con <b>Conectar dentro de un contenedor de Docker</b>, que debe tener <code>bash</code> o <code>nc</code>.",
 			"p2": "Una conexión marcada como <b>Base de datos de producción</b> se muestra en rojo y es de solo lectura hasta que marques <b>Permitir escritura</b> en la sección SQL. Esto protege de errores, el límite real son los permisos del usuario de la base de datos."
 		},
 		"running": {
 			"title": "Ejecutar SQL",
 			"p1": "<b>Base de datos › Nueva consulta SQL</b> abre una pestaña para SQL. ⌘↩ ejecuta la selección o la sentencia en el cursor, y las filas aparecen en la sección SQL del panel inferior. Haz clic derecho en el resultado para copiarlo o exportarlo como CSV o JSON. <b>Base de datos › Historial de SQL…</b> recupera sentencias anteriores."
+		},
+		"redis": {
+			"title": "Redis y Valkey",
+			"p1": "Las claves están en carpetas según las partes de su nombre entre dos puntos, como máximo 10 000. Expande una clave para ver cuándo vence, su longitud y su memoria, haz doble clic para ver el contenido. En un archivo SQL con esta conexión cada línea es un comando, con las comillas de <code>redis-cli</code>: <code>HGETALL user:1</code>. Sin escritura permitida solo se ejecutan los comandos que no cambian nada. Comandos como <code>SUBSCRIBE</code> y <code>MONITOR</code> no se admiten."
 		},
 		"rows": {
 			"title": "Editar filas",

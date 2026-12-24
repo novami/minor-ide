@@ -12,12 +12,14 @@
 <main>
 <h1>Datenbanken</h1>
 <h2>Mit einer Datenbank verbinden</h2>
-<p>Fügen Sie im Bereich <b>Datenbank</b> rechts (⌃⌘I) eine SQLite-, MySQL-, MariaDB- oder PostgreSQL-Datenbank hinzu. <b>Verbindung testen</b> prüft sie vor dem Sichern. Passwörter liegen im Schlüsselbund. Einen nicht direkt erreichbaren Server erreichen Sie mit <b>Über einen SSH-Tunnel verbinden</b>.</p>
+<p>Fügen Sie im Bereich <b>Datenbank</b> rechts (⌃⌘I) eine SQLite-, MySQL-, MariaDB-, PostgreSQL- oder Redis-Datenbank hinzu. <b>Verbindung testen</b> prüft sie vor dem Sichern. Passwörter liegen im Schlüsselbund. Einen nicht direkt erreichbaren Server erreichen Sie mit <b>Über einen SSH-Tunnel verbinden</b>. Einen Server in einem Docker-Container ohne veröffentlichten Port erreichen Sie mit <b>Innerhalb eines Docker-Containers verbinden</b>, der Container braucht dafür <code>bash</code> oder <code>nc</code>.</p>
 <p>Eine Verbindung mit der Markierung <b>Produktionsdatenbank</b> erscheint rot und ist schreibgeschützt, bis Sie im SQL-Bereich <b>Schreiben erlauben</b> aktivieren. Das schützt vor Versehen, die eigentliche Grenze sind die Rechte des Datenbankbenutzers.</p>
 <h2>SQL ausführen</h2>
 <p><b>Datenbank › Neue SQL-Abfrage</b> öffnet einen Tab für SQL. ⌘↩ führt die Auswahl oder die Anweisung am Cursor aus, die Zeilen erscheinen im SQL-Bereich unten. Per Rechtsklick kopieren Sie das Ergebnis oder exportieren es als CSV oder JSON. <b>Datenbank › SQL-Verlauf…</b> holt frühere Anweisungen zurück.</p>
 <h2>SQL im PHP-Code</h2>
 <p>SQL-Anweisungen in PHP-Zeichenketten werden eingefärbt. ⌘↩ führt die an der Einfügemarke aus, nach den Werten von Variablen und Platzhaltern fragt MinorIDE vorher. Ist die Verbindung offen, werden beim Schreiben Tabellen und Spalten angeboten und Namen unterstrichen, die die Datenbank nicht kennt. Was von einer Variable abhängt, wird nicht geprüft. Mit Nette Database werden Tabellen und Spalten auch in <code>table()</code>, <code>where()</code> und bei den Eigenschaften einer Zeile angeboten.</p>
+<h2>Redis und Valkey</h2>
+<p>Schlüssel stehen in Ordnern nach den Teilen ihrer Namen zwischen Doppelpunkten, höchstens 10.000. Klappen Sie einen Schlüssel auf, um Ablauf, Länge und Speicher zu sehen, ein Doppelklick zeigt den Inhalt. In einer SQL-Datei mit dieser Verbindung ist jede Zeile ein Befehl, Anführungszeichen gelten wie in <code>redis-cli</code>: <code>HGETALL user:1</code>. Ohne erlaubtes Schreiben laufen nur Befehle, die nichts ändern. Befehle wie <code>SUBSCRIBE</code> und <code>MONITOR</code> werden nicht unterstützt.</p>
 <h2>Zeilen bearbeiten</h2>
 <p>Ein Doppelklick auf eine Tabelle rechts zeigt ihre Daten. Eine Tabelle mit Primärschlüssel lässt sich direkt im Raster bearbeiten. Änderungen warten auf <b>Änderungen anwenden</b>: Zuerst wird das SQL angezeigt, dann läuft es in einer Transaktion.</p>
 </main>

@@ -297,11 +297,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 
 	/// How statements of the editor are split for the chosen connection.
 	var dialect: SQLStatements.Dialect {
-		switch selected?.connection.kind {
-		case .mysql: .mysql
-		case .postgresql: .postgresql
-		case .sqlite, nil: .sqlite
-		}
+		selected?.dialect ?? .sqlite
 	}
 
 	/// `on`: the connection the statement was made for. It does not run against another one.

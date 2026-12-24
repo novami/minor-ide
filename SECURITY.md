@@ -61,6 +61,15 @@ which cannot be turned into a writing one. Functions reaching outside the databa
 `COPY … TO PROGRAM` of a superuser) and server administration are not covered, so here too the
 privileges of the database user are the boundary.
 
+Redis has no way to ask for TLS on a plain connection. `localhost` without a CA file is therefore always used in plain
+text, any other server only over verified TLS. The password is sent with `AUTH` as it is. A read-only production
+connection sends only commands on a list of those that change nothing, anything else is refused before it leaves the app.
+Commands that may hold a password are not kept in the history. The rules of the server's user (ACL) are the boundary.
+
+A database in a Docker container is reached through a Unix socket in a private temporary folder, each connection is one
+`docker exec` of a fixed script. The container, host and port are checked and passed as arguments, the password goes only
+through the connection. Who can use Docker on this Mac controls the containers anyway.
+
 An SSH tunnel is the system `ssh` forwarding a Unix socket in a private temporary folder, with
 agent and X11 forwarding off; `~/.ssh/config` applies, including its proxy commands and forwards (a
 forward whose port is taken is skipped).

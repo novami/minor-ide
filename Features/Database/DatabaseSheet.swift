@@ -63,7 +63,7 @@ enum Databases {
 @MainActor
 final class DatabaseSheet: SavedSheet, NSOpenSavePanelDelegate {
 	private static let kinds: [(DatabaseConnection.Kind, String)] = [
-		(.mysql, "MySQL / MariaDB"), (.postgresql, "PostgreSQL"), (.sqlite, "SQLite"),
+		(.mysql, "MySQL / MariaDB"), (.postgresql, "PostgreSQL"), (.sqlite, "SQLite"), (.redis, "Redis / Valkey"),
 	]
 
 	private let connection: DatabaseConnection
@@ -71,6 +71,8 @@ final class DatabaseSheet: SavedSheet, NSOpenSavePanelDelegate {
 	private let file = NSTextField()
 	private let caFile = NSTextField()
 	private let useSSH = NSButton(checkboxWithTitle: Strings.database.useSSHTunnel, target: nil, action: nil)
+	private let useContainer = NSButton(checkboxWithTitle: Strings.database.useContainer, target: nil, action: nil)
+	private let container = NSComboBox()
 	private let sshHost = NSTextField()
 	private let sshPort = NSTextField()
 	private let sshUser = NSTextField()
@@ -78,6 +80,8 @@ final class DatabaseSheet: SavedSheet, NSOpenSavePanelDelegate {
 	private var networkRows: [NSGridRow] = []
 	private var fileRows: [NSGridRow] = []
 	private var sshRows: [NSGridRow] = []
+	private var containerRows: [NSGridRow] = []
+	private var hasListedContainers = false
 
 	/// Shows the sheet on `window`. `connection` nil adds a new one, `scope` is where it is saved.
 	static func present(on window: NSWindow, project: Project, editing connection: DatabaseConnection? = nil,
@@ -97,8 +101,8 @@ final class DatabaseSheet: SavedSheet, NSOpenSavePanelDelegate {
 	}
 
 	private func build() {
-		follow([useSSH])
-		follow(fields: [database, file, caFile, sshHost, sshPort, sshUser, sshKey])
+		follow([useSSH, useContainer, container])
+		follow(fields: [database, file, caFile, container, sshHost, sshPort, sshUser, sshKey])
 		host.placeholderString = "localhost"
 		sshKey.placeholderString = Strings.connection.fromSSHConfig
 		sshPort.placeholderString = Strings.connection.fromSSHConfig
@@ -130,8 +134,11 @@ final class DatabaseSheet: SavedSheet, NSOpenSavePanelDelegate {
 			addRow(Strings.database.sshUserLabel, sshUser),
 			addRow(Strings.connection.keyFile, Self.row([sshKey, choose(#selector(chooseKey(_:)))])),
 		]
-		networkRows.append(sshRow)
-		networkRows += sshRows
+		container.completes = true
+		addRow(useContainer)
+		containerRows = [addRow(Strings.database.containerLabel, container), addRow(Self.note(Strings.database.containerHint))]
+		let containerRow = grid.row(at: grid.numberOfRows - 3)
+		networkRows += [sshRow] + sshRows + [containerRow] + containerRows
 		finish(productionHint: Strings.database.productionHint)
 	}
 
@@ -146,6 +153,8 @@ final class DatabaseSheet: SavedSheet, NSOpenSavePanelDelegate {
 		file.stringValue = c.file
 		caFile.stringValue = c.caFile ?? ""
 		useSSH.state = c.ssh == nil ? .off : .on
+		useContainer.state = c.container == nil ? .off : .on
+		container.stringValue = c.container ?? ""
 		sshHost.stringValue = c.ssh?.host ?? ""
 		sshPort.stringValue = c.ssh?.port.map(String.init) ?? ""
 		sshUser.stringValue = c.ssh?.user ?? ""
@@ -168,16 +177,39 @@ final class DatabaseSheet: SavedSheet, NSOpenSavePanelDelegate {
 		c.ssh = useSSH.state == .on && c.kind.isNetwork
 			? .init(host: Self.trimmed(sshHost), port: Self.number(sshPort), user: sshUser.stringValue, keyFile: sshKey.stringValue)
 			: nil
+		c.container = useContainer.state == .on && c.kind.isNetwork ? Self.trimmed(container) : nil
 		c.production = production.state == .on
 		return c
 	}
 
+	override func changed(_ sender: Any?) {
+		// One way to the server at a time.
+		if sender as? NSButton === useSSH, useSSH.state == .on { useContainer.state = .off }
+		if sender as? NSButton === useContainer, useContainer.state == .on { useSSH.state = .off }
+		super.changed(sender)
+	}
+
+	/// Offers the running containers, a name can be typed too.
+	private func listContainers() {
+		guard !hasListedContainers else { return }
+		hasListedContainers = true
+		Task {
+			let (login, environment) = await ToolsModel.shared.processEnvironment()
+			guard let docker = login.which("docker") else { return }
+			let found = await Task.detached { try? DockerTool(path: docker, environment: environment).containers().get() }.value ?? []
+			container.addItems(withObjectValues: found.filter(\.isRunning).map(\.name).sorted())
+		}
+	}
+
 	override func update() {
 		let c = read()
+		if c.container != nil { listContainers() }
 		for row in networkRows { row.isHidden = !c.kind.isNetwork }
 		for row in fileRows { row.isHidden = c.kind.isNetwork }
 		for row in sshRows { row.isHidden = !c.kind.isNetwork || useSSH.state == .off }
+		for row in containerRows { row.isHidden = !c.kind.isNetwork || useContainer.state == .off }
 		port.placeholderString = c.kind.defaultPort.map(String.init)
+		database.placeholderString = c.kind == .redis ? "0" : nil
 		allow(c.isComplete)
 	}
 

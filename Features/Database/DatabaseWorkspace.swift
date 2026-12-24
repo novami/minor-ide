@@ -23,7 +23,7 @@ final class DatabaseWorkspace {
 	private struct Open {
 		let target: DatabaseTarget
 		let session: any DatabaseSession
-		let tunnel: SSHForward?
+		let tunnel: (any DatabaseTunnel)?
 
 		var isOpen: Bool { session.isOpen && tunnel?.isRunning != false }
 
@@ -130,7 +130,7 @@ final class DatabaseWorkspace {
 
 	/// Not kept for a production connection, whose data the statements may name.
 	func record(_ sql: String, on target: DatabaseTarget) {
-		guard !target.connection.production else { return }
+		guard !target.connection.production, target.connection.kind != .redis || !RedisCommand.mayHoldSecret(sql) else { return }
 		history.add(sql, connection: target.connection.name)
 	}
 
@@ -199,23 +199,27 @@ final class DatabaseWorkspace {
 		var options = ServerOptions(host: connection.host, port: connection.effectivePort ?? 0, user: connection.user,
 		                            password: password, database: connection.database, caFile: connection.caFile)
 		// A tunnel is never skipped in favour of a direct connection.
-		var tunnel: SSHForward?
+		var tunnel: (any DatabaseTunnel)?
 		if let ssh = connection.ssh {
 			tunnel = try await openTunnel(ssh, for: target, to: options, remember: remember)
-			options.socket = tunnel?.socketPath
+		} else if let container = connection.container {
+			let (login, environment) = await ToolsModel.shared.processEnvironment()
+			guard let docker = login.which("docker") else { throw DatabaseError(Strings.docker.notInstalled) }
+			tunnel = try ContainerForward(container: container, host: options.host, port: options.port, docker: docker, environment: environment)
 		}
+		options.socket = tunnel?.socketPath
 		do {
-			let session: any DatabaseSession = connection.kind == .postgresql
-				? try await PostgresSession.open(options, writable: writable)
-				: try await MySQLSession.open(options, writable: writable)
+			let session: any DatabaseSession = switch connection.kind {
+			case .postgresql: try await PostgresSession.open(options, writable: writable)
+			case .redis: try await RedisSession.open(options, writable: writable)
+			case .mysql, .sqlite: try await MySQLSession.open(options, writable: writable)
+			}
 			return Open(target: target, session: session, tunnel: tunnel)
 		} catch {
-			// The error output of ssh may arrive after the connection has closed.
+			// The error output of ssh or docker may arrive after the connection has closed.
 			if tunnel != nil { try? await Task.sleep(for: .milliseconds(100)) }
 			defer { tunnel?.close() }
-			if let reason = tunnel?.channelFailure, !(error is CancellationError) {
-				throw DatabaseError(Strings.database.tunnelFailed(reason: reason))
-			}
+			if let failure = tunnel?.failure, !(error is CancellationError) { throw DatabaseError(failure) }
 			throw error
 		}
 	}

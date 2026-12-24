@@ -44,6 +44,7 @@ extension DatabaseTarget {
 		case .mysql: .mysql
 		case .postgresql: .postgresql
 		case .sqlite: .sqlite
+		case .redis: .redis
 		}
 	}
 }
@@ -59,7 +60,7 @@ extension Project {
 
 	/// The tables of the chosen connection and what reads their columns, nil unless it is open.
 	private func openSchema() async -> (tables: [SchemaTable], columns: (SchemaTable) async -> [SchemaColumn])? {
-		guard databases.hasOpenSession, let target = chosenDatabase, let session = databases.openSession(for: target) else { return nil }
+		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis, let session = databases.openSession(for: target) else { return nil }
 		let schema = sqlSchema
 		return (await schema.tables(of: target, in: session), { [schema] table in await schema.columns(of: table, in: session) })
 	}
@@ -70,8 +71,25 @@ extension Project {
 		return { [weak self] offset, rope in
 			// A dump of megabytes is not parsed on every key.
 			guard let self, rope.byteCount <= 1 << 19 else { return CompletionList(.null) }
+			if let target = chosenDatabase, target.connection.kind == .redis { return await redisProposals(for: rope.string, caret: offset, target) }
 			return await proposals(for: rope.string, caret: offset, escaping: nil)
 		}
+	}
+
+	private func redisProposals(for text: String, caret: Int, _ target: DatabaseTarget) async -> CompletionList {
+		var keys: [SchemaTable] = []
+		if let session = databases.openSession(for: target) { keys = await sqlSchema.tables(of: target, in: session) }
+		guard let found = RedisCommand.proposals(in: text, caret: caret, keys: keys) else { return CompletionList(.null) }
+		// A key may hold characters that end a word, so its place is given.
+		let rope = Rope(text), range = LSPRange(start: rope.position(ofByte: found.start, encoding: .utf16), end: rope.position(ofByte: caret, encoding: .utf16))
+		return CompletionList(["isIncomplete": .bool(false), "items": .array(found.words.enumerated().map { number, word in
+			var json: [String: JSONValue] = [
+				"label": .string(word.label), "filterText": .string(word.insert), "sortText": .string(String(100_000 + number)),
+				"kind": .number(word.isKey ? 5 : 14), "textEdit": ["range": range.json, "newText": .string(word.insert)],
+			]
+			if let detail = word.detail { json["detail"] = .string(detail) }
+			return .object(json)
+		})])
 	}
 
 	/// `quote` is that of the PHP string the statement is in.

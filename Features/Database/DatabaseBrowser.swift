@@ -15,6 +15,16 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		}
 	}
 
+	/// Redis keys whose names start with the same parts.
+	private final class FolderItem {
+		let folder: RedisKeyFolder
+		let children: [Any]
+		init(_ folder: RedisKeyFolder) {
+			self.folder = folder
+			children = folder.folders.map(FolderItem.init) + folder.keys.map(TableItem.init)
+		}
+	}
+
 	private final class TableItem {
 		let table: SchemaTable
 		/// Columns, indexes, foreign keys and triggers, nil until read.
@@ -64,7 +74,13 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	private lazy var scrollAtTop = scroll.topAnchor.constraint(equalTo: schema.topAnchor)
 	private var opened: DatabaseTarget?
 	private var groups: [GroupItem] = []
-	private var tables: [TableItem] { groups.flatMap(\.tables) }
+	/// The keys of Redis in place of the groups.
+	private var keys: [Any] = []
+	private var tables: [TableItem] { groups.flatMap(\.tables) + keys.flatMap(Self.tables) }
+
+	private static func tables(in item: Any) -> [TableItem] {
+		(item as? FolderItem)?.children.flatMap(tables) ?? (item as? TableItem).map { [$0] } ?? []
+	}
 	/// Raised by every load, so a slow earlier one is dropped.
 	private var loads = 0
 	private var observer: NSObjectProtocol?
@@ -139,7 +155,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		guard let target = workspace.targets.first(where: { $0.id == row.id && $0.scope == row.scope }) else { return }
 		picker?.select(row)
 		opened = target
-		groups = []
+		(groups, keys) = ([], [])
 		outline.reloadData()
 		project.query.select(target)
 		reload()
@@ -150,7 +166,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		guard let current = project.databases.targets.first(where: { $0.isSame(opened) }) else { return disconnect(nil) }
 		guard current != opened else { return }
 		self.opened = current
-		groups = []
+		(groups, keys) = ([], [])
 		outline.reloadData()
 		reload()
 	}
@@ -160,11 +176,13 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		guard let target = opened else { return }
 		loads += 1
 		let load = loads
-		if groups.isEmpty { show(Strings.common.connecting) }
+		if groups.isEmpty, keys.isEmpty { show(Strings.common.connecting) }
 		Task {
 			do {
-				let tables = try await project.databases.session(for: target).tables()
+				let session = try await project.databases.session(for: target)
+				let tables = try await session.tables()
 				guard load == loads, opened == target else { return }
+				if let redis = session as? RedisSession { return show(tables, isWhole: !redis.hasMoreKeys) }
 				let expanded = Set(self.tables.filter { outline.isItemExpanded($0) }.map(\.table.displayName))
 				let collapsedGroups = Set(groups.filter { !outline.isItemExpanded($0) }.map(\.isViews))
 				let known = Set(groups.map(\.isViews))
@@ -185,11 +203,34 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 				if load == loads { show("") }
 			} catch {
 				guard load == loads else { return }
-				groups = []
+				(groups, keys) = ([], [])
 				outline.reloadData()
 				show(error.localizedDescription, isError: true)
 			}
 		}
+	}
+
+	/// The keys of Redis in folders, those open before stay open.
+	private func show(_ tables: [SchemaTable], isWhole: Bool) {
+		let rows = (0..<outline.numberOfRows).compactMap { outline.item(atRow: $0) }.filter(outline.isItemExpanded)
+		let folders = Set(rows.compactMap { ($0 as? FolderItem)?.folder.path }), open = Set(rows.compactMap { ($0 as? TableItem)?.table.name })
+		let root = RedisKeyFolder.tree(tables)
+		groups = []
+		keys = root.folders.map(FolderItem.init) + root.keys.map(TableItem.init)
+		outline.reloadData()
+		func reopen(_ items: [Any]) {
+			for item in items {
+				if let item = item as? FolderItem, folders.contains(item.folder.path) {
+					outline.expandItem(item)
+					reopen(item.children)
+				} else if let item = item as? TableItem, open.contains(item.table.name) {
+					outline.expandItem(item)
+				}
+			}
+		}
+		reopen(keys)
+		updateWidth()
+		show(tables.isEmpty ? Strings.database.redisNoKeys : isWhole ? "" : Strings.database.redisFirstKeys(count: tables.count))
 	}
 
 	private func loadSections(_ item: TableItem) {
@@ -204,7 +245,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 				var extras: [SectionItem] = []
 				var foreignColumns: Set<String> = []
 				// What the user may not read is left out instead of failing the whole table.
-				if !table.isView {
+				if !table.isView, table.reference == nil {
 					async let indexes = try? session.indexes(of: table)
 					async let keys = try? session.foreignKeys(of: table)
 					async let triggers = try? session.triggers(of: table)
@@ -252,7 +293,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		opened = nil
 		if let closing { project.databases.disconnect(closing) }
 		loads += 1
-		groups = []
+		(groups, keys) = ([], [])
 		outline.reloadData()
 		show("")
 		// `sender` is the button, nil when the item is gone or changed.
@@ -287,7 +328,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	}
 
 	@objc private func copyName(_ sender: Any?) {
-		let name = (clicked as? TableItem)?.table.displayName ?? (clicked as? ColumnItem)?.column.name
+		let name = (clicked as? FolderItem)?.folder.path ?? (clicked as? TableItem)?.table.displayName ?? (clicked as? ColumnItem)?.column.name
 			?? (clicked as? ObjectItem)?.object.name
 		guard let name else { return }
 		NSPasteboard.general.clearContents()
@@ -311,7 +352,8 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		switch symbol {
 		case "tablecells": .systemBlue
 		case "eye": .systemTeal
-		case "key": .systemOrange
+		case "key", "key.horizontal": .systemOrange
+		case "folder": .systemBlue
 		case "link": .systemPurple
 		case "bolt": .systemYellow
 		default: .secondaryLabelColor
@@ -328,13 +370,16 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 
 	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
 		if let section = item as? SectionItem { return !section.children.isEmpty }
-		return item is GroupItem || item is TableItem
+		return item is FolderItem || item is GroupItem || item is TableItem
 	}
 
 	private func children(of item: Any?) -> [Any] {
 		switch item {
-		case nil: groups
+		case nil: groups.isEmpty ? keys : groups
+		case let folder as FolderItem: folder.children
 		case let group as GroupItem: group.tables
+		// What is known about a key needs no heading.
+		case let key as TableItem where key.table.reference != nil: key.sections?.first?.children ?? []
 		case let table as TableItem: table.sections ?? []
 		case let section as SectionItem: section.children
 		default: []
@@ -363,6 +408,10 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 			let text = NSMutableAttributedString(string: title, attributes: [.font: TreeRow.boldFont])
 			text.append(NSAttributedString(string: "  (\(group.tables.count))", attributes: secondary))
 			return (text, group.isViews ? "eye" : "tablecells")
+		case let item as FolderItem:
+			return (detailed(item.folder.name + ":", "(\(item.folder.count))"), "folder")
+		case let item as TableItem where item.table.reference != nil:
+			return (detailed(item.table.name, item.table.detail), "key.horizontal")
 		case let item as TableItem:
 			return (NSAttributedString(string: item.table.displayName, attributes: [.font: font]), item.table.isView ? "eye" : "tablecells")
 		case let section as SectionItem:

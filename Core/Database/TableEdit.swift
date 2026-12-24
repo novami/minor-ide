@@ -123,6 +123,7 @@ nonisolated public enum TableEdit {
 		case .text(let text):
 			let hex = text.utf8.map { String(format: "%02X", $0) }.joined()
 			switch dialect {
+			case .redis: throw Problem(column: column.name)
 			case .sqlite: return "CAST(X'\(hex)' AS TEXT)"
 			case .mysql: return "CONVERT(X'\(hex)' USING utf8mb4)"
 			case .postgresql:

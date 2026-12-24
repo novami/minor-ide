@@ -46,11 +46,17 @@ nonisolated public struct SchemaTable: Sendable, Equatable {
 	public let isView: Bool
 	/// The database holding it, when tables of several are listed.
 	public let schema: String?
+	/// The type of a Redis key.
+	public let detail: String
+	/// How a command names a Redis key, whose bytes need not be text.
+	public let reference: String?
 
-	public init(name: String, isView: Bool = false, schema: String? = nil) {
+	public init(name: String, isView: Bool = false, schema: String? = nil, detail: String = "", reference: String? = nil) {
 		self.name = name
 		self.isView = isView
 		self.schema = schema
+		self.detail = detail
+		self.reference = reference
 	}
 
 	public var displayName: String { schema.map { $0 + "." + name } ?? name }

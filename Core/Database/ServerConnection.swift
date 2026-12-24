@@ -186,23 +186,39 @@ nonisolated final class ServerSocket: @unchecked Sendable {
 
 	/// The next `count` bytes.
 	func read(_ count: Int) async throws -> ArraySlice<UInt8> {
-		while buffer.count - start < count {
-			if start > 0 {
-				buffer.removeFirst(start)
-				start = 0
-			}
-			let data = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Data, Error>) in
-				connection.receive(minimumIncompleteLength: 1, maximumLength: 1 << 18) { data, _, _, error in
-					if let data, !data.isEmpty {
-						continuation.resume(returning: data)
-					} else {
-						continuation.resume(throwing: error ?? NWError.posix(.ECONNRESET))
-					}
-				}
-			}
-			buffer += data
-		}
+		while buffer.count - start < count { try await receive() }
 		defer { start += count }
 		return buffer[start..<start + count]
+	}
+
+	/// The next line without its CR LF, of at most `limit` bytes.
+	func readLine(limit: Int) async throws -> ArraySlice<UInt8> {
+		var searched = 0
+		while true {
+			if let end = buffer[(start + searched)...].firstIndex(of: 0x0A) {
+				defer { start = end + 1 }
+				return buffer[start..<(end > start && buffer[end - 1] == 0x0D ? end - 1 : end)]
+			}
+			searched = buffer.count - start
+			guard searched <= limit else { throw ProtocolViolation() }
+			try await receive()
+		}
+	}
+
+	/// Adds what came next to the buffer.
+	private func receive() async throws {
+		if start > 0 {
+			buffer.removeFirst(start)
+			start = 0
+		}
+		buffer += try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Data, Error>) in
+			connection.receive(minimumIncompleteLength: 1, maximumLength: 1 << 18) { data, _, _, error in
+				if let data, !data.isEmpty {
+					continuation.resume(returning: data)
+				} else {
+					continuation.resume(throwing: error ?? NWError.posix(.ECONNRESET))
+				}
+			}
+		}
 	}
 }

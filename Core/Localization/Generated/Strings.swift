@@ -313,6 +313,9 @@ nonisolated extension L10n {
 			"connectionLost": "The connection to the server was lost. {reason}",
 			"connectionRefused": "Connection refused by {host}:{port}. Is the database server running?",
 			"connectionTimedOut": "The server did not answer in time.",
+			"containerFailed": "The container could not be reached. {reason}",
+			"containerHint": "The server is reached with docker exec, its port need not be published. The host is meant as seen from the container.",
+			"containerLabel": "Container",
 			"copyName": "Copy Name",
 			"copyNotSupported": "COPY from or to the application is not supported.",
 			"copyRows": "Copy Rows",
@@ -354,6 +357,20 @@ nonisolated extension L10n {
 			"productionDatabase": "Production database",
 			"productionHint": "Shown in red and opened read-only by default.",
 			"protocolError": "The server sent an unexpected reply.",
+			"redisDatabaseNumber": "The database of Redis is a number, 0 when empty.",
+			"redisEncoding": "Encoding",
+			"redisExpires": "Expires in",
+			"redisFirstKeys": {
+				"one": "Only the first {count} key is listed.",
+				"other": "Only the first {count} keys are listed."
+			},
+			"redisLength": "Length",
+			"redisMemory": "Memory",
+			"redisNever": "never",
+			"redisNoKeys": "The database has no keys.",
+			"redisReadOnly": "{command} may change data or the server. The connection is read-only, allow writes in the SQL section first.",
+			"redisUnclosedQuote": "A quote is left open: {command}",
+			"redisUnsupported": "{command} is not supported here. It would change what the connection is for.",
 			"rememberSecret": "Remember in Keychain",
 			"results": "Results",
 			"reviewChanges": {
@@ -398,6 +415,7 @@ nonisolated extension L10n {
 			"tunnelFailed": "The SSH tunnel failed. {reason}",
 			"unexpectedChanges": "A statement changed {count} rows instead of one, so nothing was saved: {sql}",
 			"unsupportedAuthentication": "The authentication method “{plugin}” is not supported.",
+			"useContainer": "Connect inside a Docker container",
 			"useSSHTunnel": "Connect through an SSH tunnel",
 			"viewsGroup": "Views",
 			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back."
@@ -1543,7 +1561,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Tests run and debug from an arrow beside the code, one by one or only the failed ones.\nPHP is checked for unknown methods, wrong arguments and unused code.\nSQL inside PHP strings is colored, completed and can be run.\nNette services are listed and lead to their definition.\nPull requests of GitHub and worktrees are in the Git menu.\nGo has a call and type hierarchy.",
+			"notes": "Tests run and debug from an arrow beside the code, one by one or only the failed ones.\nPHP is checked for unknown methods, wrong arguments and unused code.\nSQL inside PHP strings is colored, completed and can be run.\nNette services are listed and lead to their definition.\nPull requests of GitHub and worktrees are in the Git menu.\nRedis joins the databases, and those in Docker containers connect without a published port.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -1941,6 +1959,9 @@ nonisolated public enum Strings {
 		public static func connectionLost(reason: some CustomStringConvertible) -> String { L10n.string("database.connectionLost", ["reason": .text(String(describing: reason))]) }
 		public static func connectionRefused(host: some CustomStringConvertible, port: some CustomStringConvertible) -> String { L10n.string("database.connectionRefused", ["host": .text(String(describing: host)), "port": .text(String(describing: port))]) }
 		public static var connectionTimedOut: String { L10n.string("database.connectionTimedOut") }
+		public static func containerFailed(reason: some CustomStringConvertible) -> String { L10n.string("database.containerFailed", ["reason": .text(String(describing: reason))]) }
+		public static var containerHint: String { L10n.string("database.containerHint") }
+		public static var containerLabel: String { L10n.string("database.containerLabel") }
 		public static var copyName: String { L10n.string("database.copyName") }
 		public static var copyNotSupported: String { L10n.string("database.copyNotSupported") }
 		public static var copyRows: String { L10n.string("database.copyRows") }
@@ -1976,6 +1997,17 @@ nonisolated public enum Strings {
 		public static var productionDatabase: String { L10n.string("database.productionDatabase") }
 		public static var productionHint: String { L10n.string("database.productionHint") }
 		public static var protocolError: String { L10n.string("database.protocolError") }
+		public static var redisDatabaseNumber: String { L10n.string("database.redisDatabaseNumber") }
+		public static var redisEncoding: String { L10n.string("database.redisEncoding") }
+		public static var redisExpires: String { L10n.string("database.redisExpires") }
+		public static func redisFirstKeys(count: Int) -> String { L10n.string("database.redisFirstKeys", count: count) }
+		public static var redisLength: String { L10n.string("database.redisLength") }
+		public static var redisMemory: String { L10n.string("database.redisMemory") }
+		public static var redisNever: String { L10n.string("database.redisNever") }
+		public static var redisNoKeys: String { L10n.string("database.redisNoKeys") }
+		public static func redisReadOnly(command: some CustomStringConvertible) -> String { L10n.string("database.redisReadOnly", ["command": .text(String(describing: command))]) }
+		public static func redisUnclosedQuote(command: some CustomStringConvertible) -> String { L10n.string("database.redisUnclosedQuote", ["command": .text(String(describing: command))]) }
+		public static func redisUnsupported(command: some CustomStringConvertible) -> String { L10n.string("database.redisUnsupported", ["command": .text(String(describing: command))]) }
 		public static var rememberSecret: String { L10n.string("database.rememberSecret") }
 		public static var results: String { L10n.string("database.results") }
 		public static func reviewChanges(count: Int) -> String { L10n.string("database.reviewChanges", count: count) }
@@ -2014,6 +2046,7 @@ nonisolated public enum Strings {
 		public static func tunnelFailed(reason: some CustomStringConvertible) -> String { L10n.string("database.tunnelFailed", ["reason": .text(String(describing: reason))]) }
 		public static func unexpectedChanges(count: some CustomStringConvertible, sql: some CustomStringConvertible) -> String { L10n.string("database.unexpectedChanges", ["count": .text(String(describing: count)), "sql": .text(String(describing: sql))]) }
 		public static func unsupportedAuthentication(plugin: some CustomStringConvertible) -> String { L10n.string("database.unsupportedAuthentication", ["plugin": .text(String(describing: plugin))]) }
+		public static var useContainer: String { L10n.string("database.useContainer") }
 		public static var useSSHTunnel: String { L10n.string("database.useSSHTunnel") }
 		public static var viewsGroup: String { L10n.string("database.viewsGroup") }
 		public static var writeTransactionRefused: String { L10n.string("database.writeTransactionRefused") }
