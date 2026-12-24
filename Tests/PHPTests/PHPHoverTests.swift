@@ -58,7 +58,7 @@ final class PHPHoverTests: XCTestCase {
 		])
 		let found = index.declarations(of: "array_map", in: .function)
 		let markup = PHPHover.markup(for: found, manual: { PHPManual.page(of: $0.symbol, among: types) }, source: { _ in Array(source.utf8) })
-		XCTAssertEqual(markup?.blocks.last, .markdown("[\(Strings.hover.phpManual)](https://www.php.net/function.array-map)"))
+		XCTAssertEqual(markup?.blocks.last, .markdown("[https://www.php.net/function.array-map](https://www.php.net/function.array-map)"))
 	}
 
 	func testSignaturesAndComments() {

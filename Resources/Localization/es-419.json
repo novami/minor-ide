@@ -631,7 +631,6 @@
 		"hint": "Sugerencia",
 		"information": "Información",
 		"parameterInfo": "Información de parámetros",
-		"phpManual": "Manual de PHP",
 		"warning": "Advertencia"
 	},
 	"interactiveRebase": {

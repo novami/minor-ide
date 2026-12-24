@@ -713,7 +713,6 @@ nonisolated extension L10n {
 			"hint": "Hint",
 			"information": "Information",
 			"parameterInfo": "Parameter Info",
-			"phpManual": "PHP Manual",
 			"warning": "Warning"
 		},
 		"interactiveRebase": {
@@ -2308,7 +2307,6 @@ nonisolated public enum Strings {
 		public static var hint: String { L10n.string("hover.hint") }
 		public static var information: String { L10n.string("hover.information") }
 		public static var parameterInfo: String { L10n.string("hover.parameterInfo") }
-		public static var phpManual: String { L10n.string("hover.phpManual") }
 		public static var warning: String { L10n.string("hover.warning") }
 	}
 	nonisolated public enum interactiveRebase {
