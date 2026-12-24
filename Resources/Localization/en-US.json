@@ -1506,7 +1506,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "Menu shortcuts changed to the ones widespread among IDEs, see Help for the list.\nThe bottom panel has fewer sections and keeps their titles on a narrower window.\nSettings are shorter.\nControl with a letter in the terminal goes to the shell.",
+		"notes": "The files of a project are tabs of one window. They open faster and take less memory.\nRuns of files, tests and scripts can be saved with arguments and environment variables.\nTests of PHP and Go show in the editor which lines they ran.\nXdebug can stop on exceptions and change the value of a variable.\nCompletion offers your own code templates.\nAn unfinished merge or rebase can be resolved or given up in the Git section.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",
