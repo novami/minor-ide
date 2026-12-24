@@ -27,12 +27,15 @@ final class PHPInferenceTests: XCTestCase {
 	"""
 
 	/// The members offered at `^`.
-	private func members(_ code: String) -> [String] {
-		var bytes = Array(("<?php use Lib\\{Box, Crate, Item, Size}; use function Lib\\items; " + code).utf8)
+	private func members(_ code: String, namespaced: Bool = false) -> [String] {
+		let head = namespaced ? "<?php namespace { " + code.replacingOccurrences(of: " namespace {", with: " } namespace {")
+			: "<?php use Lib\\{Box, Crate, Item, Size}; use function Lib\\items; " + code
+		var bytes = Array(head.utf8)
 		guard let offset = bytes.firstIndex(of: UInt8(ascii: "^")) else { return [] }
 		bytes.remove(at: offset)
 		let index = PHPIndex()
 		index.update("lib.php", source: Array(library.utf8))
+		index.update("main.php", source: bytes)
 		return PHPCompletion.proposals(at: offset, source: bytes, path: "main.php", index: index).items.map(\.label)
 	}
 
@@ -94,6 +97,93 @@ final class PHPInferenceTests: XCTestCase {
 		XCTAssertEqual(typed("$x = new Item; try { $x = new Box(new Item); } catch (\\Throwable $e) {} $x->^"), both)
 		XCTAssertEqual(typed("$x = new Item; foreach ($list as $y) { $x = new Box(new Item); } $x->^"), both)
 		XCTAssertEqual(typed("$x = new Item; $c && $x = new Box(new Item); $x->^"), both)
+	}
+
+	func testLoopsBringValuesBack() {
+		let both = Set(box + item), crate = Set(box + ["open"])
+		func typed(_ code: String) -> Set<String> { Set(members(code)) }
+		// The next round has what this one leaves.
+		XCTAssertEqual(typed("$x = new Item; while ($c) { $x->^; $x = new Box(new Item); }"), both)
+		XCTAssertEqual(typed("$x = null; foreach ($l as $y) { if ($x) { $x->^ } $x = new Item; }"), Set(item))
+		XCTAssertEqual(typed("$x = new Item; do { $x->^; $x = new Crate; } while ($c);"), Set(crate).union(item))
+		XCTAssertEqual(typed("for ($x = new Item; $x->^; $x = new Crate) {}"), crate.union(item))
+		XCTAssertEqual(typed("$x = new Item; while ($c) { $x = $x->^; }"), Set(item))
+		XCTAssertEqual(typed("function f(Box $b) { while ($c) { $b = $b->last; $b = $b->^; } }"), Set(item))
+		XCTAssertEqual(typed("$x = new Item; foreach ($l as $a) { foreach ($m as $b) { $x->^ } $x = new Crate; }"), crate.union(item))
+		XCTAssertEqual(typed("foreach ($l as $a) { if ($a) { $x = new Item; } else { $x->^ } }"), Set(item))
+		// Not what each round replaces first, what is replaced at its end, or what leaves the loop.
+		XCTAssertEqual(typed("while ($c) { $x = new Item; $x->^; $x = new Crate; }"), Set(item))
+		XCTAssertEqual(typed("$x = new Item; while ($c) { $x->^; $x = new Crate; $x = new Item; }"), Set(item))
+		XCTAssertEqual(typed("$x = new Item; while ($c) { $x->^; if ($d) { $x = new Crate; break; } }"), Set(item))
+		XCTAssertEqual(typed("$x = new Item; while ($c) { $x->^; if ($d) { $x = new Crate; continue; } $x = new Item; }"), crate.union(item))
+		XCTAssertEqual(typed("$x = new Item; foreach ($x->^ as $x) { $x = new Crate; }"), Set(item))
+		XCTAssertEqual(typed("for ($x = new Item, $y = $x->^; $c; ) { $x = new Crate; }"), Set(item))
+		// The value of `foreach` replaces what was there.
+		XCTAssertEqual(typed("function f(Box $b) { $i = new Crate; foreach ($b->items as $i) { $i->^ } }"), Set(item))
+		XCTAssertEqual(typed("function f(Box $b) { $i = new Crate; foreach ($b->items as $i) {} $i->^ }"), crate.union(item))
+		// A check in the loop holds in each round, one before it only until the variable changes.
+		XCTAssertEqual(typed("$x = new Item; while ($c) { if ($x instanceof Crate) { $x->^ } $x = new Box; }"), crate)
+		XCTAssertEqual(typed("function f($x) { if ($x instanceof Crate) { while ($c) { $x->^; $x = new Item; } } }"), crate.union(item))
+	}
+
+	func testBranchesThatLeave() {
+		let both = Set(box + item)
+		func typed(_ code: String) -> Set<String> { Set(members(code)) }
+		XCTAssertEqual(typed("$x = new Item; if ($c) { $x = new Box; return; } $x->^"), Set(item))
+		XCTAssertEqual(typed("$x = new Item; if ($c) { $x = new Box; throw new E; } $x->^"), Set(item))
+		XCTAssertEqual(typed("$x = new Item; foreach ($l as $y) { if ($c) { $x = new Box; break; } } $x->^"), both)
+		XCTAssertEqual(typed("$x = new Item; try { if ($c) { $x = new Box; throw new E; } } catch (E $e) { $x->^ }"), both)
+		XCTAssertEqual(typed("$x = new Item; switch ($c) { case 1: $x = new Box; break; } $x->^"), both)
+		XCTAssertEqual(typed("$x = new Item; switch ($c) { case 1: { $x = new Box; break; } } $x->^"), both)
+		XCTAssertEqual(typed("$x = new Item; if ($c) { $x = new Box; return $x->^; }"), Set(box))
+	}
+
+	func testManyLoopsStayQuick() {
+		// Variables that all follow from each other, in loops in loops.
+		let names = (0..<12).map { "$v\($0)" }
+		let mixed = names.enumerated().map { "\($1) = $c ? \(names[($0 + 1) % 12])->copy() : \(names[($0 + 5) % 12])->copy();" }.joined(separator: " ")
+		let code = "$v0 = new Box; " + String(repeating: "while ($c) { ", count: 8) + mixed + " $v3->^; " + mixed + String(repeating: "}", count: 8)
+		let start = Date()
+		_ = members(code)
+		XCTAssertLessThan(Date().timeIntervalSince(start), 1)
+	}
+
+	func testTraitsSeeTheClassesThatUseThem() throws {
+		let user = "class U { use T; private Item $made; protected function own(): Box {} }"
+		XCTAssertEqual(members("trait T { public int $x; function f() { $this->^ } } " + user), ["f", "made", "own", "x"])
+		XCTAssertEqual(members("trait T { function f() { $this->made->^ } } " + user), item)
+		XCTAssertEqual(members("trait T { function f() { $this->own()->^ } } " + user), box)
+		XCTAssertEqual(members("trait T { function f() { $this->made->^ } } trait M { use T; } class V { use M; public Item $made; }"), item)
+		// From outside a trait has only what it declares, and changes of the code do not follow its classes.
+		XCTAssertEqual(members("trait T { public int $x; } function f(T $t) { $t->^ } " + user), ["x"])
+		let source = Array(("<?php trait T { function f() { $this->made; } } class U { use T; private $made; } class V { use T; private $made; }").utf8)
+		let index = PHPIndex(), text = String(decoding: source, as: UTF8.self)
+		index.update("main.php", source: source)
+		let use = text.utf8.distance(from: text.startIndex, to: text.range(of: "made")!.lowerBound)
+		XCTAssertEqual(PHPDefinition.find(at: use, source: source, path: "main.php", index: index).count, 2)
+		let declared = text.utf8.distance(from: text.startIndex, to: text.range(of: "$made; }")!.lowerBound) + 1
+		let rename = try PHPRename.prepare(at: declared, source: source, path: "main.php", index: index, files: ["main.php"]) { _ in source }
+		XCTAssertEqual(rename.places["main.php"]?.count, 1)
+	}
+
+	func testValuesOfBuiltInClasses() {
+		let library = """
+		class SplFileInfo { public function isFile(): bool {} } class DirectoryIterator extends SplFileInfo { public function current(): mixed {} }
+		class FilesystemIterator extends DirectoryIterator {} class RecursiveDirectoryIterator extends FilesystemIterator {}
+		class RecursiveIteratorIterator { public function current(): mixed {} } class IteratorIterator {}
+		class ReflectionProperty { public function getName(): string {} } class ReflectionClass { public function getProperties(): array {} }
+		class DOMElement { public function getAttribute(): string {} } class DOMNodeList { public function getIterator(): Iterator {} public function item(int $i) {} }
+		class DOMXPath { public function query(string $q): mixed {} }
+		"""
+		func value(_ code: String) -> [String] { members(code + " namespace { " + library + " }", namespaced: true) }
+		XCTAssertEqual(value("foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator('.')) as $f) { $f->^ }"), ["isFile"])
+		XCTAssertEqual(value("$d = new RecursiveDirectoryIterator('.'); $all = new RecursiveIteratorIterator($d); foreach ($all as $f) { $f->^ }"), ["isFile"])
+		XCTAssertEqual(value("foreach (new DirectoryIterator('.') as $f) { $f->^ }"), ["current", "isFile"])
+		XCTAssertEqual(value("foreach ((new ReflectionClass('A'))->getProperties() as $p) { $p->^ }"), ["getName"])
+		XCTAssertEqual(value("$n = (new DOMXPath)->query('//a'); $n[0]->^"), ["getAttribute"])
+		XCTAssertEqual(value("foreach ((new DOMXPath)->query('//a') as $n) { $n->^ }"), ["getAttribute"])
+		XCTAssertEqual(value("$n = (new DOMXPath)->query('//a'); $n->item(0)->^"), ["getAttribute"])
+		XCTAssertEqual(value("foreach (new IteratorIterator((new ReflectionClass('A'))->getProperties()) as $p) { $p->^ }"), ["getName"])
 	}
 
 	func testHostileCodeDoesNotCrashOrGrow() {
