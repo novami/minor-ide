@@ -13,6 +13,9 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 		public let symbol: PHPSymbol
 	}
 
+	/// Of PHP itself: its stubs are outside of the project, listed by their absolute path.
+	static func isBuiltIn(_ path: String) -> Bool { path.hasPrefix("/") }
+
 	private struct Key: Hashable {
 		let space: Space
 		let name: String

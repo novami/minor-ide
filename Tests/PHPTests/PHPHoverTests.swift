@@ -47,7 +47,7 @@ final class PHPHoverTests: XCTestCase {
 		let types = index.symbols(in: "stubs")
 		var pages: [String: String] = [:]
 		for symbol in types.flatMap({ [$0] + $0.members }) {
-			pages[symbol.name] = PHPManual.page(of: symbol, among: types)?.absoluteString.replacingOccurrences(of: "https://www.php.net/", with: "")
+			pages[symbol.name] = PHPManual.page(of: symbol, among: types)?.url.absoluteString.replacingOccurrences(of: "https://www.php.net/", with: "")
 		}
 		XCTAssertEqual(pages, [
 			"array_map": "function.array-map", "Exception": "class.exception", "A": "class.exception#exception.constants.a",
@@ -58,7 +58,37 @@ final class PHPHoverTests: XCTestCase {
 		])
 		let found = index.declarations(of: "array_map", in: .function)
 		let markup = PHPHover.markup(for: found, manual: { PHPManual.page(of: $0.symbol, among: types) }, source: { _ in Array(source.utf8) })
+		XCTAssertEqual(markup?.blocks.suffix(2).first, .plain("Applies the callback to the elements of the given arrays"))
 		XCTAssertEqual(markup?.blocks.last, .markdown("[https://www.php.net/function.array-map](https://www.php.net/function.array-map)"))
+	}
+
+	/// The shipped file is complete, sorted and found by its first and last line.
+	func testDescriptionsOfTheManual() throws {
+		let file = try XCTUnwrap(Bundle.main.url(forResource: "descriptions", withExtension: "txt", subdirectory: "PHPManual"))
+		let text = try String(contentsOf: file, encoding: .utf8)
+		let lines = text.split(separator: "\n").map { $0.split(separator: "\t", omittingEmptySubsequences: false).map(String.init) }
+		XCTAssertGreaterThan(lines.count, 4000)
+		XCTAssertTrue(lines.allSatisfy { $0.count == 2 && !$0[1].isEmpty })
+		XCTAssertTrue(zip(lines, lines.dropFirst()).allSatisfy { $0[0].utf8.lexicographicallyPrecedes($1[0].utf8) })
+		let found = PHPManualDescriptions(Data(text.utf8))
+		XCTAssertEqual(lines.filter { found[$0[0]] != $0[1] }, [])
+		for missing in ["", "a", "function", "function.array-ma", "function.array-mapp", "~"] { XCTAssertNil(found[missing], missing) }
+		XCTAssertNil(PHPManualDescriptions(Data())["a"])
+	}
+
+	/// Completion describes what PHP brings, not a function or class of the project with such a name.
+	func testCompletionDescribesBuiltInCode() {
+		let index = PHPIndex()
+		index.update("/stubs", source: Array("<?php function array_map() {} class Exception { function getMessage() {} }".utf8))
+		index.update("own.php", source: Array("<?php function array_mapper() {} class Collator { function compare() {} }".utf8))
+		func documentation(_ code: String) -> [String: String] {
+			let source = Array(("<?php " + code).utf8)
+			let items = PHPCompletion.proposals(at: source.count, source: source, path: "a.php", index: index).items
+			return Dictionary(uniqueKeysWithValues: items.map { ($0.label, $0.documentation ?? "") })
+		}
+		XCTAssertEqual(documentation("array_m"), ["array_map": "Applies the callback to the elements of the given arrays", "array_mapper": ""])
+		XCTAssertEqual(documentation("(new Exception)->get"), ["getMessage": "Gets the Exception message"])
+		XCTAssertEqual(documentation("(new Collator)->com"), ["compare": ""])
 	}
 
 	func testSignaturesAndComments() {

@@ -8,8 +8,8 @@ nonisolated public enum PHPHover {
 
 	/// Blocks describing `declarations`. `source` returns the current text of a listed file, `manual` the
 	/// page of a built-in declaration.
-	public static func markup(for declarations: [PHPIndex.Declaration], manual: (PHPIndex.Declaration) -> URL? = { _ in nil },
-	                          source: (String) -> [UInt8]?) -> Markup? {
+	static func markup(for declarations: [PHPIndex.Declaration], manual: (PHPIndex.Declaration) -> PHPManual.Page? = { _ in nil },
+	                   source: (String) -> [UInt8]?) -> Markup? {
 		var blocks: [MarkupBlock] = []
 		var seen: Set<String> = []
 		var trees: [String: PHPSyntaxTree] = [:]
@@ -29,7 +29,10 @@ nonisolated public enum PHPHover {
 			if parts.count > 1 { blocks.append(.plain(parts.dropLast().joined(separator: "\\"))) }
 			blocks.append(.code(signature, language: "php"))
 			if let comment { blocks.append(.plain(comment)) }
-			if let page = manual(declaration) { blocks.append(.markdown("[\(page.absoluteString)](\(page.absoluteString))")) }
+			if let page = manual(declaration) {
+				if let description = page.description { blocks.append(.plain(description)) }
+				blocks.append(.markdown("[\(page.url.absoluteString)](\(page.url.absoluteString))"))
+			}
 		}
 		return blocks.isEmpty ? nil : Markup(blocks: blocks)
 	}

@@ -122,4 +122,4 @@ A tag `X.Y.Z` runs `release.yml`: a check that the tests of the commit passed on
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md).
+MIT, see [LICENSE](LICENSE). `Resources/PHPManual` holds descriptions from the PHP Manual, © the PHP Documentation Group, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md).
