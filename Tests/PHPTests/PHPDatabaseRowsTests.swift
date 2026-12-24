@@ -147,6 +147,8 @@ final class PHPDatabaseRowsTests: XCTestCase {
 			public function one(int $id): ?ActiveRow { return $this->all()[$id] ?? null; }
 			public function either(bool $a): ActiveRow { if ($a) { return $this->db->table('users')->fetch(); } return $this->db->table('books')->fetch(); }
 			public function loop(): ActiveRow { return $this->loop(); }
+			public function fetch(int $id): ActiveRow { return $this->user(); }
+			public function fetched(): ActiveRow { return $this->fetch(1); }
 		}
 		class Shop {
 			public function __construct(private Store $store) {}
@@ -165,7 +167,7 @@ final class PHPDatabaseRowsTests: XCTestCase {
 		}
 		let cases = [
 			"$this->store->find(1)": ["books"], "$this->store->user()": ["users"], "$this->store->all()[1]": ["users"], "$this->store->one(1)": ["users"],
-			"$this->require(1)": ["books"], "$this->store->either(true)": [], "$this->store->loop()": [],
+			"$this->require(1)": ["books"], "$this->store->either(true)": [], "$this->store->loop()": [], "$this->store->fetched()": ["users"],
 			"array_map(fn(ActiveRow $r) => $r, $this->store->all())[0]": ["users"],
 		]
 		for (code, expected) in cases { XCTAssertEqual(tables(code), expected, code) }
@@ -189,6 +191,41 @@ final class PHPDatabaseRowsTests: XCTestCase {
 		XCTAssertEqual(described("$db->table('books')->fetch()->author_id^;"), ["author_id int", "books → users"])
 		XCTAssertEqual(described("$db->table('books')->fetch()->auth^or;"), ["author_id int", "books → users"])
 		XCTAssertEqual(described("$db->table('books')->fe^tch();"), [])
+	}
+
+	func testNamesLeadToTheDatabase() {
+		func place(_ code: String) -> String? {
+			let (offset, source) = marked(code)
+			let found = PHPDefinition.schemaName(at: offset, source: source, path: "main.php", index: index(), database: database, dialect: .mysql)
+			return found.map { $0.tables.map(\.name).joined(separator: ",") + ($0.column.map { "." + $0 } ?? "") }
+		}
+		let cases: [(String, String?)] = [
+			("$db->table('us^ers');", "users"),
+			("$db->table('books')->fetch()->author_^id;", "books.author_id"),
+			("$db->table('books')->fetch()->auth^or;", "users"),
+			("$db->table('books')->fetch()->ref('auth^or');", "users"),
+			("$db->table('users')->fetch()->related('book_^tags');", "book_tags"),
+			("$db->table('books')->where('id > ? AND crea^ted < ?', 1, 2);", "books.created"),
+			("$db->table('books')->where('author.bo^rn', 1);", "users.born"),
+			("$db->table('books')->where('auth^or.born', 1);", "users"),
+			("$db->table('books')->where(['crea^ted' => 1]);", "books.created"),
+			("$db->table('books')->where(['created' => 'i^d']);", nil),
+			("$db->fetch('SELECT b.crea^ted FROM books b');", "books.created"),
+			("$db->fetch('SELECT ^b.created FROM books b');", "books"),
+			("$db->fetch('SELECT created FROM boo^ks');", "books"),
+			("strlen('us^ers');", nil),
+		]
+		for (code, expected) in cases { XCTAssertEqual(place(code), expected, code) }
+	}
+
+	/// Generated code may give many variables to each other, which are read only for a while.
+	func testManyVariablesGivenToEachOther() {
+		let names = (0..<14).map { "$v\($0)" }
+		let body = names.map { to in names.map { "\(to) = \($0);" }.joined() }.joined()
+		let source = "<?php class A { function all(): Nette\\Database\\Table\\ActiveRow { \(body) return $v0; } }"
+		let start = ContinuousClock.now
+		_ = PHPSymbolCollector.symbols(in: PHPParser.parse(Array(source.utf8)))
+		XCTAssertLessThan(ContinuousClock.now - start, .seconds(2))
 	}
 
 	func testRelatedTablesAndTemplates() {

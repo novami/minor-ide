@@ -3,6 +3,9 @@ import Foundation
 /// Definitions of the name at a byte offset of a file's current text.
 typealias LocalDefinitions = @MainActor (Int, Rope) async -> [NavigationTarget]
 
+/// Shows the database table or column that the name at a byte offset stands for, nil when it is none.
+typealias LocalSchema = @MainActor (Int, Rope) async -> (@MainActor (DocumentWindow) -> Void)?
+
 /// Usages of the name at a byte offset of a file's current text, declarations included.
 typealias LocalUsages = @MainActor (Int, Rope) async -> [NavigationTarget]
 
@@ -66,6 +69,26 @@ extension Project {
 					return NavigationTarget(url: query.url(of: declaration.path), bytes: range, in: text)
 				}
 			}.value
+		}
+	}
+
+	/// What shows the table or column named at a place of an SQL or PHP file or a template, once its connection is open.
+	func schemaNavigation(for doc: FileDocument) -> LocalSchema? {
+		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis else { return nil }
+		let isSQL = doc.text.language?.name == SyntaxLanguage.sql.name, php = isSQL ? nil : phpContext(for: doc, includingLatte: true)
+		guard isSQL || php != nil else { return nil }
+		return { [weak self] offset, rope in
+			guard let self, rope.byteCount <= 1 << 19 || !isSQL, let schema = await openSchema() else { return nil }
+			let query = php?.query(phpDatabase), dialect = target.dialect
+			let name = await Task.detached(priority: .userInitiated) { () -> SQLCompletion.SchemaName? in
+				if let query { return query.schemaName(at: offset, in: rope, dialect: dialect) }
+				return SQLCompletion.schemaName(in: rope.allBytes, at: offset, dialect: dialect)
+			}.value
+			guard let found = await name?.find(in: schema.tables, columns: schema.columns) else { return nil }
+			return { [weak self] window in
+				window.shell.show(rightSection: 0)
+				self?.databaseBrowser.reveal(found.table, column: found.column, in: target)
+			}
 		}
 	}
 
@@ -493,6 +516,13 @@ nonisolated private struct PHPQuery: Sendable {
 			return LatteCode.rowMembers(at: offset, template: rope.allBytes, path: path, index: index, database: database) { open[$0]?.allBytes }
 		}
 		return PHPDefinition.rowMembers(at: offset, source: rope.allBytes, path: path, index: index, database: database) { open[$0]?.allBytes }
+	}
+
+	func schemaName(at offset: Int, in rope: Rope, dialect: SQLStatements.Dialect) -> SQLCompletion.SchemaName? {
+		if path.hasSuffix(".latte") {
+			return LatteCode.schemaName(at: offset, template: rope.allBytes, path: path, index: index, database: database, dialect: dialect) { open[$0]?.allBytes }
+		}
+		return PHPDefinition.schemaName(at: offset, source: rope.allBytes, path: path, index: index, database: database, dialect: dialect) { open[$0]?.allBytes }
 	}
 
 	/// The links of the template `rope` that lead nowhere.

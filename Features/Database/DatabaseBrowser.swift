@@ -81,6 +81,8 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 	private static func tables(in item: Any) -> [TableItem] {
 		(item as? FolderItem)?.children.flatMap(tables) ?? (item as? TableItem).map { [$0] } ?? []
 	}
+	/// What to select once the tree has it.
+	private var wanted: (table: SchemaTable, column: String?)?
 	/// Raised by every load, so a slow earlier one is dropped.
 	private var loads = 0
 	private var observer: NSObjectProtocol?
@@ -162,6 +164,36 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 		reload()
 	}
 
+	/// Selects a table or its column in the tree.
+	func reveal(_ table: SchemaTable, column: String?, in target: DatabaseTarget) {
+		wanted = (table, column)
+		if opened == target { return showWanted() }
+		if let row = picker?.row(target.id, in: target.scope) { open(row) }
+	}
+
+	private func showWanted() {
+		// The tables are being read.
+		guard let (table, column) = wanted, !groups.isEmpty else { return }
+		guard let group = groups.first(where: { $0.tables.contains { $0.table == table } }),
+		      let item = group.tables.first(where: { $0.table == table }) else { return wanted = nil }
+		outline.expandItem(group)
+		var shown: Any = item
+		if let column {
+			outline.expandItem(item)
+			// Reading the columns leads back here.
+			guard let sections = item.sections else { return loadSections(item) }
+			if let section = sections.first(where: { $0.kind == .columns }) {
+				outline.expandItem(section)
+				shown = section.children.first { ($0 as? ColumnItem)?.column.name == column } ?? item
+			}
+		}
+		wanted = nil
+		let row = outline.row(forItem: shown)
+		guard row >= 0 else { return }
+		outline.selectRowIndexes([row], byExtendingSelection: false)
+		outline.scrollRowToVisible(row)
+	}
+
 	private func connectionsChanged() {
 		guard let opened else { return }
 		guard let current = project.databases.targets.first(where: { $0.isSame(opened) }) else { return disconnect(nil) }
@@ -199,6 +231,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 				}
 				updateWidth()
 				show(tables.isEmpty ? Strings.database.noTables : "")
+				showWanted()
 			} catch is CancellationError {
 				// Closed or interrupted. Refresh reads again.
 				if load == loads { show("") }
@@ -264,6 +297,7 @@ final class DatabaseBrowser: NSObject, NSOutlineViewDataSource, NSOutlineViewDel
 				outline.reloadItem(item, reloadChildren: true)
 				for section in sections where section.kind == .columns { outline.expandItem(section) }
 				updateWidth()
+				if wanted?.table == item.table { showWanted() }
 			} catch is CancellationError {
 				outline.collapseItem(item)
 			} catch {

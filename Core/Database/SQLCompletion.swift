@@ -8,6 +8,16 @@ nonisolated public enum SQLCompletion {
 		public var schema: String?
 		public var name: String
 		public var alias: String?
+
+		init(schema: String?, name: String, alias: String?) {
+			(self.schema, self.name, self.alias) = (schema, name, alias)
+		}
+
+		/// `users` or `public.users`.
+		init(written: String) {
+			let parts = written.split(separator: ".", maxSplits: 1).map(String.init)
+			self.init(schema: parts.count > 1 ? parts[0] : nil, name: parts.last ?? "", alias: nil)
+		}
 	}
 
 	public struct Analysis: Equatable, Sendable {
@@ -56,10 +66,7 @@ nonisolated public enum SQLCompletion {
 	/// What to propose, with the columns of a table asked for only when needed.
 	public static func proposals(for analysis: Analysis, tables: [SchemaTable], dialect: SQLStatements.Dialect,
 	                             columns: (SchemaTable) async -> [SchemaColumn]) async -> [Proposal] {
-		func find(_ reference: TableReference) -> SchemaTable? {
-			tables.first { $0.name.caseInsensitiveCompare(reference.name) == .orderedSame
-				&& (reference.schema == nil || $0.schema?.caseInsensitiveCompare(reference.schema ?? "") == .orderedSame) }
-		}
+		func find(_ reference: TableReference) -> SchemaTable? { table(reference, in: tables) }
 		func tableProposals(_ list: [SchemaTable]) -> [Proposal] {
 			list.map { table in
 				let text = [table.schema, table.name].compactMap { $0 }.map { quote($0, dialect) }.joined(separator: ".")
@@ -73,10 +80,7 @@ nonisolated public enum SQLCompletion {
 			}
 		}
 		if let qualifier = analysis.qualifier {
-			let reference = analysis.references.first { $0.alias?.caseInsensitiveCompare(qualifier) == .orderedSame }
-				?? analysis.references.first { $0.alias == nil && $0.name.caseInsensitiveCompare(qualifier) == .orderedSame }
-				?? TableReference(schema: nil, name: qualifier, alias: nil)
-			if let table = find(reference) { return await columnProposals(table) }
+			if let table = find(table(called: qualifier, in: analysis.references)) { return await columnProposals(table) }
 			return tableProposals(tables.filter { $0.schema?.caseInsensitiveCompare(qualifier) == .orderedSame })
 		}
 		if analysis.wantsTable { return tableProposals(tables) }
@@ -95,6 +99,56 @@ nonisolated public enum SQLCompletion {
 		if plain, !reserved.contains(name.lowercased()) { return name }
 		let mark = dialect == .mysql ? "`" : "\""
 		return mark + name.replacingOccurrences(of: mark, with: mark + mark) + mark
+	}
+
+	// MARK: Names
+
+	/// A table, or a column of the first of the tables that has it.
+	struct SchemaName: Equatable, Sendable {
+		var tables: [TableReference]
+		var column: String?
+
+		/// The table of the name and the column as the database calls it, nil when it knows none.
+		func find(in known: [SchemaTable], columns: (SchemaTable) async -> [SchemaColumn]) async -> (table: SchemaTable, column: String?)? {
+			for reference in tables.prefix(8) {
+				guard let table = SQLCompletion.table(reference, in: known) else { continue }
+				guard let column else { return (table, nil) }
+				if let found = await columns(table).first(where: { $0.name.caseInsensitiveCompare(column) == .orderedSame }) { return (table, found.name) }
+			}
+			return nil
+		}
+	}
+
+	/// What the name at a place of a statement may stand for.
+	static func schemaName(in sql: [UInt8], at offset: Int, dialect: SQLStatements.Dialect) -> SchemaName? {
+		guard offset >= 0, offset <= sql.count else { return nil }
+		let range = statementRange(sql, caret: offset, dialect: dialect), at = offset - range.lowerBound
+		let local = Array(sql[range])
+		guard let tokens = tokenize(local, caret: -1, mysql: dialect == .mysql) else { return nil }
+		func isName(_ index: Int) -> Bool {
+			// In MySQL a text may stand in double quotes.
+			tokens[index].kind == .word || tokens[index].kind == .quoted && (dialect != .mysql || local[tokens[index].range.lowerBound] == UInt8(ascii: "`"))
+		}
+		guard let index = tokens.indices.first(where: { tokens[$0].range.contains(at) && isName($0) })
+			?? tokens.indices.first(where: { tokens[$0].range.upperBound == at && isName($0) }) else { return nil }
+		let name = tokens[index].name, placed = placedReferences(tokens), references = placed.map(\.reference)
+		if let table = placed.first(where: { $0.token == index }) { return SchemaName(tables: [table.reference]) }
+		if index + 1 < tokens.count, tokens[index + 1].isSymbol(".") { return SchemaName(tables: [table(called: name, in: references)]) }
+		guard index + 1 >= tokens.count || !tokens[index + 1].isSymbol("(") || local[tokens[index].range.lowerBound] == UInt8(ascii: "`") else { return nil }
+		if index > 1, tokens[index - 1].isSymbol(".") { return SchemaName(tables: [table(called: tokens[index - 2].name, in: references)], column: name) }
+		return references.isEmpty ? nil : SchemaName(tables: references, column: name)
+	}
+
+	/// The table with the alias or name, else one the statement does not list.
+	private static func table(called name: String, in references: [TableReference]) -> TableReference {
+		references.first { $0.alias?.caseInsensitiveCompare(name) == .orderedSame }
+			?? references.first { $0.alias == nil && $0.name.caseInsensitiveCompare(name) == .orderedSame }
+			?? TableReference(schema: nil, name: name, alias: nil)
+	}
+
+	private static func table(_ reference: TableReference, in tables: [SchemaTable]) -> SchemaTable? {
+		tables.first { $0.name.caseInsensitiveCompare(reference.name) == .orderedSame
+			&& (reference.schema == nil || $0.schema?.caseInsensitiveCompare(reference.schema ?? "") == .orderedSame) }
 	}
 
 	// MARK: Reading

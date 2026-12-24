@@ -80,7 +80,7 @@ extension Project {
 	}
 
 	/// The tables of the chosen connection and what reads their columns, nil unless it is open.
-	private func openSchema() async -> (tables: [SchemaTable], columns: (SchemaTable) async -> [SchemaColumn])? {
+	func openSchema() async -> (tables: [SchemaTable], columns: (SchemaTable) async -> [SchemaColumn])? {
 		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis, let session = databases.openSession(for: target) else { return nil }
 		let schema = sqlSchema
 		return (await schema.tables(of: target, in: session), { [schema] table in await schema.columns(of: table, in: session) })

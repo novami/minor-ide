@@ -151,9 +151,6 @@ extension AppDelegate {
 			doc = documents.last ?? doc
 		}
 		func wait(_ seconds: Double = 2) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
-		func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
-			(view as? V).map { [$0] } ?? view.subviews.flatMap { all(type, in: $0) }
-		}
 		func save(_ view: NSView?, _ name: String) {
 			guard let view, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
 			view.cacheDisplay(in: view.bounds, to: rep)
@@ -399,9 +396,6 @@ extension AppDelegate {
 		guard let doc = documents.last, let project = doc.project, (try? project.setTrusted(true)) != nil else { return }
 		defer { try? project.setTrusted(false) }
 		func wait(_ seconds: Double = 2) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
-		func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
-			(view as? V).map { [$0] } ?? view.subviews.flatMap { all(type, in: $0) }
-		}
 		// As in `snapshotGitWindows`: dark text on nothing stays readable.
 		NSApp.appearance = NSAppearance(named: .aqua)
 		doc.window.setContentSize(NSSize(width: 1300, height: 850))
@@ -525,9 +519,6 @@ extension AppDelegate {
 		guard let project = documents.last?.project, (try? project.setTrusted(true)) != nil else { return }
 		defer { try? project.setTrusted(false) }
 		func wait(_ seconds: Double = 2) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
-		func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
-			(view as? V).map { [$0] } ?? view.subviews.flatMap { all(type, in: $0) }
-		}
 		let url = URL(fileURLWithPath: file)
 		func onServer() -> String { (try? String(contentsOf: url, encoding: .utf8)) ?? "missing" }
 		func change(_ old: String, _ new: String) { try? onServer().replacingOccurrences(of: old, with: new).write(to: url, atomically: false, encoding: .utf8) }
@@ -614,9 +605,6 @@ extension AppDelegate {
 		guard let doc = documents.last, let project = doc.project, (try? project.setTrusted(true)) != nil else { return }
 		defer { try? project.setTrusted(false) }
 		func wait(_ seconds: Double = 2) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
-		func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
-			(view as? V).map { [$0] } ?? view.subviews.flatMap { all(type, in: $0) }
-		}
 		var history: NSWindow?
 		/// The front sheet, also one over a sheet.
 		func sheet() -> NSWindow? {
@@ -852,6 +840,13 @@ extension AppDelegate {
 							let list = await doc.project?.phpCompletion(for: doc.document)?(caret, rope)
 							print("offered at", caret, list?.items.prefix(8).map { $0.label + ($0.detail.map { " (\($0))" } ?? "") } ?? [], "named string", doc.editor.isInNamedString(caret))
 							print("described at", caret, await doc.project?.phpHover(for: doc.document)?(caret, rope)?.blocks ?? [])
+							if let show = await doc.project?.schemaNavigation(for: doc.document)?(caret, rope) {
+								show(doc)
+								try? await Task.sleep(for: .seconds(1))
+								let outline = doc.shell.rightPanel.flatMap { all(NSOutlineView.self, in: $0).first }
+								let row = outline.flatMap { $0.view(atColumn: 0, row: max($0.selectedRow, 0), makeIfNecessary: true) as? NSTableCellView }
+								print("leads to", caret, outline?.selectedRow ?? -1, row?.textField?.stringValue ?? "")
+							}
 							done = true
 						}
 						while !done { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
@@ -1057,5 +1052,11 @@ extension AppDelegate {
 		NSGraphicsContext.current = nil
 		try? canvas.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path))
 	}
+}
+
+/// The views of a type in `view`, itself included.
+@MainActor
+private func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
+	(view as? V).map { [$0] } ?? view.subviews.flatMap { all(type, in: $0) }
 }
 #endif

@@ -167,6 +167,8 @@ final class SavedPicker: NSView {
 		return button
 	}
 
+	func row(_ id: UUID, in scope: SavedScope) -> SavedRow? { rows.first { $0.id == id && $0.scope == scope } }
+
 	/// Chooses `row` in the pop-up without reporting it, nil for none.
 	func select(_ row: SavedRow?) {
 		selected = row

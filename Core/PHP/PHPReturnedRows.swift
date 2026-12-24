@@ -4,16 +4,19 @@ nonisolated struct PHPReturnedRows {
 	/// What the variables of the method get, by their names.
 	private var values: [String: [Int]] = [:]
 	private var returned: [Int] = []
+	/// Expressions still looked at. Variables given to each other lead to one another in many ways.
+	private var left = 500
 
 	/// Functions that give back the rows of their first argument.
 	private static let passing: Set<String> = ["array_filter", "array_reverse", "array_slice", "array_values", "iterator_to_array"]
 
 	/// nil when the body does not say, or names more places.
 	static func source(of method: Int, in tree: PHPSyntaxTree) -> PHPRowSource? {
-		PHPReturnedRows(method, tree).source
+		var reader = PHPReturnedRows(method, tree)
+		return reader.source()
 	}
 
-	private var source: PHPRowSource? {
+	private mutating func source() -> PHPRowSource? {
 		var found: PHPRowSource?
 		for value in returned {
 			guard let source = source(of: value, [], 0) else { continue }
@@ -50,15 +53,18 @@ nonisolated struct PHPReturnedRows {
 		}
 	}
 
-	private func source(of node: Int, _ seen: Set<String>, _ depth: Int) -> PHPRowSource? {
-		guard depth < 30 else { return nil }
+	private mutating func source(of node: Int, _ seen: Set<String>, _ depth: Int) -> PHPRowSource? {
+		guard depth < 30, left > 0 else { return nil }
+		left -= 1
 		let children = tree.children(of: node)
 		func inner(_ child: Int?) -> PHPRowSource? { child.flatMap { source(of: $0, seen, depth + 1) } }
 		switch tree.nodes[node].kind {
 		// Also one of the rows a method returns: `$this->all()[$id] ?? null`.
 		case .parenthesized, .binary, .arrayAccess: return inner(children.first)
 		case .assignment: return inner(children.last)
-		case .ternary: return (children.count > 2 ? Array(children.dropFirst()) : children).lazy.compactMap(inner).first
+		case .ternary:
+			for branch in children.count > 2 ? Array(children.dropFirst()) : children { if let found = inner(branch) { return found } }
+			return nil
 		case .variable:
 			let name = tree.text(of: node)
 			guard !seen.contains(name) else { return nil }
@@ -77,14 +83,15 @@ nonisolated struct PHPReturnedRows {
 			case "table":
 				return argument.flatMap(tree.constantText).map(PHPRowSource.init(table:))
 			case "query", "fetch", "fetchall":
-				if let argument { return PHPEmbeddedSQL.read(argument, in: tree).flatMap { PHPRowSource(statement: $0.sql) } }
+				// Else it may be an own method of that name.
+				if let statement = argument.flatMap({ PHPEmbeddedSQL.read($0, in: tree) }) { return PHPRowSource(statement: statement.sql) }
 			// The key may name a column, which only the database tells.
 			case "ref", "related": return nil
 			default: break
 			}
 			// `$cache->load('key', function () { return … })` gives what the function returns.
 			let closures = (tree.child(node, .argumentList).map { tree.children(of: $0) } ?? []).filter { [.closure, .arrowFunction].contains(tree.nodes[$0].kind) }
-			if let given = closures.lazy.compactMap({ Self.source(of: $0, in: tree) }).first { return given }
+			for closure in closures { if let given = Self.source(of: closure, in: tree) { return given } }
 			let receiver = children[0]
 			if tree.text(of: receiver) == "$this" { return PHPRowSource(call: .init(property: nil, method: method)) }
 			if tree.nodes[receiver].kind == .propertyFetch {

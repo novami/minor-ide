@@ -67,6 +67,8 @@ final class NavigationController {
 	var showUsages: ((String, @escaping @MainActor () async -> [NavigationTarget]?) -> Void)?
 	/// Definitions of a file no server handles (PHP), nil for other files.
 	var local: (() -> LocalDefinitions?)?
+	/// The table or column of the open database, asked when the name has no definition.
+	var schema: (() -> LocalSchema?)?
 	/// Usages in such a file.
 	var localUsages: (() -> LocalUsages?)?
 	/// Templates of the presenter in the editor, or the presenter of the template.
@@ -87,9 +89,16 @@ final class NavigationController {
 	}
 
 	func supports(_ kind: NavigationKind) -> Bool {
-		if kind == .definition, local?() != nil { return true }
+		if kind == .definition, definitions != nil { return true }
 		if kind == .references, localUsages?() != nil { return true }
 		return endpoint()?.server.supports(kind) ?? false
+	}
+
+	/// In an SQL file only tables and columns can be found.
+	private var definitions: LocalDefinitions? {
+		if let local = local?() { return local }
+		guard schema?() != nil else { return nil }
+		return { @MainActor _, _ in [] }
 	}
 
 	// MARK: Mouse
@@ -97,7 +106,7 @@ final class NavigationController {
 	private func hover(_ word: Range<Int>?) {
 		hoverTask?.cancel()
 		guard let word, let editor else { return }
-		if let local = local?() { return hover(word, in: editor, local) }
+		if let local = definitions { return hover(word, in: editor, local) }
 		guard let end = endpoint(), end.server.supports(.definition) else { return }
 		let rope = editor.rope, version = editor.document.version
 		if let known, known.range == word, known.version == version {
@@ -119,21 +128,24 @@ final class NavigationController {
 		hoverTask = Task { [weak self] in
 			try? await Task.sleep(for: .milliseconds(50))
 			guard !Task.isCancelled else { return }
-			let found = await local(word.lowerBound, rope)
+			var isKnown = await !local(word.lowerBound, rope).isEmpty
+			if !isKnown, !Task.isCancelled { isKnown = await self?.schema?()?(word.lowerBound, rope) != nil }
 			guard !Task.isCancelled, let editor = self?.editor, editor.document.version == version else { return }
-			if !found.isEmpty, editor.hoveredWord == word { editor.linkRange = word }
+			if isKnown, editor.hoveredWord == word { editor.linkRange = word }
 		}
 	}
 
 	/// Jumps to the definition of the name at `offset` found without a server.
-	/// With `orUsages`, on the declaration itself its usages show instead.
-	private func jump(at offset: Int, in editor: EditorView, _ local: @escaping LocalDefinitions, orUsages: Bool = false) {
+	/// With `orUsages`, on the declaration itself its usages show instead, with `orSchema` a table of the database when there is none.
+	private func jump(at offset: Int, in editor: EditorView, _ local: @escaping LocalDefinitions, orUsages: Bool = false, orSchema: Bool = false) {
 		let rope = editor.rope, version = editor.document.version
 		generation += 1
 		let gen = generation
 		Task { [weak self] in
 			let found = await local(offset, rope)
+			let showSchema = orSchema && found.isEmpty ? await self?.schema?()?(offset, rope) : nil
 			guard let self, gen == generation, editor.document.version == version else { return }
+			if let showSchema, let window = editor.window?.delegate as? DocumentWindow { return showSchema(window) }
 			@MainActor func isHere(_ target: NavigationTarget) -> Bool {
 				FileDocument.document(for: target.url)?.text === editor.document
 					&& target.range.lowerBound <= offset && offset <= target.range.upperBound
@@ -150,9 +162,9 @@ final class NavigationController {
 	/// False without a server that knows definitions: the click places the caret as usual.
 	private func click(at offset: Int) -> Bool {
 		guard let editor else { return false }
-		if let local = local?() {
+		if let local = definitions {
 			editor.setSelections(SelectionSet(caret: offset))
-			jump(at: offset, in: editor, local, orUsages: true)
+			jump(at: offset, in: editor, local, orUsages: true, orSchema: true)
 			return true
 		}
 		guard let end = endpoint(), end.server.supports(.definition) else { return false }
@@ -185,7 +197,7 @@ final class NavigationController {
 
 	/// Navigate › Jump to Definition (⌘B), Implementation (⌥⌘B), Type Definition (⇧⌘B).
 	func jump(_ kind: NavigationKind) {
-		if kind == .definition, let editor, let local = local?() { return jump(at: editor.caret, in: editor, local) }
+		if kind == .definition, let editor, let local = definitions { return jump(at: editor.caret, in: editor, local, orSchema: true) }
 		guard let editor, let end = endpoint(), end.server.supports(kind) else { return NSSound.beep() }
 		let rope = editor.rope, caret = editor.caret, version = editor.document.version
 		generation += 1
