@@ -149,19 +149,31 @@ nonisolated struct LatteCode {
 		return [PHPIndex.Declaration(path: path, symbol: PHPSymbol(kind: .property, name: name, nameRange: range, range: range))]
 	}
 
+	/// The code of a template at a place where a tag still being typed may lack its brace.
+	private static func typed(template: [UInt8], index: PHPIndex, at offset: Int) -> LatteCode {
+		let code = LatteCode(template: template, index: index, at: offset)
+		guard !code.arguments.contains(where: { $0.lowerBound <= offset && offset <= $0.upperBound }),
+		      !template[offset...].prefix(while: { $0 != 0x0A }).contains(UInt8(ascii: "}")) else { return code }
+		var closed = template
+		closed.insert(UInt8(ascii: "}"), at: offset)
+		return LatteCode(template: closed, index: index, at: offset)
+	}
+
+	/// The same with the place in the code, nil outside of it.
+	static func reading(template: [UInt8], index: PHPIndex, at offset: Int) -> (code: LatteCode, place: Int)? {
+		let code = typed(template: template, index: index, at: offset)
+		// The code of a tag ends before the spaces at its end.
+		var end = offset
+		while end > 0, code.offset(of: end) == nil, template[end - 1].isASCIISpace { end -= 1 }
+		return code.offset(of: end).map { (code, $0) }
+	}
+
 	/// Members, variables, filters, and classes and functions written with their namespace,
 	/// as a template takes no `use`.
 	static func proposals(at offset: Int, template: [UInt8], path: String, index: PHPIndex, database: PHPDatabase? = nil,
 	                      unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPProposals {
 		guard offset >= 0, offset <= template.count else { return PHPProposals() }
-		var template = template
-		var code = LatteCode(template: template, index: index, at: offset)
-		// A tag still being typed may lack its brace.
-		if !code.arguments.contains(where: { $0.lowerBound <= offset && offset <= $0.upperBound }),
-		   !template[offset...].prefix(while: { $0 != 0x0A }).contains(UInt8(ascii: "}")) {
-			template.insert(UInt8(ascii: "}"), at: offset)
-			code = LatteCode(template: template, index: index, at: offset)
-		}
+		let code = typed(template: template, index: index, at: offset), template = code.template
 		var start = offset
 		while start > 0, PHPCompletion.isWord(template[start - 1]) { start -= 1 }
 		let before = template[..<start].suffix(2)

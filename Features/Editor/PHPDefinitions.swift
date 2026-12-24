@@ -46,6 +46,9 @@ typealias LocalDeletion = @MainActor (Int, Rope) async throws -> PreparedDeletio
 /// Documentation of the name at a byte offset of a file's current text.
 typealias LocalHover = @MainActor (Int, Rope) async -> Markup?
 
+/// The signatures of the call around a byte offset of a file's current text.
+typealias LocalSignatures = @MainActor (Int, Rope) async -> SignatureHelp?
+
 /// The proposals for the word at a byte offset of a file's current text.
 typealias LocalCompletion = @MainActor (Int, Rope) async -> CompletionList
 
@@ -319,6 +322,18 @@ extension Project {
 				PHPHover.markup(for: query.definitions(at: offset, in: rope), manual: { declaration in
 					declaration.path == builtIn ? PHPManual.page(of: declaration.symbol, among: query.index.symbols(in: declaration.path)) : nil
 				}, source: { query.source(of: $0, asked: rope) }) ?? PHPHover.markup(for: query.rowMembers(at: offset, in: rope))
+			}.value
+		}
+	}
+
+	/// Parameters of the call around a place of a PHP file or template.
+	func phpSignatures(for doc: FileDocument) -> LocalSignatures? {
+		guard let context = phpContext(for: doc, includingLatte: true) else { return nil }
+		return { [weak self] offset, rope in
+			let query = context.query(self?.phpDatabase)
+			return await Task.detached(priority: .userInitiated) {
+				PHPSignatureHelp.find(at: offset, in: rope.allBytes, path: query.path, index: query.index, database: query.database,
+				                      unsaved: { query.open[$0]?.allBytes }, source: { query.source(of: $0, asked: rope) })
 			}.value
 		}
 	}

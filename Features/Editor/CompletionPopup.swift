@@ -74,10 +74,8 @@ final class CompletionPopup: NSObject, NSTableViewDataSource, NSTableViewDelegat
 		scroll.hasVerticalScroller = true
 		scroll.autohidesScrollers = true
 		separator.boxType = .separator
-		docs.textColor = .secondaryLabelColor
-		docs.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		docs.maximumNumberOfLines = 8
-		docs.lineBreakMode = .byTruncatingTail
+		docs.cell?.truncatesLastVisibleLine = true
 		for view in [scroll, separator, docs] as [NSView] { background.addSubview(view) }
 	}
 
@@ -116,7 +114,7 @@ final class CompletionPopup: NSObject, NSTableViewDataSource, NSTableViewDelegat
 	}
 
 	func setDocs(_ text: String?) {
-		docs.stringValue = text ?? ""
+		docs.attributedStringValue = MarkupText.comment(text ?? "", appearance: panel.parent?.effectiveAppearance ?? NSApp.effectiveAppearance)
 		docs.isHidden = text == nil
 		separator.isHidden = text == nil
 		layout()
@@ -129,7 +127,7 @@ final class CompletionPopup: NSObject, NSTableViewDataSource, NSTableViewDelegat
 	}
 
 	private func layout() {
-		let width = Self.width, pad: CGFloat = 8
+		let width = Self.width, pad: CGFloat = 10
 		let listHeight = table.rowHeight * CGFloat(min(rows.count, Self.visibleRows)) + 8
 		var docsHeight: CGFloat = 0
 		if !docs.isHidden {

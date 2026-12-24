@@ -8,7 +8,13 @@ enum MarkupText {
 
 	static func attributed(_ markup: Markup, codeFont: NSFont, appearance: NSAppearance) -> NSAttributedString {
 		let out = NSMutableAttributedString()
-		for (i, block) in markup.blocks.enumerated() {
+		append(markup.blocks, to: out, codeFont: codeFont, appearance: appearance)
+		return out
+	}
+
+	/// Adds the blocks below what is there.
+	static func append(_ blocks: [MarkupBlock], to out: NSMutableAttributedString, codeFont: NSFont, appearance: NSAppearance) {
+		for (i, block) in blocks.enumerated() {
 			let part: NSMutableAttributedString
 			switch block {
 			case .code(let code, let language):
@@ -16,10 +22,10 @@ enum MarkupText {
 				part.addAttribute(.paragraphStyle, value: lines, range: NSRange(location: 0, length: part.length))
 			case .plain(let text):
 				// One word before the code is the namespace or the package, else it is the comment of the declaration above.
-				let isOrigin = if i + 1 < markup.blocks.count, case .code = markup.blocks[i + 1] { !text.contains(where: \.isWhitespace) } else { false }
+				let isOrigin = if i + 1 < blocks.count, case .code = blocks[i + 1] { !text.contains(where: \.isWhitespace) } else { false }
 				part = NSMutableAttributedString(attributedString: isOrigin
 					? NSAttributedString(string: text, attributes: [.font: textFont, .foregroundColor: NSColor.secondaryLabelColor])
-					: comment(text, codeFont: codeFont, appearance: appearance))
+					: comment(text, appearance: appearance))
 			case .markdown(let text): part = NSMutableAttributedString(attributedString: prose(text, codeFont: codeFont))
 			}
 			guard part.length > 0 else { continue }
@@ -33,7 +39,6 @@ enum MarkupText {
 			}
 			out.append(part)
 		}
-		return out
 	}
 
 	/// Space between paragraphs, and a little between lines.
@@ -56,7 +61,7 @@ enum MarkupText {
 	}
 
 	/// The text of a doc comment. In lines like `@param int $id The number.` the tag, type and variable are coloured.
-	static func comment(_ text: String, codeFont: NSFont, appearance: NSAppearance) -> NSAttributedString {
+	static func comment(_ text: String, appearance: NSAppearance) -> NSAttributedString {
 		let out = NSMutableAttributedString(string: text, attributes: [.font: textFont, .foregroundColor: NSColor.labelColor, .paragraphStyle: lines])
 		let mono = NSFont.monospacedSystemFont(ofSize: textFont.pointSize - 1, weight: .regular)
 		for tag in text.matches(of: /(?m)^@[\w\-]+/) {
@@ -83,7 +88,7 @@ enum MarkupText {
 	}
 
 	/// The first function, the one a description is about, is bold.
-	static func code(_ code: String, language: String?, font: NSFont, appearance: NSAppearance) -> NSAttributedString {
+	static func code(_ code: String, language: String?, font: NSFont, appearance: NSAppearance, isNameBold: Bool = true) -> NSAttributedString {
 		let plain: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
 		guard let language, let lexer = Languages.language(forPath: "x." + language.lowercased())?.lexer else {
 			return NSAttributedString(string: code, attributes: plain)
@@ -111,7 +116,7 @@ enum MarkupText {
 				let start = lineStart + t.start
 				guard start >= done else { continue }
 				append(start, nil)
-				let isName = t.kind == .function && !hasName
+				let isName = isNameBold && t.kind == .function && !hasName
 				if isName { hasName = true }
 				append(min(start + t.length, end), color(t.kind, appearance), isBold: isName)
 			}

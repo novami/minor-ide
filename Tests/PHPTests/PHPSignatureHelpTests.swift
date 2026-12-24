@@ -1,0 +1,119 @@
+import XCTest
+@testable import MinorIDE
+
+final class PHPSignatureHelpTests: XCTestCase {
+	private let library = """
+	<?php
+	namespace Lib;
+	class Base {
+		/** @param list<string> $names Who is there. */
+		public function __construct(protected readonly array $names, #[Attr([1])] private ?int $limit = null) {}
+	}
+	/** @method static Player make(string $name, int $age = 1) */
+	class Player extends Base {
+		/**
+		 * Finds others.
+		 *
+		 * And more.
+		 *
+		 * @param array<int, string> $names Names to look for,
+		 *    or none.
+		 * @param int $limit
+		 * @return static
+		 */
+		public function find(
+			array $names,
+			int $limit = 10, // at most
+			string|int ...$more,
+		): static {}
+	}
+	function plain() {}
+	"""
+	private let builtIn = "<?php function array_map(?callable $callback, array $array, array ...$arrays): array {} function trim(string $string, string $characters = \" \\n\") {}"
+
+	/// The label with the active parameter in brackets and its documentation at the caret `|`.
+	private func help(_ code: String, path: String = "a.php") throws -> [String]? {
+		let index = PHPIndex()
+		index.update("lib.php", source: Array(library.utf8))
+		index.update("/stubs", source: Array(builtIn.utf8))
+		let caret = try XCTUnwrap(code.range(of: "|")), text = Array(code.replacingCharacters(in: caret, with: "").utf8)
+		let offset = code.utf8.distance(from: code.startIndex, to: caret.lowerBound)
+		let found = PHPSignatureHelp.find(at: offset, in: text, path: path, index: index) {
+			$0 == path ? text : Array(($0 == "lib.php" ? library : builtIn).utf8)
+		}
+		guard let found else { return nil }
+		var label = found.active.label, result: [String] = []
+		func add(_ markup: Markup?) { for case .plain(let text) in markup?.blocks ?? [] { result.append(text) } }
+		if let active = found.activeParameter {
+			let parameter = found.active.parameters[active]
+			add(parameter.documentation)
+			let range = NSRange(location: parameter.range.lowerBound, length: parameter.range.count)
+			label = (label as NSString).replacingCharacters(in: range, with: "[" + (label as NSString).substring(with: range) + "]")
+		}
+		add(found.active.documentation)
+		return [label] + result
+	}
+
+	private func label(_ code: String) throws -> String? { try help("<?php use Lib\\Player; $p = new Player([]); " + code)?.first }
+
+	func testShowsTheParameterBeingWritten() throws {
+		XCTAssertEqual(try help("<?php $p = new \\Lib\\Player([]); $p->find(|"), [
+			"find([array $names], int $limit = 10, string|int ...$more): static",
+			"@param array<int, string> $names Names to look for,\n   or none.", "Finds others.",
+		])
+		XCTAssertEqual(try help("<?php array_map(null, |"), [
+			"array_map(?callable $callback, [array $array], array ...$arrays): array", "Applies the callback to the elements of the given arrays",
+		])
+		XCTAssertEqual(try label("$p->find([1, 2], |3)"), "find(array $names, [int $limit = 10], string|int ...$more): static")
+		XCTAssertEqual(try label("$p->find([], 1, 2, 3, |"), "find(array $names, int $limit = 10, [string|int ...$more]): static")
+		XCTAssertEqual(try label("trim('a', 'b', |"), #"trim(string $string, string $characters = " \n")"#)
+		XCTAssertEqual(try label("Lib\\plain(|)"), "plain()")
+		XCTAssertEqual(try label("trim(\"a{$p->find(1, 2)}b, |c\", 1)"), #"trim([string $string], string $characters = " \n")"#)
+	}
+
+	func testFindsConstructorsAndDocumentedMethods() throws {
+		XCTAssertEqual(try help("<?php new \\Lib\\Player([], |"), ["Base(array $names, [?int $limit = null])"])
+		XCTAssertEqual(try label("Player::make('a', |"), "make(string $name, [int $age = 1])")
+		XCTAssertEqual(try label("#[Player(|)] class X {}"), "Base([array $names], ?int $limit = null)")
+		XCTAssertEqual(try label("class Y extends Player { function __construct() { parent::__construct(|"), "Base([array $names], ?int $limit = null)")
+	}
+
+	func testArgumentsWithNames() throws {
+		XCTAssertEqual(try label("$p->find(limit: |"), "find(array $names, [int $limit = 10], string|int ...$more): static")
+		XCTAssertEqual(try label("$p->find([], limit: 1, |"), "find(array $names, int $limit = 10, string|int ...$more): static")
+		XCTAssertEqual(try label("$p->find(true ? 1 : 2, |"), "find(array $names, [int $limit = 10], string|int ...$more): static")
+	}
+
+	/// The code after the caret is not part of the unfinished call, and only the innermost call counts.
+	func testFindsTheCallAround() throws {
+		let find = "find([array $names], int $limit = 10, string|int ...$more): static"
+		XCTAssertEqual(try label("function a($x) { if ($x) { $y = (new Player([]))->find(|\n $z = trim($y, 1);\n } }"), find)
+		XCTAssertEqual(try label("$p->find([trim('a'), 'x' => (1 + |2)])"), find)
+		XCTAssertEqual(try label("$p->find(trim('a', 'b')|, 1)"), find)
+		XCTAssertEqual(try label("array_map(fn($a) => $a + |1, [])"), "array_map([?callable $callback], array $array, array ...$arrays): array")
+		for code in ["trim('a')|", "trim|('a')", "if (|$p) {}", "array_map(function () { |", "trim('a'); |", "function x(|$a) {}", "unknown(|)", "$p(|)"] {
+			XCTAssertNil(try label(code), code)
+		}
+		XCTAssertNil(try help("|"))
+	}
+
+	func testTemplates() throws {
+		let path = "a.latte", find = "find(array $names, [int $limit = 10], string|int ...$more): static"
+		XCTAssertEqual(try help("{varType Lib\\Player $p}\n<b>{$p->find([], |)}</b>", path: path)?.first, find)
+		XCTAssertEqual(try help("{varType Lib\\Player $p}\n<b>{$p->find([], |\n</b>", path: path)?.first, find)
+		XCTAssertNil(try help("{varType Lib\\Player $p}\n<b>trim(|)</b>", path: path))
+	}
+
+	/// The active parameter is bold in the colored signature, the documentation stands below.
+	@MainActor
+	func testLooksOfTheSignature() throws {
+		let help = SignatureHelp(signatures: [.init(label: "find(array $names, int $limit)", documentation: Markup(blocks: [.plain("Finds others.")]),
+		                                            parameters: [.init(range: 5..<17), .init(range: 19..<29)])], activeSignature: 0, activeParameter: 1)
+		let text = SignatureHelpController.text(help, language: "PHP", font: .monospacedSystemFont(ofSize: 12, weight: .regular),
+		                                        appearance: try XCTUnwrap(NSAppearance(named: .aqua)))
+		XCTAssertEqual(text.string, "find(array $names, int $limit)\nFinds others.")
+		func isBold(_ at: Int) -> Bool { (text.attribute(.font, at: at, effectiveRange: nil) as? NSFont)?.fontDescriptor.symbolicTraits.contains(.bold) == true }
+		XCTAssertEqual([0, 6, 20, 28].map(isBold), [false, false, true, true])
+		XCTAssertNotEqual(text.attribute(.foregroundColor, at: 24, effectiveRange: nil) as? NSColor, .labelColor)
+	}
+}
