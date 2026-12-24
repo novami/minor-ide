@@ -63,10 +63,34 @@ final class PHPDatabaseRowsTests: XCTestCase {
 	}
 
 	/// The names offered, those of whole tables as `table.*`.
-	private func offered(_ code: String, connected: Bool = true) -> [String] {
+	private func offered(_ code: String, _ other: PHPDatabase? = nil, connected: Bool = true) -> [String] {
 		let (offset, source) = marked(code)
-		let found = PHPCompletion.proposals(at: offset, source: source, path: "main.php", index: index(), database: connected ? database : nil)
+		let found = PHPCompletion.proposals(at: offset, source: source, path: "main.php", index: index(), database: connected ? other ?? database : nil)
 		return found.tables.map { $0 + ".*" } + found.items.filter { $0.kind == .property || $0.label == "format" }.map(\.label)
+	}
+
+	/// What a running server says about its tables, the same for each database.
+	static func check(_ session: any DatabaseSession, _ dialect: SQLStatements.Dialect, moment: String) async throws {
+		let drop = "DROP TABLE IF EXISTS r_books; DROP TABLE IF EXISTS r_users;"
+		_ = try await session.run(drop, limit: 1)
+		_ = try await session.run("""
+		CREATE TABLE r_users (id INTEGER NOT NULL PRIMARY KEY, name VARCHAR(20) NOT NULL, born DATE, seen \(moment), changed TIMESTAMP(6) NULL, opens TIME);
+		CREATE TABLE r_books (id INTEGER NOT NULL PRIMARY KEY, author_id INTEGER NOT NULL, FOREIGN KEY (author_id) REFERENCES r_users (id));
+		""", limit: 1)
+		let database = try await PHPDatabase(session.structures(), dialect: dialect)
+		let classes = ["id", "name", "born", "seen", "changed", "opens"].map { name in
+			database.column(name, of: "r_users").map { database.valueClass(of: $0) ?? "" } ?? "missing"
+		}
+		let date = "Nette\\Utils\\DateTime"
+		XCTAssertEqual(classes, ["", "", date, date, date, dialect == .mysql ? "DateInterval" : date])
+		XCTAssertEqual(database.references(from: "r_books").map(\.name), ["author"])
+		XCTAssertEqual(database.references(from: "r_books").map(\.table), ["r_users"])
+		XCTAssertEqual(database.related(to: "r_users").map(\.name), ["r_books"])
+
+		let test = PHPDatabaseRowsTests()
+		XCTAssertEqual(test.offered("$db->table('r_books')->fetch()->author->seen->^", database), ["format"])
+		XCTAssertEqual(test.offered("$db->fetch('SELECT u.changed AS last FROM r_books b JOIN r_users u ON u.id = b.author_id')->last->^", database), ["format"])
+		_ = try await session.run(drop, limit: 1)
 	}
 
 	func testTypesOfColumnsAndReferences() {
