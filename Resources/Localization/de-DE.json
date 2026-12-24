@@ -279,7 +279,7 @@
 		"fileExists": "„{name}“ oder das zugehörige Journal existiert bereits. Geben Sie einen anderen Namen ein oder wählen Sie mit „Auswählen“ eine vorhandene Datenbank.",
 		"fileLabel": "Datei",
 		"fillValues": "Werte für die Anweisung",
-		"fillValuesInfo": "Zahlen und NULL werden unverändert übernommen, andere Werte als Text.\nTeile aus dem PHP-Code werden genau so eingesetzt, wie sie geschrieben sind.",
+		"fillValuesInfo": "Zahlen und NULL werden unverändert übernommen, andere Werte als Text.\nTeile aus dem Code werden genau so eingesetzt, wie sie geschrieben sind.",
 		"firstRows": {
 			"one": "Erste {count} Zeile",
 			"other": "Erste {count} Zeilen"

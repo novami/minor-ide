@@ -1,4 +1,4 @@
-/// Finds where the code of a project names a table or column of a database: in SQL files, in statements of PHP,
+/// Finds where the code of a project names a table or column of a database: in SQL files, in statements of PHP and Go,
 /// in strings that `Nette\Database` reads and at the columns of its rows.
 nonisolated struct PHPSchemaUsages: Sendable {
 	let table: SchemaTable
@@ -44,6 +44,19 @@ nonisolated struct PHPSchemaUsages: Sendable {
 		}
 	}
 
+	/// The places in a Go file.
+	func places(inGo source: [UInt8]) -> [Range<Int>] {
+		let needle = Array(name.utf8)
+		guard PHPUsages.contains(source, needle) else { return [] }
+		return places(in: EmbeddedSQL.all(inGo: source), needle)
+	}
+
+	private func places(in statements: [EmbeddedSQL], _ needle: [UInt8]) -> [Range<Int>] {
+		statements.flatMap { one in
+			places(in: one.sql, needle).map { $0.lowerBound + one.range.lowerBound..<$0.upperBound + one.range.lowerBound }
+		}
+	}
+
 	private func places(in statement: [UInt8], _ needle: [UInt8]) -> [Range<Int>] {
 		guard PHPUsages.contains(statement, needle) else { return [] }
 		return SQLCompletion.schemaNames(name, in: statement, dialect: dialect).filter { matches($0.meaning) }.map(\.range)
@@ -73,10 +86,8 @@ nonisolated struct PHPSchemaUsages: Sendable {
 	}
 
 	private func places(in finder: inout PHPDefinition, _ needle: [UInt8]) -> [Range<Int>] {
-		let tree = finder.tree, statements = PHPEmbeddedSQL.all(in: tree)
-		var result = statements.flatMap { one in
-			places(in: one.sql, needle).map { $0.lowerBound + one.range.lowerBound..<$0.upperBound + one.range.lowerBound }
-		}
+		let tree = finder.tree, statements = EmbeddedSQL.all(in: tree)
+		var result = places(in: statements, needle)
 		let start = finder
 		for (at, token) in tree.tokens.enumerated() where token.kind == .string || column != nil && token.kind == .ident {
 			let range = Int(token.start)..<Int(token.end)

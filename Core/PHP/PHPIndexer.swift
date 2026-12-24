@@ -99,11 +99,11 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		}
 	}
 
-	/// Gives the PHP files and templates of the project itself, and its SQL files.
-	func filesNamingTables(_ body: @escaping @Sendable (_ code: [String], _ sql: [String]) -> Void) {
+	/// Gives the PHP files and templates of the project itself, and its Go and SQL files.
+	func filesNamingTables(_ body: @escaping @Sendable (_ code: [String], _ others: [String]) -> Void) {
 		whenIdle { [self] in
 			let files = paths.trackedFiles().filter { !isInstalled($0) }.sorted()
-			body(files.filter { isOwn($0) || PHPReading.isLatte($0) }, files.filter { $0.lowercased().hasSuffix(".sql") })
+			body(files.filter { isOwn($0) || PHPReading.isLatte($0) }, files.filter { $0.lowercased().hasSuffix(".sql") || $0.hasSuffix(".go") && !$0.split(separator: "/").contains("vendor") })
 		}
 	}
 

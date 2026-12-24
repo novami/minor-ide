@@ -162,6 +162,8 @@ final class CompletionController {
 
 	/// The file's server when it completes, else the local source.
 	private func source() -> Source? {
+		// Names of a database in a string, which the server knows nothing about.
+		if let editor, editor.isInNamedString(editor.caret), let local = local?() { return .local(local) }
 		if let end = endpoint(), let support = end.server.completionSupport {
 			return .server(end.server, uri: end.uri, support)
 		}

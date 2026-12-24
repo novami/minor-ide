@@ -91,7 +91,7 @@ extension TextDocument {
 				var inspections = errors.isEmpty ? inspect?(tree) ?? [] : []
 				if errors.isEmpty, let inspectServices { inspections += await inspectServices(tree) }
 				return (errors, Array(inspections.prefix(PHPSyntaxCheck.limit)), errors.isEmpty ? findHints?(tree) : nil,
-				        readsSQL && errors.isEmpty ? PHPEmbeddedSQL.all(in: tree) : [])
+				        readsSQL && errors.isEmpty ? EmbeddedSQL.all(in: tree) : [])
 			}.value
 			let names = statements.isEmpty ? [] : await self?.sqlInspection?(statements) ?? []
 			// Edited meanwhile: checked again later.

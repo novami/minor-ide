@@ -102,13 +102,18 @@ extension Project {
 
 	private func schemaSearch(for doc: FileDocument) -> (@MainActor (Int, Rope) async -> (table: SchemaTable, column: SchemaColumn?)?)? {
 		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis else { return nil }
-		let isSQL = doc.text.language?.name == SyntaxLanguage.sql.name, php = isSQL ? nil : phpContext(for: doc, includingLatte: true)
-		guard isSQL || php != nil else { return nil }
+		let language = doc.text.language?.name, isSQL = language == SyntaxLanguage.sql.name, isGo = language == SyntaxLanguage.go.name
+		let php = isSQL || isGo ? nil : phpContext(for: doc, includingLatte: true)
+		guard isSQL || isGo || php != nil else { return nil }
 		return { [weak self] offset, rope in
 			guard let self, rope.byteCount <= 1 << 19 || !isSQL, let schema = await openSchema() else { return nil }
 			let query = php?.query(phpDatabase), dialect = target.dialect
 			let name = await Task.detached(priority: .userInitiated) { () -> SQLCompletion.SchemaName? in
 				if let query { return query.schemaName(at: offset, in: rope, dialect: dialect) }
+				if isGo {
+					guard let statement = EmbeddedSQL.at(offset, inGo: rope.allBytes) else { return nil }
+					return SQLCompletion.schemaName(in: statement.sql, at: offset - statement.range.lowerBound, dialect: dialect)
+				}
 				return SQLCompletion.schemaName(in: rope.allBytes, at: offset, dialect: dialect)
 			}.value
 			return await name?.find(in: schema.tables, columns: schema.columns)
@@ -123,14 +128,15 @@ extension Project {
 		var more: [String: [SchemaColumn]] = [:]
 		if table.isView { more[table.displayName] = await (try? session.columns(of: table)) ?? [] }
 		let search = PHPSchemaUsages(of: table, column: column, in: structures, tables: tables, more: more, dialect: target.dialect)
-		let (code, sql) = await withCheckedContinuation { done in indexer.filesNamingTables { done.resume(returning: ($0, $1)) } }
+		let (code, others) = await withCheckedContinuation { done in indexer.filesNamingTables { done.resume(returning: ($0, $1)) } }
 		let query = PHPContext(indexer: indexer, paths: paths, url: url).query()
 		return await Task.detached(priority: .userInitiated) {
 			let texts = PHPTexts(query)
 			var found = search.places(in: code, index: query.index, unsaved: { query.open[$0]?.allBytes }, read: { texts.stored($0)?.allBytes })
-			for file in sql {
+			for file in others {
 				guard let text = texts.stored(file) else { continue }
-				found += search.places(inSQL: text.string).map { .init(path: file, range: Int32($0.lowerBound)..<Int32($0.upperBound)) }
+				let places = file.hasSuffix(".go") ? search.places(inGo: text.allBytes) : search.places(inSQL: text.string)
+				found += places.map { .init(path: file, range: Int32($0.lowerBound)..<Int32($0.upperBound)) }
 			}
 			var kept = texts
 			return query.targets(of: found, &kept)

@@ -23,9 +23,10 @@ extension EditorView {
 
 	/// Whether names of a database or keys of an array may go to the string at the place.
 	func isInNamedString(_ offset: Int) -> Bool {
-		guard let highlighter, language?.name == SyntaxLanguage.php.name else { return false }
+		guard let highlighter, let name = language?.name, [SyntaxLanguage.php.name, SyntaxLanguage.go.name].contains(name) else { return false }
 		let line = rope.line(containing: offset), start = rope.offset(ofLine: line)
 		let before = rope.bytes(in: start..<offset)
+		if name == SyntaxLanguage.go.name { return GoLexer.isInSQL(before[...], from: highlighter.state(atLine: line, in: rope)) }
 		return PHPLexer.isInSQL(before[...], from: highlighter.state(atLine: line, in: rope)) || PHPStringContext.isPossible(at: offset, before: before[...])
 	}
 

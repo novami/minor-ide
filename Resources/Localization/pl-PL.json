@@ -301,7 +301,7 @@
 		"fileExists": "„{name}” lub jego dziennik już istnieje. Wpisz inną nazwę albo użyj opcji Wybierz dla istniejącej bazy.",
 		"fileLabel": "Plik",
 		"fillValues": "Wartości dla instrukcji",
-		"fillValuesInfo": "Liczby i NULL są używane bez zmian, inne wartości jako tekst.\nCzęści z kodu PHP są wstawiane dokładnie tak, jak je zapisano.",
+		"fillValuesInfo": "Liczby i NULL są używane bez zmian, inne wartości jako tekst.\nCzęści z kodu są wstawiane dokładnie tak, jak je zapisano.",
 		"firstRows": {
 			"one": "Pierwszy {count} wiersz",
 			"few": "Pierwsze {count} wiersze",

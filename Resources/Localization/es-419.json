@@ -279,7 +279,7 @@
 		"fileExists": "“{name}” o su journal ya existe. Introduce otro nombre o usa Elegir para una base de datos existente.",
 		"fileLabel": "Archivo",
 		"fillValues": "Valores para la sentencia",
-		"fillValuesInfo": "Los números y NULL se usan tal cual, los demás valores como texto.\nLas partes del código PHP se insertan exactamente como se escriben.",
+		"fillValuesInfo": "Los números y NULL se usan tal cual, los demás valores como texto.\nLas partes del código se insertan exactamente como se escriben.",
 		"firstRows": {
 			"one": "Primera fila ({count})",
 			"other": "Primeras {count} filas"

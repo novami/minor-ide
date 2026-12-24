@@ -332,7 +332,7 @@ nonisolated extension L10n {
 			"fileExists": "“{name}” or its journal already exists. Enter another name, or use Choose for an existing database.",
 			"fileLabel": "File",
 			"fillValues": "Values for the Statement",
-			"fillValuesInfo": "Numbers and NULL are used as they are, other values as text.\nParts from the PHP code go in exactly as written.",
+			"fillValuesInfo": "Numbers and NULL are used as they are, other values as text.\nParts from the code go in exactly as written.",
 			"firstRows": {
 				"one": "First {count} row",
 				"other": "First {count} rows"

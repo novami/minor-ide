@@ -301,7 +301,7 @@
 		"fileExists": "„{name}“ nebo jeho žurnál už existuje. Zadejte jiný název, nebo existující databázi vyberte tlačítkem Vybrat.",
 		"fileLabel": "Soubor",
 		"fillValues": "Hodnoty pro příkaz",
-		"fillValuesInfo": "Čísla a NULL se použijí tak, jak jsou, ostatní hodnoty jako text.\nČásti z kódu PHP se vloží přesně podle zápisu.",
+		"fillValuesInfo": "Čísla a NULL se použijí tak, jak jsou, ostatní hodnoty jako text.\nČásti z kódu se vloží přesně podle zápisu.",
 		"firstRows": {
 			"few": "První {count} řádky",
 			"many": "Prvních {count} řádku",

@@ -84,7 +84,7 @@ nonisolated struct PHPReturnedRows {
 				return argument.flatMap(tree.constantText).map(PHPRowSource.init(table:))
 			case "query", "fetch", "fetchall":
 				// Else it may be an own method of that name.
-				if let statement = argument.flatMap({ PHPEmbeddedSQL.read($0, in: tree) }) { return PHPRowSource(statement: statement.sql) }
+				if let statement = argument.flatMap({ EmbeddedSQL.read($0, in: tree) }) { return PHPRowSource(statement: statement.sql) }
 			// The key may name a column, which only the database tells.
 			case "ref", "related": return nil
 			default: break

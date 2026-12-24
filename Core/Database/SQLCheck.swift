@@ -117,13 +117,13 @@ nonisolated struct SQLCheck {
 
 	// MARK: Tokens
 
-	private func isHole(_ token: SQLCompletion.Token) -> Bool { sql[token.range.lowerBound] == PHPEmbeddedSQL.hole }
+	private func isHole(_ token: SQLCompletion.Token) -> Bool { sql[token.range.lowerBound] == EmbeddedSQL.hole }
 
 	/// Whether a part of the name comes from the code.
 	private func touchesHole(_ token: SQLCompletion.Token) -> Bool {
-		token.range.lowerBound > 0 && sql[token.range.lowerBound - 1] == PHPEmbeddedSQL.hole
-			|| token.range.upperBound < sql.count && sql[token.range.upperBound] == PHPEmbeddedSQL.hole
-			|| token.name.utf8.contains(PHPEmbeddedSQL.hole)
+		token.range.lowerBound > 0 && sql[token.range.lowerBound - 1] == EmbeddedSQL.hole
+			|| token.range.upperBound < sql.count && sql[token.range.upperBound] == EmbeddedSQL.hole
+			|| token.name.utf8.contains(EmbeddedSQL.hole)
 	}
 
 	private func isNumber(_ token: SQLCompletion.Token) -> Bool { token.kind == .word && token.name.utf8.first?.isASCIIDigit == true }

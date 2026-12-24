@@ -40,11 +40,11 @@ nonisolated public struct PHPRowSource: Equatable, Sendable {
 			return depth == 0
 		}
 		guard tokens.first?.isWord(["select"]) == true else { return nil }
-		func isHole(_ token: SQLCompletion.Token) -> Bool { sql[token.range.lowerBound] == PHPEmbeddedSQL.hole }
+		func isHole(_ token: SQLCompletion.Token) -> Bool { sql[token.range.lowerBound] == EmbeddedSQL.hole }
 		/// A part of the name is known only when the program runs.
 		func isPartial(_ token: SQLCompletion.Token) -> Bool {
-			token.range.lowerBound > 0 && sql[token.range.lowerBound - 1] == PHPEmbeddedSQL.hole
-				|| token.range.upperBound < sql.count && sql[token.range.upperBound] == PHPEmbeddedSQL.hole
+			token.range.lowerBound > 0 && sql[token.range.lowerBound - 1] == EmbeddedSQL.hole
+				|| token.range.upperBound < sql.count && sql[token.range.upperBound] == EmbeddedSQL.hole
 		}
 		// The rows of a UNION have the columns of its first part.
 		let end = tokens.firstIndex { $0.isWord(["union", "except", "intersect"]) } ?? tokens.count
@@ -280,7 +280,7 @@ nonisolated extension PHPDefinition {
 			guard let key = key(first).map({ String($0.prefix { $0 != "." }) }) else { return nil }
 			return PHPRowSource(table: own?.tables.lazy.compactMap { database?.related(key, to: $0) }.first ?? key)
 		case "query", "fetch", "fetchall":
-			return PHPEmbeddedSQL.read(first, in: tree).flatMap { PHPRowSource(statement: $0.sql) } ?? own
+			return EmbeddedSQL.read(first, in: tree).flatMap { PHPRowSource(statement: $0.sql) } ?? own
 		case "select":
 			guard var own, let text = key(first) else { return own }
 			own.select(Array(text.utf8))
@@ -306,7 +306,7 @@ nonisolated extension PHPDefinition {
 	static func schemaName(at offset: Int, source: [UInt8], path: String, index: PHPIndex, database: PHPDatabase?, dialect: SQLStatements.Dialect,
 	                       bound: [String: [PHPIndex.Declaration]] = [:], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> SQLCompletion.SchemaName? {
 		let tree = PHPParser.parse(source)
-		if let statement = PHPEmbeddedSQL.at(offset, in: tree) {
+		if let statement = EmbeddedSQL.at(offset, in: tree) {
 			return SQLCompletion.schemaName(in: statement.sql, at: offset - statement.range.lowerBound, dialect: dialect)
 		}
 		guard let (found, token) = prepared(at: offset, tree: tree, path: path, index: index, database: database, bound: bound, unsaved: unsaved) else { return nil }

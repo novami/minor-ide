@@ -280,7 +280,7 @@
 		"fileExists": "« {name} » ou son journal existe déjà. Saisissez un autre nom, ou utilisez Choisir pour une base de données existante.",
 		"fileLabel": "Fichier",
 		"fillValues": "Valeurs pour l’instruction",
-		"fillValuesInfo": "Les nombres et NULL sont utilisés tels quels, les autres valeurs comme texte.\nLes parties issues du code PHP sont insérées exactement comme écrites.",
+		"fillValuesInfo": "Les nombres et NULL sont utilisés tels quels, les autres valeurs comme texte.\nLes parties issues du code sont insérées exactement comme écrites.",
 		"firstRows": {
 			"one": "{count} première ligne",
 			"other": "{count} premières lignes"

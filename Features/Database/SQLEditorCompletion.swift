@@ -104,6 +104,16 @@ extension Project {
 		}
 	}
 
+	/// Names and keywords in a statement of a Go file.
+	func goSQLCompletion(for doc: FileDocument) -> LocalCompletion? {
+		guard doc.text.language?.name == SyntaxLanguage.go.name else { return nil }
+		return { [weak self] offset, rope in
+			let found = await Task.detached(priority: .userInitiated) { EmbeddedSQL.at(offset, inGo: rope.bytes(in: 0..<rope.byteCount)) }.value
+			guard let self, let found else { return CompletionList(.null) }
+			return await proposals(for: found.text, caret: offset - found.range.lowerBound, escaping: found.quote)
+		}
+	}
+
 	private func redisProposals(for text: String, caret: Int, _ target: DatabaseTarget) async -> CompletionList {
 		var keys: [SchemaTable] = []
 		if let session = databases.openSession(for: target) { keys = await sqlSchema.tables(of: target, in: session) }
@@ -178,7 +188,7 @@ extension Project {
 	}
 
 	/// The names in the statements of a PHP file that the open connection does not know.
-	func unknownNames(in statements: [PHPEmbeddedSQL]) async -> [SQLCheck.Problem] {
+	func unknownNames(in statements: [EmbeddedSQL]) async -> [SQLCheck.Problem] {
 		await unknownNames(in: statements.map { ($0.range.lowerBound, $0.sql) })
 	}
 

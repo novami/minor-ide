@@ -1,6 +1,10 @@
-/// Go (spec: go.dev/ref/spec). Modes: block comment, raw string.
+/// Go (spec: go.dev/ref/spec). Modes: block comment, raw string, also with an SQL statement.
 nonisolated public struct GoLexer: Lexer {
-	enum Mode: UInt8 { case code = 0, blockComment, rawString }
+	enum Mode: UInt8 {
+		case code = 0, blockComment, rawString, rawSQL
+		/// A string with a statement that the line does not close, over with the line.
+		case openSQL
+	}
 
 	static let keywords = WordSet("""
 		break case chan const continue default defer else fallthrough for func go goto if import
@@ -15,11 +19,21 @@ nonisolated public struct GoLexer: Lexer {
 	public init() {}
 
 	public func openString(at state: LexState) -> OpenString? {
-		state.mode == Mode.rawString.rawValue ? .quoted(0x60) : nil
+		state.mode == Mode.rawString.rawValue || state.mode == Mode.rawSQL.rawValue ? .quoted(0x60) : nil
+	}
+
+	/// Whether the text after the line's part `before` continues a statement of a string.
+	static func isInSQL(_ before: ArraySlice<UInt8>, from state: LexState) -> Bool {
+		var state = state, tokens: [Token] = []
+		GoLexer().lex(before, state: &state, tokens: &tokens)
+		return state.mode == Mode.rawSQL.rawValue || state.mode == Mode.openSQL.rawValue
 	}
 
 	public func lex(_ line: ArraySlice<UInt8>, state: inout LexState, tokens: inout [Token]) {
 		var s = LineScanner(line)
+		if state.mode == Mode.openSQL.rawValue { state.mode = Mode.code.rawValue }
+		// The statement may begin on the line after the quote.
+		if state.mode == Mode.rawString.rawValue, EmbeddedSQL.begins(line) { state.mode = Mode.rawSQL.rawValue }
 		// Previous keyword: the name after "func" is a function, after "type" a type.
 		var after: UInt8 = 0 // 1 func, 2 type
 		while !s.atEnd {
@@ -34,7 +48,9 @@ nonisolated public struct GoLexer: Lexer {
 				while !s.atEnd && s.peek() != 0x60 { s.pos += 1 }
 				if !s.atEnd { s.pos += 1; state.mode = Mode.code.rawValue }
 				tokens.append(Token(start, s.pos - start, .string))
-			case .code:
+			case .rawSQL:
+				if SQLStringLexer.lex(&s, &tokens, closing: 0x60, isEscape: { _ in false }) { state.mode = Mode.code.rawValue }
+			case .code, .openSQL:
 				let start = s.pos
 				let b = s.peek()
 				if Bytes.isSpace(b) {
@@ -48,6 +64,13 @@ nonisolated public struct GoLexer: Lexer {
 					while !s.atEnd && !s.starts(with: "*/") { s.pos += 1 }
 					if !s.atEnd { s.pos += 2; state.mode = Mode.code.rawValue }
 					tokens.append(Token(start, s.pos - start, .comment))
+				} else if b == 0x22 || b == 0x60, SQLStringLexer.isStatement(line[(s.base + start + 1)...]) {
+					s.pos += 1
+					tokens.append(Token(start, 1, .string))
+					let isClosed = SQLStringLexer.lex(&s, &tokens, closing: b, isEscape: { _ in b == 0x22 })
+					if !isClosed { state.mode = b == 0x60 ? Mode.rawSQL.rawValue : Mode.openSQL.rawValue }
+					// Only the end of the line leaves it open.
+					if !isClosed { return }
 				} else if b == 0x22 || b == 0x27 { // " '
 					s.pos += 1
 					_ = s.scanQuoted(b, tokens: &tokens, from: start)

@@ -4,7 +4,7 @@ import XCTest
 /// SQL in strings of PHP.
 final class PHPEmbeddedSQLTests: XCTestCase {
 	private func found(_ code: String) -> [String] {
-		PHPEmbeddedSQL.all(in: PHPParser.parse(Array(("<?php " + code).utf8))).map { $0.text.replacingOccurrences(of: "\u{1}", with: "¤") }
+		EmbeddedSQL.all(in: PHPParser.parse(Array(("<?php " + code).utf8))).map { $0.text.replacingOccurrences(of: "\u{1}", with: "¤") }
 	}
 
 	func testStatements() {
@@ -25,12 +25,12 @@ final class PHPEmbeddedSQLTests: XCTestCase {
 
 	func testFillingIn() {
 		let source = Array("<?php q('SELECT * FROM a WHERE b = ? AND c = :name AND d = \\'?\\' ORDER BY ' . $order);".utf8)
-		guard let sql = PHPEmbeddedSQL.at(20, in: PHPParser.parse(source)) else { return XCTFail("nothing found") }
+		guard let sql = EmbeddedSQL.at(20, in: PHPParser.parse(source)) else { return XCTFail("nothing found") }
 		let blanks = sql.blanks(in: source, dialect: .mysql)
 		XCTAssertEqual(blanks.map(\.name), ["?", ":name", "$order"])
 		XCTAssertEqual(sql.filled(blanks, with: ["1", "O'Neil", "id"], dialect: .mysql), "SELECT * FROM a WHERE b = 1 AND c = 'O''Neil' AND d = '?' ORDER BY id")
 		let open = Array(#"<?php q("SELECT * FROM {$t} WHERE a = $id");"#.utf8)
-		guard let part = PHPEmbeddedSQL.at(12, in: PHPParser.parse(open)) else { return XCTFail("nothing found") }
+		guard let part = EmbeddedSQL.at(12, in: PHPParser.parse(open)) else { return XCTFail("nothing found") }
 		XCTAssertEqual(part.blanks(in: open, dialect: .mysql).map(\.name), ["$t", "$id"])
 		XCTAssertEqual(part.filled(part.blanks(in: open, dialect: .mysql), with: ["b", "2"], dialect: .mysql), "SELECT * FROM b WHERE a = 2")
 	}
@@ -39,7 +39,7 @@ final class PHPEmbeddedSQLTests: XCTestCase {
 	func testFilledIsWhatPHPSends() {
 		func filled(_ code: String, _ values: [String] = [], _ dialect: SQLStatements.Dialect = .mysql) -> String? {
 			let source = Array(("<?php q(" + code + ");").utf8)
-			return PHPEmbeddedSQL.all(in: PHPParser.parse(source)).first.map { $0.filled($0.blanks(in: source, dialect: dialect), with: values, dialect: dialect) }
+			return EmbeddedSQL.all(in: PHPParser.parse(source)).first.map { $0.filled($0.blanks(in: source, dialect: dialect), with: values, dialect: dialect) }
 		}
 		XCTAssertEqual(filled(#"'SELECT \'x\' FROM a WHERE b REGEXP \'\d\\\\\''"#), #"SELECT 'x' FROM a WHERE b REGEXP '\d\\'"#)
 		XCTAssertEqual(filled(#""SELECT \"a\" FROM b -- it's ?\nWHERE c = ?""#, ["1"]), "SELECT \"a\" FROM b -- it's ?\nWHERE c = 1")
@@ -51,7 +51,7 @@ final class PHPEmbeddedSQLTests: XCTestCase {
 	func testListOfValues() {
 		func filled(_ value: String) -> String? {
 			let source = Array("<?php q('SELECT a FROM b WHERE c IN (?)');".utf8)
-			return PHPEmbeddedSQL.all(in: PHPParser.parse(source)).first.map { $0.filled($0.blanks(in: source, dialect: .mysql), with: [value], dialect: .mysql) }
+			return EmbeddedSQL.all(in: PHPParser.parse(source)).first.map { $0.filled($0.blanks(in: source, dialect: .mysql), with: [value], dialect: .mysql) }
 		}
 		for (value, list) in [("1, 2", "1, 2"), ("(1,2)", "1, 2"), ("x, 'a, b', O", "'x', 'a, b', 'O'"), ("5", "5")] {
 			XCTAssertEqual(filled(value), "SELECT a FROM b WHERE c IN (\(list))", value)
@@ -61,7 +61,7 @@ final class PHPEmbeddedSQLTests: XCTestCase {
 	func testPartsAndNumbers() {
 		func filled(_ code: String, _ values: [String], _ dialect: SQLStatements.Dialect) -> String? {
 			let source = Array("<?php q('\(code)');".utf8)
-			return PHPEmbeddedSQL.all(in: PHPParser.parse(source)).first.map { $0.filled($0.blanks(in: source, dialect: dialect), with: values, dialect: dialect) }
+			return EmbeddedSQL.all(in: PHPParser.parse(source)).first.map { $0.filled($0.blanks(in: source, dialect: dialect), with: values, dialect: dialect) }
 		}
 		XCTAssertEqual(filled("SELECT * FROM ?name WHERE a = ? ORDER BY ?order", ["b", "007", "c DESC"], .mysql), "SELECT * FROM b WHERE a = '007' ORDER BY c DESC")
 		XCTAssertEqual(filled("SELECT a FROM b WHERE c = ? # it is ?\n AND d = ?", ["-1.5", "1e5"], .mysql), "SELECT a FROM b WHERE c = -1.5 # it is ?\n AND d = '1e5'")
@@ -290,7 +290,7 @@ final class PHPSQLServerTests: XCTestCase {
 		]
 		for (code, values, rows) in cases {
 			let source = Array(("<?php q(" + code + ");").utf8)
-			guard let statement = PHPEmbeddedSQL.all(in: PHPParser.parse(source)).first else {
+			guard let statement = EmbeddedSQL.all(in: PHPParser.parse(source)).first else {
 				XCTFail("not recognized: " + code)
 				continue
 			}

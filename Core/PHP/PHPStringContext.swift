@@ -1,7 +1,7 @@
 /// What the string at the caret of a PHP file may hold.
 nonisolated struct PHPStringContext: Sendable {
 	/// A statement, `caret` is the place in it.
-	var sql: (statement: PHPEmbeddedSQL, caret: Int)?
+	var sql: (statement: EmbeddedSQL, caret: Int)?
 	/// Known keys of the array that is read.
 	var keys: [String] = []
 	/// The name of a database table goes here.
@@ -31,7 +31,7 @@ nonisolated struct PHPStringContext: Sendable {
 	                 unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPStringContext? {
 		guard offset > 0, offset <= source.count else { return nil }
 		let whole = PHPParser.parse(source)
-		if let statement = PHPEmbeddedSQL.at(offset, in: whole) {
+		if let statement = EmbeddedSQL.at(offset, in: whole) {
 			return PHPStringContext(sql: (statement, offset - statement.range.lowerBound))
 		}
 		var start = offset, end = offset
