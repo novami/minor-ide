@@ -85,7 +85,7 @@ nonisolated public struct Profile: Equatable, Sendable {
 		var unit = 1e-8, summary = 0.0, file = 0, function = 0, called = 0, afterCalls = false
 		/// `(3) name`, the name only for the first time.
 		func reference(_ text: Substring, _ known: inout [Int: String]) -> Int {
-			guard let close = text.firstIndex(of: ")"), let id = Int(text.dropFirst()[..<close]) else { return 0 }
+			guard text.hasPrefix("("), let close = text.firstIndex(of: ")"), let id = Int(text.dropFirst()[..<close]) else { return 0 }
 			let name = text[text.index(after: close)...].drop { $0 == " " }
 			if !name.isEmpty { known[id] = String(name) }
 			return id
@@ -111,7 +111,7 @@ nonisolated public struct Profile: Equatable, Sendable {
 						afterCalls = false
 					} else {
 						costs[function, default: Cost()].own += numbers.1
-						if costs[function]?.line == 0 { costs[function]?.line = Int(numbers.0) }
+						if costs[function]?.line == 0 { costs[function]?.line = Int(min(numbers.0, 1e9)) }
 						costs[function]?.file = file
 						costs[function]?.calls += 1
 					}

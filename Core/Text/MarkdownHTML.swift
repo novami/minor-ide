@@ -261,7 +261,7 @@ nonisolated public struct MarkdownHTML {
 			return keep("<img alt=\"\(match[1])\" src=\"\(Self.escaped(source))\">")
 		}
 		out = replace(out, "[", Pattern.link) { match in
-			keep(link(plain(match[2]), text: "\u{E004}").components(separatedBy: "\u{E004}")[0]) + match[1] + keep("</a>")
+			keep(opening(plain(match[2]))) + match[1] + keep("</a>")
 		}
 		out = replace(out, ":", Pattern.web) { keep(link(plain($0[0]), text: $0[0])) }
 		for (sign, pattern, tag) in [("*", Pattern.strong, "strong"), ("_", Pattern.strong, "strong"), ("*", Pattern.emphasis, "em"),
@@ -273,10 +273,12 @@ nonisolated public struct MarkdownHTML {
 		return out
 	}
 
-	private func link(_ target: String, text: String) -> String {
+	private func link(_ target: String, text: String) -> String { opening(target) + text + "</a>" }
+
+	private func opening(_ target: String) -> String {
 		let scheme = target.prefixMatch(of: #/([A-Za-z][A-Za-z0-9+.\-]*):/#)?.1.lowercased()
-		guard scheme == nil || ["http", "https", "mailto"].contains(scheme) else { return "<a>" + text + "</a>" }
-		return "<a href=\"" + Self.escaped(target) + "\">" + text + "</a>"
+		guard scheme == nil || ["http", "https", "mailto"].contains(scheme) else { return "<a>" }
+		return "<a href=\"" + Self.escaped(target) + "\">"
 	}
 
 	static func escaped(_ text: some StringProtocol) -> String {

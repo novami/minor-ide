@@ -1663,6 +1663,8 @@
 		"checksPassed": "kontroly prošly",
 		"checksRunning": "kontroly běží",
 		"draft": "koncept",
+		"forkDetail": "Projekt je důvěryhodný, takže testy, PHPStan, golangci-lint a další nástroje spustí to, co tato větev obsahuje.\nNejdřív si projděte její změny.",
+		"forkQuestion": "Přepnout na kód z forku uživatele {author}?",
 		"loading": "Načítám pull requesty…",
 		"new": "Nový pull request",
 		"noGitHub": "Remote origin není repozitář na GitHubu, nebo není vybraná žádná větev.",

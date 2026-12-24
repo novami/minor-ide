@@ -5,7 +5,7 @@ final class GitHubToolTests: XCTestCase {
 	func testReadsPullRequests() throws {
 		let json = #"""
 		[{"number":1,"title":"A","body":"b","author":{"login":"ann"},"headRefName":"x","baseRefName":"main","isDraft":true,"updatedAt":"2026-01-01T10:00:00Z","url":"javascript:x","statusCheckRollup":[]},
-		 {"number":2,"title":"B","author":{"login":"bob"},"headRefName":"y","baseRefName":"main","updatedAt":"2026-01-02T10:00:00Z","url":"https://github.com/o/r/pull/2",
+		 {"number":2,"title":"B","author":{"login":"bob"},"headRefName":"y","baseRefName":"main","isCrossRepository":false,"updatedAt":"2026-01-02T10:00:00Z","url":"https://github.com/o/r/pull/2",
 		  "statusCheckRollup":[{"name":"t","conclusion":"FAILURE","startedAt":"2026-01-01T10:00:00Z"},{"name":"t","conclusion":"SUCCESS","startedAt":"2026-01-01T11:00:00Z"},{"context":"c","state":"SUCCESS"}]},
 		 {"title":"no number"}]
 		"""#
@@ -13,6 +13,8 @@ final class GitHubToolTests: XCTestCase {
 		let found = try XCTUnwrap(GitHubTool.pullRequests(Data(json.utf8)))
 		XCTAssertEqual(found.map(\.number), [2, 1])
 		XCTAssertEqual(found.map(\.checks), [.passed, .none])
+		// What `gh` does not tell counts as a fork.
+		XCTAssertEqual(found.map(\.isFromFork), [false, true])
 		XCTAssertEqual(found.map { $0.url?.absoluteString }, ["https://github.com/o/r/pull/2", nil])
 	}
 

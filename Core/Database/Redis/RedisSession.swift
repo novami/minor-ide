@@ -15,7 +15,7 @@ nonisolated public final class RedisSession: DatabaseSession {
 	private let socket: ServerSocket
 	private let queue: SessionQueue
 	private let database: Int
-	private let state = OSAllocatedUnfairLock(initialState: (inTransaction: false, hasMoreKeys: false))
+	private let state = OSAllocatedUnfairLock(initialState: (inTransaction: false, hasMoreKeys: false, hasSelected: false))
 
 	private init(socket: ServerSocket, database: Int, writable: Bool) {
 		(self.socket, self.database, isWritable) = (socket, database, writable)
@@ -38,9 +38,10 @@ nonisolated public final class RedisSession: DatabaseSession {
 			let socket = try await connect(options)
 			do {
 				try await socket.withDeadline {
-					if !options.password.isEmpty {
+					// A user without a password is asked for too, the server would otherwise let in the default one.
+					if !options.password.isEmpty || !options.user.isEmpty {
 						let user = options.user.isEmpty ? [] : [options.user]
-						try await check(socket, ["AUTH"] + user + [options.password])
+						try await check(socket, ["AUTH"] + user + [options.password], needsPassword: options.password.isEmpty)
 					}
 					// Also asks a server without TLS or a password whether it is Redis at all.
 					try await check(socket, ["SELECT", String(database)])
@@ -75,10 +76,10 @@ nonisolated public final class RedisSession: DatabaseSession {
 		}
 	}
 
-	private static func check(_ socket: ServerSocket, _ command: [String]) async throws {
+	private static func check(_ socket: ServerSocket, _ command: [String], needsPassword: Bool = false) async throws {
 		try await socket.send(RedisReply.encoded(command.map { Array($0.utf8) }))
 		guard case .error(let message) = try await read(socket) else { return }
-		throw DatabaseError(message.hasPrefix("NOAUTH") ? Strings.database.passwordRequired : message)
+		throw DatabaseError(message.hasPrefix("NOAUTH") || needsPassword && message.hasPrefix("WRONGPASS") ? Strings.database.passwordRequired : message)
 	}
 
 	// MARK: Protocol
@@ -90,7 +91,8 @@ nonisolated public final class RedisSession: DatabaseSession {
 
 	private static func read(_ socket: ServerSocket, depth: Int, _ budget: inout Int) async throws -> RedisReply {
 		let line = try await socket.readLine(limit: maxLine)
-		budget -= line.count + 3
+		// With the memory an item takes, a server could otherwise send millions of empty ones.
+		budget -= line.count + 32
 		guard let type = line.first, depth < maxDepth, budget > 0 else { throw ProtocolViolation() }
 		let rest = String(decoding: line.dropFirst(), as: UTF8.self)
 		switch type {
@@ -218,31 +220,33 @@ nonisolated public final class RedisSession: DatabaseSession {
 		}
 		let list = commands
 		return try await queue.perform(since: queue.generation) { [self] in
-			var result = QueryResult(), hasSelected = false
+			var result = QueryResult()
 			for arguments in list {
 				guard !queue.isCancelled else { throw CancellationError() }
 				let name = RedisCommand.name(arguments), reply = try await ask([arguments])[0]
 				// A failed EXEC ends the transaction too.
 				if ["EXEC", "DISCARD"].contains(name) { state.withLock { $0.inTransaction = false } }
 				if case .error(let message) = reply {
-					if hasSelected { try await selectOwn() }
+					try await selectOwn()
 					throw RedisServerError(message: message)
 				}
 				let wrote = result.wrote || !RedisCommand.isReadOnly(arguments)
 				result = reply.table(for: arguments, limit: limit)
 				result.wrote = wrote
-				if name == "SELECT" { hasSelected = true }
+				if name == "SELECT" { state.withLock { $0.hasSelected = true } }
 				if name == "MULTI" { state.withLock { $0.inTransaction = true } }
 			}
 			result.inTransaction = state.withLock { $0.inTransaction }
-			if hasSelected { try await selectOwn() }
+			try await selectOwn()
 			return result
 		}
 	}
 
-	/// The next commands and the list of keys belong to the database of the connection.
+	/// The next commands and the list of keys belong to the database of the connection. A `SELECT` in a
+	/// transaction counts only once that ends, maybe in a later run.
 	private func selectOwn() async throws {
-		guard !state.withLock({ $0.inTransaction }) else { return }
+		guard state.withLock({ $0.hasSelected && !$0.inTransaction }) else { return }
 		_ = try await ask([Self.words("SELECT \(database)")])
+		state.withLock { $0.hasSelected = false }
 	}
 }

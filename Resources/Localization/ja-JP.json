@@ -1540,6 +1540,8 @@
 		"checksPassed": "チェック成功",
 		"checksRunning": "チェック実行中",
 		"draft": "ドラフト",
+		"forkDetail": "このプロジェクトは信頼済みのため、テスト、PHPStan、golangci-lint などのツールがこのブランチの内容を実行します。\n先に変更内容を確認してください。",
+		"forkQuestion": "{author} のフォークのコードをチェックアウトしますか？",
 		"loading": "プルリクエストを読み込み中…",
 		"new": "新規プルリクエスト",
 		"noGitHub": "リモートoriginがGitHubのリポジトリではないか、ブランチがチェックアウトされていません。",

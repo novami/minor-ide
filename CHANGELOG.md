@@ -18,7 +18,7 @@ All notable changes are listed here.
 - View › Markdown Preview shows a Markdown file as a page beside the editor and follows the writing. Nothing in the page runs or loads from the web.
 - Edit › Paste from History… (⇧⌘V) offers the texts copied since the start of the application. They stay in memory only.
 - File › Scratch Files keeps files to try something in outside of projects. PHP and Go ones run with the tools of the project in front.
-- Git › Pull Requests… lists the open pull requests of a GitHub repository with their description, changes and checks, switches to the branch of one and opens the page for a new one. It uses the `gh` tool with its sign-in.
+- Git › Pull Requests… lists the open pull requests of a GitHub repository with their description, changes and checks, switches to the branch of one and opens the page for a new one. It uses the `gh` tool with its sign-in. Code from a fork is checked out only after a question, as the tools of a trusted project run it.
 - Git › Worktrees… lists the working copies of the repository, opens one as a project, adds and removes them.
 - Run › Profile File runs a PHP file under Xdebug, or the tests and benchmarks of a Go package, and lists the functions by the time they took. A double click opens one.
 - YAML and JSON files are checked as they are written: syntax, repeated keys and tabs. Compose files, GitHub workflows and actions and composer.json also for misspelled and missing keys and wrong values. Other files use the JSON Schema they name in the project.

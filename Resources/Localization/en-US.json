@@ -1659,6 +1659,8 @@
 		"checksPassed": "checks passed",
 		"checksRunning": "checks running",
 		"draft": "draft",
+		"forkDetail": "The project is trusted, so tests, PHPStan, golangci-lint and other tools will run what this branch contains.\nLook through its changes first.",
+		"forkQuestion": "Check out code from the fork of {author}?",
 		"loading": "Loading pull requests…",
 		"new": "New Pull Request",
 		"noGitHub": "The remote origin is not a repository on GitHub, or no branch is checked out.",

@@ -1582,6 +1582,8 @@
 		"checksPassed": "contrôles réussis",
 		"checksRunning": "contrôles en cours",
 		"draft": "brouillon",
+		"forkDetail": "Le projet est approuvé, donc les tests, PHPStan, golangci-lint et d’autres outils exécuteront ce que contient cette branche.\nExaminez d’abord ses modifications.",
+		"forkQuestion": "Basculer sur le code du fork de {author} ?",
 		"loading": "Chargement des pull requests…",
 		"new": "Nouvelle pull request",
 		"noGitHub": "Le dépôt distant origin n’est pas sur GitHub, ou aucune branche n’est active.",

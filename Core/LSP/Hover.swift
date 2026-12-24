@@ -141,7 +141,7 @@ nonisolated public struct SignatureHelp: Sendable, Equatable {
 		for p in json["parameters"]?.arrayValue ?? [] {
 			var range: Range<Int>?
 			if let offsets = p["label"]?.arrayValue, offsets.count == 2,
-			   let a = offsets[0].doubleValue.map({ Int($0) }), let b = offsets[1].doubleValue.map({ Int($0) }),
+			   let a = offsets[0].doubleValue.flatMap({ Int(exactly: $0) }), let b = offsets[1].doubleValue.flatMap({ Int(exactly: $0) }),
 			   0 <= a, a <= b, b <= utf16.count {
 				range = a..<b
 			} else if let name = p["label"]?.stringValue, !name.isEmpty {

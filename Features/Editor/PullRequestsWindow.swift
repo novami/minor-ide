@@ -92,12 +92,17 @@ final class PullRequestsWindow: ListDetailWindow {
 	}
 
 	@objc private func checkOut(_ sender: Any?) {
-		guard let selected, prepare?() ?? true else { return }
+		guard let selected else { return }
 		let root = root
 		checkOutButton.isEnabled = false
 		Task {
 			defer { checkOutButton.isEnabled = self.selected != nil }
-			guard case .success(let tool) = await tool() else { return }
+			// The project stays trusted, and its tools run what the branch brings.
+			if selected.isFromFork {
+				guard await RemoteFiles.ask(Strings.pullRequests.forkQuestion(author: selected.author), detail: Strings.pullRequests.forkDetail,
+				                            button: Strings.pullRequests.checkOut, over: window) else { return }
+			}
+			guard prepare?() ?? true, case .success(let tool) = await tool() else { return }
 			let result = await Task.detached(priority: .userInitiated) { tool.checkOut(selected.number, in: root) }.value
 			if case .failure(let failure) = result { show(Self.message(failure)) }
 			onChange?()
