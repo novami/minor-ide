@@ -75,8 +75,12 @@ final class WorkspaceWindowTests: XCTestCase {
 	func testDraggingMovesATab() throws {
 		let files = (0..<3).map { _ in tab() }
 		shell.select(files[0])
-		shell.window.setContentSize(NSSize(width: 1000, height: 600)) // two of the long names in a row
+		shell.window.setContentSize(NSSize(width: 1000, height: 600))
 		shell.tabStrip.reload()
+		shell.window.layoutIfNeeded()
+		// Two tabs in a row, whatever the language of their names and the saved widths of the panels are.
+		let width = try XCTUnwrap(shell.tabStrip.subviews.first { $0.menu != nil }).frame.width
+		shell.window.setContentSize(NSSize(width: 1000 - shell.tabStrip.frame.width + 2.5 * width, height: 600))
 		shell.window.layoutIfNeeded()
 		let order = { self.shell.tabs.map { tab in files.firstIndex { $0 === tab } } }
 		let before = order()
