@@ -113,7 +113,7 @@ final class ProblemsPanel: ResultsPanel {
 			let f = file(url)
 			for problem in found.problems {
 				let start = Position(line: problem.line - 1, character: 0)
-				f.problems.append(ProblemItem(f, severity: analysis.tool.severity, message: problem.message, source: analysis.tool.source, line: problem.line,
+				f.problems.append(ProblemItem(f, severity: analysis.tool.severity(of: problem), message: problem.message, source: analysis.tool.source, line: problem.line,
 				                              column: 1, range: nil, lspRange: LSPRange(start: start, end: start)))
 			}
 		} }
@@ -132,6 +132,14 @@ final class ProblemsPanel: ResultsPanel {
 	private func isChecked(_ doc: FileDocument) -> Bool {
 		guard let url = doc.url, doc.text.checksSyntax, !doc.text.views.isEmpty else { return false }
 		return project.contains(url)
+	}
+
+	private static func words(_ tool: AnalysisTool) -> (running: String, notFound: String, noResult: String, failed: (String) -> String) {
+		switch tool.source {
+		case GolangciLint.source: (Strings.golangci.analyzing, Strings.golangci.notFound, Strings.golangci.noResult, { Strings.golangci.failed(message: $0) })
+		case ComposerCheck.source: (Strings.composer.checking, Strings.run.notFound(tool: "composer"), Strings.composer.noResult, { Strings.composer.failed(message: $0) })
+		default: (Strings.phpstan.analyzing, Strings.phpstan.notFound, Strings.phpstan.noResult, { Strings.phpstan.failed(message: $0) })
+		}
 	}
 
 	private func updateStatus() {
@@ -158,15 +166,15 @@ final class ProblemsPanel: ResultsPanel {
 		}
 		status.toolTip = nil
 		for analysis in project.analyses {
-			let isPHP = analysis === project.phpstan
+			let words = Self.words(analysis.tool)
 			switch analysis.status {
 			case .idle: break
-			case .running: status.stringValue = (isPHP ? Strings.phpstan.analyzing : Strings.golangci.analyzing) + " " + (all.isEmpty ? "" : status.stringValue)
-			case .notFound: status.stringValue = isPHP ? Strings.phpstan.notFound : Strings.golangci.notFound
-			case .noResult: status.stringValue = isPHP ? Strings.phpstan.noResult : Strings.golangci.noResult
+			case .running: status.stringValue = words.running + " " + (all.isEmpty ? "" : status.stringValue)
+			case .notFound: status.stringValue = words.notFound
+			case .noResult: status.stringValue = words.noResult
 			case .failed(let said):
 				let message = said.split(whereSeparator: \.isNewline).joined(separator: " ")
-				status.stringValue = isPHP ? Strings.phpstan.failed(message: message) : Strings.golangci.failed(message: message)
+				status.stringValue = words.failed(message)
 				status.toolTip = said
 			}
 		}

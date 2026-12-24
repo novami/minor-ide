@@ -33,8 +33,10 @@ All notable changes are listed here.
 - The description of a function, class or method built into PHP links to its page of the official manual.
 - Call Hierarchy and Type Hierarchy also work in Go: who calls a function and what it calls, which interfaces a type satisfies and which types satisfy an interface.
 - Tests, coverage and golangci-lint also find Go modules in folders of the project (`backend/go.mod`), not only in its root, and all modules of `go.work`.
+- Run › Composer › Check Packages reports packages with known vulnerabilities, abandoned ones and newer versions in the Problems section, at the line of `composer.json` that requires them.
 - Fixed: Test coverage with PHPUnit also works when `phpunit.xml` does not list the source files, `src` and `app` are measured then.
 - Fixed: The summary of a test run separates the number of failed tests from the coverage.
+- Fixed: A long text in the Problems section stays on one line.
 
 ## 0.17.0 - 2026-12-24
 

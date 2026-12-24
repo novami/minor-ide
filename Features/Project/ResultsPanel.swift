@@ -146,6 +146,10 @@ class ResultsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
 		text.append(NSAttributedString(string: detail, attributes: [
 			.font: MinorMetrics.list.font, .foregroundColor: NSColor.secondaryLabelColor,
 		]))
+		// The text brings its own way of breaking lines, the one of the field does not count.
+		let style = NSMutableParagraphStyle()
+		style.lineBreakMode = .byTruncatingTail
+		text.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: text.length))
 		return text
 	}
 

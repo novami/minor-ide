@@ -32,7 +32,7 @@ import AppKit
 //        MINORIDE_QUICKOPEN=<query> with --snapshot <png> <folder> prints Open Quickly's rows and frame
 //        MINORIDE_QUICKOPEN_DARK=0|1 chooses its appearance
 //        MINORIDE_QUICKOPEN_MODE=symbols|actions|everything uses Go to Symbol or Find Action instead
-//        MINORIDE_PANEL=problems|outline|hierarchy|calls|usages with --snapshot <png> <folder> and MINORIDE_OPEN shows
+//        MINORIDE_PANEL=problems|composer|outline|hierarchy|calls|usages with --snapshot <png> <folder> and MINORIDE_OPEN shows
 //        that section for the file
 //        MINORIDE_RUN=1 with --snapshot <png> <folder> saves the sheet with the folder's run configurations, for each
 //        of them, and runs the first one, =coverage runs the tests with coverage and saves the window,
@@ -755,10 +755,11 @@ extension AppDelegate {
 			}
 			if let section = ProcessInfo.processInfo.environment["MINORIDE_PANEL"], let doc = documents.last, let project = doc.project {
 				NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
-				// Go asks gopls, which only a trusted project starts. It is trusted for this run only.
+				// Go asks gopls, which only a trusted project starts, as it does Composer. It is trusted for this run only.
 				let isGo = doc.url?.pathExtension == "go"
-				if isGo { try? project.setTrusted(true) }
-				defer { if isGo { try? project.setTrusted(false) } }
+				let isTrusted = isGo || section == "composer"
+				if isTrusted { try? project.setTrusted(true) }
+				defer { if isTrusted { try? project.setTrusted(false) } }
 				let deadline = Date().addingTimeInterval(20)
 				while isGo, project.languageServers.endpoint(for: doc.focusedPane.document)?.server.isRunning != true, Date() < deadline {
 					RunLoop.main.run(until: Date().addingTimeInterval(0.1))
@@ -768,6 +769,12 @@ extension AppDelegate {
 				let caret = ProcessInfo.processInfo.environment["MINORIDE_CARET"].flatMap(Int.init) ?? 0
 				switch section {
 				case "problems": doc.showProblems(nil)
+				case "composer":
+					doc.checkComposerPackages(nil)
+					let deadline = Date().addingTimeInterval(40)
+					while project.composerCheck.isRunning, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+					RunLoop.main.run(until: Date().addingTimeInterval(1))
+					for row in project.problems.rowsForSnapshot { print("  ", row) }
 				case "outline": doc.showOutline(nil)
 				case "hierarchy":
 					doc.editor.reveal(caret..<caret)

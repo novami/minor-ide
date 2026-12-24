@@ -160,6 +160,8 @@ final class ComposerMenu: NSMenu, NSMenuDelegate {
 		removeAllItems()
 		item("composer install", #selector(DocumentWindow.runComposerInstall(_:)))
 		item("composer update", #selector(DocumentWindow.runComposerUpdate(_:)))
+		addItem(.separator())
+		item(Strings.composer.check, #selector(DocumentWindow.checkComposerPackages(_:)))
 		let window = NSApp.target(forAction: #selector(DocumentWindow.runComposerInstall(_:))) as? DocumentWindow
 		guard let project = window?.project, project.isTrusted else { return }
 		let scripts = ProjectRun.composerScripts(project.url)

@@ -257,7 +257,7 @@
 		},
 		"checks": {
 			"title": "Comprobaciones del código",
-			"p1": "En PHP se señalan clases, funciones, métodos y propiedades desconocidos, un número incorrecto de argumentos, variables que nadie lee y miembros privados sin usar. Lo que no es seguro no se señala. En Go gopls señala los problemas, y también golangci-lint en un proyecto con su configuración, <b>Código › Analizar el proyecto con golangci-lint</b> revisa todo el proyecto. En YAML y JSON se comprueba la sintaxis, en los archivos Compose, GitHub Actions y composer.json también las claves y los valores."
+			"p1": "En PHP se señalan clases, funciones, métodos y propiedades desconocidos, un número incorrecto de argumentos, variables que nadie lee y miembros privados sin usar. Lo que no es seguro no se señala. En Go gopls señala los problemas, y también golangci-lint en un proyecto con su configuración, <b>Código › Analizar el proyecto con golangci-lint</b> revisa todo el proyecto. En YAML y JSON se comprueba la sintaxis, en los archivos Compose, GitHub Actions y composer.json también las claves y los valores. <b>Ejecutar › Composer › Comprobar paquetes</b> muestra qué paquetes de composer.json tienen una vulnerabilidad conocida, una versión más nueva o ya no tienen mantenimiento."
 		},
 		"types": {
 			"title": "Tipos y servicios en PHP",

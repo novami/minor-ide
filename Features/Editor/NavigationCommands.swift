@@ -133,6 +133,11 @@ extension DocumentWindow {
 		if let analysis = project?.golangci { toggle(analysis, sender) }
 	}
 
+	/// Run › Composer › Check Packages.
+	@objc func checkComposerPackages(_ sender: Any?) {
+		if let analysis = project?.composerCheck { toggle(analysis, sender) }
+	}
+
 	private func toggle(_ analysis: ToolAnalysis, _ sender: Any?) {
 		if analysis.isRunning { return analysis.stop() }
 		showProblems(sender)
@@ -234,6 +239,10 @@ extension DocumentWindow {
 			let running = project?.golangci.isRunning == true
 			item.title = running ? Strings.golangci.stopAnalysis : Strings.golangci.analyzeProject
 			return running || project?.golangci.canAnalyse == true
+		case #selector(checkComposerPackages(_:)):
+			let running = project?.composerCheck.isRunning == true
+			item.title = running ? Strings.composer.stopCheck : Strings.composer.check
+			return running || project?.composerCheck.canAnalyse == true
 		case #selector(navigateForward(_:)): return project?.jumps.canGoForward ?? false
 		case #selector(showRecentFiles(_:)): return project != nil
 		case #selector(showLocalHistory(_:)):

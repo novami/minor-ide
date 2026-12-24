@@ -1395,7 +1395,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Las pruebas se ejecutan y depuran con una flecha junto al código, una por una o solo las fallidas.\nPHP se revisa en busca de métodos desconocidos, argumentos incorrectos y código sin usar.\nEl SQL dentro de cadenas de PHP se colorea, se completa y se puede ejecutar.\nLos servicios de Nette tienen su lista y llevan a su definición.\nLas pull requests de GitHub y los worktrees están en el menú Git.\nSe suma Redis, y las bases de datos en contenedores de Docker se conectan sin publicar su puerto.",
+		"notes": "Las pruebas se ejecutan y depuran con una flecha junto al código, una por una o solo las fallidas.\nPHP se revisa en busca de métodos desconocidos, argumentos incorrectos y código sin usar.\nEl SQL dentro de cadenas de PHP se colorea, se completa y se puede ejecutar.\nLos servicios de Nette tienen su lista, y los paquetes de Composer se revisan en busca de vulnerabilidades conocidas y versiones nuevas.\nLas pull requests de GitHub y los worktrees están en el menú Git.\nSe suma Redis, y las bases de datos en contenedores de Docker se conectan sin publicar su puerto.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",
@@ -1574,6 +1574,18 @@
 		"noResult": "golangci-lint no terminó.",
 		"notFound": "No se encontró golangci-lint. Instálalo, por ejemplo con brew install golangci-lint.",
 		"stopAnalysis": "Detener el análisis de golangci-lint"
+	},
+	"composer": {
+		"abandoned": "{package} ya no tiene mantenimiento.",
+		"check": "Comprobar paquetes",
+		"checking": "Composer está comprobando los paquetes…",
+		"failed": "Composer no pudo comprobar los paquetes: {message}",
+		"indirect": "{package} (requerido por otro paquete)",
+		"noResult": "La comprobación de paquetes no terminó.",
+		"outdated": "{package} {version} se puede actualizar a {latest}.",
+		"replaced": "{package} ya no tiene mantenimiento, lo reemplaza {replacement}.",
+		"stopCheck": "Detener la comprobación de paquetes",
+		"vulnerable": "{package} tiene una vulnerabilidad conocida: {title}"
 	},
 	"pullRequests": {
 		"checkOut": "Cambiar a la rama",

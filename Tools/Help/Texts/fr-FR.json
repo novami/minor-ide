@@ -257,7 +257,7 @@
 		},
 		"checks": {
 			"title": "Contrôles du code",
-			"p1": "En PHP sont signalés les classes, fonctions, méthodes et propriétés inconnues, un mauvais nombre d’arguments, les variables que personne ne lit et les membres privés inutilisés. Ce qui n’est pas certain n’est pas signalé. En Go, gopls signale les problèmes, ainsi que golangci-lint dans un projet qui a sa configuration, <b>Code › Analyser le projet avec golangci-lint</b> contrôle tout le projet. La syntaxe de YAML et JSON est contrôlée, et pour les fichiers Compose, GitHub Actions et composer.json aussi les clés et les valeurs."
+			"p1": "En PHP sont signalés les classes, fonctions, méthodes et propriétés inconnues, un mauvais nombre d’arguments, les variables que personne ne lit et les membres privés inutilisés. Ce qui n’est pas certain n’est pas signalé. En Go, gopls signale les problèmes, ainsi que golangci-lint dans un projet qui a sa configuration, <b>Code › Analyser le projet avec golangci-lint</b> contrôle tout le projet. La syntaxe de YAML et JSON est contrôlée, et pour les fichiers Compose, GitHub Actions et composer.json aussi les clés et les valeurs. <b>Exécuter › Composer › Vérifier les paquets</b> montre quels paquets de composer.json ont une vulnérabilité connue, une version plus récente ou ne sont plus maintenus."
 		},
 		"types": {
 			"title": "Types et services en PHP",

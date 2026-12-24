@@ -257,7 +257,7 @@
 		},
 		"checks": {
 			"title": "Kontroly kódu",
-			"p1": "V PHP se hlásí neznámé třídy, funkce, metody a vlastnosti, špatný počet argumentů, proměnné, které nikdo nečte, a nepoužité privátní členy. Co není jisté, zůstane bez hlášení. V Go hlásí problémy gopls, v projektu s konfigurací i golangci-lint, celý projekt zkontroluje <b>Kód › Analyzovat projekt pomocí golangci-lint</b>. U YAML a JSON se kontroluje zápis, u souborů Compose, GitHub Actions a composer.json i klíče a hodnoty."
+			"p1": "V PHP se hlásí neznámé třídy, funkce, metody a vlastnosti, špatný počet argumentů, proměnné, které nikdo nečte, a nepoužité privátní členy. Co není jisté, zůstane bez hlášení. V Go hlásí problémy gopls, v projektu s konfigurací i golangci-lint, celý projekt zkontroluje <b>Kód › Analyzovat projekt pomocí golangci-lint</b>. U YAML a JSON se kontroluje zápis, u souborů Compose, GitHub Actions a composer.json i klíče a hodnoty. <b>Spustit › Composer › Zkontrolovat balíčky</b> ukáže, které balíčky v composer.json mají známou bezpečnostní chybu, novější verzi nebo už je nikdo neudržuje."
 		},
 		"types": {
 			"title": "Typy a služby v PHP",
