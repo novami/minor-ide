@@ -808,7 +808,7 @@ extension AppDelegate {
 			// =value the one for a new value in the debugger, =templates the code templates, =template types MINORIDE_TYPE at the end and
 			// presses Return, =delete the Safe Delete and =inline the Inline Method dialog for the name at MINORIDE_CARET=<byte>, =constant, =property
 			// and =parameter the one for the expression at MINORIDE_CARET=<from>-<to>. =sql connects the only database of the project,
-			// prints the problems and what is offered at MINORIDE_CARET=<byte>[,<byte>…] and runs the statement at the last one.
+			// prints the problems and what is offered (with MINORIDE_USAGES=1 also used) at MINORIDE_CARET=<byte>[,<byte>…] and runs the statement at the last one.
 			if let mode = ProcessInfo.processInfo.environment["MINORIDE_FORMAT"], let doc = documents.last {
 				let introduced: [String: Selector] = [
 					"constant": #selector(DocumentWindow.extractConstant(_:)), "property": #selector(DocumentWindow.extractProperty(_:)),
@@ -837,7 +837,7 @@ extension AppDelegate {
 						doc.editor.reveal(caret..<caret)
 						var done = false
 						Task {
-							let list = await doc.project?.phpCompletion(for: doc.document)?(caret, rope)
+							let list = await (doc.project?.phpCompletion(for: doc.document) ?? doc.project?.goSQLCompletion(for: doc.document))?(caret, rope)
 							print("offered at", caret, list?.items.prefix(8).map { $0.label + ($0.detail.map { " (\($0))" } ?? "") } ?? [], "named string", doc.editor.isInNamedString(caret))
 							print("described at", caret, await doc.project?.localHover(for: doc.document)?(caret, rope)?.blocks ?? [])
 							if let show = await doc.project?.schemaNavigation(for: doc.document)?(caret, rope) {
@@ -846,6 +846,15 @@ extension AppDelegate {
 								let outline = doc.shell.rightPanel.flatMap { all(NSOutlineView.self, in: $0).first }
 								let row = outline.flatMap { $0.view(atColumn: 0, row: max($0.selectedRow, 0), makeIfNecessary: true) as? NSTableCellView }
 								print("leads to", caret, outline?.selectedRow ?? -1, row?.textField?.stringValue ?? "")
+								if ProcessInfo.processInfo.environment["MINORIDE_USAGES"] != nil, let menu = outline?.menu {
+									menu.delegate?.menuNeedsUpdate?(menu)
+									if let item = menu.items.first(where: { $0.title == Strings.menu.findUsages }), let action = item.action {
+										NSApp.sendAction(action, to: item.target, from: item)
+										try? await Task.sleep(for: .seconds(1))
+									}
+									while doc.project?.usages.isSearching == true { try? await Task.sleep(for: .milliseconds(100)) }
+									print("used at", menu.items.map(\.title), doc.project?.usages.rowsForSnapshot ?? [])
+								}
 							}
 							done = true
 						}

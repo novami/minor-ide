@@ -18,6 +18,8 @@ nonisolated public struct PHPProposal: Equatable, Sendable {
 	/// A `use` line the name needs, and the byte offset it goes to.
 	public var importText: String?
 	public var importOffset: Int?
+	/// What a function or method of PHP does.
+	public var documentation: String?
 }
 
 nonisolated public struct PHPProposals: Sendable {
@@ -38,6 +40,7 @@ nonisolated public struct PHPProposals: Sendable {
 				"insertTextFormat": .number(item.isSnippet ? 2 : 1),
 			]
 			if let detail = item.detail { json["detail"] = .string(detail) }
+			if let documentation = item.documentation { json["documentation"] = .string(documentation) }
 			if let text = item.importText, let offset = item.importOffset {
 				let position = rope.position(ofByte: offset, encoding: .utf16).json
 				json["additionalTextEdits"] = [["range": ["start": position, "end": position], "newText": .string(text)]]
@@ -161,23 +164,24 @@ nonisolated private extension PHPDefinition {
 		var seen: Set<String> = []
 		var visited = Set(receiver.types.map { $0.symbol.name.lowercased() })
 		// Private members are visible in the class itself and the traits it uses.
-		var level = receiver.types.map { (symbol: $0.symbol, privates: isOwn && !receiver.isParent) }
+		var level = receiver.types.map { (symbol: $0.symbol, privates: isOwn && !receiver.isParent, isBuiltIn: PHPIndex.isBuiltIn($0.path)) }
 		while !level.isEmpty, visited.count <= Self.maxTypes {
 			var next: [(name: String, privates: Bool)] = []
 			for type in level {
 				for member in type.symbol.members {
 					if member.modifiers.contains(.private) && !type.privates { continue }
 					if member.modifiers.contains(.protected) && !isOwn { continue }
-					guard let item = proposal(member, of: type.symbol.name, isStatic: isStatic, isRelative: receiver.isRelative,
+					guard var item = proposal(member, of: type.symbol.name, isStatic: isStatic, isRelative: receiver.isRelative,
 					                          isParent: receiver.isParent, isVariable: isVariable, called: called),
 					      seen.insert(member.kind == .method ? item.label.lowercased() : item.label).inserted else { continue }
+					if type.isBuiltIn { item.documentation = PHPManual.description(of: member, in: type.symbol) }
 					result.items.append(item)
 				}
 				next += type.symbol.traits.map { ($0, type.privates) }
 				next += (type.symbol.extends + type.symbol.implements).map { ($0, false) }
 			}
 			level = next.filter { visited.insert($0.name.lowercased()).inserted }.flatMap { entry in
-				lookup([entry.name]).map { (symbol: $0.symbol, privates: entry.privates) }
+				lookup([entry.name]).map { (symbol: $0.symbol, privates: entry.privates, isBuiltIn: PHPIndex.isBuiltIn($0.path)) }
 			}
 		}
 		result.items.sort { $0.filterText.lowercased() < $1.filterText.lowercased() }
@@ -334,7 +338,9 @@ nonisolated private extension PHPDefinition {
 				result.isIncomplete = true
 				break
 			}
-			result.items.append(proposal(symbol, in: space, isImport: useSpace != nil, place: place, called: called))
+			var item = proposal(symbol, in: space, isImport: useSpace != nil, place: place, called: called)
+			if PHPIndex.isBuiltIn(declaration.path) { item.documentation = PHPManual.description(of: symbol) }
+			result.items.append(item)
 		}
 		return result
 	}

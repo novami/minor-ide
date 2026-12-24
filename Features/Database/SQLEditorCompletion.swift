@@ -80,7 +80,7 @@ extension Project {
 	}
 
 	/// The tables of the chosen connection and what reads their columns, nil unless it is open.
-	func openSchema() async -> (tables: [SchemaTable], columns: (SchemaTable) async -> [SchemaColumn])? {
+	func openSchema() async -> (tables: [SchemaTable], columns: @MainActor @Sendable (SchemaTable) async -> [SchemaColumn])? {
 		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis, let session = databases.openSession(for: target) else { return nil }
 		let schema = sqlSchema
 		return (await schema.tables(of: target, in: session), { [schema] table in await schema.columns(of: table, in: session) })
@@ -101,6 +101,16 @@ extension Project {
 			guard let self, rope.byteCount <= 1 << 19 else { return CompletionList(.null) }
 			if let target = chosenDatabase, target.connection.kind == .redis { return await redisProposals(for: rope.string, caret: offset, target) }
 			return await proposals(for: rope.string, caret: offset, escaping: nil)
+		}
+	}
+
+	/// Names and keywords in a statement of a Go file.
+	func goSQLCompletion(for doc: FileDocument) -> LocalCompletion? {
+		guard doc.text.language?.name == SyntaxLanguage.go.name else { return nil }
+		return { [weak self] offset, rope in
+			let found = await Task.detached(priority: .userInitiated) { EmbeddedSQL.at(offset, inGo: rope.bytes(in: 0..<rope.byteCount)) }.value
+			guard let self, let found else { return CompletionList(.null) }
+			return await proposals(for: found.text, caret: offset - found.range.lowerBound, escaping: found.quote)
 		}
 	}
 
@@ -125,7 +135,8 @@ extension Project {
 		let dialect = chosenDatabase?.dialect ?? .sqlite
 		guard let analysis = SQLCompletion.analyze(sql, caret: caret, dialect: dialect) else { return CompletionList(.null) }
 		let schema = await openSchema()
-		let found = await SQLCompletion.proposals(for: analysis, tables: schema?.tables ?? [], dialect: dialect, columns: schema?.columns ?? { _ in [] })
+		let columns: @MainActor @Sendable (SchemaTable) async -> [SchemaColumn] = { await schema?.columns($0) ?? [] }
+		let found = await SQLCompletion.proposals(for: analysis, tables: schema?.tables ?? [], dialect: dialect, columns: columns)
 		return list(found, escaping: quote)
 	}
 
@@ -177,14 +188,21 @@ extension Project {
 	}
 
 	/// The names in the statements of a PHP file that the open connection does not know.
-	func unknownNames(in statements: [PHPEmbeddedSQL]) async -> [SQLCheck.Problem] {
+	func unknownNames(in statements: [EmbeddedSQL]) async -> [SQLCheck.Problem] {
 		await unknownNames(in: statements.map { ($0.range.lowerBound, $0.sql) })
 	}
 
-	/// Has the names in an SQL file of the project or in a new query checked against the open connection.
+	/// Has the names in an SQL or Go file of the project or in a new query checked against the open connection.
 	func inspectSQL(_ doc: FileDocument) {
 		guard doc.url.map(contains) ?? true else { return }
+		let isGo = doc.text.language?.name == SyntaxLanguage.go.name
 		doc.text.sqlFileInspection = { [weak self] rope in
+			if isGo {
+				// Nothing to compare with, so the file is not read.
+				guard self?.databases.hasOpenSession == true else { return [] }
+				let found = await Task.detached(priority: .utility) { EmbeddedSQL.all(inGo: rope.bytes(in: 0..<rope.byteCount)) }.value
+				return await self?.unknownNames(in: found) ?? []
+			}
 			guard let dialect = self?.chosenDatabase?.dialect, rope.byteCount <= SQLCheck.maxFile else { return [] }
 			let statements = await Task.detached(priority: .utility) { SQLCheck.statements(inFile: rope.string, dialect: dialect) }.value
 			return await self?.unknownNames(in: statements) ?? []
@@ -194,15 +212,7 @@ extension Project {
 
 	private func unknownNames(in statements: [(start: Int, sql: [UInt8])]) async -> [SQLCheck.Problem] {
 		guard !statements.isEmpty, let schema = await openSchema(), let target = chosenDatabase else { return [] }
-		let created = Set(statements.flatMap { SQLCheck.created(in: $0.sql) })
-		var result: [SQLCheck.Problem] = []
-		for statement in statements {
-			for var problem in await SQLCheck.problems(in: statement.sql, tables: schema.tables, created: created, dialect: target.dialect, columns: schema.columns) {
-				problem.range = problem.range.lowerBound + statement.start..<problem.range.upperBound + statement.start
-				result.append(problem)
-			}
-		}
-		return result
+		return await SQLCheck.problems(inAll: statements, tables: schema.tables, dialect: target.dialect, columns: schema.columns)
 	}
 
 	/// Checks the statements of open files again after the connection or its schema changed.

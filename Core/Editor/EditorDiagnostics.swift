@@ -95,6 +95,11 @@ extension TextDocument {
 		setDiagnostics(withoutRepeats(others + items))
 	}
 
+	/// Replaces the problems of a language server, which knows nothing of names in SQL strings.
+	func setServerDiagnostics(_ items: [EditorDiagnostic]) {
+		setDiagnostics(items + diagnostics.filter { $0.source == SQLCheck.source })
+	}
+
 	/// A problem two reporters found on one line (the same code) is listed once: the
 	/// external tool's wins over the built-in check.
 	func withoutRepeats(_ items: [EditorDiagnostic]) -> [EditorDiagnostic] {

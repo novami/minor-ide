@@ -3,13 +3,15 @@ import Foundation
 /// Documentation of a declaration as written in its source: the signature and the doc comment.
 nonisolated public enum PHPHover {
 	private static let maxSignature = 1000
+	/// A longer signature written on one line gets a line for each parameter.
+	private static let maxLine = 60
 	/// Declarations of one name shown at once (conditional declarations, copies).
 	private static let maxShown = 3
 
 	/// Blocks describing `declarations`. `source` returns the current text of a listed file, `manual` the
 	/// page of a built-in declaration.
-	public static func markup(for declarations: [PHPIndex.Declaration], manual: (PHPIndex.Declaration) -> URL? = { _ in nil },
-	                          source: (String) -> [UInt8]?) -> Markup? {
+	static func markup(for declarations: [PHPIndex.Declaration], manual: (PHPIndex.Declaration) -> PHPManual.Page? = { _ in nil },
+	                   source: (String) -> [UInt8]?) -> Markup? {
 		var blocks: [MarkupBlock] = []
 		var seen: Set<String> = []
 		var trees: [String: PHPSyntaxTree] = [:]
@@ -29,7 +31,10 @@ nonisolated public enum PHPHover {
 			if parts.count > 1 { blocks.append(.plain(parts.dropLast().joined(separator: "\\"))) }
 			blocks.append(.code(signature, language: "php"))
 			if let comment { blocks.append(.plain(comment)) }
-			if let page = manual(declaration) { blocks.append(.markdown("[\(page.absoluteString)](\(page.absoluteString))")) }
+			if let page = manual(declaration) {
+				if let description = page.description { blocks.append(.plain(description)) }
+				blocks.append(.markdown("[\(page.url.absoluteString)](\(page.url.absoluteString))"))
+			}
 		}
 		return blocks.isEmpty ? nil : Markup(blocks: blocks)
 	}
@@ -63,12 +68,21 @@ nonisolated public enum PHPHover {
 		let start = Int(tree.tokens[i].start)
 		var end = start
 		depth = 0
+		var breaks: [Int] = [] // the opening parenthesis, commas and the closing one of the parameters
+		var isClosed = false
 		while i < tree.tokens.count, tree.tokens[i].start < symbol.range.upperBound {
 			let token = tree.tokens[i]
 			if token.kind == .op || token.kind == .attrOpen {
 				let text = tree.text(of: token)
 				if depth == 0, text == "{" || text == ";" { break }
 				if text == "(" || text == "[" || token.kind == .attrOpen { depth += 1 }
+				if !isClosed, depth == 1 {
+					if text == "(" && breaks.isEmpty || text == "," && !breaks.isEmpty { breaks.append(Int(token.end)) }
+					if text == ")", !breaks.isEmpty {
+						breaks.append(Int(token.start))
+						isClosed = true
+					}
+				}
 				if text == ")" || text == "]" { depth -= 1 }
 			}
 			if !token.isTrivia { end = Int(token.end) }
@@ -81,6 +95,12 @@ nonisolated public enum PHPHover {
 		let indent = String(decoding: tree.source[lineStart..<start].prefix { $0 == 0x20 || $0 == 0x09 }, as: UTF8.self)
 		if !indent.isEmpty { text = text.replacingOccurrences(of: "\n" + indent, with: "\n") }
 		if cut { text += " …" }
+		if !cut, isClosed, breaks.count > 2, end - start > maxLine, !text.contains("\n") {
+			let ends = [start] + breaks + [end]
+			let parts = zip(ends, ends.dropFirst()).map { String(decoding: tree.source[$0..<$1], as: UTF8.self) }
+			text = parts[0] + "\n\t" + parts[1..<(parts.count - 1)].map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "\n\t")
+				+ "\n" + parts[parts.count - 1]
+		}
 		return symbol.kind == .constant && !text.hasPrefix("const") ? "const " + text : text
 	}
 

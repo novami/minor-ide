@@ -10,7 +10,7 @@ final class GitChangesTests: XCTestCase {
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		root = folder.resolvingSymlinksInPath()
 		// Nothing of the developer's own configuration (signing, hooks) takes part.
-		git = GitTool(path: "/usr/bin/git", environment: [
+		git = GitTool(path: GitTool.testPath, environment: [
 			"HOME": root.path, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
 			"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
 			"GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com",

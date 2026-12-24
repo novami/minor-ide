@@ -89,15 +89,15 @@ final class NavigationController {
 	}
 
 	func supports(_ kind: NavigationKind) -> Bool {
-		if kind == .definition, definitions != nil { return true }
+		if kind == .definition, let editor, definitions(at: editor.caret) != nil { return true }
 		if kind == .references, localUsages?() != nil { return true }
 		return endpoint()?.server.supports(kind) ?? false
 	}
 
-	/// In an SQL file only tables and columns can be found.
-	private var definitions: LocalDefinitions? {
+	/// In an SQL file and in a statement of a Go file only tables and columns can be found.
+	private func definitions(at offset: Int) -> LocalDefinitions? {
 		if let local = local?() { return local }
-		guard schema?() != nil else { return nil }
+		guard let editor, endpoint() == nil || editor.isInNamedString(offset), schema?() != nil else { return nil }
 		return { @MainActor _, _ in [] }
 	}
 
@@ -106,7 +106,7 @@ final class NavigationController {
 	private func hover(_ word: Range<Int>?) {
 		hoverTask?.cancel()
 		guard let word, let editor else { return }
-		if let local = definitions { return hover(word, in: editor, local) }
+		if let local = definitions(at: word.lowerBound) { return hover(word, in: editor, local) }
 		guard let end = endpoint(), end.server.supports(.definition) else { return }
 		let rope = editor.rope, version = editor.document.version
 		if let known, known.range == word, known.version == version {
@@ -162,7 +162,7 @@ final class NavigationController {
 	/// False without a server that knows definitions: the click places the caret as usual.
 	private func click(at offset: Int) -> Bool {
 		guard let editor else { return false }
-		if let local = definitions {
+		if let local = definitions(at: offset) {
 			editor.setSelections(SelectionSet(caret: offset))
 			jump(at: offset, in: editor, local, orUsages: true, orSchema: true)
 			return true
@@ -197,7 +197,7 @@ final class NavigationController {
 
 	/// Navigate › Jump to Definition (⌘B), Implementation (⌥⌘B), Type Definition (⇧⌘B).
 	func jump(_ kind: NavigationKind) {
-		if kind == .definition, let editor, let local = definitions { return jump(at: editor.caret, in: editor, local, orSchema: true) }
+		if kind == .definition, let editor, let local = definitions(at: editor.caret) { return jump(at: editor.caret, in: editor, local, orSchema: true) }
 		guard let editor, let end = endpoint(), end.server.supports(kind) else { return NSSound.beep() }
 		let rope = editor.rope, caret = editor.caret, version = editor.document.version
 		generation += 1

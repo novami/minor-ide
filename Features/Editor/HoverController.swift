@@ -29,7 +29,7 @@ final class HoverController {
 	}
 
 	var isShowing: Bool { popup?.isVisible ?? false }
-	var isAvailable: Bool { source() != nil }
+	var isAvailable: Bool { editor.map { source(at: $0.caret) != nil } ?? false }
 	/// The shown text (snapshot checks).
 	var debugText: String? { isShowing ? popup?.string : nil }
 
@@ -42,7 +42,7 @@ final class HoverController {
 			scheduleHideUnlessMouseInside()
 		}
 		guard let word, word != shown?.range else { return }
-		let source = source()
+		let source = source(at: word.lowerBound)
 		guard source != nil || !problems(at: word).isEmpty else { return }
 		askTask = Task { [weak self] in
 			try? await Task.sleep(for: Self.delay)
@@ -66,7 +66,7 @@ final class HoverController {
 		guard let editor else { return NSSound.beep() }
 		var word = editor.rope.wordRange(at: editor.caret)
 		if word.count > 200 { word = editor.caret..<editor.caret }
-		let source = source()
+		let source = source(at: word.lowerBound)
 		guard source != nil || !problems(at: word).isEmpty else { return NSSound.beep() }
 		askTask?.cancel()
 		askTask = Task { [weak self] in await self?.ask(source, word: word, byMouse: false) }
@@ -99,7 +99,8 @@ final class HoverController {
 	// MARK: Request
 
 	/// Whoever documents the file's symbols: its server, else the local index.
-	private func source() -> LocalHover? {
+	private func source(at offset: Int) -> LocalHover? {
+		if editor?.isInNamedString(offset) == true, let local = local?() { return local }
 		if let end = endpoint(), end.server.supportsHover {
 			return { offset, rope in (try? await end.server.hover(uri: end.uri, offset: offset, in: rope))?.contents }
 		}

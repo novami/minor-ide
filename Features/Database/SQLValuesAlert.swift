@@ -1,6 +1,6 @@
 import AppKit
 
-/// Asks what to put in place of the variables and placeholders of a statement written in PHP.
+/// Asks what to put in place of the variables and placeholders of a statement written in PHP or Go.
 @MainActor
 enum SQLValuesAlert {
 	/// More would not fit in a dialog. The rest of a longer statement stays as it is written.
@@ -9,7 +9,7 @@ enum SQLValuesAlert {
 	private static var entered: [String: String] = [:]
 
 	/// Calls `run` with the statement ready to run. Without anything to fill in no dialog is shown.
-	static func ask(for statement: PHPEmbeddedSQL, source: [UInt8], dialect: SQLStatements.Dialect, in window: NSWindow,
+	static func ask(for statement: EmbeddedSQL, source: [UInt8], dialect: SQLStatements.Dialect, in window: NSWindow,
 	                run: @escaping (String) -> Void) {
 		let blanks = statement.blanks(in: source, dialect: dialect)
 		guard !blanks.isEmpty else { return run(statement.filled([], with: [], dialect: dialect)) }
@@ -34,9 +34,9 @@ enum SQLValuesAlert {
 	}
 
 	/// `$id`, `:name`, or `email = ?` for a placeholder without a name.
-	private static func title(of blank: PHPEmbeddedSQL.Blank, count: Int, in statement: PHPEmbeddedSQL) -> String {
+	private static func title(of blank: EmbeddedSQL.Blank, count: Int, in statement: EmbeddedSQL) -> String {
 		guard blank.name == "?" else { return String(blank.name.prefix(40)) }
-		let before = statement.sql[..<blank.range.lowerBound].split { $0.isASCIISpace || $0 == PHPEmbeddedSQL.hole }.suffix(2)
+		let before = statement.sql[..<blank.range.lowerBound].split { $0.isASCIISpace || $0 == EmbeddedSQL.hole }.suffix(2)
 		return before.map { String(decoding: $0, as: UTF8.self) }.joined(separator: " ").suffix(30) + " ? (\(count))"
 	}
 

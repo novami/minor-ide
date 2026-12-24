@@ -7,6 +7,7 @@ enum Links {
 	static let website = URL(string: "https://www.novami.cz")!
 	static let repository = URL(string: "https://github.com/novami/minor-ide")!
 	static let newIssue = URL(string: "https://github.com/novami/minor-ide/issues/new")!
+	static let manualLicense = URL(string: "https://creativecommons.org/licenses/by/3.0/")!
 	static let sponsors = URL(string: "https://github.com/sponsors/novami")!
 	static let bitcoin = "bc1qasvxqe0r76awkyklwjxsv5scrznxs08gtz7fzt"
 }
@@ -38,6 +39,7 @@ extension AppDelegate {
 		add(Strings.about.thanksTesters); link(Strings.about.issuesLink, Links.newIssue); add(".\n")
 		add(Strings.about.thanksDevelopers + "\n")
 		add(Strings.about.thanksProjects + "\n")
+		add(Strings.about.phpManual + " "); link("CC BY 3.0", Links.manualLicense); add("\n")
 		return text
 	}
 }

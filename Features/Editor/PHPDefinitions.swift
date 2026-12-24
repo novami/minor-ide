@@ -102,17 +102,45 @@ extension Project {
 
 	private func schemaSearch(for doc: FileDocument) -> (@MainActor (Int, Rope) async -> (table: SchemaTable, column: SchemaColumn?)?)? {
 		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis else { return nil }
-		let isSQL = doc.text.language?.name == SyntaxLanguage.sql.name, php = isSQL ? nil : phpContext(for: doc, includingLatte: true)
-		guard isSQL || php != nil else { return nil }
+		let language = doc.text.language?.name, isSQL = language == SyntaxLanguage.sql.name, isGo = language == SyntaxLanguage.go.name
+		let php = isSQL || isGo ? nil : phpContext(for: doc, includingLatte: true)
+		guard isSQL || isGo || php != nil else { return nil }
 		return { [weak self] offset, rope in
 			guard let self, rope.byteCount <= 1 << 19 || !isSQL, let schema = await openSchema() else { return nil }
 			let query = php?.query(phpDatabase), dialect = target.dialect
 			let name = await Task.detached(priority: .userInitiated) { () -> SQLCompletion.SchemaName? in
 				if let query { return query.schemaName(at: offset, in: rope, dialect: dialect) }
+				if isGo {
+					guard let statement = EmbeddedSQL.at(offset, inGo: rope.allBytes) else { return nil }
+					return SQLCompletion.schemaName(in: statement.sql, at: offset - statement.range.lowerBound, dialect: dialect)
+				}
 				return SQLCompletion.schemaName(in: rope.allBytes, at: offset, dialect: dialect)
 			}.value
 			return await name?.find(in: schema.tables, columns: schema.columns)
 		}
+	}
+
+	/// Usages of a table or column in the code of the project, nil when the database does not answer.
+	func schemaUsages(of table: SchemaTable, column: String?, in target: DatabaseTarget) async -> [NavigationTarget]? {
+		let indexer = startPHPIndex()
+		guard let session = try? await databases.session(for: target), let structures = try? await session.structures(),
+		      let tables = try? await session.tables() else { return nil }
+		var more: [String: [SchemaColumn]] = [:]
+		if table.isView { more[table.displayName] = await (try? session.columns(of: table)) ?? [] }
+		let search = PHPSchemaUsages(of: table, column: column, in: structures, tables: tables, more: more, dialect: target.dialect)
+		let (code, others) = await withCheckedContinuation { done in indexer.filesNamingTables { done.resume(returning: ($0, $1)) } }
+		let query = PHPContext(indexer: indexer, paths: paths, url: url).query()
+		return await Task.detached(priority: .userInitiated) {
+			let texts = PHPTexts(query)
+			var found = search.places(in: code, index: query.index, unsaved: { query.open[$0]?.allBytes }, read: { texts.stored($0)?.allBytes })
+			for file in others {
+				guard let text = texts.stored(file) else { continue }
+				let places = file.hasSuffix(".go") ? search.places(inGo: text.allBytes) : search.places(inSQL: text.string)
+				found += places.map { .init(path: file, range: Int32($0.lowerBound)..<Int32($0.upperBound)) }
+			}
+			var kept = texts
+			return query.targets(of: found, &kept)
+		}.value
 	}
 
 	/// From a presenter or control to its templates, and back.
@@ -588,7 +616,7 @@ nonisolated private struct PHPQuery: Sendable {
 		return targets(of: found, &texts)
 	}
 
-	private func targets(of usages: [PHPUsages.Usage], _ texts: inout PHPTexts) -> [NavigationTarget] {
+	func targets(of usages: [PHPUsages.Usage], _ texts: inout PHPTexts) -> [NavigationTarget] {
 		usages.compactMap { usage in
 			let range = Int(usage.range.lowerBound)..<Int(usage.range.upperBound)
 			guard let text = texts.keptStored(usage.path), range.upperBound <= text.byteCount else { return nil }

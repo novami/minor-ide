@@ -42,7 +42,7 @@ final class InfoPopup: NSObject, NSTextViewDelegate {
 		text.isEditable = false
 		text.isSelectable = true
 		text.drawsBackground = false
-		text.textContainerInset = NSSize(width: 6, height: 6)
+		text.textContainerInset = NSSize(width: 10, height: 9)
 		text.textContainer?.lineFragmentPadding = 2
 		text.isVerticallyResizable = true
 		// The size is set by layout(), a fresh text view would otherwise follow its zero-width frame.

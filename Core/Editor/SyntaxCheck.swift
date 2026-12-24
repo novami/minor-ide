@@ -11,6 +11,9 @@ extension TextDocument {
 	/// The document's problems come from the built-in parser.
 	public var checksSyntax: Bool { Self.isChecked(language) }
 
+	/// Only the names in statements of its strings are checked here, the rest is up to a language server.
+	var checksStatements: Bool { language?.name == SyntaxLanguage.go.name && sqlFileInspection != nil }
+
 	private static func isChecked(_ language: SyntaxLanguage?) -> Bool { checker(language) != nil }
 
 	/// Who reports the problems of the built-in checks. Also the names of their languages.
@@ -22,6 +25,7 @@ extension TextDocument {
 	}
 
 	func languageDidChange(from old: SyntaxLanguage?) {
+		if old?.name == SyntaxLanguage.go.name { setDiagnostics([], from: SQLCheck.source) }
 		guard Self.checker(language) != Self.checker(old) else { return }
 		showsDiagnostics = checksSyntax
 		if checksSyntax {
@@ -35,7 +39,7 @@ extension TextDocument {
 	}
 
 	func scheduleSyntaxCheck(after delay: Duration = .zero) {
-		guard checksSyntax else { return }
+		guard checksSyntax || checksStatements else { return }
 		syntaxCheck?.cancel()
 		syntaxCheck = Task { [weak self] in
 			if delay > .zero { try? await Task.sleep(for: delay) }
@@ -76,6 +80,15 @@ extension TextDocument {
 				report(problems.prefix(PHPSyntaxCheck.limit).map { $0.diagnostic(source: name) })
 				return
 			}
+			if self?.checksStatements == true {
+				let names = await self?.sqlFileInspection?(rope) ?? []
+				guard !Task.isCancelled, let self, self.version == version, checksStatements else { return }
+				let had = diagnostics.contains { $0.source == SQLCheck.source }
+				guard had || !names.isEmpty else { return }
+				if !names.isEmpty { showsDiagnostics = true }
+				setDiagnostics(names.prefix(PHPSyntaxCheck.limit).map { $0.diagnostic(source: SQLCheck.source) }, from: SQLCheck.source)
+				return postSyntaxCheckChange()
+			}
 			if self?.language?.name == SQLCheck.source {
 				let names = await self?.sqlFileInspection?(rope) ?? []
 				guard !Task.isCancelled, let self, self.version == version, language?.name == SQLCheck.source else { return }
@@ -91,7 +104,7 @@ extension TextDocument {
 				var inspections = errors.isEmpty ? inspect?(tree) ?? [] : []
 				if errors.isEmpty, let inspectServices { inspections += await inspectServices(tree) }
 				return (errors, Array(inspections.prefix(PHPSyntaxCheck.limit)), errors.isEmpty ? findHints?(tree) : nil,
-				        readsSQL && errors.isEmpty ? PHPEmbeddedSQL.all(in: tree) : [])
+				        readsSQL && errors.isEmpty ? EmbeddedSQL.all(in: tree) : [])
 			}.value
 			let names = statements.isEmpty ? [] : await self?.sqlInspection?(statements) ?? []
 			// Edited meanwhile: checked again later.

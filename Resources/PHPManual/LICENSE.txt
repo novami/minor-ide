@@ -1,0 +1,8 @@
+descriptions.txt contains the short descriptions of functions and methods from the PHP Manual,
+https://www.php.net/manual/en/ (source: https://github.com/php/doc-en).
+
+Copyright (c) 1997-2026 the PHP Documentation Group.
+Licensed under the Creative Commons Attribution 3.0 License, https://creativecommons.org/licenses/by/3.0/
+
+Changes: only the short descriptions were taken, their formatting was removed and they were sorted by page.
+The MIT license of MinorIDE does not cover this file.

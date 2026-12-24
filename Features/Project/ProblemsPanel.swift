@@ -130,7 +130,7 @@ final class ProblemsPanel: ResultsPanel {
 
 	/// A project file shown in an editor and checked by the built-in parser.
 	private func isChecked(_ doc: FileDocument) -> Bool {
-		guard let url = doc.url, doc.text.checksSyntax, !doc.text.views.isEmpty else { return false }
+		guard let url = doc.url, doc.text.checksSyntax || doc.text.checksStatements, !doc.text.views.isEmpty else { return false }
 		return project.contains(url)
 	}
 

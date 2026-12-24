@@ -1,27 +1,31 @@
 import Foundation
 
-/// An SQL statement written in a string of PHP, also in one joined from pieces. The text has the same
+/// An SQL statement written in a string of PHP or Go, also in one joined from pieces. The text has the same
 /// length as the code, so places in both are the same but for the start.
-nonisolated struct PHPEmbeddedSQL: Equatable, Sendable {
+nonisolated struct EmbeddedSQL: Equatable, Sendable {
 	/// Stands for what only the running code knows: a variable, a call, `%s`.
 	static let hole: UInt8 = 1
 
-	/// The place in the PHP source.
+	/// The place in the source.
 	let range: Range<Int>
 	let sql: [UInt8]
-	/// Of the string the statement begins in, nil for a heredoc.
+	/// Of the string the statement begins in, nil for a heredoc or a raw string.
 	let quote: UInt8?
-	/// Backslashes of PHP in `sql`, spaces there. They keep the length and are not part of the statement.
-	private(set) var escapes: [Int] = []
+	/// Backslashes of the language in `sql`, spaces there. They keep the length and are not part of the statement.
+	let escapes: [Int]
+
+	init(range: Range<Int>, sql: [UInt8], quote: UInt8?, escapes: [Int] = []) {
+		(self.range, self.sql, self.quote, self.escapes) = (range, sql, quote, escapes)
+	}
 
 	var text: String { String(decoding: sql, as: UTF8.self) }
 
-	static func at(_ offset: Int, in tree: PHPSyntaxTree) -> PHPEmbeddedSQL? {
+	static func at(_ offset: Int, in tree: PHPSyntaxTree) -> EmbeddedSQL? {
 		all(in: tree).first { $0.range.lowerBound <= offset && offset <= $0.range.upperBound }
 	}
 
-	static func all(in tree: PHPSyntaxTree) -> [PHPEmbeddedSQL] {
-		var result: [PHPEmbeddedSQL] = []
+	static func all(in tree: PHPSyntaxTree) -> [EmbeddedSQL] {
+		var result: [EmbeddedSQL] = []
 		var stack = [0]
 		while let node = stack.popLast() {
 			switch tree.nodes[node].kind {
@@ -40,7 +44,7 @@ nonisolated struct PHPEmbeddedSQL: Equatable, Sendable {
 	// MARK: Reading
 
 	/// The statement of a string or of strings joined by dots.
-	static func read(_ node: Int, in tree: PHPSyntaxTree) -> PHPEmbeddedSQL? {
+	static func read(_ node: Int, in tree: PHPSyntaxTree) -> EmbeddedSQL? {
 		var pieces: [(range: Range<Int>, style: Style)] = []
 		var stack = [node]
 		var quote: UInt8?, isLabeled = false, isFirst = true, end = 0
@@ -104,7 +108,7 @@ nonisolated struct PHPEmbeddedSQL: Equatable, Sendable {
 			}
 			previous = piece
 		}
-		let found = PHPEmbeddedSQL(range: range, sql: replacingFormats(sql), quote: quote, escapes: escapes)
+		let found = EmbeddedSQL(range: range, sql: replacingFormats(sql), quote: quote, escapes: escapes)
 		return isLabeled || found.isStatement ? found : nil
 	}
 
@@ -249,7 +253,7 @@ nonisolated struct PHPEmbeddedSQL: Equatable, Sendable {
 	}
 
 	/// Whether the whole text is a statement and not a sentence.
-	private var isStatement: Bool {
+	var isStatement: Bool {
 		let words = Set(text.uppercased().split { !$0.isLetter }.map(String.init))
 		guard let first = Self.words(sql.drop { $0.isASCIISpace || $0 == UInt8(ascii: "(") }[...], 1).first else { return false }
 		return switch first.uppercased() {
@@ -268,7 +272,7 @@ nonisolated struct PHPEmbeddedSQL: Equatable, Sendable {
 	/// A place to fill in before the statement can run.
 	struct Blank: Equatable, Sendable {
 		var range: Range<Int>
-		/// The PHP code or the placeholder there.
+		/// The code or the placeholder there.
 		var name: String
 		/// `?` and `:name` take a value, code and `?name` stand for a part of the statement.
 		var isValue: Bool
@@ -297,6 +301,10 @@ nonisolated struct PHPEmbeddedSQL: Equatable, Sendable {
 			} else if byte == UInt8(ascii: "?"), dialect == .postgresql, end < sql.count, sql[end] == byte {
 				// `??` is how PDO writes the operator `?`.
 				end += 1
+			} else if byte == UInt8(ascii: "$"), end < sql.count, sql[end].isASCIIDigit, i == 0 || !sql[i - 1].isWordByte {
+				// `$1` of PostgreSQL.
+				while end < sql.count, sql[end].isASCIIDigit { end += 1 }
+				if end == sql.count || sql[end] != byte { result.append(Blank(range: i..<end, name: String(decoding: sql[i..<end], as: UTF8.self), isValue: true)) }
 			} else if byte == UInt8(ascii: "#"), dialect == .mysql {
 				while end < sql.count, sql[end] != 0x0A { end += 1 }
 			} else if byte == UInt8(ascii: "?") || byte == UInt8(ascii: ":") && end < sql.count && sql[end].isWordByte && !sql[end].isASCIIDigit

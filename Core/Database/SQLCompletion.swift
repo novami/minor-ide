@@ -105,12 +105,15 @@ nonisolated public enum SQLCompletion {
 
 	/// A table, or a column of the first of the tables that has it.
 	struct SchemaName: Equatable, Sendable {
+		/// Tables of a statement looked at.
+		static let maxTables = 8
+
 		var tables: [TableReference]
 		var column: String?
 
 		/// The table of the name and its column, nil when the database knows none.
 		func find(in known: [SchemaTable], columns: (SchemaTable) async -> [SchemaColumn]) async -> (table: SchemaTable, column: SchemaColumn?)? {
-			for reference in tables.prefix(8) {
+			for reference in tables.prefix(Self.maxTables) {
 				guard let table = SQLCompletion.table(reference, in: known) else { continue }
 				guard let column else { return (table, nil) }
 				if let found = await columns(table).first(where: { $0.name.caseInsensitiveCompare(column) == .orderedSame }) { return (table, found) }
@@ -124,15 +127,35 @@ nonisolated public enum SQLCompletion {
 		guard offset >= 0, offset <= sql.count else { return nil }
 		let range = statementRange(sql, caret: offset, dialect: dialect), at = offset - range.lowerBound
 		let local = Array(sql[range])
-		guard let tokens = tokenize(local, caret: -1, mysql: dialect == .mysql) else { return nil }
-		func isName(_ index: Int) -> Bool {
-			// In MySQL a text may stand in double quotes.
-			tokens[index].kind == .word || tokens[index].kind == .quoted && (dialect != .mysql || local[tokens[index].range.lowerBound] == UInt8(ascii: "`"))
+		guard let tokens = tokenize(local, caret: -1, mysql: dialect == .mysql),
+		      let index = tokens.indices.first(where: { tokens[$0].range.contains(at) && isName(tokens[$0], local, dialect) })
+		      	?? tokens.indices.first(where: { tokens[$0].range.upperBound == at && isName(tokens[$0], local, dialect) }) else { return nil }
+		return meaning(of: index, tokens, placedReferences(tokens), local)
+	}
+
+	/// The places of one statement that write `name`, with what it stands for there.
+	static func schemaNames(_ name: String, in statement: [UInt8], dialect: SQLStatements.Dialect) -> [(range: Range<Int>, meaning: SchemaName)] {
+		guard let tokens = tokenize(statement, caret: -1, mysql: dialect == .mysql) else { return [] }
+		let placed = placedReferences(tokens)
+		return tokens.indices.compactMap { index in
+			let token = tokens[index]
+			guard token.name.caseInsensitiveCompare(name) == .orderedSame, isName(token, statement, dialect),
+			      let meaning = meaning(of: index, tokens, placed, statement) else { return nil }
+			return (token.kind == .quoted ? token.range.lowerBound + 1..<token.range.upperBound - 1 : token.range, meaning)
 		}
-		guard let index = tokens.indices.first(where: { tokens[$0].range.contains(at) && isName($0) })
-			?? tokens.indices.first(where: { tokens[$0].range.upperBound == at && isName($0) }) else { return nil }
-		let name = tokens[index].name, placed = placedReferences(tokens), references = placed.map(\.reference)
+	}
+
+	private static func isName(_ token: Token, _ sql: [UInt8], _ dialect: SQLStatements.Dialect) -> Bool {
+		// In MySQL a text may stand in double quotes.
+		token.kind == .word || token.kind == .quoted && (dialect != .mysql || sql[token.range.lowerBound] == UInt8(ascii: "`"))
+	}
+
+	private static func meaning(of index: Int, _ tokens: [Token], _ placed: [(reference: TableReference, token: Int)], _ local: [UInt8]) -> SchemaName? {
+		let name = tokens[index].name, references = placed.map(\.reference)
 		if let table = placed.first(where: { $0.token == index }) { return SchemaName(tables: [table.reference]) }
+		// `ALTER TABLE users`, `DROP TABLE IF EXISTS users` and `REFERENCES users (id)`.
+		let before = tokens[..<index].last { !$0.isWord(["exists", "if", "not", "only"]) }
+		if before?.isWord(["references", "table", "truncate"]) == true { return SchemaName(tables: [TableReference(written: name)]) }
 		if index + 1 < tokens.count, tokens[index + 1].isSymbol(".") { return SchemaName(tables: [table(called: name, in: references)]) }
 		guard index + 1 >= tokens.count || !tokens[index + 1].isSymbol("(") || local[tokens[index].range.lowerBound] == UInt8(ascii: "`") else { return nil }
 		if index > 1, tokens[index - 1].isSymbol(".") { return SchemaName(tables: [table(called: tokens[index - 2].name, in: references)], column: name) }
@@ -146,7 +169,7 @@ nonisolated public enum SQLCompletion {
 			?? TableReference(schema: nil, name: name, alias: nil)
 	}
 
-	private static func table(_ reference: TableReference, in tables: [SchemaTable]) -> SchemaTable? {
+	static func table(_ reference: TableReference, in tables: [SchemaTable]) -> SchemaTable? {
 		tables.first { $0.name.caseInsensitiveCompare(reference.name) == .orderedSame
 			&& (reference.schema == nil || $0.schema?.caseInsensitiveCompare(reference.schema ?? "") == .orderedSame) }
 	}

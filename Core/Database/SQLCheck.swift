@@ -29,6 +29,21 @@ nonisolated struct SQLCheck {
 	private let tokens: [SQLCompletion.Token]
 	private let dialect: SQLStatements.Dialect
 
+	/// The problems of statements that belong together, with places counted from where each starts. Off the main thread.
+	@concurrent static func problems(inAll statements: [(start: Int, sql: [UInt8])], tables: [SchemaTable], dialect: SQLStatements.Dialect,
+	                                 columns: @Sendable (SchemaTable) async -> [SchemaColumn]) async -> [Problem] {
+		let made = Set(statements.flatMap { created(in: $0.sql) })
+		var result: [Problem] = []
+		for statement in statements {
+			if Task.isCancelled { return [] }
+			for var problem in await problems(in: statement.sql, tables: tables, created: made, dialect: dialect, columns: columns) {
+				problem.range = problem.range.lowerBound + statement.start..<problem.range.upperBound + statement.start
+				result.append(problem)
+			}
+		}
+		return result
+	}
+
 	/// `created` are tables that other code makes, in lowercase.
 	static func problems(in sql: [UInt8], tables: [SchemaTable], created: Set<String> = [], dialect: SQLStatements.Dialect,
 	                     columns: (SchemaTable) async -> [SchemaColumn]) async -> [Problem] {
@@ -102,13 +117,13 @@ nonisolated struct SQLCheck {
 
 	// MARK: Tokens
 
-	private func isHole(_ token: SQLCompletion.Token) -> Bool { sql[token.range.lowerBound] == PHPEmbeddedSQL.hole }
+	private func isHole(_ token: SQLCompletion.Token) -> Bool { sql[token.range.lowerBound] == EmbeddedSQL.hole }
 
 	/// Whether a part of the name comes from the code.
 	private func touchesHole(_ token: SQLCompletion.Token) -> Bool {
-		token.range.lowerBound > 0 && sql[token.range.lowerBound - 1] == PHPEmbeddedSQL.hole
-			|| token.range.upperBound < sql.count && sql[token.range.upperBound] == PHPEmbeddedSQL.hole
-			|| token.name.utf8.contains(PHPEmbeddedSQL.hole)
+		token.range.lowerBound > 0 && sql[token.range.lowerBound - 1] == EmbeddedSQL.hole
+			|| token.range.upperBound < sql.count && sql[token.range.upperBound] == EmbeddedSQL.hole
+			|| token.name.utf8.contains(EmbeddedSQL.hole)
 	}
 
 	private func isNumber(_ token: SQLCompletion.Token) -> Bool { token.kind == .word && token.name.utf8.first?.isASCIIDigit == true }

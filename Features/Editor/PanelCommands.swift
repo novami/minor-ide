@@ -58,9 +58,11 @@ extension DocumentWindow {
 		return document.text.language?.name == SyntaxLanguage.sql.name || find.editor.isInNamedString(find.editor.caret) && embeddedSQL != nil
 	}
 
-	private var embeddedSQL: PHPEmbeddedSQL? {
+	private var embeddedSQL: EmbeddedSQL? {
 		let rope = find.editor.rope
-		return PHPEmbeddedSQL.at(find.editor.caret, in: PHPParser.parse(rope.bytes(in: 0..<rope.byteCount)))
+		let source = rope.bytes(in: 0..<rope.byteCount)
+		if document.text.language?.name == SyntaxLanguage.go.name { return EmbeddedSQL.at(find.editor.caret, inGo: source) }
+		return EmbeddedSQL.at(find.editor.caret, in: PHPParser.parse(source))
 	}
 
 	/// Database › Run SQL Statement: the selection, else the statement at the cursor.
@@ -68,7 +70,7 @@ extension DocumentWindow {
 		guard let project else { return }
 		let editor = find.editor
 		let selection = editor.selections.primary
-		if document.text.language?.name == SyntaxLanguage.php.name {
+		if [SyntaxLanguage.php.name, SyntaxLanguage.go.name].contains(document.text.language?.name) {
 			guard let statement = embeddedSQL else { return NSSound.beep() }
 			let source = editor.rope.bytes(in: 0..<editor.rope.byteCount)
 			SQLValuesAlert.ask(for: statement, source: source, dialect: project.query.dialect, in: window) { [weak self] sql in
