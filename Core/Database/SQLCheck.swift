@@ -15,6 +15,11 @@ nonisolated struct SQLCheck {
 		var range: Range<Int>
 	}
 
+	/// Who reports the problems of an SQL file. Also the language's name.
+	static let source = "SQL"
+	/// Bytes of a file that is checked. Larger ones are data.
+	static let maxFile = 1 << 17
+
 	private static let checked: Set<String> = ["select", "insert", "update", "delete", "replace", "with", "explain"]
 	/// Names every table has or that stand for other rows.
 	private static let builtIn: Set<String> = ["ctid", "dual", "oid", "rowid", "_rowid_", "tableoid", "xmax", "xmin"]
@@ -29,6 +34,16 @@ nonisolated struct SQLCheck {
 	                     columns: (SchemaTable) async -> [SchemaColumn]) async -> [Problem] {
 		guard let tokens = SQLCompletion.tokenize(sql, caret: -1, mysql: dialect == .mysql), !tables.isEmpty else { return [] }
 		return await SQLCheck(sql: sql, tokens: tokens, dialect: dialect).run(tables, created, columns)
+	}
+
+	/// The statements of an SQL file with their places. None when one of them changes tables, as in a dump or a migration:
+	/// the database may be as it was before the file or long after it.
+	static func statements(inFile sql: String, dialect: SQLStatements.Dialect) -> [(start: Int, sql: [UInt8])] {
+		guard dialect != .redis, sql.utf8.count <= maxFile else { return [] }
+		let bytes = Array(sql.utf8)
+		let found = SQLStatements.ranges(in: sql, dialect: dialect).map { (start: $0.lowerBound, sql: Array(bytes[$0])) }
+		let changesTables = found.contains { ["alter", "create", "drop", "rename"].contains(SQLStatements.keyword(of: String(decoding: $0.sql, as: UTF8.self))) }
+		return changesTables ? [] : found
 	}
 
 	/// The tables that the statement creates, in lowercase.

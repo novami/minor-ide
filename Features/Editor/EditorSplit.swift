@@ -185,6 +185,7 @@ extension DocumentWindow {
 		project?.bookmarks.attach(pane.document)
 		project?.testResults.showCoverage(in: pane.document)
 		project?.inspectPHP(pane.document)
+		project?.inspectSQL(pane.document)
 		project?.findTests(in: pane.document)
 		project?.checkData(of: pane.document)
 		project?.languageServers.scheduleSync()

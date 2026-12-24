@@ -28,6 +28,8 @@ public final class TextDocument {
 	var serviceInspection: (@Sendable (PHPSyntaxTree) async -> [PHPInspection])?
 	/// Finds names in SQL strings that the database does not know. Ranges are those of the document.
 	var sqlInspection: (([PHPEmbeddedSQL]) async -> [SQLCheck.Problem])?
+	/// The same for the statements of an SQL file.
+	var sqlFileInspection: ((Rope) async -> [SQLCheck.Problem])?
 	/// The same for the classes a NEON file names.
 	var neonInspection: (@Sendable ([UInt8]) -> [PHPInspection])?
 	/// The same for the links a Latte template writes.

@@ -454,7 +454,13 @@ final class Project {
 	/// What the SQL editors complete from.
 	let sqlSchema = SQLSchemaCache()
 	let netteServiceCache = NetteServiceCache()
-	var query: QueryPanel { made(&madeQuery) { QueryPanel(workspace: databases) } }
+	var query: QueryPanel {
+		made(&madeQuery) {
+			let panel = QueryPanel(workspace: databases)
+			panel.onSelect = { [weak self] in self?.checkSQL() }
+			return panel
+		}
+	}
 	private(set) var madeQuery: QueryPanel?
 	/// Back and Forward of the project's windows.
 	let jumps = JumpHistory()

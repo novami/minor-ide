@@ -178,25 +178,42 @@ extension Project {
 
 	/// The names in the statements of a PHP file that the open connection does not know.
 	func unknownNames(in statements: [PHPEmbeddedSQL]) async -> [SQLCheck.Problem] {
-		guard let schema = await openSchema(), let target = chosenDatabase else { return [] }
+		await unknownNames(in: statements.map { ($0.range.lowerBound, $0.sql) })
+	}
+
+	/// Has the names in an SQL file of the project or in a new query checked against the open connection.
+	func inspectSQL(_ doc: FileDocument) {
+		guard doc.url.map(contains) ?? true else { return }
+		doc.text.sqlFileInspection = { [weak self] rope in
+			guard let dialect = self?.chosenDatabase?.dialect, rope.byteCount <= SQLCheck.maxFile else { return [] }
+			let statements = await Task.detached(priority: .utility) { SQLCheck.statements(inFile: rope.string, dialect: dialect) }.value
+			return await self?.unknownNames(in: statements) ?? []
+		}
+		doc.text.scheduleSyntaxCheck()
+	}
+
+	private func unknownNames(in statements: [(start: Int, sql: [UInt8])]) async -> [SQLCheck.Problem] {
+		guard !statements.isEmpty, let schema = await openSchema(), let target = chosenDatabase else { return [] }
 		let created = Set(statements.flatMap { SQLCheck.created(in: $0.sql) })
 		var result: [SQLCheck.Problem] = []
 		for statement in statements {
 			for var problem in await SQLCheck.problems(in: statement.sql, tables: schema.tables, created: created, dialect: target.dialect, columns: schema.columns) {
-				problem.range = problem.range.lowerBound + statement.range.lowerBound..<problem.range.upperBound + statement.range.lowerBound
+				problem.range = problem.range.lowerBound + statement.start..<problem.range.upperBound + statement.start
 				result.append(problem)
 			}
 		}
 		return result
 	}
 
-	/// Checks the statements of open PHP files again after the connection or its schema changed.
-	func watch(_ databases: DatabaseWorkspace) {
-		let check: @MainActor () -> Void = { [weak self] in
-			for doc in FileDocument.all where doc.url.map({ self?.contains($0) == true }) == true && doc.text.sqlInspection != nil {
-				doc.text.scheduleSyntaxCheck()
-			}
+	/// Checks the statements of open files again after the connection or its schema changed.
+	func checkSQL() {
+		for doc in FileDocument.all where doc.url.map(contains) ?? true && (doc.text.sqlInspection != nil || doc.text.sqlFileInspection != nil) {
+			doc.text.scheduleSyntaxCheck()
 		}
+	}
+
+	func watch(_ databases: DatabaseWorkspace) {
+		let check: @MainActor () -> Void = { [weak self] in self?.checkSQL() }
 		databases.onOpen.append(check)
 		// Read ahead, so the first question about a row has an answer.
 		databases.onOpen.append { [weak self] in _ = self?.phpDatabase }
