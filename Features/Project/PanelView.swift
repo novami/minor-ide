@@ -99,6 +99,8 @@ final class PanelView: NSView {
 		picker.alignment = leading ? .leading : .centerX
 		picker.spacing = 4
 		picker.setHuggingPriority(.required, for: .vertical)
+		// Weaker than the rows, or it takes the width of the shorter one and squeezes the other.
+		picker.setHuggingPriority(.defaultLow - 2, for: .horizontal)
 		picker.setClippingResistancePriority(.defaultLow - 1, for: .horizontal)
 		for v in [picker, separator] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
