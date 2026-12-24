@@ -52,7 +52,10 @@ final class TableDiagramTests: XCTestCase {
 		// 2 → 1 → 0, a circle 3 ⇄ 4, one referring to itself, many to one, and single ones.
 		var links = [(from: 2, to: 1), (from: 1, to: 0), (from: 3, to: 4), (from: 4, to: 3), (from: 5, to: 5), (from: 0, to: 99)]
 		links += (10..<60).map { (from: $0, to: 6) }
-		let sizes = (0..<90).map { CGSize(width: 130 + CGFloat($0 * 37 % 150), height: 40 + CGFloat($0 * 53 % 300)) }
+		let sizes = (0..<90).map { (at: Int) -> CGSize in
+			let width = 130 + at * 37 % 150, height = 40 + at * 53 % 300
+			return CGSize(width: width, height: height)
+		}
 		let origins = DiagramLayout.origins(sizes, links: links)
 		XCTAssertLessThan(origins[0].x, origins[1].x)
 		XCTAssertLessThan(origins[1].x, origins[2].x)
