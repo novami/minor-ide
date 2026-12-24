@@ -24,7 +24,10 @@ final class CommitDiffScrollTests: XCTestCase {
 	func testBothSidesScrollTogether() throws {
 		let lines = (0..<200).map { "line \($0) " + String(repeating: "x", count: $0 == 5 ? 400 : 20) }
 		let added = (0..<30).map { "added \($0)" }
-		for (old, new) in [(lines, lines[..<50] + added + lines[50...]), (Array(lines[..<50] + added + lines[50...]), lines[...])] {
+		var longer = lines
+		longer.insert(contentsOf: added, at: 50)
+		let pairs: [(old: [String], new: [String])] = [(lines, longer), (longer, lines)]
+		for (old, new) in pairs {
 			let file = FileManager.default.temporaryDirectory.appendingPathComponent("scroll-\(UUID().uuidString).txt")
 			defer { try? FileManager.default.removeItem(at: file) }
 			let base = Data(old.joined(separator: "\n").utf8), working = Data(new.joined(separator: "\n").utf8)
