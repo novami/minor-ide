@@ -24,9 +24,11 @@ All notable changes are listed here.
 - YAML and JSON files are checked as they are written: syntax, repeated keys and tabs. Compose files, GitHub workflows and actions and composer.json also for misspelled and missing keys and wrong values. Other files use the JSON Schema they name in the project.
 - Types in PHP follow the templates of doc comments (`@template`, `Selection<User>`, `class-string<T>`), keys of arrays, callbacks and checks like `is_a()` and `match`, so completion, usages and rename find more.
 - Statements in strings of PHP are colored as SQL, complete tables and columns of the open connection, mark names it does not know and run with ⌘↩, which asks for the values of variables and placeholders.
+- The same works in strings of Go, with values for `$1` and `?`.
 - `Nette\Database`: names of tables and columns are offered in `table()`, `where()`, `insert()` and at the properties of rows. The editor knows the types of columns too, also in rows of `fetch('SELECT …')`: the pointer over one describes it, a date offers its methods and `$book->author` the columns of the table its foreign key leads to. The table is found also through methods that return the rows of others and in private methods that get a row.
-- ⌘+click or Jump to Definition on a table or column in SQL, in a PHP string or at a row of `Nette\Database` selects it in the Database section, once its connection is open. The pointer over it shows the type and key of the column or the columns of the table.
+- ⌘+click or Jump to Definition on a table or column in SQL, in a PHP or Go string or at a row of `Nette\Database` selects it in the Database section, once its connection is open. The pointer over it shows the type and key of the column or the columns of the table.
 - Names of tables and columns that the open connection does not know are underlined also in SQL files and new queries. Files that create or change tables are left out.
+- Find Usages in the menu of a table or column in the Database section lists where the PHP and Go code and SQL files of the project name it.
 - PHP code knows what a loop brings back from its previous round and what a branch ended by `return` leaves out, `$this` in a trait has the members of the classes that use it, and the values of `ReflectionClass::getProperties()`, `DOMNodeList`, folder iterators and the like have their types.
 - Finding usages in PHP is much faster.
 - Navigate › Nette Services… lists the services of a Nette application, `@name` in NEON and `getService('name')` lead to their definition and their names are completed.
@@ -34,7 +36,8 @@ All notable changes are listed here.
 - Redis and Valkey can be added in the Database section: keys in folders by their names, what is known about each (expiration, length, memory) and its content by a double click. An SQL file runs commands on them, one on a line, with names of commands and keys completed. Without allowed writes only commands that change nothing run.
 - MySQL, PostgreSQL and Redis in a Docker container can be connected without publishing their port: Connect inside a Docker container in the form of the connection.
 - Database › Table Diagram draws the tables of a connection with lines from foreign keys to what they refer to. Tables can be found, dragged and opened, the diagram saved as PDF.
-- The description of a function, class or method built into PHP links to its page of the official manual.
+- The description of a function, class or method built into PHP links to its page of the official manual. For functions and methods a sentence from it says what they do, also in completion.
+- Descriptions under the pointer read more easily: the signature of PHP code is colored with the name in bold, a long one has a line for each parameter, the parts stand apart and tags like `@param` are colored.
 - Call Hierarchy and Type Hierarchy also work in Go: who calls a function and what it calls, which interfaces a type satisfies and which types satisfy an interface.
 - Tests, coverage and golangci-lint also find Go modules in folders of the project (`backend/go.mod`), not only in its root, and all modules of `go.work`.
 - Run › Composer › Check Packages reports packages with known vulnerabilities, abandoned ones and newer versions in the Problems section, at the line of `composer.json` that requires them.

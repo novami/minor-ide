@@ -1482,7 +1482,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Testy uruchamia i debuguje strzałka obok kodu, pojedynczo albo tylko nieudane.\nPHP jest sprawdzany pod kątem nieznanych metod, błędnych argumentów i nieużywanego kodu.\nSQL w tekstach PHP jest kolorowany, uzupełniany i można go uruchomić.\nUsługi Nette mają swoją listę, a pakiety Composera można sprawdzić pod kątem znanych luk i nowszych wersji.\nPull requesty z GitHuba i worktree są w menu Git.\nDoszedł Redis i diagram tabel, a bazy w kontenerach Docker łączą się bez opublikowanego portu.",
+		"notes": "Testy uruchamia i debuguje strzałka obok kodu, pojedynczo albo tylko nieudane.\nPHP jest sprawdzany pod kątem nieznanych metod, błędnych argumentów i nieużywanego kodu, a jego funkcje mają krótki opis (po angielsku).\nSQL w tekstach PHP i Go jest kolorowany, uzupełniany i można go uruchomić.\nUsługi Nette mają swoją listę, a pakiety Composera można sprawdzić pod kątem znanych luk i nowszych wersji.\nPull requesty z GitHuba i worktree są w menu Git.\nDoszedł Redis i diagram tabel, a bazy w kontenerach Docker łączą się bez opublikowanego portu.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",

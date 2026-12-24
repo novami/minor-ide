@@ -113,7 +113,7 @@ nonisolated public enum SQLCompletion {
 
 		/// The table of the name and its column, nil when the database knows none.
 		func find(in known: [SchemaTable], columns: (SchemaTable) async -> [SchemaColumn]) async -> (table: SchemaTable, column: SchemaColumn?)? {
-			for reference in tables.prefix(8) {
+			for reference in tables.prefix(Self.maxTables) {
 				guard let table = SQLCompletion.table(reference, in: known) else { continue }
 				guard let column else { return (table, nil) }
 				if let found = await columns(table).first(where: { $0.name.caseInsensitiveCompare(column) == .orderedSame }) { return (table, found) }

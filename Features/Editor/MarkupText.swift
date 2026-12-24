@@ -15,8 +15,8 @@ enum MarkupText {
 				part = NSMutableAttributedString(attributedString: self.code(code, language: language, font: codeFont, appearance: appearance))
 				part.addAttribute(.paragraphStyle, value: lines, range: NSRange(location: 0, length: part.length))
 			case .plain(let text):
-				// Before the code stands only the namespace or the package.
-				let isOrigin = if i + 1 < markup.blocks.count, case .code = markup.blocks[i + 1] { true } else { false }
+				// One word before the code is the namespace or the package, else it is the comment of the declaration above.
+				let isOrigin = if i + 1 < markup.blocks.count, case .code = markup.blocks[i + 1] { !text.contains(where: \.isWhitespace) } else { false }
 				part = NSMutableAttributedString(attributedString: isOrigin
 					? NSAttributedString(string: text, attributes: [.font: textFont, .foregroundColor: NSColor.secondaryLabelColor])
 					: comment(text, codeFont: codeFont, appearance: appearance))

@@ -117,7 +117,8 @@ final class PHPHoverTests: XCTestCase {
 	func testColorsOfADescription() throws {
 		let light = try XCTUnwrap(NSAppearance(named: .aqua))
 		let markup = Markup(blocks: [.plain("Lib"), .code("function make(int $id): self", language: "php"),
-		                             .plain("Makes one.\n@param array<int, string> $names The names.")])
+		                             .plain("Makes one.\n@param array<int, string> $names The names."),
+		                             .code("function other(): void", language: "php")])
 		let text = MarkupText.attributed(markup, codeFont: .monospacedSystemFont(ofSize: 12, weight: .regular), appearance: light)
 		func attribute(_ key: NSAttributedString.Key, _ part: String) -> Any? {
 			text.attribute(key, at: (text.string as NSString).range(of: part).location, effectiveRange: nil)
