@@ -1657,6 +1657,18 @@
 		"notFound": "golangci-lint nebyl nalezen. Nainstalujte ho, například příkazem brew install golangci-lint.",
 		"stopAnalysis": "Zastavit analýzu golangci-lint"
 	},
+	"composer": {
+		"abandoned": "{package} už nikdo neudržuje.",
+		"check": "Zkontrolovat balíčky",
+		"checking": "Composer kontroluje balíčky…",
+		"failed": "Composer nemohl balíčky zkontrolovat: {message}",
+		"indirect": "{package} (vyžaduje ho jiný balíček)",
+		"noResult": "Kontrola balíčků nedoběhla.",
+		"outdated": "{package} {version} jde aktualizovat na {latest}.",
+		"replaced": "{package} už nikdo neudržuje, nahrazuje ho {replacement}.",
+		"stopCheck": "Zastavit kontrolu balíčků",
+		"vulnerable": "{package} má známou bezpečnostní chybu: {title}"
+	},
 	"pullRequests": {
 		"checkOut": "Přepnout na větev",
 		"checksFailed": "kontroly selhaly",

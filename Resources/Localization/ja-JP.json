@@ -1534,6 +1534,18 @@
 		"notFound": "golangci-lintが見つかりません。brew install golangci-lintなどでインストールしてください。",
 		"stopAnalysis": "golangci-lintの解析を停止"
 	},
+	"composer": {
+		"abandoned": "{package} はメンテナンスが終了しています。",
+		"check": "パッケージを確認",
+		"checking": "Composer がパッケージを確認しています…",
+		"failed": "Composer はパッケージを確認できませんでした: {message}",
+		"indirect": "{package}（別のパッケージが必要としています）",
+		"noResult": "パッケージの確認が完了しませんでした。",
+		"outdated": "{package} {version} は {latest} に更新できます。",
+		"replaced": "{package} はメンテナンスが終了しています。代わりは {replacement} です。",
+		"stopCheck": "パッケージの確認を停止",
+		"vulnerable": "{package} に既知の脆弱性があります: {title}"
+	},
 	"pullRequests": {
 		"checkOut": "チェックアウト",
 		"checksFailed": "チェック失敗",

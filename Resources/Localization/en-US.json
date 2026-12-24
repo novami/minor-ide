@@ -1653,6 +1653,18 @@
 		"notFound": "golangci-lint not found. Install it, for example with brew install golangci-lint.",
 		"stopAnalysis": "Stop golangci-lint Analysis"
 	},
+	"composer": {
+		"abandoned": "{package} is no longer maintained.",
+		"check": "Check Packages",
+		"checking": "Composer is checking packages…",
+		"failed": "Composer could not check the packages: {message}",
+		"indirect": "{package} (required by another package)",
+		"noResult": "The check of packages did not finish.",
+		"outdated": "{package} {version} can be updated to {latest}.",
+		"replaced": "{package} is no longer maintained, {replacement} replaces it.",
+		"stopCheck": "Stop Checking Packages",
+		"vulnerable": "{package} has a known vulnerability: {title}"
+	},
 	"pullRequests": {
 		"checkOut": "Check Out",
 		"checksFailed": "checks failed",

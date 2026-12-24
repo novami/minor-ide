@@ -8,6 +8,10 @@ nonisolated struct AnalysisTool: Sendable {
 	/// Whether the project has its configuration.
 	let isConfigured: @Sendable (URL) -> Bool
 	let accepts: @Sendable (_ path: String) -> Bool
+	/// Whether saving a file starts it. Otherwise it runs when asked, and then again after a change.
+	var runsOnSave = true
+	/// Files whose change makes the results old, beside the analysed ones.
+	var follows: Set<String> = []
 	/// Runs where the project's PHP does.
 	let usesPHPContainer: Bool
 	let binary: @Sendable (_ root: URL, _ which: (String) -> String?) -> String?
@@ -25,6 +29,13 @@ nonisolated struct AnalysisTool: Sendable {
 		source: GolangciLint.source, severity: .warning, isConfigured: GolangciLint.isConfigured, accepts: { $0.hasSuffix(".go") },
 		usesPHPContainer: false, binary: { $1("golangci-lint") }, unit: { ($0 as NSString).deletingLastPathComponent },
 		analyse: { GolangciLint.analyse($0, binary: $1, root: $2, environment: $3, timeout: $5, cancel: $6) })
+
+	static let composer = AnalysisTool(
+		source: ComposerCheck.source, severity: .warning, isConfigured: ComposerCheck.isConfigured, accepts: { ($0 as NSString).lastPathComponent == ComposerCheck.file },
+		runsOnSave: false, follows: [ComposerCheck.lock], usesPHPContainer: true, binary: { $1("composer") }, unit: { $0 },
+		analyse: { ComposerCheck.analyse(binary: $1, root: $2, environment: $3, container: $4, timeout: $5, cancel: $6) })
+
+	func severity(of problem: PHPStan.Problem) -> EditorDiagnostic.Severity { problem.isNote ? .information : severity }
 }
 
 /// Runs a tool over a project's saved files, or over the whole project on request, and
@@ -82,7 +93,7 @@ final class ToolAnalysis {
 	}
 
 	private func saved(_ doc: FileDocument) {
-		guard let path = path(of: doc), canAnalyse else { return }
+		guard tool.runsOnSave || hasReport, let path = path(of: doc), canAnalyse else { return }
 		pending.insert(tool.unit(path))
 		// An older run of single files starts again with this one. The project run goes on.
 		if !analysingProject { token.cancel() }
@@ -118,8 +129,9 @@ final class ToolAnalysis {
 
 	/// Files deleted or written since their analysis lose their problems.
 	func filesChanged(_ paths: [String]) {
-		guard !results.isEmpty else { return }
 		let changed = paths.compactMap(project.paths.relative)
+		if hasReport, !tool.follows.isDisjoint(with: changed) { analyseProject() }
+		guard !results.isEmpty else { return }
 		let outdated = results.filter { path, found in
 			changed.contains { path == $0 || path.hasPrefix($0 + "/") } && FileStamp(url(path)) != found.stamp
 		}
@@ -143,7 +155,7 @@ final class ToolAnalysis {
 		problems.map { problem in
 			let line = rope.lineRange(min(problem.line, rope.lineCount) - 1)
 			let indent = rope.bytes(in: line).prefix { $0 == UInt8(ascii: " ") || $0 == UInt8(ascii: "\t") }.count
-			return EditorDiagnostic(range: line.lowerBound + indent..<line.upperBound, severity: tool.severity, message: problem.message,
+			return EditorDiagnostic(range: line.lowerBound + indent..<line.upperBound, severity: tool.severity(of: problem), message: problem.message,
 			                        source: tool.source, code: problem.identifier)
 		}
 	}

@@ -13,6 +13,8 @@ nonisolated public enum PHPStan {
 		public let line: Int
 		public let message: String
 		public let identifier: String?
+		/// Worth knowing, but nothing is wrong.
+		public var isNote = false
 	}
 
 	public struct Report: Sendable, Equatable {

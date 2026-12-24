@@ -1575,6 +1575,18 @@
 		"notFound": "No se encontró golangci-lint. Instálalo, por ejemplo con brew install golangci-lint.",
 		"stopAnalysis": "Detener el análisis de golangci-lint"
 	},
+	"composer": {
+		"abandoned": "{package} ya no tiene mantenimiento.",
+		"check": "Comprobar paquetes",
+		"checking": "Composer está comprobando los paquetes…",
+		"failed": "Composer no pudo comprobar los paquetes: {message}",
+		"indirect": "{package} (requerido por otro paquete)",
+		"noResult": "La comprobación de paquetes no terminó.",
+		"outdated": "{package} {version} se puede actualizar a {latest}.",
+		"replaced": "{package} ya no tiene mantenimiento, lo reemplaza {replacement}.",
+		"stopCheck": "Detener la comprobación de paquetes",
+		"vulnerable": "{package} tiene una vulnerabilidad conocida: {title}"
+	},
 	"pullRequests": {
 		"checkOut": "Cambiar a la rama",
 		"checksFailed": "comprobaciones fallidas",

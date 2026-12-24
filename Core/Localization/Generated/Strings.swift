@@ -1657,6 +1657,18 @@ nonisolated extension L10n {
 			"notFound": "golangci-lint not found. Install it, for example with brew install golangci-lint.",
 			"stopAnalysis": "Stop golangci-lint Analysis"
 		},
+		"composer": {
+			"abandoned": "{package} is no longer maintained.",
+			"check": "Check Packages",
+			"checking": "Composer is checking packages…",
+			"failed": "Composer could not check the packages: {message}",
+			"indirect": "{package} (required by another package)",
+			"noResult": "The check of packages did not finish.",
+			"outdated": "{package} {version} can be updated to {latest}.",
+			"replaced": "{package} is no longer maintained, {replacement} replaces it.",
+			"stopCheck": "Stop Checking Packages",
+			"vulnerable": "{package} has a known vulnerability: {title}"
+		},
 		"pullRequests": {
 			"checkOut": "Check Out",
 			"checksFailed": "checks failed",
@@ -1868,6 +1880,18 @@ nonisolated public enum Strings {
 		public static var snippet: String { L10n.string("completion.snippet") }
 		public static var type: String { L10n.string("completion.type") }
 		public static var variable: String { L10n.string("completion.variable") }
+	}
+	nonisolated public enum composer {
+		public static func abandoned(package: some CustomStringConvertible) -> String { L10n.string("composer.abandoned", ["package": .text(String(describing: package))]) }
+		public static var check: String { L10n.string("composer.check") }
+		public static var checking: String { L10n.string("composer.checking") }
+		public static func failed(message: some CustomStringConvertible) -> String { L10n.string("composer.failed", ["message": .text(String(describing: message))]) }
+		public static func indirect(package: some CustomStringConvertible) -> String { L10n.string("composer.indirect", ["package": .text(String(describing: package))]) }
+		public static var noResult: String { L10n.string("composer.noResult") }
+		public static func outdated(package: some CustomStringConvertible, version: some CustomStringConvertible, latest: some CustomStringConvertible) -> String { L10n.string("composer.outdated", ["package": .text(String(describing: package)), "version": .text(String(describing: version)), "latest": .text(String(describing: latest))]) }
+		public static func replaced(package: some CustomStringConvertible, replacement: some CustomStringConvertible) -> String { L10n.string("composer.replaced", ["package": .text(String(describing: package)), "replacement": .text(String(describing: replacement))]) }
+		public static var stopCheck: String { L10n.string("composer.stopCheck") }
+		public static func vulnerable(package: some CustomStringConvertible, title: some CustomStringConvertible) -> String { L10n.string("composer.vulnerable", ["package": .text(String(describing: package)), "title": .text(String(describing: title))]) }
 	}
 	nonisolated public enum conflict {
 		public static func abortHint(command: some CustomStringConvertible) -> String { L10n.string("conflict.abortHint", ["command": .text(String(describing: command))]) }

@@ -462,7 +462,9 @@ final class Project {
 	private(set) lazy var phpstan = ToolAnalysis(project: self, tool: .phpstan)
 	/// The same of its Go code.
 	private(set) lazy var golangci = ToolAnalysis(project: self, tool: .golangci)
-	var analyses: [ToolAnalysis] { [phpstan, golangci] }
+	/// Of its Composer packages, when asked for.
+	private(set) lazy var composerCheck = ToolAnalysis(project: self, tool: .composer)
+	var analyses: [ToolAnalysis] { [phpstan, golangci, composerCheck] }
 
 	/// gopls and later other language servers of the project.
 	private(set) lazy var languageServers = LanguageServices(project: self)
