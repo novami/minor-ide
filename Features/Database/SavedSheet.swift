@@ -314,7 +314,7 @@ class SavedSheet: NSObject, NSTextFieldDelegate {
 		panel.sheetParent?.endSheet(panel)
 	}
 
-	@objc private func changed(_ sender: Any?) { update() }
+	@objc func changed(_ sender: Any?) { update() }
 	func controlTextDidChange(_ obj: Notification) { update() }
 
 	@objc private func testPressed(_ sender: Any?) { test() }

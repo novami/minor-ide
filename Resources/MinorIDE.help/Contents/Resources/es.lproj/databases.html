@@ -12,12 +12,14 @@
 <main>
 <h1>Bases de datos</h1>
 <h2>Conectar a una base de datos</h2>
-<p>Agrega una base de datos SQLite, MySQL, MariaDB o PostgreSQL en la sección <b>Base de datos</b> del panel derecho (⌃⌘I). <b>Probar conexión</b> la prueba antes de guardar. Las contraseñas se guardan en el llavero. Para un servidor que no es accesible directamente, usa <b>Conectar mediante un túnel SSH</b>.</p>
+<p>Agrega una base de datos SQLite, MySQL, MariaDB, PostgreSQL o Redis en la sección <b>Base de datos</b> del panel derecho (⌃⌘I). <b>Probar conexión</b> la prueba antes de guardar. Las contraseñas se guardan en el llavero. Para un servidor que no es accesible directamente, usa <b>Conectar mediante un túnel SSH</b>. A un servidor en un contenedor de Docker sin puerto publicado se llega con <b>Conectar dentro de un contenedor de Docker</b>, que debe tener <code>bash</code> o <code>nc</code>.</p>
 <p>Una conexión marcada como <b>Base de datos de producción</b> se muestra en rojo y es de solo lectura hasta que marques <b>Permitir escritura</b> en la sección SQL. Esto protege de errores, el límite real son los permisos del usuario de la base de datos.</p>
 <h2>Ejecutar SQL</h2>
 <p><b>Base de datos › Nueva consulta SQL</b> abre una pestaña para SQL. ⌘↩ ejecuta la selección o la sentencia en el cursor, y las filas aparecen en la sección SQL del panel inferior. Haz clic derecho en el resultado para copiarlo o exportarlo como CSV o JSON. <b>Base de datos › Historial de SQL…</b> recupera sentencias anteriores.</p>
 <h2>SQL en el código PHP</h2>
 <p>Las sentencias SQL en cadenas de PHP se colorean. ⌘↩ ejecuta la que está en el cursor y MinorIDE pregunta antes por los valores de las variables y los marcadores. Con la conexión abierta, al escribir se ofrecen tablas y columnas, y se subrayan los nombres que la base de datos no conoce. Lo que depende de una variable no se comprueba. Con Nette Database, las tablas y columnas se ofrecen también en <code>table()</code>, <code>where()</code> y en las propiedades de una fila.</p>
+<h2>Redis y Valkey</h2>
+<p>Las claves están en carpetas según las partes de su nombre entre dos puntos, como máximo 10 000. Expande una clave para ver cuándo vence, su longitud y su memoria, haz doble clic para ver el contenido. En un archivo SQL con esta conexión cada línea es un comando, con las comillas de <code>redis-cli</code>: <code>HGETALL user:1</code>. Sin escritura permitida solo se ejecutan los comandos que no cambian nada. Comandos como <code>SUBSCRIBE</code> y <code>MONITOR</code> no se admiten.</p>
 <h2>Editar filas</h2>
 <p>Haz doble clic en una tabla del panel derecho para ver sus datos. Una tabla con clave primaria se puede editar en la cuadrícula. Los cambios esperan a <b>Aplicar cambios</b>, que primero muestra el SQL y luego lo ejecuta en una sola transacción.</p>
 </main>

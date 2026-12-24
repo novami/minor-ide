@@ -323,12 +323,16 @@
 		"h1": "Bases de données",
 		"connecting": {
 			"title": "Se connecter à une base de données",
-			"p1": "Ajoutez une base SQLite, MySQL, MariaDB ou PostgreSQL dans la section <b>Base de données</b> du panneau droit (⌃⌘I). <b>Tester la connexion</b> l’essaie avant l’enregistrement. Les mots de passe sont dans le Trousseau. Pour un serveur inaccessible directement, utilisez <b>Se connecter via un tunnel SSH</b>.",
+			"p1": "Ajoutez une base SQLite, MySQL, MariaDB, PostgreSQL ou Redis dans la section <b>Base de données</b> du panneau droit (⌃⌘I). <b>Tester la connexion</b> l’essaie avant l’enregistrement. Les mots de passe sont dans le Trousseau. Pour un serveur inaccessible directement, utilisez <b>Se connecter via un tunnel SSH</b>. Un serveur dans un conteneur Docker dont le port n’est pas publié se joint avec <b>Se connecter dans un conteneur Docker</b>, il y faut <code>bash</code> ou <code>nc</code>.",
 			"p2": "Une connexion marquée <b>Base de données de production</b> s’affiche en rouge et reste en lecture seule tant que vous ne cochez pas <b>Autoriser l’écriture</b> dans la section SQL. Cela évite les erreurs, la vraie limite reste les droits de l’utilisateur de la base."
 		},
 		"running": {
 			"title": "Exécuter du SQL",
 			"p1": "<b>Base de données › Nouvelle requête SQL</b> ouvre un onglet pour le SQL. ⌘↩ exécute la sélection ou l’instruction au curseur, et les lignes s’affichent dans la section SQL du panneau inférieur. Un clic droit sur le résultat permet de le copier ou de l’exporter en CSV ou JSON. <b>Base de données › Historique SQL…</b> retrouve les instructions précédentes."
+		},
+		"redis": {
+			"title": "Redis et Valkey",
+			"p1": "Les clés sont rangées dans des dossiers selon les parties de leur nom entre deux-points, 10 000 au plus. Dépliez une clé pour voir son expiration, sa longueur et sa mémoire, double-cliquez pour afficher le contenu. Dans un fichier SQL avec cette connexion, chaque ligne est une commande, avec les guillemets de <code>redis-cli</code> : <code>HGETALL user:1</code>. Sans écriture autorisée, seules les commandes qui ne changent rien s’exécutent. Les commandes comme <code>SUBSCRIBE</code> et <code>MONITOR</code> ne sont pas prises en charge."
 		},
 		"rows": {
 			"title": "Modifier des lignes",

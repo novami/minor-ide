@@ -4,13 +4,14 @@ import Foundation
 /// under `passwordID`.
 nonisolated public struct DatabaseConnection: SavedItem, Equatable {
 	public enum Kind: String, Codable, Sendable, CaseIterable {
-		case mysql, postgresql, sqlite
+		case mysql, postgresql, sqlite, redis
 
 		public var defaultPort: Int? {
 			switch self {
 			case .mysql: 3306
 			case .postgresql: 5432
 			case .sqlite: nil
+			case .redis: 6379
 			}
 		}
 
@@ -45,13 +46,15 @@ nonisolated public struct DatabaseConnection: SavedItem, Equatable {
 	/// The database file of SQLite.
 	public var file: String
 	public var ssh: SSHTunnel?
+	/// The name of a Docker container to connect in, where the host is meant as seen from it.
+	public var container: String?
 	public var production: Bool
 	/// Certificate authorities a network server is verified against, instead of the system's.
 	public var caFile: String?
 
 	public init(id: UUID = UUID(), name: String = "", kind: Kind = .mysql, host: String = "localhost",
 	            port: Int? = nil, user: String = "", database: String = "", file: String = "",
-	            ssh: SSHTunnel? = nil, production: Bool = false, caFile: String? = nil) {
+	            ssh: SSHTunnel? = nil, container: String? = nil, production: Bool = false, caFile: String? = nil) {
 		self.id = id
 		self.name = name
 		self.kind = kind
@@ -61,6 +64,7 @@ nonisolated public struct DatabaseConnection: SavedItem, Equatable {
 		self.database = database
 		self.file = file
 		self.ssh = ssh
+		self.container = container
 		self.production = production
 		self.caFile = caFile
 	}
@@ -81,13 +85,18 @@ nonisolated public struct DatabaseConnection: SavedItem, Equatable {
 			if ssh.host.trimmingCharacters(in: .whitespaces).isEmpty { return false }
 			if let port = ssh.port, !(1...65535).contains(port) { return false }
 		}
+		if let container, !ContainerForward.isName(container) { return false }
+		// Databases of Redis have numbers.
+		if kind == .redis, !database.isEmpty, database.wholeMatch(of: #/\d{1,5}/#) == nil { return false }
 		return kind.isNetwork ? !host.trimmingCharacters(in: .whitespaces).isEmpty : !file.isEmpty
 	}
 
 	/// A short description for lists: `user@host:port/database` or the file name.
 	public var summary: String {
 		guard kind.isNetwork else { return (file as NSString).lastPathComponent }
-		var s = user.isEmpty ? host : user + "@" + host
+		// The container says more than its own localhost.
+		let place = container.map { host == "localhost" ? $0 : $0 + " " + host } ?? host
+		var s = user.isEmpty ? place : user + "@" + place
 		if let port, port != kind.defaultPort { s += ":\(port)" }
 		if !database.isEmpty { s += "/" + database }
 		return s

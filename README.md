@@ -36,6 +36,8 @@ A native IDE for PHP and Go on macOS, written in Swift. In active development, s
 - Toolbar with Back and Forward, the Git branch, run, tests, pull, push and commit (customizable), a clickable path to the file, class and function at the cursor, and the language of a file changeable per file or extension
 - Quick Open, Find in Files with scopes and replace preview (without what Git ignores, `node_modules` and Composer packages, folders can be excluded and included in the project tree), Git change gutter, terminal
 - SQLite, MySQL (5.7+), MariaDB (10.2+) and PostgreSQL (10+) databases (own clients; `mysql_native_password`, `caching_sha2_password` and `SCRAM-SHA-256`. Optional CA file): tables and columns in the right panel, SQL from an editor tab (the selection or the statement at the cursor, ⌘↩) with results in the bottom panel (up to a chosen number of rows, 1 000 by default. Can be stopped), a new empty database can be created from the connection form. The chosen connection is remembered per project. Production connections are read only until writing is allowed
+- Databases inside Docker containers without a published port, over `docker exec`
+- Redis and Valkey: keys in folders by their names, their content, expiration and memory, commands from an SQL editor tab, only reading ones without allowed writes
 - Saved database (also through an SSH tunnel) and server connections, files edited on a server over SSH with a check for changes made there meanwhile, upload of all changed files or those of a commit, English, Czech, German, Spanish, French, Japanese and Polish UI
 - Update checks from GitHub Releases (Settings › Updates)
 
@@ -72,7 +74,7 @@ and the [minor-swift-starter](https://github.com/novami/minor-swift-starter) tem
 Design decisions:
 
 - Swift only. No new Go code. The editor is own (rope, Core Text), no `NSTextView`: multiple cursors, folding and large files need that control.
-- Database clients (MySQL, PostgreSQL) are own, over Network.framework. SQLite through the system library.
+- Database clients (MySQL, PostgreSQL, Redis) are own, over Network.framework. SQLite through the system library.
   TLS always verifies the certificate. The exception is a server given as `localhost`, `127.0.0.1` or `::1`
   without a CA file, which is used with unverified TLS or, offering none, without it. A connection marked as production opens read only. Writing is
   unlocked by hand for the session. This guards against mistakes, the permissions of the database user are the boundary.
@@ -102,7 +104,7 @@ Design decisions:
 
 ## Roadmap
 
-Done: editor, Go with gopls and Delve, PHP (parser, index, diagnostics, PHPStan, formatting), Nette, Latte and NEON, run and tests, Git, Docker with PHP in a container, SQLite, MySQL, MariaDB and PostgreSQL with SSH tunnels. Later: Redis, Node.js tooling, more languages.
+Done: editor, Go with gopls and Delve, PHP (parser, index, diagnostics, PHPStan, formatting), Nette, Latte and NEON, run and tests, Git, Docker with PHP in a container, SQLite, MySQL, MariaDB, PostgreSQL and Redis with SSH tunnels. Later: Node.js tooling, more languages.
 
 ## Dependencies
 

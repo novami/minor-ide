@@ -162,6 +162,9 @@ extension AppDelegate {
 		database.name = "Local data with a rather long connection name"
 		database.file = project.url.appendingPathComponent("data.sqlite").path
 		try? SQLiteSession.create(at: URL(fileURLWithPath: database.file))
+		// MINORIDE_REDIS=<port or container> of a server without a password lists its keys instead, opens what is closed and shows the key at MINORIDE_ROW.
+		let redis = ProcessInfo.processInfo.environment["MINORIDE_REDIS"]
+		if let redis { (database.kind, database.port, database.container) = (.redis, Int(redis), Int(redis) == nil ? redis : nil) }
 		try? Databases.store(.project(project.url)).save(database)
 		var server = RemoteServer()
 		server.id = database.id
@@ -207,6 +210,18 @@ extension AppDelegate {
 			popup.selectItem(at: 1)
 			popup.sendAction(popup.action, to: popup.target)
 			wait()
+			if redis != nil, let outline = all(NSOutlineView.self, in: panel).first {
+				for row in (0..<outline.numberOfRows).reversed() { outline.expandItem(outline.item(atRow: row)) }
+				wait()
+				for row in 0..<outline.numberOfRows {
+					let text = (outline.view(atColumn: 0, row: row, makeIfNecessary: true) as? NSTableCellView)?.textField?.stringValue ?? ""
+					print(String(repeating: "  ", count: outline.level(forRow: row)) + "\(row) " + text)
+				}
+				outline.selectRowIndexes([ProcessInfo.processInfo.environment["MINORIDE_ROW"].flatMap(Int.init) ?? 0], byExtendingSelection: false)
+				outline.sendAction(outline.doubleAction, to: outline.target)
+				wait()
+				save(doc.window.contentView?.superview, "keys")
+			}
 			save(doc.window.contentView?.superview, "open")
 		}
 		save(doc.window.contentView?.superview, "frame")

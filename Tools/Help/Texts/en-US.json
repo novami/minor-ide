@@ -322,12 +322,16 @@
 		"h1": "Databases",
 		"connecting": {
 			"title": "Connect to a database",
-			"p1": "Add a SQLite, MySQL, MariaDB or PostgreSQL database in the <b>Database</b> section of the right panel (⌃⌘I). <b>Test Connection</b> tries it before you save. Passwords are kept in the Keychain. A server you cannot reach directly can be connected with <b>Connect through an SSH tunnel</b>.",
+			"p1": "Add a SQLite, MySQL, MariaDB, PostgreSQL or Redis database in the <b>Database</b> section of the right panel (⌃⌘I). <b>Test Connection</b> tries it before you save. Passwords are kept in the Keychain. A server you cannot reach directly can be connected with <b>Connect through an SSH tunnel</b>. A server in a Docker container whose port is not published is reached with <b>Connect inside a Docker container</b>, it needs <code>bash</code> or <code>nc</code> there.",
 			"p2": "A connection marked <b>Production database</b> is shown in red and is read-only until you tick <b>Allow Writes</b> in the SQL section. This guards against mistakes, the real limit is what the database user may do."
 		},
 		"running": {
 			"title": "Run SQL",
 			"p1": "<b>Database › New SQL Query</b> opens a tab for SQL. ⌘↩ runs the selection, or the statement at the cursor, and the rows appear in the SQL section of the bottom panel. Right-click the result to copy it or export it as CSV or JSON. <b>Database › SQL History…</b> brings back earlier statements."
+		},
+		"redis": {
+			"title": "Redis and Valkey",
+			"p1": "Keys are listed in folders by the parts of their names between colons, at most 10,000 of them. Expand a key to see when it expires, its length and memory, double-click it to show its content. In an SQL file with this connection chosen a line is one command, quoted as in <code>redis-cli</code>: <code>HGETALL user:1</code>. Without allowed writes only commands that change nothing run. Commands such as <code>SUBSCRIBE</code> and <code>MONITOR</code> are not supported."
 		},
 		"rows": {
 			"title": "Edit rows",

@@ -3,7 +3,7 @@ import SQLite3
 
 /// The statements of an SQL text, to run the one at the cursor. Ranges are UTF-8 offsets.
 nonisolated public enum SQLStatements {
-	public enum Dialect: Sendable { case sqlite, mysql, postgresql }
+	public enum Dialect: Sendable { case sqlite, mysql, postgresql, redis }
 
 	/// The longest `DELIMITER` taken from a script.
 	static let maxDelimiter = 16
@@ -13,6 +13,7 @@ nonisolated public enum SQLStatements {
 	public static func ranges(in sql: String, dialect: Dialect = .sqlite) -> [Range<Int>] {
 		if dialect == .mysql { return mysqlStatements(Array(sql.utf8)).map(\.range) }
 		if dialect == .postgresql { return postgresStatements(Array(sql.utf8)) }
+		if dialect == .redis { return RedisCommand.ranges(in: sql) }
 		let bytes = Array(sql.utf8)
 		var ranges: [Range<Int>] = []
 		var start = 0
