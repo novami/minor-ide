@@ -45,6 +45,14 @@ final class LazyViewsTests: XCTestCase {
 		XCTAssertEqual(pickers()[0].label(forSegment: 0), "Terminal")
 		XCTAssertEqual(layOut(width: 100), [5, 0])
 		XCTAssertEqual(pickers()[0].label(forSegment: 0), "")
+		// Both rows show their titles whole, also after a window that grows and shrinks.
+		for width in [oneRow, 1000, oneRow + 1, 1000, oneRow] {
+			_ = layOut(width: width)
+			for row in pickers() where !row.isHidden {
+				XCTAssertGreaterThanOrEqual(row.frame.width, row.intrinsicContentSize.width - 1, "\(width)")
+				XCTAssertGreaterThanOrEqual(row.convert(row.bounds, to: panel).minX, 0)
+			}
+		}
 		// The hidden member of a group selects its group's segment.
 		panel.select(3)
 		XCTAssertEqual(panel.selected, 3)

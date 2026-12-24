@@ -45,14 +45,16 @@ extension EditorView {
 	}
 
 	static func metrics(_ font: NSFont) -> Metrics {
-		let digitWidth = ("0" as NSString).size(withAttributes: [.font: font]).width
+		// Measuring a string with AppKit gives the same width, but now and then ends with an exception inside of it.
+		let ascii = AsciiGlyphs(font: font as CTFont)
+		let digitWidth = ascii.advances[0x30]
 		return Metrics(
 			ascent: ceil(CTFontGetAscent(font)),
 			lineHeight: ceil(CTFontGetAscent(font) + CTFontGetDescent(font) + CTFontGetLeading(font)) + 3,
 			digitWidth: digitWidth,
 			newlineWidth: ceil(digitWidth / 2),
 			attributes: [.font: font, .foregroundColor: NSColor.textColor],
-			ascii: AsciiGlyphs(font: font as CTFont))
+			ascii: ascii)
 	}
 
 	func observeFontSetting() {
