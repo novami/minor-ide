@@ -31,7 +31,7 @@ final class GitHubToolTests: XCTestCase {
 		let root = base.appendingPathComponent("repo"), copy = base.appendingPathComponent("copy")
 		try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
 		defer { try? FileManager.default.removeItem(at: base) }
-		let git = GitTool(path: "/usr/bin/git", environment: ["PATH": "/usr/bin:/bin", "HOME": base.path])
+		let git = GitTool(path: GitTool.testPath, environment: ["PATH": "/usr/bin:/bin", "HOME": base.path])
 		for arguments in [["init", "-q", "-b", "main"], ["-c", "user.name=a", "-c", "user.email=a@b.c", "commit", "-q", "--allow-empty", "-m", "x"]] {
 			XCTAssertEqual(git.run(arguments, in: root)?.status, 0)
 		}

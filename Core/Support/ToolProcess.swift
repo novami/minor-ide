@@ -12,15 +12,14 @@ nonisolated public enum ToolProcess {
 
 	/// How long a tool asked to end may take before it is killed.
 	private static let killAfter: TimeInterval = 1
-	/// The same after Cancel. Longer, Git removes its lock files first.
-	private static let killCancelledAfter: TimeInterval = 5
 
 	/// Waits for the tool (call off the main thread). nil when it could not start, ran out of
 	/// time or wrote more than `limit` bytes. `onOutput` and `onError` get the output as it comes.
+	/// After Cancel it is killed in `killCancelledAfter` seconds, Git removes its lock files first.
 	public static func run(_ path: String, _ arguments: [String], environment: [String: String],
 	                       directory: URL? = nil, input: Data? = nil, timeout: TimeInterval, limit: Int = 256 << 20,
-	                       cancel: CancelToken? = nil, onOutput: (@Sendable (Data) -> Void)? = nil,
-	                       onError: (@Sendable (Data) -> Void)? = nil) -> Output? {
+	                       cancel: CancelToken? = nil, killCancelledAfter: TimeInterval = 5,
+	                       onOutput: (@Sendable (Data) -> Void)? = nil, onError: (@Sendable (Data) -> Void)? = nil) -> Output? {
 		let process = Process()
 		process.executableURL = URL(fileURLWithPath: path)
 		process.arguments = arguments

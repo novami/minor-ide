@@ -73,7 +73,7 @@ final class SSHPromptTests: XCTestCase {
 
 /// Against an `sshd` of this user on a loopback port, with keys and `known_hosts` of its own.
 final class SSHForwardTests: XCTestCase {
-	private var folder = URL(fileURLWithPath: "/")
+	private var folder = FileManager.default.temporaryDirectory.appendingPathComponent("sshd-" + UUID().uuidString)
 	private var server = Process()
 	private var wrapper = ""
 	private var listener: NWListener?
@@ -99,8 +99,15 @@ final class SSHForwardTests: XCTestCase {
 		}
 	}
 
+	/// Skips before anything starts when the test needs a server that is not configured.
+	private static let configured = [("testSignsInWithAPassword", ["MINORIDE_SSH"]),
+	                                 ("testDatabasesThroughTheTunnel", ["MINORIDE_MYSQL", "MINORIDE_POSTGRES"])]
+
 	override func setUpWithError() throws {
-		folder = FileManager.default.temporaryDirectory.appendingPathComponent("sshd-" + UUID().uuidString)
+		let environment = ProcessInfo.processInfo.environment
+		for (test, names) in Self.configured where name.contains(test) {
+			try XCTSkipUnless(names.contains { environment[$0] != nil }, "No server configured")
+		}
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
 		                                        attributes: [.posixPermissions: 0o700])
 		try keygen("host", passphrase: "")
@@ -130,9 +137,15 @@ final class SSHForwardTests: XCTestCase {
 		chmod(wrapper, 0o700)
 		server.executableURL = URL(fileURLWithPath: "/usr/sbin/sshd")
 		server.arguments = ["-D", "-e", "-f", path + "/sshd_config"]
-		server.standardError = FileHandle.nullDevice
+		// Its log tells when it listens. A trial connection would count as an attack and block the next ones.
+		let log = folder.appendingPathComponent("log")
+		try Data().write(to: log)
+		server.standardError = try FileHandle(forWritingTo: log)
 		try server.run()
-		Thread.sleep(forTimeInterval: 0.5)
+		for _ in 0..<500 where server.isRunning {
+			if try String(contentsOf: log, encoding: .utf8).contains("Server listening") { break }
+			usleep(10_000)
+		}
 		try XCTSkipUnless(server.isRunning, "sshd does not start")
 	}
 
@@ -140,6 +153,11 @@ final class SSHForwardTests: XCTestCase {
 		listener?.cancel()
 		if server.isRunning { server.terminate() }
 		try? FileManager.default.removeItem(at: folder)
+	}
+
+	/// Waits up to five seconds.
+	private func wait(until condition: () -> Bool) async throws {
+		for _ in 0..<50 where !condition() { try await Task.sleep(for: .milliseconds(100)) }
 	}
 
 	private func write(_ name: String, _ text: String) throws {
@@ -191,7 +209,7 @@ final class SSHForwardTests: XCTestCase {
 		socket.cancel()
 		XCTAssertTrue(isProcessRunning(tunnel.socketPath))
 		tunnel.close()
-		try await Task.sleep(for: .seconds(1.5))
+		try await wait { !isProcessRunning(tunnel.socketPath) }
 		XCTAssertFalse(isProcessRunning(tunnel.socketPath))
 
 		// The key is known and the passphrase remembered.
@@ -213,7 +231,7 @@ final class SSHForwardTests: XCTestCase {
 		let refused = try await ServerSocket.connect(
 			ServerOptions(host: "127.0.0.1", port: 1, user: "", socket: nowhere.socketPath), .tcp)
 		_ = try? await refused.read(1)
-		try await Task.sleep(for: .milliseconds(200))
+		try await wait { nowhere.channelFailure != nil }
 		XCTAssertNotNil(nowhere.channelFailure)
 		refused.cancel()
 		nowhere.close()
@@ -273,7 +291,7 @@ final class SSHForwardTests: XCTestCase {
 		let missing = await link.list(folder.path + "/nowhere")
 		XCTAssertNil(missing)
 		link.close()
-		try await Task.sleep(for: .seconds(1.5))
+		try await wait { !link.isRunning }
 		XCTAssertFalse(link.isRunning)
 	}
 

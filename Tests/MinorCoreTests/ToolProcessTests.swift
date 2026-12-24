@@ -8,9 +8,10 @@ final class ToolProcessTests: XCTestCase {
 		let started = Date()
 		// `ready` comes once the signal is ignored.
 		let output = ToolProcess.run("/bin/sh", ["-c", "trap '' TERM; echo ready; while :; do sleep 0.1; done"],
-		                             environment: ["PATH": "/bin:/usr/bin"], timeout: 60, cancel: cancel,
+		                             environment: ["PATH": "/bin:/usr/bin"], timeout: 60, cancel: cancel, killCancelledAfter: 0.5,
 		                             onOutput: { _ in cancel.cancel() })
 		XCTAssertNotEqual(output?.status, 0)
 		XCTAssertLessThan(Date().timeIntervalSince(started), 20)
+		XCTAssertGreaterThan(Date().timeIntervalSince(started), 0.5)
 	}
 }
