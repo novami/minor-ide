@@ -19,8 +19,8 @@ nonisolated public struct PHPType: Equatable, Sendable {
 		public var arguments: [PHPType] = []
 		/// The known keys of an array or properties of an object.
 		public var fields: [Field] = []
-		/// The database table that a row or a selection of `Nette\Database` is from.
-		public var table: String?
+		/// Where a row or a selection of `Nette\Database` is from.
+		var rows: PHPRowSource?
 	}
 
 	public struct Field: Equatable, Sendable {
@@ -151,7 +151,7 @@ nonisolated public struct PHPType: Equatable, Sendable {
 	}
 
 	private static let rows: Set<String> = [
-		"nette\\database\\table\\activerow", "nette\\database\\table\\groupedselection", "nette\\database\\table\\selection",
+		"nette\\database\\resultset", "nette\\database\\row", "nette\\database\\table\\activerow", "nette\\database\\table\\groupedselection", "nette\\database\\table\\selection",
 	]
 
 	/// Whether the type holds a row or a selection of a database table.
@@ -160,15 +160,15 @@ nonisolated public struct PHPType: Equatable, Sendable {
 	}
 
 	/// The tables of the rows and selections.
-	var tables: [String] { Self.unique(parts.compactMap(\.table)) }
+	var tables: [String] { Self.unique(parts.flatMap { $0.rows?.tables ?? [] }) }
 
-	/// Rows and selections that are not known to be from another table are from this one.
-	func from(table: String?) -> PHPType {
-		guard let table, hasRows else { return self }
+	/// Rows and selections that are not known to be from elsewhere are from here.
+	func from(_ rows: PHPRowSource?) -> PHPType {
+		guard let rows, hasRows else { return self }
 		var result = self
 		for i in result.parts.indices {
-			if Self.rows.contains(result.parts[i].name.lowercased()), result.parts[i].table == nil { result.parts[i].table = table }
-			result.parts[i].arguments = result.parts[i].arguments.map { $0.from(table: table) }
+			if Self.rows.contains(result.parts[i].name.lowercased()), result.parts[i].rows == nil { result.parts[i].rows = rows }
+			result.parts[i].arguments = result.parts[i].arguments.map { $0.from(rows) }
 		}
 		return result
 	}

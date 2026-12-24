@@ -343,7 +343,7 @@
 		},
 		"php": {
 			"title": "SQL in PHP code",
-			"p1": "SQL statements in PHP strings are colored. ⌘↩ runs the one at the cursor, MinorIDE first asks for the values of variables and placeholders. While the connection is open, typing offers tables and columns, and names the database does not know are underlined. What depends on a variable is not checked. With Nette Database, tables and columns are offered also in <code>table()</code>, <code>where()</code> and at the properties of a row."
+			"p1": "SQL statements in PHP strings are colored. ⌘↩ runs the one at the cursor, MinorIDE first asks for the values of variables and placeholders. While the connection is open, typing offers tables and columns, and names the database does not know are underlined. What depends on a variable is not checked. With Nette Database, tables and columns are offered also in <code>table()</code>, <code>where()</code> and at the properties of a row. The editor knows what the columns are, also in rows of <code>fetch('SELECT …')</code>: the pointer over one shows its type and key, dates offer their methods and <code>$book-&gt;author</code> the columns of the table the foreign key leads to."
 		}
 	},
 	"docker": {

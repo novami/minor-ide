@@ -40,7 +40,7 @@ nonisolated struct PHPEmbeddedSQL: Equatable, Sendable {
 	// MARK: Reading
 
 	/// The statement of a string or of strings joined by dots.
-	private static func read(_ node: Int, in tree: PHPSyntaxTree) -> PHPEmbeddedSQL? {
+	static func read(_ node: Int, in tree: PHPSyntaxTree) -> PHPEmbeddedSQL? {
 		var pieces: [(range: Range<Int>, style: Style)] = []
 		var stack = [node]
 		var quote: UInt8?, isLabeled = false, isFirst = true, end = 0

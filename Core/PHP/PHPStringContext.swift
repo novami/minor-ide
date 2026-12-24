@@ -8,6 +8,8 @@ nonisolated struct PHPStringContext: Sendable {
 	var wantsTable = false
 	/// The name of a service of the container goes here.
 	var wantsService = false
+	/// Tables related to the row, as `ref()` and `related()` take them, with the columns that say so.
+	var related: [(name: String, detail: String)] = []
 	/// Database tables whose columns go here.
 	var tables: [String] = []
 
@@ -25,7 +27,7 @@ nonisolated struct PHPStringContext: Sendable {
 		return rest.last == UInt8(ascii: "[") || rest.last == UInt8(ascii: "(")
 	}
 
-	static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
+	static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex, database: PHPDatabase? = nil,
 	                 unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPStringContext? {
 		guard offset > 0, offset <= source.count else { return nil }
 		let whole = PHPParser.parse(source)
@@ -54,6 +56,7 @@ nonisolated struct PHPStringContext: Sendable {
 			patched += source[end...]
 		}
 		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(patched))
+		finder.database = database
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		guard let token = finder.tree.tokens.firstIndex(where: { $0.kind == .string && Int($0.start) < offset && offset < Int($0.end) }) else { return nil }
 		finder.readScope(before: token)
@@ -73,13 +76,19 @@ nonisolated private extension PHPDefinition {
 		case .arrayAccess:
 			guard let array = tree.children(of: parent).first, array != node else { return nil }
 			let type = type(of: array, before: token)
-			result.keys = PHPType.unique(type.parts.flatMap(\.fields).map(\.name))
+			result.keys = PHPType.unique(type.parts.flatMap(\.fields).map(\.name) + type.rowSources.flatMap { $0.source.columns.map(\.name) })
 			result.tables = type.tables
 		case .argumentList:
 			guard let (method, receiver) = called(by: parent, before: token) else { return nil }
 			let isFirst = tree.children(of: parent).first == node
 			result.wantsTable = isFirst && (method == "table" && receiver.parts.contains { $0.name.lowercased().hasPrefix("nette\\database\\") }
 				|| ["ref", "related"].contains(method) && !receiver.tables.isEmpty)
+			if isFirst, let database {
+				for table in receiver.tables {
+					if method == "ref" { result.related += database.references(from: table).map { ($0.name, "→ " + $0.table) } }
+					if method == "related" { result.related += database.related(to: table).map { ($0.name, $0.column) } }
+				}
+			}
 			result.wantsService = isFirst && ["getservice", "hasservice"].contains(method)
 			if PHPStringContext.takesColumns(method), isFirst || method == "fetchpairs" { result.tables = receiver.tables }
 		case .arrayElement:

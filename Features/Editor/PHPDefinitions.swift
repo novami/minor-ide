@@ -57,7 +57,7 @@ extension Project {
 		return { [weak self] offset, rope in
 			if let found = await latte?(offset, rope), !found.isEmpty { return found }
 			if latte == nil, let found = await self?.serviceDefinition(at: offset, in: rope, isNEON: isNEON), !found.isEmpty { return found }
-			let query = context.query()
+			let query = context.query(self?.phpDatabase)
 			return await Task.detached(priority: .userInitiated) {
 				var texts = PHPTexts(query, rope)
 				return query.definitions(at: offset, in: rope).compactMap { declaration in
@@ -231,12 +231,12 @@ extension Project {
 	/// Documentation of a name in a PHP file or Latte template of this project.
 	func phpHover(for doc: FileDocument) -> LocalHover? {
 		guard let context = phpContext(for: doc, includingLatte: true) else { return nil }
-		return { offset, rope in
-			let query = context.query(), builtIn = context.indexer.builtInPath
+		return { [weak self] offset, rope in
+			let query = context.query(self?.phpDatabase), builtIn = context.indexer.builtInPath
 			return await Task.detached(priority: .userInitiated) {
 				PHPHover.markup(for: query.definitions(at: offset, in: rope), manual: { declaration in
 					declaration.path == builtIn ? PHPManual.page(of: declaration.symbol, among: query.index.symbols(in: declaration.path)) : nil
-				}, source: { query.source(of: $0, asked: rope) })
+				}, source: { query.source(of: $0, asked: rope) }) ?? PHPHover.markup(for: query.rowMembers(at: offset, in: rope))
 			}.value
 		}
 	}
@@ -245,7 +245,7 @@ extension Project {
 	func phpCompletion(for doc: FileDocument) -> LocalCompletion? {
 		guard let context = phpContext(for: doc, includingLatte: true) else { return nil }
 		return { [weak self] offset, rope in
-			let query = context.query()
+			let query = context.query(self?.phpDatabase)
 			let (found, string) = await Task.detached(priority: .userInitiated) {
 				let string = query.stringContext(at: offset, in: rope)
 				return (string == nil ? query.proposals(at: offset, in: rope) : PHPProposals(), string)
@@ -254,7 +254,8 @@ extension Project {
 			if let string { return await stringCompletion(string) }
 			var proposals = found
 			let columns = await columns(of: found.tables)
-			proposals.items.insert(contentsOf: columns.map {
+			let named = Set(found.items.filter { $0.kind == .property }.map(\.label))
+			proposals.items.insert(contentsOf: columns.filter { !named.contains($0.label) }.map {
 				PHPProposal(label: $0.label, kind: .property, detail: $0.detail, filterText: $0.label, insertText: $0.label)
 			}, at: 0)
 			return proposals.list(in: rope)
@@ -367,15 +368,15 @@ private struct PHPContext {
 	let paths: PathIndex
 	let url: URL
 
-	/// What a request needs, taken at the time of asking.
-	func query() -> PHPQuery {
+	/// What a request needs, taken at the time of asking. `database` tells the columns of rows, not for changes of the code.
+	func query(_ database: PHPDatabase? = nil) -> PHPQuery {
 		// Unsaved files count as they are in the editor.
 		var open: [String: Rope] = [:]
 		for other in FileDocument.all where other.isEdited {
 			guard let url = other.url else { continue }
 			open[PHPQuery.indexPath(url, in: paths)] = other.text.rope
 		}
-		return PHPQuery(index: indexer.index, paths: paths, path: PHPQuery.indexPath(url, in: paths), open: open)
+		return PHPQuery(index: indexer.index, paths: paths, path: PHPQuery.indexPath(url, in: paths), open: open, database: database)
 	}
 
 	/// The project's files that may name its PHP declarations.
@@ -465,6 +466,7 @@ nonisolated private struct PHPQuery: Sendable {
 	/// The asked file, as listed in the index.
 	let path: String
 	let open: [String: Rope]
+	var database: PHPDatabase?
 
 	/// Turns a refusal into an error that says its message.
 	static func explaining<T>(_ work: () throws -> T) throws -> T {
@@ -482,7 +484,15 @@ nonisolated private struct PHPQuery: Sendable {
 
 	func definitions(at offset: Int, in rope: Rope) -> [PHPIndex.Declaration] {
 		let find = path.hasSuffix(".latte") ? LatteCode.definitions : PHPDefinition.find
-		return find(offset, rope.allBytes, path, index) { open[$0]?.allBytes }
+		return find(offset, rope.allBytes, path, index, database) { open[$0]?.allBytes }
+	}
+
+	func rowMembers(at offset: Int, in rope: Rope) -> [PHPDefinition.RowMember] {
+		guard let database else { return [] }
+		if path.hasSuffix(".latte") {
+			return LatteCode.rowMembers(at: offset, template: rope.allBytes, path: path, index: index, database: database) { open[$0]?.allBytes }
+		}
+		return PHPDefinition.rowMembers(at: offset, source: rope.allBytes, path: path, index: index, database: database) { open[$0]?.allBytes }
 	}
 
 	/// The links of the template `rope` that lead nowhere.
@@ -506,7 +516,7 @@ nonisolated private struct PHPQuery: Sendable {
 	/// What the string at the place may hold, nil outside of strings and in templates.
 	func stringContext(at offset: Int, in rope: Rope) -> PHPStringContext? {
 		guard !path.hasSuffix(".latte") else { return nil }
-		return PHPStringContext.find(at: offset, source: rope.allBytes, path: path, index: index) { open[$0]?.allBytes }
+		return PHPStringContext.find(at: offset, source: rope.allBytes, path: path, index: index, database: database) { open[$0]?.allBytes }
 	}
 
 	func usages(at offset: Int, in rope: Rope, files: [String]) -> [NavigationTarget] {
@@ -674,7 +684,7 @@ nonisolated private struct PHPQuery: Sendable {
 
 	func proposals(at offset: Int, in rope: Rope) -> PHPProposals {
 		let propose = path.hasSuffix(".latte") ? LatteCode.proposals : PHPCompletion.proposals
-		return propose(offset, rope.allBytes, path, index) { open[$0]?.allBytes }
+		return propose(offset, rope.allBytes, path, index, database) { open[$0]?.allBytes }
 	}
 
 	/// Files outside the project (stubs) are listed by their absolute path.

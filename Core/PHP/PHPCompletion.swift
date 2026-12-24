@@ -65,8 +65,8 @@ nonisolated public enum PHPCompletion {
 	/// Stands for the word being completed, so the file parses around it.
 	private static let placeholder = Array("zzCompletedWord".utf8)
 
-	public static func proposals(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
-	                             unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPProposals {
+	static func proposals(at offset: Int, source: [UInt8], path: String, index: PHPIndex, database: PHPDatabase? = nil,
+	                      unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPProposals {
 		guard offset >= 0, offset <= source.count else { return PHPProposals() }
 		var start = offset, end = offset
 		while start > 0, isWord(source[start - 1]) { start -= 1 }
@@ -79,6 +79,7 @@ nonisolated public enum PHPCompletion {
 		patched.replaceSubrange(start..<end, with: placeholder)
 		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(patched))
 		finder.followsTraitUsers = true
+		finder.database = database
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		let isVariable = before == UInt8(ascii: "$")
 		let word = Int32(isVariable ? start - 1 : start)
@@ -180,8 +181,29 @@ nonisolated private extension PHPDefinition {
 			}
 		}
 		result.items.sort { $0.filterText.lowercased() < $1.filterText.lowercased() }
+		if !isStatic { result.items = rowProposals(of: receiver.written) + result.items }
 		if isStatic, !isVariable, !receiver.types.isEmpty {
 			result.items.append(PHPProposal(label: "class", kind: .keyword, filterText: "class", insertText: "class"))
+		}
+		return result
+	}
+
+	/// The columns a statement names and the rows foreign keys lead to. Those of whole tables are asked for later.
+	func rowProposals(of type: PHPType) -> [PHPProposal] {
+		var result: [PHPProposal] = []
+		func add(_ name: String, _ detail: String?) {
+			guard !name.isEmpty, name.utf8.allSatisfy(PHPCompletion.isWord), !result.contains(where: { $0.label == name }) else { return }
+			result.append(PHPProposal(label: name, kind: .property, detail: detail, filterText: name, insertText: name))
+		}
+		for (source, isActive) in type.rowSources {
+			for column in source.columns {
+				let known = rowMembers(column.name, of: type).first
+				add(column.name, known.map { $0.table + ($0.column.type.isEmpty ? "" : " · " + $0.column.type) } ?? column.table)
+			}
+			guard isActive, let database else { continue }
+			for table in source.tables {
+				for reference in database.references(from: table) { add(reference.name, "→ " + reference.table) }
+			}
 		}
 		return result
 	}

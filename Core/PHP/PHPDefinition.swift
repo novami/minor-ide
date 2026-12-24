@@ -21,6 +21,8 @@ nonisolated public struct PHPDefinition {
 	/// Whether `$this` in a trait also has the members of the classes that use it. Not for changes of the
 	/// code: the members of several classes are not the same one.
 	var followsTraitUsers = false
+	/// The tables of the open connection, for the columns of rows. Also only for completion and navigation.
+	var database: PHPDatabase?
 	private var traitUsers: [String: [(path: String, symbol: PHPSymbol)]] = [:]
 	/// Values being typed, a loop may lead from one back to itself.
 	var typing: Set<Int> = []
@@ -34,10 +36,11 @@ nonisolated public struct PHPDefinition {
 	var templates: [Int: (names: [String: PHPType], bounds: [String: PHPType])] = [:]
 
 	/// Declarations of the name at the byte `offset` of `source`. Empty when unknown.
-	public static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
-	                        unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPIndex.Declaration] {
+	static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex, database: PHPDatabase? = nil,
+	                 unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPIndex.Declaration] {
 		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(source))
 		finder.followsTraitUsers = true
+		finder.database = database
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		return finder.find(at: offset)
 	}
