@@ -1,12 +1,14 @@
 /// What an expression evaluates to, as far as declared types, doc comments and the assignments
 /// before it tell. The flow is followed roughly: an assignment that always runs replaces the ones
-/// before it, one in a branch, loop or `try` adds to them, and a check of the class narrows the
-/// type inside the branch it guards. Templates are followed in `PHPGenericInference.swift`.
+/// before it, one in a branch, loop or `try` adds to them, one further down in a loop comes back with
+/// its next round, and a check of the class narrows the type inside the branch it guards. Templates are followed in `PHPGenericInference.swift`.
 nonisolated extension PHPDefinition {
 	/// Longest chain of variables and calls followed.
 	static let maxDepth = 64
 	/// Elements of one array literal looked at.
 	private static let maxElements = 50
+	/// How much of the budget a value brought back by a loop takes, loops in loops branch quickly.
+	private static let loopCost = 5
 	static let functionKinds: Set<PHPNodeKind> = [.function, .method, .closure, .arrowFunction]
 
 	/// The type of the expression `node`, for a read at the token `use`.
@@ -104,11 +106,21 @@ nonisolated extension PHPDefinition {
 		let owner = level.map { chain[$0] } ?? 0
 		let usePath = path(ofToken: use)
 		let reaching = reachingDefinitions(of: name, in: owner, before: use, path: usePath)
+		var result = PHPType(), checkEnd = -1
 		if asked.contains("$" + name), let checked = narrowed("$" + name, path: usePath, owner: owner),
 		   // What the variable gets after the check is not what was checked.
-		   !reaching.contains(where: { $0.token > checked.end }) { return PHPType(classes: checked.classes) }
-		var result = PHPType()
+		   !reaching.contains(where: { $0.loop == nil && $0.token > checked.end }) {
+			result = PHPType(classes: checked.classes)
+			checkEnd = checked.end
+		}
 		for found in reaching {
+			// Only what a loop after the check brings back adds to what was checked.
+			if checkEnd >= 0, (found.loop ?? -1) < checkEnd { continue }
+			if found.loop != nil {
+				guard budget > Self.loopCost, typing.insert(found.token).inserted else { continue }
+				budget -= Self.loopCost
+			}
+			defer { if found.loop != nil { typing.remove(found.token) } }
 			switch found.definition {
 			case .written(let type):
 				result.add(resolved(type))
@@ -162,22 +174,21 @@ nonisolated extension PHPDefinition {
 	}
 
 	/// The definitions of `$name` before `use` in the body of `owner` that may be the one in
-	/// effect, the latest first: down to the first that always runs. `path` leads to `use`.
+	/// effect, the latest first: down to the first that always runs. Then those that the next round of a
+	/// loop around `use` brings back, with the token where the loop repeats. `path` leads to `use`.
 	private func reachingDefinitions(of name: String, in owner: Int, before use: Int,
-	                                 path usePath: [Int]) -> [(token: Int, definition: Definition)] {
+	                                 path usePath: [Int]) -> [(token: Int, definition: Definition, loop: Int?)] {
 		let variable = "$" + name
 		var all: [(token: Int, definition: Definition, node: Int)] = []
-		func offer(_ token: Int, _ definition: Definition, _ node: Int) {
-			// `foreach ($a->b as $a)` reads `$a` before it defines it.
-			guard token <= use else { return }
-			all.append((token, definition, node))
-		}
+		let loops = loops(on: usePath, in: owner)
+		let limit = max(use, loops.last.map { Int(tree.nodes[$0.node].endToken) } ?? use)
+		func offer(_ token: Int, _ definition: Definition, _ node: Int) { all.append((token, definition, node)) }
 		var stack = tree.children(of: owner)
 		var skipped: [Range<Int>] = []
 		var additions = 0
 		while let node = stack.popLast() {
 			let first = Int(tree.nodes[node].firstToken), end = Int(tree.nodes[node].endToken)
-			guard first < use else { continue }
+			guard first < limit else { continue }
 			let kind = tree.nodes[node].kind
 			if Self.functionKinds.contains(kind) || kind == .classBody {
 				skipped.append(first..<end)
@@ -194,14 +205,14 @@ nonisolated extension PHPDefinition {
 					offer(Int(tree.nodes[parameter].firstToken), .parameter(position, type), parameter)
 				}
 				continue
-			case .assignment where end <= use && children.count == 2 && tree.text(of: children[0]) == variable
+			case .assignment where end <= limit && children.count == 2 && tree.text(of: children[0]) == variable
 				&& ["=", "??="].contains(operatorText(after: children[0])):
 				if let documented = tree.documentation(of: node)?.variable(name, unnamed: true) {
 					offer(first, .written(documented), node)
 				} else {
 					offer(first, .value(children[1]), node)
 				}
-			case .assignment where end <= use && children.count == 2 && operatorText(after: children[0]) == "=":
+			case .assignment where end <= limit && children.count == 2 && operatorText(after: children[0]) == "=":
 				let target = children[0]
 				if tree.nodes[target].kind == .arrayAccess {
 					let access = tree.children(of: target)
@@ -229,21 +240,114 @@ nonisolated extension PHPDefinition {
 		}
 		// `@var Type $name` also stands on its own.
 		let start = Int(tree.nodes[owner].firstToken)
-		let latest = max(start, all.map(\.token).max() ?? start)
+		let latest = all.reduce(start) { $1.token <= use ? max($0, $1.token) : $0 }
 		for token in latest..<max(latest, min(use, tree.tokens.count))
 		where tree.tokens[token].kind == .docComment && !skipped.contains(where: { $0.contains(token) }) {
 			if let documented = PHPDocComment(tree.text(of: tree.tokens[token])).variable(name, unnamed: false) {
 				offer(token, .written(documented), -1)
 			}
 		}
-		var reaching: [(token: Int, definition: Definition)] = []
-		for found in all.sorted(by: { $0.token > $1.token }) {
-			let relation = flow(of: found.node, to: usePath)
-			if relation == .exclusive { continue }
-			reaching.append((found.token, found.definition))
-			if relation == .always, !found.definition.isAddition { break }
+		all.sort { $0.token > $1.token }
+		var reaching: [(token: Int, definition: Definition, loop: Int?)] = []
+		var stop = -1, back: [(token: Int, definition: Definition, node: Int)] = []
+		for found in all {
+			// `foreach ($a->b as $a)` and `$a = $a->b` read `$a` before they define it.
+			let isLater = found.token > use || found.node >= 0 && tree.nodes[found.node].kind == .assignment && Int(tree.nodes[found.node].endToken) > use
+			let relation = isLater ? .exclusive : flow(of: found.node, to: usePath)
+			if relation == .exclusive {
+				back.append(found)
+				continue
+			}
+			reaching.append((found.token, found.definition, nil))
+			if relation == .always, !found.definition.isAddition {
+				stop = found.token
+				break
+			}
+		}
+		for loop in loops where !back.isEmpty {
+			// Every round defines it anew before `use`.
+			if stop >= loop.start { break }
+			let path = path(ofNode: loop.node), end = Int(tree.nodes[loop.node].endToken)
+			var rest: [(token: Int, definition: Definition, node: Int)] = [], isReplaced = false
+			for found in back {
+				guard found.token >= loop.start, found.token < end else {
+					rest.append(found)
+					continue
+				}
+				let round = self.round(of: found.node, in: loop.node, path)
+				guard round != .leaves else {
+					rest.append(found)
+					continue
+				}
+				if isReplaced, round != .continues { continue }
+				reaching.append((found.token, found.definition, loop.start))
+				if round == .always, !found.definition.isAddition { isReplaced = true }
+			}
+			back = rest
 		}
 		return reaching
+	}
+
+	// MARK: Loops
+
+	/// The loops whose repeated part holds the end of `path`, the innermost first, with the token where that part starts.
+	private func loops(on path: [Int], in owner: Int) -> [(node: Int, start: Int)] {
+		guard let from = path.lastIndex(of: owner), let use = path.last.map({ Int(tree.nodes[$0].firstToken) }) else { return [] }
+		return path[from...].reversed().compactMap { node in
+			guard let start = repeats(node), start <= use else { return nil }
+			return (node, start)
+		}
+	}
+
+	/// Where the repeated part of a loop starts, nil for another node.
+	private func repeats(_ node: Int) -> Int? {
+		let first = Int(tree.nodes[node].firstToken)
+		switch tree.nodes[node].kind {
+		case .whileStatement, .doWhile: return first
+		case .foreachStatement: return tree.children(of: node).first.map { Int(tree.nodes[$0].endToken) }
+		case .forStatement: return (first..<Int(tree.nodes[node].endToken)).first { tree.text(of: tree.tokens[$0]) == ";" }
+		default: return nil
+		}
+	}
+
+	/// What a definition means for the next round of the loop: it always runs, may be skipped, goes on with
+	/// the next round at once, or leaves the loop.
+	private enum Round { case always, sometimes, continues, leaves }
+
+	private func round(of node: Int, in loop: Int, _ loopPath: [Int]) -> Round {
+		let path = path(ofNode: node)
+		guard path.count > loopPath.count else { return .sometimes }
+		var conditional = false
+		for index in loopPath.count..<path.count {
+			if let exit = exit(of: path[index]), !path[loopPath.count...index].contains(where: { tree.nodes[$0].kind == .tryStatement }) {
+				let inner = path[loopPath.count...index].last { repeats($0) != nil || tree.nodes[$0].kind == .switchStatement }
+				switch exit {
+				case .function: return .leaves
+				case .loop where inner == nil: return .leaves
+				case .round where inner == nil: return .continues
+				default: break
+				}
+			}
+			// The value of `foreach` is there in every round.
+			if index == loopPath.count, tree.nodes[loop].kind != .forStatement, path[index] != tree.children(of: loop).last || tree.nodes[loop].kind == .doWhile { continue }
+			if index > loopPath.count, isConditional(parent: path[index - 1], child: path[index]) { conditional = true }
+		}
+		return conditional ? .sometimes : .always
+	}
+
+	/// What a block ends with: `return` or `throw`, `break`, `continue`.
+	private enum Exit { case function, loop, round }
+
+	private func exit(of node: Int) -> Exit? {
+		guard tree.nodes[node].kind == .block, let last = tree.children(of: node).last else { return nil }
+		switch tree.nodes[last].kind {
+		case .returnStatement: return .function
+		// `break 2` is left alone.
+		case .breakStatement: return tree.children(of: last).isEmpty ? .loop : nil
+		case .continueStatement: return tree.children(of: last).isEmpty ? .round : nil
+		case .expressionStatement: return tree.children(of: last).first.map { tree.nodes[$0].kind == .throwExpression } == true ? .function : nil
+		default: return nil
+		}
 	}
 
 	/// The keys that lead to `variable` in the target of a destructuring.
@@ -347,7 +451,15 @@ nonisolated extension PHPDefinition {
 			}
 			if group(a) >= 0, group(b) >= 0, group(a) != group(b) { return .exclusive }
 		}
+		for index in shared..<definition.count {
+			// A branch that ends with `return` or goes to the next round does not get to the code after it.
+			guard let exit = exit(of: definition[index]), !definition[..<index].contains(where: { tree.nodes[$0].kind == .tryStatement }) else { continue }
+			let target = definition[..<index].lastIndex { repeats($0) != nil || tree.nodes[$0].kind == .switchStatement }
+			if exit == .function || target.map({ $0 < shared && repeats(definition[$0]) != nil }) == true { return .exclusive }
+		}
 		for index in shared..<definition.count where isConditional(parent: definition[index - 1], child: definition[index]) {
+			// Inside the loop its value is there.
+			if index == shared, kind == .foreachStatement, b == tree.children(of: parent).last { continue }
 			return .sometimes
 		}
 		return .always

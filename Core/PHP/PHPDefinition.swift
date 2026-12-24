@@ -18,6 +18,12 @@ nonisolated public struct PHPDefinition {
 	var bound: [String: [PHPIndex.Declaration]] = [:]
 	/// Expressions that may still be typed. Bounds code whose types branch again and again.
 	var budget = 500
+	/// Whether `$this` in a trait also has the members of the classes that use it. Not for changes of the
+	/// code: the members of several classes are not the same one.
+	var followsTraitUsers = false
+	private var traitUsers: [String: [(path: String, symbol: PHPSymbol)]] = [:]
+	/// Values being typed, a loop may lead from one back to itself.
+	var typing: Set<Int> = []
 	/// The parent of every node, filled in when the flow of variables is followed.
 	var parents: [Int32] = []
 	/// Expressions whose class the code asks about, filled in with `parents`.
@@ -31,6 +37,7 @@ nonisolated public struct PHPDefinition {
 	public static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
 	                        unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPIndex.Declaration] {
 		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(source))
+		finder.followsTraitUsers = true
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		return finder.find(at: offset)
 	}
@@ -246,6 +253,7 @@ nonisolated public struct PHPDefinition {
 			result.isRelative = true
 			if let own = enclosingType() { result.types = [(path, own)] }
 			result.written = PHPType(classes: result.types.map(\.symbol.name))
+			if followsTraitUsers, let own = result.types.first?.symbol, own.kind == .traitType { result.types += users(ofTrait: own.name) }
 		} else if !isInstance, tree.nodes[object].kind == .name {
 			let written = tree.text(of: object)
 			result.isRelative = ["self", "static", "parent"].contains(written.lowercased())
@@ -264,6 +272,14 @@ nonisolated public struct PHPDefinition {
 			result.types = lookup(result.written.classes)
 		}
 		return result
+	}
+
+	/// The classes that use the trait, directly or through other traits.
+	private mutating func users(ofTrait name: String) -> [(path: String, symbol: PHPSymbol)] {
+		if let known = traitUsers[name] { return known }
+		let found = index.users(ofTrait: name, limit: 10)
+		traitUsers[name] = found
+		return found
 	}
 
 	mutating func lookup(_ names: [String]) -> [(path: String, symbol: PHPSymbol)] {

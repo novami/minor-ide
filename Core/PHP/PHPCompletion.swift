@@ -78,6 +78,7 @@ nonisolated public enum PHPCompletion {
 		var patched = source
 		patched.replaceSubrange(start..<end, with: placeholder)
 		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(patched))
+		finder.followsTraitUsers = true
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		let isVariable = before == UInt8(ascii: "$")
 		let word = Int32(isVariable ? start - 1 : start)

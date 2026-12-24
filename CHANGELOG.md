@@ -25,6 +25,7 @@ All notable changes are listed here.
 - Types in PHP follow the templates of doc comments (`@template`, `Selection<User>`, `class-string<T>`), keys of arrays, callbacks and checks like `is_a()` and `match`, so completion, usages and rename find more.
 - Statements in strings of PHP are colored as SQL, complete tables and columns of the open connection, mark names it does not know and run with ⌘↩, which asks for the values of variables and placeholders.
 - `Nette\Database`: names of tables and columns are offered in `table()`, `where()`, `insert()` and at the properties of rows.
+- PHP code knows what a loop brings back from its previous round and what a branch ended by `return` leaves out, `$this` in a trait has the members of the classes that use it, and the values of `ReflectionClass::getProperties()`, `DOMNodeList`, folder iterators and the like have their types.
 - Finding usages in PHP is much faster.
 - Navigate › Nette Services… lists the services of a Nette application, `@name` in NEON and `getService('name')` lead to their definition and their names are completed.
 - Constructors and injected properties mark a type that has no service in the container, or several of them.

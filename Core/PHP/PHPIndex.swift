@@ -90,6 +90,24 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 		}
 	}
 
+	/// The classes and enums that use a trait, directly or through other traits, ordered by path.
+	func users(ofTrait name: String, limit: Int) -> [(path: String, symbol: PHPSymbol)] {
+		lock.withLock {
+			var result: [(path: String, symbol: PHPSymbol)] = [], seen: Set<String> = [], wanted: Set<String> = [name.lowercased()]
+			while !wanted.isEmpty {
+				seen.formUnion(wanted)
+				var next: Set<String> = []
+				for (path, symbols) in files {
+					for symbol in symbols where !symbol.traits.isEmpty && symbol.traits.contains(where: { wanted.contains($0.lowercased()) }) {
+						if symbol.kind != .traitType { result.append((path, symbol)) } else if !seen.contains(symbol.name.lowercased()) { next.insert(symbol.name.lowercased()) }
+					}
+				}
+				wanted = next
+			}
+			return Array(result.sorted { ($0.path, $0.symbol.nameRange.lowerBound) < ($1.path, $1.symbol.nameRange.lowerBound) }.prefix(limit))
+		}
+	}
+
 	public func symbols(in path: String) -> [PHPSymbol] {
 		lock.withLock { files[path] ?? [] }
 	}

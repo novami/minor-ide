@@ -55,6 +55,8 @@ nonisolated extension PHPDefinition {
 		var symbol: PHPSymbol
 		var templates: [String: PHPType]
 		var owner: [PHPType.Part]
+		/// The type that declares it.
+		var declaring = ""
 	}
 
 	private mutating func member(of node: Int, before use: Int, depth: Int) -> (member: Member?, receiver: Receiver, name: String)? {
@@ -78,7 +80,7 @@ nonisolated extension PHPDefinition {
 		let found = ancestors(of: start) { type -> Member? in
 			type.symbol.members.first {
 				$0.kind == kind && $0.name.utf8.count == length && (kind == .method ? $0.name.lowercased() == lowered : $0.name == name)
-			}.map { Member(symbol: $0, templates: type.templates, owner: []) }
+			}.map { Member(symbol: $0, templates: type.templates, owner: [], declaring: type.symbol.name) }
 		}
 		guard var found else { return (nil, receiver, name) }
 		// Without repeats: a class declared twice would double the list at every link of a chain.
@@ -100,6 +102,7 @@ nonisolated extension PHPDefinition {
 			default: return PHPType()
 			}
 		}
+		if let known = PHPBuiltInValues.result(of: name, in: member.declaring) { return known }
 		var templates = member.templates
 		if let generics = member.symbol.generics, member.symbol.type.hasTemplates {
 			templates.merge(solve(generics, in: node, templates: templates, before: use, depth: depth)) { $1 }
@@ -150,6 +153,12 @@ nonisolated extension PHPDefinition {
 		}
 		guard tree.nodes[first].kind == .name else { return type(of: first, before: use, depth: depth).namedClasses }
 		var result = PHPType(classes: classNames(tree.text(of: first)))
+		if result.parts.count == 1, PHPBuiltInValues.wrappers.contains(result.parts[0].name.lowercased()),
+		   let wrapped = tree.child(node, .argumentList).flatMap({ tree.children(of: $0).first }) {
+			let value = element(of: type(of: wrapped, before: use, depth: depth + 1), depth: depth + 1)
+			if !value.isEmpty { result.parts[0].arguments = [value] }
+			return result
+		}
 		guard result.parts.count == 1, let own = lookup([result.parts[0].name]).first?.symbol, let templates = own.generics?.templates,
 		      !templates.isEmpty else { return result }
 		let constructor = ancestors(of: [Applied(own, [])]) { type in
@@ -262,6 +271,7 @@ nonisolated extension PHPDefinition {
 		}
 		if let own = value(part.name, part.arguments) { return own }
 		let start = applied(part)
+		if part.arguments.isEmpty, let known = ancestors(of: start, { PHPBuiltInValues.elements[$0.symbol.name.lowercased()] }) { return PHPType(classes: [known]) }
 		let inherited = ancestors(of: start) { type -> PHPType? in
 			for ancestor in type.symbol.generics?.ancestors ?? [] {
 				if let value = value(ancestor.name, type.arguments(of: ancestor.name)) { return value.withoutTemplates }
@@ -415,5 +425,36 @@ nonisolated enum PHPBuiltInGenerics {
 		}
 		let result = documentation.returns?.resolved(in: scope, owner: nil, names: names) ?? PHPType()
 		return (result, PHPGenerics(templates: templates, parameters: described))
+	}
+}
+
+/// What built-in classes hold, which PHP itself declares only as `array`, `mixed` or `Iterator`.
+nonisolated enum PHPBuiltInValues {
+	/// The values a loop over the class gives.
+	static let elements = [
+		"dateperiod": "DateTimeInterface", "directoryiterator": "DirectoryIterator", "domnamednodemap": "DOMAttr", "domnodelist": "DOMElement",
+		"filesystemiterator": "SplFileInfo", "phar": "PharFileInfo", "phardata": "PharFileInfo",
+	]
+
+	/// Iterators over the values of what they are created with.
+	static let wrappers: Set<String> = [
+		"arrayiterator", "arrayobject", "cachingiterator", "callbackfilteriterator", "infiniteiterator", "iteratoriterator", "limititerator",
+		"norewinditerator", "recursivearrayiterator", "recursivecallbackfilteriterator", "recursivecachingiterator", "recursiveiteratoriterator",
+		"recursiveregexiterator", "regexiterator",
+	]
+
+	/// The classes in the arrays that methods return.
+	private static let arrays = [
+		"getattributes": "ReflectionAttribute", "getcases": "ReflectionEnumBackedCase", "getinterfaces": "ReflectionClass", "getmethods": "ReflectionMethod",
+		"getparameters": "ReflectionParameter", "getproperties": "ReflectionProperty", "getreflectionconstants": "ReflectionClassConstant",
+		"gettraits": "ReflectionClass", "gettypes": "ReflectionNamedType",
+	]
+	private static let objects = ["domnodelist::item": "DOMElement", "domxpath::query": "DOMNodeList"]
+
+	static func result(of method: String, in type: String) -> PHPType? {
+		let method = method.lowercased(), type = type.lowercased()
+		if let one = objects[type + "::" + method] { return PHPType(classes: [one]) }
+		guard type.hasPrefix("reflection"), !type.contains("\\") else { return nil }
+		return arrays[method].map { PHPType(element: PHPType(classes: [$0])) }
 	}
 }
