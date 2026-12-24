@@ -132,7 +132,7 @@ final class LanguageServices {
 			if let report = problems[uri] {
 				let encoding = server.positionEncoding
 				defer { project.golangci.show(in: doc) }
-				text.setDiagnostics(zip(report.diagnostics, report.diagnostics.map { text.rope.range(of: $0.range, encoding: encoding) }).map(Self.diagnostic))
+				text.setServerDiagnostics(zip(report.diagnostics, report.diagnostics.map { text.rope.range(of: $0.range, encoding: encoding) }).map(Self.diagnostic))
 			}
 		}
 	}
@@ -195,7 +195,7 @@ final class LanguageServices {
 		if let entry = opened.values.first(where: { $0.uri == report.uri }), let doc = entry.doc {
 			// Too old to move to the current text: the server publishes again for the newer one.
 			if let ranges = report.ranges, let version = report.version, let current = moved(ranges, uri: report.uri, from: version, to: doc.text.version) {
-				doc.text.setDiagnostics(zip(report.diagnostics, current).map(Self.diagnostic))
+				doc.text.setServerDiagnostics(zip(report.diagnostics, current).map(Self.diagnostic))
 				project?.golangci.show(in: doc)
 			}
 		}
@@ -230,7 +230,7 @@ final class LanguageServices {
 	private func clearProblems() {
 		guard !problems.isEmpty || opened.values.contains(where: { $0.doc?.text.hasDiagnostics == true }) else { return }
 		problems = [:]
-		for entry in opened.values { entry.doc?.text.setDiagnostics([]) }
+		for entry in opened.values { entry.doc?.text.setServerDiagnostics([]) }
 		for handler in onProblems { handler() }
 	}
 

@@ -1,3 +1,6 @@
+import Foundation
+import Synchronization
+
 /// Finds where the code of a project names a table or column of a database: in SQL files, in statements of PHP and Go,
 /// in strings that `Nette\Database` reads and at the columns of its rows.
 nonisolated struct PHPSchemaUsages: Sendable {
@@ -62,27 +65,33 @@ nonisolated struct PHPSchemaUsages: Sendable {
 		return SQLCompletion.schemaNames(name, in: statement, dialect: dialect).filter { matches($0.meaning) }.map(\.range)
 	}
 
-	/// The places in PHP files and templates. `read` gives the current text of a file, `unsaved` only
-	/// that of files the index has an older text of.
-	func places(in files: [String], index: PHPIndex, unsaved: @escaping (String) -> [UInt8]? = { _ in nil }, read: (String) -> [UInt8]?) -> [PHPUsages.Usage] {
-		var result: [PHPUsages.Usage] = []
-		var parsed: [String: [PHPSymbol]] = [:]
-		let needle = Array(name.utf8)
-		for file in files {
-			if Task.isCancelled { return [] }
-			guard let text = read(file), PHPUsages.contains(text, needle) else { continue }
-			let view = PHPReading(file, text, index: index), tree = PHPParser.parse(view.source)
-			var finder = PHPDefinition(index: index, path: file, unsaved: unsaved, tree: tree)
-			finder.followsTraitUsers = true
-			finder.database = database
-			finder.bound = view.latte?.bound ?? [:]
-			finder.parsed = parsed
-			finder.parsed[file] = PHPSymbolCollector.symbols(in: tree)
-			let found = places(in: &finder, needle).map { Int32($0.lowerBound)..<Int32($0.upperBound) }
-			result += view.original(found).map { .init(path: file, range: $0) }
-			parsed = finder.parsed
+	/// The places in PHP files and templates, read on several processor cores. `read` gives the current text of a file,
+	/// `unsaved` only that of files the index has an older text of.
+	func places(in files: [String], index: PHPIndex, unsaved: @escaping @Sendable (String) -> [UInt8]? = { _ in nil },
+	            read: @Sendable (String) -> [UInt8]?) -> [PHPUsages.Usage] {
+		let needle = Array(name.utf8), next = Mutex(0), found = Mutex<[Int: [PHPUsages.Usage]]>([:])
+		DispatchQueue.concurrentPerform(iterations: min(PHPIndexer.parsers, files.count)) { _ in
+			var parsed: [String: [PHPSymbol]] = [:]
+			while true {
+				let at = next.withLock { next in
+					defer { next += 1 }
+					return next
+				}
+				guard at < files.count else { return }
+				guard let text = autoreleasepool(invoking: { read(files[at]) }), PHPUsages.contains(text, needle) else { continue }
+				let view = PHPReading(files[at], text, index: index), tree = PHPParser.parse(view.source)
+				var finder = PHPDefinition(index: index, path: files[at], unsaved: unsaved, tree: tree)
+				finder.followsTraitUsers = true
+				finder.database = database
+				finder.bound = view.latte?.bound ?? [:]
+				finder.parsed = parsed
+				finder.parsed[files[at]] = PHPSymbolCollector.symbols(in: tree)
+				let places = view.original(places(in: &finder, needle).map { Int32($0.lowerBound)..<Int32($0.upperBound) })
+				parsed = finder.parsed
+				if !places.isEmpty { found.withLock { $0[at] = places.map { .init(path: files[at], range: $0) } } }
+			}
 		}
-		return result
+		return found.withLock { found in files.indices.flatMap { found[$0] ?? [] } }
 	}
 
 	private func places(in finder: inout PHPDefinition, _ needle: [UInt8]) -> [Range<Int>] {

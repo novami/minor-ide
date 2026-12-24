@@ -8,7 +8,7 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 	static let maxFileSize = 2 << 20
 	static let maxFiles = 100_000
 	/// Files parsed at once while the whole project is read. The other cores stay free for typing.
-	private static let parsers = min(4, max(1, ProcessInfo.processInfo.activeProcessorCount / 2))
+	static let parsers = min(4, max(1, ProcessInfo.processInfo.activeProcessorCount / 2))
 
 	private struct Stamp: Equatable {
 		let seconds: Int

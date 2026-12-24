@@ -192,10 +192,17 @@ extension Project {
 		await unknownNames(in: statements.map { ($0.range.lowerBound, $0.sql) })
 	}
 
-	/// Has the names in an SQL file of the project or in a new query checked against the open connection.
+	/// Has the names in an SQL or Go file of the project or in a new query checked against the open connection.
 	func inspectSQL(_ doc: FileDocument) {
 		guard doc.url.map(contains) ?? true else { return }
+		let isGo = doc.text.language?.name == SyntaxLanguage.go.name
 		doc.text.sqlFileInspection = { [weak self] rope in
+			if isGo {
+				// Nothing to compare with, so the file is not read.
+				guard self?.databases.hasOpenSession == true else { return [] }
+				let found = await Task.detached(priority: .utility) { EmbeddedSQL.all(inGo: rope.bytes(in: 0..<rope.byteCount)) }.value
+				return await self?.unknownNames(in: found) ?? []
+			}
 			guard let dialect = self?.chosenDatabase?.dialect, rope.byteCount <= SQLCheck.maxFile else { return [] }
 			let statements = await Task.detached(priority: .utility) { SQLCheck.statements(inFile: rope.string, dialect: dialect) }.value
 			return await self?.unknownNames(in: statements) ?? []

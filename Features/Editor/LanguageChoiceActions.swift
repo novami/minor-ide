@@ -43,6 +43,7 @@ extension DocumentWindow {
 				guard let path = pane.document.url?.path, !text.isSimplified else { continue }
 				text.language = Languages.language(forPath: path)
 				window.project?.inspectPHP(pane.document)
+				window.project?.inspectSQL(pane.document)
 			}
 			window.project?.languageServers.scheduleSync()
 			window.updateTitle()

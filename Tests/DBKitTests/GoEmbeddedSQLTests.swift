@@ -31,6 +31,24 @@ final class GoEmbeddedSQLTests: XCTestCase {
 		XCTAssertEqual(found.filled(blanks, with: ["1", "x", "1"], dialect: .postgresql), "SELECT a FROM t WHERE b = '1' AND c = 'x' OR d = '1' AND e = '$3'")
 	}
 
+	/// The server publishes for the whole file, names in statements stay.
+	@MainActor func testProblemsNextToThoseOfTheServer() async throws {
+		let document = TextDocument(text: "package main\nvar q = \"SELECT a FROM t\"\n")
+		document.language = .go
+		document.sqlFileInspection = { _ in [SQLCheck.Problem(kind: .unknownTable, name: "t", range: 36..<37)] }
+		document.scheduleSyntaxCheck()
+		await document.syntaxCheck?.value
+		document.setServerDiagnostics([EditorDiagnostic(range: 0..<7, severity: .error, message: "x", source: "compiler")])
+		XCTAssertEqual(document.diagnostics.map(\.source), ["compiler", "SQL"])
+		document.setServerDiagnostics([])
+		XCTAssertEqual(document.diagnostics.map(\.source), ["SQL"])
+		document.sqlFileInspection = { _ in [] }
+		document.setServerDiagnostics([EditorDiagnostic(range: 0..<7, severity: .error, message: "x", source: "compiler")])
+		document.scheduleSyntaxCheck()
+		await document.syntaxCheck?.value
+		XCTAssertEqual(document.diagnostics.map(\.source), ["compiler"])
+	}
+
 	func testColors() {
 		func kinds(_ lines: [String]) -> [[String]] {
 			var state = LexState.start
