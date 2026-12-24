@@ -10,6 +10,14 @@ nonisolated public struct PHPRowSource: Equatable, Sendable {
 		var table: String?
 	}
 
+	/// `$this->users->find()`: the method of the class, or of what its property holds.
+	struct Call: Equatable, Sendable {
+		var property: String?
+		var method: String
+	}
+
+	/// The rows are those of another method, which only the index tells.
+	var call: Call?
 	/// The tables all of whose columns are in a row.
 	var tables: [String] = []
 	/// Columns listed one by one.
@@ -18,6 +26,8 @@ nonisolated public struct PHPRowSource: Equatable, Sendable {
 	var read: [String] = []
 
 	init(table: String) { tables = [table] }
+
+	init(call: Call) { self.call = call }
 
 	/// What a SELECT gives, nil for anything else.
 	init?(statement sql: [UInt8]) {
@@ -260,7 +270,7 @@ nonisolated extension PHPDefinition {
 		guard let first = arguments.first else { return own }
 		switch name.lowercased() {
 		case "table":
-			return key(first).map { PHPRowSource(table: $0) }
+			return tree.constantText(first).map(PHPRowSource.init(table:))
 		case "ref":
 			guard let key = key(first) else { return nil }
 			// With a second argument the first one is the table.

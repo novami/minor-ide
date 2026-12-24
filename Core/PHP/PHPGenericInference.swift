@@ -107,7 +107,7 @@ nonisolated extension PHPDefinition {
 		if let generics = member.symbol.generics, member.symbol.type.hasTemplates {
 			templates.merge(solve(generics, in: node, templates: templates, before: use, depth: depth)) { $1 }
 		}
-		return member.symbol.type.replacing(templates, owner: member.owner).withoutTemplates.from(rows(of: node, name, receiver.written))
+		return followed(member.symbol.type, in: receiver.types.map(\.symbol.name)).replacing(templates, owner: member.owner).withoutTemplates.from(rows(of: node, name, receiver.written))
 	}
 
 	mutating func callType(of node: Int, before use: Int, depth: Int) -> PHPType {
@@ -165,7 +165,7 @@ nonisolated extension PHPDefinition {
 	// MARK: Templates
 
 	/// The arguments of a call for the parameter.
-	private func arguments(of call: Int, for parameter: PHPGenerics.Parameter) -> [Int] {
+	func arguments(of call: Int, for parameter: PHPGenerics.Parameter) -> [Int] {
 		guard let list = tree.child(call, .argumentList) else { return [] }
 		var result: [Int] = []
 		for (position, argument) in tree.children(of: list).enumerated() {
@@ -285,7 +285,7 @@ nonisolated extension PHPDefinition {
 	// MARK: Callbacks
 
 	/// Runs `body` as if the name asked about stood at the token.
-	private mutating func inPlace<T>(of token: Int, _ body: (inout Self) -> T) -> T {
+	mutating func inPlace<T>(of token: Int, _ body: (inout Self) -> T) -> T {
 		let saved = chain
 		chain = path(ofToken: token)
 		defer { chain = saved }
@@ -318,8 +318,10 @@ nonisolated extension PHPDefinition {
 
 	/// The type of a parameter, for one of a closure also from the function that calls it.
 	mutating func parameterType(_ written: PHPType, _ position: Int, of owner: Int, depth: Int) -> PHPType {
-		guard [.closure, .arrowFunction].contains(tree.nodes[owner].kind), depth < Self.maxDepth,
-		      written.parts.allSatisfy({ $0.kind == .array && $0.arguments.isEmpty }) else { return written }
+		let isOpen = written.parts.allSatisfy { $0.kind == .array && $0.arguments.isEmpty }
+		guard [.closure, .arrowFunction].contains(tree.nodes[owner].kind), depth < Self.maxDepth, isOpen || written.hasRows else {
+			return givenRows(written, position, of: owner, depth: depth)
+		}
 		var list = Int(parents[owner])
 		if list >= 0, tree.nodes[list].kind == .argument { list = Int(parents[list]) }
 		guard list >= 0, tree.nodes[list].kind == .argumentList else { return written }
@@ -327,7 +329,8 @@ nonisolated extension PHPDefinition {
 		let expected = inPlace(of: token) { $0.callback(owner, in: call, before: token, depth: depth + 1) }
 		// The last one is the result.
 		guard let expected, position < expected.arguments.count - 1 else { return written }
-		return written.refined(by: expected.arguments[position])
+		// `fn(ActiveRow $user)` says what it is, but not of which table.
+		return isOpen ? written.refined(by: expected.arguments[position]) : written.from(expected.arguments[position].firstRows)
 	}
 
 	/// The signature that the called function asks of the closure.

@@ -254,7 +254,7 @@ nonisolated public struct PHPSymbolCollector {
 		let documentation = tree.documentation(of: index)
 		let (names, templates) = PHPGenerics.names(in: documentation, suffix: "()", scope: scope, owner: owner, outer: typeNames)
 		symbol.type = resolved(written, documentation?.returns, owner: owner, names: names)
-		if symbol.type.hasRows { symbol.type = symbol.type.from(onlyRows(in: index)) }
+		if symbol.type.hasRows { symbol.type = symbol.type.from(PHPReturnedRows.source(of: index, in: tree)) }
 		var parameters: [PHPGenerics.Parameter] = []
 		defer { symbol.generics = PHPGenerics(templates: templates, parameters: parameters) }
 		guard let documentation, !documentation.parameters.isEmpty, let list = child(index, .parameterList) else { return }
@@ -265,33 +265,6 @@ nonisolated public struct PHPSymbolCollector {
 			parameters.append(.init(name: name, position: position,
 			                        isVariadic: tree.nodes[parameter].modifiers.contains(.variadic), type: type))
 		}
-	}
-
-	/// The rows a method that returns some reads, nil when they may be from more places.
-	private func onlyRows(in index: Int) -> PHPRowSource? {
-		var found: PHPRowSource?
-		var stack = [index]
-		while let node = stack.popLast() {
-			let children = tree.children(of: node)
-			if tree.nodes[node].kind == .methodCall, children.count > 2, let argument = tree.children(of: children[2]).first {
-				var rows: PHPRowSource?
-				switch tree.text(of: children[1]).lowercased() {
-				case "table":
-					let text = tree.text(of: argument)
-					guard tree.nodes[argument].kind == .literal, text.count > 2 else { return nil }
-					rows = PHPRowSource(table: String(text.dropFirst().dropLast()))
-				case "query", "fetch", "fetchall":
-					rows = PHPEmbeddedSQL.read(argument, in: tree).flatMap { PHPRowSource(statement: $0.sql) }
-				default: break
-				}
-				if let rows {
-					guard found == nil || found == rows else { return nil }
-					found = rows
-				}
-			}
-			stack += children
-		}
-		return found
 	}
 
 	private func resolved(_ written: PHPType, _ documented: PHPType?, owner: PHPSymbol?, names: [String: PHPType]? = nil) -> PHPType {

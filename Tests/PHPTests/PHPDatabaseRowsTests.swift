@@ -29,6 +29,7 @@ final class PHPDatabaseRowsTests: XCTestCase {
 		class GroupedSelection extends Selection {}
 	}
 	namespace {
+		function array_map(?callable $callback, array $array, array ...$arrays): array {}
 		class Books {
 			public function __construct(private Nette\\Database\\Explorer $db) {}
 			public function find(int $id): ?Nette\\Database\\Row { return $this->db->fetch('SELECT id, created FROM books WHERE id = ?', $id); }
@@ -124,13 +125,53 @@ final class PHPDatabaseRowsTests: XCTestCase {
 			("$db->fetch(\"SELECT id, {$x}name, created FROM {$x}books\")->^", ["id", "created"]),
 			("$books->find(1)->^", ["id", "created"]),
 			("$books->find(1)->created->^", ["format"]),
-			("$books->both()->^", []),
+			("$books->both()->^", ["books.*"]),
 			("$db->fetch('UPDATE books SET id = 1')->^", []),
 			// A row of a statement holds only values.
 			("$db->fetch('SELECT * FROM books')->author->^", []),
 		]
 		for (code, expected) in cases { XCTAssertEqual(offered(code), expected, code) }
 		XCTAssertEqual(offered("$db->fetch('SELECT id, name AS title FROM users')->^", connected: false), ["id", "title"])
+	}
+
+	func testRowsOfOtherMethodsAndParameters() {
+		let source = """
+		<?php
+		use Nette\\Database\\Table\\ActiveRow;
+		class Store {
+			private const Table = 'users';
+			public function __construct(private Nette\\Database\\Explorer $db, private Cache $cache) {}
+			public function find(int $id): ?ActiveRow { return $this->cache->load($id, function () use ($id): ?ActiveRow { return $this->db->table('books')->fetch() ?: null; }); }
+			public function user(): ActiveRow { return $this->db->table(self::Table)->fetch(); }
+			/** @return ActiveRow[] */ public function all(): array { $all = []; foreach ($this->db->table('users') as $row) { $all[$row->id][] = $row; } return $all; }
+			public function one(int $id): ?ActiveRow { return $this->all()[$id] ?? null; }
+			public function either(bool $a): ActiveRow { if ($a) { return $this->db->table('users')->fetch(); } return $this->db->table('books')->fetch(); }
+			public function loop(): ActiveRow { return $this->loop(); }
+		}
+		class Shop {
+			public function __construct(private Store $store) {}
+			public function require(int $id): ActiveRow { $book = $this->store->find($id); if (!$book) { throw new Exception; } return $book; }
+			public function show() { $this->draw(1, $this->require(1)); $this->draw(row: $this->store->user(), size: 2); }
+			private function draw(int $size, ActiveRow $row) { $row->^A; }
+			private function other(ActiveRow $row) { $row->^B; }
+			public function test() { CODE }
+		}
+		"""
+		func tables(_ code: String, at mark: String = "^C") -> [String] {
+			var text = source.replacingOccurrences(of: "CODE", with: code + "->^C;")
+			let offset = text.range(of: mark).map { text[..<$0.lowerBound].replacingOccurrences(of: "^A", with: "").replacingOccurrences(of: "^B", with: "").utf8.count } ?? 0
+			for one in ["^A", "^B", "^C"] { text = text.replacingOccurrences(of: one, with: "") }
+			return PHPCompletion.proposals(at: offset, source: Array(text.utf8), path: "main.php", index: index(), database: database).tables
+		}
+		let cases = [
+			"$this->store->find(1)": ["books"], "$this->store->user()": ["users"], "$this->store->all()[1]": ["users"], "$this->store->one(1)": ["users"],
+			"$this->require(1)": ["books"], "$this->store->either(true)": [], "$this->store->loop()": [],
+			"array_map(fn(ActiveRow $r) => $r, $this->store->all())[0]": ["users"],
+		]
+		for (code, expected) in cases { XCTAssertEqual(tables(code), expected, code) }
+		// What the calls in the file give to the parameter.
+		XCTAssertEqual(tables("$x", at: "^A").sorted(), ["books", "users"])
+		XCTAssertEqual(tables("$x", at: "^B"), [])
 	}
 
 	func testDescriptionsOfColumns() {

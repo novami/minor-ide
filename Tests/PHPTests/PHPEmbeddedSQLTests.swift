@@ -128,9 +128,9 @@ final class PHPEmbeddedSQLTests: XCTestCase {
 		XCTAssertEqual(tables("$db->table('users')->fetchAll()[1]->^ }"), ["users"])
 		XCTAssertEqual(tables("$db->table('users')->fetch()->ref('cities')->^ }"), ["cities"])
 		XCTAssertEqual(tables("foreach ($db->table('users')->fetch()->related('orders.user_id') as $o) { $o->^ } }"), ["orders"])
-		// From the body of the method, unless it reads more tables.
+		// From what the body of the method returns.
 		XCTAssertEqual(tables("$users->find(1)->^ }"), ["users"])
-		XCTAssertEqual(tables("$users->pair()->^ }"), [])
+		XCTAssertEqual(tables("$users->pair()->^ }"), ["b"])
 	}
 
 	func testPlacesForNames() {
