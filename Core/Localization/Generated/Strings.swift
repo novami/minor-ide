@@ -1561,7 +1561,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Tests run and debug from an arrow beside the code, one by one or only the failed ones.\nPHP is checked for unknown methods, wrong arguments and unused code.\nSQL inside PHP strings is colored, completed and can be run.\nNette services are listed and lead to their definition.\nPull requests of GitHub and worktrees are in the Git menu.\nRedis joins the databases, and those in Docker containers connect without a published port.",
+			"notes": "Tests run and debug from an arrow beside the code, one by one or only the failed ones.\nPHP is checked for unknown methods, wrong arguments and unused code.\nSQL inside PHP strings is colored, completed and can be run.\nNette services are listed, Composer packages are checked for known vulnerabilities and newer versions.\nPull requests of GitHub and worktrees are in the Git menu.\nRedis joins the databases, and those in Docker containers connect without a published port.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",

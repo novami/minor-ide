@@ -1396,7 +1396,7 @@
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
-		"notes": "Une flèche à côté du code exécute et débogue les tests, un par un ou seulement ceux qui ont échoué.\nPHP est vérifié : méthodes inconnues, arguments incorrects et code inutilisé.\nLe SQL dans les chaînes PHP est coloré, complété et peut être exécuté.\nLes services Nette sont listés et mènent à leur définition.\nLes pull requests de GitHub et les worktrees sont dans le menu Git.\nRedis arrive, et les bases dans des conteneurs Docker se connectent sans port publié.",
+		"notes": "Une flèche à côté du code exécute et débogue les tests, un par un ou seulement ceux qui ont échoué.\nPHP est vérifié : méthodes inconnues, arguments incorrects et code inutilisé.\nLe SQL dans les chaînes PHP est coloré, complété et peut être exécuté.\nLes services Nette sont listés, et les paquets Composer sont vérifiés : failles connues et nouvelles versions.\nLes pull requests de GitHub et les worktrees sont dans le menu Git.\nRedis arrive, et les bases dans des conteneurs Docker se connectent sans port publié.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
 		"readOnlyLocation": "Le dossier de l’app est en lecture seule pour vous, la mise à jour est donc installée dans ~/Applications. Le mot de passe administrateur n’est demandé que si cela échoue.",
 		"releasePage": "Ouvrir la page de la version",
