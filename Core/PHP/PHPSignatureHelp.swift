@@ -26,10 +26,15 @@ nonisolated enum PHPSignatureHelp {
 		finder.bound = bound
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		var shown: [Description] = []
-		for declaration in finder.called(by: place.call) where shown.count < maxShown {
-			guard let text = source(declaration.path),
-			      let one = Description(of: declaration.symbol, in: text, isBuiltIn: PHPIndex.isBuiltIn(declaration.path),
-			                            type: finder.owner(of: declaration)) else { continue }
+		for callable in finder.called(by: place.call) where shown.count < maxShown {
+			let one: Description? = switch callable {
+			case .closure(let node, let start): Description(ofClosure: node, start: start, in: finder.tree, call: place.call)
+			case .declared(let declaration):
+				source(declaration.path).flatMap {
+					Description(of: declaration.symbol, in: $0, isBuiltIn: PHPIndex.isBuiltIn(declaration.path), type: finder.owner(of: declaration))
+				}
+			}
+			guard let one else { continue }
 			if !shown.contains(where: { $0.signature.label == one.signature.label }) { shown.append(one) }
 		}
 		guard !shown.isEmpty else { return nil }
@@ -58,11 +63,25 @@ nonisolated enum PHPSignatureHelp {
 
 		init?(of symbol: PHPSymbol, in source: [UInt8], isBuiltIn: Bool, type: PHPSymbol?) {
 			guard let (tree, node) = Self.parsed(symbol, in: source) else { return nil }
-			let list = tree.child(node, .parameterList).map { tree.children(of: $0, .parameter) } ?? []
 			let comment = Self.docComment(before: Int(symbol.range.lowerBound), in: source)
 			let isConstructor = symbol.name.lowercased() == "__construct"
-			var label = (isConstructor ? type.map { PHPDefinition.short($0.name) } : nil) ?? PHPDefinition.short(symbol.name)
-			label += "("
+			// The class without a name has no name to show.
+			let name = isConstructor ? type.map { PHPDefinition.short($0.name) } ?? "class" : PHPDefinition.short(symbol.name)
+			self.init(node, in: tree, name: name, comment: comment,
+			          summary: isBuiltIn ? PHPManual.description(of: symbol, in: type) : comment.flatMap(Self.summary))
+		}
+
+		/// A closure called through what holds it.
+		init(ofClosure node: Int, start: Int, in tree: PHPSyntaxTree, call: Int) {
+			let callee = tree.children(of: call).first
+			let comment = Self.docComment(before: Int(tree.tokens[start].start), in: tree.source)
+			let name = callee.flatMap { tree.nodes[$0].kind == .variable ? tree.text(of: $0) : nil } ?? "function"
+			self.init(node, in: tree, name: name, comment: comment, summary: comment.flatMap(Self.summary))
+		}
+
+		private init(_ node: Int, in tree: PHPSyntaxTree, name: String, comment: String?, summary: String?) {
+			let list = tree.child(node, .parameterList).map { tree.children(of: $0, .parameter) } ?? []
+			var label = name + "("
 			var parameters: [SignatureHelp.Parameter] = [], names: [String] = []
 			for (at, parameter) in list.enumerated() {
 				if at > 0 { label += ", " }
@@ -79,7 +98,6 @@ nonisolated enum PHPSignatureHelp {
 				let type = tree.text(of: returned).drop { $0 == ":" || $0.isWhitespace }
 				if !type.isEmpty { label += ": " + type }
 			}
-			let summary = isBuiltIn ? PHPManual.description(of: symbol, in: type) : comment.flatMap(Self.summary)
 			signature = .init(label: label, documentation: summary.map { Markup(blocks: [.plain($0)]) }, parameters: parameters, activeParameter: nil)
 			self.names = names
 			isVariadic = list.last.map { tree.nodes[$0].modifiers.contains(.variadic) } ?? false
@@ -115,15 +133,11 @@ nonisolated enum PHPSignatureHelp {
 		private static func text(of parameter: Int, in tree: PHPSyntaxTree) -> String {
 			let node = tree.nodes[parameter]
 			let end = tree.child(parameter, .propertyHook).map { Int(tree.nodes[$0].firstToken) } ?? Int(node.endToken)
-			var result = "", isStart = true, depth = 0
-			for token in tree.tokens[Int(node.firstToken)..<end] {
+			var result = ""
+			var first = Int(node.firstToken)
+			while first < end, let after = skipped(at: first, in: tree) { first = after }
+			for token in tree.tokens[min(first, end)..<end] {
 				let text = tree.text(of: token)
-				if token.kind == .attrOpen || depth > 0 {
-					if token.kind == .attrOpen || text == "[" { depth += 1 } else if text == "]" { depth -= 1 }
-					continue
-				}
-				if isStart, token.isTrivia || modifiers.contains(where: { text.lowercased().hasPrefix($0) }) && token.kind == .ident { continue }
-				isStart = false
 				if token.kind == .comment || token.kind == .docComment { continue }
 				if token.kind != .whitespace { result += text } else if result.last != " " { result += " " }
 			}
@@ -131,7 +145,24 @@ nonisolated enum PHPSignatureHelp {
 			return result.trimmingCharacters(in: .whitespaces)
 		}
 
-		private static let modifiers = ["public", "protected", "private", "readonly", "final"]
+		/// The token after a visibility like `private(set)`, an attribute or space at the start of a parameter.
+		private static func skipped(at token: Int, in tree: PHPSyntaxTree) -> Int? {
+			func text(_ at: Int) -> String { at < tree.tokens.count ? tree.text(of: tree.tokens[at]).lowercased() : "" }
+			if tree.tokens[token].isTrivia { return token + 1 }
+			if tree.tokens[token].kind == .attrOpen {
+				var depth = 0, at = token
+				while at < tree.tokens.count {
+					if tree.tokens[at].kind == .attrOpen || text(at) == "[" { depth += 1 } else if text(at) == "]" { depth -= 1 }
+					at += 1
+					if depth == 0 { return at }
+				}
+				return at
+			}
+			guard modifiers.contains(text(token)) else { return nil }
+			return text(token + 1) == "(" && text(token + 2) == "set" ? token + 4 : token + 1
+		}
+
+		private static let modifiers: Set<String> = ["public", "protected", "private", "readonly", "final"]
 
 		private static func docComment(before start: Int, in source: [UInt8]) -> String? {
 			var end = start
@@ -223,15 +254,25 @@ nonisolated private extension PHPDefinition {
 	}
 
 	/// The declarations of what the call calls.
-	mutating func called(by call: Int) -> [PHPIndex.Declaration] {
-		let children = tree.children(of: call), kind = tree.nodes[call].kind
+	mutating func called(by call: Int) -> [Callable] {
+		let children = tree.children(of: call), kind = tree.nodes[call].kind, first = Int(tree.nodes[call].firstToken)
+		if kind == .call, let callee = children.first, tree.nodes[callee].kind != .name {
+			readScope(before: first)
+			locate(first)
+			return callables(in: callee, before: first)
+		}
+		if kind == .anonymousClass {
+			readScope(before: first)
+			let own = PHPSymbolCollector.anonymousClass(at: call, of: tree, scope: scope)
+			return search("__construct", [.method], in: [(path, own)]).map(Callable.declared)
+		}
 		let isMember = kind == .methodCall || kind == .staticCall
 		guard let name = isMember ? children.dropFirst().first : children.first, tree.nodes[name].kind == .name else { return [] }
 		let token = Int(tree.nodes[name].firstToken)
 		readScope(before: token)
 		let found = resolve(token: token)
-		guard kind == .newExpression || kind == .attribute else { return found.filter { $0.symbol.kind == .function || $0.symbol.kind == .method } }
-		return search("__construct", [.method], in: found.map { ($0.path, $0.symbol) })
+		guard kind == .newExpression || kind == .attribute else { return found.filter { $0.symbol.kind == .function || $0.symbol.kind == .method }.map(Callable.declared) }
+		return search("__construct", [.method], in: found.map { ($0.path, $0.symbol) }).map(Callable.declared)
 	}
 
 	/// The type that declares a member.

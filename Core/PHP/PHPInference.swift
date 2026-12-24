@@ -146,17 +146,81 @@ nonisolated extension PHPDefinition {
 			}
 		}
 		if !reaching.isEmpty { return result }
-		// Closures take outer variables by `use`, arrow functions see them all.
-		guard let level else { return PHPType() }
-		let sees = tree.nodes[owner].kind == .arrowFunction || tree.child(owner, .closureUse).map { clause in
-			tree.children(of: clause).contains { tree.text(of: $0).hasSuffix("$" + name) }
-		} == true
-		guard sees else { return PHPType() }
+		guard let level, sees(name, from: owner) else { return PHPType() }
 		// Its value may come from other variables that the closure does not see.
 		let saved = chain
 		chain = Array(chain.prefix(level))
 		defer { chain = saved }
 		return variableType(name, before: Int(tree.nodes[owner].firstToken), depth: depth + 1)
+	}
+
+	/// What a call through a value runs.
+	enum Callable {
+		/// A closure or arrow function in this file, with the token where the statement that keeps it starts.
+		case closure(Int, start: Int)
+		case declared(PHPIndex.Declaration)
+	}
+
+	/// The functions the expression `node` may hold, for a call at the token `use`: closures, `name(...)`, names in strings and
+	/// objects with `__invoke()`.
+	mutating func callables(in node: Int, before use: Int, start: Int? = nil, depth: Int = 0) -> [Callable] {
+		guard depth < Self.maxDepth, budget > 0 else { return [] }
+		budget -= 1
+		let children = tree.children(of: node)
+		switch tree.nodes[node].kind {
+		case .closure, .arrowFunction: return [.closure(node, start: start ?? Int(tree.nodes[node].firstToken))]
+		case .parenthesized: return children.first.map { callables(in: $0, before: use, start: start, depth: depth + 1) } ?? []
+		case .assignment: return children.last.map { callables(in: $0, before: use, start: start, depth: depth + 1) } ?? []
+		case .ternary, .binary:
+			return children.suffix(2).flatMap { callables(in: $0, before: use, start: start, depth: depth + 1) }
+		case .literal:
+			return key(node).map { functions("\\" + $0.drop { $0 == "\\" }).map(Callable.declared) } ?? []
+		case .call, .methodCall, .staticCall:
+			guard isFirstClass(node) else { break }
+			let named = tree.nodes[node].kind == .call ? children.first : children.dropFirst().first
+			guard let named, tree.nodes[named].kind == .name else { break }
+			let saved = chain
+			defer { chain = saved }
+			return resolve(token: Int(tree.nodes[named].firstToken)).map(Callable.declared)
+		case .variable:
+			let kept = kept(in: String(tree.text(of: node).dropFirst()), before: use, depth: depth + 1)
+			if !kept.isEmpty { return kept }
+		default: break
+		}
+		let types = type(of: node, before: use, depth: depth + 1).classes.filter { $0.lowercased() != "closure" }
+		return search("__invoke", [.method], in: lookup(types)).map(Callable.declared)
+	}
+
+	/// `f(...)`.
+	private func isFirstClass(_ call: Int) -> Bool {
+		guard let list = tree.child(call, .argumentList), let only = tree.children(of: list).first else { return false }
+		return tree.nodes[only].modifiers.contains(.variadic) && tree.children(of: only).isEmpty
+	}
+
+	/// The functions assigned to a variable, in the function around it or in one whose variables it sees.
+	private mutating func kept(in name: String, before use: Int, depth: Int) -> [Callable] {
+		prepareFlow()
+		let level = chain.lastIndex { Self.functionKinds.contains(tree.nodes[$0].kind) }
+		let owner = level.map { chain[$0] } ?? 0
+		let reaching = reachingDefinitions(of: name, in: owner, before: use, path: path(ofToken: use))
+		if !reaching.isEmpty {
+			return reaching.flatMap { found -> [Callable] in
+				guard case .value(let value) = found.definition, found.loop == nil else { return [] }
+				return callables(in: value, before: found.token, start: found.token, depth: depth + 1)
+			}
+		}
+		guard let level, sees(name, from: owner) else { return [] }
+		let saved = chain
+		chain = Array(chain.prefix(level))
+		defer { chain = saved }
+		return kept(in: name, before: Int(tree.nodes[owner].firstToken), depth: depth + 1)
+	}
+
+	/// Closures take outer variables by `use`, arrow functions see them all.
+	private func sees(_ name: String, from owner: Int) -> Bool {
+		tree.nodes[owner].kind == .arrowFunction || tree.child(owner, .closureUse).map { clause in
+			tree.children(of: clause).contains { tree.text(of: $0).hasSuffix("$" + name) }
+		} == true
 	}
 
 	private enum Definition {

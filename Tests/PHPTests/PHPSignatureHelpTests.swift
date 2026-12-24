@@ -78,6 +78,24 @@ final class PHPSignatureHelpTests: XCTestCase {
 		XCTAssertEqual(try label("class Y extends Player { function __construct() { parent::__construct(|"), "Base([array $names], ?int $limit = null)")
 	}
 
+	/// Closures, `f(...)`, names in strings and objects are found through the variable that holds them.
+	func testCallsThroughVariables() throws {
+		XCTAssertEqual(try help("<?php\n/** Adds. */\n$f = function (int $a, int $b = 1) use ($x): int { return 1; };\n$f(1, |"), ["$f(int $a, [int $b = 1]): int", "Adds."])
+		XCTAssertEqual(try label("$f = fn(PrivateKey $key, ?FinalState $s) => 1; (function () use ($f) { $f(|); })();"), "$f([PrivateKey $key], ?FinalState $s)")
+		XCTAssertEqual(try label("(fn(int $a) => $a)(|)"), "function([int $a])")
+		XCTAssertEqual(try label("$f = trim(...); $f(|)"), #"trim([string $string], string $characters = " \n")"#)
+		XCTAssertEqual(try label("$f = $p->find(...); $f([], |)"), "find(array $names, [int $limit = 10], string|int ...$more): static")
+		XCTAssertEqual(try label("$f = 'trim'; $f(|)"), #"trim([string $string], string $characters = " \n")"#)
+		XCTAssertEqual(try label("$f = fn(int $a) => 1; if ($p) { $f = fn(int $a, int $b) => 1; } $f(1, |)"), "$f(int $a, [int $b])")
+		XCTAssertEqual(try label("$f = fn($old) => 1; $f = fn($new) => 1; $f(|)"), "$f([$new])")
+		XCTAssertEqual(try help("<?php class I { function __invoke(int $a) {} } (new I)(|"), ["__invoke([int $a])"])
+	}
+
+	func testClassesWithoutName() throws {
+		XCTAssertEqual(try help("<?php $a = new class(1, |) { function __construct(private(set) int $a, private PublicKey $b) {} };"), ["class(int $a, [PublicKey $b])"])
+		XCTAssertEqual(try label("new class(|) extends Player {};"), "Base([array $names], ?int $limit = null)")
+	}
+
 	func testArgumentsWithNames() throws {
 		XCTAssertEqual(try label("$p->find(limit: |"), "find(array $names, [int $limit = 10], string|int ...$more): static")
 		XCTAssertEqual(try label("$p->find([], limit: 1, |"), "find(array $names, int $limit = 10, string|int ...$more): static")
@@ -91,7 +109,7 @@ final class PHPSignatureHelpTests: XCTestCase {
 		XCTAssertEqual(try label("$p->find([trim('a'), 'x' => (1 + |2)])"), find)
 		XCTAssertEqual(try label("$p->find(trim('a', 'b')|, 1)"), find)
 		XCTAssertEqual(try label("array_map(fn($a) => $a + |1, [])"), "array_map([?callable $callback], array $array, array ...$arrays): array")
-		for code in ["trim('a')|", "trim|('a')", "if (|$p) {}", "array_map(function () { |", "trim('a'); |", "function x(|$a) {}", "unknown(|)", "$p(|)"] {
+		for code in ["trim('a')|", "trim|('a')", "if (|$p) {}", "array_map(function () { |", "trim('a'); |", "function x(|$a) {}", "unknown(|)", "$p(|)", "$no(|)", "$s = 'no such'; $s(|)"] {
 			XCTAssertNil(try label(code), code)
 		}
 		XCTAssertNil(try help("|"))
