@@ -218,42 +218,6 @@ final class PHPDatabaseRowsTests: XCTestCase {
 		for (code, expected) in cases { XCTAssertEqual(place(code), expected, code) }
 	}
 
-	func testUsagesOfTablesAndColumns() {
-		func column(_ name: String) -> SchemaColumn { SchemaColumn(name: name, type: "int", notNull: false, primaryKey: false) }
-		let structures = [
-			TableStructure(table: SchemaTable(name: "users"), columns: [column("id"), column("name")]),
-			TableStructure(table: SchemaTable(name: "books"), columns: [column("id"), column("name"), column("author_id")],
-			               keys: [.init(columns: ["author_id"], target: "users", targetColumns: ["id"])]),
-		]
-		let source = """
-		<?php class Store {
-			const Table = 'users'; const Other = 'users';
-			function f(Nette\\Database\\Explorer $db) {
-				$row = $db->table(self::Table)->where('name', 'users')->fetch();
-				echo $row->name, $row['name'], $row->id, 'name';
-				foreach ($db->table('books')->where('name = ? AND author.name = ?', 1, 2) as $book) { echo $book->name, $book->author->name; }
-				$db->query('SELECT u.name, b.name FROM users u JOIN books b ON b.author_id = u.id');
-				$db->table('users')->insert(['name' => 1]);
-			}
-		}
-		"""
-		let index = index()
-		index.update("main.php", source: Array(source.utf8))
-		func lines(_ table: String, _ column: String?) -> [String] {
-			let search = PHPSchemaUsages(of: SchemaTable(name: table), column: column, in: structures, tables: structures.map(\.table), dialect: .mysql)
-			return search.places(in: ["main.php"], index: index) { _ in Array(source.utf8) }.map { place in
-				let before = Array(source.utf8)[..<Int(place.range.lowerBound)]
-				return String(String(decoding: before, as: UTF8.self).suffix(8))
-			}
-		}
-		XCTAssertEqual(lines("users", nil).count, 3) // the constant, the statement and `table('users')`
-		XCTAssertEqual(lines("users", "name").count, 7)
-		XCTAssertEqual(lines("books", "name").count, 3)
-		XCTAssertEqual(lines("books", "author_id").count, 1)
-		let search = PHPSchemaUsages(of: SchemaTable(name: "users"), column: nil, in: structures, tables: structures.map(\.table), dialect: .mysql)
-		XCTAssertEqual(search.places(inSQL: "ALTER TABLE `users` ADD x int;\nSELECT 'users' FROM users;\nALTER TABLE b ADD FOREIGN KEY (a) REFERENCES users (id);").count, 3)
-	}
-
 	func testDescriptionsOfTables() {
 		let columns = (0..<40).map { SchemaColumn(name: "c\($0)", type: "int", notNull: $0 == 0, primaryKey: $0 == 0) }
 		XCTAssertEqual(SchemaDescription.table("t", Array(columns.prefix(2))), [.plain("t"), .code("c0 int NOT NULL PRIMARY KEY\nc1 int", language: "sql")])

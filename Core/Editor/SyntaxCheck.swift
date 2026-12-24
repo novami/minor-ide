@@ -80,15 +80,6 @@ extension TextDocument {
 				report(problems.prefix(PHPSyntaxCheck.limit).map { $0.diagnostic(source: name) })
 				return
 			}
-			if self?.checksStatements == true {
-				let names = await self?.sqlFileInspection?(rope) ?? []
-				guard !Task.isCancelled, let self, self.version == version, checksStatements else { return }
-				let had = diagnostics.contains { $0.source == SQLCheck.source }
-				guard had || !names.isEmpty else { return }
-				if !names.isEmpty { showsDiagnostics = true }
-				setDiagnostics(names.prefix(PHPSyntaxCheck.limit).map { $0.diagnostic(source: SQLCheck.source) }, from: SQLCheck.source)
-				return postSyntaxCheckChange()
-			}
 			if self?.language?.name == SQLCheck.source {
 				let names = await self?.sqlFileInspection?(rope) ?? []
 				guard !Task.isCancelled, let self, self.version == version, language?.name == SQLCheck.source else { return }
