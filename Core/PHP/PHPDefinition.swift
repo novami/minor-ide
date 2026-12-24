@@ -35,6 +35,14 @@ nonisolated public struct PHPDefinition {
 	/// Templates and aliases in effect inside a class or function, by its node.
 	var templates: [Int: (names: [String: PHPType], bounds: [String: PHPType])] = [:]
 
+	/// Written out: Swift before 6.4 makes the implicit one private because of the private property.
+	init(index: PHPIndex, path: String, unsaved: @escaping (String) -> [UInt8]?, tree: PHPSyntaxTree) {
+		self.index = index
+		self.path = path
+		self.unsaved = unsaved
+		self.tree = tree
+	}
+
 	/// Declarations of the name at the byte `offset` of `source`. Empty when unknown.
 	static func find(at offset: Int, source: [UInt8], path: String, index: PHPIndex, database: PHPDatabase? = nil,
 	                 unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPIndex.Declaration] {
