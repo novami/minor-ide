@@ -213,6 +213,9 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		select(targets[i])
 	}
 
+	/// Another connection was chosen.
+	var onSelect: (() -> Void)?
+
 	/// Chooses the connection statements run against. Ignored while one runs.
 	func select(_ target: DatabaseTarget) {
 		guard running == nil else { return }
@@ -227,6 +230,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		report("")
 		outcome = .idle
 		update()
+		onSelect?()
 	}
 
 	/// The saved connections statements can run against.

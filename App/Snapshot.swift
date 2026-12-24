@@ -839,7 +839,7 @@ extension AppDelegate {
 						Task {
 							let list = await doc.project?.phpCompletion(for: doc.document)?(caret, rope)
 							print("offered at", caret, list?.items.prefix(8).map { $0.label + ($0.detail.map { " (\($0))" } ?? "") } ?? [], "named string", doc.editor.isInNamedString(caret))
-							print("described at", caret, await doc.project?.phpHover(for: doc.document)?(caret, rope)?.blocks ?? [])
+							print("described at", caret, await doc.project?.localHover(for: doc.document)?(caret, rope)?.blocks ?? [])
 							if let show = await doc.project?.schemaNavigation(for: doc.document)?(caret, rope) {
 								show(doc)
 								try? await Task.sleep(for: .seconds(1))

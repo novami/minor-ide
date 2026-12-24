@@ -14,7 +14,7 @@ extension TextDocument {
 	private static func isChecked(_ language: SyntaxLanguage?) -> Bool { checker(language) != nil }
 
 	/// Who reports the problems of the built-in checks. Also the names of their languages.
-	static let builtInSources = [PHPSyntaxCheck.source, NEONSyntaxCheck.source, LatteSyntaxCheck.source, "YAML", "JSON"]
+	static let builtInSources = [PHPSyntaxCheck.source, NEONSyntaxCheck.source, LatteSyntaxCheck.source, SQLCheck.source, "YAML", "JSON"]
 
 	/// The language's name when it has a built-in check. It is the source of its problems.
 	private static func checker(_ language: SyntaxLanguage?) -> String? {
@@ -74,6 +74,12 @@ extension TextDocument {
 				}.value
 				guard !Task.isCancelled, let self, self.version == version else { return }
 				report(problems.prefix(PHPSyntaxCheck.limit).map { $0.diagnostic(source: name) })
+				return
+			}
+			if self?.language?.name == SQLCheck.source {
+				let names = await self?.sqlFileInspection?(rope) ?? []
+				guard !Task.isCancelled, let self, self.version == version, language?.name == SQLCheck.source else { return }
+				report(names.prefix(PHPSyntaxCheck.limit).map { $0.diagnostic(source: SQLCheck.source) })
 				return
 			}
 			let inspect = self?.phpInspection, inspectServices = self?.serviceInspection, findHints = EditorView.showsInlayHints ? self?.phpHints : nil

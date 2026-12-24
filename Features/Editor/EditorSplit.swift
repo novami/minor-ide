@@ -185,6 +185,7 @@ extension DocumentWindow {
 		project?.bookmarks.attach(pane.document)
 		project?.testResults.showCoverage(in: pane.document)
 		project?.inspectPHP(pane.document)
+		project?.inspectSQL(pane.document)
 		project?.findTests(in: pane.document)
 		project?.checkData(of: pane.document)
 		project?.languageServers.scheduleSync()
@@ -225,7 +226,7 @@ extension DocumentWindow {
 			}
 			hover.local = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
-				return project?.phpHover(for: doc)
+				return project?.localHover(for: doc)
 			}
 			pane.hover = hover
 			editor.onDiagnosticActivated = { [weak hover] in hover?.showProblems(at: $0) }

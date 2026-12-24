@@ -202,6 +202,14 @@ final class PHPEmbeddedSQLTests: XCTestCase {
 		XCTAssertEqual(SQLCheck.created(in: Array("CREATE TEMPORARY TABLE IF NOT EXISTS Ranks (a int)".utf8)), ["ranks"])
 	}
 
+	func testStatementsOfFiles() {
+		let found = SQLCheck.statements(inFile: "SELECT 1;\n-- note\nSELECT 'a;b' FROM users;\n", dialect: .mysql)
+		XCTAssertEqual(found.count, 2)
+		XCTAssertEqual(found.last.map { String(decoding: $0.sql, as: UTF8.self).contains("'a;b' FROM users") }, true)
+		XCTAssertGreaterThan(found.last?.start ?? 0, 8)
+		XCTAssertTrue(SQLCheck.statements(inFile: "SELECT 1; /* x */ ALTER TABLE users ADD a int;", dialect: .mysql).isEmpty)
+	}
+
 	/// Clauses that only look like a list of tables.
 	func testReferences() {
 		let analysis = SQLCompletion.analyze("INSERT INTO a (b) VALUES (1) ON DUPLICATE KEY UPDATE b = 1", caret: 58, dialect: .mysql)

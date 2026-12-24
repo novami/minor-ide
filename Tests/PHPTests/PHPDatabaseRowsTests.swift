@@ -218,6 +218,13 @@ final class PHPDatabaseRowsTests: XCTestCase {
 		for (code, expected) in cases { XCTAssertEqual(place(code), expected, code) }
 	}
 
+	func testDescriptionsOfTables() {
+		let columns = (0..<40).map { SchemaColumn(name: "c\($0)", type: "int", notNull: $0 == 0, primaryKey: $0 == 0) }
+		XCTAssertEqual(SchemaDescription.table("t", Array(columns.prefix(2))), [.plain("t"), .code("c0 int NOT NULL PRIMARY KEY\nc1 int", language: "sql")])
+		guard case .code(let text, _)? = SchemaDescription.table("t", columns).last else { return XCTFail("no columns") }
+		XCTAssertEqual(text.split(separator: "\n").count, SchemaDescription.maxColumns + 1)
+	}
+
 	/// Generated code may give many variables to each other, which are read only for a while.
 	func testManyVariablesGivenToEachOther() {
 		let names = (0..<14).map { "$v\($0)" }
