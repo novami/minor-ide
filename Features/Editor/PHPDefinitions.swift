@@ -232,9 +232,11 @@ extension Project {
 	func phpHover(for doc: FileDocument) -> LocalHover? {
 		guard let context = phpContext(for: doc, includingLatte: true) else { return nil }
 		return { offset, rope in
-			let query = context.query()
+			let query = context.query(), builtIn = context.indexer.builtInPath
 			return await Task.detached(priority: .userInitiated) {
-				PHPHover.markup(for: query.definitions(at: offset, in: rope)) { query.source(of: $0, asked: rope) }
+				PHPHover.markup(for: query.definitions(at: offset, in: rope), manual: { declaration in
+					declaration.path == builtIn ? PHPManual.page(of: declaration.symbol, among: query.index.symbols(in: declaration.path)) : nil
+				}, source: { query.source(of: $0, asked: rope) })
 			}.value
 		}
 	}

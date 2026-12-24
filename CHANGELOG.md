@@ -28,8 +28,9 @@ All notable changes are listed here.
 - Finding usages in PHP is much faster.
 - Navigate › Nette Services… lists the services of a Nette application, `@name` in NEON and `getService('name')` lead to their definition and their names are completed.
 - Constructors and injected properties mark a type that has no service in the container, or several of them.
+- The description of a function, class or method built into PHP links to its page of the official manual.
 - Call Hierarchy and Type Hierarchy also work in Go: who calls a function and what it calls, which interfaces a type satisfies and which types satisfy an interface.
-- Tests, coverage and golangci-lint also find Go modules in folders of the project (`backend/go.mod`), not only in its root.
+- Tests, coverage and golangci-lint also find Go modules in folders of the project (`backend/go.mod`), not only in its root, and all modules of `go.work`.
 - Fixed: Test coverage with PHPUnit also works when `phpunit.xml` does not list the source files, `src` and `app` are measured then.
 - Fixed: The summary of a test run separates the number of failed tests from the coverage.
 

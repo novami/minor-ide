@@ -723,6 +723,21 @@ extension AppDelegate {
 				print("find in project:", project.findInFiles.statusText)
 				for row in project.findInFiles.rowsForSnapshot.prefix(12) { print("  ", row) }
 			}
+			// MINORIDE_HOVER=<byte> shows the description there, saved as <png>-hover.png.
+			if let place = ProcessInfo.processInfo.environment["MINORIDE_HOVER"].flatMap(Int.init), let doc = documents.last, let project = doc.project {
+				try? project.setTrusted(true) // the built-in names come from the installed PHP
+				defer { try? project.setTrusted(false) }
+				RunLoop.main.run(until: Date().addingTimeInterval(5))
+				doc.editor.reveal(place..<place)
+				doc.focusedPane.hover?.invoke()
+				let deadline = Date().addingTimeInterval(5)
+				while doc.focusedPane.hover?.isShowing != true, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+				print("hover:", doc.focusedPane.hover?.debugText?.replacingOccurrences(of: "\n", with: " | ") ?? "none")
+				if let content = NSApp.windows.first(where: { $0 is NSPanel && $0.isVisible })?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+					content.cacheDisplay(in: content.bounds, to: rep)
+					try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path + "-hover.png"))
+				}
+			}
 			if let section = ProcessInfo.processInfo.environment["MINORIDE_PANEL"], let doc = documents.last, let project = doc.project {
 				NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
 				// Go asks gopls, which only a trusted project starts. It is trusted for this run only.

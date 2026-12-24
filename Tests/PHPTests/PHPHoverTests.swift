@@ -33,6 +33,34 @@ final class PHPHoverTests: XCTestCase {
 		return PHPHover.markup(for: found) { _ in Array(self.source.utf8) }?.blocks ?? []
 	}
 
+	func testPagesOfTheManual() {
+		let source = """
+		<?php
+		namespace { function array_map() {} function xdebug_info() {} const E_ALL = 1;
+		class Exception { const A = 1; protected $message; function __construct() {} function getMessage() {} function __wakeup() {} }
+		class DateTimeImmutable { function format() {} function setTime() {} }
+		enum RoundingMode { case HalfEven; static function cases() {} } }
+		namespace Random { class Randomizer { function getInt() {} } }
+		"""
+		let index = PHPIndex()
+		index.update("stubs", source: Array(source.utf8))
+		let types = index.symbols(in: "stubs")
+		var pages: [String: String] = [:]
+		for symbol in types.flatMap({ [$0] + $0.members }) {
+			pages[symbol.name] = PHPManual.page(of: symbol, among: types)?.absoluteString.replacingOccurrences(of: "https://www.php.net/", with: "")
+		}
+		XCTAssertEqual(pages, [
+			"array_map": "function.array-map", "Exception": "class.exception", "A": "class.exception#exception.constants.a",
+			"message": "class.exception#exception.props.message", "__construct": "exception.construct", "getMessage": "exception.getmessage",
+			"__wakeup": "class.exception", "DateTimeImmutable": "class.datetimeimmutable", "format": "datetime.format",
+			"setTime": "datetimeimmutable.settime", "RoundingMode": "enum.roundingmode", "HalfEven": "enum.roundingmode",
+			"cases": "enum.roundingmode", "Random\\Randomizer": "class.random-randomizer", "getInt": "random-randomizer.getint",
+		])
+		let found = index.declarations(of: "array_map", in: .function)
+		let markup = PHPHover.markup(for: found, manual: { PHPManual.page(of: $0.symbol, among: types) }, source: { _ in Array(source.utf8) })
+		XCTAssertEqual(markup?.blocks.last, .markdown("[\(Strings.hover.phpManual)](https://www.php.net/function.array-map)"))
+	}
+
 	func testSignaturesAndComments() {
 		XCTAssertEqual(blocks("Lib\\LIMIT", in: .constant),
 		               [.plain("Lib"), .code("const LIMIT = 10", language: "php"), .plain("The limit.")])
