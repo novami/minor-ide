@@ -2,7 +2,7 @@
 
 All notable changes are listed here.
 
-## Unreleased
+## 0.17.0 - 2026-12-24
 
 - PHP code of a project is indexed on several processor cores.
 - Find in Files reads the folders of the project only once and needs less processor time when upper and lower case do not matter.
@@ -49,6 +49,8 @@ All notable changes are listed here.
 - Security: Text in an exported CSV that a spreadsheet would run as a formula starts with an apostrophe.
 - Security: The SQL history is private from the moment it is written.
 - Fixed: Pause is off while a PHP script runs, it did nothing because Xdebug cannot interrupt a script.
+- Fixed: Opening a file could end the application in rare cases, when the system failed to measure a character.
+- Security: An update that needs the password of an administrator is checked again right before it replaces the application. The old one comes back when the replacement fails, and the window no longer waits for the password.
 
 ## 0.16.0 - 2026-12-23
 

@@ -1432,7 +1432,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Skróty w menu zmieniono na powszechne w środowiskach programistycznych, lista jest w Pomocy.\nDolny panel ma mniej sekcji i zachowuje ich tytuły w węższym oknie.\nUstawienia są krótsze.\nControl z literą w terminalu trafia do powłoki.",
+		"notes": "Pliki projektu są kartami jednego okna. Otwierają się szybciej i zajmują mniej pamięci.\nUruchomienia plików, testów i skryptów można zapisać z argumentami i zmiennymi środowiskowymi.\nTesty PHP i Go pokazują w edytorze, które wiersze wykonały.\nXdebug potrafi zatrzymać się na wyjątku i zmienić wartość zmiennej.\nUzupełnianie podpowiada Twoje własne szablony kodu.\nNiedokończony merge lub rebase można rozwiązać albo porzucić w sekcji Git.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
