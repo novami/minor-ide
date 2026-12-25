@@ -10,6 +10,10 @@ All notable changes are listed here.
 - Named arguments in NEON files change with a renamed parameter: in services, `arguments`, `setup` and decorators, also of services from other files and in chained calls. Places that do not tell which class they mean are counted and left alone, as are generated factories with a parameter of the same name.
 - Renaming and Find Usages in PHP know the members named in doc comments, as in `@see Foo::bar()`, `{@see self::BAR}` or `@dataProvider rows`, and classes in `{@see Foo}` within a text.
 - Between the brackets of a call through a parameter or property, PHP files show the parameters that a doc comment describes, as in `@param callable(int $id): string $run`. Properties also show those of a function assigned to them in the same class.
+- Latte templates know the variables that a presenter or control gives them, by `$this->template->product = …`, `$this->getTemplate()->{'product'} = …`, `setParameters()` or a variable with the template, also in `beforeRender()` of its parents and in templates included by others. Completion and descriptions show their types, Jump to Definition goes to where they are given. `{varType}` and `{templateType}` still go first.
+- `$user`, `$presenter`, `$control`, `$form` and `$iterator` have their types in Latte templates too.
+- `{form}`, `{input}`, `{label}`, `{control}` and `n:name` in Latte offer the names of forms, fields and components and lead to where they are made. Forms, components and fields that nothing makes are reported, only where all of the code that builds the form is known.
+- Rows are also known from methods that return only `array`, when all they return is the result of `fetchAll()` of Nette Database or `[]`.
 - Run › Configurations can share a configuration with everyone who works on the project: it is saved in `.minoride/run.json`, which belongs in Git. Values of secret variables are never in it, each user enters them once and they stay in the Keychain.
 - Saving a run configuration, connection or server keeps those in the file that a newer version of the application wrote.
 

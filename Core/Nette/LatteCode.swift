@@ -1,7 +1,7 @@
 /// The PHP of a Latte template written as PHP statements, in the order of the template, so
 /// that types follow and names resolve like in code. Types come from `{varType}`,
-/// `{templateType}`, `{var}`, `{default}`, `{parameters}` and `{define}`. The flow is not
-/// followed. Of the scopes only that of `{define}`.
+/// `{templateType}`, `{var}`, `{default}`, `{parameters}` and `{define}`, and from the presenter
+/// (see `LatteOwners`). The flow is not followed. Of the scopes only that of `{define}`.
 nonisolated struct LatteCode {
 	/// A piece of the template copied into the statements.
 	private struct Segment {
@@ -47,12 +47,26 @@ nonisolated struct LatteCode {
 	private var hidden = false
 	/// Whether the whole template is read, with no place asked about.
 	private var whole = false
+	/// The place asked about.
+	private let asked: Int?
 	private let template: [UInt8]
 
+	/// The types of the variables that the presenter gives.
+	private(set) var given: [String: PHPType] = [:]
+
 	/// `offset` is the place asked about, nil reads the whole template alike.
-	init(template: [UInt8], index: PHPIndex, at offset: Int? = nil) {
+	init(template: [UInt8], index: PHPIndex, at offset: Int? = nil, given variables: [LatteVariable] = []) {
 		self.template = template
 		whole = offset == nil
+		asked = offset
+		for variable in variables {
+			append("$\(variable.name);\n")
+			if !variable.places.isEmpty { bound[variable.name] = variable.declarations }
+			if !variable.type.isEmpty {
+				given[variable.name] = variable.type
+				declared.insert(variable.name)
+			}
+		}
 		let parsed = LatteTemplate(source: template)
 		var pieces = parsed.tags.filter { !$0.closing }
 			.map { Piece(name: $0.name, arguments: $0.arguments) }
@@ -107,11 +121,12 @@ nonisolated struct LatteCode {
 	// MARK: Questions
 
 	static func definitions(at offset: Int, template: [UInt8], path: String, index: PHPIndex, database: PHPDatabase? = nil,
-	                        unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPIndex.Declaration] {
-		let code = LatteCode(template: template, index: index, at: offset)
+	                        given: [LatteVariable] = [], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPIndex.Declaration] {
+		let code = LatteCode(template: template, index: index, at: offset, given: given)
 		guard let place = code.offset(of: offset) else { return [] }
 		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(code.source))
 		finder.bound = code.bound
+		finder.given = code.given
 		finder.database = database
 		// Nothing is declared by a template itself.
 		let found = finder.find(at: place).filter { $0.path != path }
@@ -120,18 +135,18 @@ nonisolated struct LatteCode {
 
 	/// The columns that the name at `offset` stands for.
 	static func rowMembers(at offset: Int, template: [UInt8], path: String, index: PHPIndex, database: PHPDatabase,
-	                       unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPDefinition.RowMember] {
-		let code = LatteCode(template: template, index: index, at: offset)
+	                       given: [LatteVariable] = [], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [PHPDefinition.RowMember] {
+		let code = LatteCode(template: template, index: index, at: offset, given: given)
 		guard let place = code.offset(of: offset) else { return [] }
-		return PHPDefinition.rowMembers(at: place, source: code.source, path: path, index: index, database: database, bound: code.bound, unsaved: unsaved)
+		return PHPDefinition.rowMembers(at: place, source: code.source, path: path, index: index, database: database, bound: code.bound, given: code.given, unsaved: unsaved)
 	}
 
 	/// The table or column of a database that the name at `offset` stands for.
 	static func schemaName(at offset: Int, template: [UInt8], path: String, index: PHPIndex, database: PHPDatabase?, dialect: SQLStatements.Dialect,
-	                       unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> SQLCompletion.SchemaName? {
-		let code = LatteCode(template: template, index: index, at: offset)
+	                       given: [LatteVariable] = [], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> SQLCompletion.SchemaName? {
+		let code = LatteCode(template: template, index: index, at: offset, given: given)
 		guard let place = code.offset(of: offset) else { return nil }
-		return PHPDefinition.schemaName(at: place, source: code.source, path: path, index: index, database: database, dialect: dialect, bound: code.bound, unsaved: unsaved)
+		return PHPDefinition.schemaName(at: place, source: code.source, path: path, index: index, database: database, dialect: dialect, bound: code.bound, given: code.given, unsaved: unsaved)
 	}
 
 	/// Where the variable at `offset` got the value or type it has there.
@@ -150,18 +165,18 @@ nonisolated struct LatteCode {
 	}
 
 	/// The code of a template at a place where a tag still being typed may lack its brace.
-	private static func typed(template: [UInt8], index: PHPIndex, at offset: Int) -> LatteCode {
-		let code = LatteCode(template: template, index: index, at: offset)
+	private static func typed(template: [UInt8], index: PHPIndex, at offset: Int, given: [LatteVariable]) -> LatteCode {
+		let code = LatteCode(template: template, index: index, at: offset, given: given)
 		guard !code.arguments.contains(where: { $0.lowerBound <= offset && offset <= $0.upperBound }),
 		      !template[offset...].prefix(while: { $0 != 0x0A }).contains(UInt8(ascii: "}")) else { return code }
 		var closed = template
 		closed.insert(UInt8(ascii: "}"), at: offset)
-		return LatteCode(template: closed, index: index, at: offset)
+		return LatteCode(template: closed, index: index, at: offset, given: given)
 	}
 
 	/// The same with the place in the code, nil outside of it.
-	static func reading(template: [UInt8], index: PHPIndex, at offset: Int) -> (code: LatteCode, place: Int)? {
-		let code = typed(template: template, index: index, at: offset)
+	static func reading(template: [UInt8], index: PHPIndex, at offset: Int, given: [LatteVariable] = []) -> (code: LatteCode, place: Int)? {
+		let code = typed(template: template, index: index, at: offset, given: given)
 		// The code of a tag ends before the spaces at its end.
 		var end = offset
 		while end > 0, code.offset(of: end) == nil, template[end - 1].isASCIISpace { end -= 1 }
@@ -171,9 +186,9 @@ nonisolated struct LatteCode {
 	/// Members, variables, filters, and classes and functions written with their namespace,
 	/// as a template takes no `use`.
 	static func proposals(at offset: Int, template: [UInt8], path: String, index: PHPIndex, database: PHPDatabase? = nil,
-	                      unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPProposals {
+	                      given: [LatteVariable] = [], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPProposals {
 		guard offset >= 0, offset <= template.count else { return PHPProposals() }
-		let code = typed(template: template, index: index, at: offset), template = code.template
+		let code = typed(template: template, index: index, at: offset, given: given), template = code.template
 		var start = offset
 		while start > 0, PHPCompletion.isWord(template[start - 1]) { start -= 1 }
 		let before = template[..<start].suffix(2)
@@ -186,7 +201,7 @@ nonisolated struct LatteCode {
 		}
 		guard let place = code.offset(of: offset) else { return PHPProposals() }
 		if before.last == UInt8(ascii: "$") || before.elementsEqual("->".utf8) || before.elementsEqual("::".utf8) {
-			var members = PHPCompletion.proposals(at: place, source: code.source, path: path, index: index, database: database, unsaved: unsaved)
+			var members = PHPCompletion.proposals(at: place, source: code.source, path: path, index: index, database: database, given: code.given, unsaved: unsaved)
 			members.items.removeAll { $0.importText != nil }
 			return members
 		}
@@ -228,8 +243,8 @@ nonisolated struct LatteCode {
 			let elements = split(arguments)
 			let isBlock = elements.first.map { template[$0].allSatisfy { PHPCompletion.isWord($0) || $0 == UInt8(ascii: "-") } } == true
 			for element in elements.dropFirst(isBlock ? 1 : 0) { expression(withoutLabel(element)) }
-		case "form":
-			// The first one names the form.
+		case "form", "input", "label", "inputError", "formContainer":
+			// The first one names the form or field.
 			for element in split(arguments).dropFirst() { expression(withoutLabel(element)) }
 		case "link", "plink", "href", "control":
 			// The destination is a word of its own unless it is a variable.
@@ -275,13 +290,14 @@ nonisolated struct LatteCode {
 			while end < range.upperBound, PHPCompletion.isWord(template[end]) { end += 1 }
 			let name = String(decoding: template[i + 1..<end], as: UTF8.self)
 			locals.append(Local(name: name, range: i..<end))
-			rebind(name)
+			rebind(name, at: i)
 			i = end
 		}
 	}
 
 	/// The variable no longer means the property from here on.
-	private mutating func rebind(_ name: String) {
+	private mutating func rebind(_ name: String, at place: Int) {
+		if let asked, asked < place { return }
 		guard let found = bound[name], !found.contains(Self.rebound) else { return }
 		bound[name] = whole ? found + [Self.rebound] : nil
 	}
@@ -312,7 +328,7 @@ nonisolated struct LatteCode {
 			return
 		}
 		if !(isDefault && declared.contains(name)) { locals.append(Local(name: name, range: dollar..<end)) }
-		if rebinds && !(isDefault && declared.contains(name)) { rebind(name) }
+		if rebinds && !(isDefault && declared.contains(name)) { rebind(name, at: dollar) }
 		// A default says nothing about a variable already described.
 		if isDefault, !typed, declared.contains(name), let equals = rest.first(where: { template[$0] == UInt8(ascii: "=") }) {
 			statement(equals + 1..<rest.upperBound)

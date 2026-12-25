@@ -148,7 +148,7 @@ nonisolated extension PHPDefinition {
 			}
 		}
 		if !reaching.isEmpty { return result }
-		guard let level, sees(name, from: owner) else { return PHPType() }
+		guard let level, sees(name, from: owner) else { return level == nil ? given[name] ?? PHPType() : PHPType() }
 		// Its value may come from other variables that the closure does not see.
 		let saved = chain
 		chain = Array(chain.prefix(level))

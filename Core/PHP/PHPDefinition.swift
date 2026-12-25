@@ -16,6 +16,8 @@ nonisolated public struct PHPDefinition {
 	var parsed: [String: [PHPSymbol]] = [:]
 	/// Variables that stand for a declared property, as in a template with a `{templateType}`.
 	var bound: [String: [PHPIndex.Declaration]] = [:]
+	/// The types of variables that come from other code, as those a presenter gives to a template.
+	var given: [String: PHPType] = [:]
 	/// Expressions that may still be typed. Bounds code whose types branch again and again.
 	var budget = 500
 	/// Whether `$this` in a trait also has the members of the classes that use it.

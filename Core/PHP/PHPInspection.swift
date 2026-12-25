@@ -8,6 +8,8 @@ nonisolated public struct PHPInspection: Equatable, Sendable {
 		case unknownConstant, missingValue, partialValue, wrongArgument, wrongReturn, deprecated
 		/// Links of a Latte template (`LatteNavigation.brokenLinks`).
 		case unknownPresenter, unknownAction, unknownSignal
+		/// Its forms and components (`LatteForms.problems`).
+		case unknownComponent, unknownField
 		/// What a constructor asks for (`NetteServices.problems`).
 		case missingService, ambiguousService
 	}

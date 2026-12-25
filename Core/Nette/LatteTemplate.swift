@@ -181,7 +181,7 @@ nonisolated struct LatteTemplate {
 		return nil
 	}
 
-	private static func find(_ needle: String, in source: [UInt8], from start: Int) -> Int? {
+	static func find(_ needle: String, in source: [UInt8], from start: Int) -> Int? {
 		let bytes = Array(needle.utf8)
 		guard start <= source.count - bytes.count else { return nil }
 		return (start...(source.count - bytes.count)).first { source[$0..<$0 + bytes.count].elementsEqual(bytes) }

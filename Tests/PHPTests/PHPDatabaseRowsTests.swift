@@ -56,6 +56,34 @@ final class PHPDatabaseRowsTests: XCTestCase {
 		return index
 	}
 
+	/// The manager only says that it returns an array.
+	func testRowsOfTemplates() {
+		let files = [
+			"app/Books.php": "<?php class Manager { private Nette\\Database\\Explorer $db; function all(): array { return $this->db->table('books')->where('x')->fetchAll(); } }",
+			"app/BookPresenter.php": "<?php class BookPresenter { private Manager $manager; function renderList() { $this->template->books = $this->manager->all(); } }",
+			"app/list.latte": "",
+		].mapValues { Array($0.utf8) }
+		let index = index()
+		for (path, source) in files { index.update(path, source: source) }
+		let owners = LatteOwners(navigation: LatteNavigation(files: Set(files.keys), index: index) { files[$0] }, database: database)
+		let template = Array("{foreach $books as $book}{$book->".utf8)
+		let found = LatteCode.proposals(at: template.count, template: template, path: "app/list.latte", index: index, database: database, given: owners.variables(of: "app/list.latte"))
+		XCTAssertEqual(found.tables, ["books"])
+	}
+
+	func testRowsOfPlainArrays() {
+		func returned(_ body: String) -> String? {
+			let source = "<?php class A { private $db; function f($a): array { " + body + " } }"
+			return PHPSymbolCollector.symbols(in: PHPParser.parse(Array(source.utf8)))[0].members.last?.type.withoutTemplates.text(static: "")
+		}
+		XCTAssertEqual(returned("if (!$a) { return []; } return $this->db->table('books')->where('x', $a)->fetchAll();"), "array<\\Nette\\Database\\Table\\ActiveRow>")
+		XCTAssertEqual(returned("return $this->db->query('SELECT id FROM books WHERE id = ?', $a)->fetchAll();"), "array<\\Nette\\Database\\Row>")
+		XCTAssertEqual(returned("return $this->db->fetchAll('SELECT id FROM books');"), "array<\\Nette\\Database\\Row>")
+		for other in ["return $this->db->table('books')->fetchPairs('id');", "if ($a) { return [1]; } return $this->db->table('books')->fetchAll();", "return $a->fetchAll();", "return [];"] {
+			XCTAssertNil(returned(other), other)
+		}
+	}
+
 	private func marked(_ code: String) -> (offset: Int, source: [UInt8]) {
 		var bytes = Array(("<?php function f(Nette\\Database\\Explorer $db, Books $books, Nette\\Database\\Table\\ActiveRow $row) { " + code + " }").utf8)
 		let offset = bytes.firstIndex(of: UInt8(ascii: "^")) ?? 0

@@ -7,23 +7,24 @@ nonisolated enum PHPSignatureHelp {
 
 	/// `source` returns the current text of a listed file.
 	static func find(at offset: Int, in text: [UInt8], path: String, index: PHPIndex, database: PHPDatabase? = nil,
-	                 unsaved: @escaping (String) -> [UInt8]? = { _ in nil }, source: (String) -> [UInt8]?) -> SignatureHelp? {
+	                 given: [LatteVariable] = [], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }, source: (String) -> [UInt8]?) -> SignatureHelp? {
 		guard offset >= 0, offset <= text.count else { return nil }
 		guard PHPReading.isLatte(path) else {
-			return find(at: offset, in: text, path: path, index: index, database: database, bound: [:], unsaved: unsaved, source: source)
+			return find(at: offset, in: text, path: path, index: index, database: database, bound: [:], given: [:], unsaved: unsaved, source: source)
 		}
-		guard let (code, place) = LatteCode.reading(template: text, index: index, at: offset) else { return nil }
-		return find(at: place, in: code.source, path: path, index: index, database: database, bound: code.bound, unsaved: unsaved, source: source)
+		guard let (code, place) = LatteCode.reading(template: text, index: index, at: offset, given: given) else { return nil }
+		return find(at: place, in: code.source, path: path, index: index, database: database, bound: code.bound, given: code.given, unsaved: unsaved, source: source)
 	}
 
 	private static func find(at offset: Int, in text: [UInt8], path: String, index: PHPIndex, database: PHPDatabase?,
-	                         bound: [String: [PHPIndex.Declaration]], unsaved: @escaping (String) -> [UInt8]?,
+	                         bound: [String: [PHPIndex.Declaration]], given: [String: PHPType], unsaved: @escaping (String) -> [UInt8]?,
 	                         source: (String) -> [UInt8]?) -> SignatureHelp? {
 		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(text))
 		guard let place = finder.callArguments(around: offset) else { return nil }
 		finder.followsTraitUsers = true
 		finder.database = database
 		finder.bound = bound
+		finder.given = given
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		var shown: [Description] = []
 		for callable in finder.called(by: place.call) where shown.count < maxShown {

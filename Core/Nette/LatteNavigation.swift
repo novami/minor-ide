@@ -93,7 +93,7 @@ nonisolated struct LatteNavigation {
 	}
 
 	/// A file as written in a template of `path`.
-	private func file(_ written: String, from path: String) -> String? {
+	func file(_ written: String, from path: String) -> String? {
 		let joined = Self.join(Self.folder(path), written)
 		return joined.flatMap { files.contains($0) ? $0 : nil }
 	}
@@ -330,7 +330,7 @@ nonisolated struct LatteNavigation {
 
 	// MARK: Text
 
-	private struct Word {
+	struct Word {
 		/// Without quotes.
 		let text: String
 		/// The byte where `text` starts.
@@ -339,7 +339,7 @@ nonisolated struct LatteNavigation {
 	}
 
 	/// The words of tag arguments, up to the first comma.
-	private static func words(_ bytes: ArraySlice<UInt8>) -> [Word] {
+	static func words(_ bytes: ArraySlice<UInt8>) -> [Word] {
 		var words: [Word] = []
 		var i = bytes.startIndex
 		while i < bytes.endIndex, words.count < 4 {
@@ -359,11 +359,11 @@ nonisolated struct LatteNavigation {
 		return words
 	}
 
-	private static func folder(_ path: String) -> String {
+	static func folder(_ path: String) -> String {
 		path.lastIndex(of: "/").map { String(path[..<$0]) } ?? ""
 	}
 
-	private static func name(_ path: String) -> String {
+	static func name(_ path: String) -> String {
 		path.lastIndex(of: "/").map { String(path[path.index(after: $0)...]) } ?? path
 	}
 
