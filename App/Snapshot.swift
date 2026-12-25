@@ -854,7 +854,7 @@ extension AppDelegate {
 					"parameter": #selector(DocumentWindow.extractParameter(_:)),
 				]
 				if ["setup", "delete", "inline", "value", "templates", "markdown", "worktrees", "pulls", "sql", "rename"].contains(mode) || introduced[mode] != nil {
-					NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
+					NSApp.appearance = NSAppearance(named: ProcessInfo.processInfo.environment["MINORIDE_DARK"] == nil ? .aqua : .darkAqua) // readable without a window behind
 					try? doc.project?.setTrusted(true)
 				}
 				if mode == "setup" {

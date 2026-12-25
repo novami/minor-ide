@@ -152,8 +152,10 @@ nonisolated struct LattePages {
 
 	/// Every place of the bytes, whatever is around.
 	static func places(of needle: [UInt8], in source: [UInt8]) -> [Range<Int>] {
+		// Most files have none, which this tells much sooner.
+		guard !needle.isEmpty, PHPUsages.contains(source, needle) else { return [] }
 		var result: [Range<Int>] = [], start = 0
-		while !needle.isEmpty, let found = source[start...].firstRange(of: needle) {
+		while let found = source[start...].firstRange(of: needle) {
 			result.append(found)
 			start = found.upperBound
 		}

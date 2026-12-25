@@ -8,14 +8,22 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	private struct Row {
 		let url: URL
 		let line: FileSearchLine
+		/// What is replaced, in bytes of the current text.
+		let marks: [Range<Int>]
 		/// A place that may belong to the change.
 		var possible: WorkspaceEdit.Possible?
 		/// Its line while it is not chosen.
 		var kept: FileSearchLine?
 	}
 
+	/// Where a row is, whatever the new name.
+	private struct Place: Equatable {
+		let url: URL
+		let start: Int?
+	}
+
 	private enum Item {
-		case title(String)
+		case title(String, isCertain: Bool)
 		case row(Row)
 	}
 
@@ -25,12 +33,12 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	private let choice: NSPopUpButton?
 	private let table = ToggleTable()
 	/// The lines around the selected change.
-	private let context = NSTextField(labelWithString: "")
+	private let context = CodePreview()
 	/// Whether to list the places that were not chosen once the rest is changed.
 	private let showsLeft = NSButton(checkboxWithTitle: Strings.codeActions.showLeftPlaces, target: nil, action: nil)
 	private let status = NSTextField(labelWithString: "")
 	private let renameButton = NSButton()
-	private let remarks = NSTextField(wrappingLabelWithString: "")
+	private let remarks = RemarkBox()
 	private let original: String
 	private let allowsEmpty: Bool
 	private let isProposal: Bool
@@ -45,6 +53,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	private var edit: WorkspaceEdit?
 	/// Places the user ticked, kept while the name changes.
 	private var chosen: Set<WorkspaceEdit.Possible.Key> = []
+	private var selectedPlace: Place?
 	private var task: Task<Void, Never>?
 
 	/// Other words for another use of the sheet.
@@ -99,16 +108,16 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		table.delegate = self
 		table.setAccessibilityLabel(Strings.common.changes)
 		table.onToggle = { [weak self] in self?.toggle(row: $0) }
-		context.maximumNumberOfLines = 5
 		context.isHidden = true
-		context.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		showsLeft.isHidden = true
 		showsLeft.state = .on
 		let scroll = NSScrollView()
 		scroll.documentView = table
 		scroll.hasVerticalScroller = true
-		scroll.borderType = .bezelBorder
-		scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 160).isActive = true
+		scroll.borderType = .noBorder
+		scroll.autohidesScrollers = true
+		let list = RoundedBox(around: scroll)
+		list.heightAnchor.constraint(greaterThanOrEqualToConstant: 160).isActive = true
 
 		status.textColor = .secondaryLabelColor
 		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
@@ -129,19 +138,17 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		let buttons = NSStackView(views: [status, NSView(), cancelButton, renameButton])
 		status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-		remarks.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-		remarks.setContentCompressionResistancePriority(.required, for: .vertical)
 		remarks.isHidden = true
 
-		let stack = NSStackView(views: [title, grid, scroll, context, showsLeft, remarks, note, buttons])
+		let stack = NSStackView(views: [title, grid, list, context, showsLeft, remarks, note, buttons])
 		stack.orientation = .vertical
 		stack.alignment = .leading
 		stack.spacing = 10
 		stack.edgeInsets = NSEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)
-		for v in [title, grid, scroll, context, remarks, note, buttons] as [NSView] {
+		for v in [title, grid, list, context, remarks, note, buttons] as [NSView] {
 			v.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -40).isActive = true
 		}
-		scroll.setContentHuggingPriority(.defaultLow, for: .vertical)
+		list.setContentHuggingPriority(.defaultLow, for: .vertical)
 		panel.contentView = stack
 	}
 
@@ -167,7 +174,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	}
 	var isReady: Bool { renameButton.isEnabled }
 	var statusText: String { status.stringValue }
-	var remarksText: String { remarks.stringValue }
+	var remarksText: String { remarks.text }
 	var rowsForSnapshot: [String] { rows.filter { $0.possible == nil }.map { NavigationController.path($0.url, root: root) + ":" + String($0.line.line + 1) + " " + $0.line.text } }
 	var possibleForSnapshot: [String] {
 		rows.compactMap { row in row.possible.map { (chosen.contains($0.key) ? "[x] " : $0.isChangeable ? "[ ] " : "    ") + NavigationController.path(row.url, root: root) + ":" + String(row.line.line + 1) + " " + $0.note } }
@@ -205,7 +212,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 				self.edit = edit
 				show(rows, status: "")
 				showCount()
-				remarks.stringValue = edit.remarks.joined(separator: "\n")
+				remarks.text = edit.remarks.joined(separator: "\n")
 				remarks.isHidden = edit.remarks.isEmpty
 				if edit.hasFileOperations { status.stringValue = Strings.codeActions.fileOperationsUnsupported }
 			} catch is CancellationError {
@@ -221,20 +228,23 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		self.rows = rows
 		let possible = rows.filter { $0.possible != nil }, sure = rows.filter { $0.possible == nil }
 		items = possible.isEmpty ? sure.map(Item.row)
-			: (sure.isEmpty ? [] : [.title(Strings.codeActions.certainPlaces(count: edit?.editCount ?? sure.count))]) + sure.map(Item.row)
-				+ [.title(Strings.codeActions.possiblePlaces(count: possible.count))] + possible.map(Item.row)
+			: (sure.isEmpty ? [] : [.title(Strings.codeActions.certainPlaces(count: edit?.editCount ?? sure.count), isCertain: true)]) + sure.map(Item.row)
+				+ [.title(Strings.codeActions.possiblePlaces(count: possible.count), isCertain: false)] + possible.map(Item.row)
 		showsLeft.isHidden = !possible.contains { $0.possible?.isChangeable == true }
 		if !possible.isEmpty, let size = panel.contentView?.frame.size, size.height < Self.roomy.height || size.width < Self.roomy.width {
 			panel.setContentSize(NSSize(width: max(size.width, Self.roomy.width), height: max(size.height, Self.roomy.height)))
 		}
-		context.isHidden = true
+		// The same place stays selected while the name changes, at first the one to decide about.
+		let selected = selectedPlace, at = items.firstIndex { place(of: $0) == selected && selected != nil } ?? items.firstIndex { if case .row(let row) = $0 { row.possible != nil } else { false } }
 		table.reloadData()
+		if let at { table.selectRowIndexes([at], byExtendingSelection: false) }
+		showContext()
 		status.textColor = .secondaryLabelColor
 		status.stringValue = text
 	}
 
 	/// The size once there are two groups of places.
-	private static let roomy = NSSize(width: 720, height: 500)
+	private static let roomy = NSSize(width: 760, height: 600)
 
 	/// The edit with what the user ticked.
 	private var chosenEdit: WorkspaceEdit? { edit.map { edit in edit.including(edit.possible.filter { chosen.contains($0.key) }) } }
@@ -267,13 +277,14 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 			for f in edit.files {
 				guard let url = f.url, let rope = text(of: url) else { continue }
 				guard let list = rope.replacements(f.edits, encoding: encoding) else { continue }
-				rows += rope.previewLines(list).map { Row(url: url, line: $0) }
+				let marks = Dictionary(grouping: list.map(\.0)) { rope.line(containing: $0.lowerBound) }
+				rows += rope.previewLines(list).map { Row(url: url, line: $0, marks: marks[$0.line] ?? []) }
 			}
 			rows.sort { ($0.url.path, $0.line.line) < ($1.url.path, $1.line.line) }
 			for place in edit.possible {
 				guard let rope = text(of: place.url), let list = rope.replacements([place.edit], encoding: encoding),
 				      let line = rope.previewLines(list).first, let kept = rope.previewLines(list.map { ($0.0, place.expected) }).first else { continue }
-				rows.append(Row(url: place.url, line: line, possible: place, kept: kept))
+				rows.append(Row(url: place.url, line: line, marks: list.map(\.0), possible: place, kept: kept))
 			}
 			return rows
 		}.value
@@ -291,12 +302,22 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 			return cell
 		}()
 		guard case .row(let r) = items[row] else {
-			if case .title(let title) = items[row] { cell.show(title: title) }
+			if case .title(let title, let isCertain) = items[row] { cell.show(title: title, isCertain: isCertain) }
 			return cell
 		}
 		let isChosen = r.possible.map { chosen.contains($0.key) } ?? true, line = isChosen ? r.line : r.kept ?? r.line
 		cell.show(text(line, of: r.url), note: r.possible?.note, tick: r.possible.flatMap { $0.isChangeable ? isChosen : nil }, isIndented: r.possible != nil)
 		return cell
+	}
+
+	func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+		let view = ChangeRowView()
+		if case .title = items[row] { view.isTitle = true }
+		return view
+	}
+
+	private func place(of item: Item) -> Place? {
+		if case .row(let row) = item { Place(url: row.url, start: row.marks.first?.lowerBound) } else { nil }
 	}
 
 	private func text(_ line: FileSearchLine, of url: URL) -> NSAttributedString {
@@ -332,29 +353,20 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		if case .row = items[row] { true } else { false }
 	}
 
-	/// Shows the lines around the selected place as they are now.
 	func tableViewSelectionDidChange(_ notification: Notification) {
+		// None is selected for a moment while the rows are read again.
+		if items.indices.contains(table.selectedRow) { selectedPlace = place(of: items[table.selectedRow]) }
+		showContext()
+	}
+
+	/// Shows the lines around the selected place as they are now.
+	private func showContext() {
 		guard items.indices.contains(table.selectedRow), case .row(let row) = items[table.selectedRow],
 		      let rope = FileDocument.document(for: row.url)?.text.rope ?? BoundedRead.data(row.url, limit: PHPIndexer.maxFileSize).map({ Rope(bytes: [UInt8]($0)) }) else {
 			context.isHidden = true
 			return
 		}
-		let lines = max(0, row.line.line - 2)...min(max(rope.lineCount - 1, 0), row.line.line + 2)
-		let texts = lines.map { line in
-			let range = rope.lineRange(line)
-			return String(rope.string(in: range.lowerBound..<rope.scalarBoundary(atOrBefore: min(range.upperBound, range.lowerBound + 300))).trimmingCharacters(in: .newlines).replacing("\t", with: "    "))
-		}
-		let indent = texts.filter { !$0.allSatisfy(\.isWhitespace) }.map { $0.prefix { $0 == " " }.count }.min() ?? 0
-		let style = NSMutableParagraphStyle()
-		style.lineBreakMode = .byTruncatingTail
-		let result = NSMutableAttributedString()
-		for (line, text) in zip(lines, texts) {
-			result.append(NSAttributedString(string: (result.length > 0 ? "\n" : "") + text.dropFirst(min(indent, text.prefix { $0 == " " }.count)), attributes: [
-				.font: MinorMetrics.list.codeFont, .paragraphStyle: style,
-				.foregroundColor: line == row.line.line ? NSColor.labelColor : NSColor.secondaryLabelColor,
-			]))
-		}
-		context.attributedStringValue = result
+		context.show(rope, path: NavigationController.path(row.url, root: root), line: row.line.line, marks: row.marks)
 		context.isHidden = false
 		table.scrollRowToVisible(table.selectedRow)
 	}
@@ -375,70 +387,5 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		task?.cancel()
 		panel.sheetParent?.endSheet(panel)
 		onClose?()
-	}
-}
-
-/// A change: its place and line, for one that is not certain with a tick and the reason. Or the title of a group.
-private final class ChangeCell: NSTableCellView {
-	let tick = NSButton(checkboxWithTitle: "", target: nil, action: nil)
-	private let text = NSTextField(labelWithString: "")
-	private let note = NSTextField(labelWithString: "")
-	private var leading: NSLayoutConstraint?
-
-	init() {
-		super.init(frame: .zero)
-		text.lineBreakMode = .byTruncatingTail
-		text.maximumNumberOfLines = 1
-		text.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-		note.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-		note.textColor = .secondaryLabelColor
-		note.setContentHuggingPriority(.required, for: .horizontal)
-		tick.controlSize = .small
-		for view in [tick, text, note] as [NSView] {
-			view.translatesAutoresizingMaskIntoConstraints = false
-			addSubview(view)
-			view.centerYAnchor.constraint(equalTo: centerYAnchor).isActive = true
-		}
-		textField = text
-		let leading = text.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4)
-		self.leading = leading
-		NSLayoutConstraint.activate([
-			leading,
-			tick.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
-			note.leadingAnchor.constraint(greaterThanOrEqualTo: text.trailingAnchor, constant: 8),
-			note.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
-		])
-	}
-
-	@available(*, unavailable)
-	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
-
-	func show(title: String) {
-		text.attributedStringValue = NSAttributedString(string: title, attributes: [
-			.font: NSFont.systemFont(ofSize: MinorMetrics.list.fontSize, weight: .semibold), .foregroundColor: NSColor.labelColor,
-		])
-		note.stringValue = ""
-		tick.isHidden = true
-		leading?.constant = 4
-	}
-
-	/// `tick` is nil for a place that cannot change.
-	func show(_ line: NSAttributedString, note reason: String?, tick isChosen: Bool?, isIndented: Bool) {
-		text.attributedStringValue = line
-		text.toolTip = line.string
-		note.stringValue = reason ?? ""
-		tick.isHidden = isChosen == nil
-		tick.state = isChosen == true ? .on : .off
-		tick.setAccessibilityLabel(line.string)
-		leading?.constant = isIndented ? 24 : 4
-	}
-}
-
-/// The space bar ticks the selected row.
-private final class ToggleTable: NSTableView {
-	var onToggle: ((Int) -> Void)?
-
-	override func keyDown(with event: NSEvent) {
-		if event.charactersIgnoringModifiers == " ", selectedRow >= 0 { onToggle?(selectedRow) } else { super.keyDown(with: event) }
 	}
 }
