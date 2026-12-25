@@ -500,15 +500,22 @@ nonisolated private struct Labels {
 				other.scope = PHPNameScope()
 				other.budget = 500
 				let called = other.called(by: call)
+				var isKnown = false
 				let matching = called.count { callable in
 					switch callable {
-					case .closure(let node, _): node == owner && file == finder.path && target == nil
-					case .declared(let found): target == .init(path: found.path, start: found.symbol.nameRange.lowerBound)
+					case .closure(let node, _):
+						isKnown = true
+						return node == owner && file == finder.path && target == nil
+					case .declared(let found):
+						isKnown = true
+						return target == .init(path: found.path, start: found.symbol.nameRange.lowerBound)
+					// Anything may be given there.
+					case .documented, .property: return false
 					}
 				}
 				if matching > 0, matching == called.count {
 					ranges.append(other.lastName(of: tree.tokens[Int(tree.nodes[label].firstToken)]).range)
-				} else if matching > 0 || called.isEmpty && Self.may(call, lead: function, in: tree) {
+				} else if matching > 0 || !isKnown && Self.may(call, lead: function, in: tree) {
 					uncertain += 1
 				}
 			}
@@ -517,6 +524,7 @@ nonisolated private struct Labels {
 			if !original.isEmpty { places[file] = original }
 			parsed = other.parsed
 		}
+		if let target, function.lowercased() == "__construct" { uncertain += Self.factories(passing: name, to: target, files: code, index: index, read: read) }
 		guard let target, !places.isEmpty || uncertain > 0, finder.tree.nodes[owner].kind == .method, function.lowercased() != "__construct" else { return }
 		// The object may be of another class of the family, whose parameter keeps its name.
 		var family: Set<PHPUsages.Target> = [target]
@@ -524,6 +532,25 @@ nonisolated private struct Labels {
 			_ = try Hierarchy(files: code, index: index, read: read).expand(&family, kind: .method, name: function, own: Set(files))
 			uncertain += family.count - 1
 		} catch { uncertain += 1 }
+	}
+
+	/// How many interfaces have a `create($name)` of the class: a generated factory of Nette gives it to the parameter of the same name.
+	private static func factories(passing name: String, to constructor: PHPUsages.Target, files: [String], index: PHPIndex, read: @escaping (String) -> [UInt8]?) -> Int {
+		var count = 0
+		for file in files {
+			guard let text = read(file), PHPUsages.contains(text, Array("interface".utf8)), PHPUsages.contains(text, Array("create".utf8)),
+			      PHPUsages.contains(text, Array(name.utf8)) else { continue }
+			var finder = PHPDefinition(index: index, path: file, unsaved: read, tree: PHPParser.parse(text))
+			finder.parsed[file] = PHPSymbolCollector.symbols(in: finder.tree)
+			for type in finder.parsed[file] ?? [] where type.kind == .interfaceType {
+				guard let create = type.members.first(where: { $0.kind == .method && $0.name.lowercased() == "create" }) else { continue }
+				let made = finder.search("__construct", [.method], in: finder.lookup(create.type.certainClasses))
+				guard made.contains(where: { constructor == .init(path: $0.path, start: $0.symbol.nameRange.lowerBound) }) else { continue }
+				finder.locate(finder.tree.tokens.firstIndex { $0.start == create.nameRange.lowerBound } ?? 0)
+				if let method = finder.chain.last(where: { finder.tree.nodes[$0].kind == .method }), finder.isParameter("$" + name, of: method) { count += 1 }
+			}
+		}
+		return count
 	}
 
 	/// Whether the text has the name with `:` after it (`=` or a quote in NEON), so that the other files need not be parsed.

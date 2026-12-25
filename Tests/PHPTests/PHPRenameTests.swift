@@ -173,6 +173,10 @@ final class PHPRenameTests: XCTestCase {
 		XCTAssertEqual(method.files["calls.php"], "<?php function t(A $a, $x) { $a->go(key: 1); $x->go(id: 2); $x->other(id: 3); }")
 		XCTAssertEqual(method.uncertain, 2)
 		XCTAssertEqual(try renamed("<?php $f = fn($i^d) => $id; $f(id: 1);", to: "key").files["main.php"], "<?php $f = fn($key) => $key; $f(key: 1);")
+		// Something else may be in the property.
+		let kept = try renamed("<?php class A { public $f; function a() { $this->f = fn($i^d) => $id; ($this->f)(id: 1); } }", to: "key")
+		XCTAssertEqual(kept.files["main.php"], "<?php class A { public $f; function a() { $this->f = fn($key) => $key; ($this->f)(id: 1); } }")
+		XCTAssertEqual(kept.uncertain, 1)
 	}
 
 	func testNamedArgumentsOfNEON() throws {
@@ -240,6 +244,9 @@ final class PHPRenameTests: XCTestCase {
 		""")
 		// In parameters and without a class.
 		XCTAssertEqual(result.uncertain, 2)
+		// The factory gives its parameter to the one of the same name.
+		let factory = "<?php interface F { function create(int $id): A; } interface G { function create(int $id): B; } interface H { function create(): A; }"
+		XCTAssertEqual(try renamed("<?php class A { function __construct($i^d) {} } class B { function __construct($id) {} }", to: "key", ["f.php": factory]).uncertain, 1)
 	}
 
 	func testNamedArgumentsOfNEONMethods() throws {
