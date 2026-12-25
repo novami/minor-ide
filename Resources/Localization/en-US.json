@@ -1572,7 +1572,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "PHP files mark variables that have no value, or only in some branches before.\nUnknown constants and enum cases, and values of a wrong type are marked too.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter also changes its named arguments in NEON configuration.\nCalls of callbacks show the parameters that a doc comment describes.",
+		"notes": "PHP files mark variables that have no value, or only in some branches before.\nUnknown constants and enum cases, and values of a wrong type are marked too.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter changes it in parent and descendant classes and in NEON configuration too.\nRenaming in PHP also changes references in comments like @see Foo::bar().\nCalls of callbacks show the parameters that a doc comment describes.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",

@@ -168,10 +168,11 @@ final class PHPRenameTests: XCTestCase {
 		XCTAssertEqual(result.files["main.php"], "<?php class A { /** @param int $key */ function __construct(public int $key) {} } class B extends A {} class C { function __construct($id) {} } function foo($id) {}")
 		XCTAssertEqual(result.files["calls.php"], "<?php new A(key: 1); new B(key: 2); new C(id: 3); $f(id: 4); #[A(key: 5)] class D {} foo(id: 6);")
 		XCTAssertEqual(result.uncertain, 1)
-		let method = try renamed("<?php class A { function go($i^d) {} } class B extends A { function go($id) {} }", to: "key",
+		let method = try renamed("<?php class A { function go($i^d) {} } class B extends A { function go($id) { return $id; } }", to: "key",
 		                         ["calls.php": "<?php function t(A $a, $x) { $a->go(id: 1); $x->go(id: 2); $x->other(id: 3); }"])
 		XCTAssertEqual(method.files["calls.php"], "<?php function t(A $a, $x) { $a->go(key: 1); $x->go(id: 2); $x->other(id: 3); }")
-		XCTAssertEqual(method.uncertain, 2)
+		XCTAssertEqual(method.files["main.php"], "<?php class A { function go($key) {} } class B extends A { function go($key) { return $key; } }")
+		XCTAssertEqual(method.uncertain, 1)
 		XCTAssertEqual(try renamed("<?php $f = fn($i^d) => $id; $f(id: 1);", to: "key").files["main.php"], "<?php $f = fn($key) => $key; $f(key: 1);")
 		// Something else may be in the property.
 		let kept = try renamed("<?php class A { public $f; function a() { $this->f = fn($i^d) => $id; ($this->f)(id: 1); } }", to: "key")
@@ -268,21 +269,97 @@ final class PHPRenameTests: XCTestCase {
 			other: {create: App\\Other, setup: [add(text: 4), @log::add(text: 5), @far::add(text: 6)]}
 			made: App\\Log::make(text: 7)
 			chain: App\\Log()::add(text: 8)
+			longer: @maker::log()::add(text: 10)::add(text: 11)
+			strange: ::any()::add(text: 12)
 		decorator:
 			App\\Log:
 				setup:
 				- add(text: 9)
 		"""
 		let result = try renamed(code, to: "line", ["a.neon": neon])
-		XCTAssertEqual(result.files["a.neon"], ["1", "2", "5", "9"].reduce(neon) { $0.replacingOccurrences(of: "text: \($1))", with: "line: \($1))") })
-		// Of a service of another file and on the result of a call.
+		XCTAssertEqual(result.files["a.neon"], ["1", "2", "5", "8", "9", "10", "11"].reduce(neon) { $0.replacingOccurrences(of: "text: \($1))", with: "line: \($1))") })
+		// Of a service that is nowhere and on the result of an unknown function.
 		XCTAssertEqual(result.uncertain, 2)
+		// Services of other files, which must agree on the class.
+		let using = "services:\n\ta: {create: App\\Other, setup: [@far::add(text: 1), @two::add(text: 2), @next::add(text: 3)]}\n\tfar: {setup: [add(text: 4)]}\n"
+		let split = try renamed(code, to: "line", ["a.neon": using, "b.neon": "services:\n\tfar: App\\Log\n\ttwo: App\\Log\n\tnext: @far\n", "c.neon": "services:\n\ttwo: App\\Other\n"])
+		XCTAssertEqual(split.files["a.neon"], ["1", "3", "4"].reduce(using) { $0.replacingOccurrences(of: "text: \($1))", with: "line: \($1))") })
+		XCTAssertEqual(split.uncertain, 1)
 		XCTAssertEqual(try renamed("<?php function go($i^d) {}", to: "key", ["a.neon": "a:\n\tsetup:\n\t\t- ::go(id: 1)\n"]).files["a.neon"], "a:\n\tsetup:\n\t\t- ::go(key: 1)\n")
 		// Broken and circular files end.
 		for broken in ["services:\n\ta: @b\n\tb: @a\n\tc: {create: @a::add, setup: [add(text: 1)]}\n", String(repeating: "[(", count: 5_000) + "text: 1",
 		               String(repeating: "- ", count: 5_000) + "text: 1", "a: ) ] text: 1 (\n - - text: ("] {
 			XCTAssertNil(try renamed(code, to: "line", ["a.neon": broken]).files["a.neon"])
 		}
+	}
+
+	/// The same method of parents and descendants keeps the same names of parameters.
+	func testParametersAcrossHierarchy() throws {
+		let types = """
+		<?php interface Saves { /** @param int $id */ function save($id, $more); }
+		abstract class Base implements Saves { function save($id, $more) { return fn() => $id; } }
+		class Child extends Base { function save($key, $id) { return $id; } }
+		class Other { function save($id) {} }
+		$a = new class extends Base { function save($id, $more = 1) { $f = function () use ($id) { return $id; }; } };
+		"""
+		let result = try renamed("<?php class Last extends Base { function save($i^d, $more) { echo $id; } }", to: "number",
+		                         ["types.php": types, "calls.php": "<?php function f(Saves $s, Last $l, Other $o) { $s->save(id: 1); $l->save(id: 2); $o->save(id: 3); }"])
+		XCTAssertEqual(result.files["types.php"], """
+		<?php interface Saves { /** @param int $number */ function save($number, $more); }
+		abstract class Base implements Saves { function save($number, $more) { return fn() => $number; } }
+		class Child extends Base { function save($key, $id) { return $id; } }
+		class Other { function save($id) {} }
+		$a = new class extends Base { function save($number, $more = 1) { $f = function () use ($number) { return $number; }; } };
+		""")
+		XCTAssertEqual(result.files["calls.php"], "<?php function f(Saves $s, Last $l, Other $o) { $s->save(number: 1); $l->save(number: 2); $o->save(id: 3); }")
+		XCTAssertEqual(result.uncertain, 0)
+		// A variable of another class of the family is in the way.
+		assertRefused(.taken, "<?php class A { function go($i^d) {} }", to: "x", ["b.php": "<?php class B extends A { function go($id) { $x = 1; } }"])
+		// What a package declares keeps its name, and so does the rest.
+		let outside = try renamed("<?php class A implements I { function go($i^d) {} } class B extends A { function go($id) {} } function f(A $a) { $a->go(id: 1); }", to: "key",
+		                          outside: ["vendor.php": "<?php interface I { function go($id); }"])
+		XCTAssertEqual(outside.files["main.php"], "<?php class A implements I { function go($key) {} } class B extends A { function go($id) {} } function f(A $a) { $a->go(key: 1); }")
+		XCTAssertEqual(outside.uncertain, 1)
+		// Constructors and private methods stand alone.
+		XCTAssertEqual(try renamed("<?php class A { function __construct($i^d) {} } class B extends A { function __construct($id) {} }", to: "key").files["main.php"],
+		               "<?php class A { function __construct($key) {} } class B extends A { function __construct($id) {} }")
+	}
+
+	func testMembersInDocComments() throws {
+		let main = """
+		<?php namespace App;
+		/** Uses {@see self::run()} and {@see Tool}. @see Tool::run() */
+		class Tool {
+			/** @see run() @see Other::run() @link https://run.com/run */
+			function r^un() {}
+			/** Text run() and Tool::run(). {@see \\App\\Tool::run()}, {@link Child::run()}
+			 * @dataProvider run
+			 * @covers Tool::run */
+			function test() {}
+		}
+		class Other { function run() {} /** @see parent::run() @see run() */ function x() {} }
+		class Child extends Tool { /** @uses parent::run() */ public $x; }
+		"""
+		XCTAssertEqual(try renamed(main, to: "start").files["main.php"], """
+		<?php namespace App;
+		/** Uses {@see self::start()} and {@see Tool}. @see Tool::start() */
+		class Tool {
+			/** @see start() @see Other::run() @link https://run.com/run */
+			function start() {}
+			/** Text run() and Tool::run(). {@see \\App\\Tool::start()}, {@link Child::start()}
+			 * @dataProvider start
+			 * @covers Tool::start */
+			function test() {}
+		}
+		class Other { function run() {} /** @see parent::run() @see run() */ function x() {} }
+		class Child extends Tool { /** @uses parent::start() */ public $x; }
+		""")
+		XCTAssertEqual(try renamed("<?php class A { const O^NE = 1; public $ONE; /** @param self::ONE|A::ONE_* $a {@see A::$ONE} */ function f($a) {} }", to: "TWO").files["main.php"],
+		               "<?php class A { const TWO = 1; public $ONE; /** @param self::TWO|A::ONE_* $a {@see A::$ONE} */ function f($a) {} }")
+		XCTAssertEqual(try renamed("<?php class A { public $o^ne; /** {@see A::$one} {@see A::one()} */ function f() {} }", to: "two").files["main.php"],
+		               "<?php class A { public $two; /** {@see A::$two} {@see A::one()} */ function f() {} }")
+		XCTAssertEqual(try renamed("<?php /** {@see go()} */ function g^o() {} /** {@see A} */ class A {}", to: "run").files["main.php"], "<?php /** {@see run()} */ function run() {} /** {@see A} */ class A {}")
+		XCTAssertEqual(try renamed("<?php /** {@see A} and {@see A::f()}. */ class A^ { function f() {} }", to: "B").files["main.php"], "<?php /** {@see B} and {@see B::f()}. */ class B { function f() {} }")
 	}
 
 	func testTraitAdaptations() throws {

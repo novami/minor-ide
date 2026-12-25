@@ -82,6 +82,17 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 		}
 	}
 
+	/// Whether a type extends, implements or uses one with this short name (lowercase).
+	func hasHeirs(ofTypeNamed name: String) -> Bool {
+		lock.withLock {
+			files.values.contains { symbols in
+				symbols.contains { type in
+					[type.extends, type.implements, type.traits].contains { $0.contains { PHPDefinition.short($0).lowercased() == name } }
+				}
+			}
+		}
+	}
+
 	/// The `__call` and `__callStatic` methods of all indexed classes.
 	func magicCalls() -> [(path: String, type: PHPSymbol, member: PHPSymbol)] {
 		lock.withLock {

@@ -3,8 +3,8 @@ import Synchronization
 
 /// Renames what a name refers to, in two steps: `prepare` finds every place once, `plan`
 /// checks a new name against them. Only places that certainly mean the declaration change.
-/// Classes and parameters also change in the tags of doc comments, parameters in named arguments, also of NEON. Other text of
-/// comments and strings is not rewritten.
+/// Classes, members and parameters also change in the tags of doc comments, parameters in named arguments, also of NEON, and in
+/// the same method of parents and descendants. Other text of comments and strings is not rewritten.
 nonisolated public struct PHPRename: Sendable {
 	public enum Refusal: Error, Equatable {
 		/// No name here, or one that is not declared anywhere.
@@ -139,7 +139,7 @@ nonisolated public struct PHPRename: Sendable {
 		}
 		// Who creates the object may name the parameter of a promoted property.
 		for (owner, finder) in promoted where finder.tree.nodes[owner].kind == .method {
-			let labels = Labels(name, of: owner, finder: finder, files: files, code: code, index: index) { $0 == path ? source : read($0) }
+			let labels = Labels(name, of: [(owner, finder)], files: files, code: code, index: index) { $0 == path ? source : read($0) }
 			uncertain += labels.uncertain
 			places.merge(labels.places) { Array(Set($0 + $1)).sorted { $0.lowerBound < $1.lowerBound } }
 		}
@@ -151,17 +151,24 @@ nonisolated public struct PHPRename: Sendable {
 	                             files: [String], code: [String], index: PHPIndex, read: @escaping (String) -> [UInt8]?) throws -> PHPRename {
 		let name = String(local.variable.dropFirst())
 		if superglobals.contains(name) { throw Refusal.reserved }
-		var uncertain = 0, places = [finder.path: usages.map(\.range)]
+		var uncertain = 0, places = [finder.path: usages.map(\.range)], taken = finder.variables(in: local.owner)
 		if finder.isParameter(local.variable, of: local.owner) {
-			let labels = Labels(name, of: local.owner, finder: finder, files: files, code: code, index: index, read: read)
+			let family = finder.family(of: local, files: files, code: code, read: read)
+			for (owner, finder) in family.functions {
+				let same = PHPDefinition.LocalScope(variable: local.variable, owner: owner)
+				places[finder.path, default: []] += (finder.localUsages(of: same) + finder.documentedParameter(same)).map(\.range)
+				taken.formUnion(finder.variables(in: owner))
+			}
+			let labels = Labels(name, of: family.functions, files: files, code: code, index: index, read: read)
 			uncertain = labels.uncertain
+			// One outside of the project keeps its name, and so do the calls that may lead there.
+			if family.isOutside, !labels.places.isEmpty || uncertain > 0 { uncertain += 1 }
 			places.merge(labels.places) { $0 + $1 }
-			places[finder.path, default: []] += finder.documentedParameter(local).map(\.range)
 		}
 		// The edits go from the last one to the first.
 		places = places.mapValues { Array(Set($0)).sorted { $0.lowerBound < $1.lowerBound } }
 		return PHPRename(kind: .variable, name: name, places: places, uncertain: uncertain,
-		                 taken: finder.variables(in: local.owner), declared: [], declarations: [], files: Set(files), index: index)
+		                 taken: taken, declared: [], declarations: [], files: Set(files), index: index)
 	}
 
 	/// The changes for `newName`. Throws when it cannot be used.
@@ -427,6 +434,53 @@ nonisolated private extension PHPDefinition {
 		}
 	}
 
+	/// The function with the parameter, and the same method of parents and descendants that have it at the same position
+	/// under the same name. None of them when one is outside of the project.
+	func family(of local: LocalScope, files: [String], code: [String],
+	            read: @escaping (String) -> [UInt8]?) -> (functions: [(owner: Int, finder: PHPDefinition)], isOutside: Bool) {
+		let own = [(owner: local.owner, finder: self)]
+		guard tree.nodes[local.owner].kind == .method, !tree.nodes[local.owner].modifiers.contains(.private), let declared = tree.child(local.owner, .name),
+		      let position = position(of: local.variable, in: local.owner) else { return (own, false) }
+		let name = tree.text(of: declared), target = PHPUsages.Target(path: path, start: tree.tokens[Int(tree.nodes[declared].firstToken)].start)
+		guard name.lowercased() != "__construct", mayBeInherited(name, target, files: code, read: read) else { return (own, false) }
+		var targets: Set<PHPUsages.Target> = [target]
+		do { _ = try Hierarchy(files: code, index: index, read: read).expand(&targets, kind: .method, name: name, own: Set(files)) } catch { return (own, true) }
+		var result = own, finders = [path: self]
+		for other in targets.sorted(by: { ($0.path, $0.start) < ($1.path, $1.start) }) where other != target {
+			if finders[other.path] == nil, let source = read(other.path) {
+				let tree = PHPParser.parse(source)
+				finders[other.path] = PHPDefinition(index: index, path: other.path, unsaved: read, tree: tree)
+				finders[other.path]?.parsed[other.path] = PHPSymbolCollector.symbols(in: tree)
+			}
+			guard var finder = finders[other.path], let token = finder.tree.tokens.firstIndex(where: { $0.start == other.start }) else { continue }
+			finder.locate(token)
+			guard let method = finder.chain.last, finder.chain.count > 1, finder.tree.nodes[method].kind == .name,
+			      case let owner = finder.chain[finder.chain.count - 2], finder.tree.nodes[owner].kind == .method,
+			      finder.position(of: local.variable, in: owner) == position else { continue }
+			result.append((owner, finder))
+		}
+		return (result, false)
+	}
+
+	/// Whether another class may have the same method by inheritance. Only then the whole project is parsed.
+	private func mayBeInherited(_ method: String, _ target: PHPUsages.Target, files: [String], read: (String) -> [UInt8]?) -> Bool {
+		guard let type = parsed[path]?.first(where: { $0.members.contains { $0.nameRange.lowerBound == target.start } }) else { return true }
+		let short = PHPDefinition.short(type.name), hasParents = !(type.extends + type.implements + type.traits).isEmpty
+		if hasParents || index.hasHeirs(ofTypeNamed: short.lowercased()), index.declaresMethod(named: method.lowercased(), besides: [target]) { return true }
+		// Nameless classes are not in the index.
+		return files.contains { file in
+			guard let text = file == path ? tree.source : read(file) else { return false }
+			return [method, "new class"].allSatisfy { PHPUsages.contains(text, Array($0.utf8)) } && (hasParents || PHPUsages.contains(text, Array(short.utf8)))
+		}
+	}
+
+	/// The place of the variable among the parameters.
+	private func position(of variable: String, in function: Int) -> Int? {
+		tree.child(function, .parameterList).flatMap { list in
+			tree.children(of: list, .parameter).firstIndex { tree.child($0, .variable).map(tree.text(of:)) == variable }
+		}
+	}
+
 	/// Whether the function declares the variable as a parameter.
 	func isParameter(_ variable: String, of function: Int) -> Bool {
 		guard let list = tree.child(function, .parameterList) else { return false }
@@ -460,25 +514,29 @@ nonisolated private extension PHPDefinition {
 	}
 }
 
-/// The named arguments (`limit: 10`) of the calls of one function.
+/// The named arguments (`limit: 10`) of the calls of one function, or of one method in all classes that have it.
 nonisolated private struct Labels {
 	var places: [String: [Range<Int32>]] = [:]
-	/// Of calls that may lead to it, and of the declarations of the same method in other classes.
+	/// Of calls that may lead to it.
 	var uncertain = 0
 
-	/// `owner` is the function in the file of `finder`.
-	init(_ name: String, of owner: Int, finder: PHPDefinition, files: [String], code: [String], index: PHPIndex, read: @escaping (String) -> [UInt8]?) {
+	/// The first of the functions is the one asked about, each is in the file of its finder.
+	init(_ name: String, of functions: [(owner: Int, finder: PHPDefinition)], files: [String], code: [String], index: PHPIndex, read: @escaping (String) -> [UInt8]?) {
+		guard let (owner, finder) = functions.first else { return }
 		let declared = finder.tree.child(owner, .name)
 		let function = declared.map { finder.tree.text(of: $0) } ?? ""
-		let target = declared.map { PHPUsages.Target(path: finder.path, start: finder.tree.tokens[Int(finder.tree.nodes[$0].firstToken)].start) }
+		let targets = Set(functions.compactMap { owner, finder in
+			finder.tree.child(owner, .name).map { PHPUsages.Target(path: finder.path, start: finder.tree.tokens[Int(finder.tree.nodes[$0].firstToken)].start) }
+		})
+		let services = NEONServices(files: files, read: read)
 		var parsed = finder.parsed
 		for file in Set(files).sorted() {
 			guard let text = read(file), Self.mayLabel(Array(name.utf8), in: text) else { continue }
 			if PHPReading.isNEON(file) {
-				guard let target else { continue }
-				var arguments = NEONArguments(source: text, path: file, index: index, read: read)
+				guard !targets.isEmpty else { continue }
+				var arguments = NEONArguments(source: text, path: file, index: index, services: services, read: read)
 				for label in arguments.labels(name) {
-					let matching = label.called.count { target == .init(path: $0.path, start: $0.symbol.nameRange.lowerBound) }
+					let matching = label.called.count { targets.contains(.init(path: $0.path, start: $0.symbol.nameRange.lowerBound)) }
 					if matching > 0, matching == label.called.count, !label.inParameters {
 						places[file, default: []].append(label.range)
 					} else if matching > 0 || label.called.isEmpty && label.name.lowercased() == function.lowercased() {
@@ -505,10 +563,10 @@ nonisolated private struct Labels {
 					switch callable {
 					case .closure(let node, _):
 						isKnown = true
-						return node == owner && file == finder.path && target == nil
+						return node == owner && file == finder.path && targets.isEmpty
 					case .declared(let found):
 						isKnown = true
-						return target == .init(path: found.path, start: found.symbol.nameRange.lowerBound)
+						return targets.contains(.init(path: found.path, start: found.symbol.nameRange.lowerBound))
 					// Anything may be given there.
 					case .documented, .property: return false
 					}
@@ -524,14 +582,7 @@ nonisolated private struct Labels {
 			if !original.isEmpty { places[file] = original }
 			parsed = other.parsed
 		}
-		if let target, function.lowercased() == "__construct" { uncertain += Self.factories(passing: name, to: target, files: code, index: index, read: read) }
-		guard let target, !places.isEmpty || uncertain > 0, finder.tree.nodes[owner].kind == .method, function.lowercased() != "__construct" else { return }
-		// The object may be of another class of the family, whose parameter keeps its name.
-		var family: Set<PHPUsages.Target> = [target]
-		do {
-			_ = try Hierarchy(files: code, index: index, read: read).expand(&family, kind: .method, name: function, own: Set(files))
-			uncertain += family.count - 1
-		} catch { uncertain += 1 }
+		if let target = targets.first, function.lowercased() == "__construct" { uncertain += Self.factories(passing: name, to: target, files: code, index: index, read: read) }
 	}
 
 	/// How many interfaces have a `create($name)` of the class: a generated factory of Nette gives it to the parameter of the same name.
