@@ -221,7 +221,7 @@
 		"configurations": {
 			"title": "Konfigurationen",
 			"p1": "<b>Ausführen › Konfigurationen › Konfigurationen bearbeiten…</b> sichert einen Lauf unter einem Namen: eine PHP- oder Go-Datei, Tests oder ein Composer-Skript, mit Argumenten und Umgebungsvariablen. Wählen Sie ihn im selben Menü, um ihn zu starten. Mit gedrückter ⌥-Taste im Menü debuggen Sie damit eine PHP- oder Go-Datei.",
-			"p2": "Konfigurationen liegen in <code>.minoride/local.json</code>, nur für Sie und außerhalb von Git. Eine Variable, die wie ein Passwort oder Token heißt, kommt in den Schlüsselbund, mit dem Markierungsfeld ändern Sie das. Argumente mit einem Passwort werden abgelehnt, weil andere Programme sie sehen können."
+			"p2": "Konfigurationen liegen in <code>.minoride/local.json</code>, nur für Sie und außerhalb von Git. Eine Variable, die wie ein Passwort oder Token heißt, kommt in den Schlüsselbund, mit dem Markierungsfeld ändern Sie das. Argumente mit einem Passwort werden abgelehnt, weil andere Programme sie sehen können. <b>Mit dem Projekt teilen</b> sichert eine Konfiguration stattdessen in <code>.minoride/run.json</code>, die Sie für Ihre Kollegen in Git aufnehmen. Geheime Werte stehen nie darin: Jeder gibt seine eigenen ein und sie bleiben im Schlüsselbund."
 		},
 		"debuggingGo": {
 			"title": "Go debuggen",

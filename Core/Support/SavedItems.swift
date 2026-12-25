@@ -5,9 +5,10 @@ nonisolated public protocol SavedItem: Codable, Sendable, Identifiable where ID 
 	var name: String { get }
 }
 
-/// Saved items under one key of a JSON file, never with passwords: `{"<key>": [ … ]}` sorted
-/// by name. Other keys of the file are kept (the project's `local.json` holds more). The file
-/// is read on every query, so all windows agree.
+/// Saved items under one key of a JSON file, never with passwords: `{"<key>": [ … ]}`. Other
+/// keys of the file are kept (the project's `local.json` holds more), and so are the order and
+/// items that cannot be read, which a newer version may have written. The file is read on every
+/// query, so all windows agree.
 nonisolated public struct SavedItemStore<Item: SavedItem>: Sendable {
 	public let storeURL: URL
 	public let key: String
@@ -29,35 +30,37 @@ nonisolated public struct SavedItemStore<Item: SavedItem>: Sendable {
 
 	/// Items sorted by name, an unreadable file has none.
 	public func load() -> [Item] {
-		guard let items = (try? file.read())?[key] as? [Any] else { return [] }
-		// An item that cannot be read (a kind that no longer exists) is skipped, the others stay.
-		return items.compactMap { item in
-			(try? JSONSerialization.data(withJSONObject: item)).flatMap { try? JSONDecoder().decode(Item.self, from: $0) }
-		}
+		let items = ((try? stored()) ?? []).compactMap(Self.item)
+		return items.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 	}
+
+	/// Whether the file is there but holds something else, as after a merge with conflicts.
+	public var isUnreadable: Bool { (try? file.read()) == nil }
 
 	/// Adds the item or replaces the one with the same id.
 	public func save(_ item: Item) throws {
-		var all = load()
-		if let i = all.firstIndex(where: { $0.id == item.id }) {
-			all[i] = item
+		var all = try stored()
+		let new = try JSONSerialization.jsonObject(with: JSONEncoder().encode(item))
+		if let i = all.firstIndex(where: { Self.item($0)?.id == item.id }) {
+			all[i] = new
 		} else {
-			all.append(item)
+			all.append(new)
 		}
-		try write(all)
+		try file.write(all, for: key)
 	}
 
 	public func remove(id: UUID) throws {
-		let all = load()
-		guard all.contains(where: { $0.id == id }) else { return }
-		try write(all.filter { $0.id != id })
+		guard let all = try? stored(), all.contains(where: { Self.item($0)?.id == id }) else { return }
+		try file.write(all.filter { Self.item($0)?.id != id }, for: key)
 	}
 
 	private var file: SettingsStoreFile { SettingsStoreFile(url: storeURL) }
 
-	private func write(_ all: [Item]) throws {
-		let sorted = all.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-		try file.write(JSONSerialization.jsonObject(with: JSONEncoder().encode(sorted)), for: key)
+	private func stored() throws -> [Any] { try file.read()[key] as? [Any] ?? [] }
+
+	private static func item(_ stored: Any) -> Item? {
+		guard JSONSerialization.isValidJSONObject(stored), let data = try? JSONSerialization.data(withJSONObject: stored) else { return nil }
+		return try? JSONDecoder().decode(Item.self, from: data)
 	}
 }
 
@@ -89,7 +92,7 @@ nonisolated struct SettingsStoreFile {
 		object[key] = value
 		let data = try JSONSerialization.data(withJSONObject: object,
 		                                      options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
-		try data.write(to: url, options: .atomic)
+		try (data + Data("\n".utf8)).write(to: url, options: .atomic)
 	}
 
 	/// Personal settings stay out of the repository: `.minoride/.gitignore` lists `local.json`.

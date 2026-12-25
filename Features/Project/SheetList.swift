@@ -9,6 +9,8 @@ final class SheetList: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 	let removeButton = NSButton()
 	/// The names shown, an empty one as untitled.
 	var names: () -> [String] = { [] }
+	/// A symbol at the end of the row and what it says.
+	var badge: (Int) -> (symbol: String, label: String)? = { _ in nil }
 	var onSelect: ((Int) -> Void)?
 	var onAdd: (() -> Void)?
 	var onRemove: (() -> Void)?
@@ -74,8 +76,24 @@ final class SheetList: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 		cell.textField = field
 		NSLayoutConstraint.activate([
 			field.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 2),
-			field.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -2),
 			field.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+		])
+		guard let badge = badge(row) else {
+			field.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -2).isActive = true
+			return cell
+		}
+		let image = NSImageView(image: NSImage.symbol(badge.symbol, badge.label))
+		image.contentTintColor = .secondaryLabelColor
+		image.symbolConfiguration = .init(pointSize: 10, weight: .regular)
+		image.toolTip = badge.label
+		image.setContentCompressionResistancePriority(.required, for: .horizontal)
+		image.translatesAutoresizingMaskIntoConstraints = false
+		cell.addSubview(image)
+		field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+		NSLayoutConstraint.activate([
+			field.trailingAnchor.constraint(lessThanOrEqualTo: image.leadingAnchor, constant: -4),
+			image.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -4),
+			image.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
 		])
 		return cell
 	}

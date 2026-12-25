@@ -11,6 +11,8 @@ final class EnvironmentRows: NSObject, NSTextFieldDelegate {
 		var isSecret = false
 		/// The name its value is saved under in the Keychain.
 		var storedName: String?
+		/// Nothing is saved there on this Mac yet, a colleague made the variable.
+		var isMissing = false
 		/// The user decided about the Keychain, so the name no longer does.
 		var isDecided = false
 
@@ -56,6 +58,12 @@ final class EnvironmentRows: NSObject, NSTextFieldDelegate {
 		rebuild()
 	}
 
+	/// Tells which of the secret variables have no value yet.
+	func mark(missing names: Set<String>) {
+		for index in items.indices { items[index].isMissing = items[index].storedName.map(names.contains) == true }
+		rebuildKeepingFocus()
+	}
+
 	private func rebuild() {
 		for row in stack.arrangedSubviews { row.removeFromSuperview() }
 		for index in items.indices {
@@ -75,8 +83,8 @@ final class EnvironmentRows: NSObject, NSTextFieldDelegate {
 		name.setAccessibilityLabel(Strings.common.name)
 		name.widthAnchor.constraint(equalToConstant: 130).isActive = true
 		let value = item.isSecret ? NSSecureTextField(string: item.value) : NSTextField(string: item.value)
-		value.placeholderString = item.isSecret && item.storedName != nil ? Strings.connection.storedInKeychain
-			: Strings.runConfiguration.value
+		value.placeholderString = !item.isSecret || item.storedName == nil ? Strings.runConfiguration.value
+			: item.isMissing ? Strings.runConfiguration.notEntered : Strings.connection.storedInKeychain
 		value.setAccessibilityLabel(Strings.runConfiguration.value)
 		value.setContentHuggingPriority(.init(1), for: .horizontal)
 		value.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)

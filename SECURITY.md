@@ -131,8 +131,9 @@ expression the user evaluates, watches or gives a variable as its new value runs
 
 ## Run, tests and Git
 
-Run configurations are read from `.minoride/local.json` in a trusted project only and start only when
-the user picks one. They run files inside the project, tests or Composer scripts. Arguments that seem
+Run configurations are read from `.minoride/local.json`, and shared ones from `.minoride/run.json`, in a trusted
+project only and start only when the user picks one. A shared one comes from the repository like the code it starts:
+whoever can change that file or the code gets the values of its secret variables when the user runs it. The file itself holds only their names. They run files inside the project, tests or Composer scripts. Arguments that seem
 to hold a password or token are refused. A variable that seems secret by its name, or as an address
 with a password, goes to the Keychain unless the user decides otherwise, and the file keeps only its
 name. The value is then given to the started program in its environment, where its child processes

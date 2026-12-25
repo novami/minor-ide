@@ -60,6 +60,8 @@ final class GitChangesTests: XCTestCase {
 		try write(".gitignore", "lib/\n*.log\n")
 		let status = try git.status(in: root, withIgnored: true).get()
 		XCTAssertEqual(status.ignored, ["lib", "x.log"])
+		XCTAssertTrue(git.ignores("x.log", in: root))
+		XCTAssertFalse(git.ignores("other.txt", in: root))
 		XCTAssertEqual(Set(status.changes.map(\.path)), ["kept.log", ".gitignore", "b.txt"])
 		XCTAssertTrue(try git.status(in: root).get().ignored.isEmpty)
 	}

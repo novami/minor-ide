@@ -221,6 +221,11 @@ nonisolated extension GitTool {
 		        in: root).map(GitStatus.parse)
 	}
 
+	/// Whether Git leaves the file out by a rule of the project or of the user. Not one it already has.
+	public func ignores(_ path: String, in root: URL) -> Bool {
+		run(["check-ignore", "--quiet", "--", path], in: root)?.status == 0
+	}
+
 	/// How a file that HEAD does not have stands in Git, nil for an ignored one. Unlike `status` it never
 	/// writes the index, so it can follow its changes.
 	public func newFileKind(of file: URL) -> GitChange.Kind? {

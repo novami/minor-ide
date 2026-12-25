@@ -221,7 +221,7 @@
 		"configurations": {
 			"title": "Configurations d’exécution",
 			"p1": "<b>Exécuter › Configurations › Modifier les configurations…</b> enregistre une exécution sous un nom : un fichier PHP ou Go, des tests ou un script Composer, avec des arguments et des variables d’environnement. Choisissez-la dans le même menu pour la lancer. Maintenez ⌥ dans le menu pour déboguer ainsi un fichier PHP ou Go.",
-			"p2": "Les configurations sont enregistrées dans <code>.minoride/local.json</code>, pour vous seul et hors de Git. Une variable dont le nom évoque un mot de passe ou un jeton va dans le Trousseau, sa case à cocher permet d’en décider autrement. Les arguments contenant un mot de passe sont refusés, car d’autres programmes peuvent les voir."
+			"p2": "Les configurations sont enregistrées dans <code>.minoride/local.json</code>, pour vous seul et hors de Git. Une variable dont le nom évoque un mot de passe ou un jeton va dans le Trousseau, sa case à cocher permet d’en décider autrement. Les arguments contenant un mot de passe sont refusés, car d’autres programmes peuvent les voir. <b>Partager avec le projet</b> enregistre une configuration dans <code>.minoride/run.json</code>, que vous ajoutez à Git pour vos collègues. Les valeurs secrètes n’y figurent jamais : chacun saisit les siennes et elles restent dans le Trousseau."
 		},
 		"debuggingGo": {
 			"title": "Déboguer Go",

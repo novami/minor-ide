@@ -119,6 +119,8 @@ final class PHPMemberInspectionTests: XCTestCase {
 		function k() { $f = function () use (&$f, &$n) { return $n; }; while ($row = next1()) { $last = $row; } return [$f, $last]; }
 		function l($ok) { if ($ok) { return 1; } elseif (($m = help(1)) && $m->x) { return $m; } while (true) { try { $r = 1; break; } catch (\\Exception) { continue; } } return $r; }
 		function m($a) { if (!$a) { return 1; } elseif (($r = help(1)) === false) { echo 'no'; } else { echo $r; } return $r; }
+		function n($ok) { if ($ok) { $x = 1; } else { while (true) { if (help(1)) { $x = 2; break; } } } return $x; }
+		function o($all) { try { $x = help(1); } catch (\\Exception $e) { foreach ($all as $one) { if ($one) { $x = $one; break; } } } return $x; }
 		class R { private $all; function n() { $this->all = &$this->ref($key)->all[$key]; } function &ref(&$k) { $k = 1; return $this; } }
 		echo $template;
 		"""), ["missingValue $o"])
