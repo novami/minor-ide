@@ -12,6 +12,7 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 	var onOpenInSplit: ((URL) -> Void)?
 	/// A file or folder was renamed (open windows follow it).
 	var onMoved: ((URL, URL) -> Void)?
+	var renameSheet: RenameSheet?
 	/// What the source list keeps left and right of its column.
 	private static let margin: CGFloat = 40
 

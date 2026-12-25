@@ -96,6 +96,7 @@
 		"reservedName": "PHP da a este nombre un significado especial.",
 		"setUpFormatterInfo": "MinorIDE ejecuta “composer require --dev” en el proyecto. Descarga el formateador de Packagist y cambia composer.json y composer.lock.",
 		"setUpFormatterMissing": "El proyecto tiene una configuración para un formateador que no está instalado. MinorIDE ejecuta “composer require --dev” en el proyecto. Descarga el formateador de Packagist y cambia composer.json y composer.lock.",
+		"templateFoundByName": "Nette encuentra esta plantilla por su nombre. Sin el mismo cambio en el presenter o componente no se mostrará.",
 		"typeNewName": "Escribe el nombre nuevo.",
 		"uncertainPlaces": {
 			"one": "{count} lugar con el mismo nombre podría referirse a él o no, y no se modifica.",

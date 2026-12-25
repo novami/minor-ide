@@ -51,7 +51,7 @@ nonisolated final class LatteOwners {
 	/// The classes of a presenter up to those of Nette.
 	private static let maxParents = 20
 	private static let passing: Set<String> = ["include", "sandbox", "embed"]
-	private static let inclusions: Set<String> = ["include", "sandbox", "embed", "layout", "extends", "import"]
+	static let inclusions: Set<String> = ["include", "sandbox", "embed", "layout", "extends", "import"]
 
 	let navigation: LatteNavigation
 	private let database: PHPDatabase?
@@ -174,6 +174,9 @@ nonisolated final class LatteOwners {
 			if !result.owners.contains(where: { $0 == owner }) { result.owners.append(owner) }
 		}
 	}
+
+	/// Whether an action or a control has the name of the template.
+	func isFoundByName(_ path: String) -> Bool { navigation.owners(of: path).contains(where: rendersItself) }
 
 	private func rendersItself(_ owner: (path: String, action: String?)) -> Bool {
 		guard let action = owner.action else { return !owner.path.hasSuffix("Presenter.php") }

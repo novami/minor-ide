@@ -70,7 +70,7 @@ nonisolated public struct WorkspaceEdit: Sendable {
 		hasFileOperations = operations
 	}
 
-	public var isEmpty: Bool { files.isEmpty }
+	public var isEmpty: Bool { files.isEmpty && moves.isEmpty }
 	public var editCount: Int { files.reduce(0) { $0 + $1.edits.count } }
 }
 

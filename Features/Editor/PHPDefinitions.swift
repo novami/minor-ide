@@ -210,7 +210,19 @@ extension Project {
 		} edit: {
 			try $0.edit($1, to: $2)
 		} sheet: {
-			($0.rename.name, nil)
+			($0.name, nil)
+		}
+	}
+
+	/// Rename of a template in the project tree with the places that name it, nil when there is no index.
+	func latteRename(of url: URL) -> LocalRename? {
+		guard url.pathExtension == "latte", let indexer = php, paths.relative(url.standardizedFileURL.path) != nil else { return nil }
+		return PHPContext(indexer: indexer, paths: paths, url: url).refactoring { query, _, _, files in
+			query.renameTemplate(files: files)
+		} edit: {
+			try $0.edit($1, to: $2)
+		} sheet: {
+			($0.name, nil)
 		}
 	}
 
@@ -686,30 +698,66 @@ nonisolated private struct PHPQuery: Sendable {
 		return .init(item: item, target: NavigationTarget(url: url(of: path), bytes: Int(place.lowerBound)..<Int(place.upperBound), in: text))
 	}
 
-	func rename(at offset: Int, in rope: Rope, files: [String]) throws -> (rename: PHPRename, texts: [String: Rope]) {
-		var texts = PHPTexts(self, rope)
-		let rename = try PHPRename.prepare(at: offset, source: rope.allBytes, path: path, index: index, files: files) {
-			texts.edited($0)?.allBytes
+	/// The places of a rename with the texts they are in.
+	struct Rename {
+		enum Found {
+			case code(PHPRename)
+			case template(LatteRename)
 		}
-		return (rename, texts.kept { rename.places[$0] != nil })
+
+		let found: Found
+		let texts: [String: Rope]
+		var name: String {
+			switch found {
+			case .code(let rename): rename.name
+			case .template(let rename): rename.name
+			}
+		}
 	}
 
-	func edit(_ prepared: (rename: PHPRename, texts: [String: Rope]), to name: String) throws -> WorkspaceEdit {
-		let plan = try prepared.rename.plan(to: name)
-		let files = plan.edits.sorted { $0.key < $1.key }.compactMap { file, ranges -> WorkspaceEdit.FileEdit? in
+	func rename(at offset: Int, in rope: Rope, files: [String]) throws -> Rename {
+		var texts = PHPTexts(self, rope)
+		let source = rope.allBytes, owners = LatteOwners(navigation: LatteNavigation(files: Set(files + [path]), index: index) { texts.edited($0)?.allBytes }) { open[$0]?.allBytes }
+		if let rename = try LatteRenaming(owners: owners).prepare(at: offset, source: source, path: path) {
+			return Rename(found: .template(rename), texts: texts.kept { rename.places[$0] != nil })
+		}
+		let rename = try PHPRename.prepare(at: offset, source: source, path: path, index: index, files: files) {
+			texts.edited($0)?.allBytes
+		}
+		return Rename(found: .code(rename), texts: texts.kept { rename.places[$0] != nil })
+	}
+
+	func renameTemplate(files: [String]) -> Rename {
+		var texts = PHPTexts(self)
+		let owners = LatteOwners(navigation: LatteNavigation(files: Set(files + [path]), index: index) { texts.edited($0)?.allBytes }) { open[$0]?.allBytes }
+		let rename = LatteRenaming(owners: owners).rename(file: path)
+		return Rename(found: .template(rename), texts: texts.kept { rename.places[$0] != nil })
+	}
+
+	func edit(_ prepared: Rename, to name: String) throws -> WorkspaceEdit {
+		let changed: String, edits: [String: [Range<Int32>]], moved: [String: String], uncertain: Int
+		var remarks: [String] = []
+		switch prepared.found {
+		case .code(let rename):
+			let plan = try rename.plan(to: name)
+			(changed, edits, moved, uncertain) = (plan.name, plan.edits, plan.moves, rename.uncertain)
+		case .template(let rename):
+			let plan = try rename.plan(to: name)
+			(changed, edits, moved, uncertain) = (plan.name, plan.edits, plan.moves, rename.uncertain)
+			if rename.isConvention { remarks.append(Strings.codeActions.templateFoundByName) }
+		}
+		let files = edits.sorted { $0.key < $1.key }.compactMap { file, ranges -> WorkspaceEdit.FileEdit? in
 			guard let text = prepared.texts[file] else { return nil }
-			let edits = ranges.map {
-				TextEdit(range: text.lspRange(Int($0.lowerBound)..<Int($0.upperBound), encoding: .utf16), newText: plan.name)
+			let edits = ranges.sorted { $0.lowerBound < $1.lowerBound }.map {
+				TextEdit(range: text.lspRange(Int($0.lowerBound)..<Int($0.upperBound), encoding: .utf16), newText: changed)
 			}
-			return .init(uri: url(of: file).absoluteString, version: nil, edits: edits, expected: prepared.rename.name)
+			return .init(uri: url(of: file).absoluteString, version: nil, edits: edits, expected: prepared.name)
 		}
-		var remarks = plan.moves.sorted { $0.key < $1.key }.map {
+		remarks = moved.sorted { $0.key < $1.key }.map {
 			Strings.codeActions.fileRenamed(name: url(of: $0.key).lastPathComponent, newName: url(of: $0.value).lastPathComponent)
-		}
-		if prepared.rename.uncertain > 0 {
-			remarks.append(Strings.codeActions.uncertainPlaces(count: prepared.rename.uncertain))
-		}
-		let moves = plan.moves.map { WorkspaceEdit.Move(from: url(of: $0.key), to: url(of: $0.value)) }
+		} + remarks
+		if uncertain > 0 { remarks.append(Strings.codeActions.uncertainPlaces(count: uncertain)) }
+		let moves = moved.map { WorkspaceEdit.Move(from: url(of: $0.key), to: url(of: $0.value)) }
 		return WorkspaceEdit(files: files, moves: moves, remarks: remarks)
 	}
 

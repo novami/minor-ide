@@ -397,6 +397,23 @@ nonisolated struct LatteCode {
 		}
 	}
 
+	/// Every place of the filter, by its name in lowercase: after a `|` outside of strings and types.
+	func filters(named name: String) -> [Range<Int>] {
+		arguments.flatMap { range -> [Range<Int>] in
+			var result: [Range<Int>] = []
+			scan(range) { i, _ in
+				guard template[i] == UInt8(ascii: "|"), i > range.lowerBound, template[i - 1] != UInt8(ascii: "|"), !types.contains(where: { $0.contains(i) }) else { return true }
+				var from = i + 1
+				while from < range.upperBound, template[from].isASCIISpace { from += 1 }
+				var to = from
+				while to < range.upperBound, PHPCompletion.isWord(template[to]) { to += 1 }
+				if String(decoding: template[from..<to], as: UTF8.self).lowercased() == name { result.append(from..<to) }
+				return true
+			}
+			return result
+		}
+	}
+
 	private func names(ofFiltersIn range: Range<Int>) -> [Range<Int>] {
 		var result: [Range<Int>] = [], start = withoutFilters(range).upperBound
 		while start < range.upperBound {

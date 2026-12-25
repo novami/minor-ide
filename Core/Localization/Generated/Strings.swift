@@ -140,6 +140,7 @@ nonisolated extension L10n {
 			"reservedName": "PHP gives this name a special meaning.",
 			"setUpFormatterInfo": "MinorIDE runs “composer require --dev” in the project. It downloads the formatter from Packagist and changes composer.json and composer.lock.",
 			"setUpFormatterMissing": "The project has a configuration for a formatter that is not installed. MinorIDE runs “composer require --dev” in the project. It downloads the formatter from Packagist and changes composer.json and composer.lock.",
+			"templateFoundByName": "Nette finds this template by its name. Without the same change in the presenter or control it will not be shown.",
 			"typeNewName": "Type the new name.",
 			"uncertainPlaces": {
 				"one": "{count} place with the same name may or may not refer to it and stays unchanged.",
@@ -1850,6 +1851,7 @@ nonisolated public enum Strings {
 		public static var reservedName: String { L10n.string("codeActions.reservedName") }
 		public static var setUpFormatterInfo: String { L10n.string("codeActions.setUpFormatterInfo") }
 		public static var setUpFormatterMissing: String { L10n.string("codeActions.setUpFormatterMissing") }
+		public static var templateFoundByName: String { L10n.string("codeActions.templateFoundByName") }
 		public static var typeNewName: String { L10n.string("codeActions.typeNewName") }
 		public static func uncertainPlaces(count: Int) -> String { L10n.string("codeActions.uncertainPlaces", count: count) }
 	}

@@ -21,6 +21,8 @@ nonisolated struct LatteBlocks {
 	private static let maxTemplates = 1000
 	private static let inclusions: Set<String> = ["include", "embed", "sandbox", "layout", "extends", "import"]
 	private static let makers: Set<String> = ["block", "define", "snippet"]
+	/// Words with a meaning of their own where a block is named.
+	static let reserved: Set<String> = ["parent", "this", "block", "file", "local", "from", "with", "none", "auto"]
 
 	let navigation: LatteNavigation
 
@@ -54,7 +56,7 @@ nonisolated struct LatteBlocks {
 	}
 
 	/// The word when it is a plain string, without what follows it at once.
-	private static func literal(_ word: LatteNavigation.Word, before next: LatteNavigation.Word?) -> LatteNavigation.Word? {
+	static func literal(_ word: LatteNavigation.Word, before next: LatteNavigation.Word?) -> LatteNavigation.Word? {
 		var text = word.text
 		if word.quoted {
 			// An operator makes it a part of an expression.
@@ -67,6 +69,25 @@ nonisolated struct LatteBlocks {
 			      text.utf8.allSatisfy({ PHPCompletion.isWord($0) && $0 < 0x80 || "./@#!:-".utf8.contains($0) }) else { return nil }
 		}
 		return LatteNavigation.Word(text: text, start: word.start, quoted: word.quoted)
+	}
+
+	/// The blocks a condition asks for: `{ifset name}`, `{ifset block name}` and `hasBlock('name')`.
+	static func asked(in source: [UInt8], _ range: Range<Int>, isSet: Bool) -> [LatteNavigation.Word] {
+		var result: [LatteNavigation.Word] = []
+		if isSet {
+			for part in source[range].split(separator: UInt8(ascii: ",")) {
+				var words = LatteNavigation.words(part)
+				if words.count == 2, words[0].text == "block" { words.removeFirst() }
+				if words.count == 1, let name = literal(words[0], before: nil), !name.text.contains(where: { "./:".contains($0) }) { result.append(name.withoutHash) }
+			}
+		}
+		var rest = source[range]
+		while let call = rest.firstRange(of: Array("hasBlock(".utf8)) {
+			rest = rest[call.upperBound...]
+			let inner = rest.prefix { $0 != UInt8(ascii: ")") }
+			if let word = LatteNavigation.words(inner).first, let name = literal(word, before: nil) { result.append(name) }
+		}
+		return result
 	}
 
 	/// The names of `{block}`, `{define}`, `{snippet}` and their attributes, nil when one is not written out.
@@ -261,6 +282,6 @@ nonisolated struct LatteBlocks {
 	}
 }
 
-private nonisolated extension LatteNavigation.Word {
+nonisolated extension LatteNavigation.Word {
 	var withoutHash: Self { text.hasPrefix("#") ? Self(text: String(text.dropFirst()), start: start + 1, quoted: quoted) : self }
 }
