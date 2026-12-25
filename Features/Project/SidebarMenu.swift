@@ -196,6 +196,7 @@ extension ProjectSidebar: NSMenuDelegate {
 
 	@objc private func rename(_ sender: Any?) {
 		guard let node = node(sender), let parent = node.parent else { return }
+		if let rename = project.latteRename(of: node.url) { return self.rename(in: parent, with: rename) }
 		askName(Strings.common.newName.label, initial: node.name, in: parent.url) { name in
 			guard name != node.name else { return }
 			let target = parent.url.appendingPathComponent(name)
@@ -205,6 +206,38 @@ extension ProjectSidebar: NSMenuDelegate {
 				self.refresh(parent)
 			} catch {
 				self.fail(error.localizedDescription)
+			}
+		}
+	}
+
+#if DEBUG
+	/// The command of the menu for a template.
+	func renameForSnapshot(_ url: URL) {
+		if let rename = project.latteRename(of: url) { self.rename(in: project.root, with: rename) }
+	}
+#endif
+
+	/// A template, with the places that name it.
+	private func rename(in parent: FileNode, with rename: @escaping LocalRename) {
+		guard renameSheet == nil else { return NSSound.beep() }
+		Task { [weak self] in
+			do {
+				let prepared = try await rename(0, Rope(bytes: []))
+				guard let self, let window, renameSheet == nil else { return }
+				let sheet = RenameSheet(name: prepared.name, root: project.url, compute: prepared.edit)
+				sheet.onApply = { [weak self] edit in
+					if let problem = WorkspaceEditor.apply(edit, encoding: .utf16) {
+						WorkspaceEditor.report(problem, in: self?.window)
+						return false
+					}
+					self?.refresh(parent)
+					return true
+				}
+				sheet.onClose = { [weak self] in self?.renameSheet = nil }
+				renameSheet = sheet
+				sheet.begin(on: window)
+			} catch {
+				self?.fail((error as? RPCError)?.message ?? error.localizedDescription)
 			}
 		}
 	}

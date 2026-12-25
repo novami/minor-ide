@@ -845,14 +845,15 @@ extension AppDelegate {
 			// MINORIDE_FORMAT=1 formats the opened file and prints it, =setup saves the setup dialog as <png>-setup.png,
 			// =value the one for a new value in the debugger, =templates the code templates, =template types MINORIDE_TYPE at the end and
 			// presses Return, =delete the Safe Delete and =inline the Inline Method dialog for the name at MINORIDE_CARET=<byte>, =constant, =property
-			// and =parameter the one for the expression at MINORIDE_CARET=<from>-<to>. =sql connects the only database of the project,
+			// and =parameter the one for the expression at MINORIDE_CARET=<from>-<to>. =rename changes the project: the name at MINORIDE_CARET=<byte>,
+			// or without it the file in the project tree, gets the name MINORIDE_TYPE. =sql connects the only database of the project,
 			// prints the problems and what is offered (with MINORIDE_USAGES=1 also used) at MINORIDE_CARET=<byte>[,<byte>…] and runs the statement at the last one.
 			if let mode = ProcessInfo.processInfo.environment["MINORIDE_FORMAT"], let doc = documents.last {
 				let introduced: [String: Selector] = [
 					"constant": #selector(DocumentWindow.extractConstant(_:)), "property": #selector(DocumentWindow.extractProperty(_:)),
 					"parameter": #selector(DocumentWindow.extractParameter(_:)),
 				]
-				if ["setup", "delete", "inline", "value", "templates", "markdown", "worktrees", "pulls", "sql"].contains(mode) || introduced[mode] != nil {
+				if ["setup", "delete", "inline", "value", "templates", "markdown", "worktrees", "pulls", "sql", "rename"].contains(mode) || introduced[mode] != nil {
 					NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
 					try? doc.project?.setTrusted(true)
 				}
@@ -866,6 +867,28 @@ extension AppDelegate {
 						RunLoop.main.run(until: Date().addingTimeInterval(0.2))
 					}
 					doc.editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+				} else if mode == "rename" {
+					let sidebar = doc.shell.sidebar, caret = ProcessInfo.processInfo.environment["MINORIDE_CARET"].flatMap { Int($0) }
+					RunLoop.main.run(until: Date().addingTimeInterval(2))
+					if let caret {
+						doc.editor.reveal(caret..<caret)
+						doc.focusedPane.codeActions?.rename()
+					} else if let url = doc.url {
+						sidebar?.renameForSnapshot(url)
+					}
+					func sheet() -> RenameSheet? { caret == nil ? sidebar?.renameSheet : doc.focusedPane.codeActions?.renameSheet }
+					func wait(_ done: () -> Bool) { for _ in 0..<100 where !done() { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) } }
+					wait { sheet() != nil }
+					sheet()?.type(ProcessInfo.processInfo.environment["MINORIDE_TYPE"] ?? "")
+					wait { sheet()?.isReady == true }
+					print("rename:", sheet()?.statusText ?? "no sheet", sheet()?.rowsForSnapshot ?? [], sheet()?.remarksText ?? "")
+					if let content = doc.window.attachedSheet?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+						content.cacheDisplay(in: content.bounds, to: rep)
+						try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-rename.png")))
+					}
+					sheet()?.confirm()
+					RunLoop.main.run(until: Date().addingTimeInterval(1))
+					print("renamed, open:", doc.url?.lastPathComponent ?? "", "sheet closed:", sheet() == nil)
 				} else if mode == "sql" {
 					doc.project?.query.connect()
 					RunLoop.main.run(until: Date().addingTimeInterval(3))

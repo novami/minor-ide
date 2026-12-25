@@ -11,6 +11,8 @@ nonisolated struct LatteFilters {
 		var functions: [PHPIndex.Declaration] = []
 		/// `Filters::money()`
 		var origin: String?
+		/// The name is that of a method with `#[TemplateFilter]`.
+		var isMethod = false
 	}
 
 	private struct Found {
@@ -49,6 +51,12 @@ nonisolated struct LatteFilters {
 		}
 	}
 
+	/// Every filter that the project adds.
+	func own() -> [Filter] { read().filters }
+
+	/// The names of Latte and Nette in lowercase.
+	static var builtIn: Set<String> { Set((LatteCode.filters + more).map { $0.lowercased() }) }
+
 	func proposals() -> [PHPProposal] {
 		var seen: Set<String> = []
 		return read().filters.filter { seen.insert($0.name).inserted }.sorted { $0.name < $1.name }.map {
@@ -59,7 +67,7 @@ nonisolated struct LatteFilters {
 	/// Filters that nothing adds, and files and blocks that do not exist.
 	func problems(source: [UInt8], path: String, exists: (String) -> Bool) -> [PHPInspection] {
 		let names = LatteCode(template: source, index: navigation.index).filterNames.map { (String(decoding: source[$0], as: UTF8.self), $0) }
-		let known = Set((LatteCode.filters + Self.more).map { $0.lowercased() })
+		let known = Self.builtIn
 		let unknown = names.filter { !known.contains($0.0.lowercased()) }
 		let blocks = LatteBlocks(navigation: navigation).problems(source: source, path: path, exists: exists)
 		guard !unknown.isEmpty || !blocks.isEmpty else { return [] }
@@ -75,7 +83,7 @@ nonisolated struct LatteFilters {
 	// MARK: Template
 
 	/// The word after a `|` in a tag or an attribute.
-	private static func name(at offset: Int, in source: [UInt8]) -> String? {
+	static func name(at offset: Int, in source: [UInt8]) -> String? {
 		guard offset >= 0, offset <= source.count else { return nil }
 		var start = offset, end = offset
 		while start > 0, PHPCompletion.isWord(source[start - 1]) { start -= 1 }
@@ -152,7 +160,7 @@ nonisolated struct LatteFilters {
 				if tree.children(of: node, .attributeGroup).flatMap({ tree.children(of: $0, .attribute) })
 					.contains(where: { tree.child($0, .name).map { PHPDefinition.short(tree.text(of: $0)) } == "TemplateFilter" }) {
 					let start = tree.tokens[Int(tree.nodes[name].firstToken)].start
-					var filter = Filter(name: written, place: Self.place(written, path, start..<start + Int32(written.utf8.count)))
+					var filter = Filter(name: written, place: Self.place(written, path, start..<start + Int32(written.utf8.count)), isMethod: true)
 					set((finder.parsed[path] ?? []).flatMap(\.members).filter { $0.nameRange.lowerBound == start }.map { .init(path: path, symbol: $0) }, to: &filter)
 					result.filters.append(filter)
 				}

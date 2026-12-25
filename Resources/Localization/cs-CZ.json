@@ -102,6 +102,7 @@
 		"reservedName": "Tento název má v PHP zvláštní význam.",
 		"setUpFormatterInfo": "MinorIDE v projektu spustí „composer require --dev“. Stáhne formátovač z Packagistu a změní composer.json a composer.lock.",
 		"setUpFormatterMissing": "Projekt má konfiguraci pro formátovač, který není nainstalovaný. MinorIDE v projektu spustí „composer require --dev“. Stáhne formátovač z Packagistu a změní composer.json a composer.lock.",
+		"templateFoundByName": "Nette hledá tuto šablonu podle názvu. Bez stejné změny v presenteru nebo komponentě se nezobrazí.",
 		"typeNewName": "Napište nový název.",
 		"uncertainPlaces": {
 			"few": "{count} místa se stejným názvem na něj možná odkazují a zůstanou beze změny.",

@@ -93,6 +93,7 @@
 		"reservedName": "PHPではこの名前に特別な意味があります。",
 		"setUpFormatterInfo": "MinorIDEはプロジェクトで「composer require --dev」を実行します。Packagistからフォーマッタをダウンロードし、composer.jsonとcomposer.lockを変更します。",
 		"setUpFormatterMissing": "このプロジェクトには、インストールされていないフォーマッタの設定があります。MinorIDEはプロジェクトで「composer require --dev」を実行します。Packagistからフォーマッタをダウンロードし、composer.jsonとcomposer.lockを変更します。",
+		"templateFoundByName": "Nette はこのテンプレートを名前で探します。presenter またはコンポーネントも同じように変更しないと表示されません。",
 		"typeNewName": "新しい名前を入力してください。",
 		"uncertainPlaces": {
 			"other": "同じ名前の{count}か所は、参照しているかどうか不明なため変更されません。"

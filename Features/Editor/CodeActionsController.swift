@@ -543,6 +543,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	}
 	var isReady: Bool { renameButton.isEnabled }
 	var statusText: String { status.stringValue }
+	var remarksText: String { remarks.stringValue }
 	var rowsForSnapshot: [String] { rows.map { NavigationController.path($0.url, root: root) + ":" + String($0.line.line + 1) + " " + $0.line.text } }
 	func confirm() { apply(nil) }
 #endif

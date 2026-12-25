@@ -24,6 +24,7 @@ All notable changes are listed here.
 - `{form}`, `{input}`, `{label}`, `{control}` and `n:name` in Latte offer the names of forms, fields and components and lead to where they are made. Forms, components and fields that nothing makes are reported, only where all of the code that builds the form is known.
 - `{include}`, `{embed}`, `{layout}`, `{import}` and `{sandbox}` in Latte offer blocks and templates. Files that do not exist and blocks that no template in reach makes are reported, unless a condition asks for them first.
 - Filters that a project adds to Latte, by `addFilter()` in PHP or NEON, an extension or `#[TemplateFilter]`, are completed, lead to their function and show its description. Filters that nothing adds are reported.
+- Rename works in Latte templates with a preview: blocks in the templates that share them, also in `{include}`, `{ifset}` and closing tags, snippets with `redrawControl()`, filters with the code that adds them, and files with the tags and PHP code that name them. Renaming a template in the project tree does the same.
 - Fixed: `n:` attributes of Latte without quotes, as in `n:name=email`, and blocks made by `n:block` were not known.
 - Rows are also known from methods that return only `array`, when all they return is the result of `fetchAll()` of Nette Database or `[]`.
 - Run › Configurations can share a configuration with everyone who works on the project: it is saved in `.minoride/run.json`, which belongs in Git. Values of secret variables are never in it, each user enters them once and they stay in the Keychain.
