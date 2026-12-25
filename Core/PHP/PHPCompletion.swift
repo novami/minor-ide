@@ -69,7 +69,7 @@ nonisolated public enum PHPCompletion {
 	private static let placeholder = Array("zzCompletedWord".utf8)
 
 	static func proposals(at offset: Int, source: [UInt8], path: String, index: PHPIndex, database: PHPDatabase? = nil,
-	                      unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPProposals {
+	                      given: [String: PHPType] = [:], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPProposals {
 		guard offset >= 0, offset <= source.count else { return PHPProposals() }
 		var start = offset, end = offset
 		while start > 0, isWord(source[start - 1]) { start -= 1 }
@@ -83,6 +83,7 @@ nonisolated public enum PHPCompletion {
 		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: PHPParser.parse(patched))
 		finder.followsTraitUsers = true
 		finder.database = database
+		finder.given = given
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		let isVariable = before == UInt8(ascii: "$")
 		let word = Int32(isVariable ? start - 1 : start)

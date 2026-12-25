@@ -298,6 +298,8 @@ private extension PHPInspection {
 		case .unknownPresenter: Strings.phpSyntax.unknownPresenter(name: name)
 		case .unknownAction: Strings.phpSyntax.unknownAction(name: name)
 		case .unknownSignal: Strings.phpSyntax.unknownSignal(name: name)
+		case .unknownComponent: Strings.phpSyntax.unknownComponent(method: "createComponent" + name.prefix(1).uppercased() + name.dropFirst(), name: name)
+		case .unknownField: Strings.phpSyntax.unknownField(form: detail, name: name)
 		case .missingService: Strings.phpSyntax.missingService(name: name)
 		case .ambiguousService: Strings.phpSyntax.ambiguousService(name: name, services: detail)
 		}
@@ -314,7 +316,7 @@ private extension PHPInspection {
 		case .unknownMethod: "method.notFound"
 		case .unknownProperty: "property.notFound"
 		case .missingArguments, .extraArguments: "arguments.count"
-		case .unknownPresenter, .unknownAction, .unknownSignal, .missingService, .ambiguousService: nil
+		case .unknownPresenter, .unknownAction, .unknownSignal, .unknownComponent, .unknownField, .missingService, .ambiguousService: nil
 		}
 		return EditorDiagnostic(range: range, severity: unused || kind == .deprecated ? .information : .warning, message: message,
 		                        source: source, code: code, unnecessary: unused)

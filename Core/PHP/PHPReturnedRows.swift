@@ -16,6 +16,22 @@ nonisolated struct PHPReturnedRows {
 		return reader.source()
 	}
 
+	/// The rows of a method that returns nothing but `[]` and the result of `fetchAll()`.
+	static func fetchedRows(of method: Int, in tree: PHPSyntaxTree) -> PHPType? {
+		var reader = PHPReturnedRows(method, tree)
+		var isFetched = false
+		for value in reader.returned {
+			let children = tree.children(of: value)
+			if tree.nodes[value].kind == .arrayLiteral, children.isEmpty { continue }
+			guard tree.nodes[value].kind == .methodCall, children.count > 1, tree.text(of: children[1]).lowercased() == "fetchall" else { return nil }
+			isFetched = true
+		}
+		guard isFetched, let source = reader.source(), source.call == nil else { return nil }
+		// A statement gives plain rows.
+		let isTable = reader.returned.allSatisfy { !tree.text(of: $0).contains(#/->\s*(query|fetchAll)\s*\(\s*[^)\s]/#) }
+		return PHPType(element: PHPType(classes: [isTable ? "Nette\\Database\\Table\\ActiveRow" : "Nette\\Database\\Row"]))
+	}
+
 	private mutating func source() -> PHPRowSource? {
 		var found: PHPRowSource?
 		for value in returned {

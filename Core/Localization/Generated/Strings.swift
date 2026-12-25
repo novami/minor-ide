@@ -1002,7 +1002,9 @@ nonisolated extension L10n {
 			"unknownClass": "Unknown class “{name}”.",
 			"unknownColumn": "The table “{table}” has no column “{name}”.",
 			"unknownColumnAnywhere": "No table of the statement has the column “{name}”.",
+			"unknownComponent": "No {method}() makes the component “{name}”.",
 			"unknownConstant": "Unknown constant or case “{name}”.",
+			"unknownField": "The form “{form}” has no field “{name}”.",
 			"unknownFunction": "Unknown function “{name}”.",
 			"unknownMethod": "Unknown method “{name}”.",
 			"unknownPresenter": "Unknown presenter “{name}”.",
@@ -1583,7 +1585,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "PHP files mark variables that have no value, or only in some branches before.\nUnknown constants and enum cases, and values of a wrong type are marked too.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter changes it in parent and descendant classes and in NEON configuration too.\nRun configurations can be shared with colleagues through Git, secret values stay in the Keychain.\nCalls of callbacks show the parameters that a doc comment describes.",
+			"notes": "PHP files mark variables that have no value, or only in some branches before.\nUnknown constants and enum cases, and values of a wrong type are marked too.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter changes it in parent and descendant classes and in NEON configuration too.\nRun configurations can be shared with colleagues through Git, secret values stay in the Keychain.\nLatte templates know the variables from the presenter and complete forms and their fields.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -2656,7 +2658,9 @@ nonisolated public enum Strings {
 		public static func unknownClass(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownClass", ["name": .text(String(describing: name))]) }
 		public static func unknownColumn(table: some CustomStringConvertible, name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownColumn", ["table": .text(String(describing: table)), "name": .text(String(describing: name))]) }
 		public static func unknownColumnAnywhere(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownColumnAnywhere", ["name": .text(String(describing: name))]) }
+		public static func unknownComponent(method: some CustomStringConvertible, name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownComponent", ["method": .text(String(describing: method)), "name": .text(String(describing: name))]) }
 		public static func unknownConstant(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownConstant", ["name": .text(String(describing: name))]) }
+		public static func unknownField(form: some CustomStringConvertible, name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownField", ["form": .text(String(describing: form)), "name": .text(String(describing: name))]) }
 		public static func unknownFunction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownFunction", ["name": .text(String(describing: name))]) }
 		public static func unknownMethod(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownMethod", ["name": .text(String(describing: name))]) }
 		public static func unknownPresenter(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownPresenter", ["name": .text(String(describing: name))]) }

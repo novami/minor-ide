@@ -265,6 +265,9 @@ nonisolated public struct PHPSymbolCollector {
 		let documentation = tree.documentation(of: index)
 		let (names, templates) = PHPGenerics.names(in: documentation, suffix: "()", scope: scope, owner: owner, outer: typeNames)
 		symbol.type = resolved(written, documentation?.returns, owner: owner, names: names)
+		// Only an array, as far as the code says.
+		if symbol.type.parts.allSatisfy({ $0.kind == .array && $0.arguments.isEmpty && $0.fields.isEmpty }), child(index, .returnType).flatMap({ tree.native(of: $0) })?.subtracting(.null) == .array,
+		   let rows = PHPReturnedRows.fetchedRows(of: index, in: tree) { symbol.type = rows }
 		if symbol.type.hasRows { symbol.type = symbol.type.from(PHPReturnedRows.source(of: index, in: tree)) }
 		var parameters: [PHPGenerics.Parameter] = []
 		defer { symbol.generics = PHPGenerics(templates: templates, parameters: parameters) }

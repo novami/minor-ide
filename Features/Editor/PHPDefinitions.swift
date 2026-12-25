@@ -57,7 +57,10 @@ extension Project {
 	func phpDefinitions(for doc: FileDocument) -> LocalDefinitions? {
 		// Files, blocks and links of a template first, else the PHP inside it.
 		let latte = doc.url?.pathExtension == "latte"
-			? latteTargets(for: doc) { $0.definitions(at: $1, source: $2, path: $3) } : nil
+			? latteTargets(for: doc) {
+				let found = $0.definitions(at: $1, source: $2, path: $3)
+				return found.isEmpty ? LatteForms(owners: LatteOwners(navigation: $0)).definitions(at: $1, source: $2, path: $3) : found
+			} : nil
 		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
 		let isNEON = doc.url.map { PHPReading.isNEON($0.lastPathComponent) } == true
 		return { [weak self] offset, rope in
@@ -319,7 +322,11 @@ extension Project {
 		return { [weak self] offset, rope in
 			let query = context.query(self?.phpDatabase), builtIn = context.indexer.builtInPath
 			return await Task.detached(priority: .userInitiated) {
-				PHPHover.markup(for: query.definitions(at: offset, in: rope), manual: { declaration in
+				let found = query.definitions(at: offset, in: rope)
+				if let place = found.first, place.symbol.kind == .property, let given = query.given(at: offset, in: rope).first(where: { $0.declarations.contains(place) }) {
+					return given.markup
+				}
+				return PHPHover.markup(for: found, manual: { declaration in
 					declaration.path == builtIn ? PHPManual.page(of: declaration.symbol, among: query.index.symbols(in: declaration.path)) : nil
 				}, source: { query.source(of: $0, asked: rope) }) ?? PHPHover.markup(for: query.rowMembers(at: offset, in: rope))
 			}.value
@@ -333,7 +340,7 @@ extension Project {
 			let query = context.query(self?.phpDatabase)
 			return await Task.detached(priority: .userInitiated) {
 				PHPSignatureHelp.find(at: offset, in: rope.allBytes, path: query.path, index: query.index, database: query.database,
-				                      unsaved: { query.open[$0]?.allBytes }, source: { query.source(of: $0, asked: rope) })
+				                      given: query.given(at: offset, in: rope), unsaved: { query.open[$0]?.allBytes }, source: { query.source(of: $0, asked: rope) })
 			}.value
 		}
 	}
@@ -580,28 +587,34 @@ nonisolated private struct PHPQuery: Sendable {
 	}
 
 	func definitions(at offset: Int, in rope: Rope) -> [PHPIndex.Declaration] {
-		let find = path.hasSuffix(".latte") ? LatteCode.definitions : PHPDefinition.find
-		return find(offset, rope.allBytes, path, index, database) { open[$0]?.allBytes }
+		guard path.hasSuffix(".latte") else {
+			return PHPDefinition.find(at: offset, source: rope.allBytes, path: path, index: index, database: database) { open[$0]?.allBytes }
+		}
+		return LatteCode.definitions(at: offset, template: rope.allBytes, path: path, index: index, database: database, given: given(at: offset, in: rope)) {
+			open[$0]?.allBytes
+		}
 	}
 
 	func rowMembers(at offset: Int, in rope: Rope) -> [PHPDefinition.RowMember] {
 		guard let database else { return [] }
 		if path.hasSuffix(".latte") {
-			return LatteCode.rowMembers(at: offset, template: rope.allBytes, path: path, index: index, database: database) { open[$0]?.allBytes }
+			return LatteCode.rowMembers(at: offset, template: rope.allBytes, path: path, index: index, database: database, given: given(at: offset, in: rope)) { open[$0]?.allBytes }
 		}
 		return PHPDefinition.rowMembers(at: offset, source: rope.allBytes, path: path, index: index, database: database) { open[$0]?.allBytes }
 	}
 
 	func schemaName(at offset: Int, in rope: Rope, dialect: SQLStatements.Dialect) -> SQLCompletion.SchemaName? {
 		if path.hasSuffix(".latte") {
-			return LatteCode.schemaName(at: offset, template: rope.allBytes, path: path, index: index, database: database, dialect: dialect) { open[$0]?.allBytes }
+			return LatteCode.schemaName(at: offset, template: rope.allBytes, path: path, index: index, database: database, dialect: dialect, given: given(at: offset, in: rope)) { open[$0]?.allBytes }
 		}
 		return PHPDefinition.schemaName(at: offset, source: rope.allBytes, path: path, index: index, database: database, dialect: dialect) { open[$0]?.allBytes }
 	}
 
-	/// The links of the template `rope` that lead nowhere.
+	/// The links, forms and fields of the template `rope` that lead nowhere.
 	func brokenLinks(in rope: Rope, files: [String]) -> [PHPInspection] {
-		navigation(PHPTexts(self, rope), files: files).brokenLinks(source: rope.allBytes, path: path)
+		let navigation = navigation(PHPTexts(self, rope), files: files), source = rope.allBytes
+		let owners = LatteOwners(navigation: navigation) { open[$0]?.allBytes }
+		return navigation.brokenLinks(source: source, path: path) + LatteForms(owners: owners).problems(source: source, path: path)
 	}
 
 	private func navigation(_ texts: PHPTexts, files: [String]) -> LatteNavigation {
@@ -787,8 +800,37 @@ nonisolated private struct PHPQuery: Sendable {
 	}
 
 	func proposals(at offset: Int, in rope: Rope) -> PHPProposals {
-		let propose = path.hasSuffix(".latte") ? LatteCode.proposals : PHPCompletion.proposals
-		return propose(offset, rope.allBytes, path, index, database) { open[$0]?.allBytes }
+		guard path.hasSuffix(".latte") else {
+			return PHPCompletion.proposals(at: offset, source: rope.allBytes, path: path, index: index, database: database) { open[$0]?.allBytes }
+		}
+		let owners = owners(rope), source = rope.allBytes
+		if let names = LatteForms(owners: owners).proposals(at: offset, source: source, path: path) { return names }
+		return LatteCode.proposals(at: offset, template: source, path: path, index: index, database: database, given: given(at: offset, in: rope, owners)) {
+			open[$0]?.allBytes
+		}
+	}
+
+	/// The code behind the template, read from the current text of the files.
+	private func owners(_ rope: Rope) -> LatteOwners {
+		let texts = PHPTexts(self, rope)
+		return LatteOwners(navigation: navigation(texts, files: paths.trackedFiles().filter(Self.isOwnCode)), database: database) { open[$0]?.allBytes }
+	}
+
+	private static func isOwnCode(_ path: String) -> Bool {
+		(path.hasSuffix(".latte") || PHPAutoload.isPHP(path)) && !path.split(separator: "/").contains("vendor")
+	}
+
+	/// The variables of the template at a place: those from its presenter, and `$form` and `$iterator` where they are.
+	func given(at offset: Int, in rope: Rope, _ owners: LatteOwners? = nil) -> [LatteVariable] {
+		guard path.hasSuffix(".latte") else { return [] }
+		let owners = owners ?? self.owners(rope), source = rope.allBytes
+		var result = owners.variables(of: path)
+		let form = LatteForms(owners: owners).type(at: offset, source: source, path: path)
+		if !form.isEmpty { result.append(LatteVariable(name: "form", type: form)) }
+		if PHPUsages.contains(source, Array("foreach".utf8)) {
+			result.append(LatteVariable(name: "iterator", type: PHPType(classes: ["Latte\\Essential\\CachingIterator"])))
+		}
+		return result
 	}
 
 	/// Files outside the project (stubs) are listed by their absolute path.

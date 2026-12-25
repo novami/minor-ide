@@ -296,20 +296,20 @@ nonisolated extension PHPDefinition {
 nonisolated extension PHPDefinition {
 	/// The columns that the name at a place of `$row->name` or `$row['name']` stands for.
 	static func rowMembers(at offset: Int, source: [UInt8], path: String, index: PHPIndex, database: PHPDatabase,
-	                       bound: [String: [PHPIndex.Declaration]] = [:], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [RowMember] {
-		guard let (found, token) = prepared(at: offset, tree: PHPParser.parse(source), path: path, index: index, database: database, bound: bound, unsaved: unsaved) else { return [] }
+	                       bound: [String: [PHPIndex.Declaration]] = [:], given: [String: PHPType] = [:], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> [RowMember] {
+		guard let (found, token) = prepared(at: offset, tree: PHPParser.parse(source), path: path, index: index, database: database, bound: bound, given: given, unsaved: unsaved) else { return [] }
 		var finder = found
 		return finder.rowMembers(before: token)
 	}
 
 	/// The table or column that the name at a place stands for: in a statement, a row or a string that `Nette\Database` reads.
 	static func schemaName(at offset: Int, source: [UInt8], path: String, index: PHPIndex, database: PHPDatabase?, dialect: SQLStatements.Dialect,
-	                       bound: [String: [PHPIndex.Declaration]] = [:], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> SQLCompletion.SchemaName? {
+	                       bound: [String: [PHPIndex.Declaration]] = [:], given: [String: PHPType] = [:], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> SQLCompletion.SchemaName? {
 		let tree = PHPParser.parse(source)
 		if let statement = EmbeddedSQL.at(offset, in: tree) {
 			return SQLCompletion.schemaName(in: statement.sql, at: offset - statement.range.lowerBound, dialect: dialect)
 		}
-		guard let (found, token) = prepared(at: offset, tree: tree, path: path, index: index, database: database, bound: bound, unsaved: unsaved) else { return nil }
+		guard let (found, token) = prepared(at: offset, tree: tree, path: path, index: index, database: database, bound: bound, given: given, unsaved: unsaved) else { return nil }
 		var finder = found
 		return finder.schemaName(before: token, at: offset)
 	}
@@ -325,11 +325,12 @@ nonisolated extension PHPDefinition {
 
 	/// Ready to tell the types at the name at `offset`.
 	private static func prepared(at offset: Int, tree: PHPSyntaxTree, path: String, index: PHPIndex, database: PHPDatabase?,
-	                             bound: [String: [PHPIndex.Declaration]], unsaved: @escaping (String) -> [UInt8]?) -> (PHPDefinition, token: Int)? {
+	                             bound: [String: [PHPIndex.Declaration]], given: [String: PHPType], unsaved: @escaping (String) -> [UInt8]?) -> (PHPDefinition, token: Int)? {
 		var finder = PHPDefinition(index: index, path: path, unsaved: unsaved, tree: tree)
 		finder.followsTraitUsers = true
 		finder.database = database
 		finder.bound = bound
+		finder.given = given
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		let kinds: Set<PHPTokenKind> = [.ident, .name, .string]
 		func find(_ isAt: (PHPToken) -> Bool) -> Int? { finder.tree.tokens.firstIndex { kinds.contains($0.kind) && isAt($0) } }
