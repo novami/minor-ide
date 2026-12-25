@@ -61,10 +61,20 @@ extension Project {
 				let found = $0.definitions(at: $1, source: $2, path: $3)
 				return found.isEmpty ? LatteForms(owners: LatteOwners(navigation: $0)).definitions(at: $1, source: $2, path: $3) : found
 			} : nil
+		// The name of a template in PHP.
+		let rendered = doc.url.map { PHPAutoload.isPHP($0.lastPathComponent) } == true
+			? latteTargets(for: doc) { navigation, offset, source, path in
+				let finder = PHPDefinition(index: navigation.index, path: path, unsaved: { _ in nil }, tree: PHPParser.parse(source))
+				return finder.template(namedAt: offset, navigation.files).map { [.init($0)] } ?? []
+			} : nil
 		guard let context = phpContext(for: doc, includingNEON: true, includingLatte: true) else { return nil }
 		let isNEON = doc.url.map { PHPReading.isNEON($0.lastPathComponent) } == true
 		return { [weak self] offset, rope in
 			if let found = await latte?(offset, rope), !found.isEmpty { return found }
+			if let rendered, PHPUsages.contains(rope.bytes(in: rope.offset(ofLine: rope.line(containing: offset))..<offset) + rope.bytes(in: offset..<min(rope.byteCount, offset + 200)), Array(".latte".utf8)) {
+				let found = await rendered(offset, rope)
+				if !found.isEmpty { return found }
+			}
 			if latte == nil, let found = await self?.serviceDefinition(at: offset, in: rope, isNEON: isNEON), !found.isEmpty { return found }
 			let query = context.query(self?.phpDatabase)
 			return await Task.detached(priority: .userInitiated) {
@@ -153,7 +163,10 @@ extension Project {
 	func latteCounterparts(for doc: FileDocument) -> LocalDefinitions? {
 		guard let name = doc.url?.lastPathComponent,
 		      name.hasSuffix(".latte") || name.hasSuffix("Presenter.php") || name.hasSuffix("Control.php") else { return nil }
-		return latteTargets(for: doc) { $0.counterparts(at: $1, source: $2, path: $3) }
+		return latteTargets(for: doc) {
+			let found = $0.counterparts(at: $1, source: $2, path: $3)
+			return found.isEmpty && $3.hasSuffix(".latte") ? LatteOwners(navigation: $0).renderers(of: $3) : found
+		}
 	}
 
 	private func latteTargets(

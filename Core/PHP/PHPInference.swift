@@ -104,6 +104,9 @@ nonisolated extension PHPDefinition {
 		return text.allSatisfy(\.isNumber) ? text : nil
 	}
 
+	/// The type of a variable at a token that the scope was moved to.
+	mutating func type(ofVariable name: String, before token: Int) -> PHPType { variableType(name, before: token, depth: 0) }
+
 	/// The type of `$name` at the token `use`, in the function around it.
 	private mutating func variableType(_ name: String, before use: Int, depth: Int) -> PHPType {
 		guard depth < Self.maxDepth else { return PHPType() }

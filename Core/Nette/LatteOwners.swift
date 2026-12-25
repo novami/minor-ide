@@ -25,7 +25,7 @@ nonisolated struct LatteVariable: Sendable {
 	}
 }
 
-/// The code behind a template: its presenters or control with their parents, read from the current text.
+/// The code behind a template: its presenters or control with their parents, or what else renders it, read from the current text.
 nonisolated final class LatteOwners {
 	struct Class {
 		let path: String
@@ -40,13 +40,18 @@ nonisolated final class LatteOwners {
 		var isWhole = true
 		/// A layout or a part that may belong to any presenter.
 		var isShared = false
+		/// Named by `setFile()` or `render()` of its presenter or control.
+		var isRendered = false
+		/// Code that is not a presenter or control of the template and renders it, as one that sends e-mails.
+		var renders: [LatteRender] = []
 	}
 
 	private static let maxIncluders = 30
 	private static let maxPresenters = 40
 	/// The classes of a presenter up to those of Nette.
 	private static let maxParents = 20
-	private static let including: Set<String> = ["include", "sandbox", "embed", "layout", "extends", "import"]
+	private static let passing: Set<String> = ["include", "sandbox", "embed"]
+	private static let inclusions: Set<String> = ["include", "sandbox", "embed", "layout", "extends", "import"]
 
 	let navigation: LatteNavigation
 	private let database: PHPDatabase?
@@ -55,6 +60,8 @@ nonisolated final class LatteOwners {
 	private var finders: [String: PHPDefinition] = [:]
 	private var templates: [String: (source: [UInt8], template: LatteTemplate)] = [:]
 	private var found: [String: Found] = [:]
+	private var including: [String: [(path: String, offset: Int)]] = [:]
+	private var given: [String: [LatteVariable]] = [:]
 
 	init(navigation: LatteNavigation, database: PHPDatabase? = nil, unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) {
 		self.navigation = navigation
@@ -85,14 +92,34 @@ nonisolated final class LatteOwners {
 
 	/// The templates that include this one, with the place of the tag.
 	func includers(of path: String) -> [(path: String, offset: Int)] {
+		if let known = including[path] { return known }
 		let name = Array(LatteNavigation.name(path).utf8)
-		return navigation.files.filter { $0.hasSuffix(".latte") && $0 != path }.sorted().flatMap { file -> [(path: String, offset: Int)] in
+		let result = navigation.files.filter { $0.hasSuffix(".latte") && $0 != path }.sorted().flatMap { file -> [(path: String, offset: Int)] in
 			guard let source = navigation.read(file), PHPUsages.contains(source, name), let template = template(file)?.template else { return [] }
 			return template.tags.filter { tag in
-				!tag.closing && Self.including.contains(tag.name)
+				!tag.closing && Self.inclusions.contains(tag.name)
 					&& LatteNavigation.words(source[tag.arguments]).contains { navigation.file($0.text, from: file) == path }
 			}.map { (file, $0.range.lowerBound) }
 		}
+		including[path] = result
+		return result
+	}
+
+	/// The places in PHP that render a template by the name of its file, by the template.
+	private lazy var renders: [String: [LatteRender]] = {
+		var result: [String: [LatteRender]] = [:]
+		for path in navigation.files.sorted() where path.hasSuffix(".php") {
+			guard let source = navigation.read(path), PHPUsages.contains(source, Array(".latte".utf8)),
+			      LatteRender.methods.contains(where: { PHPUsages.contains(source, Array($0.utf8)) }), let finder = finder(path) else { continue }
+			for (template, render) in finder.renders(of: navigation.files) { result[template, default: []].append(render) }
+		}
+		return result
+	}()
+
+	/// Where PHP renders the template or one that includes it, when that is not told by its place.
+	func renderers(of path: String) -> [LatteNavigation.Target] {
+		let own = renders[path] ?? []
+		return (own.isEmpty ? owners(of: path).renders : own).map { .init($0.path, $0.place) }
 	}
 
 	// MARK: Owners
@@ -101,18 +128,30 @@ nonisolated final class LatteOwners {
 		if let known = found[path] { return known }
 		var result = Found(owners: navigation.owners(of: path))
 		if !result.owners.contains(where: rendersItself) {
+			// The presenter of the folder may have nothing to do with an e-mail in it.
+			if let own = renders[path] {
+				result.owners = []
+				add(own, to: &result)
+				result.isRendered = true
+			}
 			var queue = [path], seen: Set<String> = [path], next = 0
 			while next < queue.count, seen.count < Self.maxIncluders {
 				for includer in includers(of: queue[next]) where seen.insert(includer.path).inserted {
 					result.isWhole = false
 					let owners = navigation.owners(of: includer.path)
+					if !owners.contains(where: rendersItself) {
+						queue.append(includer.path)
+						if let own = renders[includer.path] {
+							add(own, to: &result)
+							continue
+						}
+					}
 					result.owners += owners.filter { new in !result.owners.contains { $0 == new } }
-					if !owners.contains(where: rendersItself) { queue.append(includer.path) }
 				}
 				next += 1
 			}
 		}
-		if result.owners.isEmpty {
+		if result.owners.isEmpty, result.renders.isEmpty {
 			// Beside the presenters of this folder and those below.
 			var folder = LatteNavigation.folder(path)
 			if LatteNavigation.name(folder) == "templates" { folder = LatteNavigation.folder(folder) }
@@ -122,6 +161,18 @@ nonisolated final class LatteOwners {
 		}
 		found[path] = result
 		return result
+	}
+
+	private func add(_ renders: [LatteRender], to result: inout Found) {
+		result.isWhole = false
+		for render in renders {
+			guard render.kind == .own else {
+				result.renders.append(render)
+				continue
+			}
+			let owner = (path: render.path, action: Self.kind(ofMethod: render.function).map { String(render.function.dropFirst($0.count)) })
+			if !result.owners.contains(where: { $0 == owner }) { result.owners.append(owner) }
+		}
 	}
 
 	private func rendersItself(_ owner: (path: String, action: String?)) -> Bool {
@@ -171,10 +222,23 @@ nonisolated final class LatteOwners {
 
 	/// What a template gets. Of the actions only its own is read, unless it is a part of others.
 	func variables(of path: String) -> [LatteVariable] {
+		if let known = given[path] { return known }
+		// Templates may include each other.
+		given[path] = []
+		let result = readVariables(of: path)
+		given[path] = result
+		return result
+	}
+
+	private func readVariables(of path: String) -> [LatteVariable] {
 		let found = owners(of: path)
-		guard !found.owners.isEmpty else { return [] }
 		var result: [String: LatteVariable] = [:], done: Set<String> = []
 		var used: [(name: String, count: Int)] = []
+		func add(_ variable: LatteVariable) {
+			result[variable.name, default: LatteVariable(name: variable.name)].type.add(variable.type)
+			let known = result[variable.name]?.places ?? []
+			result[variable.name]?.places += variable.places.filter { new in !known.contains { $0.path == new.path && $0.name == new.name } }
+		}
 		for owner in found.owners {
 			let classes = classes(in: owner.path)
 			for type in classes {
@@ -185,17 +249,26 @@ nonisolated final class LatteOwners {
 					if let kind = Self.kind(ofMethod: name) {
 						if found.isShared { continue }
 						let own = found.owners.contains { $0.action.map { Self.isMethod(name, of: $0) } == true }
-						if kind != "handle", owner.action != nil, found.isWhole, !own { continue }
+						if kind != "handle", owner.action != nil, found.isWhole || found.isRendered, !own { continue }
 					}
 					guard done.insert("\(type.path):\(method)").inserted else { continue }
 					let origin = PHPDefinition.short(type.symbol.name) + "::" + name + "()"
 					for variable in finder.givenVariables(in: method, origin: origin) {
-						result[variable.name, default: LatteVariable(name: variable.name)].type.add(variable.type)
-						result[variable.name]?.places += variable.places
+						add(variable)
 					}
 				}
 			}
 		}
+		for render in found.renders {
+			guard var finder = finder(render.path) else { continue }
+			for variable in finder.variables(of: render) { add(variable) }
+		}
+		if !found.isWhole {
+			let passed = passed(to: path)
+			for name in passed.always { result[name] = nil }
+			for variable in passed.variables { add(variable) }
+		}
+		guard !found.owners.isEmpty || found.renders.contains(where: { $0.kind == .nette }) else { return result.values.sorted { $0.name < $1.name } }
 		// A layout sees what its presenters have in common.
 		let own = found.isShared ? used.max { $0.count < $1.count }.map { [$0.name] } ?? [] : found.owners.compactMap { classes(in: $0.path).first?.symbol.name }
 		var given: [String: PHPType] = [
@@ -204,8 +277,43 @@ nonisolated final class LatteOwners {
 		]
 		let presenters = own.filter { $0.hasSuffix("Presenter") }
 		given["presenter"] = PHPType(classes: presenters.isEmpty ? ["Nette\\Application\\UI\\Presenter"] : PHPType.unique(presenters))
+		if found.owners.isEmpty { given = given.filter { !["control", "presenter"].contains($0.key) } }
 		for (name, type) in given where result[name] == nil { result[name] = LatteVariable(name: name, type: type) }
 		return result.values.sorted { $0.name < $1.name }
+	}
+
+	/// What the templates that include this one give it by `{include 'file', name: $value}`, and what all of them do.
+	private func passed(to path: String) -> (variables: [LatteVariable], always: Set<String>) {
+		var result: [LatteVariable] = [], always: Set<String>?
+		for includer in includers(of: path).prefix(Self.maxIncluders) {
+			guard let (source, template) = template(includer.path), let tag = template.tags.first(where: { $0.range.lowerBound == includer.offset }),
+			      Self.passing.contains(tag.name) else { continue }
+			let at = tag.arguments.lowerBound
+			// Most say nothing more than the file.
+			guard source[tag.arguments].contains(UInt8(ascii: ",")) else {
+				always = []
+				continue
+			}
+			var given = variables(of: includer.path)
+			let form = LatteForms(owners: self).type(at: at, source: source, path: includer.path)
+			if !form.isEmpty { given.append(LatteVariable(name: "form", type: form)) }
+			let code = LatteCode(template: source, index: navigation.index, at: at, given: given)
+			var finder = PHPDefinition(index: navigation.index, path: includer.path, unsaved: unsaved, tree: PHPParser.parse(code.source))
+			finder.bound = code.bound
+			finder.given = code.given
+			finder.database = database
+			var names: Set<String> = []
+			for (name, value) in code.parameters(in: tag.arguments) {
+				let text = String(decoding: source[name], as: UTF8.self)
+				names.insert(text)
+				result.append(LatteVariable(name: text, type: code.type(of: value, &finder), places: [.init(
+					path: includer.path, name: Int32(name.lowerBound)..<Int32(name.upperBound), value: String(decoding: source[value], as: UTF8.self),
+					origin: LatteNavigation.name(includer.path)
+				)]))
+			}
+			always = always?.intersection(names) ?? names
+		}
+		return (result, always ?? [])
 	}
 }
 
@@ -262,23 +370,29 @@ nonisolated extension PHPDefinition {
 		return tree.children(of: list).compactMap { tree.nodes[$0].kind == .argument ? tree.children(of: $0).last : $0 }
 	}
 
-	/// What a method gives to `$this->template`, `$this->getTemplate()` or a variable with one of them.
-	fileprivate mutating func givenVariables(in method: Int, origin: String) -> [LatteVariable] {
+	/// A value given to a template, nil for a name that makes no variable.
+	mutating func variable(_ name: String, at place: Int, _ value: Int, isElement: Bool = false, origin: String) -> LatteVariable? {
+		guard !name.isEmpty, name.first?.isNumber == false, name.utf8.allSatisfy(PHPCompletion.isWord), name != "this" else { return nil }
+		var type = type(at: value)
+		if isElement { type = PHPType(element: type) }
+		let written = tree.text(of: value), text = String(written.prefix(200)) + (written.count > 200 ? " …" : "")
+		return LatteVariable(name: name, type: type, places: [.init(path: path, name: self.place(of: name, at: place), value: text, origin: origin)])
+	}
+
+	/// What a method gives to `$this->template`, `$this->getTemplate()` or a variable with one of them. With a `receiver` only to that variable.
+	mutating func givenVariables(in method: Int, origin: String, receiver: String? = nil) -> [LatteVariable] {
 		guard let body = tree.child(method, .block) else { return [] }
 		let words = tree.tokens[Int(tree.nodes[body].firstToken)..<Int(tree.nodes[body].endToken)]
-		guard words.contains(where: { $0.kind != .variable && !$0.isTrivia && ["template", "getTemplate", "createTemplate"].contains(tree.text(of: $0)) }) else { return [] }
+		guard receiver != nil || words.contains(where: { $0.kind != .variable && !$0.isTrivia && ["template", "getTemplate", "createTemplate"].contains(tree.text(of: $0)) }) else { return [] }
 		let nodes = nodes(below: body)
-		var names: Set<String> = [], result: [LatteVariable] = []
-		for node in nodes where tree.nodes[node].kind == .assignment {
+		var names = Set(receiver.map { [$0] } ?? []), result: [LatteVariable] = []
+		func isTemplate(_ node: Int) -> Bool { receiver.map { tree.text(of: node) == $0 } ?? self.isTemplate(node, names) }
+		for node in nodes where receiver == nil && tree.nodes[node].kind == .assignment {
 			let parts = tree.children(of: node)
-			if parts.count == 2, tree.nodes[parts[0]].kind == .variable, isTemplate(parts[1], names) { names.insert(tree.text(of: parts[0])) }
+			if parts.count == 2, tree.nodes[parts[0]].kind == .variable, isTemplate(parts[1]) { names.insert(tree.text(of: parts[0])) }
 		}
 		func add(_ name: String, at place: Int, _ value: Int, isElement: Bool = false) {
-			guard !name.isEmpty, name.utf8.allSatisfy(PHPCompletion.isWord), name != "this" else { return }
-			var type = type(at: value)
-			if isElement { type = PHPType(element: type) }
-			let written = tree.text(of: value), text = String(written.prefix(200)) + (written.count > 200 ? " …" : "")
-			result.append(LatteVariable(name: name, type: type, places: [.init(path: path, name: self.place(of: name, at: place), value: text, origin: origin)]))
+			if let variable = variable(name, at: place, value, isElement: isElement, origin: origin) { result.append(variable) }
 		}
 		func addAll(_ array: Int?) {
 			guard let array, tree.nodes[array].kind == .arrayLiteral else { return }
@@ -296,16 +410,16 @@ nonisolated extension PHPDefinition {
 					target = array
 					depth += 1
 				}
-				guard tree.nodes[target].kind == .propertyFetch, let object = tree.children(of: target).first, isTemplate(object, names),
+				guard tree.nodes[target].kind == .propertyFetch, let object = tree.children(of: target).first, isTemplate(object),
 				      let name = memberName(of: target) else { continue }
 				// Deeper ones say little about the whole.
 				add(name.text, at: name.node, parts[1], isElement: depth > 0)
 			case .methodCall:
-				guard let object = parts.first, isTemplate(object, names), let name = memberName(of: node)?.text else { continue }
+				guard let object = parts.first, isTemplate(object), let name = memberName(of: node)?.text else { continue }
 				let values = values(of: node)
 				switch name {
 				case "setParameters": addAll(values.first)
-				case "render", "renderToString": addAll(values.dropFirst().first)
+				case "render", "renderToString" where receiver == nil: addAll(values.dropFirst().first)
 				case "add": if values.count > 1, let name = key(values[0]) { add(name, at: values[0], values[1]) }
 				default: continue
 				}
@@ -315,7 +429,7 @@ nonisolated extension PHPDefinition {
 		return result
 	}
 
-	private func isTemplate(_ node: Int, _ names: Set<String>) -> Bool {
+	func isTemplate(_ node: Int, _ names: Set<String>) -> Bool {
 		switch tree.nodes[node].kind {
 		case .variable: return names.contains(tree.text(of: node))
 		case .parenthesized: return tree.children(of: node).first.map { isTemplate($0, names) } == true

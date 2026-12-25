@@ -208,7 +208,7 @@ nonisolated extension PHPDefinition {
 	}
 
 	/// `$this->name(…)`, `self::name(…)` and `static::name(…)` in the file.
-	private mutating func calls(of name: String) -> [Int] {
+	mutating func calls(of name: String) -> [Int] {
 		if ownCalls == nil {
 			var all: [String: [Int]] = [:]
 			for node in tree.nodes.indices where tree.nodes[node].kind == .methodCall || tree.nodes[node].kind == .staticCall {
