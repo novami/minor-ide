@@ -999,18 +999,21 @@ nonisolated extension L10n {
 			"timeLimit": "The file takes too long to check. Later errors are not shown.",
 			"tooDeep": "The code is nested too deeply to check.",
 			"unknownAction": "No action or template for the link “{name}”.",
+			"unknownBlock": "The block “{name}” is not defined.",
 			"unknownClass": "Unknown class “{name}”.",
 			"unknownColumn": "The table “{table}” has no column “{name}”.",
 			"unknownColumnAnywhere": "No table of the statement has the column “{name}”.",
 			"unknownComponent": "No {method}() makes the component “{name}”.",
 			"unknownConstant": "Unknown constant or case “{name}”.",
 			"unknownField": "The form “{form}” has no field “{name}”.",
+			"unknownFilter": "The filter “{name}” is not defined.",
 			"unknownFunction": "Unknown function “{name}”.",
 			"unknownMethod": "Unknown method “{name}”.",
 			"unknownPresenter": "Unknown presenter “{name}”.",
 			"unknownProperty": "Unknown property “{name}”.",
 			"unknownSignal": "No signal handler for the link “{name}”.",
 			"unknownTable": "The connected database has no table “{name}”.",
+			"unknownTemplate": "The template “{name}” does not exist.",
 			"unusedImport": "Unused import “{name}”.",
 			"unusedPrivate": "The private “{name}” is never used.",
 			"unusedVariable": "The variable “{name}” is never read.",
@@ -1585,7 +1588,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "PHP files mark variables that have no value, or only in some branches before.\nUnknown constants and enum cases, and values of a wrong type are marked too.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter changes it in parent and descendant classes and in NEON configuration too.\nRun configurations can be shared with colleagues through Git, secret values stay in the Keychain.\nLatte templates know the variables from the presenter and complete forms and their fields.",
+			"notes": "PHP files mark variables that have no value, or only in some branches before.\nUnknown constants and enum cases, and values of a wrong type are marked too.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter changes it in parent and descendant classes and in NEON configuration too.\nRun configurations can be shared with colleagues through Git, secret values stay in the Keychain.\nLatte templates know the variables from the presenter, complete forms, blocks and own filters and report missing ones.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -2655,18 +2658,21 @@ nonisolated public enum Strings {
 		public static var timeLimit: String { L10n.string("phpSyntax.timeLimit") }
 		public static var tooDeep: String { L10n.string("phpSyntax.tooDeep") }
 		public static func unknownAction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownAction", ["name": .text(String(describing: name))]) }
+		public static func unknownBlock(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownBlock", ["name": .text(String(describing: name))]) }
 		public static func unknownClass(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownClass", ["name": .text(String(describing: name))]) }
 		public static func unknownColumn(table: some CustomStringConvertible, name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownColumn", ["table": .text(String(describing: table)), "name": .text(String(describing: name))]) }
 		public static func unknownColumnAnywhere(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownColumnAnywhere", ["name": .text(String(describing: name))]) }
 		public static func unknownComponent(method: some CustomStringConvertible, name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownComponent", ["method": .text(String(describing: method)), "name": .text(String(describing: name))]) }
 		public static func unknownConstant(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownConstant", ["name": .text(String(describing: name))]) }
 		public static func unknownField(form: some CustomStringConvertible, name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownField", ["form": .text(String(describing: form)), "name": .text(String(describing: name))]) }
+		public static func unknownFilter(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownFilter", ["name": .text(String(describing: name))]) }
 		public static func unknownFunction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownFunction", ["name": .text(String(describing: name))]) }
 		public static func unknownMethod(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownMethod", ["name": .text(String(describing: name))]) }
 		public static func unknownPresenter(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownPresenter", ["name": .text(String(describing: name))]) }
 		public static func unknownProperty(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownProperty", ["name": .text(String(describing: name))]) }
 		public static func unknownSignal(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownSignal", ["name": .text(String(describing: name))]) }
 		public static func unknownTable(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownTable", ["name": .text(String(describing: name))]) }
+		public static func unknownTemplate(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownTemplate", ["name": .text(String(describing: name))]) }
 		public static func unusedImport(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedImport", ["name": .text(String(describing: name))]) }
 		public static func unusedPrivate(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedPrivate", ["name": .text(String(describing: name))]) }
 		public static func unusedVariable(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedVariable", ["name": .text(String(describing: name))]) }

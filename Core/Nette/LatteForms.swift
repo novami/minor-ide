@@ -167,8 +167,8 @@ nonisolated struct LatteForms {
 	private static func scopes(of template: LatteTemplate, _ source: [UInt8]) -> [Scope] {
 		var result: [Scope] = [], open: [LatteTemplate.Tag] = []
 		func add(_ tag: LatteTemplate.Tag, _ end: Int) {
-			let name = LatteNavigation.words(source[tag.arguments]).first.flatMap { name($0.text) }
-			result.append(Scope(name: name, isForm: tag.name != "formContainer", range: tag.range.upperBound..<end))
+			let written = LatteNavigation.words(source[tag.arguments]).first.flatMap { name($0.text) }
+			result.append(Scope(name: written, isForm: tag.name != "formContainer", range: tag.range.upperBound..<end))
 		}
 		let wanted: Set<String> = ["form", "formContext", "formContainer"]
 		for tag in template.tags where !tag.void && (wanted.contains(tag.name) || tag.closing && tag.name.isEmpty || LatteTemplate.paired.contains(tag.name)) {
@@ -184,8 +184,8 @@ nonisolated struct LatteForms {
 		for attribute in template.attributes where attribute.name == "name" {
 			let element = element(before: attribute.value.lowerBound, in: source)
 			guard element.name == "form" else { continue }
-			let name = LatteNavigation.words(source[attribute.value]).first.flatMap { name($0.text) }
-			result.append(Scope(name: name, isForm: true, range: attribute.value.upperBound..<(LatteTemplate.find("</form", in: source, from: attribute.value.upperBound) ?? source.count + 1)))
+			let written = LatteNavigation.words(source[attribute.value]).first.flatMap { name($0.text) }
+			result.append(Scope(name: written, isForm: true, range: attribute.value.upperBound..<(LatteTemplate.find("</form", in: source, from: attribute.value.upperBound) ?? source.count + 1)))
 		}
 		return result
 	}
