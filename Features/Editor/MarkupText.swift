@@ -55,7 +55,7 @@ enum MarkupText {
 		return style
 	}()
 
-	private static func color(_ kind: TokenKind, _ appearance: NSAppearance) -> NSColor? {
+	static func color(_ kind: TokenKind, _ appearance: NSAppearance) -> NSColor? {
 		let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
 		return (isDark ? Theme.dark : Theme.light).rgba(kind).map { NSColor(srgbRed: $0.0, green: $0.1, blue: $0.2, alpha: $0.3) }
 	}
