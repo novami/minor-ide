@@ -28,7 +28,7 @@ nonisolated public struct Surround: Sendable, Equatable {
 		case SyntaxLanguage.latte.name:
 			[Surround("{if}", "{if ${1:true\\}}", "{/if}"), Surround("{foreach}", "{foreach ${1:\\$items} as ${2:\\$item\\}}", "{/foreach}"),
 			 Surround("{block}", "{block ${1:name\\}}", "{/block}"), Surround("<div>", "<${1:div}>", "</${1:div}>")]
-		case SyntaxLanguage.html.name: [Surround("<div>", "<${1:div}>", "</${1:div}>")]
+		case SyntaxLanguage.html.name, SyntaxLanguage.vue.name: [Surround("<div>", "<${1:div}>", "</${1:div}>")]
 		default: []
 		}
 	}

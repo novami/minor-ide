@@ -93,8 +93,8 @@
 			"p9": "<b>Zpět a vpřed:</b> každý skok (na definici, na použití, přes Otevřít rychle nebo z výsledků hledání) si zapamatuje, odkud vedl. <b>Navigace › Zpět</b> (⌘[, také boční tlačítko myši) vás vrátí, <b>Vpřed</b> (⌘]) zase dopředu, i mezi taby. Místa se posouvají s úpravami textu. <b>Navigace › Nedávné soubory…</b> (⌘E) nabídne naposledy otevřené soubory projektu. Psaním je zúžíte. <b>Navigace › Přejít na symbol…</b> (⌥⌘O) najde třídy, funkce a členy podle názvu, <code>Třída::metoda</code> hledá jen v jedné třídě. <b>Nápověda › Najít akci…</b> (⇧⌘A) spustí kterýkoli příkaz z menu podle názvu."
 		},
 		"typeScript": {
-			"title": "TypeScript a JavaScript",
-			"p1": "Když v důvěryhodném projektu otevřete soubor TypeScriptu, MinorIDE spustí jeho jazykový server. Ten doplňuje názvy i s importem, hlásí problémy, přechází na definice, hledá použití, přejmenovává a formátuje stejně jako gopls v Go. Soubory JavaScriptu ho mají také, pokud je ve složce nebo nad ní <code>tsconfig.json</code> nebo <code>jsconfig.json</code>. Potřebuje Node.js 22.22.2 nebo novější. Poprvé klikněte ve stavovém řádku na <b>Nainstalovat TypeScript…</b>: npm stáhne server do složky MinorIDE a projekt se nezmění. Použije se TypeScript projektu, když ho má. Od verze 7 má jiný server, místo něj proto běží verze 6.0.3. Server zabere stovky MB paměti, proto se minutu po zavření posledního takového souboru ukončí. Soubory Vue se zatím jen obarvují."
+			"title": "TypeScript, JavaScript a Vue",
+			"p1": "Když v důvěryhodném projektu otevřete soubor TypeScriptu, MinorIDE spustí jeho jazykový server. Ten doplňuje názvy i s importem, hlásí problémy, přechází na definice, hledá použití, přejmenovává a formátuje stejně jako gopls v Go. Soubory JavaScriptu ho mají také, pokud je ve složce nebo nad ní <code>tsconfig.json</code> nebo <code>jsconfig.json</code>. Potřebuje Node.js 22.22.2 nebo novější. Poprvé klikněte ve stavovém řádku na <b>Nainstalovat TypeScript…</b>: npm stáhne server do složky MinorIDE a projekt se nezmění. Použije se TypeScript projektu, když ho má. Od verze 7 má jiný server, místo něj proto běží verze 6.0.3. V souborech <code>.vue</code> pomáhá i server pro Vue: s komponentami, jejich vlastnostmi a událostmi, direktivami a styly, od Vue 3. Formátování v nich mění skript a styly, šablonu nechá být. Servery zaberou od stovek MB po víc než 1 GB paměti, proto se minutu po zavření posledního takového souboru ukončí."
 		}
 	},
 	"editing": {
@@ -148,7 +148,7 @@
 		},
 		"syntaxColouring": {
 			"title": "Barvení syntaxe",
-			"p1": "Go, PHP, Latte, NEON, SQL, JSON, JavaScript a TypeScript, CSS a SCSS, HTML, XML a SVG, YAML, shellové skripty, Dockerfile, Makefile, .env a Markdown. Barvy se řídí světlým a tmavým režimem."
+			"p1": "Go, PHP, Latte, NEON, SQL, JSON, JavaScript a TypeScript, Vue, CSS a SCSS, HTML, XML a SVG, YAML, shellové skripty, Dockerfile, Makefile, .env a Markdown. Barvy se řídí světlým a tmavým režimem."
 		},
 		"hints": {
 			"title": "Nápovědy v kódu",

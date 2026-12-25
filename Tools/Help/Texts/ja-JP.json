@@ -91,8 +91,8 @@
 			"p9": "<b>戻る／進む:</b> すべてのジャンプ（定義や使用箇所へ、クイックオープンから、検索結果から）は、開始した位置を記憶します。<b>ナビゲート › 戻る</b>（⌘[、マウスのサイドボタンでも可）で戻り、<b>進む</b>（⌘]）で再び進みます。タブをまたいでも動作します。位置は編集に合わせて移動します。<b>ナビゲート › 最近のファイル…</b>（⌘E）は、最近開いたプロジェクトのファイルを一覧表示します。入力して絞り込めます。<b>ナビゲート › シンボルへ移動…</b>（⌥⌘O）は、クラス、関数、メンバーを名前で検索します。<code>クラス::メソッド</code>で1つのクラスに絞り込めます。<b>ヘルプ › アクションを検索…</b>（⇧⌘A）は、メニューのコマンドを名前で実行します。"
 		},
 		"typeScript": {
-			"title": "TypeScriptとJavaScript",
-			"p1": "信頼済みプロジェクトでTypeScriptファイルを開くと、MinorIDEがTypeScriptの言語サーバーを起動します。Goのgoplsと同じように、インポート付きの名前の補完、問題の表示、定義への移動、使用箇所の検索、名前の変更、整形ができます。JavaScriptファイルも、同じフォルダーか上位のフォルダーに<code>tsconfig.json</code>または<code>jsconfig.json</code>があれば対象です。Node.js 22.22.2以降が必要です。初回はステータスバーの<b>TypeScriptをインストール…</b>をクリックします。npmがサーバーをMinorIDEのフォルダーにダウンロードし、プロジェクトは変更されません。プロジェクトにTypeScriptがあればそれを使います。バージョン7以降はサーバーが異なるため、代わりにバージョン6.0.3を使います。サーバーは数百MBのメモリを使うため、最後の対象ファイルを閉じてから1分後に終了します。Vueファイルは今のところ色分けのみです。"
+			"title": "TypeScript、JavaScript、Vue",
+			"p1": "信頼済みプロジェクトでTypeScriptファイルを開くと、MinorIDEがTypeScriptの言語サーバーを起動します。Goのgoplsと同じように、インポート付きの名前の補完、問題の表示、定義への移動、使用箇所の検索、名前の変更、整形ができます。JavaScriptファイルも、同じフォルダーか上位のフォルダーに<code>tsconfig.json</code>または<code>jsconfig.json</code>があれば対象です。Node.js 22.22.2以降が必要です。初回はステータスバーの<b>TypeScriptをインストール…</b>をクリックします。npmがサーバーをMinorIDEのフォルダーにダウンロードし、プロジェクトは変更されません。プロジェクトにTypeScriptがあればそれを使います。バージョン7以降はサーバーが異なるため、代わりにバージョン6.0.3を使います。<code>.vue</code>ファイルでは、Vue 3以降に対応したVueのサーバーもコンポーネントとそのプロパティやイベント、ディレクティブ、スタイルを補助します。整形はスクリプトとスタイルだけを変更し、テンプレートはそのまま残します。サーバーは数百MBから1 GB以上のメモリを使うため、最後の対象ファイルを閉じてから1分後に終了します。"
 		}
 	},
 	"editing": {
@@ -146,7 +146,7 @@
 		},
 		"syntaxColouring": {
 			"title": "シンタックスの色分け",
-			"p1": "Go、PHP、Latte、NEON、SQL、JSON、JavaScriptとTypeScript、CSSとSCSS、HTML、XMLとSVG、YAML、シェルスクリプト、Dockerfile、Makefile、.env、Markdown。色はライトモードとダークモードに従います。"
+			"p1": "Go、PHP、Latte、NEON、SQL、JSON、JavaScriptとTypeScript、Vue、CSSとSCSS、HTML、XMLとSVG、YAML、シェルスクリプト、Dockerfile、Makefile、.env、Markdown。色はライトモードとダークモードに従います。"
 		},
 		"hints": {
 			"title": "コード内のヒント",

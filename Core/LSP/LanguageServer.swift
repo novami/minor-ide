@@ -57,6 +57,8 @@ nonisolated public struct LanguageServerHandlers: Sendable {
 	public var applyEdit: @Sendable (JSONValue) async -> Bool = { _ in false }
 	/// `workspace/configuration` for a file, nil answers from the settings the server was started with.
 	public var configuration: @Sendable (_ section: String, _ uri: String) async -> JSONValue? = { _, _ in nil }
+	/// Notifications the client does not know itself.
+	public var notification: @Sendable (_ method: String, _ params: JSONValue) -> Void = { _, _ in }
 	/// `window/showDocument`: a file (with the line to show) or a web page. Returns whether it was shown.
 	public var showDocument: @Sendable (URL, _ line: Int?) async -> Bool = { _, _ in false }
 
@@ -100,11 +102,18 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 	private let root: URL
 	private let initializationOptions: JSONValue
 	private let settings: JSONValue
-	private let handlers: LanguageServerHandlers
+	let handlers: LanguageServerHandlers
 	private let now: @Sendable () -> Date
 	private let queue = DispatchQueue(label: "MinorIDE.LanguageServer")
 
+	/// Set before the start.
+	public var companion: CompanionServer? {
+		get { queue.sync { second } }
+		set { queue.sync { second = newValue } }
+	}
+
 	// Confined to `queue`.
+	private var second: CompanionServer?
 	private var rpc: JSONRPCClient?
 	private var generation = 0
 	private var ready = false
@@ -165,6 +174,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 
 	/// `shutdown` + `exit`. Kills the process when it does not answer within `timeout`.
 	public func stop(timeout: TimeInterval = 2) async {
+		async let _ = companion?.server.stop(timeout: timeout)
 		let client: JSONRPCClient? = queue.sync {
 			stopping = true
 			ready = false
@@ -187,6 +197,12 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 		if answered { try? client.notify("exit") }
 		try? await Task.sleep(for: .milliseconds(answered ? 300 : 0))
 		client.terminate()
+	}
+
+	/// Itself once it runs, or after a while anyway.
+	public func whenRunning() async -> LanguageServer {
+		for _ in 0..<200 where !isRunning { try? await Task.sleep(for: .milliseconds(100)) }
+		return self
 	}
 
 	public var capabilities: JSONValue { queue.sync { caps } }
@@ -314,6 +330,11 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 	// MARK: Documents
 
 	public func open(uri: String, languageID: String, version: Int, text: Rope) {
+		if let companion, companion.serves(uri) {
+			// It takes memory too, so not before its first file.
+			companion.server.start()
+			companion.server.open(uri: uri, languageID: languageID, version: version, text: text)
+		}
 		queue.async { [self] in
 			let doc = Doc(languageID: languageID, version: version, text: text)
 			docs[uri] = doc
@@ -323,6 +344,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 
 	/// `text` is the document after `changes`. Ranges in `changes` refer to the text before.
 	public func change(uri: String, version: Int, changes: ChangeSet, text: Rope) {
+		companion?.server.change(uri: uri, version: version, changes: changes, text: text)
 		queue.async { [self] in
 			guard var doc = docs[uri] else { return }
 			let old = doc.text
@@ -352,6 +374,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 	}
 
 	public func save(uri: String) {
+		companion?.server.save(uri: uri)
 		queue.async { [self] in
 			guard let doc = docs[uri], ready, let rpc else { return }
 			var params: JSONValue = ["textDocument": ["uri": .string(uri)]]
@@ -364,6 +387,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 	}
 
 	public func close(uri: String) {
+		companion?.server.close(uri: uri)
 		queue.async { [self] in
 			guard docs.removeValue(forKey: uri) != nil, ready, let rpc else { return }
 			try? rpc.notify("textDocument/didClose", ["textDocument": ["uri": .string(uri)]])
@@ -382,15 +406,30 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 	/// A request to the server. Cancelling the task sends `$/cancelRequest`.
 	/// Document changes made before the call reach the server first.
 	public func request(_ method: String, _ params: JSONValue = .null) async throws -> JSONValue {
+		if let companion, let answer = try await companion.answer(method, params, first: { try await self.ask(method, params) }) { return answer }
+		return try await ask(method, params)
+	}
+
+	public func notify(_ method: String, _ params: JSONValue) {
+		queue.async { [self] in
+			if ready, let rpc { try? rpc.notify(method, params) }
+		}
+	}
+
+	private func ask(_ method: String, _ params: JSONValue) async throws -> JSONValue {
 		guard let client = queue.sync(execute: { ready ? rpc : nil }) else { throw LSPError.notRunning }
 		return try await client.request(method, params)
 	}
 
 	/// Whether the server registered for file events (FSEvents are only worth forwarding then).
-	public var wantsFileEvents: Bool { queue.sync { !watcherRegistrations.isEmpty } }
+	public var wantsFileEvents: Bool {
+		let (own, companion) = queue.sync { (!watcherRegistrations.isEmpty, second) }
+		return own || companion?.server.wantsFileEvents == true
+	}
 
 	/// Forwards the events matching the server's registered watchers as `workspace/didChangeWatchedFiles`.
 	public func filesChanged(_ events: [(URL, FileChangeType)]) {
+		companion?.server.filesChanged(events)
 		queue.async { [self] in
 			guard ready, let rpc else { return }
 			let watchers = watcherRegistrations.values.flatMap { $0 }
@@ -432,7 +471,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 				handlers.diagnostics(published)
 			}
 		default:
-			break
+			handlers.notification(method, params)
 		}
 	}
 

@@ -22,13 +22,19 @@ final class TypeScriptServerTests: XCTestCase {
 		func id(_ path: String) -> String? { LanguageServerKind.typeScript.languageID(for: root.appendingPathComponent(path), in: root) }
 		XCTAssertEqual(id("a.ts"), "typescript")
 		XCTAssertEqual(id("web/a.tsx"), "typescriptreact")
-		XCTAssertNil(id("a.vue"))
+		XCTAssertEqual(id("a.vue"), "vue")
 		XCTAssertNil(id("a.go"))
 		// JavaScript only where the project describes it.
 		XCTAssertNil(id("web/src/a.js"))
 		try write("web/tsconfig.json")
 		XCTAssertEqual(id("web/src/a.js"), "javascript")
 		XCTAssertNil(id("www/a.js"))
+		try write("old/node_modules/vue/package.json", "{\"version\": \"2.7.0\"}")
+		XCTAssertNil(id("old/a.vue"))
+		XCTAssertFalse(TypeScriptServer.needsVue(for: root.appendingPathComponent("old/a.ts"), in: root))
+		try write("web/node_modules/vue/package.json", "{\"version\": \"3.5.48\"}")
+		XCTAssertTrue(TypeScriptServer.needsVue(for: root.appendingPathComponent("web/src/a.ts"), in: root))
+		XCTAssertFalse(TypeScriptServer.needsVue(for: root.appendingPathComponent("a.ts"), in: root))
 		// What is above the project does not count.
 		XCTAssertNil(TypeScriptServer.languageID(for: root.appendingPathComponent("web/src/a.js"), in: root.appendingPathComponent("web/src")))
 	}
@@ -57,10 +63,17 @@ final class TypeScriptServerTests: XCTestCase {
 		XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.deletingLastPathComponent().path), ["typescript-0.1"])
 		let staging = try TypeScriptServer.prepare(in: root), name = staging.lastPathComponent
 		let lock = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: staging.appendingPathComponent("package-lock.json")))
-		XCTAssertEqual(lock["packages"]?["node_modules/typescript"]?["version"]?.stringValue, TypeScriptServer.typeScriptVersion)
+		for (name, version) in [("typescript", TypeScriptServer.typeScriptVersion), ("typescript-language-server", TypeScriptServer.version), ("@vue/language-server", TypeScriptServer.vueVersion)] {
+			XCTAssertEqual(lock["packages"]?["node_modules/" + name]?["version"]?.stringValue, version)
+		}
+		guard case .object(let packages)? = lock["packages"] else { return XCTFail("no packages") }
+		for (name, package) in packages where !name.isEmpty {
+			XCTAssertTrue(package["integrity"]?.stringValue?.hasPrefix("sha512-") == true && package["resolved"]?.stringValue?.hasPrefix("https://registry.npmjs.org/") == true, name)
+		}
 		XCTAssertNotNil(try? JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: staging.appendingPathComponent("package.json"))))
 		try write("LanguageServers/\(name)/node_modules/typescript-language-server/lib/cli.mjs")
 		try write("LanguageServers/\(name)/node_modules/typescript/lib/tsserver.js")
+		try write("LanguageServers/\(name)/node_modules/@vue/language-server/bin/vue-language-server.js")
 		XCTAssertTrue(TypeScriptServer.finish(staging, in: root))
 		XCTAssertNotNil(TypeScriptServer.program(in: folder))
 		XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.deletingLastPathComponent().path), [folder.lastPathComponent])

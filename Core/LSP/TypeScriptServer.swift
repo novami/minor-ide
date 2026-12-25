@@ -20,16 +20,18 @@ nonisolated public enum LanguageServerKind: CaseIterable, Sendable {
 	}
 }
 
-/// `typescript-language-server`, which runs the `tsserver` of TypeScript. The app installs it for itself with npm,
-/// in the versions and with the checksums below. The project's own TypeScript is used when it has one.
+/// `typescript-language-server`, which runs the `tsserver` of TypeScript, and the server of Vue beside it. The app installs
+/// them for itself with npm, in the versions and with the checksums of `Resources/LanguageServers`. The project's own
+/// TypeScript is used when it has one.
 nonisolated public enum TypeScriptServer {
 	public static let version = "6.1.0"
 	public static let typeScriptVersion = "6.0.3"
 	public static let minimumNode = "22.22.2"
-	/// Exactly what `lock` says, and no scripts of the packages.
+	public static let vueVersion = "3.4.4"
+	/// Exactly what `package-lock.json` says, and no scripts of the packages.
 	public static let installArguments = ["ci", "--ignore-scripts", "--no-audit", "--no-fund"]
 	/// `npm install` as the user is asked about it.
-	public static let packages = "typescript-language-server@\(version) typescript@\(typeScriptVersion)"
+	public static let packages = "typescript-language-server@\(version) typescript@\(typeScriptVersion) @vue/language-server@\(vueVersion)"
 
 	// MARK: Files
 
@@ -41,8 +43,25 @@ nonisolated public enum TypeScriptServer {
 		case "tsx": "typescriptreact"
 		case "js", "mjs", "cjs": nearest(["tsconfig.json", "jsconfig.json"], to: file, in: root) == nil ? nil : "javascript"
 		case "jsx": nearest(["tsconfig.json", "jsconfig.json"], to: file, in: root) == nil ? nil : "javascriptreact"
+		case "vue": hasOldVue(near: file, in: root) ? nil : "vue"
 		default: nil
 		}
+	}
+
+	/// Vue 2, which its server no longer knows.
+	private static func hasOldVue(near file: URL, in root: URL) -> Bool { (vueMajor(near: file, in: root) ?? 3) < 3 }
+
+	private static func vueMajor(near file: URL, in root: URL) -> Int? {
+		nearest(["node_modules/vue/package.json"], to: file, in: root).flatMap(version).flatMap { Int($0.prefix { $0 != "." }) }
+	}
+
+	private static func version(of package: URL) -> String? {
+		BoundedRead.data(package, limit: 1 << 20).flatMap { try? JSONDecoder().decode(JSONValue.self, from: $0) }?["version"]?.stringValue
+	}
+
+	/// Whether TypeScript has to understand Vue files: that takes more memory, so only in a project with Vue.
+	public static func needsVue(for file: URL, in root: URL) -> Bool {
+		file.pathExtension.lowercased() == "vue" || (vueMajor(near: file, in: root) ?? 0) >= 3
 	}
 
 	/// The first of the files in the folder of `file` or one above it, up to the project's.
@@ -61,21 +80,25 @@ nonisolated public enum TypeScriptServer {
 
 	// MARK: Installation
 
-	public static func folder(in data: URL) -> URL { data.appendingPathComponent("LanguageServers/typescript-\(version)") }
+	public static func folder(in data: URL) -> URL { data.appendingPathComponent("LanguageServers/typescript-\(version)-vue-\(vueVersion)") }
 
 	/// The program that Node runs, nil until it is installed.
 	public static func program(in folder: URL) -> URL? {
 		let program = folder.appendingPathComponent("node_modules/typescript-language-server/lib/cli.mjs")
 		let server = folder.appendingPathComponent("node_modules/typescript/lib/tsserver.js")
-		return [program, server].allSatisfy { FileManager.default.isReadableFile(atPath: $0.path) } ? program : nil
+		return [program, server, vueProgram(in: folder)].allSatisfy { FileManager.default.isReadableFile(atPath: $0.path) } ? program : nil
 	}
+
+	public static func vueProgram(in folder: URL) -> URL { folder.appendingPathComponent("node_modules/@vue/language-server/bin/vue-language-server.js") }
 
 	/// An empty folder with the list of packages, to run npm in.
 	public static func prepare(in data: URL) throws -> URL {
 		let staging = data.appendingPathComponent("LanguageServers/install-\(UUID().uuidString)")
 		try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
-		try Data(manifest.utf8).write(to: staging.appendingPathComponent("package.json"))
-		try Data(lock.utf8).write(to: staging.appendingPathComponent("package-lock.json"))
+		for name in ["package", "package-lock"] {
+			guard let file = Bundle.main.url(forResource: name, withExtension: "json", subdirectory: "LanguageServers") else { throw CocoaError(.fileNoSuchFile) }
+			try FileManager.default.copyItem(at: file, to: staging.appendingPathComponent(file.lastPathComponent))
+		}
 		return staging
 	}
 
@@ -90,29 +113,6 @@ nonisolated public enum TypeScriptServer {
 		return (try? files.moveItem(at: staging, to: folder)) != nil
 	}
 
-	private static let manifest = """
-	{"private": true, "dependencies": {"typescript": "\(typeScriptVersion)", "typescript-language-server": "\(version)"}}
-
-	"""
-	/// npm refuses files with another checksum.
-	private static let lock = """
-	{
-		"lockfileVersion": 3, "requires": true,
-		"packages": {
-			"": {"dependencies": {"typescript": "\(typeScriptVersion)", "typescript-language-server": "\(version)"}},
-			"node_modules/typescript": {
-				"version": "\(typeScriptVersion)", "resolved": "https://registry.npmjs.org/typescript/-/typescript-\(typeScriptVersion).tgz",
-				"integrity": "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="
-			},
-			"node_modules/typescript-language-server": {
-				"version": "\(version)", "resolved": "https://registry.npmjs.org/typescript-language-server/-/typescript-language-server-\(version).tgz",
-				"integrity": "sha512-/O/dr2CbvDS1W9jKJcBQxk4WagUQ97oBb8k/eq9cOslsbtAuC2BDPpkcULxE2SEZiPIJvVNLeNjLZe9hQl1zCQ=="
-			}
-		}
-	}
-
-	"""
-
 	// MARK: Running
 
 	/// The TypeScript to run for a file: the project's, else the one installed with the server. `skipped` is the version of the
@@ -122,14 +122,17 @@ nonisolated public enum TypeScriptServer {
 		guard let package = nearest(["node_modules/typescript/package.json"], to: file, in: root) else { return (own, nil) }
 		let library = package.deletingLastPathComponent().appendingPathComponent("lib")
 		if FileManager.default.isReadableFile(atPath: library.appendingPathComponent("tsserver.js").path) { return (library, nil) }
-		let json = BoundedRead.data(package, limit: 1 << 20).flatMap { try? JSONDecoder().decode(JSONValue.self, from: $0) }
-		return (own, json?["version"]?.stringValue ?? "?")
+		return (own, version(of: package) ?? "?")
 	}
 
 	/// One process instead of two, which takes less memory and is as fast. Nothing is downloaded on the way.
-	public static func initializationOptions(library: URL) -> JSONValue {
-		[
-			"hostInfo": "MinorIDE", "disableAutomaticTypingAcquisition": true,
+	/// `installed` is the folder of the servers when TypeScript has to understand Vue.
+	public static func initializationOptions(library: URL, vueFrom installed: URL? = nil) -> JSONValue {
+		let plugins: [JSONValue] = installed.map {
+			[["name": "@vue/typescript-plugin", "location": .string($0.appendingPathComponent("node_modules/@vue/language-server").path), "languages": ["vue"]]]
+		} ?? []
+		return [
+			"hostInfo": "MinorIDE", "disableAutomaticTypingAcquisition": true, "plugins": .array(plugins),
 			"tsserver": ["path": .string(library.path), "useSyntaxServer": "never"],
 			"preferences": [
 				"includeInlayParameterNameHints": "literals", "includeInlayVariableTypeHints": true,
@@ -138,7 +141,13 @@ nonisolated public enum TypeScriptServer {
 		]
 	}
 
-	/// Files of Vue are not read yet: that they are not found says nothing about the code.
+	/// Of the server of Vue. Templates keep their layout, as everyone breaks their attributes in another way.
+	public static let vueSettings: JSONValue = {
+		let styles: JSONValue = ["format": ["newlineBetweenRules": false, "newlineBetweenSelectors": false, "spaceAroundSelectorSeparator": true]]
+		return ["vue": ["format": ["template": ["enabled": false]]], "css": styles, "scss": styles, "less": styles]
+	}()
+
+	/// Without Vue its files are not read: that they are not found says nothing about the code.
 	static func isReported(_ diagnostic: Diagnostic) -> Bool {
 		!(diagnostic.code == "2307" && diagnostic.message.contains(".vue'"))
 	}

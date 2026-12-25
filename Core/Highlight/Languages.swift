@@ -25,7 +25,7 @@ nonisolated public struct SyntaxLanguage: Sendable {
 
 	/// Those a file can be set to.
 	public static var all: [SyntaxLanguage] {
-		[php, latte, neon, go, javascript, json, html, css, sql, yaml, shell, markdown, dockerfile, makefile, env]
+		[php, latte, neon, go, javascript, json, html, vue, css, sql, yaml, shell, markdown, dockerfile, makefile, env]
 	}
 
 	public static let go = SyntaxLanguage(name: "Go", lexer: GoLexer(), comment: .line("//"), brackets: codeBrackets,
@@ -48,6 +48,14 @@ nonisolated public struct SyntaxLanguage: Sendable {
 	                                       quotes: [0x22, 0x27], indentAfterColon: false, commentAtState: nil)
 	public static let html = SyntaxLanguage(name: "HTML", lexer: LatteLexer(latte: false), comment: .block("<!--", "-->"), brackets: codeBrackets,
 	                                        quotes: [0x22, 0x27], indentAfterColon: false, commentAtState: nil)
+	public static let vue = SyntaxLanguage(name: "Vue", lexer: LatteLexer(latte: false, vue: true), comment: .block("<!--", "-->"), brackets: codeBrackets,
+	                                       quotes: [0x22, 0x27, 0x60], indentAfterColon: false, commentAtState: { state in
+		switch LatteLexer.Mode(rawValue: state.mode) {
+		case .script: .line("//")
+		case .style: .block("/*", "*/")
+		default: .block("<!--", "-->")
+		}
+	})
 	public static let yaml = SyntaxLanguage(name: "YAML", lexer: NEONLexer(), comment: .line("#"), brackets: codeBrackets,
 	                                        quotes: [0x22, 0x27], indentAfterColon: true, commentAtState: nil)
 	public static let shell = SyntaxLanguage(name: "Shell", lexer: ShellLexer(), comment: .line("#"), brackets: codeBrackets,
@@ -82,6 +90,7 @@ nonisolated public enum Languages {
 		case "js", "mjs", "cjs", "ts", "mts", "jsx", "tsx": return .javascript
 		case "css", "scss": return .css
 		case "html", "htm", "xml", "svg", "xsd", "xsl", "plist", "xlf": return .html
+		case "vue": return .vue
 		case "yaml", "yml": return .yaml
 		case "sh", "bash", "zsh": return .shell
 		case "mk": return .makefile

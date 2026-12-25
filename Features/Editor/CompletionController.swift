@@ -286,7 +286,11 @@ final class CompletionController {
 		guard var s = session, let editor else { return }
 		let previous = label ?? (s.shown.isEmpty ? nil : s.list.items[s.shown[s.selected]].label)
 		let prefix = editor.rope.string(in: s.anchor..<editor.caret)
-		s.shown = s.list.silentWords.contains(prefix.lowercased()) ? [] : s.list.filtered(by: prefix)
+		s.shown = s.list.silentWords.contains(prefix.lowercased()) ? [] : s.list.filtered(by: prefix) { range in
+			let start = s.resultRope.byteOffset(of: range.start, encoding: s.source.encoding)
+			// The text in front of the word has not changed since the result.
+			return start < s.anchor && s.anchor - start < 64 ? editor.rope.string(in: start..<s.anchor) : ""
+		}
 		if let i = s.list.template(named: prefix, in: s.shown) {
 			s.selected = i
 		} else if let previous, let i = s.shown.firstIndex(where: { s.list.items[$0].label == previous }) {
@@ -393,6 +397,9 @@ final class CompletionController {
 			return lower..<max(lower, upper)
 		}
 		var range = item.range.map(convert) ?? s.anchor..<now
+		// The server may have answered for a newer text: what ends a name stays.
+		let rest = rope.bytes(in: min(now, range.upperBound)..<range.upperBound)
+		if let end = rest.firstIndex(where: { $0 <= 0x20 || "<>=\"'`}".utf8.contains($0) }) { range = range.lowerBound..<now + end }
 		// A completion never reaches to another line, whatever the server says.
 		let oneLine = rope.line(containing: range.lowerBound) == rope.line(containing: now)
 			&& rope.line(containing: range.upperBound) == rope.line(containing: now)

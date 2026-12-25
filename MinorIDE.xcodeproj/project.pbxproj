@@ -12,6 +12,7 @@
 		AA0000000000000000000104 /* MinorUI in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000204 /* MinorUI */; };
 		AA0000000000000000011521 /* Localization in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000521 /* Localization */; };
 		AA0000000000000000011525 /* PHPManual in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000525 /* PHPManual */; };
+		AA0000000000000000011526 /* LanguageServers in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000526 /* LanguageServers */; };
 		AA0000000000000000011522 /* MinorIDE.help in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000522 /* MinorIDE.help */; };
 		AA0000000000000000011524 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000524 /* AppIcon.icns */; };
 /* End PBXBuildFile section */
@@ -40,6 +41,7 @@
 		AA0000000000000000000519 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		AA0000000000000000000521 /* Localization */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Localization; path = Resources/Localization; sourceTree = "<group>"; };
 		AA0000000000000000000525 /* PHPManual */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PHPManual; path = Resources/PHPManual; sourceTree = "<group>"; };
+		AA0000000000000000000526 /* LanguageServers */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LanguageServers; path = Resources/LanguageServers; sourceTree = "<group>"; };
 		AA0000000000000000000522 /* MinorIDE.help */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MinorIDE.help; path = Resources/MinorIDE.help; sourceTree = "<group>"; };
 		AA0000000000000000000524 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; name = AppIcon.icns; path = Resources/AppIcon.icns; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -131,6 +133,7 @@
 			children = (
 				AA0000000000000000000521 /* Localization */,
 				AA0000000000000000000525 /* PHPManual */,
+				AA0000000000000000000526 /* LanguageServers */,
 				AA0000000000000000000522 /* MinorIDE.help */,
 				AA0000000000000000000524 /* AppIcon.icns */,
 			);
@@ -238,6 +241,7 @@
 			files = (
 				AA0000000000000000011521 /* Localization in Resources */,
 				AA0000000000000000011525 /* PHPManual in Resources */,
+				AA0000000000000000011526 /* LanguageServers in Resources */,
 				AA0000000000000000011522 /* MinorIDE.help in Resources */,
 				AA0000000000000000011524 /* AppIcon.icns in Resources */,
 			);
