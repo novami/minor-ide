@@ -220,6 +220,7 @@ nonisolated public struct PHPCallHierarchy {
 		finder.parsed = parsed
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		finder.bound = reading.latte?.bound ?? [:]
+		(finder.followsTraitUsers, finder.needsAllTraitUsers) = (true, true)
 		return finder
 	}
 
@@ -306,10 +307,10 @@ nonisolated private extension PHPDefinition {
 			call.isNew = true
 			call.declarations = search(name, [.method], in: lookup(classNames(tree.text(of: written))))
 		default:
-			let types = receiver(of: node)?.types ?? []
+			let receiver = receiver(of: node), types = receiver?.types ?? []
 			call.isMember = true
 			call.types = types.map(\.symbol.name)
-			call.declarations = search(last.name, [.method], in: types)
+			call.declarations = receiver.map { member(last.name, [.method], in: $0) } ?? []
 			call.isVirtual = kind == .methodCall || tree.text(of: parts[0]).lowercased() == "static"
 			call.hasUnknownObject = types.isEmpty && (kind == .methodCall || tree.nodes[parts[0]].kind != .name)
 		}

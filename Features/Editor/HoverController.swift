@@ -262,16 +262,19 @@ extension HoverController {
 	}
 }
 
-/// Parameter info: typing a trigger character of the server ("(" or ",") outside
-/// strings and comments shows the signature of the call above the caret, the parameter being
+/// Parameter info: typing a trigger character of the server ("(" or ",", in PHP always these) outside
+/// strings and comments, or choosing a function in the completion, shows the signature of the call above the caret, the parameter being
 /// typed in bold with its documentation. It follows typing and caret moves and closes when the
 /// caret leaves the call or on Esc. Edit › Show Parameter Info (⌃⇧Space) asks at the caret.
 @MainActor
 final class SignatureHelpController {
 	private weak var editor: EditorView?
 	private let endpoint: () -> (server: LanguageServer, uri: String)?
+	/// Signatures from the app's own index, for files without a server that has them.
+	var local: (() -> LocalSignatures?)?
 	private var popup: InfoPopup?
 	private var help: SignatureHelp?
+	private var language: String?
 	private var task: Task<Void, Never>?
 	private var generation = 0
 	private var observers: [NSObjectProtocol] = []
@@ -282,7 +285,7 @@ final class SignatureHelpController {
 	}
 
 	var isShowing: Bool { popup?.isVisible ?? false }
-	var isAvailable: Bool { endpoint()?.server.signatureHelpSupport != nil }
+	var isAvailable: Bool { source() != nil }
 	/// The signature with the active parameter after "→" (snapshot checks).
 	var debugText: String? {
 		guard isShowing, let help else { return nil }
@@ -294,25 +297,30 @@ final class SignatureHelpController {
 	// MARK: Events
 
 	func typed(_ text: String) {
-		guard text.utf8.count == 1, let c = text.utf8.first, let editor, let end = endpoint(),
-		      let support = end.server.signatureHelpSupport else { return }
-		if support.triggerCharacters.contains(c), !editor.typedInStringOrComment(editor.caret) {
-			ask(.character(c), end)
-		} else if help != nil, support.retriggerCharacters.contains(c) {
-			ask(.character(c), end)
+		guard text.utf8.count == 1, let c = text.utf8.first, let editor, let source = source() else { return }
+		if source.support.triggerCharacters.contains(c), !editor.typedInStringOrComment(editor.caret) {
+			ask(.character(c), source)
+		} else if help != nil, source.support.retriggerCharacters.contains(c) {
+			ask(.character(c), source)
 		}
+	}
+
+	/// A completion went in. One of a function leaves the caret between its brackets.
+	func completed() {
+		guard let editor, editor.caret > 0, editor.rope.byte(at: editor.caret - 1) == UInt8(ascii: "(") else { return }
+		typed("(")
 	}
 
 	/// Text or caret changed: while the help shows, it is asked again (null closes it).
 	func textOrCaretsChanged() {
-		guard help != nil, let end = endpoint() else { return }
-		ask(.contentChange, end, delay: .milliseconds(40))
+		guard help != nil, let source = source() else { return }
+		ask(.contentChange, source, delay: .milliseconds(40))
 	}
 
-	/// Edit › Show Parameter Info (⌃⇧Space).
+	/// Code › Show Parameter Info (⌘P).
 	func invoke() {
-		guard let end = endpoint(), end.server.signatureHelpSupport != nil else { return NSSound.beep() }
-		ask(.invoked, end, beepIfNone: true)
+		guard let source = source() else { return NSSound.beep() }
+		ask(.invoked, source, beepIfNone: true)
 	}
 
 	/// Esc while the help shows.
@@ -333,7 +341,25 @@ final class SignatureHelpController {
 
 	// MARK: Request
 
-	private func ask(_ trigger: SignatureHelpTrigger, _ end: (server: LanguageServer, uri: String),
+	private struct Source {
+		let support: SignatureHelpSupport
+		/// Of the signature in the popup.
+		let language: String?
+		let find: @MainActor (Int, Rope, SignatureHelpTrigger, SignatureHelp?) async -> SignatureHelp?
+	}
+
+	/// The file's server, else the local index.
+	private func source() -> Source? {
+		if let end = endpoint(), let support = end.server.signatureHelpSupport {
+			return Source(support: support, language: editor?.language?.name) { offset, rope, trigger, current in
+				try? await end.server.signatureHelp(uri: end.uri, offset: offset, in: rope, trigger: trigger, current: current)
+			}
+		}
+		guard let local = local?() else { return nil }
+		return Source(support: .brackets, language: SyntaxLanguage.php.name) { offset, rope, _, _ in await local(offset, rope) }
+	}
+
+	private func ask(_ trigger: SignatureHelpTrigger, _ source: Source,
 	                 delay: Duration? = nil, beepIfNone: Bool = false) {
 		task?.cancel()
 		generation += 1
@@ -345,24 +371,25 @@ final class SignatureHelpController {
 			}
 			guard let editor = self?.editor else { return }
 			let rope = editor.rope, caret = editor.caret, version = editor.document.version
-			let result = try? await end.server.signatureHelp(uri: end.uri, offset: caret, in: rope, trigger: trigger, current: current)
+			let result = await source.find(caret, rope, trigger, current)
 			guard let self, gen == generation, let editor = self.editor,
 			      editor.document.version == version, editor.caret == caret else { return }
 			guard let result else {
 				if beepIfNone { NSSound.beep() }
 				return close()
 			}
-			show(result)
+			show(result, language: source.language)
 		}
 	}
 
-	private func show(_ result: SignatureHelp) {
+	private func show(_ result: SignatureHelp, language: String?) {
 		guard let editor, let window = editor.window else { return }
 		let announce = help.map { $0.active.label != result.active.label } ?? true
 		help = result
+		self.language = language
 		let popup = self.popup ?? InfoPopup(accessibilityLabel: Strings.hover.parameterInfo)
 		self.popup = popup
-		popup.show(Self.text(result, font: editor.font, appearance: editor.effectiveAppearance),
+		popup.show(Self.text(result, language: language, font: editor.font, appearance: editor.effectiveAppearance),
 		           at: caretRect(), placement: .above, parent: window)
 		if announce {
 			NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [
@@ -395,7 +422,7 @@ final class SignatureHelpController {
 		let rect = caretRect()
 		let visible = window.convertToScreen(clip.convert(clip.bounds, to: nil))
 		if visible.contains(NSPoint(x: rect.minX, y: rect.midY)) {
-			if popup.isVisible { popup.move(to: rect) } else { show(help) }
+			if popup.isVisible { popup.move(to: rect) } else { show(help, language: language) }
 		} else {
 			popup.hide()
 		}
@@ -404,14 +431,15 @@ final class SignatureHelpController {
 	/// The signature in the editor font with the active parameter in bold, "2/3" before it when
 	/// there are several. Below it the parameter's documentation and the first paragraph of the
 	/// signature's.
-	static func text(_ help: SignatureHelp, font: NSFont, appearance: NSAppearance) -> NSAttributedString {
+	static func text(_ help: SignatureHelp, language: String?, font: NSFont, appearance: NSAppearance) -> NSAttributedString {
 		let signature = help.active
 		let out = NSMutableAttributedString()
 		if help.signatures.count > 1 {
 			out.append(NSAttributedString(string: "\(help.activeSignature + 1)/\(help.signatures.count)  ",
 			                              attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
 		}
-		let label = NSMutableAttributedString(string: signature.label, attributes: [.font: font, .foregroundColor: NSColor.labelColor])
+		let colored = MarkupText.code(signature.label, language: language, font: font, appearance: appearance, isNameBold: false)
+		let label = NSMutableAttributedString(attributedString: colored)
 		var docs: [MarkupBlock] = []
 		if let index = help.activeParameter {
 			let param = signature.parameters[index]
@@ -430,12 +458,7 @@ final class SignatureHelpController {
 			case .code: break
 			}
 		}
-		if !docs.isEmpty {
-			out.append(NSAttributedString(string: "\n", attributes: [.font: font]))
-			let rest = NSMutableAttributedString(attributedString: MarkupText.attributed(Markup(blocks: docs), codeFont: font, appearance: appearance))
-			rest.addAttribute(.foregroundColor, value: NSColor.secondaryLabelColor, range: NSRange(location: 0, length: rest.length))
-			out.append(rest)
-		}
+		if !docs.isEmpty { MarkupText.append(docs, to: out, codeFont: font, appearance: appearance) }
 		return out
 	}
 

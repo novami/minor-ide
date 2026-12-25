@@ -219,6 +219,11 @@ extension DocumentWindow {
 				guard let services, let doc else { return nil }
 				return services.endpoint(for: doc)
 			}
+			signatureHelp.local = { [weak self, weak doc = pane.document] in
+				guard let self, let doc else { return nil }
+				return project?.phpSignatures(for: doc)
+			}
+			completion.onAccepted = { [weak signatureHelp] in signatureHelp?.completed() }
 			pane.signatureHelp = signatureHelp
 			let hover = HoverController(editor: editor) { [weak services, weak doc = pane.document] in
 				guard let services, let doc else { return nil }

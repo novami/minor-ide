@@ -62,13 +62,13 @@ nonisolated public struct PHPSafeDelete: Sendable {
 			let code = files.filter { !PHPReading.isNEON($0) && !PHPReading.isLatte($0) }
 			do {
 				_ = try Hierarchy(files: code, index: index, read: read)
-					.expand(&related, kind: kind, name: name, own: Set(files), inherited: true)
+					.expand(&related, kind: kind, name: name, own: Set(files))
 			} catch { (isImplicit, isUnclear) = (true, true) }
 		}
 		related.remove(target)
 		let isInherited = isUnclear || !related.isEmpty
-		// Nothing outside the file reaches a private member.
-		search.run(target, related: related, in: isPrivate ? [path] : files)
+		// Nothing outside the file reaches a private member, except for the traits of its class.
+		search.run(target, related: related, in: isPrivate && owner?.traits.isEmpty != false ? [path] : files)
 		if let owner { search.findDynamic(in: owner.range, tree, walk) }
 
 		let own = Int32(range.lowerBound)..<Int32(range.upperBound)
@@ -175,10 +175,11 @@ nonisolated public struct PHPSafeDelete: Sendable {
 				finder.parsed = parsed
 				finder.parsed[file] = PHPSymbolCollector.symbols(in: finder.tree)
 				finder.bound = view.latte?.bound ?? [:]
+				(finder.followsTraitUsers, finder.needsAllTraitUsers) = (true, true)
 				let wanted: Set<String> = [ignoresCase ? name.lowercased() : name]
 				let found = finder.matches(of: [target], named: wanted, access: PHPRename.accesses(kind))
 				sure.formUnion(places(view.original(found.sure.map(\.range)), file))
-				possible.formUnion(places(view.original(found.mixed.map(\.range) + found.unknownNames), file))
+				possible.formUnion(places(view.original((found.mixed + found.documented).map(\.range) + found.unknownNames), file))
 				if !related.isEmpty {
 					let others = finder.matches(of: related, named: wanted)
 					possible.formUnion(places(view.original((others.sure + others.mixed).map(\.range)), file))

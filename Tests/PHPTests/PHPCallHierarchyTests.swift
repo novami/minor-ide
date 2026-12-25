@@ -85,4 +85,14 @@ final class PHPCallHierarchyTests: XCTestCase {
 		XCTAssertEqual(found.first.map(\.kind), .file)
 		XCTAssertEqual(found.first?.calls.first.map { String(Array(template.utf8)[Int($0.lowerBound)..<Int($0.upperBound)].map { Character(UnicodeScalar($0)) }) }, "save")
 	}
+
+	func testCallersInTraits() throws {
+		let files = ["t.php": "<?php trait T { function t() { $this->load(); } }", "u.php": "<?php class U { use T; private function load() {} }"].mapValues { Array($0.utf8) }
+		let index = PHPIndex()
+		for (path, source) in files { index.update(path, source: source) }
+		let hierarchy = PHPCallHierarchy(index: index) { files[$0] }
+		let load = try XCTUnwrap(hierarchy.item(at: 46, source: try XCTUnwrap(files["u.php"]), path: "u.php"))
+		XCTAssertEqual(names([load]), ["U:load"])
+		XCTAssertEqual(names(hierarchy.callers(of: load, files: Array(files.keys))), ["T:t"])
+	}
 }

@@ -1482,7 +1482,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Testy se spouštějí a ladí šipkou vedle kódu, po jednom nebo jen ty neúspěšné.\nV PHP se hlásí neznámé metody, špatné argumenty a nepoužitý kód a jeho funkce mají krátký popis (anglicky).\nSQL v řetězcích PHP a Go se obarví, doplňuje a dá se spustit.\nSlužby Nette mají svůj seznam a u balíčků Composeru se dají zkontrolovat známé zranitelnosti a nové verze.\nPull requesty z GitHubu a worktree jsou v nabídce Git.\nPřibyl Redis a diagram tabulek a k databázím v kontejnerech Dockeru se dá připojit bez zveřejněného portu.",
+		"notes": "Testy se spouštějí a ladí šipkou vedle kódu, po jednom nebo jen ty neúspěšné.\nV PHP se hlásí neznámé metody, špatné argumenty a nepoužitý kód, při psaní volání se ukazují jeho parametry a přejmenování opraví i komentáře a pojmenované argumenty.\nSQL v řetězcích PHP a Go se obarví, doplňuje a dá se spustit.\nSlužby Nette mají svůj seznam a u balíčků Composeru se dají zkontrolovat známé zranitelnosti a nové verze.\nPull requesty z GitHubu a worktree jsou v nabídce Git.\nPřibyl Redis a diagram tabulek a k databázím v kontejnerech Dockeru se dá připojit bez zveřejněného portu.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",

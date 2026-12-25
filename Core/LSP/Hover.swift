@@ -131,6 +131,11 @@ nonisolated public struct SignatureHelp: Sendable, Equatable {
 		raw = json
 	}
 
+	/// Made by the application itself.
+	init(signatures: [Signature], activeSignature: Int, activeParameter: Int?) {
+		(self.signatures, self.activeSignature, self.activeParameter, raw) = (signatures, activeSignature, activeParameter, .null)
+	}
+
 	public var active: Signature { signatures[activeSignature] }
 
 	private static func signature(_ json: JSONValue) -> Signature? {
@@ -164,6 +169,13 @@ nonisolated public struct SignatureHelpSupport: Sendable, Equatable {
 	public var triggerCharacters: Set<UInt8>
 	/// Characters that ask again while it shows (")" closes a nested call).
 	public var retriggerCharacters: Set<UInt8>
+
+	/// Of the application's own index.
+	static let brackets = SignatureHelpSupport(triggerCharacters: Set("(,".utf8), retriggerCharacters: Set(")".utf8))
+
+	private init(triggerCharacters: Set<UInt8>, retriggerCharacters: Set<UInt8>) {
+		(self.triggerCharacters, self.retriggerCharacters) = (triggerCharacters, retriggerCharacters)
+	}
 
 	init?(_ json: JSONValue?) {
 		guard let json else { return nil }

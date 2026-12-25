@@ -80,8 +80,8 @@ final class PHPRenameTests: XCTestCase {
 		XCTAssertEqual(try renamed(main, to: "$key").files["main.php"],
 		               "<?php class A { function __construct(private $key) { echo $key; } function get() { return $this->key; } }")
 		let local = try renamed("<?php function f($a) { return $^a; }\nf(a: 1); $a = 2;", to: "b")
-		XCTAssertEqual(local.files["main.php"], "<?php function f($b) { return $b; }\nf(a: 1); $a = 2;")
-		XCTAssertEqual(local.uncertain, 1)
+		XCTAssertEqual(local.files["main.php"], "<?php function f($b) { return $b; }\nf(b: 1); $a = 2;")
+		XCTAssertEqual(local.uncertain, 0)
 		let text = "<?php $^a = 1; echo \"$a {$a}[0] $a->b\", <<<END\n$a\nEND;"
 		XCTAssertEqual(try renamed(text, to: "z").files["main.php"], text.replacingOccurrences(of: "^", with: "")
 			.replacingOccurrences(of: "$a", with: "$z"))
@@ -97,5 +97,92 @@ final class PHPRenameTests: XCTestCase {
 		assertRefused(.taken, "<?php class A { function a^() {} } class C extends A { function b() {} }", to: "B")
 		assertRefused(.taken, "<?php function f() { $^a = 1; $b = 2; }", to: "b")
 		assertRefused(.unknown, "<?php $x->noth^ing();", to: "other")
+	}
+
+	/// A trait calls what its class declares. With several classes only a name that means one declaration changes.
+	func testMembersUsedByTraits() throws {
+		let shared = "<?php trait T { function t() { $this->made->go(); } }", user = "<?php class U { use T; private Item $ma^de; }"
+		XCTAssertEqual(try renamed(user, to: "item", ["t.php": shared]).files["t.php"], "<?php trait T { function t() { $this->item->go(); } }")
+		let two = try renamed(user, to: "item", ["t.php": shared, "v.php": "<?php class V { use T; private $made; }"])
+		XCTAssertNil(two.files["t.php"])
+		XCTAssertEqual(two.uncertain, 1)
+		// Inherited by one of the classes.
+		XCTAssertEqual(try renamed(user, to: "item", ["t.php": shared, "v.php": "<?php class P { protected $made; } class V extends P { use T; }"]).uncertain, 1)
+		// From the trait all of them change.
+		let all = try renamed("<?php trait T { function t() { $this->ma^de; } }", to: "item", ["u.php": "<?php class U { use T; private $made; }", "v.php": "<?php class V { use T; private $made; }"])
+		XCTAssertEqual(all.files, ["main.php": "<?php trait T { function t() { $this->item; } }", "u.php": "<?php class U { use T; private $item; }", "v.php": "<?php class V { use T; private $item; }"])
+		XCTAssertEqual(all.uncertain, 0)
+	}
+
+	/// The class behind a property differs with the class that uses the trait.
+	func testChainsInTraits() throws {
+		let shared = "<?php trait T { function t() { $this->made->go(); } }", item = "<?php class Item { function g^o() {} } class U { use T; private Item $made; }"
+		XCTAssertEqual(try renamed(item, to: "run", ["t.php": shared]).files["t.php"], "<?php trait T { function t() { $this->made->run(); } }")
+		let two = try renamed(item, to: "run", ["t.php": shared, "v.php": "<?php class Other { function go() {} } class V { use T; private Other $made; }"])
+		XCTAssertNil(two.files["t.php"])
+		XCTAssertEqual(two.uncertain, 1)
+		// More classes than are looked at leave it unknown.
+		let many = "<?php " + (0..<60).map { "class V\($0) { use T; }" }.joined(separator: " ")
+		let result = try renamed(item, to: "run", ["t.php": shared, "v.php": many])
+		XCTAssertNil(result.files["t.php"])
+		XCTAssertEqual(result.uncertain, 1)
+	}
+
+	/// Tags of doc comments name classes and parameters too.
+	func testDocComments() throws {
+		let main = """
+		<?php namespace App; use Lib\\Us^er;
+		/** @property User $one User stays. @method User[] all(User $a, int $b)
+		 * @throws \\Lib\\User */
+		class A {
+			/** @var array<int, User|null> */ public $x;
+			/** @param Lib\\User $other @param callable(User): User $call
+			 * @return User::ONE */
+			function f(User $a) {}
+		}
+		"""
+		let result = try renamed(main, to: "Person", ["lib.php": "<?php namespace Lib; /** User. */ class User {}", "other.php": "<?php namespace App; /** @var User $x */ $x = 1;",
+		                                             "template.php": "<?php use Lib\\User; /** @template User */ class T { /** @param User $a */ function f($a) {} }"])
+		XCTAssertEqual(result.files["main.php"], """
+		<?php namespace App; use Lib\\Person;
+		/** @property Person $one User stays. @method Person[] all(Person $a, int $b)
+		 * @throws \\Lib\\Person */
+		class A {
+			/** @var array<int, Person|null> */ public $x;
+			/** @param Lib\\User $other @param callable(Person): Person $call
+			 * @return Person::ONE */
+			function f(Person $a) {}
+		}
+		""")
+		XCTAssertEqual(result.files["lib.php"], "<?php namespace Lib; /** User. */ class Person {}")
+		XCTAssertNil(result.files["other.php"])
+		XCTAssertEqual(result.files["template.php"], "<?php use Lib\\Person; /** @template User */ class T { /** @param User $a */ function f($a) {} }")
+		XCTAssertEqual(try renamed("<?php /** @param int $a The $a. @param int $ab */ function f($^a, $ab) {}", to: "b2").files["main.php"],
+		               "<?php /** @param int $b2 The $a. @param int $ab */ function f($b2, $ab) {}")
+	}
+
+	func testNamedArguments() throws {
+		let calls = "<?php new A(id: 1); new B(id: 2); new C(id: 3); $f(id: 4); #[A(id: 5)] class D {} foo(id: 6);"
+		let result = try renamed("<?php class A { /** @param int $id */ function __construct(public int $i^d) {} } class B extends A {} class C { function __construct($id) {} } function foo($id) {}",
+		                         to: "key", ["calls.php": calls])
+		XCTAssertEqual(result.files["main.php"], "<?php class A { /** @param int $key */ function __construct(public int $key) {} } class B extends A {} class C { function __construct($id) {} } function foo($id) {}")
+		XCTAssertEqual(result.files["calls.php"], "<?php new A(key: 1); new B(key: 2); new C(id: 3); $f(id: 4); #[A(key: 5)] class D {} foo(id: 6);")
+		XCTAssertEqual(result.uncertain, 1)
+		let method = try renamed("<?php class A { function go($i^d) {} } class B extends A { function go($id) {} }", to: "key",
+		                         ["calls.php": "<?php function t(A $a, $x) { $a->go(id: 1); $x->go(id: 2); $x->other(id: 3); }"])
+		XCTAssertEqual(method.files["calls.php"], "<?php function t(A $a, $x) { $a->go(key: 1); $x->go(id: 2); $x->other(id: 3); }")
+		XCTAssertEqual(method.uncertain, 2)
+		XCTAssertEqual(try renamed("<?php $f = fn($i^d) => $id; $f(id: 1);", to: "key").files["main.php"], "<?php $f = fn($key) => $key; $f(key: 1);")
+	}
+
+	func testTraitAdaptations() throws {
+		let use = "<?php class U { use T, S { T::log insteadof S; log as other; S::log as private second; } }", traits = "<?php trait T { function l^og() {} }"
+		let result = try renamed(traits, to: "write", ["u.php": use, "s.php": "<?php trait S { function no() {} }"])
+		XCTAssertEqual(result.files["u.php"], "<?php class U { use T, S { T::write insteadof S; write as other; S::log as private second; } }")
+		XCTAssertEqual(try renamed("<?php trait T^ {}", to: "Logs", ["u.php": use]).files["u.php"],
+		               "<?php class U { use Logs, S { Logs::log insteadof S; log as other; S::log as private second; } }")
+		// The method of the class replaces the private one of the trait.
+		XCTAssertEqual(try renamed("<?php trait T { private function l^og() {} function t() { $this->log(); } } class U { use T; private function log() {} } class W extends U { private function log() {} }", to: "write").files["main.php"],
+		               "<?php trait T { private function write() {} function t() { $this->write(); } } class U { use T; private function write() {} } class W extends U { private function log() {} }")
 	}
 }

@@ -117,7 +117,8 @@ nonisolated public enum PHPHover {
 		return nil
 	}
 
-	private static func clean(_ comment: String) -> String? {
+	/// The text of a comment without its stars.
+	static func clean(_ comment: String) -> String? {
 		var body = comment.dropFirst(3)
 		if body.hasSuffix("*/") { body = body.dropLast(2) }
 		let lines = body.textLines.map { line -> String in

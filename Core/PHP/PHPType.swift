@@ -337,20 +337,31 @@ nonisolated struct PHPDocComment {
 	var properties: [Member] = []
 	var methods: [Member] = []
 
+	/// A name with its byte offset inside the comment.
+	struct Place {
+		let name: String
+		let offset: Int
+	}
+
+	/// Where the names of types and the `$name` of `@param` stand, only with `records`.
+	private(set) var places: (types: [Place], parameters: [Place]) = ([], [])
+	private let records: Bool
+
 	/// What a tag of an analyzer says goes before the plain one.
 	private var exact: Set<String> = []
 
-	init(_ text: String) {
+	init(_ text: String, records: Bool = false) {
+		self.records = records
 		let bytes = Array(text.utf8)
 		var start = 0
 		while start < bytes.count {
 			let end = bytes[start...].firstIndex(of: 0x0A) ?? bytes.count
 			if bytes[start..<end].contains(UInt8(ascii: "@")) {
 				let end = Self.end(of: start..<end, in: bytes)
-				read(Line(bytes: bytes, position: start, end: end))
+				read(Line(bytes: bytes, position: start, end: end, records: records))
 				// `@param A $a @return B` on one line.
 				for at in start..<end where bytes[at] == UInt8(ascii: "@") && at > start && bytes[at - 1] == 0x20 {
-					if bytes[start..<at].contains(UInt8(ascii: "@")) { read(Line(bytes: bytes, position: at, end: end)) }
+					if bytes[start..<at].contains(UInt8(ascii: "@")) { read(Line(bytes: bytes, position: at, end: end, records: records)) }
 				}
 			}
 			start = end + 1
@@ -381,6 +392,7 @@ nonisolated struct PHPDocComment {
 
 	private mutating func read(_ start: Line) {
 		var line = start
+		defer { places.types += line.types }
 		line.skip { $0 == 0x20 || $0 == 0x09 || $0 == UInt8(ascii: "*") || $0 == UInt8(ascii: "/") }
 		guard line.eat("@") else { return }
 		var tag = line.word()
@@ -401,7 +413,9 @@ nonisolated struct PHPDocComment {
 			variables.append((name, type))
 		case "param":
 			let type = line.type()
-			if let name = line.variable()?.name, counts(name) { parameters[name] = type }
+			guard let variable = line.variable() else { return }
+			if records { places.parameters.append(Place(name: variable.name, offset: variable.offset)) }
+			if counts(variable.name) { parameters[variable.name] = type }
 		case "return":
 			let type = line.type()
 			if counts("return") { returns = type }
@@ -446,9 +460,14 @@ nonisolated struct PHPDocComment {
 				name = named.word()
 				guard !name.isEmpty, !name.contains("$"), named.peek == UInt8(ascii: "(") else { return }
 				methods.append(Member(name: name, type: type, isStatic: isStatic, offset: line.position))
+				(line.position, named) = (named.position, line)
 			} else if !name.isEmpty, !name.contains("$") {
 				methods.append(Member(name: name, type: type, isStatic: isStatic, offset: offset))
+				line.position = named.position
 			}
+			if records, line.peek == UInt8(ascii: "(") { _ = line.signature(depth: 0) }
+		case "throws", "mixin", "see", "uses", "covers", "coversDefaultClass":
+			if records { _ = line.type() }
 		default:
 			break
 		}
@@ -461,6 +480,8 @@ nonisolated struct PHPDocComment {
 		let bytes: [UInt8]
 		var position: Int
 		let end: Int
+		let records: Bool
+		var types: [Place] = []
 
 		var peek: UInt8 { position < end ? bytes[position] : 0 }
 
@@ -536,6 +557,7 @@ nonisolated struct PHPDocComment {
 			} else {
 				let name = word()
 				guard !name.isEmpty else { return result }
+				if records { types.append(Place(name: name, offset: position - name.utf8.count)) }
 				if peek == UInt8(ascii: ":"), position + 1 < end, bytes[position + 1] == UInt8(ascii: ":") {
 					// `Foo::BAR` and `Foo::*` are values.
 					skip { PHPCompletion.isWord($0) || $0 == UInt8(ascii: ":") || $0 == UInt8(ascii: "*") }
@@ -638,7 +660,7 @@ nonisolated struct PHPDocComment {
 		}
 
 		/// `(A, B $b): C`, the types of the parameters and of the result.
-		private mutating func signature(depth: Int) -> [PHPType] {
+		mutating func signature(depth: Int) -> [PHPType] {
 			let start = self
 			_ = eat("(")
 			var result: [PHPType] = []

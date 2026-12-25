@@ -745,19 +745,30 @@ extension AppDelegate {
 				print("find in project:", project.findInFiles.statusText)
 				for row in project.findInFiles.rowsForSnapshot.prefix(12) { print("  ", row) }
 			}
-			// MINORIDE_HOVER=<byte> shows the description there, saved as <png>-hover.png.
+			// MINORIDE_HOVER=<byte> shows the description there, saved as <png>-hover.png. With MINORIDE_TYPE it types that text there
+			// and saves the popups with completions and parameters as <png>-hover.png and <png>-hover2.png.
 			if let place = ProcessInfo.processInfo.environment["MINORIDE_HOVER"].flatMap(Int.init), let doc = documents.last, let project = doc.project {
 				try? project.setTrusted(true) // the built-in names come from the installed PHP
 				defer { try? project.setTrusted(false) }
 				RunLoop.main.run(until: Date().addingTimeInterval(5))
 				doc.editor.reveal(place..<place)
-				doc.focusedPane.hover?.invoke()
-				let deadline = Date().addingTimeInterval(5)
-				while doc.focusedPane.hover?.isShowing != true, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
-				print("hover:", doc.focusedPane.hover?.debugText?.replacingOccurrences(of: "\n", with: " | ") ?? "none")
-				if let content = NSApp.windows.first(where: { $0 is NSPanel && $0.isVisible })?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+				if let typed = ProcessInfo.processInfo.environment["MINORIDE_TYPE"] {
+					doc.window.makeFirstResponder(doc.editor)
+					for character in typed {
+						doc.editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0))
+						RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+					}
+					print("parameters:", doc.focusedPane.signatureHelp?.debugText ?? "none")
+				} else {
+					doc.focusedPane.hover?.invoke()
+					let deadline = Date().addingTimeInterval(5)
+					while doc.focusedPane.hover?.isShowing != true, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+					print("hover:", doc.focusedPane.hover?.debugText?.replacingOccurrences(of: "\n", with: " | ") ?? "none")
+				}
+				for (at, panel) in NSApp.windows.filter({ $0 is NSPanel && $0.isVisible }).enumerated() {
+					guard let content = panel.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { continue }
 					content.cacheDisplay(in: content.bounds, to: rep)
-					try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path + "-hover.png"))
+					try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path + "-hover\(at == 0 ? "" : String(at + 1)).png"))
 				}
 			}
 			if let section = ProcessInfo.processInfo.environment["MINORIDE_PANEL"], let doc = documents.last, let project = doc.project {

@@ -18,9 +18,12 @@ nonisolated public struct PHPDefinition {
 	var bound: [String: [PHPIndex.Declaration]] = [:]
 	/// Expressions that may still be typed. Bounds code whose types branch again and again.
 	var budget = 500
-	/// Whether `$this` in a trait also has the members of the classes that use it. Not for changes of the
-	/// code: the members of several classes are not the same one.
+	/// Whether `$this` in a trait also has the members of the classes that use it.
 	var followsTraitUsers = false
+	/// For searches and changes of the code: a trait with more users than are looked at stays unknown, instead of only the first being seen.
+	var needsAllTraitUsers = false
+	private static let shownTraitUsers = 10
+	private static let maxTraitUsers = 50
 	/// The tables of the open connection, for the columns of rows. Also only for completion and navigation.
 	var database: PHPDatabase?
 	private var traitUsers: [String: [(path: String, symbol: PHPSymbol)]] = [:]
@@ -75,6 +78,7 @@ nonisolated public struct PHPDefinition {
 		case .variable: return variable(node, in: parent, text)
 		case .namedType: return classes(text)
 		case .name: return name(node, in: parent, text, token: token)
+		case .traitAdaptation: return adapted(token, in: node, of: parent)
 		default: return []
 		}
 	}
@@ -141,6 +145,18 @@ nonisolated public struct PHPDefinition {
 		default:
 			return previousWord(token) == "instanceof" ? classes(text) : constant(text)
 		}
+	}
+
+	/// `log as other;`, `Logs::log as private;` and `Logs::log insteadof Other;`.
+	private mutating func adapted(_ token: Int, in node: Int, of use: Int) -> [PHPIndex.Declaration] {
+		let own = (Int(tree.nodes[node].firstToken)..<Int(tree.nodes[node].endToken)).filter { !tree.tokens[$0].isTrivia }
+		func text(_ at: Int) -> String { own.indices.contains(at) ? tree.text(of: tree.tokens[own[at]]) : "" }
+		guard let at = own.firstIndex(of: token) else { return [] }
+		if text(at + 1) == "::" || own[..<at].contains(where: { tree.text(of: tree.tokens[$0]).lowercased() == "insteadof" }) { return classes(text(at)) }
+		let isQualified = at == 2 && text(1) == "::"
+		guard at == 0 || isQualified else { return [] }
+		let traits = isQualified ? [text(0)] : tree.children(of: use, .name).map { tree.text(of: $0) }
+		return search(text(at), [.method], in: lookup(traits.flatMap { classNames($0) }))
 	}
 
 	private mutating func variable(_ node: Int, in parent: Int, _ text: String) -> [PHPIndex.Declaration] {
@@ -240,7 +256,23 @@ nonisolated public struct PHPDefinition {
 	/// A member of the class written before `->` or `::` in the access `node`.
 	private mutating func member(_ name: String, _ kinds: Set<PHPSymbol.Kind>,
 	                             of node: Int) -> [PHPIndex.Declaration] {
-		search(name, kinds, in: receiver(of: node)?.types ?? [])
+		receiver(of: node).map { member(name, kinds, in: $0) } ?? []
+	}
+
+	/// A member of the classes of an access. Each class that uses a trait has its own.
+	mutating func member(_ name: String, _ kinds: Set<PHPSymbol.Kind>, in receiver: Receiver) -> [PHPIndex.Declaration] {
+		guard receiver.isShared, let own = receiver.types.first else { return search(name, kinds, in: receiver.types) }
+		// What the trait declares wins over the parents of the class.
+		let declares = { (type: PHPSymbol) in
+			type.members.contains { kinds.contains($0.kind) && ($0.kind == .method ? $0.name.lowercased() == name.lowercased() : $0.name == name) }
+		}
+		if declares(own.symbol) { return search(name, kinds, in: receiver.types) }
+		var result: [PHPIndex.Declaration] = []
+		for type in receiver.types {
+			for found in search(name, kinds, in: [type])
+			where !result.contains(where: { $0.path == found.path && $0.symbol.nameRange == found.symbol.nameRange }) { result.append(found) }
+		}
+		return result
 	}
 
 	/// The classes written before `->` or `::`.
@@ -251,6 +283,8 @@ nonisolated public struct PHPDefinition {
 		/// `$this`, `self`, `static` or `parent`.
 		var isRelative = false
 		var isParent = false
+		/// The types are a trait and the classes that use it, not one class.
+		var isShared = false
 	}
 
 	/// What the access `node` is applied to, nil when `node` is no access.
@@ -266,17 +300,21 @@ nonisolated public struct PHPDefinition {
 			result.isRelative = true
 			if let own = enclosingType() { result.types = [(path, own)] }
 			result.written = PHPType(classes: result.types.map(\.symbol.name))
-			if followsTraitUsers, let own = result.types.first?.symbol, own.kind == .traitType { result.types += users(ofTrait: own.name) }
+			result.addTraitUsers(from: &self)
 		} else if !isInstance, tree.nodes[object].kind == .name {
 			let written = tree.text(of: object)
 			result.isRelative = ["self", "static", "parent"].contains(written.lowercased())
 			result.isParent = written.lowercased() == "parent"
 			if ["self", "static"].contains(written.lowercased()), let own = enclosingType() {
 				result.types = [(path, own)]
+			} else if result.isParent, let own = enclosingType(), own.kind == .traitType, followsTraitUsers {
+				// The parents of the classes that use the trait.
+				result.types = lookup(users(ofTrait: own.name).flatMap(\.symbol.extends))
 			} else {
 				result.types = lookup(classNames(written))
 			}
 			result.written = PHPType(classes: result.types.map(\.symbol.name))
+			if !result.isParent, result.isRelative { result.addTraitUsers(from: &self) }
 		} else {
 			let use = use ?? Int(tree.nodes[node].firstToken)
 			result.written = type(of: object, before: use, depth: depth)
@@ -288,9 +326,12 @@ nonisolated public struct PHPDefinition {
 	}
 
 	/// The classes that use the trait, directly or through other traits.
-	private mutating func users(ofTrait name: String) -> [(path: String, symbol: PHPSymbol)] {
+	fileprivate mutating func users(ofTrait name: String) -> [(path: String, symbol: PHPSymbol)] {
 		if let known = traitUsers[name] { return known }
-		let found = index.users(ofTrait: name, limit: 10)
+		var found = index.users(ofTrait: name, limit: needsAllTraitUsers ? Self.maxTraitUsers + 1 : Self.shownTraitUsers)
+		if needsAllTraitUsers, found.count > Self.maxTraitUsers { found = [] }
+		// With the places of the current text.
+		found = found.flatMap { user in lookup([user.symbol.name]).filter { $0.path == user.path } }
 		traitUsers[name] = found
 		return found
 	}
@@ -356,5 +397,13 @@ nonisolated public struct PHPDefinition {
 			}
 		}
 		return result
+	}
+}
+
+nonisolated private extension PHPDefinition.Receiver {
+	mutating func addTraitUsers(from finder: inout PHPDefinition) {
+		guard finder.followsTraitUsers, let own = types.first?.symbol, own.kind == .traitType else { return }
+		types += finder.users(ofTrait: own.name)
+		isShared = types.count > 1
 	}
 }

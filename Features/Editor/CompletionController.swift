@@ -23,6 +23,9 @@ final class CompletionController {
 	/// Statements made of the expression before a dot, for the word at an offset up to the caret.
 	var postfix: ((Int, Int, Rope) -> [CompletionItem])?
 
+	/// An item went in.
+	var onAccepted: (() -> Void)?
+
 	private enum Source {
 		case server(LanguageServer, uri: String, CompletionSupport)
 		case local(LocalCompletion)
@@ -412,6 +415,7 @@ final class CompletionController {
 		close()
 		let snippet = plain ? Snippet(text: item.snippet.text) : item.snippet
 		editor.insertSnippet(snippet, replacing: ranges, additionalEdits: extra)
+		onAccepted?()
 		guard let pending else { return }
 		let version = editor.document.version
 		Task { [weak editor] in

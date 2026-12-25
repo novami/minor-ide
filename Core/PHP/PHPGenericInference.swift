@@ -59,12 +59,12 @@ nonisolated extension PHPDefinition {
 		var declaring = ""
 	}
 
-	private mutating func member(of node: Int, before use: Int, depth: Int) -> (member: Member?, receiver: Receiver, name: String)? {
+	private mutating func member(of node: Int, in given: Receiver? = nil, before use: Int, depth: Int) -> (member: Member?, receiver: Receiver, name: String)? {
 		let children = tree.children(of: node)
 		guard children.count > 1 else { return nil }
 		let access = tree.nodes[node].kind
 		guard tree.nodes[children[1]].kind == (access == .staticPropertyFetch ? .variable : .name),
-		      let receiver = receiver(of: node, before: use, depth: depth) else { return nil }
+		      let receiver = given ?? receiver(of: node, before: use, depth: depth) else { return nil }
 		var name = tree.text(of: children[1])
 		if access == .staticPropertyFetch { name = String(name.dropFirst()) }
 		let kind: PHPSymbol.Kind = switch access {
@@ -90,8 +90,19 @@ nonisolated extension PHPDefinition {
 		return (found, receiver, name)
 	}
 
-	mutating func memberType(of node: Int, before use: Int, depth: Int) -> PHPType {
-		guard let (member, receiver, name) = member(of: node, before: use, depth: depth) else { return PHPType() }
+	mutating func memberType(of node: Int, in given: Receiver? = nil, before use: Int, depth: Int) -> PHPType {
+		guard let (member, receiver, name) = member(of: node, in: given, before: use, depth: depth) else { return PHPType() }
+		if receiver.isShared {
+			// Each class that uses the trait may have another type there.
+			var result = PHPType()
+			for type in receiver.types {
+				guard budget > 1 else { return needsAllTraitUsers ? PHPType() : result }
+				budget -= 1
+				let one = Receiver(written: PHPType(classes: [type.symbol.name]), types: [type], isRelative: true)
+				result.add(memberType(of: node, in: one, before: use, depth: depth))
+			}
+			return result
+		}
 		guard let member else {
 			if tree.nodes[node].kind == .propertyFetch { return receiver.written.field(name) ?? rowType(name, of: receiver.written) }
 			let enums = PHPType(classes: receiver.types.filter { $0.symbol.kind == .enumType }.map(\.symbol.name))
