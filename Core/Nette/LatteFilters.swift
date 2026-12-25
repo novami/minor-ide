@@ -156,7 +156,8 @@ nonisolated struct LatteFilters {
 					set((finder.parsed[path] ?? []).flatMap(\.members).filter { $0.nameRange.lowerBound == start }.map { .init(path: path, symbol: $0) }, to: &filter)
 					result.filters.append(filter)
 				}
-				guard written.lowercased() == "getfilters" else { continue }
+				// Other classes have filters of their own kind.
+				guard written.lowercased() == "getfilters", isInExtension(node, finder) else { continue }
 				for inner in finder.nodes(below: node) where tree.nodes[inner].kind == .returnStatement {
 					guard let array = tree.children(of: inner).first, tree.nodes[array].kind == .arrayLiteral else {
 						result.isComplete = false
@@ -169,6 +170,14 @@ nonisolated struct LatteFilters {
 				}
 			default: break
 			}
+		}
+	}
+
+	private func isInExtension(_ method: Int, _ finder: PHPDefinition) -> Bool {
+		guard let name = finder.tree.child(method, .name) else { return false }
+		let start = finder.tree.tokens[Int(finder.tree.nodes[name].firstToken)].start
+		return (finder.parsed[finder.path] ?? []).contains { type in
+			type.members.contains { $0.nameRange.lowerBound == start } && type.extends.contains { $0.hasSuffix("Extension") }
 		}
 	}
 

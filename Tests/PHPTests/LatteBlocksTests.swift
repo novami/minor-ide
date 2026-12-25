@@ -3,7 +3,7 @@ import XCTest
 
 final class LatteBlocksTests: XCTestCase {
 	private var files = [
-		"vendor/latte/latte/src/Latte/Essential/CoreExtension.php": "<?php namespace Latte\\Essential; class CoreExtension { function getFilters(): array { return ['newest' => 1]; } }",
+		"vendor/latte/latte/src/Latte/Essential/CoreExtension.php": "<?php namespace Latte\\Essential; class CoreExtension extends \\Latte\\Extension { function getFilters(): array { return ['newest' => 1]; } }",
 		"vendor/latte/latte/src/Latte/Essential/Filters.php": "<?php namespace Latte\\Essential; class Filters { function truncate($s, $length) {} }",
 		"vendor/composer/installed.json": "{\"packages\": [{\"name\": \"nette/forms\", \"require\": {\"latte/latte\": \"^3\"}}, {\"name\": \"psr/log\"}]}",
 		"app/Filters.php": """
@@ -79,6 +79,9 @@ final class LatteBlocksTests: XCTestCase {
 	func testMissingFilters() {
 		XCTAssertEqual(problems("{$a|money|run:2|local}{$a|shout|dash|big|price|newest}{$a|truncate:10|noescape}{block a|strip}{/block}{if $a | FLAG}{/if}{$a || b}"), [])
 		XCTAssertEqual(problems("{$a|moeny:2|upper}{($a|nope)}{include 'row.latte'|nope}"), ["unknownFilter moeny", "unknownFilter nope"])
+		// Filters of a grid are something else, whatever they return.
+		files["app/Grid.php"] = "<?php class Grid { function getFilters() { return $this->filters; } } class Users extends Grid { function getFilters() { return ['nope' => 1]; } }"
+		XCTAssertEqual(problems("{$a|nope}"), ["unknownFilter nope"])
 		let base = files
 		for code in ["$latte->addFilterLoader($a);", "$latte->addFilter($name, $a);"] {
 			files["app/More.php"] = "<?php \(code)"
