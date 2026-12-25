@@ -343,8 +343,20 @@ nonisolated struct PHPDocComment {
 		let offset: Int
 	}
 
+	/// `Foo::bar()`, `Foo::$bar` or `Foo::BAR`, also `bar()` of the class around.
+	struct Reference {
+		enum Kind { case method, property, constant }
+
+		/// The class as written, nil for the one around.
+		let owner: String?
+		let name: Place
+		let kind: Kind
+	}
+
 	/// Where the names of types and the `$name` of `@param` stand, only with `records`.
 	private(set) var places: (types: [Place], parameters: [Place]) = ([], [])
+	/// The members named in tags, only with `records`.
+	private(set) var references: [Reference] = []
 	private let records: Bool
 
 	/// What a tag of an analyzer says goes before the plain one.
@@ -362,6 +374,12 @@ nonisolated struct PHPDocComment {
 				// `@param A $a @return B` on one line.
 				for at in start..<end where bytes[at] == UInt8(ascii: "@") && at > start && bytes[at - 1] == 0x20 {
 					if bytes[start..<at].contains(UInt8(ascii: "@")) { read(Line(bytes: bytes, position: at, end: end, records: records)) }
+				}
+				// `{@see Foo::bar()}` within a text.
+				if records {
+					for at in start..<end where bytes[at] == UInt8(ascii: "@") && at > start && bytes[at - 1] == UInt8(ascii: "{") {
+						read(Line(bytes: bytes, position: at, end: end, records: true))
+					}
 				}
 			}
 			start = end + 1
@@ -392,7 +410,10 @@ nonisolated struct PHPDocComment {
 
 	private mutating func read(_ start: Line) {
 		var line = start
-		defer { places.types += line.types }
+		defer {
+			places.types += line.types
+			references += line.references
+		}
 		line.skip { $0 == 0x20 || $0 == 0x09 || $0 == UInt8(ascii: "*") || $0 == UInt8(ascii: "/") }
 		guard line.eat("@") else { return }
 		var tag = line.word()
@@ -466,8 +487,12 @@ nonisolated struct PHPDocComment {
 				line.position = named.position
 			}
 			if records, line.peek == UInt8(ascii: "(") { _ = line.signature(depth: 0) }
-		case "throws", "mixin", "see", "uses", "covers", "coversDefaultClass":
+		case "throws", "mixin", "coversDefaultClass":
 			if records { _ = line.type() }
+		case "see", "uses", "used-by", "covers", "link":
+			if records { line.reference() }
+		case "dataProvider", "depends":
+			if records { line.reference(isMethod: true) }
 		default:
 			break
 		}
@@ -482,6 +507,7 @@ nonisolated struct PHPDocComment {
 		let end: Int
 		let records: Bool
 		var types: [Place] = []
+		var references: [Reference] = []
 
 		var peek: UInt8 { position < end ? bytes[position] : 0 }
 
@@ -560,6 +586,7 @@ nonisolated struct PHPDocComment {
 				if records { types.append(Place(name: name, offset: position - name.utf8.count)) }
 				if peek == UInt8(ascii: ":"), position + 1 < end, bytes[position + 1] == UInt8(ascii: ":") {
 					// `Foo::BAR` and `Foo::*` are values.
+					if records { member(of: name) }
 					skip { PHPCompletion.isWord($0) || $0 == UInt8(ascii: ":") || $0 == UInt8(ascii: "*") }
 					return result
 				}
@@ -579,6 +606,33 @@ nonisolated struct PHPDocComment {
 				result = PHPType(element: result)
 			}
 			return result
+		}
+
+		/// What `@see` names: a class, a member, or a method of the class around.
+		mutating func reference(isMethod: Bool = false) {
+			var next = self
+			let name = next.word(), offset = next.position - name.utf8.count
+			// An address, or a file.
+			guard !name.isEmpty, !name.hasPrefix("$"), next.peek != UInt8(ascii: "/"), next.peek != UInt8(ascii: ".") else { return }
+			if next.peek == UInt8(ascii: ":") {
+				guard next.position + 1 < end, bytes[next.position + 1] == next.peek else { return }
+				_ = type()
+			} else if isMethod || next.peek == UInt8(ascii: "(") {
+				references.append(Reference(owner: nil, name: Place(name: name, offset: offset), kind: .method))
+			} else {
+				_ = type()
+			}
+		}
+
+		/// The member after `::`.
+		private mutating func member(of owner: String) {
+			var next = self
+			next.position += 2
+			let isProperty = next.eat("$"), offset = next.position, name = next.word()
+			// `Foo::BAR_*` are more of them.
+			guard !name.isEmpty, !name.contains("$"), !name.contains("\\"), next.peek != UInt8(ascii: "*") else { return }
+			references.append(Reference(owner: owner, name: Place(name: name, offset: offset),
+			                            kind: isProperty ? .property : next.peek == UInt8(ascii: "(") ? .method : .constant))
 		}
 
 		/// `$flag is true ? A : B` or `T is A ? B : C`: either of the results.

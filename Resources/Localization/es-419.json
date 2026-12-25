@@ -1404,7 +1404,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "PHP marca las variables sin valor o que solo lo tienen en algunas de las ramas anteriores.\nTambién marca constantes y casos de enum desconocidos y valores de un tipo incorrecto.\nAvisa de las llamadas a funciones y métodos obsoletos.\nAl cambiar el nombre de un parámetro de PHP también cambian sus argumentos con nombre en la configuración NEON.\nLas llamadas a callbacks muestran los parámetros que describe un comentario de documentación.",
+		"notes": "PHP marca las variables sin valor o que solo lo tienen en algunas de las ramas anteriores.\nTambién marca constantes y casos de enum desconocidos y valores de un tipo incorrecto.\nAvisa de las llamadas a funciones y métodos obsoletos.\nAl cambiar el nombre de un parámetro de PHP también cambia en las clases padre e hijas y en la configuración NEON.\nCambiar un nombre en PHP también cambia las referencias en comentarios como @see Foo::bar().\nLas llamadas a callbacks muestran los parámetros que describe un comentario de documentación.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",

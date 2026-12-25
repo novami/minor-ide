@@ -76,7 +76,7 @@ nonisolated extension PHPDefinition {
 		var sure: [PHPUsages.Usage] = []
 		/// It may be one of them or something else.
 		var mixed: [PHPUsages.Usage] = []
-		/// Classes in the tags of doc comments.
+		/// Classes and members in the tags of doc comments.
 		var documented: [PHPUsages.Usage] = []
 		/// Accesses of the wanted kind whose target is unknown.
 		var unknown = 0
@@ -124,12 +124,12 @@ nonisolated extension PHPDefinition {
 		var current = PHPNameScope()
 		for (i, token) in tree.tokens.enumerated() where PHPUsages.named.contains(token.kind) || token.kind == .docComment {
 			let last = lastName(of: token)
-			var documented: [PHPDocComment.Place] = []
+			var documented: [PHPDocComment.Place] = [], references: [PHPDocComment.Reference] = []
 			if token.kind == .docComment {
-				documented = classes(named: names, in: token)
+				(documented, references) = places(named: names, in: token)
 				if !documented.isEmpty, hidden == nil { hidden = declaredInComments() }
 				documented.removeAll { hidden?.contains($0.name) == true }
-				guard !documented.isEmpty else { continue }
+				guard !documented.isEmpty || !references.isEmpty else { continue }
 			} else {
 				guard names.contains(last.name) || names.contains(last.name.lowercased()) else { continue }
 			}
@@ -141,6 +141,12 @@ nonisolated extension PHPDefinition {
 			for place in documented where lookup([scope.resolveClass(place.name)]).contains(where: { targets.contains(.init(path: $0.path, start: $0.symbol.nameRange.lowerBound)) }) {
 				let end = token.start + Int32(place.offset + place.name.utf8.count)
 				result.documented.append(.init(path: path, range: end - Int32(Self.short(place.name).utf8.count)..<end))
+			}
+			for reference in references {
+				let found = declarations(of: reference, inComment: i)
+				guard !found.isEmpty, found.allSatisfy({ targets.contains(.init(path: $0.path, start: $0.symbol.nameRange.lowerBound)) }) else { continue }
+				let start = token.start + Int32(reference.name.offset)
+				result.documented.append(.init(path: path, range: start..<start + Int32(reference.name.name.utf8.count)))
 			}
 			if token.kind == .docComment { continue }
 			budget = 500
@@ -162,11 +168,37 @@ nonisolated extension PHPDefinition {
 		return result
 	}
 
-	/// The classes with one of the names in the tags of a doc comment.
-	private func classes(named names: Set<String>, in token: PHPToken) -> [PHPDocComment.Place] {
+	/// The classes and members with one of the names in the tags of a doc comment.
+	private func places(named names: Set<String>, in token: PHPToken) -> ([PHPDocComment.Place], [PHPDocComment.Reference]) {
 		let bytes = Array(tree.source[Int(token.start)..<Int(token.end)])
-		guard bytes.contains(UInt8(ascii: "@")), names.contains(where: { PHPUsages.contains(bytes, Array($0.utf8)) }) else { return [] }
-		return PHPDocComment(tree.text(of: token), records: true).places.types.filter { names.contains(Self.short($0.name).lowercased()) }
+		guard bytes.contains(UInt8(ascii: "@")), names.contains(where: { PHPUsages.contains(bytes, Array($0.utf8)) }) else { return ([], []) }
+		let comment = PHPDocComment(tree.text(of: token), records: true)
+		return (comment.places.types.filter { names.contains(Self.short($0.name).lowercased()) },
+		        comment.references.filter { names.contains($0.name.name) || names.contains($0.name.name.lowercased()) })
+	}
+
+	/// What a tag of the doc comment at the token names. `scope` must be the one in effect there.
+	private mutating func declarations(of reference: PHPDocComment.Reference, inComment token: Int) -> [PHPIndex.Declaration] {
+		locate(token)
+		// The comment of a class stands before it.
+		let types: Set<PHPNodeKind> = [.classDeclaration, .interfaceDeclaration, .traitDeclaration, .enumDeclaration]
+		if enclosingType() == nil, let type = tree.nodes.indices.first(where: {
+			types.contains(tree.nodes[$0].kind) && Int(tree.nodes[$0].firstToken) > token && tree.docComment(before: Int(tree.nodes[$0].firstToken)) == token
+		}) { chain = [0, type] }
+		let name = reference.name.name
+		guard let owner = reference.owner else {
+			let found = enclosingType().map { search(name, [.method], in: [(path, $0)]) } ?? []
+			return found.isEmpty ? functions(name) : found
+		}
+		let classes = lookup(classNames(owner))
+		switch reference.kind {
+		case .method: return search(name, [.method], in: classes)
+		case .property: return search(name, [.property], in: classes)
+		case .constant:
+			let found = search(name, [.classConstant, .enumCase], in: classes)
+			// `@see Foo::bar` without brackets.
+			return found.isEmpty ? search(name, [.method], in: classes) : found
+		}
 	}
 
 	/// Templates and aliases the comments of the file declare. One with the name of a class hides it.

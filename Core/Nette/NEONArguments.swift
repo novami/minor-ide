@@ -127,6 +127,23 @@ nonisolated struct NEONTree {
 	}
 }
 
+/// The other NEON files of the project, where a service may be defined. Read when first asked for.
+nonisolated final class NEONServices {
+	private let files: [String]
+	private let read: (String) -> [UInt8]?
+	private lazy var trees: [(path: String, tree: NEONTree)] = files.compactMap { file in
+		guard let source = read(file), PHPUsages.contains(source, Array("services".utf8)) else { return nil }
+		return (file, NEONTree(source: source))
+	}
+
+	init(files: [String], read: @escaping (String) -> [UInt8]?) {
+		self.files = files.filter(PHPReading.isNEON).sorted()
+		self.read = read
+	}
+
+	func trees(besides path: String) -> [(path: String, tree: NEONTree)] { trees.filter { $0.path != path } }
+}
+
 /// What the named arguments of a NEON file belong to: `App\Mailer(from: …)`, `setup: [send(to: …)]`, `arguments: [from: …]`.
 nonisolated struct NEONArguments {
 	/// What is called, as far as the file tells.
@@ -153,10 +170,16 @@ nonisolated struct NEONArguments {
 
 	private let tree: NEONTree
 	private var finder: PHPDefinition
+	private let services: NEONServices
 
-	init(source: [UInt8], path: String, index: PHPIndex, read: @escaping (String) -> [UInt8]?) {
-		tree = NEONTree(source: source)
-		finder = PHPDefinition(index: index, path: path, unsaved: read, tree: PHPParser.parse([]))
+	init(source: [UInt8], path: String, index: PHPIndex, services: NEONServices, read: @escaping (String) -> [UInt8]?) {
+		self.init(tree: NEONTree(source: source), finder: PHPDefinition(index: index, path: path, unsaved: read, tree: PHPParser.parse([])), services: services)
+	}
+
+	private init(tree: NEONTree, finder: PHPDefinition, services: NEONServices) {
+		self.tree = tree
+		self.finder = finder
+		self.services = services
 	}
 
 	/// The arguments named `name`.
@@ -207,7 +230,12 @@ nonisolated struct NEONArguments {
 		guard let token = tree.nodes[node].value, let written = tree.text(token) else { return .unknown(nil) }
 		let parts = written.components(separatedBy: "::")
 		guard parts.count <= 2, let first = parts.first, let last = parts.last else { return .unknown(nil) }
-		if tree.nodes[node].isChained { return .unknown(last) }
+		if tree.nodes[node].isChained {
+			// Called on what the one before gives.
+			let siblings = tree.nodes[tree.nodes[node].parent].children
+			guard depth <= Self.maxServices, let at = siblings.firstIndex(of: node), at > 0 else { return .unknown(last) }
+			return result(of: callee(siblings[at - 1], depth: depth + 1)).map { .method(last, of: $0) } ?? .unknown(last)
+		}
 		if parts.count == 2 {
 			if first.isEmpty { return .function(PHPNameScope.plain(last)) }
 			let owner = first == "@self" || first == "self" ? service(around: node).flatMap { type(of: $0, depth: depth) } : named(first, depth: depth)
@@ -246,15 +274,41 @@ nonisolated struct NEONArguments {
 			if let typed = tree.nodes[service].children.first(where: { key(of: $0) == "type" }), let written = tree.text(tree.nodes[typed].value) {
 				return named(written, depth: depth)
 			}
-			guard tree.nodes[service].children.contains(where: { key(of: $0).map(Self.creators.contains) == true && tree.nodes[$0].value != nil }) else { return nil }
+			guard tree.nodes[service].children.contains(where: { key(of: $0).map(Self.creators.contains) == true && tree.nodes[$0].value != nil }) else {
+				// Only changes a service of another file.
+				return section(of: service) == "services" ? key(of: service).flatMap { elsewhere($0, depth: depth) } : nil
+			}
 		} else if let alias = tree.text(tree.nodes[service].value), alias.hasPrefix("@"), !alias.contains("::") {
 			return named(alias, depth: depth)
 		}
-		switch creator(of: service, depth: depth + 1) {
+		return result(of: creator(of: service, depth: depth + 1))
+	}
+
+	private mutating func result(of callee: Callee) -> String? {
+		switch callee {
 		case .create(let type): return type
 		case .method(let name, let type): return returned(by: name, of: type)
 		default: return nil
 		}
+	}
+
+	/// The class of a service of the other files, nil when they do not agree on one.
+	private mutating func elsewhere(_ name: String, depth: Int) -> String? {
+		guard depth < Self.maxServices else { return nil }
+		var found: String?
+		for (path, tree) in services.trees(besides: finder.path) {
+			guard let service = Self.service(name, in: tree) else { continue }
+			var other = NEONArguments(tree: tree, finder: PHPDefinition(index: finder.index, path: path, unsaved: finder.unsaved, tree: finder.tree), services: services)
+			guard let type = other.type(of: service, depth: depth + 1) else { continue }
+			if let found, found.lowercased() != type.lowercased() { return nil }
+			found = type
+		}
+		return found
+	}
+
+	private static func service(_ name: String, in tree: NEONTree) -> Int? {
+		guard let services = tree.nodes[0].children.first(where: { tree.text(tree.nodes[$0].key) == "services" }) else { return nil }
+		return tree.nodes[services].children.first { tree.text(tree.nodes[$0].key) == name }
 	}
 
 	/// The service the node is written in.
@@ -267,12 +321,11 @@ nonisolated struct NEONArguments {
 		return nil
 	}
 
-	/// The class of `App\Mailer`, `@App\Mailer` or of the service `@mailer` of this file.
+	/// The class of `App\Mailer`, `@App\Mailer` or of the service `@mailer`.
 	private mutating func named(_ written: String, depth: Int) -> String? {
 		guard written.hasPrefix("@"), !written.contains("\\") else { return PHPNameScope.plain(written.hasPrefix("@") ? String(written.dropFirst()) : written) }
 		let name = String(written.dropFirst())
-		guard let services = tree.nodes[0].children.first(where: { key(of: $0) == "services" }),
-		      let service = tree.nodes[services].children.first(where: { key(of: $0) == name }) else { return nil }
+		guard let service = Self.service(name, in: tree) else { return elsewhere(name, depth: depth) }
 		return type(of: service, depth: depth + 1)
 	}
 

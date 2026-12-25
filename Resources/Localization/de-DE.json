@@ -1404,7 +1404,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "PHP-Dateien markieren Variablen ohne Wert oder mit einem Wert nur in einigen vorherigen Zweigen.\nAuch unbekannte Konstanten und Enum-Werte sowie Werte eines falschen Typs werden markiert.\nAuf Aufrufe veralteter Funktionen und Methoden wird hingewiesen.\nDas Umbenennen eines PHP-Parameters ändert auch seine benannten Argumente in der NEON-Konfiguration.\nAufrufe von Callbacks zeigen die Parameter, die ein Doc-Kommentar beschreibt.",
+		"notes": "PHP-Dateien markieren Variablen ohne Wert oder mit einem Wert nur in einigen vorherigen Zweigen.\nAuch unbekannte Konstanten und Enum-Werte sowie Werte eines falschen Typs werden markiert.\nAuf Aufrufe veralteter Funktionen und Methoden wird hingewiesen.\nDas Umbenennen eines PHP-Parameters ändert ihn auch in Eltern- und Kindklassen und in der NEON-Konfiguration.\nDas Umbenennen in PHP ändert auch Verweise in Kommentaren wie @see Foo::bar().\nAufrufe von Callbacks zeigen die Parameter, die ein Doc-Kommentar beschreibt.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",

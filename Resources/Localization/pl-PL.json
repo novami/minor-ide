@@ -1482,7 +1482,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "PHP oznacza zmienne bez wartości lub mające ją tylko w niektórych wcześniejszych gałęziach.\nOznacza też nieznane stałe i wartości wyliczeń oraz wartości niewłaściwego typu.\nWskazuje wywołania przestarzałych funkcji i metod.\nZmiana nazwy parametru PHP obejmuje też jego nazwane argumenty w konfiguracji NEON.\nWywołania callbacków pokazują parametry opisane w komentarzu dokumentacyjnym.",
+		"notes": "PHP oznacza zmienne bez wartości lub mające ją tylko w niektórych wcześniejszych gałęziach.\nOznacza też nieznane stałe i wartości wyliczeń oraz wartości niewłaściwego typu.\nWskazuje wywołania przestarzałych funkcji i metod.\nZmiana nazwy parametru PHP obejmuje też klasy nadrzędne i potomne oraz konfigurację NEON.\nZmiana nazwy w PHP obejmuje też odwołania w komentarzach, np. @see Foo::bar().\nWywołania callbacków pokazują parametry opisane w komentarzu dokumentacyjnym.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
