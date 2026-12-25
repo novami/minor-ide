@@ -65,7 +65,9 @@
 		"unencryptedAddress": "暗号化されていないアドレスは使用できません。httpsまたはsshを使用してください。"
 	},
 	"codeActions": {
+		"actionAddress": "通常のルートではページのアドレスも変わり、古いリンクは機能しなくなります。",
 		"cannotRename": "この要素の名前は変更できません。",
+		"certainPlaces": "変更される箇所 ({count})",
 		"changeCount": {
 			"other": "{count}件の変更"
 		},
@@ -87,12 +89,19 @@
 		"newName": "新しい名前",
 		"noActionsAvailable": "利用できるアクションはありません",
 		"nothingToChange": "変更する項目はありません。",
+		"possibleAddress": "ページのアドレス",
+		"possibleElsewhere": "別のものの可能性",
+		"possiblePlaces": "関連する可能性のある箇所 ({count})",
+		"possibleRunTime": "実行時に生成",
+		"possibleSnippet": "スニペットの ID",
+		"possibleText": "リンク以外のテキスト",
 		"remoteFileUnsupported": "この変更は、このMac上にないファイルを編集します。",
 		"rename": "名前を変更",
 		"renameSymbol": "「{name}」の名前を変更",
 		"reservedName": "PHPではこの名前に特別な意味があります。",
 		"setUpFormatterInfo": "MinorIDEはプロジェクトで「composer require --dev」を実行します。Packagistからフォーマッタをダウンロードし、composer.jsonとcomposer.lockを変更します。",
 		"setUpFormatterMissing": "このプロジェクトには、インストールされていないフォーマッタの設定があります。MinorIDEはプロジェクトで「composer require --dev」を実行します。Packagistからフォーマッタをダウンロードし、composer.jsonとcomposer.lockを変更します。",
+		"showLeftPlaces": "チェックしなかった箇所を後で下部パネルに表示",
 		"templateFoundByName": "Nette はこのテンプレートを名前で探します。presenter またはコンポーネントも同じように変更しないと表示されません。",
 		"typeNewName": "新しい名前を入力してください。",
 		"uncertainPlaces": {

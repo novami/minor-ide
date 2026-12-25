@@ -1,34 +1,76 @@
 import Foundation
 
-/// Renames a block, snippet, filter or file of a Latte template with the places that use it. `plan` checks a new name.
+/// Renames a block, snippet, filter or file of a Latte template, or an action of a presenter, with the places that use it.
+/// `plan` checks a new name.
 nonisolated struct LatteRename: Sendable {
-	enum Kind: Equatable, Sendable { case block, snippet, filter, file }
+	enum Kind: Equatable, Sendable { case block, snippet, filter, file, action }
+
+	/// A place that may mean it too. It changes only when the user says so.
+	struct Possible: Equatable, Sendable {
+		enum Reason: Sendable {
+			/// Something else has the same name.
+			case elsewhere
+			/// Written outside of a link, as in an array with a menu.
+			case text
+			case address
+			/// The ID that a snippet has in the page.
+			case snippet
+			/// Made when the code runs, so there is nothing to change.
+			case runTime
+		}
+
+		let path: String
+		let range: Range<Int32>
+		let reason: Reason
+	}
 
 	struct Plan: Equatable, Sendable {
 		let name: String
 		let edits: [String: [Range<Int32>]]
 		let moves: [String: String]
+		var kind = Kind.block
+
+		/// What stands in place of `old`.
+		func text(replacing old: String, _ reason: Possible.Reason? = nil) -> String {
+			guard kind == .action else { return name }
+			if reason == .address { return LatteRename.address(name) }
+			return old.first?.isUppercase == true ? name.prefix(1).uppercased() + name.dropFirst() : name
+		}
 	}
 
 	let kind: Kind
-	/// The current name, of a file without its folder.
+	/// The current name as shown, of a file without its folder.
 	let name: String
-	fileprivate(set) var places: [String: [Range<Int32>]] = [:]
-	/// Places with the same name that may or may not mean it. They stay as they are.
-	fileprivate(set) var uncertain = 0
+	var places: [String: [Range<Int32>]] = [:]
+	private(set) var possible: [Possible] = []
+	/// Other places with the same name that may or may not mean it. They stay as they are.
+	var uncertain = 0
 	/// Whether Nette looks for the file by its name.
 	fileprivate(set) var isConvention = false
-	/// Names that would collide, those of filters in lowercase.
-	fileprivate(set) var taken: Set<String> = []
+	/// Names that would collide, those of filters and actions in lowercase.
+	var taken: Set<String> = []
 	fileprivate(set) var file: String?
 
-	fileprivate init(_ kind: Kind, _ name: String) {
+	/// The action itself, `show` where the name is `renderShow` or `show.latte`.
+	var action = ""
+	/// Its methods, the one asked about first.
+	var methods: [PHPRename] = []
+	/// The templates Nette finds by its name.
+	var templates: [String] = []
+
+	init(_ kind: Kind, _ name: String) {
 		self.kind = kind
 		self.name = name
 	}
 
+	/// The way Nette writes an action or presenter in an address.
+	static func address(_ name: String) -> String {
+		name.enumerated().map { ($0 > 0 && $1.isUppercase ? "-" : "") + $1.lowercased() }.joined()
+	}
+
 	func plan(to newName: String) throws -> Plan {
 		var new = newName
+		if kind == .action { return try plan(action: new) }
 		guard kind == .file, let file else {
 			let word = kind == .filter ? new : new.replacing("-", with: "_")
 			guard PHPRename.isIdentifier(word), kind != .block || !LatteBlocks.reserved.contains(new) else { throw PHPRename.Refusal.invalidName }
@@ -45,9 +87,77 @@ nonisolated struct LatteRename: Sendable {
 		return Plan(name: new, edits: places, moves: [file: target])
 	}
 
-	fileprivate mutating func add(_ range: Range<Int>, in path: String) {
+	/// The action in a new name written as the current one, nil when the name no longer stands for an action.
+	func action(in new: String) -> String? {
+		if let old = LatteNavigation.action(of: name), old == action {
+			return new.hasPrefix(name.prefix("render".count)) ? LatteNavigation.action(of: new).flatMap { new.dropFirst("render".count).first?.isUppercase == true ? $0 : nil } : nil
+		}
+		var new = new
+		if name.hasSuffix(".latte") {
+			// `Product.show.latte`
+			let lead = name.dropLast(action.count + ".latte".count)
+			if new.hasSuffix(".latte") { new.removeLast(".latte".count) }
+			guard new.hasPrefix(lead) else { return nil }
+			new.removeFirst(lead.count)
+		}
+		return new.prefix(1).lowercased() + new.dropFirst()
+	}
+
+	private func plan(action newName: String) throws -> Plan {
+		guard let new = action(in: newName), PHPRename.isIdentifier(new), new != "this" else { throw PHPRename.Refusal.invalidName }
+		if new == action { return Plan(name: new, edits: [:], moves: [:], kind: .action) }
+		if new.lowercased() != action.lowercased(), taken.contains(new.lowercased()) { throw PHPRename.Refusal.taken }
+		let capital = new.prefix(1).uppercased() + new.dropFirst()
+		for method in methods { _ = try method.plan(to: method.name.prefix("render".count) + capital) }
+		let moves = templates.map { ($0, String($0.dropLast(action.count + ".latte".count)) + new + ".latte") }
+		return Plan(name: new, edits: places, moves: Dictionary(uniqueKeysWithValues: moves), kind: .action)
+	}
+
+	mutating func add(_ range: Range<Int>, in path: String) {
 		let range = Int32(range.lowerBound)..<Int32(range.upperBound)
 		if places[path]?.contains(range) != true { places[path, default: []].append(range) }
+	}
+
+	mutating func add(possible range: Range<Int>, in path: String, _ reason: Possible.Reason) {
+		let range = Int32(range.lowerBound)..<Int32(range.upperBound)
+		if !possible.contains(where: { $0.path == path && $0.range.lowerBound == range.lowerBound }) { possible.append(Possible(path: path, range: range, reason: reason)) }
+	}
+
+	/// Leaves out what changes anyway, and puts what cannot change last.
+	mutating func arrangePossible() {
+		possible = possible.filter { place in places[place.path]?.contains { $0.overlaps(place.range) || $0 == place.range } != true }
+			.sorted { ($0.reason == .runTime ? 1 : 0, $0.path, $0.range.lowerBound) < ($1.reason == .runTime ? 1 : 0, $1.path, $1.range.lowerBound) }
+	}
+}
+
+/// Scripts, styles and pages that say names of the application as text.
+nonisolated struct LattePages {
+	static let extensions: Set<String> = ["js", "mjs", "cjs", "ts", "mts", "cts", "jsx", "tsx", "vue", "svelte", "css", "scss", "sass", "less", "html", "htm"]
+	/// A longer line was made by a tool.
+	private static let maxLine = 2000
+
+	var files: [String] = []
+	var read: (String) -> [UInt8]? = { _ in nil }
+
+	/// Whether the bytes around a place belong to a line that someone wrote.
+	static func isWritten(_ place: Range<Int>, in source: [UInt8]) -> Bool {
+		line(around: place, in: source).count <= maxLine
+	}
+
+	static func line(around place: Range<Int>, in source: [UInt8]) -> ArraySlice<UInt8> {
+		let start = source[max(0, place.lowerBound - maxLine)..<place.lowerBound].lastIndex(of: UInt8(ascii: "\n")).map { $0 + 1 } ?? max(0, place.lowerBound - maxLine)
+		let end = source[place.upperBound..<min(source.count, place.upperBound + maxLine)].firstIndex(of: UInt8(ascii: "\n")) ?? min(source.count, place.upperBound + maxLine)
+		return source[start..<end]
+	}
+
+	/// Every place of the bytes, whatever is around.
+	static func places(of needle: [UInt8], in source: [UInt8]) -> [Range<Int>] {
+		var result: [Range<Int>] = [], start = 0
+		while !needle.isEmpty, let found = source[start...].firstRange(of: needle) {
+			result.append(found)
+			start = found.upperBound
+		}
+		return result
 	}
 }
 
@@ -73,7 +183,7 @@ nonisolated final class LatteRenaming {
 		var sites: [Site] = []
 		var parents: [Scope: Set<Scope>] = [:]
 		/// Places whose name is made when the template runs.
-		var dynamic = 0
+		var dynamic: [Range<Int>] = []
 	}
 
 	private static let conditions: Set<String> = ["if", "ifset", "elseif", "elseifset"]
@@ -85,15 +195,21 @@ nonisolated final class LatteRenaming {
 	private var contents: [String: Content] = [:]
 	private var ancestors: [Scope: Set<Scope>] = [:]
 
-	init(owners: LatteOwners) { self.owners = owners }
+	private let pages: LattePages
+
+	init(owners: LatteOwners, pages: LattePages = LattePages()) {
+		self.owners = owners
+		self.pages = pages
+	}
 
 	/// Nil when the place names nothing of a template.
 	func prepare(at offset: Int, source: [UInt8], path: String) throws -> LatteRename? {
+		if let action = try LatteActions(owners: owners, pages: pages).rename(at: offset, source: source, path: path) { return withFiles(action) }
 		if path.hasSuffix(".latte") {
 			if let site = content(of: path).sites.first(where: { $0.range.lowerBound <= offset && offset <= $0.range.upperBound }) { return rename(site) }
 			if let tag = owners.template(path)?.template.tags.first(where: { $0.range.contains(offset) }),
 			   let written = LatteBlocks.inclusion(tag, source)?.file, written.range.lowerBound <= offset, offset <= written.range.upperBound {
-				return navigation.file(written.text, from: path).map(rename(file:))
+				return try navigation.file(written.text, from: path).map(rename(template:))
 			}
 			guard let filter = LatteFilters.name(at: offset, in: source) else { return nil }
 			return try rename(filter: filter)
@@ -104,10 +220,29 @@ nonisolated final class LatteRenaming {
 		   	filter.place.path == path && filter.place.symbol.nameRange.lowerBound <= Int32(offset) && Int32(offset) <= filter.place.symbol.nameRange.upperBound
 		   }) { return try rename(filter: filter.name) }
 		guard path.hasSuffix(".php"), PHPUsages.contains(source, Array(".latte".utf8)) else { return nil }
-		return owners.finder(path)?.template(namedAt: offset, navigation.files).map(rename(file:))
+		return try owners.finder(path)?.template(namedAt: offset, navigation.files).map(rename(template:))
 	}
 
 	// MARK: Files
+
+	/// A template that shows an action changes with it.
+	func rename(template file: String) throws -> LatteRename {
+		if let action = try LatteActions(owners: owners, pages: pages).rename(template: file) { return withFiles(action) }
+		return rename(file: file)
+	}
+
+	/// Adds where the templates of an action are named as files.
+	private func withFiles(_ action: LatteRename) -> LatteRename {
+		var result = action
+		let end = ".latte".utf8.count, count = action.action.utf8.count
+		for template in action.templates {
+			let named = rename(file: template)
+			for (path, ranges) in named.places { for range in ranges { result.add(Int(range.upperBound) - end - count..<Int(range.upperBound) - end, in: path) } }
+			for place in named.possible { result.add(possible: Int(place.range.upperBound) - end - count..<Int(place.range.upperBound) - end, in: place.path, place.reason) }
+		}
+		result.arrangePossible()
+		return result
+	}
 
 	func rename(file: String) -> LatteRename {
 		let name = LatteNavigation.name(file), bytes = Array(name.utf8)
@@ -120,22 +255,23 @@ nonisolated final class LatteRenaming {
 				for tag in owners.template(path)?.template.tags ?? [] where !tag.closing && LatteOwners.inclusions.contains(tag.name) {
 					if let written = LatteBlocks.inclusion(tag, source)?.file {
 						if navigation.file(written.text, from: path) == file { result.add(written.range.upperBound - bytes.count..<written.range.upperBound, in: path) }
-					} else if Self.occurrences(of: bytes, in: source, tag.arguments).first != nil {
-						result.uncertain += 1
+					} else if let place = Self.occurrences(of: bytes, in: source, tag.arguments).first {
+						result.add(possible: place, in: path, .elsewhere)
 					}
 				}
 			} else if path.hasSuffix(".php"), let finder = owners.finder(path) {
 				for node in finder.tree.nodes.indices where [.literal, .interpolatedString].contains(finder.tree.nodes[node].kind) {
 					let token = finder.tree.nodes[node], from = Int(finder.tree.tokens[Int(token.firstToken)].start), to = Int(finder.tree.tokens[Int(token.endToken) - 1].end)
 					guard let place = Self.occurrences(of: bytes, in: source, from..<to).last else { continue }
-					if finder.template(namedAt: place.lowerBound, navigation.files) == file { result.add(place, in: path) } else { result.uncertain += 1 }
+					if finder.template(namedAt: place.lowerBound, navigation.files) == file { result.add(place, in: path) } else { result.add(possible: place, in: path, .elsewhere) }
 				}
 			} else if PHPReading.isNEON(path) {
-				result.uncertain += Self.occurrences(of: bytes, in: source, source.indices).count
+				for place in Self.occurrences(of: bytes, in: source, source.indices) { result.add(possible: place, in: path, .text) }
 			}
 		}
 		// A part that others include may lie beside the templates of actions.
 		result.isConvention = name.hasPrefix("@") || owners.isFoundByName(file) || result.places.isEmpty && !navigation.owners(of: file).isEmpty
+		result.arrangePossible()
 		return result
 	}
 
@@ -205,9 +341,10 @@ nonisolated final class LatteRenaming {
 		for scope in family {
 			for place in same[scope] ?? [] { result.add(place.range, in: place.file) }
 		}
-		result.uncertain += files.reduce(0) { $0 + content(of: $1).dynamic }
+		for file in files { for range in content(of: file).dynamic { result.add(possible: range, in: file, .runTime) } }
 		result.taken = Set(all.filter { other in family.contains { $0 == other.scope || isRelated($0, other.scope) } }.map(\.name))
 		if site.isSnippet { readSnippet(files, same, family, into: &result) } else { readRenders(files, into: &result) }
+		result.arrangePossible()
 		return result
 	}
 
@@ -240,13 +377,42 @@ nonisolated final class LatteRenaming {
 					result.add(Int(place.lowerBound)..<Int(place.upperBound), in: path)
 					used.insert(path)
 				} else {
-					result.uncertain += 1
+					let place = finder.place(of: name, at: value)
+					result.add(possible: Int(place.lowerBound)..<Int(place.upperBound), in: path, .elsewhere)
 				}
 			}
 		}
+		readPages(files, into: &result)
 		// Other templates of the same code may have a snippet of the name.
 		guard !used.isEmpty else { return }
-		for (scope, sites) in same where !family.contains(scope) && !code(scope.path).isDisjoint(with: used) { result.uncertain += sites.count }
+		for (scope, sites) in same where !family.contains(scope) && !code(scope.path).isDisjoint(with: used) {
+			for site in sites { result.add(possible: site.range, in: site.file, .elsewhere) }
+		}
+	}
+
+	/// `snippet--name` of a presenter and `snippet-cart-name` of a component, as scripts and styles find them.
+	private func readPages(_ templates: Set<String>, into result: inout LatteRename) {
+		let owned = templates.flatMap { owners.owners(of: $0).owners.map(\.path) }, name = Array(result.name.utf8), lead = Array("snippet-".utf8)
+		let inPresenter = owned.isEmpty || owned.contains { $0.hasSuffix("Presenter.php") }, inControl = owned.isEmpty || owned.contains { !$0.hasSuffix("Presenter.php") }
+		func isName(_ byte: UInt8) -> Bool { PHPCompletion.isWord(byte) || byte == UInt8(ascii: "-") }
+		for (path, source) in texts() where PHPUsages.contains(source, lead) {
+			for place in LattePages.places(of: lead, in: source) where place.lowerBound == 0 || !isName(source[place.lowerBound - 1]) {
+				guard LattePages.isWritten(place, in: source) else { continue }
+				let end = source[place.upperBound...].firstIndex { !isName($0) } ?? source.count, id = source[place.upperBound..<end]
+				// `'snippet--' + name`
+				if id == [UInt8(ascii: "-")] {
+					if inPresenter { result.add(possible: place.lowerBound..<end, in: path, .runTime) }
+				} else if id.count > name.count, id.suffix(name.count) == name[...], id[id.endIndex - name.count - 1] == UInt8(ascii: "-") {
+					// Between the dashes is the name of the component.
+					if id.count == name.count + 1 ? inPresenter : inControl { result.add(possible: end - name.count..<end, in: path, .snippet) }
+				}
+			}
+		}
+	}
+
+	/// Everything a name can be written in as text.
+	private func texts() -> [(String, [UInt8])] {
+		navigation.files.sorted().compactMap { path in navigation.read(path).map { (path, $0) } } + pages.files.compactMap { path in pages.read(path).map { (path, $0) } }
 	}
 
 	/// The third argument of `renderToString()` names a block.
@@ -264,7 +430,8 @@ nonisolated final class LatteRenaming {
 					let place = finder.place(of: name, at: values[2])
 					result.add(Int(place.lowerBound)..<Int(place.upperBound), in: path)
 				} else {
-					result.uncertain += 1
+					let place = finder.place(of: name, at: values[2])
+					result.add(possible: Int(place.lowerBound)..<Int(place.upperBound), in: path, .elsewhere)
 				}
 			}
 		}
@@ -287,7 +454,7 @@ nonisolated final class LatteRenaming {
 			var words = LatteNavigation.words(source[range])
 			if words.count > 1, !words[0].quoted, words[0].text == "local" { words.removeFirst() }
 			guard let first = words.first, !first.text.hasPrefix("|") else { return }
-			if let name = LatteBlocks.literal(first, before: words.dropFirst().first) { add(name.withoutHash, kind == "snippet", scope) } else { result.dynamic += 1 }
+			if let name = LatteBlocks.literal(first, before: words.dropFirst().first) { add(name.withoutHash, kind == "snippet", scope) } else { result.dynamic.append(range) }
 		}
 		func asked(_ range: Range<Int>, isSet: Bool, _ scope: Scope) {
 			for word in LatteBlocks.asked(in: source, range, isSet: isSet) { add(word, false, scope) }
@@ -302,10 +469,10 @@ nonisolated final class LatteRenaming {
 			} else if let inclusion = LatteBlocks.inclusion(tag, source) {
 				let file = inclusion.file.flatMap { navigation.file($0.text, from: path) }.map { Scope(path: $0) }
 				if let block = inclusion.block {
-					if inclusion.file == nil, !inclusion.isDynamic { add(block, false, around) } else if let file { add(block, false, file) } else { result.dynamic += 1 }
+					if inclusion.file == nil, !inclusion.isDynamic { add(block, false, around) } else if let file { add(block, false, file) } else { result.dynamic.append(tag.arguments) }
 				} else if inclusion.isDynamic, tag.name == "include" {
 					// A variable names a file more often than a block, one that ends as a file does always.
-					if !source[tag.arguments].contains(UInt8(ascii: ".")) { result.dynamic += 1 }
+					if !source[tag.arguments].contains(UInt8(ascii: ".")) { result.dynamic.append(tag.arguments) }
 				} else if inclusion.sharesBlocks, let file {
 					let child = tag.name == "embed" ? Scope(path: path, embed: tag.range.lowerBound) : around
 					result.parents[child, default: []].insert(file)

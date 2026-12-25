@@ -68,7 +68,9 @@
 		"unencryptedAddress": "Les adresses non chiffrées sont refusées. Utilisez https ou ssh."
 	},
 	"codeActions": {
+		"actionAddress": "Avec une route habituelle, l’adresse de la page change aussi et les anciens liens ne fonctionnent plus.",
 		"cannotRename": "Cet élément ne peut pas être renommé.",
+		"certainPlaces": "Sera modifié ({count})",
 		"changeCount": {
 			"one": "{count} modification",
 			"other": "{count} modifications"
@@ -91,12 +93,19 @@
 		"newName": "Nouveau nom",
 		"noActionsAvailable": "Aucune action disponible",
 		"nothingToChange": "Rien à modifier.",
+		"possibleAddress": "adresse de la page",
+		"possibleElsewhere": "peut appartenir à autre chose",
+		"possiblePlaces": "Peut-être aussi ({count})",
+		"possibleRunTime": "créé à l’exécution",
+		"possibleSnippet": "ID du snippet",
+		"possibleText": "texte hors d’un lien",
 		"remoteFileUnsupported": "La modification porte sur un fichier qui ne se trouve pas sur ce Mac.",
 		"rename": "Renommer",
 		"renameSymbol": "Renommer « {name} »",
 		"reservedName": "PHP donne à ce nom un sens particulier.",
 		"setUpFormatterInfo": "MinorIDE exécute « composer require --dev » dans le projet. Le formateur est téléchargé depuis Packagist, composer.json et composer.lock sont modifiés.",
 		"setUpFormatterMissing": "Le projet a une configuration pour un formateur qui n’est pas installé. MinorIDE exécute « composer require --dev » dans le projet. Le formateur est téléchargé depuis Packagist, composer.json et composer.lock sont modifiés.",
+		"showLeftPlaces": "Afficher ensuite les emplacements non cochés dans le panneau inférieur",
 		"templateFoundByName": "Nette trouve ce template par son nom. Sans le même changement dans le presenter ou le composant, il ne s’affichera pas.",
 		"typeNewName": "Saisissez le nouveau nom.",
 		"uncertainPlaces": {

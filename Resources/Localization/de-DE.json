@@ -67,7 +67,9 @@
 		"unencryptedAddress": "Unverschlüsselte Adressen werden nicht akzeptiert. Verwenden Sie https oder ssh."
 	},
 	"codeActions": {
+		"actionAddress": "Bei einer üblichen Route ändert sich auch die Adresse der Seite, und alte Links darauf funktionieren nicht mehr.",
 		"cannotRename": "Dieses Element kann nicht umbenannt werden.",
+		"certainPlaces": "Wird geändert ({count})",
 		"changeCount": {
 			"one": "{count} Änderung",
 			"other": "{count} Änderungen"
@@ -90,12 +92,19 @@
 		"newName": "Neuer Name",
 		"noActionsAvailable": "Keine Aktionen verfügbar",
 		"nothingToChange": "Nichts zu ändern.",
+		"possibleAddress": "Adresse der Seite",
+		"possibleElsewhere": "gehört vielleicht woanders hin",
+		"possiblePlaces": "Vielleicht auch ({count})",
+		"possibleRunTime": "entsteht erst zur Laufzeit",
+		"possibleSnippet": "ID des Snippets",
+		"possibleText": "Text außerhalb eines Links",
 		"remoteFileUnsupported": "Die Änderung bearbeitet eine Datei, die sich nicht auf diesem Mac befindet.",
 		"rename": "Umbenennen",
 		"renameSymbol": "„{name}“ umbenennen",
 		"reservedName": "PHP gibt diesem Namen eine besondere Bedeutung.",
 		"setUpFormatterInfo": "MinorIDE führt im Projekt „composer require --dev“ aus. Das lädt den Formatierer von Packagist und ändert composer.json und composer.lock.",
 		"setUpFormatterMissing": "Das Projekt hat eine Konfiguration für einen Formatierer, der nicht installiert ist. MinorIDE führt im Projekt „composer require --dev“ aus. Das lädt den Formatierer von Packagist und ändert composer.json und composer.lock.",
+		"showLeftPlaces": "Nicht angekreuzte Stellen danach im unteren Bereich zeigen",
 		"templateFoundByName": "Nette findet dieses Template über seinen Namen. Ohne dieselbe Änderung im Presenter oder in der Komponente wird es nicht angezeigt.",
 		"typeNewName": "Geben Sie den neuen Namen ein.",
 		"uncertainPlaces": {

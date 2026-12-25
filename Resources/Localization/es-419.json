@@ -67,7 +67,9 @@
 		"unencryptedAddress": "No se aceptan direcciones sin cifrar. Usa https o ssh."
 	},
 	"codeActions": {
+		"actionAddress": "Con una ruta habitual también cambia la dirección de la página y los enlaces antiguos dejan de funcionar.",
 		"cannotRename": "Este elemento no se puede renombrar.",
+		"certainPlaces": "Se cambiará ({count})",
 		"changeCount": {
 			"one": "{count} cambio",
 			"other": "{count} cambios"
@@ -90,12 +92,19 @@
 		"newName": "Nombre nuevo",
 		"noActionsAvailable": "No hay acciones disponibles",
 		"nothingToChange": "No hay nada que cambiar.",
+		"possibleAddress": "dirección de la página",
+		"possibleElsewhere": "puede pertenecer a otro lugar",
+		"possiblePlaces": "Quizá también ({count})",
+		"possibleRunTime": "se crea al ejecutar",
+		"possibleSnippet": "ID del snippet",
+		"possibleText": "texto fuera de un enlace",
 		"remoteFileUnsupported": "El cambio edita un archivo que no está en este Mac.",
 		"rename": "Renombrar",
 		"renameSymbol": "Renombrar “{name}”",
 		"reservedName": "PHP da a este nombre un significado especial.",
 		"setUpFormatterInfo": "MinorIDE ejecuta “composer require --dev” en el proyecto. Descarga el formateador de Packagist y cambia composer.json y composer.lock.",
 		"setUpFormatterMissing": "El proyecto tiene una configuración para un formateador que no está instalado. MinorIDE ejecuta “composer require --dev” en el proyecto. Descarga el formateador de Packagist y cambia composer.json y composer.lock.",
+		"showLeftPlaces": "Mostrar después los lugares sin marcar en el panel inferior",
 		"templateFoundByName": "Nette encuentra esta plantilla por su nombre. Sin el mismo cambio en el presenter o componente no se mostrará.",
 		"typeNewName": "Escribe el nombre nuevo.",
 		"uncertainPlaces": {

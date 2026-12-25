@@ -53,21 +53,55 @@ nonisolated struct LatteNavigation {
 
 	// MARK: Links
 
-	/// `Module:Presenter:action`, `action`, `signal!` or `this`, relative to the template.
+	/// `Module:Presenter:action`, `action`, `signal!` or `this` as written.
+	struct Link {
+		let modules: [String]
+		/// Nil for the own one.
+		let presenter: String?
+		/// Empty when left out, as in `Product:`.
+		let action: String
+		let isSignal: Bool
+		let isAbsolute: Bool
+		/// Without the marks of a signal and an absolute address.
+		let text: String
+		/// With the mark of a signal.
+		let range: Range<Int>
+		let actionRange: Range<Int>
+
+		/// Nil for what only the running template knows, and for links into components.
+		init?(_ word: Word) {
+			var text = word.text, start = word.start
+			if text.hasPrefix("//") {
+				text.removeFirst(2)
+				start += 2
+			}
+			text = String(text.prefix { $0 != "#" && $0 != "?" })
+			guard !text.isEmpty, !text.contains(where: { "$-{".contains($0) }) else { return nil }
+			range = start..<start + text.utf8.count
+			isSignal = text.hasSuffix("!")
+			if isSignal { text.removeLast() }
+			isAbsolute = text.hasPrefix(":")
+			self.text = text
+			var parts = text.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
+			if isAbsolute { parts.removeFirst() }
+			guard let action = parts.popLast() else { return nil }
+			self.action = action
+			actionRange = start + text.utf8.count - action.utf8.count..<start + text.utf8.count
+			presenter = parts.popLast()
+			modules = parts
+		}
+	}
+
 	private func destination(_ words: [Word], from path: String) -> [Target] {
-		guard var text = words.first?.text else { return [] }
-		if text.hasPrefix("//") { text.removeFirst(2) }
-		text = String(text.prefix { $0 != "#" && $0 != "?" })
-		// Variables, and links into components.
-		guard !text.isEmpty, !text.contains("$"), !text.contains("-") else { return [] }
-		let isSignal = text.hasSuffix("!")
-		if isSignal { text.removeLast() }
-		let absolute = text.hasPrefix(":")
-		var parts = text.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
-		if absolute { parts.removeFirst() }
-		guard var action = parts.popLast() else { return [] }
-		let owners = owners(of: path)
-		if parts.isEmpty {
+		words.first.flatMap(Link.init).map { targets(of: $0, from: path) } ?? []
+	}
+
+	/// Where a link in the file `path` leads.
+	func targets(of link: Link, from path: String) -> [Target] {
+		var action = link.action
+		let isSignal = link.isSignal
+		guard let presenter = link.presenter else {
+			let owners = owners(of: path)
 			if action == "this" {
 				guard let current = owners.first?.action else { return [] }
 				action = current
@@ -78,8 +112,7 @@ nonisolated struct LatteNavigation {
 			}
 		}
 		if action.isEmpty { action = "default" }
-		let presenter = parts.removeLast()
-		return presenters(named: presenter, modules: parts, from: path, absolute: absolute).flatMap { declaration in
+		return presenters(named: presenter, modules: link.modules, from: path, absolute: link.isAbsolute).flatMap { declaration in
 			members(isSignal ? ["handle"] : ["action", "render"], action, of: [declaration],
 			        otherwise: isSignal ? nil : (declaration.path, action))
 		}
@@ -162,42 +195,25 @@ nonisolated struct LatteNavigation {
 	}
 
 	private func broken(_ words: [Word], from path: String) -> PHPInspection? {
-		guard let word = words.first else { return nil }
-		var text = word.text
-		var start = word.start
-		if text.hasPrefix("//") {
-			text.removeFirst(2)
-			start += 2
-		}
-		text = String(text.prefix { $0 != "#" && $0 != "?" })
-		guard !text.isEmpty, !text.contains("$"), !text.contains("-"), !text.contains("{") else { return nil }
-		let isSignal = text.hasSuffix("!")
-		if isSignal { text.removeLast() }
-		let absolute = text.hasPrefix(":")
-		var parts = text.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
-		if absolute { parts.removeFirst() }
-		guard var action = parts.popLast() else { return nil }
-		let range = start..<start + text.utf8.count + (isSignal ? 1 : 0)
-		let prefixes = isSignal ? ["handle"] : ["action", "render"]
-		if parts.isEmpty {
-			guard !action.isEmpty, action != "this" else { return nil }
+		guard let link = words.first.flatMap(Link.init) else { return nil }
+		let isSignal = link.isSignal, prefixes = isSignal ? ["handle"] : ["action", "render"]
+		guard let presenter = link.presenter else {
+			guard !link.action.isEmpty, link.action != "this" else { return nil }
 			// A layout belongs to every presenter, so its links are not judged.
 			let owners = owners(of: path).filter { $0.action != nil || $0.path.hasSuffix("Control.php") }
 			let declarations = owners.flatMap { types(in: $0.path) }
 			// A control has signals only.
 			guard !owners.isEmpty, !declarations.isEmpty,
 			      isSignal || owners.allSatisfy({ $0.path.hasSuffix("Presenter.php") }) else { return nil }
-			return exists(action, prefixes, in: declarations, signal: isSignal) ? nil
-				: PHPInspection(kind: isSignal ? .unknownSignal : .unknownAction, name: text, range: range)
+			return exists(link.action, prefixes, in: declarations, signal: isSignal) ? nil
+				: PHPInspection(kind: isSignal ? .unknownSignal : .unknownAction, name: link.text, range: link.range)
 		}
-		if action.isEmpty { action = "default" }
-		let presenter = parts.removeLast()
-		let found = presenters(named: presenter, modules: parts, from: path, absolute: absolute)
+		let found = presenters(named: presenter, modules: link.modules, from: path, absolute: link.isAbsolute)
 		guard !found.isEmpty else {
-			return PHPInspection(kind: .unknownPresenter, name: (parts + [presenter]).joined(separator: ":"), range: range)
+			return PHPInspection(kind: .unknownPresenter, name: (link.modules + [presenter]).joined(separator: ":"), range: link.range)
 		}
-		return exists(action, prefixes, in: found, signal: isSignal) ? nil
-			: PHPInspection(kind: isSignal ? .unknownSignal : .unknownAction, name: text, range: range)
+		return exists(link.action.isEmpty ? "default" : link.action, prefixes, in: found, signal: isSignal) ? nil
+			: PHPInspection(kind: isSignal ? .unknownSignal : .unknownAction, name: link.text, range: link.range)
 	}
 
 	/// A signal needs its `handle` method, an action its method or at least a template.
@@ -273,7 +289,7 @@ nonisolated struct LatteNavigation {
 	}
 
 	/// `show` for `renderShow` and `actionShow`.
-	private static func action(of method: String) -> String? {
+	static func action(of method: String) -> String? {
 		for prefix in ["render", "action"] where method.hasPrefix(prefix) && method.count > prefix.count {
 			let rest = method.dropFirst(prefix.count)
 			return rest.prefix(1).lowercased() + rest.dropFirst()

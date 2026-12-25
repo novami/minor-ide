@@ -881,6 +881,9 @@ extension AppDelegate {
 					wait { sheet() != nil }
 					sheet()?.type(ProcessInfo.processInfo.environment["MINORIDE_TYPE"] ?? "")
 					wait { sheet()?.isReady == true }
+					for at in (ProcessInfo.processInfo.environment["MINORIDE_TICK"] ?? "").split(separator: ",").compactMap({ Int($0) }) { sheet()?.choosePossible(at) }
+					RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+					print("possible:", sheet()?.possibleForSnapshot.joined(separator: "\n") ?? "")
 					print("rename:", sheet()?.statusText ?? "no sheet", sheet()?.rowsForSnapshot ?? [], sheet()?.remarksText ?? "")
 					if let content = doc.window.attachedSheet?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
 						content.cacheDisplay(in: content.bounds, to: rep)

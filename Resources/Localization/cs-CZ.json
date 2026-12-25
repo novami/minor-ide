@@ -71,7 +71,9 @@
 		"unencryptedAddress": "Nešifrované adresy nejsou povolené. Použijte https nebo ssh."
 	},
 	"codeActions": {
+		"actionAddress": "S běžnou routou se změní i adresa stránky a staré odkazy na ni přestanou fungovat.",
 		"cannotRename": "Tento prvek nejde přejmenovat.",
+		"certainPlaces": "Změní se ({count})",
 		"changeCount": {
 			"few": "{count} změny",
 			"many": "{count} změny",
@@ -96,12 +98,19 @@
 		"newName": "Nový název",
 		"noActionsAvailable": "Žádné akce nejsou k dispozici",
 		"nothingToChange": "Není co změnit.",
+		"possibleAddress": "adresa stránky",
+		"possibleElsewhere": "může patřit jinam",
+		"possiblePlaces": "Možná také ({count})",
+		"possibleRunTime": "vzniká až za běhu",
+		"possibleSnippet": "ID snippetu",
+		"possibleText": "text mimo odkaz",
 		"remoteFileUnsupported": "Změna upravuje soubor, který není na tomto Macu.",
 		"rename": "Přejmenovat",
 		"renameSymbol": "Přejmenovat „{name}“",
 		"reservedName": "Tento název má v PHP zvláštní význam.",
 		"setUpFormatterInfo": "MinorIDE v projektu spustí „composer require --dev“. Stáhne formátovač z Packagistu a změní composer.json a composer.lock.",
 		"setUpFormatterMissing": "Projekt má konfiguraci pro formátovač, který není nainstalovaný. MinorIDE v projektu spustí „composer require --dev“. Stáhne formátovač z Packagistu a změní composer.json a composer.lock.",
+		"showLeftPlaces": "Nezaškrtnutá místa pak ukázat ve spodním panelu",
 		"templateFoundByName": "Nette hledá tuto šablonu podle názvu. Bez stejné změny v presenteru nebo komponentě se nezobrazí.",
 		"typeNewName": "Napište nový název.",
 		"uncertainPlaces": {

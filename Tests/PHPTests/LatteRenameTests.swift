@@ -50,7 +50,7 @@ final class LatteRenameTests: XCTestCase {
 		XCTAssertEqual(result.keys.sorted(), ["Product/edit.latte", "Product/show.latte", "templates/@layout.latte"])
 		XCTAssertEqual(result["templates/@layout.latte"], "{ifset heading}{include heading}{/ifset}{include #content}<div n:ifset=\"heading, block menu\">{include menu}</div>{if hasBlock('heading')}{/if}")
 		XCTAssertEqual(result["Product/show.latte"]?.hasPrefix("{block heading}A{/block heading}{block content}{snippet title}"), true)
-		XCTAssertEqual(rename?.uncertain, 0)
+		XCTAssertEqual(rename?.possible, [])
 		XCTAssertThrowsError(try rename?.plan(to: "content")) { XCTAssertEqual($0 as? PHPRename.Refusal, .taken) }
 		XCTAssertThrowsError(try rename?.plan(to: "this")) { XCTAssertEqual($0 as? PHPRename.Refusal, .invalidName) }
 	}
@@ -70,7 +70,7 @@ final class LatteRenameTests: XCTestCase {
 		let rename = try prepare("title}{/snippet", in: "app/templates/Product/show.latte"), result = try changed(rename, to: "list")
 		XCTAssertEqual(result.keys.sorted(), ["Product/show.latte", "presenters/ProductPresenter.php"])
 		XCTAssertEqual(result["presenters/ProductPresenter.php"]?.contains("$this->redrawControl('list'); $this['grid']->redrawControl('title')"), true)
-		XCTAssertEqual(rename?.uncertain, 1)
+		XCTAssertEqual(rename?.possible.map(\.reason), [.elsewhere])
 	}
 
 	func testFilter() throws {
@@ -101,7 +101,7 @@ final class LatteRenameTests: XCTestCase {
 			XCTAssertEqual(result["app/Setup.php"]?.contains("'/templates/Product/line.latte'"), true)
 			XCTAssertEqual(try rename?.plan(to: "line").moves, ["app/templates/Product/row.latte": "app/templates/Product/line.latte"])
 			// The one made at run time, the one with a variable and the one in NEON.
-			XCTAssertEqual(rename?.uncertain, 3)
+			XCTAssertEqual(rename?.possible.count, 3)
 			XCTAssertThrowsError(try rename?.plan(to: "box.latte")) { XCTAssertEqual($0 as? PHPRename.Refusal, .taken) }
 			XCTAssertThrowsError(try rename?.plan(to: "../box")) { XCTAssertEqual($0 as? PHPRename.Refusal, .invalidName) }
 		}
