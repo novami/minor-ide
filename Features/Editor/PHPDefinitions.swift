@@ -590,6 +590,8 @@ nonisolated private struct PHPQuery: Sendable {
 		guard path.hasSuffix(".latte") else {
 			return PHPDefinition.find(at: offset, source: rope.allBytes, path: path, index: index, database: database) { open[$0]?.allBytes }
 		}
+		let filters = LatteFilters(owners: owners(rope)).definitions(at: offset, source: rope.allBytes)
+		if !filters.isEmpty { return filters }
 		return LatteCode.definitions(at: offset, template: rope.allBytes, path: path, index: index, database: database, given: given(at: offset, in: rope)) {
 			open[$0]?.allBytes
 		}
@@ -610,11 +612,15 @@ nonisolated private struct PHPQuery: Sendable {
 		return PHPDefinition.schemaName(at: offset, source: rope.allBytes, path: path, index: index, database: database, dialect: dialect) { open[$0]?.allBytes }
 	}
 
-	/// The links, forms and fields of the template `rope` that lead nowhere.
+	/// The links, forms, fields, files, blocks and filters of the template `rope` that lead nowhere.
 	func brokenLinks(in rope: Rope, files: [String]) -> [PHPInspection] {
 		let navigation = navigation(PHPTexts(self, rope), files: files), source = rope.allBytes
 		let owners = LatteOwners(navigation: navigation) { open[$0]?.allBytes }
 		return navigation.brokenLinks(source: source, path: path) + LatteForms(owners: owners).problems(source: source, path: path)
+			+ LatteFilters(owners: owners).problems(source: source, path: path) { file in
+				// What is made on the way, as in `temp`, may not be there yet.
+				paths.isIgnored(folder: LatteNavigation.folder(file)) || FileManager.default.fileExists(atPath: paths.root.appendingPathComponent(file).path)
+			}
 	}
 
 	private func navigation(_ texts: PHPTexts, files: [String]) -> LatteNavigation {
@@ -804,8 +810,9 @@ nonisolated private struct PHPQuery: Sendable {
 			return PHPCompletion.proposals(at: offset, source: rope.allBytes, path: path, index: index, database: database) { open[$0]?.allBytes }
 		}
 		let owners = owners(rope), source = rope.allBytes
-		if let names = LatteForms(owners: owners).proposals(at: offset, source: source, path: path) { return names }
-		return LatteCode.proposals(at: offset, template: source, path: path, index: index, database: database, given: given(at: offset, in: rope, owners)) {
+		if let names = LatteForms(owners: owners).proposals(at: offset, source: source, path: path) ?? LatteBlocks(navigation: owners.navigation).proposals(at: offset, source: source, path: path) { return names }
+		return LatteCode.proposals(at: offset, template: source, path: path, index: index, database: database, given: given(at: offset, in: rope, owners),
+		                           ownFilters: LatteFilters(owners: owners).proposals) {
 			open[$0]?.allBytes
 		}
 	}
@@ -817,7 +824,7 @@ nonisolated private struct PHPQuery: Sendable {
 	}
 
 	private static func isOwnCode(_ path: String) -> Bool {
-		(path.hasSuffix(".latte") || PHPAutoload.isPHP(path)) && !path.split(separator: "/").contains("vendor")
+		(path.hasSuffix(".latte") || PHPAutoload.isPHP(path) || PHPReading.isNEON(path)) && !path.split(separator: "/").contains("vendor")
 	}
 
 	/// The variables of the template at a place: those from its presenter, and `$form` and `$iterator` where they are.

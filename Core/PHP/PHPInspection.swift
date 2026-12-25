@@ -10,6 +10,8 @@ nonisolated public struct PHPInspection: Equatable, Sendable {
 		case unknownPresenter, unknownAction, unknownSignal
 		/// Its forms and components (`LatteForms.problems`).
 		case unknownComponent, unknownField
+		/// What it includes (`LatteBlocks.problems`) and its filters (`LatteFilters.problems`).
+		case unknownTemplate, unknownBlock, unknownFilter
 		/// What a constructor asks for (`NetteServices.problems`).
 		case missingService, ambiguousService
 	}

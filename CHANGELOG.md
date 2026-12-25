@@ -13,6 +13,9 @@ All notable changes are listed here.
 - Latte templates know the variables that a presenter or control gives them, by `$this->template->product = …`, `$this->getTemplate()->{'product'} = …`, `setParameters()` or a variable with the template, also in `beforeRender()` of its parents and in templates included by others. Completion and descriptions show their types, Jump to Definition goes to where they are given. `{varType}` and `{templateType}` still go first.
 - `$user`, `$presenter`, `$control`, `$form` and `$iterator` have their types in Latte templates too.
 - `{form}`, `{input}`, `{label}`, `{control}` and `n:name` in Latte offer the names of forms, fields and components and lead to where they are made. Forms, components and fields that nothing makes are reported, only where all of the code that builds the form is known.
+- `{include}`, `{embed}`, `{layout}`, `{import}` and `{sandbox}` in Latte offer blocks and templates. Files that do not exist and blocks that no template in reach makes are reported, unless a condition asks for them first.
+- Filters that a project adds to Latte, by `addFilter()` in PHP or NEON, an extension or `#[TemplateFilter]`, are completed, lead to their function and show its description. Filters that nothing adds are reported.
+- Fixed: `n:` attributes of Latte without quotes, as in `n:name=email`, and blocks made by `n:block` were not known.
 - Rows are also known from methods that return only `array`, when all they return is the result of `fetchAll()` of Nette Database or `[]`.
 - Run › Configurations can share a configuration with everyone who works on the project: it is saved in `.minoride/run.json`, which belongs in Git. Values of secret variables are never in it, each user enters them once and they stay in the Keychain.
 - Saving a run configuration, connection or server keeps those in the file that a newer version of the application wrote.

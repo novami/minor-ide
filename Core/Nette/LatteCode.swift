@@ -22,7 +22,7 @@ nonisolated struct LatteCode {
 		let range: Range<Int>
 	}
 
-	private static let filters = """
+	static let filters = """
 	batch breakLines bytes capitalize ceil checkUrl clamp column commas dataStream date escapeUrl explode filter first
 	firstUpper floor group implode indent join last length localDate lower merge noescape nocheck noiterator number
 	padLeft padRight query random repeat replace replaceRE reverse round slice sort spaceless split strip stripHtml
@@ -43,6 +43,8 @@ nonisolated struct LatteCode {
 	/// The arguments of all tags and attributes, and those that hold types.
 	private var arguments: [Range<Int>] = []
 	private var types: [Range<Int>] = []
+	/// The names of filters, where nothing else can be meant.
+	private(set) var filterNames: [Range<Int>] = []
 	/// Of a `{define}` the asked place is not in: what it declares stays inside.
 	private var hidden = false
 	/// Whether the whole template is read, with no place asked about.
@@ -79,7 +81,7 @@ nonisolated struct LatteCode {
 			return Piece(name: known.contains(name) ? name : "", arguments: attribute.value)
 		}
 		let closed = offset.map { place in
-			Self.definitions(of: parsed, end: template.count).filter { !($0.lowerBound <= place && place <= $0.upperBound) }
+			parsed.ranges(of: "define", end: template.count).filter { !($0.lowerBound <= place && place <= $0.upperBound) }
 		} ?? []
 		for piece in pieces.sorted(by: { $0.arguments.lowerBound < $1.arguments.lowerBound }) {
 			hidden = closed.contains { $0.contains(piece.arguments.lowerBound) }
@@ -101,21 +103,6 @@ nonisolated struct LatteCode {
 		let lower = segment.range.lowerBound + start - segment.php
 		guard lower + range.count <= segment.range.upperBound else { return nil }
 		return Int32(lower)..<Int32(lower + range.count)
-	}
-
-	/// From `{define}` to its closing tag.
-	private static func definitions(of template: LatteTemplate, end: Int) -> [Range<Int>] {
-		var result: [Range<Int>] = []
-		var open: [LatteTemplate.Tag] = []
-		for tag in template.tags where tag.closing || !tag.void && LatteTemplate.paired.contains(tag.name) {
-			if !tag.closing {
-				open.append(tag)
-			} else if let last = open.last, tag.name.isEmpty || tag.name == last.name {
-				open.removeLast()
-				if last.name == "define" { result.append(last.range.lowerBound..<tag.range.upperBound) }
-			}
-		}
-		return result + open.filter { $0.name == "define" }.map { $0.range.lowerBound..<end }
 	}
 
 	// MARK: Questions
@@ -184,9 +171,9 @@ nonisolated struct LatteCode {
 	}
 
 	/// Members, variables, filters, and classes and functions written with their namespace,
-	/// as a template takes no `use`.
+	/// as a template takes no `use`. `ownFilters` are those the project adds.
 	static func proposals(at offset: Int, template: [UInt8], path: String, index: PHPIndex, database: PHPDatabase? = nil,
-	                      given: [LatteVariable] = [], unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPProposals {
+	                      given: [LatteVariable] = [], ownFilters: () -> [PHPProposal] = { [] }, unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) -> PHPProposals {
 		guard offset >= 0, offset <= template.count else { return PHPProposals() }
 		let code = typed(template: template, index: index, at: offset, given: given), template = code.template
 		var start = offset
@@ -195,7 +182,8 @@ nonisolated struct LatteCode {
 		if before.last == UInt8(ascii: "|"), !before.elementsEqual("||".utf8),
 		   code.arguments.contains(where: { $0.lowerBound < start && start <= $0.upperBound }),
 		   !code.types.contains(where: { $0.lowerBound < start && start <= $0.upperBound }) {
-			return PHPProposals(items: filters.map {
+			let own = ownFilters()
+			return PHPProposals(items: own + filters.filter { name in !own.contains { $0.label == name } }.map {
 				PHPProposal(label: $0, kind: .function, filterText: $0, insertText: $0)
 			})
 		}
@@ -229,6 +217,7 @@ nonisolated struct LatteCode {
 
 	private mutating func translate(_ piece: Piece, index: PHPIndex) {
 		var arguments = piece.arguments
+		if ["=", "_", "translate", "block", "capture", "include"].contains(piece.name) { filterNames += names(ofFiltersIn: arguments) }
 		switch piece.name {
 		case "=":
 			if template[arguments].first == UInt8(ascii: "=") { arguments = arguments.dropFirst() }
@@ -406,6 +395,19 @@ nonisolated struct LatteCode {
 			}
 			start = filter.upperBound
 		}
+	}
+
+	private func names(ofFiltersIn range: Range<Int>) -> [Range<Int>] {
+		var result: [Range<Int>] = [], start = withoutFilters(range).upperBound
+		while start < range.upperBound {
+			var from = start + 1
+			while from < range.upperBound, template[from].isASCIISpace { from += 1 }
+			var to = from
+			while to < range.upperBound, PHPCompletion.isWord(template[to]) { to += 1 }
+			if to > from { result.append(from..<to) }
+			start = withoutFilters(start + 1..<range.upperBound).upperBound
+		}
+		return result
 	}
 
 	/// The semicolon goes on its own line, so a comment in the template cannot swallow it.

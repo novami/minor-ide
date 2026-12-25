@@ -15,8 +15,6 @@ nonisolated struct LatteNavigation {
 		}
 	}
 
-	private static let maxTemplates = 100
-
 	/// The project's own files, templates and PHP.
 	let files: Set<String>
 	let index: PHPIndex
@@ -32,70 +30,25 @@ nonisolated struct LatteNavigation {
 			return destination(Self.words(source[link.value]), from: path)
 		}
 		guard let tag = template.tags.first(where: { $0.range.contains(offset) }), !tag.closing else { return [] }
-		var words = Self.words(source[tag.arguments])
-		switch tag.name {
-		case "link", "plink", "ifCurrent":
-			return destination(words, from: path)
-		case "layout", "extends", "import", "embed", "sandbox", "include":
-			var isBlock = false
-			if words.first?.text == "block", words.count > 1 {
-				words.removeFirst()
-				isBlock = true
-			}
-			guard let first = words.first, !first.text.hasPrefix("$") else { return [] }
-			// `{include name from 'file.latte'}`
-			if words.count > 2, words[1].text == "from" {
-				guard let file = file(words[2].text, from: path) else { return [] }
-				return offset >= words[2].start ? [Target(file)] : blocks(first.text, in: file, source: nil)
-			}
-			if tag.name == "include" || tag.name == "embed",
-			   isBlock || first.text.hasPrefix("#") || !first.quoted && !first.text.contains(".") && !first.text.contains("/") {
-				return blocks(first.text, in: path, source: source)
-			}
-			return file(first.text, from: path).map { [Target($0)] } ?? []
-		default:
-			return []
+		if ["link", "plink", "ifCurrent"].contains(tag.name) { return destination(Self.words(source[tag.arguments]), from: path) }
+		// What follows the names are values.
+		guard let inclusion = LatteBlocks.inclusion(tag, source), offset <= max(inclusion.block?.range.upperBound ?? 0, inclusion.file?.range.upperBound ?? 0) else { return [] }
+		let file = inclusion.file.flatMap { self.file($0.text, from: path) }
+		guard let block = inclusion.block, inclusion.file.map({ offset < $0.start }) != false else { return file.map { [Target($0)] } ?? [] }
+		if inclusion.file != nil || inclusion.isDynamic {
+			return file.map { LatteBlocks(navigation: self).definitions(of: block.text, in: $0, source: nil) } ?? []
 		}
-	}
-
-	/// The `{block}` or `{define}` called `name`: in the template, then in what it extends or
-	/// imports, then in any template of the project.
-	private func blocks(_ name: String, in path: String, source: [UInt8]?) -> [Target] {
-		let name = String(name.drop { $0 == "#" })
-		var queue = [path], seen: Set<String> = [path], next = 0
-		while next < queue.count, next < Self.maxTemplates {
-			let current = queue[next]
-			next += 1
-			guard let text = current == path ? source ?? read(current) : read(current) else { continue }
-			let template = LatteTemplate(source: text)
-			let found = Self.blocks(name, of: template, in: text).map { Target(current, $0) }
-			if !found.isEmpty { return found }
-			for tag in template.tags where ["layout", "extends", "import"].contains(tag.name) {
-				guard let first = Self.words(text[tag.arguments]).first, let file = file(first.text, from: current),
-				      seen.insert(file).inserted else { continue }
-				queue.append(file)
-			}
-		}
-		return files.filter { $0.hasSuffix(".latte") && !seen.contains($0) }.sorted().flatMap { file -> [Target] in
-			guard let text = read(file), PHPUsages.contains(text, Array(name.utf8)) else { return [] }
-			return Self.blocks(name, of: LatteTemplate(source: text), in: text).map { Target(file, $0) }
-		}
-	}
-
-	private static func blocks(_ name: String, of template: LatteTemplate, in source: [UInt8]) -> [Range<Int>] {
-		template.tags.compactMap { tag in
-			guard !tag.closing, tag.name == "block" || tag.name == "define" else { return nil }
-			var words = words(source[tag.arguments])
-			if words.first?.text == "local" { words.removeFirst() }
-			guard let first = words.first, first.text.drop(while: { $0 == "#" }) == name else { return nil }
-			return first.start..<first.start + first.text.utf8.count
-		}
+		return LatteBlocks(navigation: self).definitions(of: block.text, in: path, source: source)
 	}
 
 	/// A file as written in a template of `path`.
 	func file(_ written: String, from path: String) -> String? {
-		let joined = Self.join(Self.folder(path), written)
-		return joined.flatMap { files.contains($0) ? $0 : nil }
+		place(of: written, from: path).flatMap { files.contains($0) ? $0 : nil }
+	}
+
+	/// Where a file written in a template of `path` would be, nil outside of the project.
+	func place(of written: String, from path: String) -> String? {
+		written.hasPrefix("/") || written.contains(":") ? nil : Self.join(Self.folder(path), written)
 	}
 
 	// MARK: Links
@@ -336,6 +289,8 @@ nonisolated struct LatteNavigation {
 		/// The byte where `text` starts.
 		let start: Int
 		let quoted: Bool
+
+		var range: Range<Int> { start..<start + text.utf8.count }
 	}
 
 	/// The words of tag arguments, up to the first comma.

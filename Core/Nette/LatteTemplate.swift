@@ -16,7 +16,7 @@ nonisolated struct LatteTemplate {
 	struct Attribute: Equatable {
 		/// Without `n:`.
 		let name: String
-		/// Inside the quotes.
+		/// Inside the quotes, if any.
 		let value: Range<Int>
 	}
 
@@ -104,15 +104,32 @@ nonisolated struct LatteTemplate {
 			.map { Problem(code: .unclosed($0.tag.name), range: $0.tag.range) }
 	}
 
-	/// Reads `n:name="…"` and returns where to continue.
+	/// From each tag of the name to its closing one.
+	func ranges(of name: String, end: Int) -> [Range<Int>] {
+		var result: [Range<Int>] = []
+		var open: [Tag] = []
+		for tag in tags where tag.closing || !tag.void && Self.paired.contains(tag.name) {
+			if !tag.closing {
+				open.append(tag)
+			} else if let last = open.last, tag.name.isEmpty || tag.name == last.name {
+				open.removeLast()
+				if last.name == name { result.append(last.range.lowerBound..<tag.range.upperBound) }
+			}
+		}
+		return result + open.filter { $0.name == name }.map { $0.range.lowerBound..<end }
+	}
+
+	/// Reads `n:name="…"` or `n:name=…` and returns where to continue.
 	private mutating func attribute(_ source: [UInt8], at start: Int) -> Int {
 		var i = start + 2
 		while i < source.count, Self.isWord(source[i]) || source[i] == UInt8(ascii: "-") { i += 1 }
 		let name = String(decoding: source[start + 2..<i], as: UTF8.self)
-		guard i + 1 < source.count, source[i] == UInt8(ascii: "="),
-		      source[i + 1] == UInt8(ascii: "\"") || source[i + 1] == UInt8(ascii: "'"),
-		      let end = source[(i + 2)...].firstIndex(of: source[i + 1]) else { return i }
-		let value = i + 2..<end
+		guard i + 1 < source.count, source[i] == UInt8(ascii: "=") else { return i }
+		let quoted = source[i + 1] == UInt8(ascii: "\"") || source[i + 1] == UInt8(ascii: "'")
+		let from = quoted ? i + 2 : i + 1
+		guard let end = quoted ? source[from...].firstIndex(of: source[i + 1])
+			: source[from...].firstIndex(where: { Self.isSpace($0) || "\"'<>".utf8.contains($0) }) ?? source.count else { return i }
+		let value = from..<end
 		attributes.append(Attribute(name: name, value: value))
 		// The element's content is plain text. Skip to its closing tag.
 		if name == "syntax", let element = source[..<start].lastIndex(of: UInt8(ascii: "<")) {
@@ -121,7 +138,7 @@ nonisolated struct LatteTemplate {
 			let closing = "</" + String(decoding: source[element + 1..<last], as: UTF8.self)
 			return Self.find(closing, in: source, from: end) ?? source.count
 		}
-		return end + 1
+		return quoted ? end + 1 : end
 	}
 
 	private static func opensTag(_ source: [UInt8], at i: Int) -> Bool {
