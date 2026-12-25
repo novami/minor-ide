@@ -1,20 +1,27 @@
 import AppKit
 
 /// Language Servers section of the bottom panel (shared by the project's tabs): the state of
-/// gopls, Restart, Install when it is missing, and the server's log.
+/// gopls or the server of TypeScript, Restart, Install when it is missing, and its log. Once both were needed
+/// a control on the left chooses between them.
 @MainActor
 final class LanguageServersPanel {
 	let view = NSView()
-	private let services: LanguageServices
+	private let servers: ProjectLanguageServers
+	private var services: LanguageServices
+	private let choice: NSSegmentedControl
 	private let title = NSTextField(labelWithString: "")
-	private let install = NSButton(title: Strings.menu.installGopls, target: nil, action: nil)
+	private let install = NSButton(title: Strings.languageServers.install, target: nil, action: nil)
 	private let restart = NSButton(title: Strings.languageServers.restart, target: nil, action: nil)
 	private let textView = NSTextView()
 	private let scrollView = NSScrollView()
 	private var pending: [String] = []
 
-	init(services: LanguageServices) {
-		self.services = services
+	init(servers: ProjectLanguageServers) {
+		self.servers = servers
+		services = servers.shown ?? servers.all[0]
+		choice = NSSegmentedControl(labels: servers.all.map(\.kind.name), trackingMode: .selectOne, target: nil, action: nil)
+		choice.controlSize = .small
+		choice.setAccessibilityLabel(Strings.panel.languageServers)
 		title.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		title.textColor = .secondaryLabelColor
 		title.lineBreakMode = .byTruncatingTail
@@ -24,7 +31,7 @@ final class LanguageServersPanel {
 			button.bezelStyle = .push
 			button.target = self
 		}
-		install.action = #selector(installGopls(_:))
+		install.action = #selector(installServer(_:))
 		restart.action = #selector(restartServer(_:))
 
 		textView.isEditable = false
@@ -43,7 +50,7 @@ final class LanguageServersPanel {
 		scrollView.autohidesScrollers = true
 		scrollView.drawsBackground = false
 
-		let header = NSStackView(views: [title, install, restart])
+		let header = NSStackView(views: [choice, title, install, restart])
 		header.spacing = 8
 		header.edgeInsets = NSEdgeInsets(top: 4, left: 10, bottom: 4, right: 10)
 		for v in [header, scrollView] as [NSView] {
@@ -60,11 +67,31 @@ final class LanguageServersPanel {
 			scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 		])
 
-		textView.string = services.log.map { $0 + "\n" }.joined()
-		services.onLog = { [weak self] line in self?.append(line) }
-		services.onUpdate.append { [weak self] in self?.update() }
-		update()
+		choice.target = self
+		choice.action = #selector(chosen(_:))
+		for services in servers.all {
+			services.onLog = { [weak self, weak services] line in
+				if let self, services === self.services { append(line) }
+			}
+			services.onUpdate.append { [weak self, weak services] in
+				guard let self, let services else { return }
+				// Nothing to see of the other one.
+				if services.status != .idle, self.services.status == .idle, self.services.log.isEmpty { show(services) } else { update() }
+			}
+		}
+		show(services)
 	}
+
+	func show(_ services: LanguageServices) {
+		self.services = services
+		choice.selectedSegment = servers.all.firstIndex { $0 === services } ?? 0
+		pending = []
+		textView.string = services.log.map { $0 + "\n" }.joined()
+		update()
+		textView.scrollToEndOfDocument(nil)
+	}
+
+	@objc private func chosen(_ sender: Any?) { show(servers.all[choice.selectedSegment]) }
 
 	/// Log lines arrive in bursts: they are added once per pass of the run loop.
 	private func append(_ line: String) {
@@ -89,14 +116,16 @@ final class LanguageServersPanel {
 
 	private func update() {
 		let status = services.status
-		title.stringValue = "gopls — " + Self.describe(status, progress: services.progress)
-		install.isHidden = status != .missing(goInstalled: true)
+		let used = servers.all.count { $0.status != .idle || !$0.log.isEmpty }
+		choice.isHidden = used < 2
+		title.stringValue = (used < 2 ? services.kind.name + " — " : "") + Self.describe(services)
+		install.isHidden = status != .missing(canInstall: true)
 		switch status {
 		case .server:
 			restart.title = Strings.languageServers.restart
 			restart.isHidden = false
 		case .missing:
-			restart.title = Strings.common.checkAgain // after installing gopls by hand
+			restart.title = Strings.common.checkAgain // after installing it by hand
 			restart.isHidden = false
 		default:
 			restart.isHidden = true
@@ -104,16 +133,17 @@ final class LanguageServersPanel {
 	}
 
 	/// The state in words, for the panel and the status bar tooltip.
-	static func describe(_ status: LanguageServices.Status, progress: ProgressTracker) -> String {
-		switch status {
-		case .idle: Strings.languageServers.startsWithGoFile
-		case .locating: Strings.languageServers.lookingForGopls
+	static func describe(_ services: LanguageServices) -> String {
+		let isGo = services.kind == .go
+		return switch services.status {
+		case .idle: isGo ? Strings.languageServers.startsWithGoFile : Strings.languageServers.startsWithTypeScriptFile
+		case .locating: Strings.languageServers.lookingForServer(name: services.kind.name)
 		case .missing(true): Strings.languageServers.notInstalled
-		case .missing(false): Strings.languageServers.notInstalledNoGo
+		case .missing(false): isGo ? Strings.languageServers.notInstalledNoGo : Strings.languageServers.notInstalledNoNode(version: TypeScriptServer.minimumNode)
 		case .installing: Strings.languageServers.installing
 		case .server(.starting): Strings.languageServers.starting
 		case .server(.restarting(let attempt)): Strings.languageServers.restartingAfterCrash(attempt: attempt)
-		case .server(.running): progress.text ?? Strings.languageServers.running
+		case .server(.running): services.progress.text ?? Strings.languageServers.running
 		case .server(.stopped): Strings.languageServers.stopped
 		case .server(.failed): Strings.languageServers.stoppedAfterCrashes
 		}
@@ -121,21 +151,24 @@ final class LanguageServersPanel {
 
 	@objc private func restartServer(_ sender: Any?) { services.restart() }
 
-	@objc private func installGopls(_ sender: Any?) {
+	@objc private func installServer(_ sender: Any?) {
 		guard let window = view.window else { return }
 		Self.confirmInstall(services, in: window)
 	}
 
-	/// Asks before downloading gopls (it runs `go install` from the internet).
+	/// Asks before downloading the server from the internet.
 	static func confirmInstall(_ services: LanguageServices, in window: NSWindow) {
 		let alert = NSAlert()
-		alert.messageText = Strings.languageServers.installGopls
-		alert.informativeText = Strings.languageServers.installGoplsInfo(command: "go " + Gopls.installArguments.joined(separator: " "))
+		alert.messageText = Strings.languageServers.installServer(name: services.kind.name)
+		alert.informativeText = switch services.kind {
+		case .go: Strings.languageServers.installGoplsInfo(command: "go " + Gopls.installArguments.joined(separator: " "))
+		case .typeScript: Strings.languageServers.installTypeScriptInfo(packages: TypeScriptServer.packages)
+		}
 		alert.addButton(withTitle: Strings.languageServers.install)
 		alert.addButton(withTitle: Strings.common.cancel)
 		alert.beginSheetModal(for: window) { response in
 			guard response == .alertFirstButtonReturn else { return }
-			MainActor.assumeIsolated { services.installGopls() }
+			MainActor.assumeIsolated { services.install() }
 		}
 	}
 }

@@ -27,6 +27,16 @@ final class CompletionTests: XCTestCase {
 		XCTAssertTrue(CompletionList(["items": []]).items.isEmpty && CompletionList([["label": "x"]]).items.count == 1)
 	}
 
+	/// TypeScript replaces the dot too, as it may become `?.`.
+	func testTextForTheRangeOfTheList() {
+		let list = CompletionList([
+			"itemDefaults": ["editRange": ["start": ["line": 0, "character": 1], "end": ["line": 0, "character": 2]]],
+			"items": [["label": "size", "filterText": ".size", "textEditText": "?.size"]],
+		])
+		XCTAssertEqual(list.items.first?.insertText, "?.size")
+		XCTAssertEqual(list.items.first?.range?.start.character, 1)
+	}
+
 	func testFilterIsFuzzyThenSortText() {
 		let list = CompletionList(["items": [
 			["label": "Sprintf", "sortText": "1"], ["label": "Println", "sortText": "3"],

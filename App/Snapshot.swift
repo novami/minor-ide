@@ -733,7 +733,16 @@ extension AppDelegate {
 			}
 			if ProcessInfo.processInfo.environment["MINORIDE_BOTTOM_CHECK"] != nil { documents.last?.shell.checkBottomPanelButton() }
 			if ProcessInfo.processInfo.environment["MINORIDE_LSP_CHECK"] != nil, let doc = documents.last, let project = doc.project, let url = doc.url {
-				project.languageServers.checkForSnapshot(doc.editor, url: url, pane: doc.focusedPane, usages: project.usages)
+				if let kind = LanguageServerKind.allCases.first(where: { $0.languageID(for: url, in: project.url) != nil }),
+				   let services = project.languageServers.all.first(where: { $0.kind == kind }) {
+					if kind == .typeScript {
+						try? project.setTrusted(true) // for this run only
+						services.checkTypeScript(doc)
+						try? project.setTrusted(false)
+					} else {
+						services.checkForSnapshot(doc.editor, url: url, pane: doc.focusedPane, usages: project.usages)
+					}
+				}
 				print("status bar after:", doc.shell.statusBar.summary)
 			}
 			if let query = ProcessInfo.processInfo.environment["MINORIDE_FIND_IN_PROJECT"], let doc = documents.last, let project = doc.project {
@@ -774,7 +783,7 @@ extension AppDelegate {
 			if let section = ProcessInfo.processInfo.environment["MINORIDE_PANEL"], let doc = documents.last, let project = doc.project {
 				NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
 				// Go asks gopls, which only a trusted project starts, as it does Composer. It is trusted for this run only.
-				let isGo = doc.url?.pathExtension == "go"
+				let isGo = ["go", "ts"].contains(doc.url?.pathExtension)
 				let isTrusted = isGo || section == "composer"
 				if isTrusted { try? project.setTrusted(true) }
 				defer { if isTrusted { try? project.setTrusted(false) } }
@@ -793,6 +802,12 @@ extension AppDelegate {
 					while project.composerCheck.isRunning, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
 					RunLoop.main.run(until: Date().addingTimeInterval(1))
 					for row in project.problems.rowsForSnapshot { print("  ", row) }
+				case "servers":
+					// Both servers, for a project with a Go and a TypeScript file next to each other.
+					for file in (try? FileManager.default.contentsOfDirectory(at: project.url, includingPropertiesForKeys: nil)) ?? [] where ["go", "ts"].contains(file.pathExtension) { open(file) }
+					let deadline = Date().addingTimeInterval(20)
+					while project.languageServers.all.contains(where: { $0.status != .server(.running) }), Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+					doc.showLanguageServers()
 				case "outline": doc.showOutline(nil)
 				case "hierarchy":
 					doc.editor.reveal(caret..<caret)

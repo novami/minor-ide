@@ -1,23 +1,33 @@
 import AppKit
 
-/// gopls of one project. It starts when the first Go file of
-/// a trusted project is shown in an editor and runs until the project closes or is restricted.
+/// One language server of a project, gopls or TypeScript. It starts when the first file of its kind in
+/// a trusted project is shown in an editor and runs until the project closes or is restricted, the one of
+/// TypeScript, which takes much memory, only while such a file is shown.
 /// Shown files are opened in the server, edits and saves follow them, FSEvents become watched
 /// file changes. Status and progress go to the status bars, the log to the Language Servers panel.
 @MainActor
 final class LanguageServices {
 	enum Status: Equatable {
-		/// No server needed yet (no Go file shown, or Restricted Mode).
+		/// No server needed yet (no such file shown, or Restricted Mode).
 		case idle
 		case locating
-		/// gopls was not found. `goInstalled` says whether it can be installed with `go install`.
-		case missing(goInstalled: Bool)
+		/// Not found. `canInstall` says whether Go or Node is there to install it.
+		case missing(canInstall: Bool)
 		case installing
 		case server(ServerState)
 	}
 
+	let kind: LanguageServerKind
 	private(set) weak var project: Project?
 	private(set) var status: Status = .idle
+	/// Work in progress, a crash or a missing install.
+	var needsAttention: Bool {
+		switch status {
+		case .idle, .locating, .server(.stopped): false
+		case .server(.running): progress.text != nil
+		default: true
+		}
+	}
 	private(set) var progress = ProgressTracker()
 	/// Log lines, oldest first, at most `logLimit`.
 	private(set) var log: [String] = []
@@ -52,7 +62,8 @@ final class LanguageServices {
 		return f
 	}()
 
-	init(project: Project) {
+	init(_ kind: LanguageServerKind, project: Project) {
+		self.kind = kind
 		self.project = project
 		let center = NotificationCenter.default
 		// URL changes (Save As, rename) reopen the file under its new address.
@@ -88,7 +99,7 @@ final class LanguageServices {
 		}
 	}
 
-	/// Opens shown project files the server handles and closes the rest. Starts gopls when
+	/// Opens shown project files the server handles and closes the rest. Starts the server when
 	/// the first such file shows, stops it in Restricted Mode.
 	func sync() {
 		guard let project, !closed else { return }
@@ -96,7 +107,7 @@ final class LanguageServices {
 		let wanted = FileDocument.all.filter { doc in
 			guard let url = doc.url, project.contains(url) || adopted.contains(url.standardizedFileURL.path),
 			      !doc.text.views.isEmpty else { return false }
-			return Gopls.languageID(forPath: url.path) != nil
+			return kind.languageID(for: url, in: project.url) != nil
 		}
 		for (id, entry) in opened {
 			if let doc = entry.doc, wanted.contains(where: { $0 === doc }), doc.url.map(Self.uri) == entry.uri { continue }
@@ -110,12 +121,13 @@ final class LanguageServices {
 			edits[entry.uri] = nil
 			opened[id] = nil
 		}
+		stopWhenUnused(wanted.isEmpty)
 		guard let server else {
-			if !wanted.isEmpty { locate() }
+			if let url = wanted.first?.url { locate(for: url) }
 			return
 		}
 		for doc in wanted where opened[ObjectIdentifier(doc)] == nil {
-			guard let url = doc.url, let languageID = Gopls.languageID(forPath: url.path) else { continue }
+			guard let url = doc.url, let languageID = kind.languageID(for: url, in: project.url) else { continue }
 			let uri = Self.uri(url)
 			let text = doc.text
 			server.open(uri: uri, languageID: languageID, version: text.version, text: text.rope)
@@ -134,6 +146,25 @@ final class LanguageServices {
 				defer { project.golangci.show(in: doc) }
 				text.setServerDiagnostics(zip(report.diagnostics, report.diagnostics.map { text.rope.range(of: $0.range, encoding: encoding) }).map(Self.diagnostic))
 			}
+		}
+	}
+
+	/// Closing the last file and opening another one soon should not start it over.
+	static var unusedDelay = Duration.seconds(60)
+	private var unused: Task<Void, Never>?
+
+	private func stopWhenUnused(_ isUnused: Bool) {
+		guard isUnused, kind == .typeScript, server != nil else {
+			unused?.cancel()
+			unused = nil
+			return
+		}
+		guard unused == nil else { return }
+		unused = Task { [weak self] in
+			try? await Task.sleep(for: Self.unusedDelay)
+			guard !Task.isCancelled else { return }
+			self?.unused = nil
+			self?.shutDown(log: "no file of it is shown")
 		}
 	}
 
@@ -164,7 +195,8 @@ final class LanguageServices {
 			text.setSemanticTokens(lines)
 			guard EditorView.showsInlayHints, let hints = try? await server.inlayHints(uri: uri, in: rope),
 			      !Task.isCancelled, text.version == version, opened[ObjectIdentifier(doc)]?.uri == uri else { return }
-			text.setInlayHints(hints)
+			// The type of a whole object says little and pushes the code away.
+			text.setInlayHints(kind == .typeScript ? hints.filter { !$0.label.hasSuffix("…") } : hints)
 		}
 	}
 
@@ -191,6 +223,7 @@ final class LanguageServices {
 	// MARK: Diagnostics
 
 	private func received(_ report: PublishedDiagnostics) {
+		let report = kind == .typeScript ? report.filtered(TypeScriptServer.isReported) : report
 		problems[report.uri] = report.diagnostics.isEmpty ? nil : report
 		if let entry = opened.values.first(where: { $0.uri == report.uri }), let doc = entry.doc {
 			// Too old to move to the current text: the server publishes again for the newer one.
@@ -244,7 +277,7 @@ final class LanguageServices {
 		return (server, entry.uri)
 	}
 
-	/// Go symbols of the project matching `query`, from the running server (none without one).
+	/// Symbols of the project matching `query`, from the running server (none without one).
 	func workspaceSymbols(_ query: String) async -> [WorkspaceSymbol] {
 		guard let server, let project, !query.isEmpty else { return [] }
 		let json = try? await server.request("workspace/symbol", ["query": .string(query)])
@@ -263,7 +296,37 @@ final class LanguageServices {
 
 	// MARK: Server
 
-	private func locate() {
+	private enum Found {
+		case program(String, arguments: [String], options: JSONValue, settings: JSONValue, note: String? = nil)
+		case missing(canInstall: Bool, note: String)
+	}
+
+	/// `file` is the first one shown: its TypeScript is the one that runs.
+	private nonisolated static func find(_ kind: LanguageServerKind, for file: URL, in root: URL, _ env: LoginEnvironment, _ environment: [String: String]) -> Found {
+		switch kind {
+		case .go:
+			guard let path = Gopls.locate(which: env.which, environment: environment, home: NSHomeDirectory()) else {
+				return .missing(canInstall: env.which("go") != nil, note: "gopls not found in PATH, $GOBIN, $GOPATH/bin or ~/go/bin")
+			}
+			return .program(path, arguments: [], options: Gopls.initializationOptions, settings: Gopls.settings)
+		case .typeScript:
+			let node = ToolCheck.run("node", arguments: ["--version"], minimum: TypeScriptServer.minimumNode, environment: environment, which: env.which)
+			guard let path = node.path, node.status == .ok else {
+				return .missing(canInstall: false, note: "Node.js \(TypeScriptServer.minimumNode) or newer not found in PATH" + (node.version.map { ", only \($0)" } ?? ""))
+			}
+			let folder = TypeScriptServer.folder(in: AppData.folder)
+			guard let program = TypeScriptServer.program(in: folder) else {
+				let npm = env.which("npm") != nil
+				return .missing(canInstall: npm, note: npm ? "the server is not installed" : "npm not found in PATH")
+			}
+			let library = TypeScriptServer.library(for: file, in: root, installed: folder)
+			return .program(path, arguments: [program.path, "--stdio"], options: TypeScriptServer.initializationOptions(library: library.path), settings: [:],
+			                note: library.skipped.map { "TypeScript \($0) of the project has no tsserver, \(TypeScriptServer.typeScriptVersion) runs instead" }
+			                	?? "TypeScript in \(library.path.path)")
+		}
+	}
+
+	private func locate(for file: URL) {
 		switch status {
 		case .locating, .installing, .missing: return
 		default: break
@@ -271,31 +334,32 @@ final class LanguageServices {
 		setStatus(.locating)
 		let revision = project?.toolchainRevision
 		Task {
-			guard let tools = await project?.toolEnvironment() else { return }
-			let (env, environment) = tools
-			let found = await Task.detached(priority: .userInitiated) {
-				(Gopls.locate(which: env.which, environment: environment, home: NSHomeDirectory()), env.which("go") != nil)
-			}.value
+			guard let tools = await project?.toolEnvironment(), let root = project?.url else { return }
+			let (env, environment) = tools, kind = kind
+			let found = await Task.detached(priority: .userInitiated) { Self.find(kind, for: file, in: root, env, environment) }.value
 			// Another toolchain was chosen meanwhile. `reload` looks again.
 			guard revision == project?.toolchainRevision else { return }
 			guard let project, project.isTrusted, !closed, server == nil else {
 				if status == .locating { setStatus(.idle) }
 				return
 			}
-			guard let path = found.0 else {
-				append("gopls not found in PATH, $GOBIN, $GOPATH/bin or ~/go/bin")
-				setStatus(.missing(goInstalled: found.1))
-				return
+			switch found {
+			case .missing(let canInstall, let note):
+				append(note)
+				setStatus(.missing(canInstall: canInstall))
+			case .program(let path, let arguments, let options, let settings, let note):
+				if let note { append(note) }
+				let command = ServerCommand(executable: URL(fileURLWithPath: path), arguments: arguments, environment: environment, directory: project.url)
+				launch(command, root: project.url, options: options, settings: settings)
+				sync()
 			}
-			launch(path, environment: environment, root: project.url)
-			sync()
 		}
 	}
 
 	/// Events of a stopped server arrive late. Only the current generation's count.
 	private var generation = 0
 
-	private func launch(_ path: String, environment: [String: String], root: URL) {
+	private func launch(_ command: ServerCommand, root: URL, options: JSONValue, settings: JSONValue) {
 		generation += 1
 		let gen = generation
 		var handlers = LanguageServerHandlers()
@@ -333,6 +397,10 @@ final class LanguageServices {
 				return true
 			}
 		}
+		handlers.configuration = { section, uri in
+			guard section == "formattingOptions", let url = URL(string: uri) else { return nil }
+			return await MainActor.run { FileDocument.document(for: url)?.format.options }
+		}
 		handlers.showDocument = { [weak self] url, line in
 			await MainActor.run {
 				guard let self, gen == self.generation else { return false }
@@ -341,7 +409,7 @@ final class LanguageServices {
 					(NSApp.delegate as? AppDelegate)?.open(url.standardizedFileURL, line: line, from: self.project)
 					return true
 				case "http", "https":
-					guard Gopls.mayOpen(url) else {
+					guard self.kind == .go, Gopls.mayOpen(url) else {
 						self.append("refused to open \(url.absoluteString)")
 						return false
 					}
@@ -351,15 +419,13 @@ final class LanguageServices {
 				}
 			}
 		}
-		append("starting \(path)")
-		let server = LanguageServer(command: ServerCommand(executable: URL(fileURLWithPath: path), environment: environment, directory: root),
-		                            root: root, initializationOptions: Gopls.initializationOptions, settings: Gopls.settings,
-		                            handlers: handlers)
+		append("starting " + ([command.executable.path] + command.arguments).joined(separator: " "))
+		let server = LanguageServer(command: command, root: root, initializationOptions: options, settings: settings, handlers: handlers)
 		self.server = server
 		server.start()
 	}
 
-	/// Starts again after crashes or a failed start. Looks for gopls again when it was missing.
+	/// Starts again after crashes or a failed start. Looks for it again when it was missing.
 	func restart() {
 		if let server {
 			append("restart requested")
@@ -377,31 +443,52 @@ final class LanguageServices {
 		sync()
 	}
 
-	/// Runs `go install` of gopls (`Gopls.installArguments`) in the home folder (the user agreed),
-	/// then starts gopls.
-	func installGopls() {
+	/// Downloads the server (the user agreed), then starts it: gopls by `go install`, the one of TypeScript
+	/// by npm into the folder of the application.
+	func install() {
 		guard case .missing(true) = status else { return }
 		setStatus(.installing)
 		Task {
 			guard let tools = await project?.toolEnvironment() else { return }
 			let (env, environment) = tools
-			guard let go = env.which("go") else {
-				setStatus(.missing(goInstalled: false))
-				return
-			}
-			append("go " + Gopls.installArguments.joined(separator: " "))
-			let ok = await Self.run(go, Gopls.installArguments, environment: environment) { [weak owner = self] line in
-				Self.main { owner?.append(line) }
+			let line: @Sendable (String) -> Void = { [weak owner = self] line in Self.main { owner?.append(line) } }
+			let ok: Bool?
+			switch kind {
+			case .go:
+				guard let go = env.which("go") else {
+					ok = nil
+					break
+				}
+				append("go " + Gopls.installArguments.joined(separator: " "))
+				ok = await Self.run(go, Gopls.installArguments, environment: environment, line: line)
+			case .typeScript:
+				guard let npm = env.which("npm") else {
+					ok = nil
+					break
+				}
+				append("npm install " + TypeScriptServer.packages)
+				do {
+					let staging = try TypeScriptServer.prepare(in: AppData.folder)
+					let isDone = await Self.run(npm, TypeScriptServer.installArguments, environment: environment, directory: staging, line: line)
+					let isComplete = await Task.detached { TypeScriptServer.finish(staging, in: AppData.folder) }.value
+					ok = isDone && isComplete
+				} catch {
+					append(error.localizedDescription)
+					ok = false
+				}
 			}
 			guard !closed else { return }
-			append(ok ? "gopls installed" : "go install failed")
+			guard let ok else { return setStatus(.missing(canInstall: false)) }
+			append(kind.name + (ok ? " installed" : " could not be installed"))
 			ToolsModel.shared.refresh()
-			setStatus(ok ? .idle : .missing(goInstalled: true))
+			setStatus(ok ? .idle : .missing(canInstall: true))
 			if ok { sync() }
 		}
 	}
 
 	private func shutDown(log reason: String) {
+		unused?.cancel()
+		unused = nil
 		clearProblems()
 		for entry in opened.values {
 			entry.doc?.text.onTextEdit = nil
@@ -452,8 +539,9 @@ final class LanguageServices {
 		DispatchQueue.main.async { MainActor.assumeIsolated(work) }
 	}
 
-	/// Runs a tool in the home folder. Output lines go to `line`.
+	/// Runs a tool outside of the project, in the home folder unless said. Output lines go to `line`.
 	private static func run(_ path: String, _ arguments: [String], environment: [String: String],
+	                        directory: URL = FileManager.default.homeDirectoryForCurrentUser,
 	                        line: @escaping @Sendable (String) -> Void) async -> Bool {
 		await withCheckedContinuation { continuation in
 			// Not on the cooperative pool: a download takes minutes.
@@ -462,7 +550,7 @@ final class LanguageServices {
 					for text in String(decoding: data, as: UTF8.self).split(separator: "\n") { line(String(text)) }
 				}
 				let result = ToolProcess.run(path, arguments, environment: environment,
-				                             directory: FileManager.default.homeDirectoryForCurrentUser,
+				                             directory: directory,
 				                             timeout: 900, onOutput: report, onError: report)
 				continuation.resume(returning: result?.status == 0)
 			}

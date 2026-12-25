@@ -154,7 +154,7 @@ final class WorkspaceWindow: NSObject {
 		project.refreshSyncCounts()
 		updateSyncBadges()
 		project.testResults.onOutcomeChange.append { [weak self] in self?.updateTestsButton() }
-		project.languageServers.onUpdate.append { [weak self] in self?.statusBar.updateLanguageServer() }
+		for services in project.languageServers.all { services.onUpdate.append { [weak self] in self?.statusBar.updateLanguageServer() } }
 		project.problems.onCounts.append { [weak self] in self?.statusBar.setProblems(errors: $0, warnings: $1) }
 		statusBar.setProblems(errors: project.problems.counts.errors, warnings: project.problems.counts.warnings)
 	}

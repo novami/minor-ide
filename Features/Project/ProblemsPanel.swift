@@ -50,7 +50,7 @@ final class ProblemsPanel: ResultsPanel {
 	init(project: Project) {
 		self.project = project
 		super.init(label: Strings.panel.problems)
-		project.languageServers.onProblems.append { [weak self] in self?.scheduleReload() }
+		for services in project.languageServers.all { services.onProblems.append { [weak self] in self?.scheduleReload() } }
 		for analysis in project.analyses { analysis.onChange.append { [weak self] in self?.scheduleReload() } }
 		observers.append(NotificationCenter.default.addObserver(forName: FileDocument.textDidChange, object: nil, queue: .main) { [weak self] note in
 			guard let doc = note.object as? FileDocument else { return }
@@ -150,9 +150,7 @@ final class ProblemsPanel: ResultsPanel {
 		for tell in onCounts { tell(errors, warnings) }
 		let old = status.stringValue
 		if all.isEmpty {
-			var running = false
-			if case .server(.running) = project.languageServers.status { running = true }
-			if running || project.analyses.contains(where: \.hasReport) || FileDocument.all.contains(where: isChecked) {
+			if project.languageServers.isRunning || project.analyses.contains(where: \.hasReport) || FileDocument.all.contains(where: isChecked) {
 				status.stringValue = Strings.problems.noProblems
 			} else {
 				status.stringValue = Strings.panel.problemsEmpty
@@ -210,7 +208,7 @@ final class ProblemsPanel: ResultsPanel {
 		if let range = problem.range {
 			start = range.lowerBound
 		} else if let lsp = problem.lspRange {
-			start = doc.text.rope.byteOffset(of: lsp.start, encoding: project.languageServers.positionEncoding)
+			start = doc.text.rope.byteOffset(of: lsp.start, encoding: project.languageServers.encoding(ofProblemsIn: problem.file.url))
 		} else {
 			return
 		}

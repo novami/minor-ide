@@ -20,7 +20,7 @@ nonisolated extension LanguageServer {
 	/// A server without range formatting formats the whole file and the edits outside those
 	/// lines are dropped. Nil when the server sends overlapping edits.
 	public func format(uri: String, range: Range<Int>? = nil, in rope: Rope, settings: FormatSettings) async throws -> [(Range<Int>, String)]? {
-		let options: JSONValue = ["tabSize": .number(Double(settings.tabWidth)), "insertSpaces": .bool(settings.indentStyle == .space)]
+		let options = settings.options
 		let lines = range.map { rope.lineSpan(of: $0) }
 		let result: JSONValue
 		if let lines, supportsRangeFormatting {
@@ -47,4 +47,9 @@ nonisolated extension Rope {
 		let endLine = range.isEmpty ? first : line(containing: max(range.lowerBound, range.upperBound - 1))
 		return offset(ofLine: first)..<(endLine + 1 < lineCount ? offset(ofLine: endLine + 1) : byteCount)
 	}
+}
+
+nonisolated extension FormatSettings {
+	/// `FormattingOptions` of the protocol.
+	var options: JSONValue { ["tabSize": .number(Double(tabWidth)), "insertSpaces": .bool(indentStyle == .space)] }
 }

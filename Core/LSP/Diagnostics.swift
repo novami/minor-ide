@@ -62,4 +62,11 @@ nonisolated public struct PublishedDiagnostics: Sendable {
 		version = params["version"]?.doubleValue.map { Int($0) }
 		diagnostics = (params["diagnostics"]?.arrayValue ?? []).compactMap(Diagnostic.init)
 	}
+
+	func filtered(_ isKept: (Diagnostic) -> Bool) -> Self {
+		var result = self
+		result.ranges = ranges.map { zip(diagnostics, $0).filter { isKept($0.0) }.map(\.1) }
+		result.diagnostics = diagnostics.filter(isKept)
+		return result
+	}
 }

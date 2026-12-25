@@ -55,6 +55,8 @@ nonisolated public struct LanguageServerHandlers: Sendable {
 	public var diagnostics: @Sendable (PublishedDiagnostics) -> Void = { _ in }
 	/// `workspace/applyEdit`: the WorkspaceEdit. Returns whether it was applied.
 	public var applyEdit: @Sendable (JSONValue) async -> Bool = { _ in false }
+	/// `workspace/configuration` for a file, nil answers from the settings the server was started with.
+	public var configuration: @Sendable (_ section: String, _ uri: String) async -> JSONValue? = { _, _ in nil }
 	/// `window/showDocument`: a file (with the line to show) or a web page. Returns whether it was shown.
 	public var showDocument: @Sendable (URL, _ line: Int?) async -> Bool = { _, _ in false }
 
@@ -453,12 +455,21 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 			}
 			return .null
 		case "workspace/configuration":
-			return .array((params["items"]?.arrayValue ?? []).map { item in
-				guard let section = item["section"]?.stringValue else { return settings }
+			var answers: [JSONValue] = []
+			for item in params["items"]?.arrayValue ?? [] {
+				guard let section = item["section"]?.stringValue else {
+					answers.append(settings)
+					continue
+				}
+				if let uri = item["scopeUri"]?.stringValue, let own = await handlers.configuration(section, uri) {
+					answers.append(own)
+					continue
+				}
 				var value: JSONValue? = settings
 				for part in section.split(separator: ".") { value = value?[String(part)] }
-				return value ?? .null
-			})
+				answers.append(value ?? .null)
+			}
+			return .array(answers)
 		case "workspace/workspaceFolders":
 			return [["uri": .string(root.absoluteString), "name": .string(root.lastPathComponent)]]
 		case "workspace/applyEdit":
@@ -541,6 +552,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 				"dataSupport": true,
 				"resolveSupport": ["properties": ["edit"]],
 			],
+			"callHierarchy": [:],
 			"rename": ["prepareSupport": true],
 			"formatting": [:],
 			"inlayHint": [:],
