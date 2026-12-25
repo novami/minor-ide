@@ -5,6 +5,7 @@ nonisolated public struct PHPInspection: Equatable, Sendable {
 		case unusedImport, unknownClass, unknownFunction
 		/// See `PHPMemberInspector`.
 		case unknownMethod, unknownProperty, missingArguments, extraArguments, unusedVariable, unusedPrivate
+		case unknownConstant, missingValue, partialValue, wrongArgument, wrongReturn, deprecated
 		/// Links of a Latte template (`LatteNavigation.brokenLinks`).
 		case unknownPresenter, unknownAction, unknownSignal
 		/// What a constructor asks for (`NetteServices.problems`).
@@ -16,15 +17,19 @@ nonisolated public struct PHPInspection: Equatable, Sendable {
 	public let name: String
 	/// Bytes of the name as written.
 	public let range: Range<Int>
-	/// The arguments of a call, and how many it needs or takes at most.
+	/// The arguments of a call, and how many it needs or takes at most. Of a wrong one its position.
 	public var count = 0, limit = 0
-	/// The names of more services.
+	/// The names of more services, or the type of a wrong value.
 	public var detail = ""
+	/// The type a wrong value should have.
+	public var expected = ""
 
 	/// Unknown names need a complete index (the project, its packages and PHP's built-ins),
 	/// so they are reported only with `unknownNames`. `tree` must be free of syntax errors.
 	public static func problems(in tree: PHPSyntaxTree, path: String, index: PHPIndex,
 	                            unknownNames: Bool) -> [PHPInspection] {
+		// Describes other code to editors and never runs.
+		guard !path.hasSuffix(".meta.php") else { return [] }
 		var inspector = PHPInspector(tree: tree, path: path, index: index)
 		inspector.walk()
 		let unknown = unknownNames ? inspector.unknown() : []

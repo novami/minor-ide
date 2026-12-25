@@ -256,7 +256,7 @@
 		},
 		"checks": {
 			"title": "Checks of the code",
-			"p1": "In PHP unknown classes, functions, methods and properties are reported, a wrong number of arguments, variables nobody reads and unused private members. What is not certain is not reported. In Go gopls reports problems, in a project with its configuration golangci-lint too, <b>Code › Analyze Project with golangci-lint</b> checks the whole project. YAML and JSON are checked for their syntax, Compose files, GitHub Actions and composer.json also for keys and values. <b>Run › Composer › Check Packages</b> shows which packages in composer.json have a known vulnerability, a newer version or are no longer maintained."
+			"p1": "In PHP unknown classes, functions, methods and properties are reported, a wrong number of arguments, variables nobody reads and unused private members. So are variables without a value, unknown constants, values of a wrong type and deprecated code. What is not certain is not reported. In Go gopls reports problems, in a project with its configuration golangci-lint too, <b>Code › Analyze Project with golangci-lint</b> checks the whole project. YAML and JSON are checked for their syntax, Compose files, GitHub Actions and composer.json also for keys and values. <b>Run › Composer › Check Packages</b> shows which packages in composer.json have a known vulnerability, a newer version or are no longer maintained."
 		},
 		"types": {
 			"title": "Types and services in PHP",

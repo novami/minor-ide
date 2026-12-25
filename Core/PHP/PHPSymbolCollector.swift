@@ -41,6 +41,7 @@ nonisolated public struct PHPSymbolCollector {
 					var function = symbol(.function, scope.qualified(tree.text(of: name)), name: name, node: index)
 					describe(&function, index, owner: nil)
 					function.arity = arity(of: index)
+					addTypes(to: &function, index)
 					symbols.append(function)
 				}
 			case .constDeclaration:
@@ -85,6 +86,7 @@ nonisolated public struct PHPSymbolCollector {
 		if attributes.contains(where: { child($0, .name).map { PHPDefinition.short(tree.text(of: $0)) } == "AllowDynamicProperties" }) {
 			type.modifiers.insert(.dynamicProperties)
 		}
+		if tree.isDeprecated(index) { type.modifiers.insert(.deprecated) }
 		symbols.append(type)
 	}
 
@@ -125,11 +127,13 @@ nonisolated public struct PHPSymbolCollector {
 				for element in tree.children(of: member, .constElement) {
 					guard let constant = child(element, .name) else { continue }
 					type.members.append(symbol(.classConstant, tree.text(of: constant), name: constant, node: member))
+					if tree.isDeprecated(member) { type.members[type.members.count - 1].modifiers.insert(.deprecated) }
 				}
 			case .enumCase:
 				if let constant = child(member, .name) {
 					var value = symbol(.enumCase, tree.text(of: constant), name: constant, node: member)
 					value.type = PHPType(classes: type.name.isEmpty ? [] : [type.name])
+					if tree.isDeprecated(member) { value.modifiers.insert(.deprecated) }
 					type.members.append(value)
 				}
 			default: break
@@ -165,6 +169,7 @@ nonisolated public struct PHPSymbolCollector {
 		var method = symbol(.method, tree.text(of: name), name: name, node: index)
 		describe(&method, index, owner: type)
 		method.arity = arity(of: index)
+		addTypes(to: &method, index)
 		type.members.append(method)
 		guard method.name.lowercased() == "__construct", let list = child(index, .parameterList) else { return }
 		let promoting: PHPModifiers = [.public, .protected, .private, .readonly, .final, .publicSet, .protectedSet, .privateSet]
@@ -180,6 +185,12 @@ nonisolated public struct PHPSymbolCollector {
 			promoted.type = resolved(tree.writtenType(of: parameter), documented, owner: type)
 			type.members.append(promoted)
 		}
+	}
+
+	private func addTypes(to symbol: inout PHPSymbol, _ index: Int) {
+		symbol.accepts = tree.parameters(of: index)
+		symbol.gives = child(index, .returnType).flatMap { tree.native(of: $0) } ?? []
+		if tree.isDeprecated(index) { symbol.modifiers.insert(.deprecated) }
 	}
 
 	private func arity(of index: Int) -> PHPArity? {

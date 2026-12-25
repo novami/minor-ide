@@ -41,6 +41,8 @@ nonisolated public struct PHPModifiers: OptionSet, Sendable {
 	public static let variadic = Self(rawValue: 1 << 11)
 	/// `#[AllowDynamicProperties]` on a class.
 	public static let dynamicProperties = Self(rawValue: 1 << 12)
+	/// `@deprecated` or `#[Deprecated]` on a declaration.
+	public static let deprecated = Self(rawValue: 1 << 13)
 }
 
 nonisolated public struct PHPNode: Sendable {

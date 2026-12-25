@@ -1482,7 +1482,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Přejmenování parametru v PHP změní i jeho pojmenované argumenty v konfiguraci NEON.\nU volání předaných funkcí se ukazují parametry, které popisuje dokumentační komentář.\nFunguje to pro funkce v parametrech i ve vlastnostech.",
+		"notes": "PHP hlásí proměnné, které nemají hodnotu nebo ji mají jen v některých předchozích větvích.\nHlásí i neznámé konstanty a hodnoty enumů a hodnoty špatného typu.\nUpozorní na volání zastaralých funkcí a metod.\nPřejmenování parametru v PHP změní i jeho pojmenované argumenty v konfiguraci NEON.\nU volání předaných funkcí se ukazují parametry, které popisuje dokumentační komentář.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",
@@ -1563,6 +1563,7 @@
 	},
 	"phpSyntax": {
 		"ambiguousService": "Typ „{name}“ má víc služeb: {services}.",
+		"deprecated": "„{name}“ je zastaralé.",
 		"expected": "Očekává se „{token}“.",
 		"expectedClassName": "Očekává se název třídy.",
 		"expectedDeclaration": "Očekává se deklarace.",
@@ -1576,12 +1577,15 @@
 		"extraArguments": "„{name}“ bere argumentů nejvýš {limit}, předáno {passed}.",
 		"missingArguments": "„{name}“ potřebuje argumentů nejméně {limit}, předáno {passed}.",
 		"missingService": "V kontejneru není služba typu „{name}“.",
+		"missingValue": "Proměnná „{name}“ tady nemá hodnotu.",
+		"partialValue": "Proměnná „{name}“ má hodnotu jen v některých předchozích větvích.",
 		"timeLimit": "Kontrola souboru trvá příliš dlouho. Další chyby se nezobrazí.",
 		"tooDeep": "Kód je příliš hluboce vnořený na kontrolu.",
 		"unknownAction": "Pro odkaz „{name}“ neexistuje akce ani šablona.",
 		"unknownClass": "Neznámá třída „{name}“.",
 		"unknownColumn": "Tabulka „{table}“ nemá sloupec „{name}“.",
 		"unknownColumnAnywhere": "Sloupec „{name}“ nemá žádná tabulka příkazu.",
+		"unknownConstant": "Neznámá konstanta nebo hodnota enumu „{name}“.",
 		"unknownFunction": "Neznámá funkce „{name}“.",
 		"unknownMethod": "Neznámá metoda „{name}“.",
 		"unknownPresenter": "Neznámý presenter „{name}“.",
@@ -1590,7 +1594,9 @@
 		"unknownTable": "Tabulka „{name}“ v připojené databázi není.",
 		"unusedImport": "Nepoužitý import „{name}“.",
 		"unusedPrivate": "Privátní „{name}“ se nikde nepoužívá.",
-		"unusedVariable": "Proměnná „{name}“ se nikde nečte."
+		"unusedVariable": "Proměnná „{name}“ se nikde nečte.",
+		"wrongArgument": "Argument {position} volání „{name}“ má být {expected}, předává se {given}.",
+		"wrongReturn": "„{name}“ má vracet {expected}, vrací {given}."
 	},
 	"phpstan": {
 		"analyzeProject": "Analyzovat projekt PHPStanem",

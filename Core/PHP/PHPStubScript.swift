@@ -79,7 +79,7 @@ nonisolated enum PHPStubScript {
 		foreach ($functions['internal'] as $name) {
 			if (!function_exists($name)) continue;
 			$f = new \ReflectionFunction($name);
-			$add($f->getName(), $function($f, $short($f->getName())) . ' {}');
+			$add($f->getName(), ($f->isDeprecated() ? "#[\\Deprecated]\n" : '') . $function($f, $short($f->getName())) . ' {}');
 		}
 		$done = array();
 		foreach (array_merge(get_declared_interfaces(), get_declared_traits(), get_declared_classes()) as $declared) {
@@ -134,7 +134,7 @@ nonisolated enum PHPStubScript {
 				$abstract = $kind === 'interface' || $m->isAbstract();
 				$s = ($m->isAbstract() && $kind !== 'interface' ? 'abstract ' : '') . ($m->isFinal() ? 'final ' : '')
 					. $visibility($m) . ($m->isStatic() ? ' static ' : ' ');
-				$body[] = $s . $function($m, $m->getName()) . ($abstract ? ';' : ' {}');
+				$body[] = ($m->isDeprecated() ? '#[\\Deprecated] ' : '') . $s . $function($m, $m->getName()) . ($abstract ? ';' : ' {}');
 			}
 			$add($name, $head . " {\n\t" . implode("\n\t", $body) . "\n}");
 		}

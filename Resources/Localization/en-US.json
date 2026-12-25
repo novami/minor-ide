@@ -976,6 +976,7 @@
 	},
 	"phpSyntax": {
 		"ambiguousService": "Several services have the type “{name}”: {services}.",
+		"deprecated": "“{name}” is deprecated.",
 		"expected": "Expected “{token}”.",
 		"expectedClassName": "Expected a class name.",
 		"expectedDeclaration": "Expected a declaration.",
@@ -989,12 +990,15 @@
 		"extraArguments": "“{name}” takes at most {limit} arguments, {passed} given.",
 		"missingArguments": "“{name}” needs at least {limit} arguments, {passed} given.",
 		"missingService": "The container has no service of the type “{name}”.",
+		"missingValue": "The variable “{name}” has no value here.",
+		"partialValue": "The variable “{name}” has a value only in some of the branches before.",
 		"timeLimit": "The file takes too long to check. Later errors are not shown.",
 		"tooDeep": "The code is nested too deeply to check.",
 		"unknownAction": "No action or template for the link “{name}”.",
 		"unknownClass": "Unknown class “{name}”.",
 		"unknownColumn": "The table “{table}” has no column “{name}”.",
 		"unknownColumnAnywhere": "No table of the statement has the column “{name}”.",
+		"unknownConstant": "Unknown constant or case “{name}”.",
 		"unknownFunction": "Unknown function “{name}”.",
 		"unknownMethod": "Unknown method “{name}”.",
 		"unknownPresenter": "Unknown presenter “{name}”.",
@@ -1003,7 +1007,9 @@
 		"unknownTable": "The connected database has no table “{name}”.",
 		"unusedImport": "Unused import “{name}”.",
 		"unusedPrivate": "The private “{name}” is never used.",
-		"unusedVariable": "The variable “{name}” is never read."
+		"unusedVariable": "The variable “{name}” is never read.",
+		"wrongArgument": "Argument {position} of “{name}” takes {expected}, {given} given.",
+		"wrongReturn": "“{name}” should return {expected}, {given} given."
 	},
 	"phpstan": {
 		"analyzeProject": "Analyze Project with PHPStan",
@@ -1566,7 +1572,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "Renaming a PHP parameter also changes its named arguments in NEON configuration.\nCalls of callbacks show the parameters that a doc comment describes.\nThis works for callbacks in parameters and in properties.",
+		"notes": "PHP files mark variables that have no value, or only in some branches before.\nUnknown constants and enum cases, and values of a wrong type are marked too.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter also changes its named arguments in NEON configuration.\nCalls of callbacks show the parameters that a doc comment describes.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",

@@ -1404,7 +1404,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Al cambiar el nombre de un parámetro de PHP también cambian sus argumentos con nombre en la configuración NEON.\nLas llamadas a callbacks muestran los parámetros que describe un comentario de documentación.\nFunciona con callbacks en parámetros y en propiedades.",
+		"notes": "PHP marca las variables sin valor o que solo lo tienen en algunas de las ramas anteriores.\nTambién marca constantes y casos de enum desconocidos y valores de un tipo incorrecto.\nAvisa de las llamadas a funciones y métodos obsoletos.\nAl cambiar el nombre de un parámetro de PHP también cambian sus argumentos con nombre en la configuración NEON.\nLas llamadas a callbacks muestran los parámetros que describe un comentario de documentación.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",
@@ -1483,6 +1483,7 @@
 	},
 	"phpSyntax": {
 		"ambiguousService": "Varios servicios tienen el tipo «{name}»: {services}.",
+		"deprecated": "“{name}” está obsoleto.",
 		"expected": "Se esperaba “{token}”.",
 		"expectedClassName": "Se esperaba un nombre de clase.",
 		"expectedDeclaration": "Se esperaba una declaración.",
@@ -1496,12 +1497,15 @@
 		"extraArguments": "“{name}” acepta como máximo {limit} argumentos, se pasaron {passed}.",
 		"missingArguments": "“{name}” necesita al menos {limit} argumentos, se pasaron {passed}.",
 		"missingService": "El contenedor no tiene ningún servicio del tipo «{name}».",
+		"missingValue": "La variable “{name}” no tiene valor aquí.",
+		"partialValue": "La variable “{name}” solo tiene valor en algunas de las ramas anteriores.",
 		"timeLimit": "Comprobar el archivo tarda demasiado. No se muestran los errores posteriores.",
 		"tooDeep": "El código está demasiado anidado para comprobarlo.",
 		"unknownAction": "No hay acción ni plantilla para el enlace “{name}”.",
 		"unknownClass": "Clase desconocida “{name}”.",
 		"unknownColumn": "La tabla «{table}» no tiene la columna «{name}».",
 		"unknownColumnAnywhere": "Ninguna tabla de la sentencia tiene la columna «{name}».",
+		"unknownConstant": "Constante o caso “{name}” desconocido.",
 		"unknownFunction": "Función desconocida “{name}”.",
 		"unknownMethod": "Método desconocido “{name}”.",
 		"unknownPresenter": "Presenter desconocido “{name}”.",
@@ -1510,7 +1514,9 @@
 		"unknownTable": "La base de datos conectada no tiene la tabla «{name}».",
 		"unusedImport": "Importación sin usar “{name}”.",
 		"unusedPrivate": "“{name}” es privado y nunca se usa.",
-		"unusedVariable": "La variable “{name}” nunca se lee."
+		"unusedVariable": "La variable “{name}” nunca se lee.",
+		"wrongArgument": "El argumento {position} de “{name}” debe ser {expected}, se pasa {given}.",
+		"wrongReturn": "“{name}” debe devolver {expected}, devuelve {given}."
 	},
 	"phpstan": {
 		"analyzeProject": "Analizar el proyecto con PHPStan",

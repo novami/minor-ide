@@ -289,6 +289,12 @@ private extension PHPInspection {
 		case .extraArguments: Strings.phpSyntax.extraArguments(name: name, limit: limit, passed: count)
 		case .unusedVariable: Strings.phpSyntax.unusedVariable(name: name)
 		case .unusedPrivate: Strings.phpSyntax.unusedPrivate(name: name)
+		case .unknownConstant: Strings.phpSyntax.unknownConstant(name: name)
+		case .missingValue: Strings.phpSyntax.missingValue(name: name)
+		case .partialValue: Strings.phpSyntax.partialValue(name: name)
+		case .wrongArgument: Strings.phpSyntax.wrongArgument(position: count, name: name, expected: expected, given: detail)
+		case .wrongReturn: Strings.phpSyntax.wrongReturn(name: name, expected: expected, given: detail)
+		case .deprecated: Strings.phpSyntax.deprecated(name: name)
 		case .unknownPresenter: Strings.phpSyntax.unknownPresenter(name: name)
 		case .unknownAction: Strings.phpSyntax.unknownAction(name: name)
 		case .unknownSignal: Strings.phpSyntax.unknownSignal(name: name)
@@ -298,7 +304,11 @@ private extension PHPInspection {
 		let unused = [.unusedImport, .unusedVariable, .unusedPrivate].contains(kind)
 		// PHPStan's identifiers, so that it does not list the same name twice.
 		let code: String? = switch kind {
-		case .unusedImport, .unusedVariable, .unusedPrivate: nil
+		case .unusedImport, .unusedVariable, .unusedPrivate, .deprecated: nil
+		case .unknownConstant: "classConstant.notFound"
+		case .missingValue, .partialValue: "variable.undefined"
+		case .wrongArgument: "argument.type"
+		case .wrongReturn: "return.type"
 		case .unknownClass: "class.notFound"
 		case .unknownFunction: "function.notFound"
 		case .unknownMethod: "method.notFound"
@@ -306,7 +316,7 @@ private extension PHPInspection {
 		case .missingArguments, .extraArguments: "arguments.count"
 		case .unknownPresenter, .unknownAction, .unknownSignal, .missingService, .ambiguousService: nil
 		}
-		return EditorDiagnostic(range: range, severity: unused ? .information : .warning, message: message,
+		return EditorDiagnostic(range: range, severity: unused || kind == .deprecated ? .information : .warning, message: message,
 		                        source: source, code: code, unnecessary: unused)
 	}
 }
