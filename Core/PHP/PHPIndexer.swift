@@ -99,6 +99,16 @@ nonisolated public final class PHPIndexer: @unchecked Sendable {
 		}
 	}
 
+	/// Gives the scripts, styles and pages of the project itself that someone wrote.
+	func pages(_ body: @escaping @Sendable ([String]) -> Void) {
+		whenIdle { [self] in
+			body(paths.trackedFiles().filter { path in
+				path.lastIndex(of: ".").map { LattePages.extensions.contains(path[path.index(after: $0)...].lowercased()) } == true
+					&& !path.contains(".min.") && !path.hasPrefix(".") && !path.contains("/.") && !isInstalled(path)
+			}.sorted())
+		}
+	}
+
 	/// Gives the PHP files and templates of the project itself, and its Go and SQL files.
 	func filesNamingTables(_ body: @escaping @Sendable (_ code: [String], _ others: [String]) -> Void) {
 		whenIdle { [self] in

@@ -218,7 +218,7 @@ extension Project {
 	func latteRename(of url: URL) -> LocalRename? {
 		guard url.pathExtension == "latte", let indexer = php, paths.relative(url.standardizedFileURL.path) != nil else { return nil }
 		return PHPContext(indexer: indexer, paths: paths, url: url).refactoring { query, _, _, files in
-			query.renameTemplate(files: files)
+			try query.renameTemplate(files: files)
 		} edit: {
 			try $0.edit($1, to: $2)
 		} sheet: {
@@ -515,6 +515,13 @@ private struct PHPContext {
 		}
 	}
 
+	/// Its scripts, styles and pages, which may name actions and snippets.
+	private func pages() async -> [String] {
+		await withCheckedContinuation { done in
+			indexer.pages { done.resume(returning: $0) }
+		}
+	}
+
 	/// A refactoring that asks for one text (a new name, namespace, parameters): `prepare` finds the
 	/// places, `edit` makes the changes for the text, both off the main thread. A refusal comes out as
 	/// an error with its message. `sheet` gives the name shown and the words of the sheet.
@@ -524,7 +531,9 @@ private struct PHPContext {
 		sheet: @escaping @MainActor (Prepared) -> (name: String, style: RenameSheet.Style?)
 	) -> LocalRename {
 		{ offset, rope in
-			let query = query()
+			var asked = query()
+			asked.pages = await pages().filter(paths.resolvesInside)
+			let query = asked
 			// A link out of the project is never written.
 			let files = await referencingFiles().filter(paths.resolvesInside)
 			let prepared = try await Task.detached(priority: .userInitiated) {
@@ -574,10 +583,14 @@ nonisolated private struct PHPTexts {
 		return rope
 	}
 
-	/// The text of a file as the editor would load it (encoding, line endings), so positions fit it. Kept.
+	/// The text of a file as the editor would load it (encoding, line endings), so positions fit it.
+	func loaded(_ file: String) -> Rope? {
+		ropes[file] ?? query.data(of: file).map { Rope(bytes: [UInt8](TextFile.load($0).text.utf8)) }
+	}
+
+	/// The same, kept.
 	mutating func edited(_ file: String) -> Rope? {
-		if let known = ropes[file] { return known }
-		let rope = query.data(of: file).map { Rope(bytes: [UInt8](TextFile.load($0).text.utf8)) }
+		let rope = loaded(file)
 		ropes[file] = rope
 		return rope
 	}
@@ -596,6 +609,7 @@ nonisolated private struct PHPQuery: Sendable {
 	let path: String
 	let open: [String: Rope]
 	var database: PHPDatabase?
+	var pages: [String] = []
 
 	/// Turns a refusal into an error that says its message.
 	static func explaining<T>(_ work: () throws -> T) throws -> T {
@@ -717,45 +731,90 @@ nonisolated private struct PHPQuery: Sendable {
 
 	func rename(at offset: Int, in rope: Rope, files: [String]) throws -> Rename {
 		var texts = PHPTexts(self, rope)
-		let source = rope.allBytes, owners = LatteOwners(navigation: LatteNavigation(files: Set(files + [path]), index: index) { texts.edited($0)?.allBytes }) { open[$0]?.allBytes }
-		if let rename = try LatteRenaming(owners: owners).prepare(at: offset, source: source, path: path) {
-			return Rename(found: .template(rename), texts: texts.kept { rename.places[$0] != nil })
-		}
+		let source = rope.allBytes
+		if let rename = try template(files, &texts, { try $0.prepare(at: offset, source: source, path: path) }) { return rename }
 		let rename = try PHPRename.prepare(at: offset, source: source, path: path, index: index, files: files) {
 			texts.edited($0)?.allBytes
 		}
 		return Rename(found: .code(rename), texts: texts.kept { rename.places[$0] != nil })
 	}
 
-	func renameTemplate(files: [String]) -> Rename {
+	func renameTemplate(files: [String]) throws -> Rename {
 		var texts = PHPTexts(self)
-		let owners = LatteOwners(navigation: LatteNavigation(files: Set(files + [path]), index: index) { texts.edited($0)?.allBytes }) { open[$0]?.allBytes }
-		let rename = LatteRenaming(owners: owners).rename(file: path)
-		return Rename(found: .template(rename), texts: texts.kept { rename.places[$0] != nil })
+		guard let rename = try template(files, &texts, { try $0.rename(template: path) }) else { throw PHPRename.Refusal.unknown }
+		return rename
+	}
+
+	private func template(_ files: [String], _ texts: inout PHPTexts, _ prepare: (LatteRenaming) throws -> LatteRename?) throws -> Rename? {
+		// Read by both, so only one of them keeps what it read.
+		let stored = texts
+		var read = texts
+		let navigation = LatteNavigation(files: Set(files + [path]), index: index) { read.edited($0)?.allBytes }
+		let owners = LatteOwners(navigation: navigation) { open[$0]?.allBytes }
+		guard let rename = try prepare(LatteRenaming(owners: owners, pages: LattePages(files: pages) { stored.loaded($0)?.allBytes })) else { return nil }
+		texts = read
+		var wanted = Set(rename.places.keys).union(rename.possible.map(\.path))
+		for method in rename.methods { wanted.formUnion(method.places.keys) }
+		for file in wanted { _ = texts.edited(file) }
+		return Rename(found: .template(rename), texts: texts.kept(where: wanted.contains))
 	}
 
 	func edit(_ prepared: Rename, to name: String) throws -> WorkspaceEdit {
-		let changed: String, edits: [String: [Range<Int32>]], moved: [String: String], uncertain: Int
-		var remarks: [String] = []
 		switch prepared.found {
-		case .code(let rename):
-			let plan = try rename.plan(to: name)
-			(changed, edits, moved, uncertain) = (plan.name, plan.edits, plan.moves, rename.uncertain)
+		case .code(let rename): try edit(rename, prepared.texts, to: name)
 		case .template(let rename):
-			let plan = try rename.plan(to: name)
-			(changed, edits, moved, uncertain) = (plan.name, plan.edits, plan.moves, rename.uncertain)
-			if rename.isConvention { remarks.append(Strings.codeActions.templateFoundByName) }
-		}
-		let files = edits.sorted { $0.key < $1.key }.compactMap { file, ranges -> WorkspaceEdit.FileEdit? in
-			guard let text = prepared.texts[file] else { return nil }
-			let edits = ranges.sorted { $0.lowerBound < $1.lowerBound }.map {
-				TextEdit(range: text.lspRange(Int($0.lowerBound)..<Int($0.upperBound), encoding: .utf16), newText: changed)
+			// `actionShow` for `renderShow` says nothing about the action.
+			if let method = rename.methods.first, method.name == rename.name, rename.action(in: name) == nil {
+				try edit(method, prepared.texts, to: name)
+			} else {
+				try edit(rename, prepared.texts, to: name)
 			}
-			return .init(uri: url(of: file).absoluteString, version: nil, edits: edits, expected: prepared.name)
 		}
-		remarks = moved.sorted { $0.key < $1.key }.map {
+	}
+
+	private func edit(_ rename: PHPRename, _ texts: [String: Rope], to name: String) throws -> WorkspaceEdit {
+		let plan = try rename.plan(to: name)
+		return edit(plan.edits, plan.moves, texts, uncertain: rename.uncertain, expected: [rename.name.lowercased()]) { _ in plan.name }
+	}
+
+	private func edit(_ rename: LatteRename, _ texts: [String: Rope], to name: String) throws -> WorkspaceEdit {
+		let plan = try rename.plan(to: name)
+		// A link may leave the default action out.
+		let expected: Set<String> = rename.kind == .action ? [rename.action.lowercased(), ""] : [rename.name.lowercased()]
+		var result = edit(plan.edits, plan.moves, texts, uncertain: rename.uncertain, expected: expected) { plan.text(replacing: $0) }
+		if rename.isConvention { result.remarks.append(Strings.codeActions.templateFoundByName) }
+		guard !plan.edits.isEmpty || !plan.moves.isEmpty || !rename.possible.isEmpty else { return result }
+		if rename.kind == .action, plan.name != rename.action { result.remarks.append(Strings.codeActions.actionAddress) }
+		if plan.name == (rename.kind == .action ? rename.action : rename.name) { return result }
+		result.possible = rename.possible.compactMap { place in
+			guard let text = texts[place.path] else { return nil }
+			let range = Int(place.range.lowerBound)..<Int(place.range.upperBound), old = text.string(in: range)
+			let note = switch place.reason {
+			case .elsewhere: Strings.codeActions.possibleElsewhere
+			case .text: Strings.codeActions.possibleText
+			case .address: Strings.codeActions.possibleAddress
+			case .snippet: Strings.codeActions.possibleSnippet
+			case .runTime: Strings.codeActions.possibleRunTime
+			}
+			return .init(url: url(of: place.path), edit: TextEdit(range: text.lspRange(range, encoding: .utf16), newText: place.reason == .runTime ? old : plan.text(replacing: old, place.reason)),
+			             expected: old, note: note, isChangeable: place.reason != .runTime)
+		}
+		return result
+	}
+
+	private func edit(_ edits: [String: [Range<Int32>]], _ moved: [String: String], _ texts: [String: Rope], uncertain: Int, expected: Set<String>,
+	                  _ new: (String) -> String) -> WorkspaceEdit {
+		let files = edits.sorted { $0.key < $1.key }.compactMap { file, ranges -> WorkspaceEdit.FileEdit? in
+			guard let text = texts[file] else { return nil }
+			let edits = ranges.sorted { $0.lowerBound < $1.lowerBound }.map {
+				let range = Int($0.lowerBound)..<Int($0.upperBound)
+				return TextEdit(range: text.lspRange(range, encoding: .utf16), newText: new(text.string(in: range)))
+			}
+			return .init(uri: url(of: file).absoluteString, version: nil, edits: edits, expected: nil, expectedTexts: expected)
+		}
+		var remarks = moved.sorted { $0.key < $1.key }.map {
 			Strings.codeActions.fileRenamed(name: url(of: $0.key).lastPathComponent, newName: url(of: $0.value).lastPathComponent)
-		} + remarks
+		}
 		if uncertain > 0 { remarks.append(Strings.codeActions.uncertainPlaces(count: uncertain)) }
 		let moves = moved.map { WorkspaceEdit.Move(from: url(of: $0.key), to: url(of: $0.value)) }
 		return WorkspaceEdit(files: files, moves: moves, remarks: remarks)

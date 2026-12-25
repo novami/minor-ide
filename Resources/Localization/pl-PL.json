@@ -71,7 +71,9 @@
 		"repositoryAddress": "Adres repozytorium"
 	},
 	"codeActions": {
+		"actionAddress": "Przy zwykłej trasie zmieni się też adres strony, a stare linki do niej przestaną działać.",
 		"cannotRename": "Tego elementu nie można zmienić.",
+		"certainPlaces": "Zmieni się ({count})",
 		"changeCount": {
 			"one": "{count} zmiana",
 			"few": "{count} zmiany",
@@ -96,12 +98,19 @@
 		"newName": "Nowa nazwa",
 		"noActionsAvailable": "Brak dostępnych akcji",
 		"nothingToChange": "Nie ma nic do zmiany.",
+		"possibleAddress": "adres strony",
+		"possibleElsewhere": "może należeć gdzie indziej",
+		"possiblePlaces": "Może również ({count})",
+		"possibleRunTime": "powstaje w czasie działania",
+		"possibleSnippet": "ID snippetu",
+		"possibleText": "tekst poza linkiem",
 		"remoteFileUnsupported": "Zmiana edytuje plik, który nie znajduje się na tym Macu.",
 		"rename": "Zmień nazwę",
 		"renameSymbol": "Zmień nazwę „{name}”",
 		"reservedName": "PHP nadaje tej nazwie specjalne znaczenie.",
 		"setUpFormatterInfo": "MinorIDE uruchamia w projekcie „composer require --dev”. Pobiera formater z Packagist i zmienia composer.json oraz composer.lock.",
 		"setUpFormatterMissing": "Projekt ma konfigurację formatera, który nie jest zainstalowany. MinorIDE uruchamia w projekcie „composer require --dev”. Pobiera formater z Packagist i zmienia composer.json oraz composer.lock.",
+		"showLeftPlaces": "Potem pokaż niezaznaczone miejsca w dolnym panelu",
 		"templateFoundByName": "Nette znajduje ten szablon po nazwie. Bez tej samej zmiany w presenterze lub komponencie nie zostanie wyświetlony.",
 		"typeNewName": "Wpisz nową nazwę.",
 		"uncertainPlaces": {

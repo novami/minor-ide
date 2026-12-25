@@ -25,6 +25,57 @@ nonisolated public struct WorkspaceEdit: Sendable {
 	public var moves: [Move] = []
 	/// What the user should know before applying it.
 	public var remarks: [String] = []
+	/// Places that may belong to the change. The user says which do.
+	public var possible: [Possible] = []
+
+	public struct Possible: Sendable {
+		public let url: URL
+		public let edit: TextEdit
+		/// The text there now.
+		public let expected: String
+		/// Why it is not certain.
+		public let note: String
+		/// Whether there is something to replace at all.
+		public let isChangeable: Bool
+
+		/// Stays the same for another new name.
+		public var key: Key { Key(url: url, start: edit.range.start) }
+
+		public struct Key: Hashable, Sendable {
+			let url: URL
+			let start: Position
+		}
+	}
+
+	/// Where the places that were not chosen are once this edit is made. A name never spans lines, so only what changes before it on its line moves it.
+	public func left(_ places: [Possible]) -> [Location] {
+		places.map { place in
+			let url = place.url.standardizedFileURL, start = place.edit.range.start
+			var shift = 0
+			for other in files.first(where: { $0.url == url })?.edits ?? [] where other.range.start.line == start.line && other.range.end.character <= start.character && other.range != place.edit.range {
+				shift += other.newText.utf16.count - (other.range.end.character - other.range.start.character)
+			}
+			var range = place.edit.range
+			range.start.character += shift
+			if range.end.line == start.line { range.end.character += shift }
+			return Location(uri: (moves.first { $0.from.standardizedFileURL == url }?.to ?? place.url).absoluteString, range: range)
+		}
+	}
+
+	/// The edit with the places the user chose.
+	public func including(_ chosen: [Possible]) -> WorkspaceEdit {
+		var result = self
+		for place in chosen where place.isChangeable {
+			let text = place.expected.lowercased()
+			if let at = result.files.firstIndex(where: { $0.url == place.url.standardizedFileURL }) {
+				result.files[at].edits.append(place.edit)
+				result.files[at].expectedTexts = (result.files[at].expectedTexts ?? Set([result.files[at].expected?.lowercased()].compactMap(\.self))).union([text])
+			} else {
+				result.files.append(FileEdit(uri: place.url.absoluteString, version: nil, edits: [place.edit], expected: nil, expectedTexts: [text]))
+			}
+		}
+		return result
+	}
 
 	public struct Move: Sendable {
 		public var from: URL

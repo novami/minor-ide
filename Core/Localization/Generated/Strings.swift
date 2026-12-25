@@ -111,7 +111,9 @@ nonisolated extension L10n {
 			"unencryptedAddress": "Unencrypted addresses are not accepted. Use https or ssh."
 		},
 		"codeActions": {
+			"actionAddress": "With a usual route the address of the page changes too, and old links to it stop working.",
 			"cannotRename": "This element cannot be renamed.",
+			"certainPlaces": "Will change ({count})",
 			"changeCount": {
 				"one": "{count} change",
 				"other": "{count} changes"
@@ -134,12 +136,19 @@ nonisolated extension L10n {
 			"newName": "New name",
 			"noActionsAvailable": "No Actions Available",
 			"nothingToChange": "Nothing to change.",
+			"possibleAddress": "address of the page",
+			"possibleElsewhere": "may belong elsewhere",
+			"possiblePlaces": "Maybe also ({count})",
+			"possibleRunTime": "made at run time",
+			"possibleSnippet": "ID of the snippet",
+			"possibleText": "text outside a link",
 			"remoteFileUnsupported": "The change edits a file that is not on this Mac.",
 			"rename": "Rename",
 			"renameSymbol": "Rename “{name}”",
 			"reservedName": "PHP gives this name a special meaning.",
 			"setUpFormatterInfo": "MinorIDE runs “composer require --dev” in the project. It downloads the formatter from Packagist and changes composer.json and composer.lock.",
 			"setUpFormatterMissing": "The project has a configuration for a formatter that is not installed. MinorIDE runs “composer require --dev” in the project. It downloads the formatter from Packagist and changes composer.json and composer.lock.",
+			"showLeftPlaces": "Then show the places left unticked in the bottom panel",
 			"templateFoundByName": "Nette finds this template by its name. Without the same change in the presenter or control it will not be shown.",
 			"typeNewName": "Type the new name.",
 			"uncertainPlaces": {
@@ -1825,7 +1834,9 @@ nonisolated public enum Strings {
 		public static var unencryptedAddress: String { L10n.string("clone.unencryptedAddress") }
 	}
 	nonisolated public enum codeActions {
+		public static var actionAddress: String { L10n.string("codeActions.actionAddress") }
 		public static var cannotRename: String { L10n.string("codeActions.cannotRename") }
+		public static func certainPlaces(count: some CustomStringConvertible) -> String { L10n.string("codeActions.certainPlaces", ["count": .text(String(describing: count))]) }
 		public static func changeCount(count: Int) -> String { L10n.string("codeActions.changeCount", count: count) }
 		public static func createConfiguration(name: some CustomStringConvertible) -> String { L10n.string("codeActions.createConfiguration", ["name": .text(String(describing: name))]) }
 		public static var declaredOutsideProject: String { L10n.string("codeActions.declaredOutsideProject") }
@@ -1845,12 +1856,19 @@ nonisolated public enum Strings {
 		public static var newName: String { L10n.string("codeActions.newName") }
 		public static var noActionsAvailable: String { L10n.string("codeActions.noActionsAvailable") }
 		public static var nothingToChange: String { L10n.string("codeActions.nothingToChange") }
+		public static var possibleAddress: String { L10n.string("codeActions.possibleAddress") }
+		public static var possibleElsewhere: String { L10n.string("codeActions.possibleElsewhere") }
+		public static func possiblePlaces(count: some CustomStringConvertible) -> String { L10n.string("codeActions.possiblePlaces", ["count": .text(String(describing: count))]) }
+		public static var possibleRunTime: String { L10n.string("codeActions.possibleRunTime") }
+		public static var possibleSnippet: String { L10n.string("codeActions.possibleSnippet") }
+		public static var possibleText: String { L10n.string("codeActions.possibleText") }
 		public static var remoteFileUnsupported: String { L10n.string("codeActions.remoteFileUnsupported") }
 		public static var rename: String { L10n.string("codeActions.rename") }
 		public static func renameSymbol(name: some CustomStringConvertible) -> String { L10n.string("codeActions.renameSymbol", ["name": .text(String(describing: name))]) }
 		public static var reservedName: String { L10n.string("codeActions.reservedName") }
 		public static var setUpFormatterInfo: String { L10n.string("codeActions.setUpFormatterInfo") }
 		public static var setUpFormatterMissing: String { L10n.string("codeActions.setUpFormatterMissing") }
+		public static var showLeftPlaces: String { L10n.string("codeActions.showLeftPlaces") }
 		public static var templateFoundByName: String { L10n.string("codeActions.templateFoundByName") }
 		public static var typeNewName: String { L10n.string("codeActions.typeNewName") }
 		public static func uncertainPlaces(count: Int) -> String { L10n.string("codeActions.uncertainPlaces", count: count) }
