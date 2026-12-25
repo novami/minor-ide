@@ -1566,7 +1566,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "Tests run and debug from an arrow beside the code, one by one or only the failed ones.\nPHP is checked for unknown methods, wrong arguments and unused code, calls show their parameters as you write them, and renaming also changes doc comments and named arguments.\nSQL inside PHP and Go strings is colored, completed and can be run.\nNette services are listed, Composer packages are checked for known vulnerabilities and newer versions.\nPull requests of GitHub and worktrees are in the Git menu.\nRedis joins the databases, tables are drawn as a diagram, and databases in Docker containers connect without a published port.",
+		"notes": "Renaming a PHP parameter also changes its named arguments in NEON configuration.\nCalls of callbacks show the parameters that a doc comment describes.\nThis works for callbacks in parameters and in properties.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",

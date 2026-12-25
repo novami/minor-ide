@@ -4,6 +4,9 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Renaming a parameter in PHP also changes its named arguments in NEON files: in services, `arguments`, `setup` and decorators. Places that do not tell which class they mean are counted and left alone, as are generated factories with a parameter of the same name.
+- Between the brackets of a call through a parameter or property, PHP files show the parameters that a doc comment describes, as in `@param callable(int $id): string $run`. Properties also show those of a function assigned to them in the same class.
+
 ## 0.18.0 - 2026-12-25
 
 - An arrow in the gutter marks each test of Go, PHPUnit and Nette Tester, a click runs or debugs it. Run › Run Test at Cursor runs the one around the cursor, Run Failed Tests Again only those that failed.
