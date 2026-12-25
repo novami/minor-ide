@@ -37,6 +37,24 @@ final class CompletionTests: XCTestCase {
 		XCTAssertEqual(list.items.first?.range?.start.character, 1)
 	}
 
+	/// `v-i` means `v-if`, though the word being typed is only `i`.
+	func testFilterTakesWhatIsReplacedBeforeTheWord() {
+		let range: JSONValue = ["start": ["line": 0, "character": 3], "end": ["line": 0, "character": 6]]
+		let list = CompletionList([["label": "id", "textEdit": ["range": range, "newText": "id"]], ["label": "v-if", "textEdit": ["range": range, "newText": "v-if"]], ["label": "import"]])
+		XCTAssertEqual(list.filtered(by: "i") { _ in "v-" }.first, 1)
+		XCTAssertEqual(list.filtered(by: "") { _ in "v-" }.first, 1)
+		XCTAssertEqual(list.filtered(by: "i").count, 3)
+	}
+
+	func testFormattingOptions() {
+		XCTAssertEqual(FormatSettings().options["tabSize"]?.doubleValue, 4)
+		var settings = FormatSettings()
+		(settings.indentStyle, settings.indentSize, settings.tabWidth) = (.space, 2, 4)
+		XCTAssertEqual(settings.options["tabSize"]?.doubleValue, 2)
+		settings.indentStyle = .tab
+		XCTAssertEqual(settings.options["tabSize"]?.doubleValue, 4)
+	}
+
 	func testFilterIsFuzzyThenSortText() {
 		let list = CompletionList(["items": [
 			["label": "Sprintf", "sortText": "1"], ["label": "Println", "sortText": "3"],

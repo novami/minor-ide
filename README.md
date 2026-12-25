@@ -20,7 +20,7 @@ A native IDE for PHP and Go on macOS, written in Swift. In active development, s
 - Markdown preview, history of the clipboard, scratch files outside of projects
 - YAML and JSON checked as they are written, Compose files, GitHub workflows and actions and `composer.json` also by schema, other files by the JSON Schema they name in the project
 - Go: gopls integration (completion, navigation, type and call hierarchy, hover, diagnostics, rename, formatting)
-- TypeScript and JavaScript: completion with imports, navigation, call hierarchy, hover, diagnostics, quick fixes, rename and formatting by the TypeScript server, installed by the app on request
+- TypeScript, JavaScript and Vue 3 components: completion with imports, navigation, call hierarchy, hover, diagnostics, quick fixes, rename and formatting by the servers of TypeScript and Vue, installed by the app on request
 - PHP, Latte and NEON highlighting and syntax errors (own lexer and parser, no LSP)
 - PHP intelligence from an own index and type inference: completion, jump to definition, hover, parameters of calls, find usages, type and call hierarchy, rename, extract variable, constant, property, parameter and method, inline variable and method, change signature, move class, safe delete, unused imports, unread variables and private members, unknown classes, functions, methods and properties, variables without a value, unknown constants, deprecated code, values of a wrong type, wrong numbers of arguments
 - Types in PHP follow the templates of doc comments (`@template`, `Selection<User>`, `class-string<T>`), keys of arrays, callbacks and checks of the class
@@ -89,7 +89,8 @@ Design decisions:
   classes (stubs) are generated through Reflection by the selected PHP and cached per version.
   Formatting is done by external tools (DressCode, PHP CS Fixer). A project without them gets basic PSR-12 from the app (`PHPLayout`), which changes only whitespace and the case of keywords, compares the tokens afterwards and never adds or removes code.
 - Go: own LSP client and `gopls`.
-- TypeScript and JavaScript: the same client and `typescript-language-server` with the project's TypeScript up to version 6. It takes hundreds of MB, so it runs only while such a file is open.
+- TypeScript and JavaScript: the same client and `typescript-language-server` with the project's TypeScript up to version 6. Vue components have
+  `@vue/language-server` beside it, which asks TypeScript through the app (`CompanionServer`). They take hundreds of MB, so they run only while such a file is open.
 - Go debugging: own DAP client and Delve (`dlv dap`) over a Unix socket in a private folder, so no
   network port opens.
 - PHP debugging: own DBGp client for Xdebug 3 (no library). Debug File starts `php` with Xdebug
@@ -107,7 +108,7 @@ Design decisions:
 
 ## Roadmap
 
-Done: editor, Go with gopls and Delve, TypeScript and JavaScript, PHP (parser, index, diagnostics, PHPStan, formatting), Nette, Latte and NEON, run and tests, Git, Docker with PHP in a container, SQLite, MySQL, MariaDB, PostgreSQL and Redis with SSH tunnels. Later: Vue, more languages.
+Done: editor, Go with gopls and Delve, TypeScript, JavaScript and Vue, PHP (parser, index, diagnostics, PHPStan, formatting), Nette, Latte and NEON, run and tests, Git, Docker with PHP in a container, SQLite, MySQL, MariaDB, PostgreSQL and Redis with SSH tunnels. Later: more languages.
 
 ## Dependencies
 

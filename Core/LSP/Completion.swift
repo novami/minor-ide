@@ -120,11 +120,23 @@ nonisolated public struct CompletionList: Sendable {
 
 	/// Indices of the items matching the typed `prefix`, best first: fuzzy score on the filter
 	/// text, then the server's sort text. An empty prefix keeps everything in the server's order.
-	public func filtered(by prefix: String) -> [Int] {
+	/// `before` is what an item replaces in front of the word, as the `v-` of `v-if`: it counts too.
+	public func filtered(by prefix: String, before: (LSPRange) -> String = { _ in "" }) -> [Int] {
 		let query = FuzzyQuery(prefix)
 		var scratch = FuzzyQuery.Scratch()
 		var scored: [(index: Int, score: Int)] = []
+		var starts: [Position: FuzzyQuery?] = [:]
 		for (i, item) in items.enumerated() {
+			if let range = item.range {
+				if starts[range.start] == nil {
+					let text = before(range)
+					starts[range.start] = .some(text.isEmpty ? nil : FuzzyQuery(text + prefix))
+				}
+				if case let whole?? = starts[range.start], let score = whole.score(FuzzyPath(item.filterText), &scratch) {
+					scored.append((i, score))
+					continue
+				}
+			}
 			if query.isEmpty { scored.append((i, 0)); continue }
 			if let s = query.score(FuzzyPath(item.filterText), &scratch) { scored.append((i, s)) }
 		}

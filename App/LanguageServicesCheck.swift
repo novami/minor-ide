@@ -2,6 +2,56 @@
 import AppKit
 
 extension LanguageServices {
+	/// The same for a component of Vue, where two servers answer. Types at the start of its template and undoes it.
+	private func checkVue(_ editor: EditorView, _ pane: EditorPane) {
+		func wait(_ seconds: Double = 12, _ done: () -> Bool) {
+			let deadline = Date().addingTimeInterval(seconds)
+			while !done() && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+		}
+		wait { server?.companion?.server.isRunning == true }
+		wait(3) { false }
+		print("vue:", server?.companion?.server.isRunning == true, "language:", editor.language?.name ?? "none")
+		print("problems at first:", editor.document.diagnostics.count { $0.severity == .error || $0.severity == .warning })
+		let original = editor.rope
+		guard let tag = original.string.range(of: "<template>\n") else { return }
+		let place = original.string[..<tag.upperBound].utf8.count
+		func complete(_ before: String, _ typed: String, _ after: String, choose: String? = nil) {
+			editor.replace([(place..<place, before + after + "\n")])
+			editor.setSelections(SelectionSet(caret: place + before.utf8.count))
+			for character in typed { editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0)) }
+			wait(6) { pane.completion?.isShowing == true }
+			let shown = pane.completion?.isShowing == true
+			_ = editor.commandInterceptor?(#selector(NSResponder.insertNewline(_:)))
+			wait(2) { false }
+			let line = editor.rope.string.utf8.dropFirst(place).prefix { $0 != 0x0A }
+			print("typed", before + typed, "shown:", shown, "→", String(line) ?? "", "| imports:", editor.rope.string.split(separator: "\n").count { $0.hasPrefix("import") })
+			while editor.rope.byteCount != original.byteCount || editor.rope.string != original.string { editor.undo(nil) }
+		}
+		complete("<", "AcademyLin", "")
+		complete("<button ", "@clic", ">a</button>")
+		complete("<p ", "v-i", "></p>")
+		complete("<p>{{ m.", "setT", " }}</p>")
+		complete("<p :title=\"m.", "err", "\"></p>")
+		editor.replace([(place..<place, "<p>{{ m.nope }}</p>\n<style>\n")])
+		editor.replace([(editor.rope.byteCount..<editor.rope.byteCount, "\n<style>.a { colr: red; }</style>\n")])
+		wait { Set(editor.document.diagnostics.compactMap(\.source)).count > 1 }
+		for problem in editor.document.diagnostics.prefix(6) { print("problem:", problem.severity, problem.source ?? "", problem.message.prefix(80)) }
+		while editor.rope.string != original.string { editor.undo(nil) }
+		wait(3) { false }
+		if let button = original.string.range(of: "<button") {
+			editor.setSelections(SelectionSet(caret: original.string[..<button.lowerBound].utf8.count + 3))
+			pane.hover?.invoke()
+			wait(6) { pane.hover?.isShowing == true }
+			print("hover:", pane.hover?.debugText?.replacingOccurrences(of: "\n", with: " | ").prefix(200) ?? "none")
+		}
+		Task { try? await pane.codeActions?.format(range: nil, timeout: 10) }
+		wait(3) { false }
+		let lines = Set(original.string.split(separator: "\n"))
+		print("format changes:", editor.rope.string.split(separator: "\n").filter { !lines.contains($0) }.prefix(5))
+		print("problems at last:", editor.document.diagnostics.count { $0.severity == .error || $0.severity == .warning })
+		for line in log.suffix(12) { print("  ", line.prefix(200)) }
+	}
+
 	/// The same for TypeScript: installs the server when it is missing, then types into the file and leaves it.
 	func checkTypeScript(_ window: DocumentWindow) {
 		let editor = window.editor, pane = window.focusedPane
@@ -21,6 +71,7 @@ extension LanguageServices {
 		wait { status == .server(.running) && !progress.isActive && editor.document.hasSemanticTokens }
 		print("server:", status, "tokens:", editor.document.hasSemanticTokens)
 		window.window.makeFirstResponder(editor)
+		if editor.document.language?.name == SyntaxLanguage.vue.name { return checkVue(editor, pane) }
 		let start = editor.rope.byteCount
 		editor.replace([(start..<start, "\nfunction minorideTarget(first: number, second: string) { return first }\nconst minorideText = 'a'\nminorideTarget('no', 'b')\n")])
 		wait { editor.document.diagnostics.contains { $0.severity == .error } }

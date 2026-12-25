@@ -46,6 +46,7 @@ enum FileIcon {
 		case "go": Look(symbol: code, color: .systemCyan)
 		case "js", "jsx", "mjs", "cjs": Look(symbol: "curlybraces", color: .systemYellow)
 		case "ts", "tsx": Look(symbol: "curlybraces", color: .systemBlue)
+		case "vue": Look(symbol: code, color: .systemGreen)
 		case "json": Look(symbol: "curlybraces", color: .systemGreen)
 		case "css": Look(symbol: "number", color: .systemPurple)
 		case "scss", "sass", "less": Look(symbol: "number", color: .systemPink)

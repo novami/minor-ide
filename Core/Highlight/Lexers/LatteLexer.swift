@@ -4,7 +4,7 @@
 /// style bodies go to the JS and CSS lexers, whose state is kept in `LexState.text`.
 nonisolated public struct LatteLexer: Lexer {
 	enum Mode: UInt8 {
-		case html = 0, htmlComment, htmlTag, attrDouble, attrSingle, latte, latteComment, nAttrDouble, nAttrSingle, script, style
+		case html = 0, htmlComment, htmlTag, attrDouble, attrSingle, latte, latteComment, nAttrDouble, nAttrSingle, script, style, vueText, vueDouble, vueSingle
 	}
 
 	static let keywords = WordSet("as in instanceof new and or not xor fn function use match default", caseInsensitive: true)
@@ -13,7 +13,10 @@ nonisolated public struct LatteLexer: Lexer {
 	/// False for plain HTML and XML: braces are text, no Latte tags or n:attributes.
 	let latte: Bool
 
-	public init(latte: Bool = true) { self.latte = latte }
+	/// Vue components: `{{ JavaScript }}` in the text and in values of `v-if`, `:prop`, `@event` and `#slot`.
+	let vue: Bool
+
+	public init(latte: Bool = true, vue: Bool = false) { (self.latte, self.vue) = (latte, vue) }
 
 	static let js = JSLexer()
 	static let css = CSSLexer()
@@ -24,8 +27,8 @@ nonisolated public struct LatteLexer: Lexer {
 
 	public func openString(at state: LexState) -> OpenString? {
 		switch Mode(rawValue: state.mode) {
-		case .attrDouble, .nAttrDouble: .quoted(0x22)
-		case .attrSingle, .nAttrSingle: .quoted(0x27)
+		case .attrDouble, .nAttrDouble, .vueDouble: .quoted(0x22)
+		case .attrSingle, .nAttrSingle, .vueSingle: .quoted(0x27)
 		case .script: LatteLexer.js.openString(at: LatteLexer.embedded(state.text))
 		default: nil
 		}
@@ -33,7 +36,7 @@ nonisolated public struct LatteLexer: Lexer {
 
 	public func lex(_ line: ArraySlice<UInt8>, state: inout LexState, tokens: inout [Token]) {
 		var s = LineScanner(line)
-		if state.mode == Mode.script.rawValue || state.stack.contains(Mode.script.rawValue) && !state.text.isEmpty {
+		if [Mode.script, .vueText, .vueDouble, .vueSingle].contains(where: { $0.rawValue == state.mode }) || state.stack.contains(Mode.script.rawValue) && !state.text.isEmpty {
 			var inner = LatteLexer.embedded(state.text)
 			JSLexer.resetLineModes(&inner)
 			state.text = LatteLexer.packed(inner)
@@ -64,6 +67,8 @@ nonisolated public struct LatteLexer: Lexer {
 				while !s.atEnd && !s.starts(with: "*}") { s.pos += 1 }
 				if !s.atEnd { s.pos += 2; state.pop() }
 				tokens.append(Token(start, s.pos - start, .comment))
+			case .vueText, .vueDouble, .vueSingle:
+				lexVue(&s, &state, &tokens)
 			case .script, .style:
 				let script = state.mode == Mode.script.rawValue
 				let end: StaticString = script ? "</script" : "</style"
@@ -88,6 +93,34 @@ nonisolated public struct LatteLexer: Lexer {
 				state.text = []
 			}
 		}
+	}
+
+	/// JavaScript up to the end of `{{ }}` or of the attribute, over more lines too.
+	private func lexVue(_ s: inout LineScanner, _ state: inout LexState, _ tokens: inout [Token]) {
+		let isText = state.mode == Mode.vueText.rawValue, quote: UInt8 = state.mode == Mode.vueDouble.rawValue ? 0x22 : 0x27
+		var stop = s.pos
+		while stop < s.count, isText ? !(s[stop] == 0x7D && stop + 1 < s.count && s[stop + 1] == 0x7D) : s[stop] != quote { stop += 1 }
+		// The brace of an object stands before those of the end: `{{ {a: 1}}}`.
+		while isText, stop + 2 < s.count, s[stop + 2] == 0x7D { stop += 1 }
+		if stop > s.pos {
+			var inner = LatteLexer.embedded(state.text)
+			let first = tokens.count
+			LatteLexer.js.lexSegment(s.slice(s.pos, stop), state: &inner, tokens: &tokens)
+			for k in first..<tokens.count { tokens[k].start += s.pos }
+			state.text = LatteLexer.packed(inner)
+			s.pos = stop
+		}
+		if s.atEnd { return }
+		tokens.append(Token(s.pos, isText ? 2 : 1, .macro))
+		s.pos += isText ? 2 : 1
+		state.mode = (isText ? Mode.html : .htmlTag).rawValue
+		state.text = []
+	}
+
+	/// `v-if`, `:prop`, `@event` and `#slot`.
+	private func isDirective(_ name: ArraySlice<UInt8>) -> Bool {
+		guard vue, let first = name.first else { return false }
+		return first == 0x3A || first == 0x40 || first == 0x23 || name.starts(with: "v-".utf8)
 	}
 
 	/// A Latte tag or comment at the position: emits the text before it (from `flushFrom`)
@@ -125,7 +158,12 @@ nonisolated public struct LatteLexer: Lexer {
 	private func lexHTML(_ s: inout LineScanner, _ state: inout LexState, _ tokens: inout [Token]) {
 		let start = s.pos
 		if openLatte(&s, &state, &tokens) { return }
-		if s.starts(with: "<!--") {
+		if vue, s.starts(with: "{{") {
+			s.pos += 2
+			tokens.append(Token(start, 2, .macro))
+			state.mode = Mode.vueText.rawValue
+			state.text = [0]
+		} else if s.starts(with: "<!--") {
 			s.pos += 4
 			tokens.append(Token(start, 4, .comment))
 			state.mode = Mode.htmlComment.rawValue
@@ -174,11 +212,17 @@ nonisolated public struct LatteLexer: Lexer {
 			s.pos += 1
 			state.mode = b == 0x22 ? Mode.attrDouble.rawValue : Mode.attrSingle.rawValue
 			tokens.append(Token(start, 1, .string))
-		} else if Bytes.isIdentStart(b) || b == 0x40 || b == 0x3A {
+		} else if Bytes.isIdentStart(b) || b == 0x40 || b == 0x3A || vue && b == 0x23 {
 			s.pos += 1
-			while !s.atEnd && (Bytes.isIdent(s.peek()) || s.peek() == 0x2D || s.peek() == 0x3A || s.peek() == 0x2E) { s.pos += 1 }
-			let nAttribute = latte && s.starts(with: "n:", at: start)
-			tokens.append(Token(start, s.pos - start, nAttribute ? .macro : .attribute))
+			while !s.atEnd && (Bytes.isIdent(s.peek()) || s.peek() == 0x2D || s.peek() == 0x3A || s.peek() == 0x2E || vue && (s.peek() == 0x5B || s.peek() == 0x5D)) { s.pos += 1 }
+			let nAttribute = latte && s.starts(with: "n:", at: start), directive = isDirective(s.slice(start, s.pos))
+			tokens.append(Token(start, s.pos - start, nAttribute || directive ? .macro : .attribute))
+			if directive, s.peek() == 0x3D, s.peek(1) == 0x22 || s.peek(1) == 0x27 {
+				state.mode = (s.peek(1) == 0x22 ? Mode.vueDouble : .vueSingle).rawValue
+				state.text = [0]
+				tokens.append(Token(s.pos + 1, 1, .macro))
+				s.pos += 2
+			}
 			// n:attribute="expression"
 			if nAttribute, s.peek() == 0x3D, s.peek(1) == 0x22 || s.peek(1) == 0x27 {
 				let q = s.peek(1)

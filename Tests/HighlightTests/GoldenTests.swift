@@ -29,7 +29,12 @@ final class GoldenTests: XCTestCase {
 		return out
 	}
 
-	func testGolden(_ name: String) throws {
+	func testGolden() throws {
+		XCTAssertGreaterThan(Self.cases.count, 10)
+		for name in Self.cases { try check(name) }
+	}
+
+	private func check(_ name: String) throws {
 		let source = Self.dir.appendingPathComponent(name)
 		let lexer = try XCTUnwrap(Languages.lexer(forPath: name), "no lexer for \(name)")
 		let actual = Self.render(try String(contentsOf: source, encoding: .utf8), lexer: lexer)
@@ -39,6 +44,6 @@ final class GoldenTests: XCTestCase {
 			return
 		}
 		let expected = try String(contentsOf: expectedURL, encoding: .utf8)
-		XCTAssertEqual(actual, expected)
+		XCTAssertEqual(actual, expected, name)
 	}
 }

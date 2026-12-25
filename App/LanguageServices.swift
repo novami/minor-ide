@@ -121,6 +121,11 @@ final class LanguageServices {
 			edits[entry.uri] = nil
 			opened[id] = nil
 		}
+		// Started for a file of a part of the project without Vue.
+		if server != nil, !knowsVue, let vue = wanted.first(where: { $0.url?.pathExtension.lowercased() == "vue" })?.url {
+			shutDown(log: "a file of Vue is shown")
+			return locate(for: vue)
+		}
 		stopWhenUnused(wanted.isEmpty)
 		guard let server else {
 			if let url = wanted.first?.url { locate(for: url) }
@@ -222,16 +227,31 @@ final class LanguageServices {
 
 	// MARK: Diagnostics
 
-	private func received(_ report: PublishedDiagnostics) {
-		let report = kind == .typeScript ? report.filtered(TypeScriptServer.isReported) : report
-		problems[report.uri] = report.diagnostics.isEmpty ? nil : report
-		if let entry = opened.values.first(where: { $0.uri == report.uri }), let doc = entry.doc {
+	/// What the companion of the server says about files both know.
+	private var companionProblems: [String: PublishedDiagnostics] = [:]
+	private var ownProblems: [String: PublishedDiagnostics] = [:]
+
+	private func received(_ report: PublishedDiagnostics, ofCompanion: Bool = false) {
+		var report = kind == .typeScript && !knowsVue ? report.filtered(TypeScriptServer.isReported) : report
+		let uri = report.uri
+		if ofCompanion { companionProblems[uri] = report } else if knowsVue { ownProblems[uri] = report }
+		let other = ofCompanion ? ownProblems[uri] : companionProblems[uri]
+		if let entry = opened.values.first(where: { $0.uri == uri }), let doc = entry.doc {
+			func current(_ report: PublishedDiagnostics) -> [EditorDiagnostic]? {
+				guard let ranges = report.ranges, let version = report.version, let now = moved(ranges, uri: uri, from: version, to: doc.text.version) else { return nil }
+				return zip(report.diagnostics, now).map(Self.diagnostic)
+			}
 			// Too old to move to the current text: the server publishes again for the newer one.
-			if let ranges = report.ranges, let version = report.version, let current = moved(ranges, uri: report.uri, from: version, to: doc.text.version) {
-				doc.text.setServerDiagnostics(zip(report.diagnostics, current).map(Self.diagnostic))
+			if let found = current(report) {
+				doc.text.setServerDiagnostics(found + (other.flatMap(current) ?? []))
 				project?.golangci.show(in: doc)
 			}
 		}
+		if let other {
+			report.diagnostics += other.diagnostics
+			report.ranges = nil
+		}
+		problems[uri] = report.diagnostics.isEmpty ? nil : report
 		for handler in onProblems { handler() }
 	}
 
@@ -263,6 +283,7 @@ final class LanguageServices {
 	private func clearProblems() {
 		guard !problems.isEmpty || opened.values.contains(where: { $0.doc?.text.hasDiagnostics == true }) else { return }
 		problems = [:]
+		(ownProblems, companionProblems) = ([:], [:])
 		for entry in opened.values { entry.doc?.text.setServerDiagnostics([]) }
 		for handler in onProblems { handler() }
 	}
@@ -297,7 +318,7 @@ final class LanguageServices {
 	// MARK: Server
 
 	private enum Found {
-		case program(String, arguments: [String], options: JSONValue, settings: JSONValue, note: String? = nil)
+		case program(String, arguments: [String], options: JSONValue, settings: JSONValue, vue: URL? = nil, note: String? = nil)
 		case missing(canInstall: Bool, note: String)
 	}
 
@@ -319,8 +340,9 @@ final class LanguageServices {
 				let npm = env.which("npm") != nil
 				return .missing(canInstall: npm, note: npm ? "the server is not installed" : "npm not found in PATH")
 			}
-			let library = TypeScriptServer.library(for: file, in: root, installed: folder)
-			return .program(path, arguments: [program.path, "--stdio"], options: TypeScriptServer.initializationOptions(library: library.path), settings: [:],
+			let library = TypeScriptServer.library(for: file, in: root, installed: folder), vue = TypeScriptServer.needsVue(for: file, in: root)
+			return .program(path, arguments: [program.path, "--stdio"], options: TypeScriptServer.initializationOptions(library: library.path, vueFrom: vue ? folder : nil),
+			                settings: [:], vue: vue ? TypeScriptServer.vueProgram(in: folder) : nil,
 			                note: library.skipped.map { "TypeScript \($0) of the project has no tsserver, \(TypeScriptServer.typeScriptVersion) runs instead" }
 			                	?? "TypeScript in \(library.path.path)")
 		}
@@ -347,10 +369,11 @@ final class LanguageServices {
 			case .missing(let canInstall, let note):
 				append(note)
 				setStatus(.missing(canInstall: canInstall))
-			case .program(let path, let arguments, let options, let settings, let note):
+			case .program(let path, let arguments, let options, let settings, let vue, let note):
 				if let note { append(note) }
 				let command = ServerCommand(executable: URL(fileURLWithPath: path), arguments: arguments, environment: environment, directory: project.url)
-				launch(command, root: project.url, options: options, settings: settings)
+				let second = vue.map { ServerCommand(executable: command.executable, arguments: [$0.path, "--stdio"], environment: environment, directory: project.url) }
+				launch(command, root: project.url, options: options, settings: settings, vue: second)
 				sync()
 			}
 		}
@@ -359,7 +382,7 @@ final class LanguageServices {
 	/// Events of a stopped server arrive late. Only the current generation's count.
 	private var generation = 0
 
-	private func launch(_ command: ServerCommand, root: URL, options: JSONValue, settings: JSONValue) {
+	private func launch(_ command: ServerCommand, root: URL, options: JSONValue, settings: JSONValue, vue: ServerCommand?) {
 		generation += 1
 		let gen = generation
 		var handlers = LanguageServerHandlers()
@@ -421,8 +444,45 @@ final class LanguageServices {
 		}
 		append("starting " + ([command.executable.path] + command.arguments).joined(separator: " "))
 		let server = LanguageServer(command: command, root: root, initializationOptions: options, settings: settings, handlers: handlers)
+		knowsVue = vue != nil
+		if let vue { server.companion = CompanionServer(vueServer(vue, beside: server, root: root), ending: ".vue") }
 		self.server = server
 		server.start()
+	}
+
+	/// Whether the running server understands Vue.
+	private var knowsVue = false
+
+	/// The server of Vue asks TypeScript through the client.
+	private func vueServer(_ command: ServerCommand, beside server: LanguageServer, root: URL) -> LanguageServer {
+		let gen = generation
+		let answering = Answering()
+		var handlers = LanguageServerHandlers()
+		handlers.log = { [weak self] line in Self.main { self?.append("vue: " + line) } }
+		handlers.diagnostics = { [weak self] report in
+			Self.main {
+				guard let self, gen == self.generation, self.server != nil else { return }
+				self.received(report, ofCompanion: true)
+			}
+		}
+		handlers.configuration = server.handlers.configuration
+		handlers.notification = { [weak server] method, params in
+			guard method == "tsserver/request", let call = params.arrayValue?.first?.arrayValue ?? params.arrayValue, call.count > 1 else { return }
+			Task {
+				let arguments: JSONValue = [call[1], call.count > 2 ? call[2] : .null, ["isAsync": true, "lowPriority": true]]
+				let answer = try? await server?.whenRunning().request("workspace/executeCommand", ["command": "typescript.tsserverRequest", "arguments": arguments])
+				answering.server?.notify("tsserver/response", [[call[0], answer?["body"] ?? .null]])
+			}
+		}
+		append("vue: " + command.arguments.joined(separator: " "))
+		let vue = LanguageServer(command: command, root: root, settings: TypeScriptServer.vueSettings, handlers: handlers)
+		answering.server = vue
+		return vue
+	}
+
+	/// The server that waits for an answer, known only once it is made with what answers it.
+	private nonisolated final class Answering: @unchecked Sendable {
+		weak var server: LanguageServer?
 	}
 
 	/// Starts again after crashes or a failed start. Looks for it again when it was missing.

@@ -23,7 +23,8 @@ nonisolated extension LanguageServer {
 		let options = settings.options
 		let lines = range.map { rope.lineSpan(of: $0) }
 		let result: JSONValue
-		if let lines, supportsRangeFormatting {
+		// The one that formats these files knows only whole ones.
+		if let lines, supportsRangeFormatting, companion?.serves(uri) != true {
 			result = try await request("textDocument/rangeFormatting", [
 				"textDocument": ["uri": .string(uri)],
 				"range": rope.lspRange(lines, encoding: positionEncoding).json,
@@ -33,7 +34,11 @@ nonisolated extension LanguageServer {
 			result = try await request("textDocument/formatting", ["textDocument": ["uri": .string(uri)], "options": options])
 		}
 		let edits = (result.arrayValue ?? []).compactMap { TextEdit($0) }
-		guard let list = rope.replacements(edits, encoding: positionEncoding) else { return nil }
+		guard var list = rope.replacements(edits, encoding: positionEncoding) else { return nil }
+		// The whole file in one piece would move the caret and open what is folded.
+		if list.count == 1, list[0].0.lowerBound == 0, list[0].0.upperBound >= rope.byteCount - 1 {
+			list = PHPFormatter.edits(from: rope.string(in: list[0].0), to: list[0].1)
+		}
 		guard let lines else { return list }
 		return list.filter { lines.lowerBound <= $0.0.lowerBound && $0.0.upperBound <= lines.upperBound }
 	}
@@ -50,6 +55,9 @@ nonisolated extension Rope {
 }
 
 nonisolated extension FormatSettings {
-	/// `FormattingOptions` of the protocol.
-	var options: JSONValue { ["tabSize": .number(Double(tabWidth)), "insertSpaces": .bool(indentStyle == .space)] }
+	/// `FormattingOptions` of the protocol, where `tabSize` is also the number of spaces of a level.
+	var options: JSONValue {
+		let isSpaces = indentStyle == .space
+		return ["tabSize": .number(Double(isSpaces ? indentSize : tabWidth)), "insertSpaces": .bool(isSpaces)]
+	}
 }

@@ -93,8 +93,8 @@
 			"p9": "<b>Atrás y Adelante:</b> cada salto (a una definición o a un uso, con Abrir rápidamente o desde los resultados de búsqueda) recuerda dónde empezó. <b>Navegar › Atrás</b> (⌘[, también el botón lateral de un ratón) te devuelve, <b>Adelante</b> (⌘]) vuelve a avanzar, también entre pestañas. Los lugares se mueven con tus ediciones. <b>Navegar › Archivos recientes…</b> (⌘E) lista los archivos del proyecto que abriste hace poco. Escribe para filtrar. <b>Navegar › Ir al símbolo…</b> (⌥⌘O) encuentra clases, funciones y miembros por nombre, <code>Clase::método</code> busca solo en una clase. <b>Ayuda › Buscar acción…</b> (⇧⌘A) ejecuta cualquier comando del menú por su nombre."
 		},
 		"typeScript": {
-			"title": "TypeScript y JavaScript",
-			"p1": "Al abrir un archivo de TypeScript en un proyecto de confianza, MinorIDE inicia su servidor de lenguaje. Completa nombres con su importación, avisa de problemas, salta a definiciones, busca usos, cambia nombres y da formato igual que gopls en Go. Los archivos de JavaScript también lo tienen si en su carpeta o más arriba hay <code>tsconfig.json</code> o <code>jsconfig.json</code>. Necesita Node.js 22.22.2 o posterior. La primera vez haz clic en <b>Instalar TypeScript…</b> en la barra de estado: npm descarga el servidor en la carpeta de MinorIDE y tu proyecto no cambia. Se usa el TypeScript del proyecto si lo tiene. Desde la versión 7 tiene otro servidor, así que en su lugar se ejecuta la versión 6.0.3. El servidor ocupa cientos de MB de memoria, por eso se detiene un minuto después de cerrar el último archivo de este tipo. Los archivos de Vue por ahora solo se colorean."
+			"title": "TypeScript, JavaScript y Vue",
+			"p1": "Al abrir un archivo de TypeScript en un proyecto de confianza, MinorIDE inicia su servidor de lenguaje. Completa nombres con su importación, avisa de problemas, salta a definiciones, busca usos, cambia nombres y da formato igual que gopls en Go. Los archivos de JavaScript también lo tienen si en su carpeta o más arriba hay <code>tsconfig.json</code> o <code>jsconfig.json</code>. Necesita Node.js 22.22.2 o posterior. La primera vez haz clic en <b>Instalar TypeScript…</b> en la barra de estado: npm descarga el servidor en la carpeta de MinorIDE y tu proyecto no cambia. Se usa el TypeScript del proyecto si lo tiene. Desde la versión 7 tiene otro servidor, así que en su lugar se ejecuta la versión 6.0.3. En los archivos <code>.vue</code> también ayuda el servidor de Vue: con componentes, sus propiedades y eventos, directivas y estilos, desde Vue 3. Al darles formato cambian el script y los estilos, la plantilla queda como está. Los servidores ocupan desde cientos de MB hasta más de 1 GB de memoria, por eso se detienen un minuto después de cerrar el último archivo de este tipo."
 		}
 	},
 	"editing": {
@@ -148,7 +148,7 @@
 		},
 		"syntaxColouring": {
 			"title": "Coloreado de sintaxis",
-			"p1": "Go, PHP, Latte, NEON, SQL, JSON, JavaScript y TypeScript, CSS y SCSS, HTML, XML y SVG, YAML, scripts de shell, Dockerfile, Makefile, .env y Markdown. Los colores siguen el modo claro y oscuro."
+			"p1": "Go, PHP, Latte, NEON, SQL, JSON, JavaScript y TypeScript, Vue, CSS y SCSS, HTML, XML y SVG, YAML, scripts de shell, Dockerfile, Makefile, .env y Markdown. Los colores siguen el modo claro y oscuro."
 		},
 		"hints": {
 			"title": "Indicaciones en el código",

@@ -48,8 +48,15 @@
 25:38 string "
 26:3 variable $sql
 26:10 string '
-26:11 string SELECT * FROM users
-27:1 string 			WHERE id = ?'
+26:11 keyword SELECT
+26:17 string  * 
+26:20 keyword FROM
+26:24 string  users
+27:1 string 			
+27:4 keyword WHERE
+27:9 string  id = 
+27:15 variable ?
+27:16 string '
 27:19 comment // multi-line string
 28:3 variable $html
 28:11 string <<<HTML
@@ -60,7 +67,9 @@
 30:4 string HTML
 31:3 variable $raw
 31:10 string <<<'SQL'
-32:1 string 			SELECT $notVar
+32:1 string 			
+32:4 keyword SELECT
+32:10 string  $notVar
 33:4 string SQL
 34:3 comment # hash comment
 35:3 keyword return
