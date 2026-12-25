@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+## 0.18.0 - 2026-12-25
+
 - An arrow in the gutter marks each test of Go, PHPUnit and Nette Tester, a click runs or debugs it. Run › Run Test at Cursor runs the one around the cursor, Run Failed Tests Again only those that failed.
 - Navigate › Go to Test or Tested Code goes from a PHP or Go file to its tests and back.
 - PHP code is also checked for unknown methods and properties, missing or extra arguments, variables that are never read and private members nothing uses. Only what is certain is reported: a class with magic methods, an interface or an unknown parent is left alone.
