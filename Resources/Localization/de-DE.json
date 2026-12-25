@@ -1404,7 +1404,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Das Umbenennen eines PHP-Parameters ändert auch seine benannten Argumente in der NEON-Konfiguration.\nAufrufe von Callbacks zeigen die Parameter, die ein Doc-Kommentar beschreibt.\nDas gilt für Callbacks in Parametern und in Eigenschaften.",
+		"notes": "PHP-Dateien markieren Variablen ohne Wert oder mit einem Wert nur in einigen vorherigen Zweigen.\nAuch unbekannte Konstanten und Enum-Werte sowie Werte eines falschen Typs werden markiert.\nAuf Aufrufe veralteter Funktionen und Methoden wird hingewiesen.\nDas Umbenennen eines PHP-Parameters ändert auch seine benannten Argumente in der NEON-Konfiguration.\nAufrufe von Callbacks zeigen die Parameter, die ein Doc-Kommentar beschreibt.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",
@@ -1483,6 +1483,7 @@
 	},
 	"phpSyntax": {
 		"ambiguousService": "Mehrere Dienste haben den Typ „{name}“: {services}.",
+		"deprecated": "„{name}“ ist veraltet.",
 		"expected": "Erwartet wird „{token}“.",
 		"expectedClassName": "Erwartet wird ein Klassenname.",
 		"expectedDeclaration": "Erwartet wird eine Deklaration.",
@@ -1496,12 +1497,15 @@
 		"extraArguments": "„{name}“ nimmt höchstens {limit} Argumente, übergeben: {passed}.",
 		"missingArguments": "„{name}“ braucht mindestens {limit} Argumente, übergeben: {passed}.",
 		"missingService": "Im Container gibt es keinen Dienst vom Typ „{name}“.",
+		"missingValue": "Die Variable „{name}“ hat hier keinen Wert.",
+		"partialValue": "Die Variable „{name}“ hat nur in einigen vorherigen Zweigen einen Wert.",
 		"timeLimit": "Die Prüfung der Datei dauert zu lange. Weitere Fehler werden nicht angezeigt.",
 		"tooDeep": "Der Code ist zu tief verschachtelt, um ihn zu prüfen.",
 		"unknownAction": "Keine Aktion oder Vorlage für den Link „{name}“.",
 		"unknownClass": "Unbekannte Klasse „{name}“.",
 		"unknownColumn": "Die Tabelle „{table}“ hat keine Spalte „{name}“.",
 		"unknownColumnAnywhere": "Keine Tabelle der Anweisung hat die Spalte „{name}“.",
+		"unknownConstant": "Unbekannte Konstante oder unbekannter Enum-Wert „{name}“.",
 		"unknownFunction": "Unbekannte Funktion „{name}“.",
 		"unknownMethod": "Unbekannte Methode „{name}“.",
 		"unknownPresenter": "Unbekannter Presenter „{name}“.",
@@ -1510,7 +1514,9 @@
 		"unknownTable": "Die Tabelle „{name}“ gibt es in der verbundenen Datenbank nicht.",
 		"unusedImport": "Ungenutzter Import „{name}“.",
 		"unusedPrivate": "Privates „{name}“ wird nirgends verwendet.",
-		"unusedVariable": "Die Variable „{name}“ wird nirgends gelesen."
+		"unusedVariable": "Die Variable „{name}“ wird nirgends gelesen.",
+		"wrongArgument": "Argument {position} von „{name}“ erwartet {expected}, übergeben wird {given}.",
+		"wrongReturn": "„{name}“ soll {expected} zurückgeben, liefert aber {given}."
 	},
 	"phpstan": {
 		"analyzeProject": "Projekt mit PHPStan analysieren",

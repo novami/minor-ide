@@ -257,7 +257,7 @@
 		},
 		"checks": {
 			"title": "Prüfungen des Codes",
-			"p1": "In PHP werden unbekannte Klassen, Funktionen, Methoden und Eigenschaften gemeldet, eine falsche Anzahl von Argumenten, Variablen, die niemand liest, und ungenutzte private Elemente. Was nicht sicher ist, wird nicht gemeldet. In Go meldet gopls Probleme, in Projekten mit Konfiguration auch golangci-lint, das ganze Projekt prüft <b>Code › Projekt mit golangci-lint analysieren</b>. Bei YAML und JSON wird die Schreibweise geprüft, bei Compose-Dateien, GitHub Actions und composer.json auch Schlüssel und Werte. <b>Ausführen › Composer › Pakete prüfen</b> zeigt, welche Pakete in composer.json eine bekannte Sicherheitslücke oder eine neuere Version haben oder nicht mehr gepflegt werden."
+			"p1": "In PHP werden unbekannte Klassen, Funktionen, Methoden und Eigenschaften gemeldet, eine falsche Anzahl von Argumenten, Variablen, die niemand liest, und ungenutzte private Elemente. Ebenso Variablen ohne Wert, unbekannte Konstanten, Werte eines falschen Typs und veralteter Code. Was nicht sicher ist, wird nicht gemeldet. In Go meldet gopls Probleme, in Projekten mit Konfiguration auch golangci-lint, das ganze Projekt prüft <b>Code › Projekt mit golangci-lint analysieren</b>. Bei YAML und JSON wird die Schreibweise geprüft, bei Compose-Dateien, GitHub Actions und composer.json auch Schlüssel und Werte. <b>Ausführen › Composer › Pakete prüfen</b> zeigt, welche Pakete in composer.json eine bekannte Sicherheitslücke oder eine neuere Version haben oder nicht mehr gepflegt werden."
 		},
 		"types": {
 			"title": "Typen und Dienste in PHP",

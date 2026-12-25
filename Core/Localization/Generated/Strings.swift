@@ -980,6 +980,7 @@ nonisolated extension L10n {
 		},
 		"phpSyntax": {
 			"ambiguousService": "Several services have the type “{name}”: {services}.",
+			"deprecated": "“{name}” is deprecated.",
 			"expected": "Expected “{token}”.",
 			"expectedClassName": "Expected a class name.",
 			"expectedDeclaration": "Expected a declaration.",
@@ -993,12 +994,15 @@ nonisolated extension L10n {
 			"extraArguments": "“{name}” takes at most {limit} arguments, {passed} given.",
 			"missingArguments": "“{name}” needs at least {limit} arguments, {passed} given.",
 			"missingService": "The container has no service of the type “{name}”.",
+			"missingValue": "The variable “{name}” has no value here.",
+			"partialValue": "The variable “{name}” has a value only in some of the branches before.",
 			"timeLimit": "The file takes too long to check. Later errors are not shown.",
 			"tooDeep": "The code is nested too deeply to check.",
 			"unknownAction": "No action or template for the link “{name}”.",
 			"unknownClass": "Unknown class “{name}”.",
 			"unknownColumn": "The table “{table}” has no column “{name}”.",
 			"unknownColumnAnywhere": "No table of the statement has the column “{name}”.",
+			"unknownConstant": "Unknown constant or case “{name}”.",
 			"unknownFunction": "Unknown function “{name}”.",
 			"unknownMethod": "Unknown method “{name}”.",
 			"unknownPresenter": "Unknown presenter “{name}”.",
@@ -1007,7 +1011,9 @@ nonisolated extension L10n {
 			"unknownTable": "The connected database has no table “{name}”.",
 			"unusedImport": "Unused import “{name}”.",
 			"unusedPrivate": "The private “{name}” is never used.",
-			"unusedVariable": "The variable “{name}” is never read."
+			"unusedVariable": "The variable “{name}” is never read.",
+			"wrongArgument": "Argument {position} of “{name}” takes {expected}, {given} given.",
+			"wrongReturn": "“{name}” should return {expected}, {given} given."
 		},
 		"phpstan": {
 			"analyzeProject": "Analyze Project with PHPStan",
@@ -1570,7 +1576,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Renaming a PHP parameter also changes its named arguments in NEON configuration.\nCalls of callbacks show the parameters that a doc comment describes.\nThis works for callbacks in parameters and in properties.",
+			"notes": "PHP files mark variables that have no value, or only in some branches before.\nUnknown constants and enum cases, and values of a wrong type are marked too.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter also changes its named arguments in NEON configuration.\nCalls of callbacks show the parameters that a doc comment describes.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -2621,6 +2627,7 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum phpSyntax {
 		public static func ambiguousService(name: some CustomStringConvertible, services: some CustomStringConvertible) -> String { L10n.string("phpSyntax.ambiguousService", ["name": .text(String(describing: name)), "services": .text(String(describing: services))]) }
+		public static func deprecated(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.deprecated", ["name": .text(String(describing: name))]) }
 		public static func expected(token: some CustomStringConvertible) -> String { L10n.string("phpSyntax.expected", ["token": .text(String(describing: token))]) }
 		public static var expectedClassName: String { L10n.string("phpSyntax.expectedClassName") }
 		public static var expectedDeclaration: String { L10n.string("phpSyntax.expectedDeclaration") }
@@ -2634,12 +2641,15 @@ nonisolated public enum Strings {
 		public static func extraArguments(name: some CustomStringConvertible, limit: some CustomStringConvertible, passed: some CustomStringConvertible) -> String { L10n.string("phpSyntax.extraArguments", ["name": .text(String(describing: name)), "limit": .text(String(describing: limit)), "passed": .text(String(describing: passed))]) }
 		public static func missingArguments(name: some CustomStringConvertible, limit: some CustomStringConvertible, passed: some CustomStringConvertible) -> String { L10n.string("phpSyntax.missingArguments", ["name": .text(String(describing: name)), "limit": .text(String(describing: limit)), "passed": .text(String(describing: passed))]) }
 		public static func missingService(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.missingService", ["name": .text(String(describing: name))]) }
+		public static func missingValue(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.missingValue", ["name": .text(String(describing: name))]) }
+		public static func partialValue(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.partialValue", ["name": .text(String(describing: name))]) }
 		public static var timeLimit: String { L10n.string("phpSyntax.timeLimit") }
 		public static var tooDeep: String { L10n.string("phpSyntax.tooDeep") }
 		public static func unknownAction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownAction", ["name": .text(String(describing: name))]) }
 		public static func unknownClass(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownClass", ["name": .text(String(describing: name))]) }
 		public static func unknownColumn(table: some CustomStringConvertible, name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownColumn", ["table": .text(String(describing: table)), "name": .text(String(describing: name))]) }
 		public static func unknownColumnAnywhere(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownColumnAnywhere", ["name": .text(String(describing: name))]) }
+		public static func unknownConstant(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownConstant", ["name": .text(String(describing: name))]) }
 		public static func unknownFunction(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownFunction", ["name": .text(String(describing: name))]) }
 		public static func unknownMethod(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownMethod", ["name": .text(String(describing: name))]) }
 		public static func unknownPresenter(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unknownPresenter", ["name": .text(String(describing: name))]) }
@@ -2649,6 +2659,8 @@ nonisolated public enum Strings {
 		public static func unusedImport(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedImport", ["name": .text(String(describing: name))]) }
 		public static func unusedPrivate(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedPrivate", ["name": .text(String(describing: name))]) }
 		public static func unusedVariable(name: some CustomStringConvertible) -> String { L10n.string("phpSyntax.unusedVariable", ["name": .text(String(describing: name))]) }
+		public static func wrongArgument(position: some CustomStringConvertible, name: some CustomStringConvertible, expected: some CustomStringConvertible, given: some CustomStringConvertible) -> String { L10n.string("phpSyntax.wrongArgument", ["position": .text(String(describing: position)), "name": .text(String(describing: name)), "expected": .text(String(describing: expected)), "given": .text(String(describing: given))]) }
+		public static func wrongReturn(name: some CustomStringConvertible, expected: some CustomStringConvertible, given: some CustomStringConvertible) -> String { L10n.string("phpSyntax.wrongReturn", ["name": .text(String(describing: name)), "expected": .text(String(describing: expected)), "given": .text(String(describing: given))]) }
 	}
 	nonisolated public enum phpstan {
 		public static var analyzeProject: String { L10n.string("phpstan.analyzeProject") }

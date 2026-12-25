@@ -22,6 +22,9 @@ nonisolated public struct PHPSymbol: Equatable, Sendable {
 	public var type = PHPType()
 	/// How many arguments a function or method takes, nil when the code does not say.
 	public var arity: PHPArity?
+	/// The written types of the parameters, and of what a function or method returns.
+	var accepts = PHPNative.Parameters()
+	var gives = PHPNative()
 	/// Templates and what depends on them, nil for most declarations.
 	public var generics: PHPGenerics?
 }

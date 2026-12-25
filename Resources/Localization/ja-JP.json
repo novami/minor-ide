@@ -1365,7 +1365,7 @@
 		"lastCheck": "最終確認",
 		"never": "未確認",
 		"notStarted": "アプリは再起動しましたが、バージョン {version} はインストールされませんでした。",
-		"notes": "PHPの引数名を変更すると、NEON設定内の名前付き引数にも反映されます。\nコールバックの呼び出しで、docコメントに書かれた引数を表示します。\n引数とプロパティのどちらのコールバックでも使えます。",
+		"notes": "PHPで、値のない変数や前の分岐の一部でしか値が設定されない変数を示します。\n不明な定数やenumのケース、型の合わない値も示します。\n非推奨の関数やメソッドの呼び出しを知らせます。\nPHPの引数名を変更すると、NEON設定内の名前付き引数にも反映されます。\nコールバックの呼び出しで、docコメントに書かれた引数を表示します。",
 		"postponed": "アプリを再起動できるようになり次第、アップデートをインストールします。",
 		"readOnlyLocation": "アプリのフォルダは読み取り専用のため、アップデートは ~/Applications にインストールされます。失敗した場合にのみ管理者パスワードを求めます。",
 		"releasePage": "リリースページを開く",
@@ -1443,6 +1443,7 @@
 	},
 	"phpSyntax": {
 		"ambiguousService": "型“{name}”のサービスが複数あります：{services}。",
+		"deprecated": "“{name}”は非推奨です。",
 		"expected": "「{token}」が必要です。",
 		"expectedClassName": "クラス名が必要です。",
 		"expectedDeclaration": "宣言が必要です。",
@@ -1456,12 +1457,15 @@
 		"extraArguments": "“{name}”の引数は最大{limit}個ですが、{passed}個が渡されています。",
 		"missingArguments": "“{name}”には少なくとも{limit}個の引数が必要ですが、{passed}個が渡されています。",
 		"missingService": "コンテナに型“{name}”のサービスはありません。",
+		"missingValue": "変数“{name}”にはここで値がありません。",
+		"partialValue": "変数“{name}”は前の分岐の一部でしか値が設定されていません。",
 		"timeLimit": "ファイルのチェックに時間がかかりすぎています。以降のエラーは表示されません。",
 		"tooDeep": "コードのネストが深すぎるためチェックできません。",
 		"unknownAction": "リンク「{name}」のアクションまたはテンプレートがありません。",
 		"unknownClass": "不明なクラス「{name}」です。",
 		"unknownColumn": "テーブル“{table}”に列“{name}”はありません。",
 		"unknownColumnAnywhere": "文のどのテーブルにも列“{name}”はありません。",
+		"unknownConstant": "不明な定数またはケース“{name}”です。",
 		"unknownFunction": "不明な関数「{name}」です。",
 		"unknownMethod": "不明なメソッド“{name}”。",
 		"unknownPresenter": "不明なプレゼンター「{name}」です。",
@@ -1470,7 +1474,9 @@
 		"unknownTable": "接続中のデータベースにテーブル“{name}”はありません。",
 		"unusedImport": "未使用のインポート「{name}」です。",
 		"unusedPrivate": "非公開の“{name}”は使われていません。",
-		"unusedVariable": "変数“{name}”は一度も読み取られていません。"
+		"unusedVariable": "変数“{name}”は一度も読み取られていません。",
+		"wrongArgument": "“{name}”の引数{position}は{expected}ですが、{given}が渡されています。",
+		"wrongReturn": "“{name}”は{expected}を返す必要がありますが、{given}を返しています。"
 	},
 	"phpstan": {
 		"analyzeProject": "PHPStanでプロジェクトを解析",

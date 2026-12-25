@@ -1482,7 +1482,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Zmiana nazwy parametru PHP obejmuje też jego nazwane argumenty w konfiguracji NEON.\nWywołania callbacków pokazują parametry opisane w komentarzu dokumentacyjnym.\nDziała to dla callbacków w parametrach i we właściwościach.",
+		"notes": "PHP oznacza zmienne bez wartości lub mające ją tylko w niektórych wcześniejszych gałęziach.\nOznacza też nieznane stałe i wartości wyliczeń oraz wartości niewłaściwego typu.\nWskazuje wywołania przestarzałych funkcji i metod.\nZmiana nazwy parametru PHP obejmuje też jego nazwane argumenty w konfiguracji NEON.\nWywołania callbacków pokazują parametry opisane w komentarzu dokumentacyjnym.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
@@ -1563,6 +1563,7 @@
 	},
 	"phpSyntax": {
 		"ambiguousService": "Kilka usług ma typ „{name}”: {services}.",
+		"deprecated": "„{name}” jest przestarzałe.",
 		"expected": "Oczekiwano „{token}”.",
 		"expectedClassName": "Oczekiwano nazwy klasy.",
 		"expectedDeclaration": "Oczekiwano deklaracji.",
@@ -1576,12 +1577,15 @@
 		"extraArguments": "„{name}” przyjmuje argumentów najwyżej {limit}, przekazano {passed}.",
 		"missingArguments": "„{name}” wymaga argumentów co najmniej {limit}, przekazano {passed}.",
 		"missingService": "Kontener nie ma usługi typu „{name}”.",
+		"missingValue": "Zmienna „{name}” nie ma tu wartości.",
+		"partialValue": "Zmienna „{name}” ma wartość tylko w niektórych wcześniejszych gałęziach.",
 		"timeLimit": "Sprawdzanie pliku trwa zbyt długo. Dalsze błędy nie są pokazywane.",
 		"tooDeep": "Kod jest zbyt głęboko zagnieżdżony, aby go sprawdzić.",
 		"unknownAction": "Brak akcji lub szablonu dla odnośnika „{name}”.",
 		"unknownClass": "Nieznana klasa „{name}”.",
 		"unknownColumn": "Tabela „{table}” nie ma kolumny „{name}”.",
 		"unknownColumnAnywhere": "Żadna tabela instrukcji nie ma kolumny „{name}”.",
+		"unknownConstant": "Nieznana stała lub wartość wyliczenia „{name}”.",
 		"unknownFunction": "Nieznana funkcja „{name}”.",
 		"unknownMethod": "Nieznana metoda „{name}”.",
 		"unknownPresenter": "Nieznany presenter „{name}”.",
@@ -1590,7 +1594,9 @@
 		"unknownTable": "Połączona baza danych nie ma tabeli „{name}”.",
 		"unusedImport": "Nieużywany import „{name}”.",
 		"unusedPrivate": "Prywatne „{name}” nie jest nigdzie używane.",
-		"unusedVariable": "Zmienna „{name}” nie jest nigdzie odczytywana."
+		"unusedVariable": "Zmienna „{name}” nie jest nigdzie odczytywana.",
+		"wrongArgument": "Argument {position} wywołania „{name}” powinien być typu {expected}, przekazano {given}.",
+		"wrongReturn": "„{name}” powinno zwracać {expected}, zwraca {given}."
 	},
 	"phpstan": {
 		"analyzeProject": "Analizuj projekt za pomocą PHPStan",

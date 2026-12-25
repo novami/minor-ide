@@ -257,7 +257,7 @@
 		},
 		"checks": {
 			"title": "Kontrole kodu",
-			"p1": "W PHP zgłaszane są nieznane klasy, funkcje, metody i właściwości, zła liczba argumentów, zmienne, których nikt nie odczytuje, i nieużywane prywatne składowe. To, co nie jest pewne, nie jest zgłaszane. W Go problemy zgłasza gopls, a w projekcie z konfiguracją także golangci-lint, cały projekt sprawdza <b>Kod › Analizuj projekt za pomocą golangci-lint</b>. W YAML i JSON sprawdzana jest składnia, w plikach Compose, GitHub Actions i composer.json także klucze i wartości. <b>Uruchom › Composer › Sprawdź pakiety</b> pokazuje, które pakiety w composer.json mają znaną lukę w zabezpieczeniach, nowszą wersję lub nie są już rozwijane."
+			"p1": "W PHP zgłaszane są nieznane klasy, funkcje, metody i właściwości, zła liczba argumentów, zmienne, których nikt nie odczytuje, i nieużywane prywatne składowe. Także zmienne bez wartości, nieznane stałe, wartości niewłaściwego typu i przestarzały kod. To, co nie jest pewne, nie jest zgłaszane. W Go problemy zgłasza gopls, a w projekcie z konfiguracją także golangci-lint, cały projekt sprawdza <b>Kod › Analizuj projekt za pomocą golangci-lint</b>. W YAML i JSON sprawdzana jest składnia, w plikach Compose, GitHub Actions i composer.json także klucze i wartości. <b>Uruchom › Composer › Sprawdź pakiety</b> pokazuje, które pakiety w composer.json mają znaną lukę w zabezpieczeniach, nowszą wersję lub nie są już rozwijane."
 		},
 		"types": {
 			"title": "Typy i usługi w PHP",

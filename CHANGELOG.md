@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- PHP code is also checked for variables that have no value, or only in some of the branches before, unknown constants and enum cases, and for arguments and returned values of a wrong type. Only what is certain is reported.
+- Calls of deprecated PHP functions, methods, classes and constants are pointed out, by `@deprecated`, `#[Deprecated]` or the selected PHP. Code that asks for the version of PHP is left alone.
 - Renaming a parameter in PHP also changes its named arguments in NEON files: in services, `arguments`, `setup` and decorators. Places that do not tell which class they mean are counted and left alone, as are generated factories with a parameter of the same name.
 - Between the brackets of a call through a parameter or property, PHP files show the parameters that a doc comment describes, as in `@param callable(int $id): string $run`. Properties also show those of a function assigned to them in the same class.
 

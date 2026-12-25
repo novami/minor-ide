@@ -22,6 +22,9 @@ nonisolated struct PHPMemberInspector {
 	private struct Known {
 		var methods: Set<String> = []
 		var properties: Set<String> = []
+		var constants: Set<String> = []
+		/// Lowercase names of the class itself and all it inherits.
+		var names: Set<String> = []
 		var isInterface = false
 		var takesMethods = false
 		var takesProperties = false
@@ -42,10 +45,28 @@ nonisolated struct PHPMemberInspector {
 	private var typed: [Int: [String]?] = [:]
 	/// Members already looked up, a file asks for the same ones many times.
 	private var members: [String: [PHPIndex.Declaration]] = [:]
+	private var callees: [Int: PHPVariableFlow.Callee] = [:]
+	/// Checked when the variables of all functions are known.
+	private var values: [Value] = []
+	private var functions: [Int] = []
+
+	/// A value with a type written for it: an argument, or what a function returns.
+	private struct Value {
+		let node: Int
+		let kind: PHPInspection.Kind
+		/// The function around, and the parameters of arrow functions in between.
+		let function: Int?
+		let shadowed: Set<String>
+		let type: PHPNative
+		let name: String
+		var position = 0
+		var isBuiltIn = false
+	}
 
 	static func problems(in tree: PHPSyntaxTree, path: String, index: PHPIndex, unknownNames: Bool) -> [PHPInspection] {
 		var inspector = PHPMemberInspector(tree: tree, path: path, index: index)
 		inspector.walk(unknownNames: unknownNames)
+		inspector.checkFlow()
 		return inspector.found
 	}
 
@@ -64,9 +85,17 @@ nonisolated struct PHPMemberInspector {
 				case .methodCall, .staticCall, .propertyFetch, .staticPropertyFetch: inspector.checkMember(node)
 				default: break
 				}
-				if [.call, .newExpression, .methodCall, .staticCall].contains(kind) { inspector.checkArguments(node) }
+				switch kind {
+				case .call, .newExpression, .methodCall, .staticCall: inspector.checkArguments(node)
+				case .classConstFetch: inspector.checkConstant(node)
+				case .returnStatement: inspector.checkReturn(node)
+				default: break
+				}
 			}
-			if [.function, .method, .closure].contains(kind) { inspector.checkVariables(node) }
+			if [.function, .method, .closure].contains(kind) {
+				inspector.functions.append(node)
+				inspector.checkVariables(node)
+			}
 			if kind == .classDeclaration || kind == .enumDeclaration { inspector.checkPrivate(node) }
 		}
 	}
@@ -143,6 +172,7 @@ nonisolated struct PHPMemberInspector {
 		guard !declared.isEmpty, !name.isEmpty else { return nil }
 		var result = Known()
 		if Self.open.contains(key) { result.takesProperties = true }
+		result.names = [key]
 		if key == "nette\\smartobject" {
 			result.hasEvents = true
 			known[key] = result
@@ -163,6 +193,7 @@ nonisolated struct PHPMemberInspector {
 					if method == "__call" || method == "__callstatic" { result.takesMethods = true }
 					if method == "__get" || method == "__set" { result.takesProperties = true }
 				case .property: result.properties.insert(member.name)
+				case .classConstant, .enumCase: result.constants.insert(member.name)
 				default: break
 				}
 			}
@@ -173,6 +204,8 @@ nonisolated struct PHPMemberInspector {
 				}
 				result.methods.formUnion(inherited.methods)
 				result.properties.formUnion(inherited.properties)
+				result.constants.formUnion(inherited.constants)
+				result.names.formUnion(inherited.names)
 				result.takesMethods = result.takesMethods || inherited.takesMethods
 				result.takesProperties = result.takesProperties || inherited.takesProperties
 				result.hasEvents = result.hasEvents || inherited.hasEvents
@@ -343,13 +376,211 @@ nonisolated struct PHPMemberInspector {
 	private mutating func checkArguments(_ node: Int) {
 		let list = tree.child(node, .argumentList)
 		guard list != nil || tree.nodes[node].kind == .newExpression, let arguments = list.map(tree.arguments(of:)) ?? [], list.map(isCallable) != true,
-		      let (name, declared) = callee(of: node), let arity = declared.first?.symbol.arity,
-		      declared.allSatisfy({ $0.symbol.arity == arity }) else { return }
+		      let (name, declared) = callee(of: node) else { return }
+		checkDeprecated(node, name, declared)
+		if let first = declared.first?.symbol, declared.allSatisfy({ $0.symbol.accepts == first.accepts && $0.symbol.gives == first.gives }), first.arity != nil {
+			callees[node] = PHPVariableFlow.Callee(accepts: first.accepts, gives: first.gives)
+			if let list { addValues(list, of: tree.text(of: name), first, isBuiltIn: PHPIndex.isBuiltIn(declared[0].path)) }
+		}
+		guard let arity = declared.first?.symbol.arity, declared.allSatisfy({ $0.symbol.arity == arity }) else { return }
 		let count = arguments.count
 		if count < arity.required, arguments.allSatisfy({ $0.name == nil }) {
 			found.append(PHPInspection(kind: .missingArguments, name: tree.text(of: name), range: bytes(name), count: count, limit: Int(arity.required)))
 		} else if let maximum = arity.maximum, count > maximum {
 			found.append(PHPInspection(kind: .extraArguments, name: tree.text(of: name), range: bytes(name), count: count, limit: Int(maximum)))
+		}
+	}
+
+	// MARK: Constants
+
+	private mutating func checkConstant(_ node: Int) {
+		let children = tree.children(of: node)
+		guard children.count == 2, tree.nodes[children[0]].kind == .name, tree.nodes[children[1]].kind == .name else { return }
+		let name = tree.text(of: children[1])
+		// A class below may have what `static` means.
+		guard name.lowercased() != "class", tree.text(of: children[0]).lowercased() != "static", let classes = named(children[0]), !classes.isEmpty else { return }
+		for one in classes {
+			guard let known = hierarchy(of: one), !known.constants.contains(name) else { return checkDeprecated(constant: children[1], of: classes) }
+		}
+		if let outer, !words(of: outer).isDisjoint(with: ["constant", "defined"]) { return }
+		found.append(PHPInspection(kind: .unknownConstant, name: PHPDefinition.short(classes[0]) + "::" + name, range: bytes(children[1])))
+	}
+
+	// MARK: Deprecated
+
+	private mutating func checkDeprecated(_ call: Int, _ name: Int, _ declared: [PHPIndex.Declaration]) {
+		var declared = declared
+		if tree.nodes[call].kind == .newExpression, let classes = named(name) {
+			let types = finder.lookup(classes).map { PHPIndex.Declaration(path: $0.path, symbol: $0.symbol) }
+			if types.contains(where: { $0.symbol.modifiers.contains(.deprecated) }) { declared = types }
+		}
+		addDeprecated(name, declared)
+	}
+
+	private mutating func checkDeprecated(constant name: Int, of classes: [String]) {
+		let text = tree.text(of: name), constants = member(text, .classConstant, of: classes)
+		addDeprecated(name, constants.isEmpty ? member(text, .enumCase, of: classes) : constants)
+	}
+
+	/// The file with the declaration may use it, and so may code that is deprecated itself or asks for the version of PHP.
+	private mutating func addDeprecated(_ name: Int, _ declared: [PHPIndex.Declaration]) {
+		guard !declared.isEmpty, declared.allSatisfy({ $0.symbol.modifiers.contains(.deprecated) && $0.path != finder.path }),
+		      !finder.chain.contains(where: { (Self.functions.contains(tree.nodes[$0].kind) || Self.types.contains(tree.nodes[$0].kind)) && tree.isDeprecated($0) }),
+		      words(of: outer ?? 0).isDisjoint(with: ["php_major_version", "php_version", "php_version_id", "version_compare"]) else { return }
+		found.append(PHPInspection(kind: .deprecated, name: PHPDefinition.short(tree.text(of: name)), range: bytes(name)))
+	}
+
+	// MARK: Types of values
+
+	/// The function whose variables are seen here, and the parameters of arrow functions that hide some.
+	private func around() -> (function: Int?, shadowed: Set<String>) {
+		var shadowed: Set<String> = []
+		for node in finder.chain.reversed() where Self.functions.contains(tree.nodes[node].kind) {
+			guard tree.nodes[node].kind == .arrowFunction else { return (node, shadowed) }
+			for parameter in tree.child(node, .parameterList).map({ tree.children(of: $0, .parameter) }) ?? [] {
+				if let name = tree.child(parameter, .variable) { shadowed.insert(tree.text(of: name)) }
+			}
+		}
+		return (nil, shadowed)
+	}
+
+	private mutating func addValues(_ list: Int, of name: String, _ symbol: PHPSymbol, isBuiltIn: Bool) {
+		let around = around()
+		for (position, argument) in tree.children(of: list).enumerated() {
+			guard tree.nodes[argument].kind != .argument else { return }
+			let type = symbol.accepts[position]
+			guard !type.isEmpty, !type.contains(.any), !type.contains(.byReference) else { continue }
+			values.append(Value(node: argument, kind: .wrongArgument, function: around.function, shadowed: around.shadowed,
+			                    type: type, name: name, position: position + 1, isBuiltIn: isBuiltIn))
+		}
+	}
+
+	private mutating func checkReturn(_ node: Int) {
+		guard let value = tree.children(of: node).first, let function = around().function, let written = tree.child(function, .returnType),
+		      let type = tree.native(of: written), !type.isEmpty, type != .never, !type.contains(.any),
+		      // What a generator returns is not what its type says.
+		      !words(of: function).contains("yield") else { return }
+		let name = tree.child(function, .name).map(tree.text(of:)) ?? "function"
+		values.append(Value(node: value, kind: .wrongReturn, function: function, shadowed: [], type: type, name: name))
+		// Classes: only where the type names them.
+		var source = value
+		while tree.nodes[source].kind == .parenthesized, let inner = tree.children(of: source).first { source = inner }
+		let isNew = tree.nodes[source].kind == .newExpression
+		// A doc comment may promise more than the code gives, so only `new` and typed parameters count.
+		guard type.subtracting(.null) == .object, isNew || parameter(tree.text(of: source), of: function) != nil, let given = classes(of: value) else { return }
+		let wanted = tree.writtenType(of: written).resolved(in: finder.scope, owner: finder.enclosingType())
+		guard !wanted.classes.isEmpty, wanted.parts.allSatisfy({ $0.kind == .named && !$0.name.isEmpty }), !wanted.classes.contains("static"),
+		      !tree.text(of: written).lowercased().contains(#/\b(object|static)\b/#) else { return }
+		for one in given {
+			guard let own = hierarchy(of: one) else { return }
+			for target in wanted.classes {
+				guard let other = hierarchy(of: target), !own.names.contains(target.lowercased()) else { return }
+				// The object may be of a class below, which has more.
+				if !isNew, own.isInterface || other.isInterface || other.names.contains(one.lowercased()) { return }
+			}
+		}
+		add(wrong: .wrongReturn, value, name: name, given: PHPType.unique(given.map(PHPDefinition.short)).joined(separator: "|"), function: function, type: type)
+	}
+
+	private func parameter(_ name: String, of function: Int) -> Int? {
+		tree.child(function, .parameterList).flatMap { list in
+			tree.children(of: list, .parameter).first { tree.child($0, .variable).map(tree.text(of:)) == name }
+		}
+	}
+
+	private mutating func add(wrong kind: PHPInspection.Kind, _ node: Int, name: String, given: String, function: Int?, type: PHPNative, position: Int = 0) {
+		var expected = type.names
+		if kind == .wrongReturn, let function, let written = tree.child(function, .returnType) {
+			expected = tree.text(of: written).trimmingCharacters(in: CharacterSet(charactersIn: ": \t\n"))
+		}
+		found.append(PHPInspection(kind: kind, name: name, range: bytes(node), count: position, detail: given, expected: expected))
+	}
+
+	/// Reads of variables without a value, then the types that depend on what is given to variables.
+	private mutating func checkFlow() {
+		var assigned: [Int: Set<String>] = [:]
+		for function in functions where words(of: function).isDisjoint(with: Self.variableReaders) {
+			guard let result = PHPVariableFlow.follow(function, in: tree, callees: callees) else { continue }
+			assigned[function] = result.assigned
+			for (kind, nodes) in [(PHPInspection.Kind.missingValue, result.missing), (.partialValue, result.partial)] {
+				for node in nodes { found.append(PHPInspection(kind: kind, name: tree.text(of: node), range: bytes(node))) }
+			}
+		}
+		guard !values.isEmpty else { return }
+		let isStrict = tree.nodes.indices.contains {
+			tree.nodes[$0].kind == .declare && tree.text(of: $0).contains(#/strict_types\s*=\s*1/#)
+		}
+		for value in values {
+			var type = value.type
+			// Only deprecated in functions of PHP.
+			if value.isBuiltIn, !isStrict, !type.isDisjoint(with: .scalar) { type.insert(.null) }
+			guard let given = native(of: value.node, in: value, assigned: value.function.flatMap { assigned[$0] }),
+			      type.refuses(given, strict: isStrict, isWord: isWord(value.node)) else { continue }
+			add(wrong: value.kind, value.node, name: value.name, given: given.names, function: value.function, type: value.type, position: value.position)
+		}
+	}
+
+	/// A text in the code that is no number.
+	private func isWord(_ node: Int) -> Bool {
+		guard tree.nodes[node].kind == .literal else { return false }
+		let text = tree.text(of: node)
+		return text.first == "'" || text.first == "\"" ? !text.contains(where: \.isNumber) : false
+	}
+
+	/// The only types the expression can have, nil when it is not sure.
+	private func native(of node: Int, in value: Value, assigned: Set<String>?, depth: Int = 0) -> PHPNative? {
+		guard depth < 12 else { return nil }
+		let children = tree.children(of: node), text = tree.text(of: node)
+		func inner(_ node: Int) -> PHPNative? { native(of: node, in: value, assigned: assigned, depth: depth + 1) }
+		switch tree.nodes[node].kind {
+		case .literal:
+			guard let first = text.first else { return nil }
+			if !first.isNumber && first != "." { return .string }
+			let number = text.lowercased()
+			return number.hasPrefix("0x") || number.hasPrefix("0b") ? .int : number.contains(".") || number.contains("e") ? .float : text.count < 19 ? .int : nil
+		case .interpolatedString: return .string
+		case .arrayLiteral: return .array
+		case .newExpression, .closure, .arrowFunction: return .object
+		case .name:
+			return switch text.lowercased() {
+			case "null": .null
+			case "true", "false": .bool
+			default: nil
+			}
+		case .parenthesized: return children.first.flatMap(inner)
+		case .ternary:
+			guard children.count == 3, let one = inner(children[1]), let other = inner(children[2]) else { return nil }
+			return one.union(other)
+		case .cast:
+			let type = tree.tokens[Int(tree.nodes[node].firstToken)...].lazy.filter { !$0.isTrivia }.dropFirst().first.map(tree.text(of:))?.lowercased()
+			return switch type {
+			case "int", "integer": .int
+			case "bool", "boolean": .bool
+			case "float", "double", "real": .float
+			case "string", "binary": .string
+			case "array": .array
+			case "object": .object
+			default: nil
+			}
+		case .unary: return text.hasPrefix("!") ? .bool : nil
+		case .binary:
+			return switch children.first.map(word(after:))?.lowercased() ?? "" {
+			case ".": .string
+			case "==", "===", "!=", "!==", "<>", "<", ">", "<=", ">=", "&&", "||", "and", "or", "xor", "instanceof": .bool
+			default: nil
+			}
+		case .call, .methodCall, .staticCall:
+			// `$a?->b()` may be null.
+			guard let gives = callees[node]?.gives, gives != .never, !gives.isEmpty else { return nil }
+			return text.contains("?->") ? gives.union(.null) : gives
+		case .variable:
+			guard let function = value.function, let assigned, !assigned.contains(text), !value.shadowed.contains(text),
+			      let parameter = parameter(text, of: function) else { return nil }
+			let modifiers = tree.nodes[parameter].modifiers
+			guard !modifiers.contains(.variadic), !modifiers.contains(.byReference), var type = tree.native(of: parameter) else { return nil }
+			if let last = tree.children(of: parameter).last, tree.text(of: last).lowercased() == "null" { type.insert(.null) }
+			return type
+		default: return nil
 		}
 	}
 
