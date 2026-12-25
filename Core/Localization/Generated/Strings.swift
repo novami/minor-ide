@@ -769,18 +769,21 @@ nonisolated extension L10n {
 		},
 		"languageServers": {
 			"install": "Install",
-			"installGopls": "Install gopls?",
 			"installGoplsInfo": "Go code intelligence needs gopls. MinorIDE runs “{command}”, which downloads it from the Go module proxy.",
+			"installServer": "Install {name}?",
+			"installTypeScriptInfo": "TypeScript and JavaScript code intelligence needs a language server. MinorIDE downloads {packages} with npm into its own folder, about 30 MB. Your project does not change.",
 			"installing": "Installing…",
 			"log": "Language Server Log",
-			"lookingForGopls": "Looking for gopls…",
-			"notInstalled": "Not installed. Install it with go install.",
+			"lookingForServer": "Looking for {name}…",
+			"notInstalled": "Not installed",
 			"notInstalledNoGo": "Not installed. Install Go first, then gopls.",
+			"notInstalledNoNode": "Not installed. Install Node.js {version} or newer with npm first.",
 			"restart": "Restart",
 			"restartingAfterCrash": "Restarting after a crash ({attempt} of 3)…",
 			"running": "Running",
 			"starting": "Starting…",
 			"startsWithGoFile": "Starts when you open a Go file",
+			"startsWithTypeScriptFile": "Starts when you open a TypeScript file",
 			"stopped": "Stopped",
 			"stoppedAfterCrashes": "Stopped after repeated crashes. Click Restart to try again."
 		},
@@ -804,25 +807,26 @@ nonisolated extension L10n {
 			"sideBySide": "Side by Side"
 		},
 		"menu": {
-			"code": "Code",
 			"aboutMinoride": "About MinorIDE",
 			"back": "Back",
 			"bringAllToFront": "Bring All to Front",
+			"changeSignature": "Change Signature…",
 			"clearMenu": "Clear Menu",
 			"close": "Close",
 			"closeEditorSplit": "Close Editor Split",
+			"code": "Code",
 			"codeFolding": "Code Folding",
 			"commentSelection": "Comment Selection",
+			"customizeToolbar": "Customize Toolbar",
 			"duplicateLine": "Duplicate Line",
 			"edit": "Edit",
-			"customizeToolbar": "Customize Toolbar",
 			"enterFullScreen": "Enter Full Screen",
 			"extendSelection": "Extend Selection",
-			"extractMethod": "Extract Method…",
-			"extractVariable": "Extract Variable…",
 			"extractConstant": "Extract Constant…",
-			"extractProperty": "Extract Property…",
+			"extractMethod": "Extract Method…",
 			"extractParameter": "Extract Parameter…",
+			"extractProperty": "Extract Property…",
+			"extractVariable": "Extract Variable…",
 			"file": "File",
 			"findAndReplace": "Find and Replace…",
 			"findUsages": "Find Usages",
@@ -837,7 +841,8 @@ nonisolated extension L10n {
 			"help": "Help",
 			"hideMinoride": "Hide MinorIDE",
 			"hideOthers": "Hide Others",
-			"installGopls": "Install gopls…",
+			"inline": "Inline Variable or Method",
+			"installServer": "Install {name}…",
 			"jumpToDefinition": "Jump to Definition",
 			"jumpToImplementation": "Jump to Implementation",
 			"jumpToSelection": "Jump to Selection",
@@ -846,15 +851,18 @@ nonisolated extension L10n {
 			"markdownPreview": "Markdown Preview",
 			"minimize": "Minimize",
 			"minorideHelp": "MinorIDE Help",
+			"moveClass": "Move Class…",
 			"moveLineDown": "Move Line Down",
 			"moveLineUp": "Move Line Up",
 			"navigate": "Navigate",
 			"new": "New",
 			"newScratchFile": "New Scratch File",
 			"newTerminalTab": "New Terminal Tab",
+			"nextBookmark": "Next Bookmark",
 			"nextProblem": "Next Problem",
 			"openRecent": "Open Recent",
 			"pasteFromHistory": "Paste from History…",
+			"previousBookmark": "Previous Bookmark",
 			"previousProblem": "Previous Problem",
 			"quickActions": "Quick Actions…",
 			"quitAndKeepWindows": "Quit and Keep Windows",
@@ -863,6 +871,7 @@ nonisolated extension L10n {
 			"refactor": "Refactor",
 			"reopenClosedTab": "Reopen Closed Tab",
 			"reportIssue": "Report an Issue…",
+			"safeDelete": "Safe Delete…",
 			"saveAs": "Save As…",
 			"scratchFiles": "Scratch Files",
 			"secureKeyboardEntry": "Secure Keyboard Entry",
@@ -877,16 +886,19 @@ nonisolated extension L10n {
 			"showCompletions": "Show Completions",
 			"showDocumentation": "Show Documentation",
 			"showHints": "Show Hints in Code",
-			"showScratchFiles": "Show in Finder",
-			"showTodos": "TODO",
+			"showNextTab": "Show Next Tab",
 			"showParameterInfo": "Show Parameter Info",
+			"showPreviousTab": "Show Previous Tab",
 			"showProblems": "Show Problems",
+			"showScratchFiles": "Show in Finder",
 			"showSidebar": "Show Sidebar",
+			"showTodos": "TODO",
 			"showTypeHierarchy": "Type Hierarchy",
 			"shrinkSelection": "Shrink Selection",
 			"splitSideBySide": "Split Editor Side by Side",
 			"splitTopBottom": "Split Editor Top and Bottom",
 			"surround": "Surround With",
+			"toggleBookmark": "Toggle Bookmark",
 			"trustProject": "Trust Project…",
 			"twoSpaces": "2 Spaces",
 			"undo": "Undo",
@@ -897,16 +909,7 @@ nonisolated extension L10n {
 			"view": "View",
 			"welcomeMinoride": "Welcome to MinorIDE",
 			"window": "Window",
-			"zoom": "Zoom",
-			"toggleBookmark": "Toggle Bookmark",
-			"nextBookmark": "Next Bookmark",
-			"previousBookmark": "Previous Bookmark",
-			"moveClass": "Move Class…",
-			"changeSignature": "Change Signature…",
-			"inline": "Inline Variable or Method",
-			"safeDelete": "Safe Delete…",
-			"showNextTab": "Show Next Tab",
-			"showPreviousTab": "Show Previous Tab"
+			"zoom": "Zoom"
 		},
 		"navigation": {
 			"showAllUsages": {
@@ -940,7 +943,7 @@ nonisolated extension L10n {
 			"hierarchyTab": "Hierarchy",
 			"hierarchyEmpty": "Put the caret in a PHP or Go type and choose Navigate › Type Hierarchy.",
 			"languageServers": "Language Servers",
-			"languageServersEmpty": "The state and log of gopls will appear here.",
+			"languageServersEmpty": "The state and log of language servers will appear here.",
 			"noBookmarks": "No Bookmarks",
 			"noCallHierarchy": "No Call Hierarchy",
 			"noCalls": "No calls found.",
@@ -1476,9 +1479,6 @@ nonisolated extension L10n {
 		"statusBar": {
 			"allWithExtension": "All .{fileExtension} Files",
 			"byFileName": "By File Name",
-			"language": "Language",
-			"onlyThisFile": "Only This File",
-			"treatAs": "Treat as {language}?",
 			"cursorCount": {
 				"one": "{count} cursor",
 				"other": "{count} cursors"
@@ -1486,13 +1486,13 @@ nonisolated extension L10n {
 			"detachedHead": "Detached HEAD at {commit}",
 			"encodingHint": "Encoding used when saving",
 			"gitBranch": "Git branch: {branch}",
-			"goplsNotInstalled": "gopls not installed",
-			"goplsStopped": "gopls stopped",
 			"indentSpaces": "{size} Spaces",
-			"installingGopls": "Installing gopls…",
+			"installingServer": "Installing {name}…",
+			"language": "Language",
 			"largeFileReadOnly": "Files larger than 256 MB open read-only.",
 			"lineColumn": "Line {line}, Column {column}",
 			"mixedLineEndings": "Mixed → {lineEnding}",
+			"onlyThisFile": "Only This File",
 			"readOnly": "Read Only",
 			"restrictedMode": "Restricted Mode",
 			"restrictedModeHint": "MinorIDE doesn’t run Git, tools or commands from this project. Click to trust it.",
@@ -1500,10 +1500,13 @@ nonisolated extension L10n {
 				"one": "{count} character selected",
 				"other": "{count} characters selected"
 			},
-			"startingGopls": "Starting gopls…",
+			"serverNotInstalled": "{name} not installed",
+			"serverStopped": "{name} stopped",
+			"startingServer": "Starting {name}…",
 			"statusBar": "Status Bar",
 			"tabWidthValue": "Tab Width: {width}",
 			"tabsWithWidth": "Tabs ({width})",
+			"treatAs": "Treat as {language}?",
 			"undecodableReadOnly": "The file has bytes its encoding cannot show, so it is read only."
 		},
 		"syntax": {
@@ -1561,6 +1564,7 @@ nonisolated extension L10n {
 			"goLinters": "More checks of Go code",
 			"installCommandLineTools": "Install the Command Line Tools: xcode-select --install",
 			"installGo": "Install Go from go.dev or with Homebrew: brew install go",
+			"installNode": "Install Node.js from nodejs.org or with Homebrew: brew install node",
 			"installed": "Installed",
 			"optional": "Optional.",
 			"optionalForPHP": "Optional: PHP code intelligence in MinorIDE works without it. Install PHP with Homebrew: brew install php",
@@ -1571,6 +1575,7 @@ nonisolated extension L10n {
 			"phpstanFormatters": "PHPStan and formatters",
 			"serverSync": "Synchronization with servers",
 			"sshAndTunnels": "SSH, SFTP and tunnels",
+			"typeScriptCodeIntelligence": "TypeScript code intelligence",
 			"versionNeeds": "{version} (needs {minimum})"
 		},
 		"updates": {
@@ -1588,7 +1593,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "PHP files mark variables that have no value, or only in some branches before.\nUnknown constants and enum cases, and values of a wrong type are marked too.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter changes it in parent and descendant classes and in NEON configuration too.\nRun configurations can be shared with colleagues through Git, secret values stay in the Keychain.\nLatte templates know the variables from the presenter, complete forms, blocks and own filters and report missing ones.",
+			"notes": "TypeScript and JavaScript are completed, checked, renamed and formatted by their language server.\nPHP files mark variables without a value, unknown constants and values of a wrong type.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter changes it in parent and descendant classes and in NEON configuration too.\nRun configurations can be shared with colleagues through Git, secret values stay in the Keychain.\nLatte templates know the variables from the presenter, complete forms, blocks and own filters and report missing ones.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -2431,18 +2436,21 @@ nonisolated public enum Strings {
 	}
 	nonisolated public enum languageServers {
 		public static var install: String { L10n.string("languageServers.install") }
-		public static var installGopls: String { L10n.string("languageServers.installGopls") }
 		public static func installGoplsInfo(command: some CustomStringConvertible) -> String { L10n.string("languageServers.installGoplsInfo", ["command": .text(String(describing: command))]) }
+		public static func installServer(name: some CustomStringConvertible) -> String { L10n.string("languageServers.installServer", ["name": .text(String(describing: name))]) }
+		public static func installTypeScriptInfo(packages: some CustomStringConvertible) -> String { L10n.string("languageServers.installTypeScriptInfo", ["packages": .text(String(describing: packages))]) }
 		public static var installing: String { L10n.string("languageServers.installing") }
 		public static var log: String { L10n.string("languageServers.log") }
-		public static var lookingForGopls: String { L10n.string("languageServers.lookingForGopls") }
+		public static func lookingForServer(name: some CustomStringConvertible) -> String { L10n.string("languageServers.lookingForServer", ["name": .text(String(describing: name))]) }
 		public static var notInstalled: String { L10n.string("languageServers.notInstalled") }
 		public static var notInstalledNoGo: String { L10n.string("languageServers.notInstalledNoGo") }
+		public static func notInstalledNoNode(version: some CustomStringConvertible) -> String { L10n.string("languageServers.notInstalledNoNode", ["version": .text(String(describing: version))]) }
 		public static var restart: String { L10n.string("languageServers.restart") }
 		public static func restartingAfterCrash(attempt: some CustomStringConvertible) -> String { L10n.string("languageServers.restartingAfterCrash", ["attempt": .text(String(describing: attempt))]) }
 		public static var running: String { L10n.string("languageServers.running") }
 		public static var starting: String { L10n.string("languageServers.starting") }
 		public static var startsWithGoFile: String { L10n.string("languageServers.startsWithGoFile") }
+		public static var startsWithTypeScriptFile: String { L10n.string("languageServers.startsWithTypeScriptFile") }
 		public static var stopped: String { L10n.string("languageServers.stopped") }
 		public static var stoppedAfterCrashes: String { L10n.string("languageServers.stoppedAfterCrashes") }
 	}
@@ -2501,7 +2509,7 @@ nonisolated public enum Strings {
 		public static var hideMinoride: String { L10n.string("menu.hideMinoride") }
 		public static var hideOthers: String { L10n.string("menu.hideOthers") }
 		public static var inline: String { L10n.string("menu.inline") }
-		public static var installGopls: String { L10n.string("menu.installGopls") }
+		public static func installServer(name: some CustomStringConvertible) -> String { L10n.string("menu.installServer", ["name": .text(String(describing: name))]) }
 		public static var jumpToDefinition: String { L10n.string("menu.jumpToDefinition") }
 		public static var jumpToImplementation: String { L10n.string("menu.jumpToImplementation") }
 		public static var jumpToSelection: String { L10n.string("menu.jumpToSelection") }
@@ -3133,10 +3141,8 @@ nonisolated public enum Strings {
 		public static func detachedHead(commit: some CustomStringConvertible) -> String { L10n.string("statusBar.detachedHead", ["commit": .text(String(describing: commit))]) }
 		public static var encodingHint: String { L10n.string("statusBar.encodingHint") }
 		public static func gitBranch(branch: some CustomStringConvertible) -> String { L10n.string("statusBar.gitBranch", ["branch": .text(String(describing: branch))]) }
-		public static var goplsNotInstalled: String { L10n.string("statusBar.goplsNotInstalled") }
-		public static var goplsStopped: String { L10n.string("statusBar.goplsStopped") }
 		public static func indentSpaces(size: some CustomStringConvertible) -> String { L10n.string("statusBar.indentSpaces", ["size": .text(String(describing: size))]) }
-		public static var installingGopls: String { L10n.string("statusBar.installingGopls") }
+		public static func installingServer(name: some CustomStringConvertible) -> String { L10n.string("statusBar.installingServer", ["name": .text(String(describing: name))]) }
 		public static var language: String { L10n.string("statusBar.language") }
 		public static var largeFileReadOnly: String { L10n.string("statusBar.largeFileReadOnly") }
 		public static func lineColumn(line: some CustomStringConvertible, column: some CustomStringConvertible) -> String { L10n.string("statusBar.lineColumn", ["line": .text(String(describing: line)), "column": .text(String(describing: column))]) }
@@ -3146,7 +3152,9 @@ nonisolated public enum Strings {
 		public static var restrictedMode: String { L10n.string("statusBar.restrictedMode") }
 		public static var restrictedModeHint: String { L10n.string("statusBar.restrictedModeHint") }
 		public static func selectedCharacters(count: Int) -> String { L10n.string("statusBar.selectedCharacters", count: count) }
-		public static var startingGopls: String { L10n.string("statusBar.startingGopls") }
+		public static func serverNotInstalled(name: some CustomStringConvertible) -> String { L10n.string("statusBar.serverNotInstalled", ["name": .text(String(describing: name))]) }
+		public static func serverStopped(name: some CustomStringConvertible) -> String { L10n.string("statusBar.serverStopped", ["name": .text(String(describing: name))]) }
+		public static func startingServer(name: some CustomStringConvertible) -> String { L10n.string("statusBar.startingServer", ["name": .text(String(describing: name))]) }
 		public static var statusBar: String { L10n.string("statusBar.statusBar") }
 		public static func tabWidthValue(width: some CustomStringConvertible) -> String { L10n.string("statusBar.tabWidthValue", ["width": .text(String(describing: width))]) }
 		public static func tabsWithWidth(width: some CustomStringConvertible) -> String { L10n.string("statusBar.tabsWithWidth", ["width": .text(String(describing: width))]) }
@@ -3205,6 +3213,7 @@ nonisolated public enum Strings {
 		public static var goLinters: String { L10n.string("tools.goLinters") }
 		public static var installCommandLineTools: String { L10n.string("tools.installCommandLineTools") }
 		public static var installGo: String { L10n.string("tools.installGo") }
+		public static var installNode: String { L10n.string("tools.installNode") }
 		public static var installed: String { L10n.string("tools.installed") }
 		public static var optional: String { L10n.string("tools.optional") }
 		public static var optionalForPHP: String { L10n.string("tools.optionalForPHP") }
@@ -3215,6 +3224,7 @@ nonisolated public enum Strings {
 		public static var phpstanFormatters: String { L10n.string("tools.phpstanFormatters") }
 		public static var serverSync: String { L10n.string("tools.serverSync") }
 		public static var sshAndTunnels: String { L10n.string("tools.sshAndTunnels") }
+		public static var typeScriptCodeIntelligence: String { L10n.string("tools.typeScriptCodeIntelligence") }
 		public static func versionNeeds(version: some CustomStringConvertible, minimum: some CustomStringConvertible) -> String { L10n.string("tools.versionNeeds", ["version": .text(String(describing: version)), "minimum": .text(String(describing: minimum))]) }
 	}
 	nonisolated public enum updates {

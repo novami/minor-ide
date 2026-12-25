@@ -15,7 +15,7 @@ final class StatusBar: NSView {
 	private let indentation = StatusBar.popUp(Strings.format.indentation)
 	private let encoding = StatusBar.popUp(Strings.format.encoding)
 	private let restricted = StatusBar.button()
-	/// gopls progress, start, crash or a missing install (hidden while it runs idle).
+	/// Language server progress, start, crash or a missing install (hidden while it runs idle).
 	private let languageServer = NSButton()
 	/// Shows or hides the bottom panel (project windows only).
 	private let bottomPanel = NSButton()
@@ -310,45 +310,44 @@ final class StatusBar: NSView {
 
 	@objc private func toggleBottomPanel(_ sender: Any?) { owner?.toggleBottomPanel(sender) }
 
-	/// Shows gopls when something is worth seeing: work in progress, starting, a crash or a
+	/// Shows a language server when something is worth seeing: work in progress, starting, a crash or a
 	/// missing install (which the click offers to install).
 	func updateLanguageServer() {
-		guard let services = owner?.project?.languageServers else {
+		guard let services = owner?.project?.languageServers.shown, services.needsAttention else {
 			languageServer.isHidden = true
 			return
 		}
-		let status = services.status
-		var title: String?, symbol: String?, tint = NSColor.secondaryLabelColor
+		let status = services.status, name = services.kind.name
+		var title: String?, isProblem = false
 		switch status {
 		case .idle, .locating, .server(.stopped):
 			break
-		case .missing(let goInstalled):
-			title = goInstalled ? Strings.menu.installGopls : Strings.statusBar.goplsNotInstalled
-			symbol = "exclamationmark.triangle"
-			tint = .systemOrange
+		case .missing(let canInstall):
+			title = canInstall ? Strings.menu.installServer(name: name) : Strings.statusBar.serverNotInstalled(name: name)
+			isProblem = true
 		case .installing:
-			title = Strings.statusBar.installingGopls
+			title = Strings.statusBar.installingServer(name: name)
 		case .server(.starting), .server(.restarting):
-			title = Strings.statusBar.startingGopls
+			title = Strings.statusBar.startingServer(name: name)
 		case .server(.running):
-			title = services.progress.text.map { "gopls: " + $0 }
+			title = services.progress.text.map { name + ": " + $0 }
 		case .server(.failed):
-			title = Strings.statusBar.goplsStopped
-			symbol = "exclamationmark.triangle"
-			tint = .systemOrange
+			title = Strings.statusBar.serverStopped(name: name)
+			isProblem = true
 		}
 		languageServer.isHidden = title == nil
 		languageServer.title = title ?? ""
-		languageServer.image = symbol.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
-		languageServer.contentTintColor = tint
-		languageServer.toolTip = "gopls — " + LanguageServersPanel.describe(status, progress: services.progress)
+		languageServer.image = isProblem ? NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil) : nil
+		languageServer.contentTintColor = isProblem ? .systemOrange : .secondaryLabelColor
+		languageServer.toolTip = name + " — " + LanguageServersPanel.describe(services)
 	}
 
 	@objc private func languageServerClicked(_ sender: Any?) {
-		guard let owner, let services = owner.project?.languageServers else { return }
-		if services.status == .missing(goInstalled: true) {
+		guard let owner, let services = owner.project?.languageServers.shown else { return }
+		if services.status == .missing(canInstall: true) {
 			LanguageServersPanel.confirmInstall(services, in: owner.window)
 		} else {
+			owner.project?.languageServersPanel.show(services)
 			owner.showLanguageServers()
 		}
 	}

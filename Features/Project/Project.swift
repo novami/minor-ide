@@ -473,10 +473,10 @@ final class Project {
 	private(set) lazy var composerCheck = ToolAnalysis(project: self, tool: .composer)
 	var analyses: [ToolAnalysis] { [phpstan, golangci, composerCheck] }
 
-	/// gopls and later other language servers of the project.
-	private(set) lazy var languageServers = LanguageServices(project: self)
+	/// gopls and the server of TypeScript.
+	private(set) lazy var languageServers = ProjectLanguageServers(project: self)
 	/// Their section of the bottom panel, shared by the project's tabs.
-	private(set) lazy var languageServersPanel = LanguageServersPanel(services: languageServers)
+	private(set) lazy var languageServersPanel = LanguageServersPanel(servers: languageServers)
 
 	func close() {
 		languageServers.close()

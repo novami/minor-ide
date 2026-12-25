@@ -56,8 +56,10 @@ nonisolated public struct CompletionItem: Sendable {
 		let edit = json["textEdit"]
 		let format = json["insertTextFormat"]?.doubleValue ?? defaults?["insertTextFormat"]?.doubleValue
 		isSnippet = format == 2
-		insertText = edit?["newText"]?.stringValue ?? json["insertText"]?.stringValue ?? label
 		let defaultRange = defaults?["editRange"]
+		// `textEditText` is what goes to the range of the list.
+		let ranged = edit == nil && defaultRange != nil ? json["textEditText"]?.stringValue : nil
+		insertText = edit?["newText"]?.stringValue ?? ranged ?? json["insertText"]?.stringValue ?? label
 		range = LSPRange(edit?["range"]) ?? LSPRange(edit?["insert"])
 			?? LSPRange(defaultRange) ?? LSPRange(defaultRange?["insert"])
 		additionalTextEdits = json["additionalTextEdits"]?.arrayValue?.compactMap { TextEdit($0) } ?? []

@@ -230,8 +230,7 @@ final class TestsPanel: ResultsPanel {
 		      let url = failure.file, let line = failure.line, FileManager.default.fileExists(atPath: url.path),
 		      let (doc, editor) = open(url, from: project, record: record) else { return }
 		// The file may have become shorter since the run.
-		let start = doc.text.rope.byteOffset(of: Position(line: max(line - 1, 0), character: 0),
-		                                     encoding: project.languageServers.positionEncoding)
+		let start = doc.text.rope.byteOffset(of: Position(line: max(line - 1, 0), character: 0), encoding: .utf16)
 		reveal(start..<start, in: editor, focusEditor: focusEditor)
 	}
 

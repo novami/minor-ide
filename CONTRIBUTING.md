@@ -13,7 +13,7 @@ MinorIDE is a native macOS IDE for PHP and Go, written in Swift for Apple Silico
 - Swift only, tabs, Swift 6 strict concurrency. Default isolation is MainActor, so new files in `Core/` (except `Editor`) declare `nonisolated`.
 - Modules below the UI (everything in `Core/` except `Editor`) must not import AppKit. The main thread is for UI only.
 - No new dependency without discussion. No reference to competing IDEs in UI, code or docs.
-- PHP intelligence is built into the app (no LSP), LSP is only for gopls. The PHP parser must never trap (no `!`, checked indexes, time limit).
+- PHP intelligence is built into the app (no LSP), LSP is only for gopls and TypeScript. The PHP parser must never trap (no `!`, checked indexes, time limit).
 - Processes start with an argument array, never through a shell with a composed string. Tools that run to their end go through `ToolProcess`. See [SECURITY.md](SECURITY.md).
 - File patterns are matched with `Glob`, folders of a project are read with `DirectoryReader`, settings files of a project (possibly hostile) with `BoundedRead`.
 - Code, comments and documentation in simple US English. Czech only in translations.

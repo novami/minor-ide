@@ -2,6 +2,75 @@
 import AppKit
 
 extension LanguageServices {
+	/// The same for TypeScript: installs the server when it is missing, then types into the file and leaves it.
+	func checkTypeScript(_ window: DocumentWindow) {
+		let editor = window.editor, pane = window.focusedPane
+		func wait(_ seconds: Double = 25, _ done: () -> Bool) {
+			let deadline = Date().addingTimeInterval(seconds)
+			while !done() && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+		}
+		func type(_ text: String) {
+			for character in text { editor.insertText(String(character), replacementRange: NSRange(location: NSNotFound, length: 0)) }
+		}
+		wait { ![.idle, .locating].contains(status) }
+		print("status:", status, "|", window.shell.statusBar.summary)
+		if status == .missing(canInstall: true) {
+			install()
+			wait(60) { status != .installing }
+		}
+		wait { status == .server(.running) && !progress.isActive && editor.document.hasSemanticTokens }
+		print("server:", status, "tokens:", editor.document.hasSemanticTokens)
+		window.window.makeFirstResponder(editor)
+		let start = editor.rope.byteCount
+		editor.replace([(start..<start, "\nfunction minorideTarget(first: number, second: string) { return first }\nconst minorideText = 'a'\nminorideTarget('no', 'b')\n")])
+		wait { editor.document.diagnostics.contains { $0.severity == .error } }
+		for problem in editor.document.diagnostics.prefix(4) { print("problem:", problem.severity, problem.code ?? "", problem.message.prefix(90), problem.source ?? "") }
+		editor.setSelections(SelectionSet(caret: editor.rope.byteCount))
+		type("minorideText.toUpp")
+		wait(8) { pane.completion?.isShowing == true }
+		_ = editor.commandInterceptor?(#selector(NSResponder.insertNewline(_:)))
+		type("(")
+		print("completed:", editor.rope.string.split(separator: "\n").last.map(String.init) ?? "")
+		type(")\nnextTic")
+		wait(8) { pane.completion?.isShowing == true }
+		_ = editor.commandInterceptor?(#selector(NSResponder.insertNewline(_:)))
+		wait(4) { editor.rope.string.contains("nextTick") && editor.rope.string.contains("from 'vue'") }
+		print("imported:", editor.rope.string.split(separator: "\n").filter { $0.contains("'vue'") }, editor.rope.string.split(separator: "\n").last.map(String.init) ?? "")
+		type("\nminorideTarget(")
+		wait(8) { pane.signatureHelp?.isShowing == true }
+		print("parameters:", pane.signatureHelp?.debugText ?? "none")
+		let call = editor.rope.byteCount - "minorideTarget(".utf8.count + 3
+		editor.setSelections(SelectionSet(caret: call))
+		pane.hover?.invoke()
+		wait(8) { pane.hover?.isShowing == true }
+		print("hover:", pane.hover?.debugText?.replacingOccurrences(of: "\n", with: " | ") ?? "none")
+		pane.navigation?.jump(.definition)
+		wait(8) { editor.rope.string(in: editor.rope.wordRange(at: editor.caret)) == "minorideTarget" && editor.caret < call }
+		print("definition:", editor.rope.string(in: editor.rope.wordRange(at: editor.caret)), editor.caret < call)
+		window.showCallHierarchy(nil)
+		wait(4) { false }
+		print("symbols:", { () -> Int in
+			var count = -1
+			Task { count = await workspaceSymbols("minorideTarget").count }
+			wait(8) { count >= 0 }
+			return count
+		}())
+		while editor.rope.byteCount != start { editor.undo(nil) }
+		let before = editor.rope
+		Task { try? await pane.codeActions?.format(range: nil, timeout: 10) }
+		wait(4) { false }
+		print("format changed:", editor.rope.byteCount != before.byteCount, "problems:", editor.document.diagnostics.count { $0.severity == .error })
+		for line in log { print("  ", line.prefix(220)) }
+		Self.unusedDelay = .seconds(1)
+		if let other = project?.url.appendingPathComponent("index.html") { (NSApp.delegate as? AppDelegate)?.open(other, line: nil, from: project) }
+		wait(3) { false }
+		print("in a hidden tab:", status)
+		if let doc = FileDocument.all.first(where: { $0.url?.pathExtension == "ts" }) { doc.text.views.forEach { doc.text.detach($0) } }
+		scheduleSync()
+		wait(8) { status == .idle }
+		print("stopped without a file:", status, FileDocument.all.compactMap { $0.url?.lastPathComponent })
+		wait(4) { false }
+	}
 
 	/// Snapshot check: waits for gopls to settle, edits `editor` in memory and asks for its
 	/// symbols. Prints the state, the symbols and the end of the log.

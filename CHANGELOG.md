@@ -4,6 +4,9 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- TypeScript and JavaScript have completion with imports, problems, quick fixes, jump to definition, usages, call hierarchy, descriptions, parameters of calls, rename, formatting and symbols in Go to Symbol, by the TypeScript server. MinorIDE installs it on request with npm into its own folder, the project does not change. It needs Node.js 22.22.2 or newer.
+- The TypeScript of the project is used up to version 6. JavaScript is served in folders with `tsconfig.json` or `jsconfig.json`. The server runs only while such a file is open.
+- The Language Servers panel shows gopls and TypeScript, whichever is needed.
 - PHP code is also checked for variables that have no value, or only in some of the branches before, unknown constants and enum cases, and for arguments and returned values of a wrong type. Only what is certain is reported.
 - Calls of deprecated PHP functions, methods, classes and constants are pointed out, by `@deprecated`, `#[Deprecated]` or the selected PHP. Code that asks for the version of PHP is left alone.
 - Renaming a parameter in PHP also changes it in the same method of parent and descendant classes, where it has the same place and name.

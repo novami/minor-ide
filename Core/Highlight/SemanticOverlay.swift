@@ -6,7 +6,7 @@ nonisolated extension TokenKind {
 	public init?(semanticType type: String, modifiers: [String]) {
 		switch type {
 		case "type", "class", "enum", "interface", "struct", "typeParameter": self = .type
-		case "function", "method": self = .function
+		case "function", "method", "member": self = .function
 		case "property": self = .property
 		case "enumMember": self = .constant
 		case "macro": self = .macro
