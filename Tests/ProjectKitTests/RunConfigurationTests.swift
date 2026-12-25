@@ -70,6 +70,50 @@ final class RunConfigurationTests: XCTestCase {
 		XCTAssertEqual(draft.result.variables, [.init(name: "AUTHOR", value: "me")])
 	}
 
+	func testSharing() throws {
+		let project = FileManager.default.temporaryDirectory.appendingPathComponent("sharing-" + UUID().uuidString)
+		defer { try? FileManager.default.removeItem(at: project) }
+		let file = project.appendingPathComponent(RunConfiguration.sharedPath)
+		var one = configuration(), tests = configuration(.tests, "")
+		(one.name, tests.name) = ("B", "A")
+		one.variables = [.init(name: "API_TOKEN", value: "", isSecret: true), .init(name: "DB_PASS", value: "root")]
+		XCTAssertEqual(one.visibleSecrets, ["DB_PASS"])
+		try one.save(in: project)
+		XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+		one.isShared = true
+		try one.save(in: project)
+		try tests.save(in: project)
+		XCTAssertEqual(RunConfiguration.all(in: project), [tests, one])
+		XCTAssertTrue(RunConfiguration.store(project, shared: false).load() == [tests])
+		XCTAssertEqual(try String(contentsOf: project.appendingPathComponent(".minoride/.gitignore"), encoding: .utf8), "local.json\n")
+
+		// What a newer version wrote stays there, and so does the order.
+		var json = try String(contentsOf: file, encoding: .utf8)
+		XCTAssertFalse(json.contains("isShared"))
+		json = json.replacingOccurrences(of: "[\n    {", with: "[\n    {\"kind\": \"cloud\"}, {", options: [], range: json.range(of: "[\n    {"))
+		try json.write(to: file, atomically: true, encoding: .utf8)
+		one.name = "C"
+		try one.save(in: project)
+		XCTAssertEqual(RunConfiguration.all(in: project), [tests, one])
+		XCTAssertTrue(try String(contentsOf: file, encoding: .utf8).contains("cloud"))
+
+		// One in both files is personal.
+		var own = one
+		own.isShared = false
+		try RunConfiguration.store(project, shared: false).save(own)
+		XCTAssertEqual(RunConfiguration.all(in: project), [tests, own])
+		try own.save(in: project)
+		XCTAssertTrue(RunConfiguration.store(project, shared: true).load().isEmpty)
+		try own.remove(from: project)
+		XCTAssertEqual(RunConfiguration.all(in: project), [tests])
+
+		XCTAssertFalse(RunConfiguration.hidesShared(in: project))
+		try "<<<<<<< HEAD".write(to: file, atomically: true, encoding: .utf8)
+		XCTAssertTrue(RunConfiguration.hidesShared(in: project))
+		XCTAssertThrowsError(try one.save(in: project))
+		XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "<<<<<<< HEAD")
+	}
+
 	func testMenuDebugsWithOption() {
 		let menu = RunConfigurationsMenu()
 		menu.fill([configuration(), configuration(.tests, "")])

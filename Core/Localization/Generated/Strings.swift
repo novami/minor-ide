@@ -1264,12 +1264,19 @@ nonisolated extension L10n {
 			"kind": "Run",
 			"menu": "Configurations",
 			"missingFile": "“{path}” is not in the project.",
-			"missingSecret": "The value of {name} is not in the Keychain. Enter it again in Run › Configurations.",
+			"missingSecret": "The value of {name} is not in the Keychain. Enter it in Run › Configurations.",
 			"noName": "Enter a name.",
 			"noTarget": "Choose what to run.",
 			"noVariableName": "Enter the name of the variable.",
+			"notEntered": "Not entered yet",
 			"repeatedVariable": "The variable {name} is there twice.",
 			"secretArguments": "The arguments look like they contain a password or token, which other programs could see. Put it into an environment variable.",
+			"share": "Share with the project",
+			"shared": "Shared with the project",
+			"sharedHint": "Saved in {path} for everyone who works on the project, commit it to Git. Each of them enters secret values on their own, they stay in the Keychain.",
+			"sharedIgnored": "Git ignores {path} here. Add it once in the terminal: git add -f {path}",
+			"sharedSecret": "Everyone with the project will see the value of {name}. Check Keychain to keep it to yourself.",
+			"sharedUnreadable": "{path} cannot be read, so shared configurations are missing. It may hold a conflict from Git.",
 			"target": "Target",
 			"untitled": "Untitled",
 			"value": "Value",
@@ -1576,7 +1583,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "PHP files mark variables that have no value, or only in some branches before.\nUnknown constants and enum cases, and values of a wrong type are marked too.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter changes it in parent and descendant classes and in NEON configuration too.\nRenaming in PHP also changes references in comments like @see Foo::bar().\nCalls of callbacks show the parameters that a doc comment describes.",
+			"notes": "PHP files mark variables that have no value, or only in some branches before.\nUnknown constants and enum cases, and values of a wrong type are marked too.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter changes it in parent and descendant classes and in NEON configuration too.\nRun configurations can be shared with colleagues through Git, secret values stay in the Keychain.\nCalls of callbacks show the parameters that a doc comment describes.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -2909,8 +2916,15 @@ nonisolated public enum Strings {
 		public static var noName: String { L10n.string("runConfiguration.noName") }
 		public static var noTarget: String { L10n.string("runConfiguration.noTarget") }
 		public static var noVariableName: String { L10n.string("runConfiguration.noVariableName") }
+		public static var notEntered: String { L10n.string("runConfiguration.notEntered") }
 		public static func repeatedVariable(name: some CustomStringConvertible) -> String { L10n.string("runConfiguration.repeatedVariable", ["name": .text(String(describing: name))]) }
 		public static var secretArguments: String { L10n.string("runConfiguration.secretArguments") }
+		public static var share: String { L10n.string("runConfiguration.share") }
+		public static var shared: String { L10n.string("runConfiguration.shared") }
+		public static func sharedHint(path: some CustomStringConvertible) -> String { L10n.string("runConfiguration.sharedHint", ["path": .text(String(describing: path))]) }
+		public static func sharedIgnored(path: some CustomStringConvertible) -> String { L10n.string("runConfiguration.sharedIgnored", ["path": .text(String(describing: path))]) }
+		public static func sharedSecret(name: some CustomStringConvertible) -> String { L10n.string("runConfiguration.sharedSecret", ["name": .text(String(describing: name))]) }
+		public static func sharedUnreadable(path: some CustomStringConvertible) -> String { L10n.string("runConfiguration.sharedUnreadable", ["path": .text(String(describing: path))]) }
 		public static var target: String { L10n.string("runConfiguration.target") }
 		public static var untitled: String { L10n.string("runConfiguration.untitled") }
 		public static var value: String { L10n.string("runConfiguration.value") }

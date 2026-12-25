@@ -221,7 +221,7 @@
 		"configurations": {
 			"title": "Konfigurace spuštění",
 			"p1": "<b>Spustit › Konfigurace › Upravit konfigurace…</b> uloží spuštění pod názvem: soubor PHP nebo Go, testy nebo skript Composeru, s argumenty a proměnnými prostředí. Spustíte ho volbou ve stejné nabídce. S klávesou ⌥ v nabídce s ním soubor PHP nebo Go ladíte.",
-			"p2": "Konfigurace se ukládají do <code>.minoride/local.json</code>, jen pro vás a mimo Git. Proměnná s názvem jako heslo nebo token se uloží do Klíčenky, změníte to jejím zaškrtávacím políčkem. Argumenty s heslem se odmítnou, protože je vidí i jiné programy."
+			"p2": "Konfigurace se ukládají do <code>.minoride/local.json</code>, jen pro vás a mimo Git. Proměnná s názvem jako heslo nebo token se uloží do Klíčenky, změníte to jejím zaškrtávacím políčkem. Argumenty s heslem se odmítnou, protože je vidí i jiné programy. Volba <b>Sdílet s projektem</b> uloží konfiguraci do <code>.minoride/run.json</code>, který přidáte do Gitu pro kolegy. Tajné hodnoty v něm nikdy nejsou: každý zadá své a zůstanou v Klíčence."
 		},
 		"debuggingGo": {
 			"title": "Ladění Go",

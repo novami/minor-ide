@@ -1,8 +1,7 @@
 import AppKit
 
-/// Saving and running the project's run configurations: `.minoride/local.json` without the
-/// values of secret variables, those in the Keychain (see `SavedSecrets`), one item for each
-/// configuration.
+/// Saving and running the project's run configurations (see `RunConfiguration`). The values of
+/// secret variables are in the Keychain (see `SavedSecrets`), one item for each configuration.
 enum RunConfigurations {
 	struct MissingSecret: LocalizedError {
 		let name: String
@@ -10,48 +9,64 @@ enum RunConfigurations {
 	}
 
 	static func load(_ project: Project) -> [RunConfiguration] {
-		project.isTrusted ? RunConfiguration.store(project.url).load() : []
+		project.isTrusted ? RunConfiguration.all(in: project.url) : []
 	}
 
 	/// `typed` has the new values of secret variables by name, `kept` the names under which the
-	/// other ones are saved.
+	/// other ones are saved. One of those may have no value on this Mac yet.
 	static func save(_ configuration: RunConfiguration, typed: [String: String], kept: [String: String], project: Project) async throws {
-		let scope = SavedScope.project(project.url)
-		var secrets = typed
-		if !kept.isEmpty {
-			let saved = await savedSecrets(configuration, in: scope)
-			for (name, old) in kept {
-				guard let value = saved[old] else { throw MissingSecret(name: name) }
-				secrets[name] = value
+		let old = load(project).first { $0.id == configuration.id }
+		let before = Set(old?.variables.filter(\.isSecret).map(\.name) ?? [])
+		// The Keychain is left alone when nothing changes there.
+		if !typed.isEmpty || Set(kept.keys) != before || kept.contains(where: { $0 != $1 }) {
+			var secrets = typed
+			if !kept.isEmpty {
+				let saved = try await savedSecrets(configuration, project: project)
+				for (name, old) in kept { secrets[name] = saved[old] }
 			}
-		}
-		guard project.isTrusted else { return }
-		if secrets.isEmpty {
-			// The Keychain is left alone when it never held anything of the configuration.
-			let old = load(project).first { $0.id == configuration.id }
-			if old?.variables.contains(where: \.isSecret) == true {
+			guard project.isTrusted else { return }
+			let scope = SavedScope.project(project.url)
+			if !secrets.isEmpty {
+				let text = String(bytes: try JSONEncoder().encode(secrets), encoding: .utf8)
+				try await SavedSecrets.store(text, configuration.secretsID, in: scope, from: nil)
+			} else if !before.isEmpty {
 				try await SavedSecrets.remove(configuration.secretsID, in: scope)
 			}
-		} else {
-			let text = String(bytes: try JSONEncoder().encode(secrets), encoding: .utf8)
-			try await SavedSecrets.store(text, configuration.secretsID, in: scope, from: nil)
 		}
 		guard project.isTrusted else { return }
-		try RunConfiguration.store(project.url).save(configuration)
+		try configuration.save(in: project.url)
 	}
 
 	static func remove(_ configuration: RunConfiguration, project: Project) async throws {
 		guard project.isTrusted else { return }
-		try RunConfiguration.store(project.url).remove(id: configuration.id)
+		try configuration.remove(from: project.url)
 		guard configuration.variables.contains(where: \.isSecret) else { return }
 		try await SavedSecrets.remove(configuration.secretsID, in: .project(project.url))
+	}
+
+	/// The secret variables without a value on this Mac, as in a configuration of a colleague.
+	static func missingSecrets(_ configuration: RunConfiguration, project: Project) async -> Set<String> {
+		let names = Set(configuration.variables.filter(\.isSecret).map(\.name))
+		guard !names.isEmpty, let saved = try? await savedSecrets(configuration, project: project) else { return [] }
+		return names.subtracting(saved.keys)
+	}
+
+	/// Whether Git leaves out the file with the shared ones.
+	static func isSharingIgnored(_ project: Project) async -> Bool {
+		guard project.isTrusted, project.gitHead != nil, let git = await ToolsModel.shared.gitTool() else { return false }
+		let folder = project.url
+		return await Task.detached {
+			// A repository around the project was never trusted.
+			guard let root = git.repositoryRoot(of: folder), GitPanel.isInside(root, folder) else { return false }
+			return git.ignores(RunConfiguration.sharedPath, in: folder)
+		}.value
 	}
 
 	/// The values of the variables, those of the secret ones from the Keychain.
 	static func variables(_ configuration: RunConfiguration, project: Project) async throws -> [String: String] {
 		var values: [String: String] = [:]
 		let needsSecrets = configuration.variables.contains(where: \.isSecret)
-		let secrets = needsSecrets ? await savedSecrets(configuration, in: .project(project.url)) : [:]
+		let secrets = needsSecrets ? try await savedSecrets(configuration, project: project) : [:]
 		for variable in configuration.variables {
 			guard let value = variable.isSecret ? secrets[variable.name] : variable.value else {
 				throw MissingSecret(name: variable.name)
@@ -61,8 +76,8 @@ enum RunConfigurations {
 		return values
 	}
 
-	private static func savedSecrets(_ configuration: RunConfiguration, in scope: SavedScope) async -> [String: String] {
-		let text = await SavedSecrets.password(configuration.secretsID, in: scope)
+	private static func savedSecrets(_ configuration: RunConfiguration, project: Project) async throws -> [String: String] {
+		let text = try await SavedSecrets.saved(configuration.secretsID, in: .project(project.url))
 		return text.flatMap { try? JSONDecoder().decode([String: String].self, from: Data($0.utf8)) } ?? [:]
 	}
 

@@ -207,10 +207,12 @@ nonisolated struct PHPVariableFlow {
 		for clause in children.dropFirst() where tree.nodes[clause].kind == .catchClause {
 			state = caught
 			if let variable = tree.child(clause, .variable) { define(variable) }
-			let outcome = tree.child(clause, .block).map { run($0) } ?? .goes
-			// Only what the block itself gives a value to is missing after it.
+			let block = tree.children(of: clause, .block)
+			var outcome = Outcome.goes
+			let own = assigned { outcome = $0.run(block) }
+			// Only what the block itself gives no value to is missing after it.
 			var after = state
-			after.assumed = base.assumed
+			after.assumed = base.assumed.union(own)
 			branches.append((after, outcome))
 		}
 		let ended = join(branches, from: base)
@@ -247,12 +249,20 @@ nonisolated struct PHPVariableFlow {
 
 	/// `break` and `continue` take along what has a value there.
 	private mutating func jumping(_ body: (inout Self) -> Void) {
-		let assigned = result.assigned
 		uncertain += 1
-		conditional(body)
+		let own = assigned { $0.conditional(body) }
 		uncertain -= 1
-		state.assumed.formUnion(result.assigned.subtracting(assigned))
-		state.partial.subtract(state.assumed)
+		state.assumed.formUnion(own)
+		state.partial.subtract(own)
+	}
+
+	/// What the code gives values to, also when code before did so.
+	private mutating func assigned(_ body: (inout Self) -> Void) -> Set<String> {
+		let before = result.assigned
+		result.assigned = []
+		body(&self)
+		defer { result.assigned.formUnion(before) }
+		return result.assigned
 	}
 
 	private mutating func runSwitch(_ children: [Int]) {

@@ -71,21 +71,45 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate {
 	private let script = NSPopUpButton()
 	private let arguments = NSTextField()
 	private let environment = EnvironmentRows()
+	private let sharing = NSButton(checkboxWithTitle: Strings.runConfiguration.share, target: nil, action: nil)
 	private let note = SavedSheet.note("")
 	private let saveButton = NSButton(title: Strings.common.save, target: nil, action: nil)
 	private let runButton = NSButton(title: Strings.run.menu, target: nil, action: nil)
 	private let debugButton = NSButton(title: Strings.runConfiguration.debug, target: nil, action: nil)
 	private var isSaving = false
+	private var isSharingIgnored = false
+	private let hidesShared: Bool
 
 	/// `file` is the one in the editor, a new configuration runs it.
 	init(project: Project, file: URL?, onRun: @escaping @MainActor (RunConfiguration, _ debug: Bool) -> Void) {
 		self.project = project
 		self.file = file
 		self.onRun = onRun
+		hidesShared = project.isTrusted && RunConfiguration.hidesShared(in: project.url)
 		super.init()
 		drafts = RunConfigurations.load(project).map { Draft($0) }
 		build()
 		if drafts.isEmpty { add() } else { select(0) }
+		Task { [weak self] in
+			guard await RunConfigurations.isSharingIgnored(project) else { return }
+			self?.isSharingIgnored = true
+			self?.update()
+		}
+		Task { [weak self] in await self?.findMissingSecrets() }
+	}
+
+	/// A configuration of a colleague has the names of secret variables only.
+	private func findMissingSecrets() async {
+		for saved in drafts.compactMap(\.original) where saved.isShared {
+			let missing = await RunConfigurations.missingSecrets(saved, project: project)
+			guard !missing.isEmpty, let index = drafts.firstIndex(where: { $0.configuration.id == saved.id }) else { continue }
+			if index == selected {
+				environment.mark(missing: missing)
+				drafts[index].variables = environment.items
+			} else {
+				for i in drafts[index].variables.indices { drafts[index].variables[i].isMissing = drafts[index].variables[i].storedName.map(missing.contains) == true }
+			}
+		}
 	}
 
 	func present(on window: NSWindow) {
@@ -100,6 +124,9 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate {
 		panel.contentMinSize = NSSize(width: 700, height: 400)
 		let buttons = buildButtons(), list = list.view
 		self.list.names = { [weak self] in self?.drafts.map { $0.configuration.name } ?? [] }
+		self.list.badge = { [weak self] in
+			self?.drafts[$0].configuration.isShared == true ? ("person.2", Strings.runConfiguration.shared) : nil
+		}
 		self.list.onSelect = { [weak self] in self?.select($0) }
 		self.list.onAdd = { [weak self] in self?.addPressed() }
 		self.list.onRemove = { [weak self] in self?.removePressed() }
@@ -164,6 +191,11 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate {
 			view.setContentHuggingPriority(.init(1), for: .horizontal)
 			grid.addRow(with: [field, view])
 		}
+		sharing.target = self
+		sharing.action = #selector(sharingChanged(_:))
+		// Otherwise the column gets as narrow as the check box.
+		sharing.setContentHuggingPriority(.init(1), for: .horizontal)
+		grid.addRow(with: [NSGridCell.emptyContentView, sharing])
 		grid.addRow(with: [NSGridCell.emptyContentView, note])
 		grid.rowSpacing = 8
 		grid.columnSpacing = 8
@@ -173,6 +205,8 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate {
 		grid.row(at: 4).rowAlignment = .none
 		grid.row(at: 4).yPlacement = .fill
 		grid.cell(atColumnIndex: 0, rowIndex: 4).yPlacement = .top
+		// It may name a command to copy.
+		note.isSelectable = true
 		note.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 	}
 
@@ -211,6 +245,7 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate {
 			kind.selectItem(at: RunConfiguration.Kind.allCases.firstIndex(of: shown.kind) ?? 0)
 			arguments.stringValue = shown.arguments
 			environment.show(drafts[index].variables)
+			sharing.state = shown.isShared ? .on : .off
 			showTarget()
 		}
 		update()
@@ -239,15 +274,32 @@ final class RunConfigurationsSheet: NSObject, NSTextFieldDelegate {
 	private func update() {
 		let current = selected.map { drafts[$0].result }
 		let problem = current?.problem
-		note.stringValue = problem.map(RunConfigurations.explanation) ?? Strings.runConfiguration.hint
-		note.textColor = problem == nil ? .secondaryLabelColor : .systemRed
+		let warning = current.flatMap(warning)
+		note.stringValue = problem.map(RunConfigurations.explanation) ?? warning
+			?? (current?.isShared == true ? Strings.runConfiguration.sharedHint(path: RunConfiguration.sharedPath) : Strings.runConfiguration.hint)
+		note.textColor = problem != nil ? .systemRed : warning != nil ? .systemOrange : .secondaryLabelColor
 		list.removeButton.isEnabled = selected != nil && !isSaving
 		saveButton.isEnabled = !isSaving && problem == nil
 		runButton.isEnabled = saveButton.isEnabled && selected != nil
 		debugButton.isEnabled = runButton.isEnabled && current.map(RunConfigurations.canDebug) == true
 	}
 
+	/// What the user should know about sharing it, though it can be saved.
+	private func warning(_ configuration: RunConfiguration) -> String? {
+		if hidesShared { return Strings.runConfiguration.sharedUnreadable(path: RunConfiguration.sharedPath) }
+		guard configuration.isShared else { return nil }
+		if let name = configuration.visibleSecrets.first { return Strings.runConfiguration.sharedSecret(name: name) }
+		return isSharingIgnored ? Strings.runConfiguration.sharedIgnored(path: RunConfiguration.sharedPath) : nil
+	}
+
 	// MARK: Editing
+
+	@objc private func sharingChanged(_ sender: Any?) {
+		guard let selected else { return }
+		drafts[selected].configuration.isShared = sharing.state == .on
+		list.reloadName(at: selected)
+		update()
+	}
 
 	func controlTextDidChange(_ notification: Notification) {
 		guard let selected else { return }

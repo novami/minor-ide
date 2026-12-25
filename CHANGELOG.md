@@ -10,6 +10,8 @@ All notable changes are listed here.
 - Named arguments in NEON files change with a renamed parameter: in services, `arguments`, `setup` and decorators, also of services from other files and in chained calls. Places that do not tell which class they mean are counted and left alone, as are generated factories with a parameter of the same name.
 - Renaming and Find Usages in PHP know the members named in doc comments, as in `@see Foo::bar()`, `{@see self::BAR}` or `@dataProvider rows`, and classes in `{@see Foo}` within a text.
 - Between the brackets of a call through a parameter or property, PHP files show the parameters that a doc comment describes, as in `@param callable(int $id): string $run`. Properties also show those of a function assigned to them in the same class.
+- Run › Configurations can share a configuration with everyone who works on the project: it is saved in `.minoride/run.json`, which belongs in Git. Values of secret variables are never in it, each user enters them once and they stay in the Keychain.
+- Saving a run configuration, connection or server keeps those in the file that a newer version of the application wrote.
 
 ## 0.18.0 - 2026-12-25
 

@@ -15,8 +15,13 @@ enum SavedSecrets {
 	}
 
 	static func password(_ passwordID: String, in scope: SavedScope) async -> String? {
+		try? await saved(passwordID, in: scope)
+	}
+
+	/// Nil when there is none, an error when the Keychain does not tell.
+	static func saved(_ passwordID: String, in scope: SavedScope) async throws -> String? {
 		let account = account(passwordID, in: scope)
-		return try? await Task.detached { try keychain.string(for: account) }.value
+		return try await Task.detached { try keychain.string(for: account) }.value
 	}
 
 	/// Stores `password` for `scope`, nil keeps the stored one, moving it along from `old`.

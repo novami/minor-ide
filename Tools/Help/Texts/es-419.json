@@ -221,7 +221,7 @@
 		"configurations": {
 			"title": "Configuraciones de ejecución",
 			"p1": "<b>Ejecutar › Configuraciones › Editar configuraciones…</b> guarda una ejecución con un nombre: un archivo PHP o Go, pruebas o un script de Composer, con argumentos y variables de entorno. Elígela en el mismo menú para ejecutarla. Mantén ⌥ en el menú para depurar con ella un archivo PHP o Go.",
-			"p2": "Las configuraciones se guardan en <code>.minoride/local.json</code>, solo para ti y fuera de Git. Una variable con nombre de contraseña o token va al llavero, puedes cambiarlo con su casilla. Los argumentos con una contraseña se rechazan, porque otros programas pueden verlos."
+			"p2": "Las configuraciones se guardan en <code>.minoride/local.json</code>, solo para ti y fuera de Git. Una variable con nombre de contraseña o token va al llavero, puedes cambiarlo con su casilla. Los argumentos con una contraseña se rechazan, porque otros programas pueden verlos. <b>Compartir con el proyecto</b> guarda una configuración en <code>.minoride/run.json</code>, que agregas a Git para tus colegas. Los valores secretos nunca están ahí: cada quien escribe los suyos y se quedan en el llavero."
 		},
 		"debuggingGo": {
 			"title": "Depurar Go",

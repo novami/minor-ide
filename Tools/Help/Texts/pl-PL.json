@@ -221,7 +221,7 @@
 		"configurations": {
 			"title": "Konfiguracje uruchamiania",
 			"p1": "<b>Uruchom › Konfiguracje › Edytuj konfiguracje…</b> zapisuje uruchomienie pod nazwą: plik PHP lub Go, testy albo skrypt Composera, z argumentami i zmiennymi środowiskowymi. Aby je uruchomić, wybierz je w tym samym menu. Przytrzymaj ⌥ w menu, aby debugować z nim plik PHP lub Go.",
-			"p2": "Konfiguracje są zapisywane w <code>.minoride/local.json</code>, tylko dla Ciebie i poza Gitem. Zmienna o nazwie przypominającej hasło lub token trafia do Pęku kluczy, zmienisz to jej polem wyboru. Argumenty z hasłem są odrzucane, bo widzą je inne programy."
+			"p2": "Konfiguracje są zapisywane w <code>.minoride/local.json</code>, tylko dla Ciebie i poza Gitem. Zmienna o nazwie przypominającej hasło lub token trafia do Pęku kluczy, zmienisz to jej polem wyboru. Argumenty z hasłem są odrzucane, bo widzą je inne programy. <b>Udostępnij w projekcie</b> zapisuje konfigurację w <code>.minoride/run.json</code>, który dodajesz do Gita dla współpracowników. Tajne wartości nigdy tam nie trafiają: każdy wpisuje swoje i zostają w Pęku kluczy."
 		},
 		"debuggingGo": {
 			"title": "Debugowanie Go",
