@@ -469,9 +469,16 @@ final class Project {
 	private(set) lazy var phpstan = ToolAnalysis(project: self, tool: .phpstan)
 	/// The same of its Go code.
 	private(set) lazy var golangci = ToolAnalysis(project: self, tool: .golangci)
+	/// The same of its JavaScript, TypeScript and Vue files.
+	private(set) lazy var oxlint = ToolAnalysis(project: self, tool: .oxlint)
 	/// Of its Composer packages, when asked for.
 	private(set) lazy var composerCheck = ToolAnalysis(project: self, tool: .composer)
-	var analyses: [ToolAnalysis] { [phpstan, golangci, composerCheck] }
+	var analyses: [ToolAnalysis] { [phpstan, golangci, oxlint, composerCheck] }
+
+	/// Puts back what a report of a language server replaced.
+	func showLinters(in doc: FileDocument) {
+		for analysis in [golangci, oxlint] where doc.url.map({ analysis.tool.accepts($0.path) }) == true { analysis.show(in: doc) }
+	}
 
 	/// gopls and the server of TypeScript.
 	private(set) lazy var languageServers = ProjectLanguageServers(project: self)

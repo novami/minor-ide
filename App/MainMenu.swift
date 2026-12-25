@@ -122,6 +122,7 @@ enum MainMenu {
 			m.addItem(.separator())
 			m.item(Strings.phpstan.analyzeProject, #selector(DocumentWindow.analyzeProject(_:)))
 			m.item(Strings.golangci.analyzeProject, #selector(DocumentWindow.analyzeGoProject(_:)))
+			m.item(Strings.oxlint.analyzeProject, #selector(DocumentWindow.analyzeScripts(_:)))
 		}
 
 		main.add(submenu: Strings.menu.view) { m in

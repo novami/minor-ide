@@ -20,7 +20,7 @@ connections.
 | Threat | Example | Protection |
 |---|---|---|
 | Stolen stored secrets | malware reads files in `~/Library` | passwords only in the Keychain (login keychain, no iCloud), settings files hold only item IDs, a project's items have Keychain accounts of their own |
-| Malicious project | `.git/config` hooks, Composer scripts, PHPStan bootstrap files and extensions, formatter configurations and rules, a shell prompt that runs Git | **Restricted Mode**: until the user trusts the project, no Git, `gh`, gopls, TypeScript, Vue, golangci-lint, PHP, PHPStan, formatter, Composer or Run command is started for it and no shell starts by itself. Built-in parsers still work because they never execute code. Trust is stored per path outside the project. The compiled container of a Nette application is parsed as text too, it is never included |
+| Malicious project | `.git/config` hooks, Composer scripts, PHPStan bootstrap files and extensions, formatter configurations and rules, a shell prompt that runs Git | **Restricted Mode**: until the user trusts the project, no Git, `gh`, gopls, TypeScript, Vue, golangci-lint, oxlint, Vitest, PHP, PHPStan, formatter, Composer or Run command is started for it and no shell starts by itself. Built-in parsers still work because they never execute code. Trust is stored per path outside the project. The compiled container of a Nette application is parsed as text too, it is never included |
 | Hostile project files | a `.gitignore` or `.editorconfig` pattern that takes forever to match, a link to `/dev/zero` or a FIFO in place of a settings file | globs match without backtracking. Project settings files are read only as regular files within a size limit. The PHP parser has a nesting and time limit. Messages of a language server have a size limit |
 | Terminal output | a remote host reads the clipboard or disguises a link | OSC 52 can neither read nor write the clipboard. Links open only on ⌘+click and only for `http`, `https` and `mailto`. Pasted text loses control characters, so it cannot end a bracketed paste. Programs inherit no open file, pipe or connection of the app |
 | Credentials in a clone address | a token in the process table and `.git/config` | addresses with a password or token are refused; `http://` and `git://` are refused. Hooks and the `ext` transport are off |
@@ -103,7 +103,7 @@ declarations go after 30 days without use, Local History versions after 14 days.
 
 ## Environment of started programs
 
-Git, `gh`, gopls, Node.js with the servers of TypeScript and Vue, `npm`, `go`, `dlv`, PHPStan, golangci-lint, the PHP formatters, Docker and the `ssh` of a tunnel get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
+Git, `gh`, gopls, Node.js with the servers of TypeScript and Vue, `npm`, `go`, `dlv`, PHPStan, golangci-lint, oxlint, Vitest, the PHP formatters, Docker and the `ssh` of a tunnel get the app's environment with `PATH`, `GOPATH`, `GOPRIVATE`,
 `GOFLAGS`, `SSH_AUTH_SOCK`, `DOCKER_HOST` and `DOCKER_CONTEXT` taken from the login shell. The terminal starts a login shell with the
 app's environment. Variables set for the app are therefore visible to all of them. The PHP that
 generates stubs gets only `PATH`, `HOME` and `TMPDIR`. With PHP in a container it is started through

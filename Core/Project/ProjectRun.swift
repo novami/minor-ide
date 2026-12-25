@@ -50,7 +50,8 @@ nonisolated public enum ProjectRun {
 			case .tester:
 				// Without a folder Nette Tester takes the one its measured files share.
 				more = ["--coverage", report.path] + sources.flatMap { ["--coverage-src", $0] }
-			case nil: return self
+			// Vitest needs another package for it.
+			case .vitest, nil: return self
 			}
 			// The options of PHPUnit and Nette Tester come before the tests, those of `go test` after the packages.
 			let arguments = suite == .go ? arguments + more : more + arguments
@@ -86,6 +87,10 @@ nonisolated public enum ProjectRun {
 				let files = Set(failures.compactMap(\.file?.path))
 				guard !files.isEmpty, failures.allSatisfy({ $0.file != nil }) else { return self }
 				arguments = ["-C"] + files.sorted()
+			case .vitest:
+				let files = Set(failures.compactMap(\.file?.path)), patterns = Set(failures.map { JSTests.pattern(ofReported: $0.name) })
+				guard !files.isEmpty, failures.allSatisfy({ $0.file != nil }) else { return self }
+				arguments = ["run"] + files.sorted() + ["--testNamePattern=" + patterns.sorted().joined(separator: "|")]
 			case nil: return self
 			}
 			return Command(title: title, executable: executable, arguments: arguments, directory: directory, suite: suite,
@@ -114,6 +119,8 @@ nonisolated public enum ProjectRun {
 				arguments = ["--log-junit", report.path] + arguments
 			case .tester:
 				arguments = ["-o", "console", "-o", "junit:" + report.path] + arguments
+			case .vitest:
+				arguments += ["--reporter=default", "--reporter=junit", "--outputFile.junit=" + report.path]
 			case nil:
 				break
 			}
@@ -123,7 +130,7 @@ nonisolated public enum ProjectRun {
 	}
 
 	public enum Suite: Sendable {
-		case go, phpunit, tester
+		case go, phpunit, tester, vitest
 	}
 
 	public enum Request: Equatable, Sendable {
@@ -185,6 +192,11 @@ nonisolated public enum ProjectRun {
 			guard let path = which(name) else { throw .notFound(name) }
 			return path
 		}
+		func vitest(_ file: URL, _ more: [String] = []) throws(Failure) -> [Command] {
+			guard let package = NodePackage.having("vitest", near: file, in: root) else { throw .noTests }
+			return [Command(title: "Vitest " + file.lastPathComponent, executable: package.program("vitest").path, arguments: ["run", file.path] + more,
+			                directory: package.folder, suite: .vitest)]
+		}
 		func vendor(_ name: String) -> String { root.appendingPathComponent("vendor/bin/" + name).path }
 
 		switch request {
@@ -205,7 +217,7 @@ nonisolated public enum ProjectRun {
 		case .coverage:
 			return try build(.tests, root: root, which: which).map { command in
 				var command = command
-				command.measuresCoverage = true
+				command.measuresCoverage = command.suite != .vitest
 				return command
 			}
 		case .tests:
@@ -226,6 +238,12 @@ nonisolated public enum ProjectRun {
 				case .tester:
 					commands.append(Command(title: "Nette Tester", executable: vendor("tester"), arguments: ["-C", "tests"], directory: root,
 					                        suite: .tester))
+				case .vitest:
+					commands += NodePackage.all(with: "vitest", in: root).map { package in
+						let name = package.name(in: root)
+						return Command(title: name.isEmpty ? "Vitest" : "Vitest " + name, executable: package.program("vitest").path, arguments: ["run"],
+						               directory: package.folder, suite: .vitest)
+					}
 				}
 			}
 			return commands
@@ -242,9 +260,11 @@ nonisolated public enum ProjectRun {
 			case .tester:
 				return [Command(title: "Nette Tester " + name, executable: vendor("tester"),
 				                arguments: ["-C", file.path], directory: root, suite: .tester)]
+			case .vitest: return try vitest(file)
 			case nil: throw .noTests
 			}
 		case .test(let file, let name):
+			if suite(of: file, root: root) == .vitest { return try vitest(file, ["--testNamePattern=" + name]) }
 			// It comes from the text of the file.
 			guard name.wholeMatch(of: #/[\w\x{80}-\x{10FFFF}]+/#) != nil else { throw .noTests }
 			switch suite(of: file, root: root) {
@@ -259,7 +279,7 @@ nonisolated public enum ProjectRun {
 				// Tester itself starts whole files, its `TestCase` takes the method.
 				return [Command(title: "php " + file.lastPathComponent + " " + name, executable: try tool("php"),
 				                arguments: [file.path, "--method=" + name], directory: root)]
-			case nil: throw .noTests
+			case .vitest, nil: throw .noTests
 			}
 		case .composer(let action):
 			return [Command(title: "composer " + action, executable: try tool("composer"), arguments: [action], directory: root)]
@@ -282,12 +302,14 @@ nonisolated public enum ProjectRun {
 		// Without a configuration PHPUnit may be there only because a package needs it.
 		if isExecutable(root, "vendor/bin/phpunit"), hasPHPUnitConfiguration(root) || (tests && !tester) { found.append(.phpunit) }
 		if tester { found.append(.tester) }
+		if !NodePackage.all(with: "vitest", in: root).isEmpty { found.append(.vitest) }
 		return found
 	}
 
 	private static func suite(of file: URL, root: URL) -> Suite? {
 		let name = file.lastPathComponent
 		if file.pathExtension.lowercased() == "go" { return .go }
+		if JSTests.isTestFile(name) { return NodePackage.having("vitest", near: file, in: root) == nil ? nil : .vitest }
 		let phpt = file.pathExtension.lowercased() == "phpt"
 		guard phpt || name.hasSuffix("Test.php") else { return nil }
 		if !phpt, isExecutable(root, "vendor/bin/phpunit") { return .phpunit }

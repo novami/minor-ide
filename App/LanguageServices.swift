@@ -148,7 +148,7 @@ final class LanguageServices {
 			// Problems the server found before the file was opened (positions in the text on disk).
 			if let report = problems[uri] {
 				let encoding = server.positionEncoding
-				defer { project.golangci.show(in: doc) }
+				defer { project.showLinters(in: doc) }
 				text.setServerDiagnostics(zip(report.diagnostics, report.diagnostics.map { text.rope.range(of: $0.range, encoding: encoding) }).map(Self.diagnostic))
 			}
 		}
@@ -244,7 +244,7 @@ final class LanguageServices {
 			// Too old to move to the current text: the server publishes again for the newer one.
 			if let found = current(report) {
 				doc.text.setServerDiagnostics(found + (other.flatMap(current) ?? []))
-				project?.golangci.show(in: doc)
+				project?.showLinters(in: doc)
 			}
 		}
 		if let other {

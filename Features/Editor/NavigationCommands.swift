@@ -133,6 +133,11 @@ extension DocumentWindow {
 		if let analysis = project?.golangci { toggle(analysis, sender) }
 	}
 
+	/// The same with oxlint.
+	@objc func analyzeScripts(_ sender: Any?) {
+		if let analysis = project?.oxlint { toggle(analysis, sender) }
+	}
+
 	/// Run › Composer › Check Packages.
 	@objc func checkComposerPackages(_ sender: Any?) {
 		if let analysis = project?.composerCheck { toggle(analysis, sender) }
@@ -239,6 +244,10 @@ extension DocumentWindow {
 			let running = project?.golangci.isRunning == true
 			item.title = running ? Strings.golangci.stopAnalysis : Strings.golangci.analyzeProject
 			return running || project?.golangci.canAnalyse == true
+		case #selector(analyzeScripts(_:)):
+			let running = project?.oxlint.isRunning == true
+			item.title = running ? Strings.oxlint.stopAnalysis : Strings.oxlint.analyzeProject
+			return running || project?.oxlint.canAnalyse == true
 		case #selector(checkComposerPackages(_:)):
 			let running = project?.composerCheck.isRunning == true
 			item.title = running ? Strings.composer.stopCheck : Strings.composer.check

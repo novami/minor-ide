@@ -23,7 +23,7 @@ extension Project {
 
 	/// The tests of a file, or what a test tests, found by the names of the project's files.
 	func testCounterparts(for doc: FileDocument) -> LocalDefinitions? {
-		guard let url = doc.url, contains(url), ["go", "php", "phpt"].contains(url.pathExtension) else { return nil }
+		guard let url = doc.url, contains(url), ["go", "php", "phpt"].contains(url.pathExtension) || NodePackage.scripts.contains(url.pathExtension) else { return nil }
 		let paths = paths, root = self.url.standardizedFileURL.path
 		let own = url.standardizedFileURL.path
 		guard own.hasPrefix(root + "/") else { return nil }
@@ -57,7 +57,7 @@ extension DocumentWindow {
 	/// The commands of a test that starts on the line.
 	func testMenuItems(line: Int, in doc: FileDocument?) -> [NSMenuItem] {
 		guard let doc, let url = doc.url, let point = doc.text.testPoints.first(where: { $0.line == line }) else { return [] }
-		var items = [item(Strings.run.runNamed(name: point.name), #selector(runTestOfItem(_:)), point.isClass ? .testFile(url) : .test(url, name: point.name))]
+		var items = [item(Strings.run.runNamed(name: point.name), #selector(runTestOfItem(_:)), point.request(in: url))]
 		if !point.isClass, url.pathExtension == "go", let target = DebugTarget.test(in: doc.text.rope.string, line: line, file: url) {
 			let debug = NSMenuItem(title: Strings.runConfiguration.debugNamed(name: point.name), action: #selector(debugTestOfItem(_:)), keyEquivalent: "")
 			debug.target = self
@@ -87,6 +87,6 @@ extension DocumentWindow {
 		guard let project, project.isTrusted, let url = document.url else { return nil }
 		let editor = focusedPane.editor
 		let line = editor.rope.line(containing: editor.caret)
-		return editor.document.testPoints.last { $0.line <= line }.map { $0.isClass ? .testFile(url) : .test(url, name: $0.name) }
+		return editor.document.testPoints.last { $0.line <= line }.map { $0.request(in: url) }
 	}
 }

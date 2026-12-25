@@ -105,6 +105,16 @@ extension DocumentWindow {
 					case .failure(let failure): return showRunProblem(failure.message)
 					}
 				}
+				for i in commands.indices where commands[i].suite == .vitest {
+					let package = NodePackage(folder: commands[i].directory), root = project.url
+					let found = await Task.detached(priority: .userInitiated) { package.isInstalledForLinux ? package.container(in: root, environment: environment) : nil }.value
+					guard project.isTrusted, window.isVisible else { return }
+					switch found {
+					case .success(let container): commands[i].container = container
+					case .failure(let failure): return showRunProblem(failure.message)
+					case nil: break
+					}
+				}
 				if let configuration { commands = configuration.applied(to: commands) }
 				let environment = environment.merging(variables) { $1 }
 				guard let terminal = showTerminal() else { return }

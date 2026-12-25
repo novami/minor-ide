@@ -8,6 +8,14 @@ nonisolated public struct TestPoint: Equatable, Sendable {
 	public let name: String
 	/// A class stands for all tests of its file.
 	public let isClass: Bool
+	/// Of JavaScript: a regular expression for the full names of what it runs.
+	public var pattern: String?
+
+	/// What runs it.
+	public func request(in file: URL) -> ProjectRun.Request {
+		if let pattern { return .test(file, name: pattern) }
+		return isClass ? .testFile(file) : .test(file, name: name)
+	}
 
 	/// The tests of a Go or PHP file by its text. A subtest or a data set is no point of its own.
 	public static func points(in source: [UInt8], file: String) -> [TestPoint] {
@@ -15,6 +23,7 @@ nonisolated public struct TestPoint: Equatable, Sendable {
 			return GoTestLocator.tests(in: String(decoding: source, as: UTF8.self))
 				.map { TestPoint(line: $0.line, name: $0.name, isClass: false) }
 		}
+		if JSTests.isTestFile(file) { return JSTests.points(in: source) }
 		return file.hasSuffix(".go") ? [] : php(PHPParser.parse(source))
 	}
 
@@ -64,13 +73,14 @@ nonisolated public struct TestPoint: Equatable, Sendable {
 	}
 
 	/// The files that test `file`, or those it tests, by the usual names: `User.php` has `UserTest.php`,
-	/// `User.phpt` or `User.name.phpt`, `user.go` has `user_test.go`. The paths are relative.
+	/// `User.phpt` or `User.name.phpt`, `user.go` has `user_test.go`,
+	/// `User.vue` has `User.test.ts`. The paths are relative.
 	public static func counterparts(of file: String, among files: [String]) -> [String] {
 		guard let own = Pair(file) else { return [] }
 		let found = files.filter { path in
-			guard path != file, let other = Pair(path), other.isTest != own.isTest, other.isGo == own.isGo, other.name == own.name else { return false }
+			guard path != file, let other = Pair(path), other.isTest != own.isTest, other.language == own.language, other.name == own.name else { return false }
 			// A Go test lies beside the code.
-			return !own.isGo || (path as NSString).deletingLastPathComponent == (file as NSString).deletingLastPathComponent
+			return own.language != .go || (path as NSString).deletingLastPathComponent == (file as NSString).deletingLastPathComponent
 		}
 		// The closest first: the most folders in common, wherever they are in the path.
 		let folders = Set(file.split(separator: "/").dropLast().map { $0.lowercased() })
@@ -82,21 +92,27 @@ nonisolated public struct TestPoint: Equatable, Sendable {
 		/// Of the tested code.
 		let name: String
 		let isTest: Bool
-		let isGo: Bool
+		let language: Language
+
+		enum Language { case go, php, script }
 
 		init?(_ path: String) {
 			let file = (path as NSString).lastPathComponent
 			if file.hasSuffix(".go") {
-				(isGo, isTest) = (true, file.hasSuffix("_test.go"))
+				(language, isTest) = (.go, file.hasSuffix("_test.go"))
 				name = String(file.dropLast(isTest ? 8 : 3))
 			} else if file.hasSuffix(".phpt") {
-				(isGo, isTest) = (false, true)
+				(language, isTest) = (.php, true)
 				let first = String(file.split(separator: ".")[0])
 				name = first.hasSuffix("Test") && first != "Test" ? String(first.dropLast(4)) : first
 			} else if file.hasSuffix(".php") {
-				isGo = false
+				language = .php
 				isTest = file.hasSuffix("Test.php") && file != "Test.php"
 				name = String(file.dropLast(isTest ? 8 : 4))
+			} else if let match = file.wholeMatch(of: #/(.+?)(\.(?:test|spec))?\.(?:[cm]?[jt]sx?|vue)/#), !file.hasSuffix(".d.ts") {
+				language = .script
+				isTest = match.2 != nil
+				name = String(match.1)
 			} else {
 				return nil
 			}

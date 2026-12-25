@@ -783,8 +783,8 @@ extension AppDelegate {
 			if let section = ProcessInfo.processInfo.environment["MINORIDE_PANEL"], let doc = documents.last, let project = doc.project {
 				NSApp.appearance = NSAppearance(named: .aqua) // readable without a window behind
 				// Go asks gopls, which only a trusted project starts, as it does Composer. It is trusted for this run only.
-				let isGo = ["go", "ts"].contains(doc.url?.pathExtension)
-				let isTrusted = isGo || section == "composer"
+				let isGo = ["go", "ts"].contains(doc.url?.pathExtension) && section != "oxlint"
+				let isTrusted = isGo || ["composer", "oxlint"].contains(section)
 				if isTrusted { try? project.setTrusted(true) }
 				defer { if isTrusted { try? project.setTrusted(false) } }
 				let deadline = Date().addingTimeInterval(20)
@@ -808,6 +808,18 @@ extension AppDelegate {
 					let deadline = Date().addingTimeInterval(20)
 					while project.languageServers.all.contains(where: { $0.status != .server(.running) }), Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
 					doc.showLanguageServers()
+				case "oxlint":
+					// The opened file as when it is saved, then the whole project.
+					NotificationCenter.default.post(name: FileDocument.didSave, object: doc.focusedPane.document)
+					for whole in [false, true] {
+						if whole { doc.analyzeScripts(nil) }
+						RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+						let deadline = Date().addingTimeInterval(30)
+						while project.oxlint.isRunning, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+						print("oxlint:", project.oxlint.status, project.oxlint.results.count, "files,", doc.focusedPane.document.text.diagnostics.map { "\($0.severity) “\(doc.editor.rope.string(in: $0.range))” \($0.message.prefix(60))" })
+					}
+					RunLoop.main.run(until: Date().addingTimeInterval(1))
+					for row in project.problems.rowsForSnapshot.prefix(12) { print("  ", row) }
 				case "outline": doc.showOutline(nil)
 				case "hierarchy":
 					doc.editor.reveal(caret..<caret)
