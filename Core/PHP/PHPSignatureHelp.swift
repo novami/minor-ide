@@ -253,6 +253,14 @@ nonisolated private extension PHPDefinition {
 		return finder.chain[list - 1]
 	}
 
+	/// The type that declares a member.
+	func owner(of member: PHPIndex.Declaration) -> PHPSymbol? {
+		guard member.symbol.kind == .method else { return nil }
+		return (parsed[member.path] ?? index.symbols(in: member.path)).first { $0.kind != .function && $0.range.contains(member.symbol.range.lowerBound) }
+	}
+}
+
+nonisolated extension PHPDefinition {
 	/// The declarations of what the call calls.
 	mutating func called(by call: Int) -> [Callable] {
 		let children = tree.children(of: call), kind = tree.nodes[call].kind, first = Int(tree.nodes[call].firstToken)
@@ -273,11 +281,5 @@ nonisolated private extension PHPDefinition {
 		let found = resolve(token: token)
 		guard kind == .newExpression || kind == .attribute else { return found.filter { $0.symbol.kind == .function || $0.symbol.kind == .method }.map(Callable.declared) }
 		return search("__construct", [.method], in: found.map { ($0.path, $0.symbol) }).map(Callable.declared)
-	}
-
-	/// The type that declares a member.
-	func owner(of member: PHPIndex.Declaration) -> PHPSymbol? {
-		guard member.symbol.kind == .method else { return nil }
-		return (parsed[member.path] ?? index.symbols(in: member.path)).first { $0.kind != .function && $0.range.contains(member.symbol.range.lowerBound) }
 	}
 }

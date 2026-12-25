@@ -62,7 +62,7 @@ nonisolated public struct PHPSafeDelete: Sendable {
 			let code = files.filter { !PHPReading.isNEON($0) && !PHPReading.isLatte($0) }
 			do {
 				_ = try Hierarchy(files: code, index: index, read: read)
-					.expand(&related, kind: kind, name: name, own: Set(files), inherited: true)
+					.expand(&related, kind: kind, name: name, own: Set(files))
 			} catch { (isImplicit, isUnclear) = (true, true) }
 		}
 		related.remove(target)
@@ -179,7 +179,7 @@ nonisolated public struct PHPSafeDelete: Sendable {
 				let wanted: Set<String> = [ignoresCase ? name.lowercased() : name]
 				let found = finder.matches(of: [target], named: wanted, access: PHPRename.accesses(kind))
 				sure.formUnion(places(view.original(found.sure.map(\.range)), file))
-				possible.formUnion(places(view.original(found.mixed.map(\.range) + found.unknownNames), file))
+				possible.formUnion(places(view.original((found.mixed + found.documented).map(\.range) + found.unknownNames), file))
 				if !related.isEmpty {
 					let others = finder.matches(of: related, named: wanted)
 					possible.formUnion(places(view.original((others.sure + others.mixed).map(\.range)), file))

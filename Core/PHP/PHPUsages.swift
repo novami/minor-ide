@@ -54,7 +54,7 @@ nonisolated public struct PHPUsages {
 			other.bound = view.latte?.bound ?? [:]
 			(other.followsTraitUsers, other.needsAllTraitUsers) = (true, true)
 			let matches = other.matches(of: targets, named: wanted)
-			result += view.original((matches.sure + matches.mixed).map(\.range)).map { Usage(path: file, range: $0) }
+			result += view.original((matches.sure + matches.mixed + matches.documented).map(\.range)).map { Usage(path: file, range: $0) }
 			parsed = other.parsed
 		}
 		return result
@@ -76,6 +76,8 @@ nonisolated extension PHPDefinition {
 		var sure: [PHPUsages.Usage] = []
 		/// It may be one of them or something else.
 		var mixed: [PHPUsages.Usage] = []
+		/// Classes in the tags of doc comments.
+		var documented: [PHPUsages.Usage] = []
 		/// Accesses of the wanted kind whose target is unknown.
 		var unknown = 0
 		/// Where those accesses name the member.
@@ -117,16 +119,30 @@ nonisolated extension PHPDefinition {
 			stack.append(contentsOf: tree.children(of: node).reversed())
 		}
 		var result = Matches()
+		var hidden: Set<String>?
 		var applied = 0
 		var current = PHPNameScope()
-		for (i, token) in tree.tokens.enumerated() where PHPUsages.named.contains(token.kind) {
+		for (i, token) in tree.tokens.enumerated() where PHPUsages.named.contains(token.kind) || token.kind == .docComment {
 			let last = lastName(of: token)
-			guard names.contains(last.name) || names.contains(last.name.lowercased()) else { continue }
+			var documented: [PHPDocComment.Place] = []
+			if token.kind == .docComment {
+				documented = classes(named: names, in: token)
+				if !documented.isEmpty, hidden == nil { hidden = declaredInComments() }
+				documented.removeAll { hidden?.contains($0.name) == true }
+				guard !documented.isEmpty else { continue }
+			} else {
+				guard names.contains(last.name) || names.contains(last.name.lowercased()) else { continue }
+			}
 			while applied < scopes.count, tree.nodes[scopes[applied]].firstToken <= Int32(i) {
 				current.apply(scopes[applied], of: tree)
 				applied += 1
 			}
 			scope = current
+			for place in documented where lookup([scope.resolveClass(place.name)]).contains(where: { targets.contains(.init(path: $0.path, start: $0.symbol.nameRange.lowerBound)) }) {
+				let end = token.start + Int32(place.offset + place.name.utf8.count)
+				result.documented.append(.init(path: path, range: end - Int32(Self.short(place.name).utf8.count)..<end))
+			}
+			if token.kind == .docComment { continue }
 			budget = 500
 			let found = resolve(token: i)
 			if found.isEmpty {
@@ -142,6 +158,25 @@ nonisolated extension PHPDefinition {
 			} else if wantedOnes > 0 {
 				result.mixed.append(.init(path: path, range: last.range))
 			}
+		}
+		return result
+	}
+
+	/// The classes with one of the names in the tags of a doc comment.
+	private func classes(named names: Set<String>, in token: PHPToken) -> [PHPDocComment.Place] {
+		let bytes = Array(tree.source[Int(token.start)..<Int(token.end)])
+		guard bytes.contains(UInt8(ascii: "@")), names.contains(where: { PHPUsages.contains(bytes, Array($0.utf8)) }) else { return [] }
+		return PHPDocComment(tree.text(of: token), records: true).places.types.filter { names.contains(Self.short($0.name).lowercased()) }
+	}
+
+	/// Templates and aliases the comments of the file declare. One with the name of a class hides it.
+	private func declaredInComments() -> Set<String> {
+		var result: Set<String> = []
+		for token in tree.tokens where token.kind == .docComment {
+			let text = tree.text(of: token)
+			guard text.contains("@template") || text.contains("-type") || text.contains("-template") else { continue }
+			let documentation = PHPDocComment(text)
+			result.formUnion(documentation.templates.map(\.name) + documentation.aliases.map(\.name))
 		}
 		return result
 	}

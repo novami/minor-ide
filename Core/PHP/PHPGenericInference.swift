@@ -95,7 +95,8 @@ nonisolated extension PHPDefinition {
 		if receiver.isShared {
 			// Each class that uses the trait may have another type there.
 			var result = PHPType()
-			for type in receiver.types where budget > 0 {
+			for type in receiver.types {
+				guard budget > 1 else { return needsAllTraitUsers ? PHPType() : result }
 				budget -= 1
 				let one = Receiver(written: PHPType(classes: [type.symbol.name]), types: [type], isRelative: true)
 				result.add(memberType(of: node, in: one, before: use, depth: depth))

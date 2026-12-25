@@ -153,9 +153,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 				classTargets = [.init(path: owner.path, start: owner.symbol.nameRange.lowerBound)]
 				if family.hasSubclass(owner.symbol.name) { throw Refusal.hasSubclasses }
 			} else {
-				let isPrivate = found.allSatisfy { $0.symbol.modifiers.contains(.private) }
-				_ = try family.expand(&targets, kind: .method, name: PHPDefinition.short(first.symbol.name), own: own,
-				                      inherited: !isPrivate)
+				_ = try family.expand(&targets, kind: .method, name: PHPDefinition.short(first.symbol.name), own: own)
 			}
 		case .classType:
 			guard let constructor = first.symbol.members.first(where: { $0.name.lowercased() == "__construct" }) else {

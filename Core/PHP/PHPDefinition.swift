@@ -78,6 +78,7 @@ nonisolated public struct PHPDefinition {
 		case .variable: return variable(node, in: parent, text)
 		case .namedType: return classes(text)
 		case .name: return name(node, in: parent, text, token: token)
+		case .traitAdaptation: return adapted(token, in: node, of: parent)
 		default: return []
 		}
 	}
@@ -144,6 +145,18 @@ nonisolated public struct PHPDefinition {
 		default:
 			return previousWord(token) == "instanceof" ? classes(text) : constant(text)
 		}
+	}
+
+	/// `log as other;`, `Logs::log as private;` and `Logs::log insteadof Other;`.
+	private mutating func adapted(_ token: Int, in node: Int, of use: Int) -> [PHPIndex.Declaration] {
+		let own = (Int(tree.nodes[node].firstToken)..<Int(tree.nodes[node].endToken)).filter { !tree.tokens[$0].isTrivia }
+		func text(_ at: Int) -> String { own.indices.contains(at) ? tree.text(of: tree.tokens[own[at]]) : "" }
+		guard let at = own.firstIndex(of: token) else { return [] }
+		if text(at + 1) == "::" || own[..<at].contains(where: { tree.text(of: tree.tokens[$0]).lowercased() == "insteadof" }) { return classes(text(at)) }
+		let isQualified = at == 2 && text(1) == "::"
+		guard at == 0 || isQualified else { return [] }
+		let traits = isQualified ? [text(0)] : tree.children(of: use, .name).map { tree.text(of: $0) }
+		return search(text(at), [.method], in: lookup(traits.flatMap { classNames($0) }))
 	}
 
 	private mutating func variable(_ node: Int, in parent: Int, _ text: String) -> [PHPIndex.Declaration] {

@@ -1,6 +1,10 @@
+import Foundation
+import Synchronization
+
 /// Renames what a name refers to, in two steps: `prepare` finds every place once, `plan`
 /// checks a new name against them. Only places that certainly mean the declaration change.
-/// Doc comments, strings and (for parameters) named arguments are not rewritten.
+/// Classes and parameters also change in the tags of doc comments, parameters in named arguments. Other text of
+/// comments and strings is not rewritten.
 nonisolated public struct PHPRename: Sendable {
 	public enum Refusal: Error, Equatable {
 		/// No name here, or one that is not declared anywhere.
@@ -66,7 +70,7 @@ nonisolated public struct PHPRename: Sendable {
 				.filter { $0.kind == .property && starts.contains($0.nameRange.lowerBound) }
 				.map { PHPIndex.Declaration(path: path, symbol: $0) }
 			if found.isEmpty {
-				return try variable(local, usages, finder: finder, files: code, index: index, read: read)
+				return try variable(local, usages, finder: finder, files: files, code: code, index: index) { $0 == path ? source : read($0) }
 			}
 		}
 		// A template variable that may mean more than the property.
@@ -82,8 +86,7 @@ nonisolated public struct PHPRename: Sendable {
 		let isMember = [.method, .property, .classConstant].contains(kind)
 		if isMember {
 			let family = Hierarchy(files: code, index: index, read: read)
-			let isPrivate = found.allSatisfy { $0.symbol.modifiers.contains(.private) }
-			taken = try family.expand(&targets, kind: kind, name: name, own: own, inherited: !isPrivate)
+			taken = try family.expand(&targets, kind: kind, name: name, own: own)
 		}
 
 		let lowered = name.lowercased()
@@ -91,6 +94,7 @@ nonisolated public struct PHPRename: Sendable {
 		var parsed = finder.parsed
 		var places: [String: [Range<Int32>]] = [:]
 		var uncertain = 0
+		var promoted: [(owner: Int, finder: PHPDefinition)] = []
 		for file in own.sorted() {
 			guard let text = file == path ? source : read(file), PHPUsages.contains(text, Array(name.utf8))
 			else { continue }
@@ -107,14 +111,15 @@ nonisolated public struct PHPRename: Sendable {
 			if kind == .type, found.contains(where: { !$0.symbol.name.contains("\\") }) {
 				uncertain += view.names?.words(matching: name) ?? 0
 			}
-			var ranges = matches.sure.map(\.range)
+			var ranges = (matches.sure + matches.documented).map(\.range)
 			// Declarations the resolver does not see, e.g. in anonymous classes and doc tags.
 			for target in targets where target.path == file {
 				let start = Int(target.start)
 				let dollar = start < text.count && text[start] == UInt8(ascii: "$") ? 1 : 0
 				ranges.append(Int32(start + dollar)..<Int32(start + dollar + name.utf8.count))
 				if kind == .property, let local = other.localScope(at: start) {
-					ranges += other.localUsages(of: local).map(\.range)
+					ranges += (other.localUsages(of: local) + other.documentedParameter(local)).map(\.range)
+					promoted.append((local.owner, other))
 					taken.formUnion(other.variables(in: local.owner))
 				}
 			}
@@ -132,24 +137,30 @@ nonisolated public struct PHPRename: Sendable {
 			}
 			parsed = other.parsed
 		}
+		// Who creates the object may name the parameter of a promoted property.
+		for (owner, finder) in promoted where finder.tree.nodes[owner].kind == .method {
+			let labels = Labels(name, of: owner, finder: finder, files: files, code: code, index: index) { $0 == path ? source : read($0) }
+			uncertain += labels.uncertain
+			places.merge(labels.places) { Array(Set($0 + $1)).sorted { $0.lowerBound < $1.lowerBound } }
+		}
 		return PHPRename(kind: kind, name: name, places: places, uncertain: uncertain, taken: taken,
 		                 declared: isMember ? [] : found.map(\.symbol.name), declarations: targets, files: own, index: index)
 	}
 
 	private static func variable(_ local: PHPDefinition.LocalScope, _ usages: [PHPUsages.Usage], finder: PHPDefinition,
-	                             files: [String], index: PHPIndex, read: (String) -> [UInt8]?) throws -> PHPRename {
+	                             files: [String], code: [String], index: PHPIndex, read: @escaping (String) -> [UInt8]?) throws -> PHPRename {
 		let name = String(local.variable.dropFirst())
 		if superglobals.contains(name) { throw Refusal.reserved }
-		// Calls that pass a parameter by its name are not followed.
-		var uncertain = 0
+		var uncertain = 0, places = [finder.path: usages.map(\.range)]
 		if finder.isParameter(local.variable, of: local.owner) {
-			for file in files {
-				guard let text = file == finder.path ? finder.tree.source : read(file),
-				      PHPUsages.contains(text, Array(name.utf8)) else { continue }
-				uncertain += PHPParser.parse(text).labels(name)
-			}
+			let labels = Labels(name, of: local.owner, finder: finder, files: files, code: code, index: index, read: read)
+			uncertain = labels.uncertain
+			places.merge(labels.places) { $0 + $1 }
+			places[finder.path, default: []] += finder.documentedParameter(local).map(\.range)
 		}
-		return PHPRename(kind: .variable, name: name, places: [finder.path: usages.map(\.range)], uncertain: uncertain,
+		// The edits go from the last one to the first.
+		places = places.mapValues { Array(Set($0)).sorted { $0.lowerBound < $1.lowerBound } }
+		return PHPRename(kind: .variable, name: name, places: places, uncertain: uncertain,
 		                 taken: finder.variables(in: local.owner), declared: [], declarations: [], files: Set(files), index: index)
 	}
 
@@ -257,24 +268,41 @@ nonisolated struct Hierarchy {
 
 	init(files: [String], index: PHPIndex, read: (String) -> [UInt8]?) {
 		self.index = index
-		let types: Set<PHPSymbol.Kind> = [.classType, .interfaceType, .traitType, .enumType]
-		for file in files.sorted() {
-			guard let source = read(file) else { continue }
-			let tree = PHPParser.parse(source)
-			for symbol in PHPSymbolCollector.symbols(in: tree) where types.contains(symbol.kind) {
-				own.append((file, symbol))
-				byName[symbol.name.lowercased(), default: []].append((file, symbol))
-			}
-			var scope = PHPNameScope()
-			var stack = [0]
-			while let node = stack.popLast() {
-				scope.apply(node, of: tree)
-				if tree.nodes[node].kind == .anonymousClass {
-					own.append((file, PHPSymbolCollector.anonymousClass(at: node, of: tree, scope: scope)))
+		// The whole project is parsed, on several processor cores.
+		let sources = files.sorted().compactMap { file in read(file).map { (file: file, source: $0) } }
+		let next = Mutex(0), found = Mutex<[Int: [PHPSymbol]]>([:])
+		DispatchQueue.concurrentPerform(iterations: min(PHPIndexer.parsers, sources.count)) { _ in
+			while true {
+				let at = next.withLock { next in
+					defer { next += 1 }
+					return next
 				}
-				stack.append(contentsOf: tree.children(of: node).reversed())
+				guard at < sources.count else { return }
+				let types = Self.types(in: sources[at].source)
+				if !types.isEmpty { found.withLock { $0[at] = types } }
 			}
 		}
+		let types = found.withLock { $0 }
+		for (at, one) in sources.enumerated() {
+			for symbol in types[at] ?? [] {
+				own.append((one.file, symbol))
+				if !symbol.name.isEmpty { byName[symbol.name.lowercased(), default: []].append((one.file, symbol)) }
+			}
+		}
+	}
+
+	/// The types a file declares, then its anonymous classes.
+	private static func types(in source: [UInt8]) -> [PHPSymbol] {
+		let tree = PHPParser.parse(source), kinds: Set<PHPSymbol.Kind> = [.classType, .interfaceType, .traitType, .enumType]
+		var result = PHPSymbolCollector.symbols(in: tree).filter { kinds.contains($0.kind) }
+		guard tree.nodes.contains(where: { $0.kind == .anonymousClass }) else { return result }
+		var scope = PHPNameScope(), stack = [0]
+		while let node = stack.popLast() {
+			scope.apply(node, of: tree)
+			if tree.nodes[node].kind == .anonymousClass { result.append(PHPSymbolCollector.anonymousClass(at: node, of: tree, scope: scope)) }
+			stack.append(contentsOf: tree.children(of: node).reversed())
+		}
+		return result
 	}
 
 	/// The type with its parents, interfaces and traits.
@@ -334,10 +362,25 @@ nonisolated struct Hierarchy {
 		}
 	}
 
-	/// Adds the declarations that override or are overridden by `targets` (when `inherited`)
+	/// Whether a private member of a type belongs to the first one of its closure: its own, or one of a trait it uses.
+	private func holds(_ type: PHPSymbol, in types: [TypeEntry]) -> Bool {
+		guard let first = types.first?.symbol else { return false }
+		if first.nameRange == type.nameRange, first.name == type.name { return true }
+		if first.traits.isEmpty { return false }
+		var next = [first], seen: Set<String> = []
+		while let one = next.popLast() {
+			if one.nameRange == type.nameRange, one.name == type.name { return true }
+			guard seen.insert(one.name.lowercased()).inserted else { continue }
+			let names = Set(one.traits.map { $0.lowercased() })
+			next += types.map(\.symbol).filter { names.contains($0.name.lowercased()) }
+		}
+		return false
+	}
+
+	/// Adds the declarations that override or are overridden by `targets`
 	/// and returns the member names already used in the types concerned.
 	func expand(_ targets: inout Set<PHPUsages.Target>, kind: PHPRename.Kind, name: String,
-	            own files: Set<String>, inherited: Bool) throws -> Set<String> {
+	            own files: Set<String>) throws -> Set<String> {
 		let kinds: Set<PHPSymbol.Kind> = kind == .method ? [.method]
 			: kind == .property ? [.property] : [.classConstant, .enumCase]
 		func same(_ other: String) -> Bool {
@@ -345,17 +388,17 @@ nonisolated struct Hierarchy {
 		}
 		let closures = own.map { closure(of: $0) }
 		var changed = true
-		while inherited, changed {
+		while changed {
 			changed = false
 			for types in closures {
 				let matching = types.flatMap { type in
-					type.symbol.members.filter { kinds.contains($0.kind) && same($0.name) }
-						.map { (target: PHPUsages.Target(path: type.path, start: $0.nameRange.lowerBound), member: $0) }
+					type.symbol.members.filter { kinds.contains($0.kind) && same($0.name) && (!$0.modifiers.contains(.private) || holds(type.symbol, in: types)) }
+						.map { PHPUsages.Target(path: type.path, start: $0.nameRange.lowerBound) }
 				}
-				guard matching.contains(where: { targets.contains($0.target) }) else { continue }
-				for found in matching where !found.member.modifiers.contains(.private) && !targets.contains(found.target) {
-					guard files.contains(found.target.path) else { throw PHPRename.Refusal.outsideProject }
-					targets.insert(found.target)
+				guard matching.contains(where: { targets.contains($0) }) else { continue }
+				for found in matching where !targets.contains(found) {
+					guard files.contains(found.path) else { throw PHPRename.Refusal.outsideProject }
+					targets.insert(found)
 					changed = true
 				}
 			}
@@ -374,6 +417,16 @@ nonisolated struct Hierarchy {
 }
 
 nonisolated private extension PHPDefinition {
+	/// `@param` of the variable, when it is a parameter.
+	func documentedParameter(_ local: LocalScope) -> [PHPUsages.Usage] {
+		guard isParameter(local.variable, of: local.owner), let comment = tree.docComment(before: Int(tree.nodes[local.owner].firstToken)) else { return [] }
+		let token = tree.tokens[comment], name = String(local.variable.dropFirst())
+		return PHPDocComment(tree.text(of: token), records: true).places.parameters.filter { $0.name == name }.map {
+			let start = token.start + Int32($0.offset)
+			return .init(path: path, range: start..<start + Int32(name.utf8.count))
+		}
+	}
+
 	/// Whether the function declares the variable as a parameter.
 	func isParameter(_ variable: String, of function: Int) -> Bool {
 		guard let list = tree.child(function, .parameterList) else { return false }
@@ -407,13 +460,95 @@ nonisolated private extension PHPDefinition {
 	}
 }
 
+/// The named arguments (`limit: 10`) of the calls of one function.
+nonisolated private struct Labels {
+	var places: [String: [Range<Int32>]] = [:]
+	/// Of calls that may lead to it, and of the declarations of the same method in other classes.
+	var uncertain = 0
+
+	/// `owner` is the function in the file of `finder`.
+	init(_ name: String, of owner: Int, finder: PHPDefinition, files: [String], code: [String], index: PHPIndex, read: @escaping (String) -> [UInt8]?) {
+		let declared = finder.tree.child(owner, .name)
+		let function = declared.map { finder.tree.text(of: $0) } ?? ""
+		let target = declared.map { PHPUsages.Target(path: finder.path, start: finder.tree.tokens[Int(finder.tree.nodes[$0].firstToken)].start) }
+		var parsed = finder.parsed
+		for file in Set(files).sorted() {
+			guard let text = read(file), Self.mayLabel(Array(name.utf8), in: text) else { continue }
+			let view = PHPReading(file, text, index: index)
+			guard view.names == nil else { continue }
+			let tree = PHPParser.parse(view.source), labels = tree.labels(name)
+			guard !labels.isEmpty else { continue }
+			var other = PHPDefinition(index: index, path: file, unsaved: read, tree: tree)
+			other.parsed = parsed
+			other.parsed[file] = PHPSymbolCollector.symbols(in: tree)
+			other.bound = view.latte?.bound ?? [:]
+			(other.followsTraitUsers, other.needsAllTraitUsers) = (true, true)
+			var ranges: [Range<Int32>] = []
+			for (label, call) in labels {
+				other.scope = PHPNameScope()
+				other.budget = 500
+				let called = other.called(by: call)
+				let matching = called.count { callable in
+					switch callable {
+					case .closure(let node, _): node == owner && file == finder.path && target == nil
+					case .declared(let found): target == .init(path: found.path, start: found.symbol.nameRange.lowerBound)
+					}
+				}
+				if matching > 0, matching == called.count {
+					ranges.append(other.lastName(of: tree.tokens[Int(tree.nodes[label].firstToken)]).range)
+				} else if matching > 0 || called.isEmpty && Self.may(call, lead: function, in: tree) {
+					uncertain += 1
+				}
+			}
+			let original = view.original(ranges)
+			uncertain += ranges.count - original.count
+			if !original.isEmpty { places[file] = original }
+			parsed = other.parsed
+		}
+		guard let target, !places.isEmpty || uncertain > 0, finder.tree.nodes[owner].kind == .method, function.lowercased() != "__construct" else { return }
+		// The object may be of another class of the family, whose parameter keeps its name.
+		var family: Set<PHPUsages.Target> = [target]
+		do {
+			_ = try Hierarchy(files: code, index: index, read: read).expand(&family, kind: .method, name: function, own: Set(files))
+			uncertain += family.count - 1
+		} catch { uncertain += 1 }
+	}
+
+	/// Whether the text has the name with `:` after it, so that the other files need not be parsed.
+	private static func mayLabel(_ name: [UInt8], in text: [UInt8]) -> Bool {
+		guard let first = name.first else { return false }
+		return text.withUnsafeBufferPointer { text in
+			for start in text.indices where text[start] == first && start + name.count < text.count {
+				guard start == 0 || !PHPCompletion.isWord(text[start - 1]), name.indices.allSatisfy({ text[start + $0] == name[$0] }) else { continue }
+				var at = start + name.count
+				while at < text.count, text[at].isASCIISpace { at += 1 }
+				// A comment may stand between them.
+				if at < text.count, [UInt8(ascii: ":"), UInt8(ascii: "/"), UInt8(ascii: "#")].contains(text[at]) { return true }
+			}
+			return false
+		}
+	}
+
+	/// Whether a call that leads nowhere known may be one of the function.
+	private static func may(_ call: Int, lead function: String, in tree: PHPSyntaxTree) -> Bool {
+		let parts = tree.children(of: call)
+		let isMember = [.methodCall, .staticCall].contains(tree.nodes[call].kind)
+		guard let callee = isMember ? parts.dropFirst().first : parts.first, tree.nodes[callee].kind == .name else { return true }
+		return PHPDefinition.short(tree.text(of: callee)).lowercased() == function.lowercased()
+	}
+}
+
 nonisolated private extension PHPSyntaxTree {
-	/// How many arguments are labelled `name:`.
-	func labels(_ name: String) -> Int {
-		nodes.indices.filter { node in
-			guard nodes[node].kind == .argument else { return false }
-			let parts = children(of: node)
-			return parts.count > 1 && nodes[parts[0]].kind == .name && text(of: parts[0]) == name
-		}.count
+	/// The names in arguments labelled `name:` with their calls.
+	func labels(_ name: String) -> [(label: Int, call: Int)] {
+		var result: [(label: Int, call: Int)] = []
+		for call in nodes.indices {
+			guard let list = child(call, .argumentList) else { continue }
+			for argument in children(of: list, .argument) {
+				let parts = children(of: argument)
+				if parts.count > 1, nodes[parts[0]].kind == .name, text(of: parts[0]) == name { result.append((parts[0], call)) }
+			}
+		}
+		return result
 	}
 }
