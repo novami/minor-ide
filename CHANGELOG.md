@@ -38,12 +38,18 @@ All notable changes are listed here.
 - Database › Table Diagram draws the tables of a connection with lines from foreign keys to what they refer to. Tables can be found, dragged and opened, the diagram saved as PDF.
 - The description of a function, class or method built into PHP links to its page of the official manual. For functions and methods a sentence from it says what they do, also in completion.
 - Descriptions under the pointer read more easily: the signature of PHP code is colored with the name in bold, a long one has a line for each parameter, the parts stand apart and tags like `@param` are colored.
+- Between the brackets of a call in PHP and Latte the parameters of the function show above the caret, with the one being written in bold and what its comment says about it. The signature is colored, in Go too.
+- The description in the completion list is easier to read.
+- Find Usages, Rename, Change Signature, Inline Method, Safe Delete and the call hierarchy see what a trait calls on the classes that use it (`$this`, `self`, `static` and `parent`). A name that means different members in several classes stays as it is and is counted as uncertain.
+- Rename of a class also changes the tags of doc comments (`@var`, `@param`, `@return`, `@throws` and others), rename of a parameter its `@param` and the named arguments of the calls (`limit: 10`), also of constructors with promoted properties. Find Usages lists classes in doc comments.
+- Rename of a method or a trait changes `as` and `insteadof` in the classes that use the trait, and rename in large projects is faster.
 - Call Hierarchy and Type Hierarchy also work in Go: who calls a function and what it calls, which interfaces a type satisfies and which types satisfy an interface.
 - Tests, coverage and golangci-lint also find Go modules in folders of the project (`backend/go.mod`), not only in its root, and all modules of `go.work`.
 - Run › Composer › Check Packages reports packages with known vulnerabilities, abandoned ones and newer versions in the Problems section, at the line of `composer.json` that requires them.
 - Fixed: Test coverage with PHPUnit also works when `phpunit.xml` does not list the source files, `src` and `app` are measured then.
 - Fixed: The summary of a test run separates the number of failed tests from the coverage.
 - Fixed: A long text in the Problems section stays on one line.
+- Fixed: Safe Delete did not tell that a private member is used by a trait from another file.
 
 ## 0.17.0 - 2026-12-24
 
