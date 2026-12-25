@@ -201,6 +201,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
 	private var projects: [Project] = []
 
+	/// The other projects need not ask for a language server that is there now.
+	func installed(_ kind: LanguageServerKind) {
+		for project in projects { project.languageServers.all.first { $0.kind == kind }?.foundElsewhere() }
+	}
+
+
 	/// Renamed files (or files in a renamed folder) follow the new path.
 	func filesMoved(from old: URL, to new: URL) {
 		let oldPath = old.standardizedFileURL.path

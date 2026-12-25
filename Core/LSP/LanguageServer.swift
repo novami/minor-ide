@@ -106,14 +106,15 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 	private let now: @Sendable () -> Date
 	private let queue = DispatchQueue(label: "MinorIDE.LanguageServer")
 
-	/// Set before the start.
+	/// Set before the start. Not kept by `queue`: that waits for a server which does not read, and typing must not.
 	public var companion: CompanionServer? {
-		get { queue.sync { second } }
-		set { queue.sync { second = newValue } }
+		get { lock.withLock { second } }
+		set { lock.withLock { second = newValue } }
 	}
+	private let lock = NSLock()
+	private var second: CompanionServer?
 
 	// Confined to `queue`.
-	private var second: CompanionServer?
 	private var rpc: JSONRPCClient?
 	private var generation = 0
 	private var ready = false
@@ -423,8 +424,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 
 	/// Whether the server registered for file events (FSEvents are only worth forwarding then).
 	public var wantsFileEvents: Bool {
-		let (own, companion) = queue.sync { (!watcherRegistrations.isEmpty, second) }
-		return own || companion?.server.wantsFileEvents == true
+		queue.sync { !watcherRegistrations.isEmpty } || companion?.server.wantsFileEvents == true
 	}
 
 	/// Forwards the events matching the server's registered watchers as `workspace/didChangeWatchedFiles`.

@@ -120,6 +120,8 @@ final class LanguageServices {
 			semanticTasks.removeValue(forKey: entry.uri)?.cancel()
 			edits[entry.uri] = nil
 			opened[id] = nil
+			// gopls knows files that are closed, TypeScript says nothing about them any more.
+			if kind == .typeScript { forgetProblems(of: entry.uri) }
 		}
 		// Started for a file of a part of the project without Vue.
 		if server != nil, !knowsVue, let vue = wanted.first(where: { $0.url?.pathExtension.lowercased() == "vue" })?.url {
@@ -231,7 +233,15 @@ final class LanguageServices {
 	private var companionProblems: [String: PublishedDiagnostics] = [:]
 	private var ownProblems: [String: PublishedDiagnostics] = [:]
 
+	private func forgetProblems(of uri: String) {
+		(ownProblems[uri], companionProblems[uri]) = (nil, nil)
+		guard problems.removeValue(forKey: uri) != nil else { return }
+		for handler in onProblems { handler() }
+	}
+
 	private func received(_ report: PublishedDiagnostics, ofCompanion: Bool = false) {
+		// One on the way when its file was closed.
+		if kind == .typeScript, !opened.values.contains(where: { $0.uri == report.uri }) { return }
 		var report = kind == .typeScript && !knowsVue ? report.filtered(TypeScriptServer.isReported) : report
 		let uri = report.uri
 		if ofCompanion { companionProblems[uri] = report } else if knowsVue { ownProblems[uri] = report }
@@ -542,8 +552,16 @@ final class LanguageServices {
 			append(kind.name + (ok ? " installed" : " could not be installed"))
 			ToolsModel.shared.refresh()
 			setStatus(ok ? .idle : .missing(canInstall: true))
-			if ok { sync() }
+			if ok {
+				sync()
+				(NSApp.delegate as? AppDelegate)?.installed(kind)
+			}
 		}
+	}
+
+	/// Another project installed what was missing here.
+	func foundElsewhere() {
+		if case .missing = status { restart() }
 	}
 
 	private func shutDown(log reason: String) {

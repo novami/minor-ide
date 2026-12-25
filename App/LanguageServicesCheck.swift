@@ -116,8 +116,15 @@ extension LanguageServices {
 		if let other = project?.url.appendingPathComponent("index.html") { (NSApp.delegate as? AppDelegate)?.open(other, line: nil, from: project) }
 		wait(3) { false }
 		print("in a hidden tab:", status)
-		if let doc = FileDocument.all.first(where: { $0.url?.pathExtension == "ts" }) { doc.text.views.forEach { doc.text.detach($0) } }
+		if let doc = FileDocument.all.first(where: { $0.url?.pathExtension == "ts" }) {
+			doc.text.views.first?.replace([(0..<0, "const minorideBad: number = 'a'\n")])
+			wait(8) { !problems.isEmpty }
+			print("problems listed:", problems.count)
+			doc.text.views.forEach { doc.text.detach($0) }
+		}
 		scheduleSync()
+		wait(0.5) { false }
+		print("after closing:", problems.count)
 		wait(8) { status == .idle }
 		print("stopped without a file:", status, FileDocument.all.compactMap { $0.url?.lastPathComponent })
 		wait(4) { false }

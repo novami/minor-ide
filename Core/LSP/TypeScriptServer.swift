@@ -93,7 +93,12 @@ nonisolated public enum TypeScriptServer {
 
 	/// An empty folder with the list of packages, to run npm in.
 	public static func prepare(in data: URL) throws -> URL {
-		let staging = data.appendingPathComponent("LanguageServers/install-\(UUID().uuidString)")
+		let servers = data.appendingPathComponent("LanguageServers")
+		// Left by a crash.
+		for old in (try? FileManager.default.contentsOfDirectory(at: servers, includingPropertiesForKeys: [.creationDateKey])) ?? [] where old.lastPathComponent.hasPrefix("install-") {
+			if let made = try? old.resourceValues(forKeys: [.creationDateKey]).creationDate, made.timeIntervalSinceNow < -3600 { try? FileManager.default.removeItem(at: old) }
+		}
+		let staging = servers.appendingPathComponent("install-\(UUID().uuidString)")
 		try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
 		for name in ["package", "package-lock"] {
 			guard let file = Bundle.main.url(forResource: name, withExtension: "json", subdirectory: "LanguageServers") else { throw CocoaError(.fileNoSuchFile) }
@@ -106,6 +111,8 @@ nonisolated public enum TypeScriptServer {
 	public static func finish(_ staging: URL, in data: URL) -> Bool {
 		let files = FileManager.default, folder = folder(in: data)
 		defer { try? files.removeItem(at: staging) }
+		// Another project was faster, and its server may run from there.
+		if program(in: folder) != nil { return true }
 		guard program(in: staging) != nil else { return false }
 		for old in (try? files.contentsOfDirectory(atPath: folder.deletingLastPathComponent().path)) ?? [] where old.hasPrefix("typescript-") {
 			try? files.removeItem(at: folder.deletingLastPathComponent().appendingPathComponent(old))
