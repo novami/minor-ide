@@ -98,4 +98,33 @@ final class PHPRenameTests: XCTestCase {
 		assertRefused(.taken, "<?php function f() { $^a = 1; $b = 2; }", to: "b")
 		assertRefused(.unknown, "<?php $x->noth^ing();", to: "other")
 	}
+
+	/// A trait calls what its class declares. With several classes only a name that means one declaration changes.
+	func testMembersUsedByTraits() throws {
+		let shared = "<?php trait T { function t() { $this->made->go(); } }", user = "<?php class U { use T; private Item $ma^de; }"
+		XCTAssertEqual(try renamed(user, to: "item", ["t.php": shared]).files["t.php"], "<?php trait T { function t() { $this->item->go(); } }")
+		let two = try renamed(user, to: "item", ["t.php": shared, "v.php": "<?php class V { use T; private $made; }"])
+		XCTAssertNil(two.files["t.php"])
+		XCTAssertEqual(two.uncertain, 1)
+		// Inherited by one of the classes.
+		XCTAssertEqual(try renamed(user, to: "item", ["t.php": shared, "v.php": "<?php class P { protected $made; } class V extends P { use T; }"]).uncertain, 1)
+		// From the trait all of them change.
+		let all = try renamed("<?php trait T { function t() { $this->ma^de; } }", to: "item", ["u.php": "<?php class U { use T; private $made; }", "v.php": "<?php class V { use T; private $made; }"])
+		XCTAssertEqual(all.files, ["main.php": "<?php trait T { function t() { $this->item; } }", "u.php": "<?php class U { use T; private $item; }", "v.php": "<?php class V { use T; private $item; }"])
+		XCTAssertEqual(all.uncertain, 0)
+	}
+
+	/// The class behind a property differs with the class that uses the trait.
+	func testChainsInTraits() throws {
+		let shared = "<?php trait T { function t() { $this->made->go(); } }", item = "<?php class Item { function g^o() {} } class U { use T; private Item $made; }"
+		XCTAssertEqual(try renamed(item, to: "run", ["t.php": shared]).files["t.php"], "<?php trait T { function t() { $this->made->run(); } }")
+		let two = try renamed(item, to: "run", ["t.php": shared, "v.php": "<?php class Other { function go() {} } class V { use T; private Other $made; }"])
+		XCTAssertNil(two.files["t.php"])
+		XCTAssertEqual(two.uncertain, 1)
+		// More classes than are looked at leave it unknown.
+		let many = "<?php " + (0..<60).map { "class V\($0) { use T; }" }.joined(separator: " ")
+		let result = try renamed(item, to: "run", ["t.php": shared, "v.php": many])
+		XCTAssertNil(result.files["t.php"])
+		XCTAssertEqual(result.uncertain, 1)
+	}
 }

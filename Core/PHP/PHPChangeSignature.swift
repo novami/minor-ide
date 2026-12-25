@@ -192,6 +192,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			var other = PHPDefinition(index: index, path: file, unsaved: read, tree: tree)
 			other.parsed = parsed
 			other.parsed[file] = PHPSymbolCollector.symbols(in: tree)
+			(other.followsTraitUsers, other.needsAllTraitUsers) = (true, true)
 			parsed = other.parsed
 			let declarations = tree.declarations(of: targets, in: file)
 			guard !declarations.isEmpty || PHPUsages.contains(text, Array(wanted.utf8)) else { continue }

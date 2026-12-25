@@ -77,4 +77,9 @@ final class PHPSafeDeleteTests: XCTestCase {
 			XCTAssertEqual($0 as? PHPSafeDelete.Refusal, .unknown)
 		}
 	}
+
+	func testPrivateMemberUsedByATrait() throws {
+		let (plan, _) = try delete("<?php\nclass U { use T; private function lo^ad() {} }\n", ["t.php": "<?php\ntrait T { function t() { $this->load(); } }\n"])
+		XCTAssertEqual(plan.usages.map(\.path), ["t.php"])
+	}
 }

@@ -24,6 +24,7 @@ nonisolated public struct PHPUsages {
 		var finder = PHPDefinition(index: index, path: path, unsaved: read, tree: PHPParser.parse(reading.source))
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		finder.bound = reading.latte?.bound ?? [:]
+		(finder.followsTraitUsers, finder.needsAllTraitUsers) = (true, true)
 		let offsets = reading.offsets(of: offset)
 		let declarations = offsets.lazy.map { finder.find(at: $0) }.first { !$0.isEmpty } ?? []
 		if declarations.isEmpty {
@@ -51,6 +52,7 @@ nonisolated public struct PHPUsages {
 			other.parsed = parsed
 			other.parsed[file] = PHPSymbolCollector.symbols(in: tree)
 			other.bound = view.latte?.bound ?? [:]
+			(other.followsTraitUsers, other.needsAllTraitUsers) = (true, true)
 			let matches = other.matches(of: targets, named: wanted)
 			result += view.original((matches.sure + matches.mixed).map(\.range)).map { Usage(path: file, range: $0) }
 			parsed = other.parsed

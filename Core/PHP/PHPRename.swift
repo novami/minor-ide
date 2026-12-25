@@ -52,6 +52,7 @@ nonisolated public struct PHPRename: Sendable {
 		var finder = PHPDefinition(index: index, path: path, unsaved: read, tree: PHPParser.parse(reading.source))
 		finder.parsed[path] = PHPSymbolCollector.symbols(in: finder.tree)
 		finder.bound = reading.latte?.bound ?? [:]
+		(finder.followsTraitUsers, finder.needsAllTraitUsers) = (true, true)
 		var found = reading.offsets(of: offset).lazy.map { finder.find(at: $0) }.first { !$0.isEmpty } ?? []
 		let own = Set(files)
 		let code = files.filter { !PHPReading.isNEON($0) && !PHPReading.isLatte($0) }
@@ -98,6 +99,7 @@ nonisolated public struct PHPRename: Sendable {
 			other.parsed = parsed
 			other.parsed[file] = PHPSymbolCollector.symbols(in: other.tree)
 			other.bound = view.latte?.bound ?? [:]
+			(other.followsTraitUsers, other.needsAllTraitUsers) = (true, true)
 			let matches = other.matches(of: targets, named: wanted, access: Self.accesses(kind))
 			// Only places written in the file count.
 			uncertain += view.original(matches.mixed.map(\.range)).count + matches.unknown

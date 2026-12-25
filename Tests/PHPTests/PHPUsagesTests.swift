@@ -64,4 +64,23 @@ final class PHPUsagesTests: XCTestCase {
 		])
 		XCTAssertEqual(found("<?php $th^is;"), [])
 	}
+
+	/// `$this`, `self` and `parent` in a trait are the classes that use it.
+	func testUsagesInTraits() {
+		let traits = "<?php trait T { function t() {\n$this->made->go();\nself::$count++;\nstatic::make();\nparent::up();\n} }"
+		let user = "class Item { function %go() {} } class P { function %up() {} }\nclass U extends P { use T; private Item $%made; static $%count; private static function %make() {} }"
+		func usages(_ name: String, _ others: String = "") -> [String] {
+			let main = user.replacingOccurrences(of: "%" + name, with: "^" + name).replacingOccurrences(of: "%", with: "")
+			return found("<?php " + main, ["t.php": traits, "v.php": "<?php " + others]).filter { $0.hasPrefix("t.php") }
+		}
+		XCTAssertEqual(usages("made"), ["t.php: $this->[made]->go();"])
+		XCTAssertEqual(usages("count"), ["t.php: self::$[count]++;"])
+		XCTAssertEqual(usages("make"), ["t.php: static::[make]();"])
+		XCTAssertEqual(usages("up"), ["t.php: parent::[up]();"])
+		XCTAssertEqual(usages("go"), ["t.php: $this->made->[go]();"])
+		XCTAssertEqual(usages("made", "class V { use T; private $made; }"), ["t.php: $this->[made]->go();"])
+		// The parent of the class has nothing to do with what the trait declares.
+		XCTAssertEqual(found("<?php class P { function ^log() {} } class U extends P { use T; }", ["t.php": "<?php trait T { function log() {} function t() { $this->log(); } }"]),
+		               ["main.php: <?php class P { function [log]() {} } class U extends P { use T; }"])
+	}
 }

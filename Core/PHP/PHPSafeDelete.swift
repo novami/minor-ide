@@ -67,8 +67,8 @@ nonisolated public struct PHPSafeDelete: Sendable {
 		}
 		related.remove(target)
 		let isInherited = isUnclear || !related.isEmpty
-		// Nothing outside the file reaches a private member.
-		search.run(target, related: related, in: isPrivate ? [path] : files)
+		// Nothing outside the file reaches a private member, except for the traits of its class.
+		search.run(target, related: related, in: isPrivate && owner?.traits.isEmpty != false ? [path] : files)
 		if let owner { search.findDynamic(in: owner.range, tree, walk) }
 
 		let own = Int32(range.lowerBound)..<Int32(range.upperBound)
@@ -175,6 +175,7 @@ nonisolated public struct PHPSafeDelete: Sendable {
 				finder.parsed = parsed
 				finder.parsed[file] = PHPSymbolCollector.symbols(in: finder.tree)
 				finder.bound = view.latte?.bound ?? [:]
+				(finder.followsTraitUsers, finder.needsAllTraitUsers) = (true, true)
 				let wanted: Set<String> = [ignoresCase ? name.lowercased() : name]
 				let found = finder.matches(of: [target], named: wanted, access: PHPRename.accesses(kind))
 				sure.formUnion(places(view.original(found.sure.map(\.range)), file))

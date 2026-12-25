@@ -250,4 +250,10 @@ final class PHPChangeSignatureTests: XCTestCase {
 		])
 		XCTAssertEqual(result["c.neon"], "services:\n\tmaker: App\\Maker\n\ta:\n\t\tfactory: @maker::create\n\t\tsetup:\n\t\t\t- run(2, 1)\n\tb:\n\t\tfactory: App\\IFactory\n\t\tsetup:\n\t\t\t- run(4, 3)\n\tc:\n\t\tfactory: App\\Bar\n\t\tsetup:\n\t\t\t- run(5, 6)\n")
 	}
+
+	func testCallsInTraits() throws {
+		let shared = "<?php trait T { function t() { $this->load(1, 2); } }", main = "<?php class U { use T; private function lo^ad($a, $b) {} }"
+		XCTAssertEqual(try changed(main, to: "$b", ["t.php": shared])["t.php"], "<?php trait T { function t() { $this->load(2); } }")
+		XCTAssertNil(try changed(main, to: "$b", ["t.php": shared, "v.php": "<?php class V { use T; function load($a, $b) {} }"])["t.php"])
+	}
 }
