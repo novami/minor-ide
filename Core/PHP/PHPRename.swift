@@ -3,7 +3,7 @@ import Synchronization
 
 /// Renames what a name refers to, in two steps: `prepare` finds every place once, `plan`
 /// checks a new name against them. Only places that certainly mean the declaration change.
-/// Classes and parameters also change in the tags of doc comments, parameters in named arguments. Other text of
+/// Classes and parameters also change in the tags of doc comments, parameters in named arguments, also of NEON. Other text of
 /// comments and strings is not rewritten.
 nonisolated public struct PHPRename: Sendable {
 	public enum Refusal: Error, Equatable {
@@ -474,8 +474,20 @@ nonisolated private struct Labels {
 		var parsed = finder.parsed
 		for file in Set(files).sorted() {
 			guard let text = read(file), Self.mayLabel(Array(name.utf8), in: text) else { continue }
+			if PHPReading.isNEON(file) {
+				guard let target else { continue }
+				var arguments = NEONArguments(source: text, path: file, index: index, read: read)
+				for label in arguments.labels(name) {
+					let matching = label.called.count { target == .init(path: $0.path, start: $0.symbol.nameRange.lowerBound) }
+					if matching > 0, matching == label.called.count, !label.inParameters {
+						places[file, default: []].append(label.range)
+					} else if matching > 0 || label.called.isEmpty && label.name.lowercased() == function.lowercased() {
+						uncertain += 1
+					}
+				}
+				continue
+			}
 			let view = PHPReading(file, text, index: index)
-			guard view.names == nil else { continue }
 			let tree = PHPParser.parse(view.source), labels = tree.labels(name)
 			guard !labels.isEmpty else { continue }
 			var other = PHPDefinition(index: index, path: file, unsaved: read, tree: tree)
@@ -514,7 +526,7 @@ nonisolated private struct Labels {
 		} catch { uncertain += 1 }
 	}
 
-	/// Whether the text has the name with `:` after it, so that the other files need not be parsed.
+	/// Whether the text has the name with `:` after it (`=` or a quote in NEON), so that the other files need not be parsed.
 	private static func mayLabel(_ name: [UInt8], in text: [UInt8]) -> Bool {
 		guard let first = name.first else { return false }
 		return text.withUnsafeBufferPointer { text in
@@ -523,7 +535,7 @@ nonisolated private struct Labels {
 				var at = start + name.count
 				while at < text.count, text[at].isASCIISpace { at += 1 }
 				// A comment may stand between them.
-				if at < text.count, [UInt8(ascii: ":"), UInt8(ascii: "/"), UInt8(ascii: "#")].contains(text[at]) { return true }
+				if at < text.count, ":/#=\"'".utf8.contains(text[at]) { return true }
 			}
 			return false
 		}

@@ -175,6 +175,109 @@ final class PHPRenameTests: XCTestCase {
 		XCTAssertEqual(try renamed("<?php $f = fn($i^d) => $id; $f(id: 1);", to: "key").files["main.php"], "<?php $f = fn($key) => $key; $f(key: 1);")
 	}
 
+	func testNamedArgumentsOfNEON() throws {
+		let code = """
+		<?php namespace App;
+		class Mail { function __construct(private string $fr^om) {} function other($from) {} }
+		class Child extends Mail {}
+		class Other { function __construct($from) {} }
+		interface MailFactory { function create(): Mail; }
+		"""
+		let neon = """
+		parameters:
+			from: App\\Mail(from: 1)
+		services:
+			- App\\Mail(from: %from%, x: Other(from: 1))
+			- App\\Other(from: App\\Child(
+				from: 2
+			))
+			a: App\\Mail(from = 3)
+			b:
+				create: App\\Mail
+				arguments:
+					from: 4
+				setup:
+					- other(from: 5)
+			c: {create: App\\Other, arguments: [from: 6]}
+			d: {implement: App\\MailFactory, arguments: ['from': 7]}
+			-
+				type: App\\Mail
+				arguments: [from: 8]
+			- create: App\\Mail
+			  arguments: [from: [from: 9]]
+			e: {arguments: [from: 10]}
+			f: App\\Unknown(from: 11)
+			g: App\\Mail(arguments: [from: 12])
+			from: App\\Mail
+		"""
+		let result = try renamed(code, to: "sender", ["a.neon": neon])
+		XCTAssertEqual(result.files["a.neon"], """
+		parameters:
+			from: App\\Mail(from: 1)
+		services:
+			- App\\Mail(sender: %from%, x: Other(from: 1))
+			- App\\Other(from: App\\Child(
+				sender: 2
+			))
+			a: App\\Mail(sender = 3)
+			b:
+				create: App\\Mail
+				arguments:
+					sender: 4
+				setup:
+					- other(from: 5)
+			c: {create: App\\Other, arguments: [from: 6]}
+			d: {implement: App\\MailFactory, arguments: ['sender': 7]}
+			-
+				type: App\\Mail
+				arguments: [sender: 8]
+			- create: App\\Mail
+			  arguments: [sender: [from: 9]]
+			e: {arguments: [from: 10]}
+			f: App\\Unknown(from: 11)
+			g: App\\Mail(arguments: [from: 12])
+			from: App\\Mail
+		""")
+		// In parameters and without a class.
+		XCTAssertEqual(result.uncertain, 2)
+	}
+
+	func testNamedArgumentsOfNEONMethods() throws {
+		let code = """
+		<?php namespace App;
+		class Log { function add($te^xt): static {} static function make($text): Log {} }
+		class Maker { function log(): Log {} }
+		class Other { function add($text) {} }
+		"""
+		let neon = """
+		services:
+			maker: App\\Maker
+			log:
+				create: @maker::log
+				setup:
+					- add(text: 1)
+					- @self::add(text: 2)
+					- $x = App\\Other::add(text: 3)
+			other: {create: App\\Other, setup: [add(text: 4), @log::add(text: 5), @far::add(text: 6)]}
+			made: App\\Log::make(text: 7)
+			chain: App\\Log()::add(text: 8)
+		decorator:
+			App\\Log:
+				setup:
+				- add(text: 9)
+		"""
+		let result = try renamed(code, to: "line", ["a.neon": neon])
+		XCTAssertEqual(result.files["a.neon"], ["1", "2", "5", "9"].reduce(neon) { $0.replacingOccurrences(of: "text: \($1))", with: "line: \($1))") })
+		// Of a service of another file and on the result of a call.
+		XCTAssertEqual(result.uncertain, 2)
+		XCTAssertEqual(try renamed("<?php function go($i^d) {}", to: "key", ["a.neon": "a:\n\tsetup:\n\t\t- ::go(id: 1)\n"]).files["a.neon"], "a:\n\tsetup:\n\t\t- ::go(key: 1)\n")
+		// Broken and circular files end.
+		for broken in ["services:\n\ta: @b\n\tb: @a\n\tc: {create: @a::add, setup: [add(text: 1)]}\n", String(repeating: "[(", count: 5_000) + "text: 1",
+		               String(repeating: "- ", count: 5_000) + "text: 1", "a: ) ] text: 1 (\n - - text: ("] {
+			XCTAssertNil(try renamed(code, to: "line", ["a.neon": broken]).files["a.neon"])
+		}
+	}
+
 	func testTraitAdaptations() throws {
 		let use = "<?php class U { use T, S { T::log insteadof S; log as other; S::log as private second; } }", traits = "<?php trait T { function l^og() {} }"
 		let result = try renamed(traits, to: "write", ["u.php": use, "s.php": "<?php trait S { function no() {} }"])
