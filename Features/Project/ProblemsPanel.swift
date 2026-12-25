@@ -137,6 +137,7 @@ final class ProblemsPanel: ResultsPanel {
 	private static func words(_ tool: AnalysisTool) -> (running: String, notFound: String, noResult: String, failed: (String) -> String) {
 		switch tool.source {
 		case GolangciLint.source: (Strings.golangci.analyzing, Strings.golangci.notFound, Strings.golangci.noResult, { Strings.golangci.failed(message: $0) })
+		case Oxlint.source: (Strings.oxlint.analyzing, Strings.oxlint.notFound, Strings.oxlint.noResult, { Strings.oxlint.failed(message: $0) })
 		case ComposerCheck.source: (Strings.composer.checking, Strings.run.notFound(tool: "composer"), Strings.composer.noResult, { Strings.composer.failed(message: $0) })
 		default: (Strings.phpstan.analyzing, Strings.phpstan.notFound, Strings.phpstan.noResult, { Strings.phpstan.failed(message: $0) })
 		}

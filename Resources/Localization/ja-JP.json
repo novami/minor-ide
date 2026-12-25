@@ -424,6 +424,8 @@
 		"zoomOut": "縮小"
 	},
 	"docker": {
+		"buildAnyway": "このままビルド",
+		"buildRiskQuestion": "このMacにアクセスできるサービスをビルドしますか？",
 		"containers": "コンテナ",
 		"containersRunning": {
 			"other": "{count}個中{running}個のコンテナが実行中"
@@ -443,6 +445,7 @@
 		"logs": "ログ",
 		"noComposeFile": "プロジェクトフォルダにComposeファイルがありません。",
 		"noServices": "Composeファイルにサービスが宣言されていません。",
+		"nodeNoService": "「{folder}」のパッケージはLinux用にインストールされていますが、そのフォルダーをマウントするComposeサービスがありません。",
 		"notCreated": "コンテナなし",
 		"notInstalled": "Dockerがインストールされていません。",
 		"notRunning": "Dockerが起動していません。起動してから更新してください。",
@@ -462,7 +465,6 @@
 		"removeImagesDetail": "削除したイメージは、もう一度プルまたはビルドする必要があります。",
 		"removeRunning": "実行中のコンテナは先に停止されます。",
 		"restricted": "Dockerは制限モードでは使用できません。",
-		"buildRiskQuestion": "このMacにアクセスできるサービスをビルドしますか？",
 		"riskBuild": "ビルド中に{path}を読み取る",
 		"riskCapability": "ケーパビリティ{name}を取得する",
 		"riskDetail": "コンテナがこのプロジェクト以外を変更または読み取る可能性があります:",
@@ -478,7 +480,6 @@
 			"other": "{count}個中{running}個のサービスが実行中"
 		},
 		"services": "サービス",
-		"buildAnyway": "このままビルド",
 		"startAnyway": "そのまま起動",
 		"working": "処理中…"
 	},
@@ -1629,5 +1630,13 @@
 		"typeString": "テキスト",
 		"unknownKey": "不明なキー“{name}”。",
 		"wrongType": "ここに必要な値: {types}。"
+	},
+	"oxlint": {
+		"analyzeProject": "oxlintでプロジェクトを解析",
+		"analyzing": "oxlintが解析中…",
+		"failed": "oxlintが失敗しました: {message}",
+		"noResult": "oxlintは完了しませんでした。",
+		"notFound": "oxlintを起動できません。Node.jsが見つかりません。",
+		"stopAnalysis": "oxlintの解析を停止"
 	}
 }

@@ -32,6 +32,7 @@ nonisolated public enum TestReport {
 		switch suite {
 		case .go: return go(String(decoding: data, as: UTF8.self), directory: command.directory, root: root)
 		case .phpunit, .tester: return junit(data, directory: command.directory, root: root)
+		case .vitest: return vitest(data, directory: command.directory, root: root)
 		}
 	}
 
@@ -100,6 +101,28 @@ nonisolated public enum TestReport {
 		let prefix = root.path + "/"
 		let name = found.name.hasPrefix(prefix) ? String(found.name.dropFirst(prefix.count)) : found.name
 		return failure(name, message, url.map { ($0, line ?? 1) })
+	}
+
+	/// Vitest: the class is the file, the text says the message twice and ends with the places as ` ❯ path:line:column`.
+	static func vitest(_ data: Data, directory: URL, root: URL) -> [TestFailure]? {
+		let reader = JUnitReader()
+		let parser = XMLParser(data: data)
+		parser.delegate = reader
+		guard parser.parse() else { return nil }
+		return reader.cases.prefix(maxFailures).map { found in
+			var lines = found.text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+			if let first = lines.first, !first.isEmpty, let again = lines.dropFirst().firstIndex(where: { $0.hasSuffix(first) }) { lines.removeSubrange(..<again) }
+			var places: [(path: String, line: Int)] = []
+			lines.removeAll { line in
+				guard line.hasPrefix(" ❯ ") else { return false }
+				if let match = line.firstMatch(of: #/(\S+):(\d+):\d+$/#), let number = Int(match.2) { places.append((String(match.1), number)) }
+				return true
+			}
+			let ordered = places.filter { $0.path == found.type } + places
+			let location = ordered.lazy.compactMap { place in projectFile(place.path, in: directory, root: root).map { ($0, place.line) } }.first
+				?? projectFile(found.type, in: directory, root: root).map { ($0, 1) }
+			return failure(found.name, lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines), location)
+		}
 	}
 
 	private final class JUnitReader: NSObject, XMLParserDelegate {

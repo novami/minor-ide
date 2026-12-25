@@ -495,6 +495,8 @@ nonisolated extension L10n {
 			"zoomOut": "Zoom out"
 		},
 		"docker": {
+			"buildAnyway": "Build Anyway",
+			"buildRiskQuestion": "Build services with access to this Mac?",
 			"containers": "Containers",
 			"containersRunning": {
 				"one": "{running} of {count} container runs",
@@ -517,6 +519,7 @@ nonisolated extension L10n {
 			"logs": "Logs",
 			"noComposeFile": "The project folder has no Compose file.",
 			"noServices": "The Compose files declare no services.",
+			"nodeNoService": "The packages in “{folder}” are installed for Linux, but no Compose service mounts that folder.",
 			"notCreated": "no container",
 			"notInstalled": "Docker is not installed.",
 			"notRunning": "Docker is not running. Start it and refresh.",
@@ -538,7 +541,6 @@ nonisolated extension L10n {
 			"removeImagesDetail": "A removed image has to be pulled or built again.",
 			"removeRunning": "Running containers are stopped first.",
 			"restricted": "Docker is off in Restricted Mode.",
-			"buildRiskQuestion": "Build services with access to this Mac?",
 			"riskBuild": "reads {path} while building",
 			"riskCapability": "gets the capability {name}",
 			"riskDetail": "The containers could change or read more than this project:",
@@ -555,7 +557,6 @@ nonisolated extension L10n {
 				"other": "{running} of {count} services run"
 			},
 			"services": "Services",
-			"buildAnyway": "Build Anyway",
 			"startAnyway": "Start Anyway",
 			"working": "Working…"
 		},
@@ -1752,6 +1753,14 @@ nonisolated extension L10n {
 			"typeString": "text",
 			"unknownKey": "Unknown key “{name}”.",
 			"wrongType": "Expected here: {types}."
+		},
+		"oxlint": {
+			"analyzeProject": "Analyze Project with oxlint",
+			"analyzing": "oxlint is analyzing…",
+			"failed": "oxlint failed: {message}",
+			"noResult": "oxlint did not finish.",
+			"notFound": "oxlint cannot start: Node.js was not found.",
+			"stopAnalysis": "Stop oxlint Analysis"
 		}
 	}
 
@@ -2199,6 +2208,7 @@ nonisolated public enum Strings {
 		public static var logs: String { L10n.string("docker.logs") }
 		public static var noComposeFile: String { L10n.string("docker.noComposeFile") }
 		public static var noServices: String { L10n.string("docker.noServices") }
+		public static func nodeNoService(folder: some CustomStringConvertible) -> String { L10n.string("docker.nodeNoService", ["folder": .text(String(describing: folder))]) }
 		public static var notCreated: String { L10n.string("docker.notCreated") }
 		public static var notInstalled: String { L10n.string("docker.notInstalled") }
 		public static var notRunning: String { L10n.string("docker.notRunning") }
@@ -2589,6 +2599,14 @@ nonisolated public enum Strings {
 		public static var tooDeep: String { L10n.string("neonSyntax.tooDeep") }
 		public static var unacceptableKey: String { L10n.string("neonSyntax.unacceptableKey") }
 		public static var unexpectedLineEnd: String { L10n.string("neonSyntax.unexpectedLineEnd") }
+	}
+	nonisolated public enum oxlint {
+		public static var analyzeProject: String { L10n.string("oxlint.analyzeProject") }
+		public static var analyzing: String { L10n.string("oxlint.analyzing") }
+		public static func failed(message: some CustomStringConvertible) -> String { L10n.string("oxlint.failed", ["message": .text(String(describing: message))]) }
+		public static var noResult: String { L10n.string("oxlint.noResult") }
+		public static var notFound: String { L10n.string("oxlint.notFound") }
+		public static var stopAnalysis: String { L10n.string("oxlint.stopAnalysis") }
 	}
 	nonisolated public enum panel {
 		public static var bookmarks: String { L10n.string("panel.bookmarks") }

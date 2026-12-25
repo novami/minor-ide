@@ -29,6 +29,7 @@ nonisolated public enum TestCoverage {
 		let found = switch suite {
 		case .go: go(String(decoding: data, as: UTF8.self), module: GoModules.base(of: command.directory, root: root), root: root)
 		case .phpunit, .tester: clover(data, root: root)
+		case .vitest: [String: FileCoverage]()
 		}
 		return found.isEmpty ? nil : found
 	}

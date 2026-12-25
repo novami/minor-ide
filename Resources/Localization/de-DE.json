@@ -439,6 +439,8 @@
 		"zoomOut": "Verkleinern"
 	},
 	"docker": {
+		"buildAnyway": "Trotzdem bauen",
+		"buildRiskQuestion": "Dienste mit Zugriff auf diesen Mac bauen?",
 		"containers": "Container",
 		"containersRunning": {
 			"one": "{running} von {count} Container läuft",
@@ -461,6 +463,7 @@
 		"logs": "Logs",
 		"noComposeFile": "Der Projektordner enthält keine Compose-Datei.",
 		"noServices": "Die Compose-Dateien deklarieren keine Dienste.",
+		"nodeNoService": "Die Pakete in „{folder}“ sind für Linux installiert, aber kein Compose-Service bindet diesen Ordner ein.",
 		"notCreated": "kein Container",
 		"notInstalled": "Docker ist nicht installiert.",
 		"notRunning": "Docker läuft nicht. Starten Sie es und aktualisieren Sie die Ansicht.",
@@ -482,7 +485,6 @@
 		"removeImagesDetail": "Ein entferntes Image muss erneut geladen oder erstellt werden.",
 		"removeRunning": "Laufende Container werden zuerst gestoppt.",
 		"restricted": "Docker ist im eingeschränkten Modus ausgeschaltet.",
-		"buildRiskQuestion": "Dienste mit Zugriff auf diesen Mac bauen?",
 		"riskBuild": "liest {path} beim Erstellen",
 		"riskCapability": "erhält die Fähigkeit {name}",
 		"riskDetail": "Die Container könnten mehr ändern oder lesen als dieses Projekt:",
@@ -499,7 +501,6 @@
 			"other": "{running} von {count} Diensten laufen"
 		},
 		"services": "Dienste",
-		"buildAnyway": "Trotzdem bauen",
 		"startAnyway": "Trotzdem starten",
 		"working": "Wird bearbeitet…"
 	},
@@ -1670,5 +1671,13 @@
 		"typeString": "Text",
 		"unknownKey": "Unbekannter Schlüssel „{name}“.",
 		"wrongType": "Hier wird erwartet: {types}."
+	},
+	"oxlint": {
+		"analyzeProject": "Projekt mit oxlint analysieren",
+		"analyzing": "oxlint analysiert…",
+		"failed": "oxlint ist fehlgeschlagen: {message}",
+		"noResult": "oxlint wurde nicht fertig.",
+		"notFound": "oxlint kann nicht starten: Node.js wurde nicht gefunden.",
+		"stopAnalysis": "Analyse mit oxlint stoppen"
 	}
 }

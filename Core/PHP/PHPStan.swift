@@ -15,6 +15,10 @@ nonisolated public enum PHPStan {
 		public let identifier: String?
 		/// Worth knowing, but nothing is wrong.
 		public var isNote = false
+		/// Worse than what the tool usually finds.
+		public var isError = false
+		/// The bytes of the file it is about, else the whole line.
+		public var range: Range<Int>?
 	}
 
 	public struct Report: Sendable, Equatable {

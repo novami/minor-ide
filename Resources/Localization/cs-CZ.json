@@ -469,6 +469,8 @@
 		"zoomOut": "Oddálit"
 	},
 	"docker": {
+		"buildAnyway": "Přesto sestavit",
+		"buildRiskQuestion": "Sestavit služby s přístupem k tomuto Macu?",
 		"containers": "Kontejnery",
 		"containersRunning": {
 			"one": "{running} z {count} kontejneru běží",
@@ -497,6 +499,7 @@
 		"logs": "Logy",
 		"noComposeFile": "Složka projektu nemá soubor Compose.",
 		"noServices": "Soubory Compose nedeklarují žádné služby.",
+		"nodeNoService": "Balíčky ve složce „{folder}“ jsou nainstalované pro Linux, ale žádná služba Compose tuto složku nepřipojuje.",
 		"notCreated": "bez kontejneru",
 		"notInstalled": "Docker není nainstalovaný.",
 		"notRunning": "Docker neběží. Spusťte jej a obnovte seznam.",
@@ -522,7 +525,6 @@
 		"removeImagesDetail": "Odstraněný obraz je potřeba znovu stáhnout nebo sestavit.",
 		"removeRunning": "Běžící kontejnery se nejdřív zastaví.",
 		"restricted": "Docker je v omezeném režimu vypnutý.",
-		"buildRiskQuestion": "Sestavit služby s přístupem k tomuto Macu?",
 		"riskBuild": "při sestavení čte {path}",
 		"riskCapability": "získá oprávnění {name}",
 		"riskDetail": "Kontejnery by mohly měnit nebo číst víc než tento projekt:",
@@ -541,7 +543,6 @@
 			"other": "{running} z {count} služeb běží"
 		},
 		"services": "Služby",
-		"buildAnyway": "Přesto sestavit",
 		"startAnyway": "Přesto spustit",
 		"working": "Pracuje se…"
 	},
@@ -1752,5 +1753,13 @@
 		"typeString": "text",
 		"unknownKey": "Neznámý klíč „{name}“.",
 		"wrongType": "Tady má být: {types}."
+	},
+	"oxlint": {
+		"analyzeProject": "Analyzovat projekt pomocí oxlint",
+		"analyzing": "oxlint analyzuje…",
+		"failed": "oxlint selhal: {message}",
+		"noResult": "oxlint nedoběhl.",
+		"notFound": "oxlint nejde spustit: Node.js nebyl nalezen.",
+		"stopAnalysis": "Zastavit analýzu oxlint"
 	}
 }

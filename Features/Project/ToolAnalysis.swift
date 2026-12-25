@@ -30,12 +30,17 @@ nonisolated struct AnalysisTool: Sendable {
 		usesPHPContainer: false, binary: { $1("golangci-lint") }, unit: { ($0 as NSString).deletingLastPathComponent },
 		analyse: { GolangciLint.analyse($0, binary: $1, root: $2, environment: $3, timeout: $5, cancel: $6) })
 
+	static let oxlint = AnalysisTool(
+		source: Oxlint.source, severity: .warning, isConfigured: Oxlint.isConfigured, accepts: Oxlint.accepts,
+		usesPHPContainer: false, binary: { root, which in which("node") ?? which("docker") }, unit: { $0 },
+		analyse: { Oxlint.analyse($0, root: $2, environment: $3, timeout: $5, cancel: $6) })
+
 	static let composer = AnalysisTool(
 		source: ComposerCheck.source, severity: .warning, isConfigured: ComposerCheck.isConfigured, accepts: { ($0 as NSString).lastPathComponent == ComposerCheck.file },
 		runsOnSave: false, follows: [ComposerCheck.lock], usesPHPContainer: true, binary: { $1("composer") }, unit: { $0 },
 		analyse: { ComposerCheck.analyse(binary: $1, root: $2, environment: $3, container: $4, timeout: $5, cancel: $6) })
 
-	func severity(of problem: PHPStan.Problem) -> EditorDiagnostic.Severity { problem.isNote ? .information : severity }
+	func severity(of problem: PHPStan.Problem) -> EditorDiagnostic.Severity { problem.isNote ? .information : problem.isError ? .error : severity }
 }
 
 /// Runs a tool over a project's saved files, or over the whole project on request, and
@@ -150,12 +155,13 @@ final class ToolAnalysis {
 		doc.text.scheduleSyntaxCheck()
 	}
 
-	/// Each problem underlines its line without the indentation.
+	/// Each problem underlines what it names, else its line without the indentation.
 	static func diagnostics(_ problems: [PHPStan.Problem], of tool: AnalysisTool = .phpstan, in rope: Rope) -> [EditorDiagnostic] {
 		problems.map { problem in
 			let line = rope.lineRange(min(problem.line, rope.lineCount) - 1)
 			let indent = rope.bytes(in: line).prefix { $0 == UInt8(ascii: " ") || $0 == UInt8(ascii: "\t") }.count
-			return EditorDiagnostic(range: line.lowerBound + indent..<line.upperBound, severity: tool.severity(of: problem), message: problem.message,
+			let named = problem.range.flatMap { $0.upperBound <= rope.byteCount ? $0 : nil }
+			return EditorDiagnostic(range: named ?? line.lowerBound + indent..<line.upperBound, severity: tool.severity(of: problem), message: problem.message,
 			                        source: tool.source, code: problem.identifier)
 		}
 	}
