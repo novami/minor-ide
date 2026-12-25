@@ -44,6 +44,29 @@ final class LatteOwnersTests: XCTestCase {
 		"app/templates/Product/show.latte": "{form editForm}{include 'row.latte'}{/form}",
 		"app/templates/Product/row.latte": "",
 		"app/templates/part.latte": "",
+		"app/templates/Product/box.latte": "",
+		"app/templates/Product/list.latte": "{varType App\\Product[] $all}{foreach $all as $one}{include 'box.latte', one: $one, 'title' => 'x', item => $one->item, menu: 1}{/foreach}{include 'box.latte', one: $all[0]}",
+		"app/templates/Mails/welcome.latte": "{include 'foot.latte'}",
+		"app/templates/Mails/foot.latte": "",
+		"app/templates/Mails/order.latte": "",
+		"app/templates/Mails/bill.latte": "",
+		"app/controls/Cart.php": """
+		<?php namespace App; class Cart extends \\Nette\\Application\\UI\\Control {
+			function render() { $this->template->setFile(__DIR__ . '/parts/small.latte'); $this->template->first = new Item; $this->template->render(); }
+		}
+		""",
+		"app/controls/parts/small.latte": "",
+		"app/Mailer.php": """
+		<?php namespace App; class Mailer {
+			function welcome(Product $product) { $file = sprintf('%s/../app/templates/Mails/welcome.latte', $this->root); $product->link = $product->made; (new Engine)->renderToString($file, $product); }
+			function order() { $values = ['item' => new Item]; $values['count'] = 1; $this->send($values + ['extra' => new Product]); }
+			private function send(array $values) { $latte = new Engine; $latte->renderToString(__DIR__ . '/templates/Mails/order.latte', $values); }
+			function bill(Item $item) {
+				$template = $this->factory->createTemplate(); $template->product = new Product; $template->setFile("$this->dir/Mails/bill.latte");
+				$other = $this->factory->createTemplate(); $other->hidden = 1; $x = compact('item'); $template->setParameters(['y' => $item]);
+			}
+		}
+		""",
 	]
 
 	private func owners(_ database: PHPDatabase? = nil) -> LatteOwners {
@@ -84,6 +107,37 @@ final class LatteOwnersTests: XCTestCase {
 		// What the template says goes first.
 		XCTAssertEqual(proposed("{varType App\\Item $product}{$product->^}"), ["label"])
 		XCTAssertEqual(proposed("{var $product = new App\\Item}{$product->^}"), ["label"])
+	}
+
+	func testVariablesOfIncludes() {
+		let box = "app/templates/Product/box.latte"
+		XCTAssertEqual(proposed("{$one->^}", in: box), ["item", "title"])
+		XCTAssertEqual(proposed("{$item->^}", in: box), ["label"])
+		let owners = owners(), title = owners.variables(of: box).first { $0.name == "title" }
+		XCTAssertEqual(title?.places.map(\.value), ["'x'"])
+		XCTAssertEqual(title?.places.map { String(decoding: Array((files[$0.path] ?? "").utf8)[Int($0.name.lowerBound)..<Int($0.name.upperBound)], as: UTF8.self) }, ["title"])
+	}
+
+	func testVariablesOfRenderedFiles() {
+		func names(_ path: String) -> [String] { owners().variables(of: path).map(\.name) }
+		XCTAssertEqual(names("app/templates/Mails/welcome.latte"), ["item", "link", "made", "title"])
+		XCTAssertEqual(proposed("{$item->^}", in: "app/templates/Mails/foot.latte"), ["label"])
+		XCTAssertEqual(names("app/templates/Mails/order.latte"), ["count", "extra", "item"])
+		XCTAssertEqual(proposed("{$extra->item->^}", in: "app/templates/Mails/order.latte"), ["label"])
+		XCTAssertEqual(names("app/templates/Mails/bill.latte").filter { !["basePath", "baseUrl", "flashes"].contains($0) }, ["product", "user", "y"])
+		XCTAssertEqual(proposed("{$first->^}", in: "app/controls/parts/small.latte"), ["label"])
+		XCTAssertEqual(owners().renderers(of: "app/templates/Mails/order.latte").map(\.path), ["app/Mailer.php"])
+	}
+
+	func testNamesOfTemplatesInPHP() throws {
+		let owners = owners(), path = "app/Mailer.php", source = Array((files[path] ?? "").utf8), finder = try XCTUnwrap(owners.finder(path))
+		func named(_ text: String) -> String? {
+			source.firstRange(of: Array(text.utf8)).flatMap { finder.template(namedAt: $0.lowerBound + 2, owners.navigation.files) }
+		}
+		XCTAssertEqual(named("welcome.latte"), "app/templates/Mails/welcome.latte")
+		XCTAssertEqual(named("order.latte"), "app/templates/Mails/order.latte")
+		XCTAssertEqual(named("bill.latte"), "app/templates/Mails/bill.latte")
+		XCTAssertNil(named("$values + "))
 	}
 
 	func testVariablesLeadToThePresenter() {

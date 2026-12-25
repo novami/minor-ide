@@ -468,16 +468,46 @@ nonisolated struct LatteCode {
 	}
 
 	/// A part without a leading `name:`.
-	private func withoutLabel(_ range: Range<Int>) -> Range<Int> {
+	private func withoutLabel(_ range: Range<Int>) -> Range<Int> { labeled(range)?.value ?? range }
+
+	/// `name: value`, `name => value` and `'name' => value`.
+	private func labeled(_ range: Range<Int>) -> (name: Range<Int>, value: Range<Int>)? {
 		var i = range.lowerBound
+		let quote = i < range.upperBound && (template[i] == UInt8(ascii: "'") || template[i] == UInt8(ascii: "\"")) ? template[i] : nil
+		if quote != nil { i += 1 }
+		let start = i
 		while i < range.upperBound, PHPCompletion.isWord(template[i]) { i += 1 }
-		guard i > range.lowerBound else { return range }
-		while i < range.upperBound, " \t".utf8.contains(template[i]) { i += 1 }
-		guard i < range.upperBound, template[i] == UInt8(ascii: ":"),
-		      i + 1 >= range.upperBound || template[i + 1] != UInt8(ascii: ":") else { return range }
-		i += 1
-		while i < range.upperBound, " \t\r\n".utf8.contains(template[i]) { i += 1 }
-		return i..<range.upperBound
+		let name = start..<i
+		guard !name.isEmpty else { return nil }
+		if let quote {
+			guard i < range.upperBound, template[i] == quote else { return nil }
+			i += 1
+		}
+		while i < range.upperBound, template[i].isASCIISpace { i += 1 }
+		guard i < range.upperBound else { return nil }
+		let next = i + 1 < range.upperBound ? template[i + 1] : 0
+		if template[i] == UInt8(ascii: "="), next == UInt8(ascii: ">") {
+			i += 2
+		} else if quote == nil, template[i] == UInt8(ascii: ":"), next != UInt8(ascii: ":") {
+			i += 1
+		} else {
+			return nil
+		}
+		while i < range.upperBound, template[i].isASCIISpace { i += 1 }
+		return (name, i..<range.upperBound)
+	}
+
+	/// The variables that `{include 'file', name: value}` gives to the file.
+	func parameters(in arguments: Range<Int>) -> [(name: Range<Int>, value: Range<Int>)] {
+		split(arguments).dropFirst().compactMap(labeled).filter { !$0.value.isEmpty }
+	}
+
+	/// The type of a value written in a tag, empty when filters change it. `finder` has to read `source`.
+	func type(of value: Range<Int>, _ finder: inout PHPDefinition) -> PHPType {
+		guard withoutFilters(value) == value, let place = offset(of: value.lowerBound) else { return PHPType() }
+		let tree = finder.tree
+		let statement = tree.nodes.indices.first { tree.nodes[$0].kind == .expressionStatement && tree.tokens[Int(tree.nodes[$0].firstToken)].start == Int32(place) }
+		return statement.flatMap { tree.children(of: $0).first }.map { finder.type(at: $0) } ?? PHPType()
 	}
 
 	/// Calls `visit` for the bytes outside strings and comments with the depth of brackets

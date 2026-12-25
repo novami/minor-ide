@@ -323,7 +323,7 @@ nonisolated struct LatteNavigation {
 	}
 
 	/// `relative` against `folder`, nil when it leads above the project.
-	private static func join(_ folder: String, _ relative: String) -> String? {
+	static func join(_ folder: String, _ relative: String) -> String? {
 		var parts = folder.split(separator: "/")
 		for part in relative.split(separator: "/") {
 			if part == ".." {
