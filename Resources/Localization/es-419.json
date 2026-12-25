@@ -1404,7 +1404,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Las pruebas se ejecutan y depuran con una flecha junto al código, una por una o solo las fallidas.\nPHP se revisa en busca de métodos desconocidos, argumentos incorrectos y código sin usar, las llamadas muestran sus parámetros al escribirlas y al cambiar un nombre también cambian los comentarios y los argumentos con nombre.\nEl SQL dentro de cadenas de PHP y Go se colorea, se completa y se puede ejecutar.\nLos servicios de Nette tienen su lista, y los paquetes de Composer se revisan en busca de vulnerabilidades conocidas y versiones nuevas.\nLas pull requests de GitHub y los worktrees están en el menú Git.\nSe suman Redis y un diagrama de tablas, y las bases de datos en contenedores de Docker se conectan sin publicar su puerto.",
+		"notes": "Al cambiar el nombre de un parámetro de PHP también cambian sus argumentos con nombre en la configuración NEON.\nLas llamadas a callbacks muestran los parámetros que describe un comentario de documentación.\nFunciona con callbacks en parámetros y en propiedades.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",

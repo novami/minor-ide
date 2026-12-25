@@ -36,7 +36,7 @@ final class PHPSignatureHelpTests: XCTestCase {
 		let index = PHPIndex()
 		index.update("lib.php", source: Array(library.utf8))
 		index.update("/stubs", source: Array(builtIn.utf8))
-		let caret = try XCTUnwrap(code.range(of: "|")), text = Array(code.replacingCharacters(in: caret, with: "").utf8)
+		let caret = try XCTUnwrap(code.range(of: "|", options: .backwards)), text = Array(code.replacingCharacters(in: caret, with: "").utf8)
 		let offset = code.utf8.distance(from: code.startIndex, to: caret.lowerBound)
 		let found = PHPSignatureHelp.find(at: offset, in: text, path: path, index: index) {
 			$0 == path ? text : Array(($0 == "lib.php" ? library : builtIn).utf8)
@@ -89,6 +89,35 @@ final class PHPSignatureHelpTests: XCTestCase {
 		XCTAssertEqual(try label("$f = fn(int $a) => 1; if ($p) { $f = fn(int $a, int $b) => 1; } $f(1, |)"), "$f(int $a, [int $b])")
 		XCTAssertEqual(try label("$f = fn($old) => 1; $f = fn($new) => 1; $f(|)"), "$f([$new])")
 		XCTAssertEqual(try help("<?php class I { function __invoke(int $a) {} } (new I)(|"), ["__invoke([int $a])"])
+	}
+
+	/// What is given is not known, only what the doc comment says about it.
+	func testDocumentedCallbacks() throws {
+		func label(_ comment: String, _ call: String = "$run(1, |") throws -> [String]? {
+			try help("<?php\n/** \(comment) */\nfunction f(callable $run) { \(call)")
+		}
+		XCTAssertEqual(try label("@param callable(int $id, ?Player $who=): array<int, string> $run Runs it."), ["$run(int $id, [?Player $who=]): array<int, string>", "Runs it."])
+		XCTAssertEqual(try label("@param null|(\\Closure(array{a: int, b: int}, string...): (int|null)) $run"), ["$run(array{a: int, b: int}, [string...]): (int|null)"])
+		XCTAssertEqual(try label("@param callable $run\n * @phpstan-param callable(\n *   int $id,\n *   string $name,\n * ): void $run"), ["$run(int $id, [string $name]): void"])
+		XCTAssertEqual(try label("@param callable(int $id, string $name) $run", "$run(name: |"), ["$run(int $id, [string $name])"])
+		XCTAssertEqual(try label("@param callable(): void $run", "$run(|"), ["$run(): void"])
+		for other in ["@param callable $run", "@param callable(int $run) $other", "@param list<callable(int): int> $run", "@param callable(int $run", "@param is_callable(int) $run"] {
+			XCTAssertNil(try label(other), other)
+		}
+		XCTAssertEqual(try label("@param callable(int): int $run", "$run = fn($own) => 1; $run(|"), ["$run([$own])"])
+	}
+
+	func testCallbacksInProperties() throws {
+		func label(_ members: String, _ callee: String = "($this->run)") throws -> String? {
+			try help("<?php class A { \(members) function t() { \(callee)(|")?.first
+		}
+		XCTAssertEqual(try label("/** @var callable(int $id): void */ private $run;"), "$this->run([int $id]): void")
+		XCTAssertEqual(try label("/** @var (callable(int $id): void)|null Runs */ private $run;"), "$this->run([int $id]): void")
+		XCTAssertEqual(try label("/** @var (callable(int $id): void)|null Runs */ private static $run;", "(self::$run)"), "self::$run([int $id]): void")
+		XCTAssertEqual(try label("/** @param Closure(int $id): void $run */ function __construct(private Closure $run) {}"), "$this->run([int $id]): void")
+		XCTAssertEqual(try label("private $run; /** @param callable(int $id): void $do */ function __construct(callable $do) { $this->run = $do; }"), "$this->run([int $id]): void")
+		XCTAssertEqual(try label("private $run; function __construct() { $this->run = fn(int $a) => 1; new class { function x() { $this->run = fn($no) => 1; } }; }"), "function([int $a])")
+		XCTAssertNil(try label("private $run; function __construct() { $this->run = $this->run; }"))
 	}
 
 	func testClassesWithoutName() throws {

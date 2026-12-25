@@ -33,6 +33,9 @@ nonisolated enum PHPSignatureHelp {
 				source(declaration.path).flatMap {
 					Description(of: declaration.symbol, in: $0, isBuiltIn: PHPIndex.isBuiltIn(declaration.path), type: finder.owner(of: declaration))
 				}
+			case .documented(let callback): Description(of: callback, name: finder.callee(of: place.call))
+			case .property(let declaration):
+				source(declaration.path).flatMap { PHPCallback(property: declaration.symbol, in: $0) }.map { Description(of: $0, name: finder.callee(of: place.call)) }
 			}
 			guard let one else { continue }
 			if !shown.contains(where: { $0.signature.label == one.signature.label }) { shown.append(one) }
@@ -77,6 +80,23 @@ nonisolated enum PHPSignatureHelp {
 			let comment = Self.docComment(before: Int(tree.tokens[start].start), in: tree.source)
 			let name = callee.flatMap { tree.nodes[$0].kind == .variable ? tree.text(of: $0) : nil } ?? "function"
 			self.init(node, in: tree, name: name, comment: comment, summary: comment.flatMap(Self.summary))
+		}
+
+		/// What a doc comment says about a callback.
+		init(of callback: PHPCallback, name: String) {
+			var label = name + "(", parameters: [SignatureHelp.Parameter] = []
+			for (at, parameter) in callback.parameters.enumerated() {
+				if at > 0 { label += ", " }
+				let start = label.utf16.count
+				label += parameter
+				parameters.append(.init(range: start..<label.utf16.count, documentation: nil))
+			}
+			label += ")" + (callback.returns.map { ": " + $0 } ?? "")
+			signature = .init(label: label, documentation: callback.summary.map { Markup(blocks: [.plain($0)]) }, parameters: parameters, activeParameter: nil)
+			names = callback.parameters.map { parameter in
+				parameter.lastIndex(of: "$").map { String(parameter[$0...].dropFirst().prefix { $0 == "_" || $0.isLetter || $0.isNumber }) } ?? ""
+			}
+			isVariadic = callback.parameters.last?.contains("...") == true
 		}
 
 		private init(_ node: Int, in tree: PHPSyntaxTree, name: String, comment: String?, summary: String?) {
@@ -244,6 +264,14 @@ nonisolated private extension PHPDefinition {
 		}
 		guard let after = next(token, 1), let before = next(token, -1), tree.text(of: after) == ":" else { return false }
 		return ["(", ","].contains(tree.text(of: before))
+	}
+
+	/// What is called through a value, without the brackets around.
+	func callee(of call: Int) -> String {
+		var node = tree.children(of: call).first
+		while let inner = node, tree.nodes[inner].kind == .parenthesized { node = tree.children(of: inner).first }
+		guard let node, [.variable, .propertyFetch, .staticPropertyFetch].contains(tree.nodes[node].kind) else { return "function" }
+		return tree.text(of: node).filter { !$0.isWhitespace }
 	}
 
 	private func call(openedBy token: Int) -> Int? {

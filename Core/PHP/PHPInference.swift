@@ -7,6 +7,8 @@ nonisolated extension PHPDefinition {
 	static let maxDepth = 64
 	/// Elements of one array literal looked at.
 	private static let maxElements = 50
+	/// Assignments of one property looked at.
+	private static let maxAssigned = 10
 	/// How much of the budget a value brought back by a loop takes, loops in loops branch quickly.
 	static let loopCost = 5
 	static let functionKinds: Set<PHPNodeKind> = [.function, .method, .closure, .arrowFunction]
@@ -159,10 +161,14 @@ nonisolated extension PHPDefinition {
 		/// A closure or arrow function in this file, with the token where the statement that keeps it starts.
 		case closure(Int, start: Int)
 		case declared(PHPIndex.Declaration)
+		/// Whatever is given, as `@param callable(int $id): string $run` describes it.
+		case documented(PHPCallback)
+		/// What a property holds, its doc comment may describe it.
+		case property(PHPIndex.Declaration)
 	}
 
-	/// The functions the expression `node` may hold, for a call at the token `use`: closures, `name(...)`, names in strings and
-	/// objects with `__invoke()`.
+	/// The functions the expression `node` may hold, for a call at the token `use`: closures, `name(...)`, names in strings,
+	/// objects with `__invoke()` and what doc comments describe.
 	mutating func callables(in node: Int, before use: Int, start: Int? = nil, depth: Int = 0) -> [Callable] {
 		guard depth < Self.maxDepth, budget > 0 else { return [] }
 		budget -= 1
@@ -185,10 +191,40 @@ nonisolated extension PHPDefinition {
 		case .variable:
 			let kept = kept(in: String(tree.text(of: node).dropFirst()), before: use, depth: depth + 1)
 			if !kept.isEmpty { return kept }
+		case .propertyFetch, .staticPropertyFetch:
+			let assigned = assigned(to: node, depth: depth + 1), saved = chain
+			let properties = children.count > 1 ? resolve(token: Int(tree.nodes[children[1]].firstToken)).filter { $0.symbol.kind == .property } : []
+			chain = saved
+			let types = type(of: node, before: use, depth: depth + 1).classes.filter { $0.lowercased() != "closure" }
+			return assigned + properties.map(Callable.property) + search("__invoke", [.method], in: lookup(types)).map(Callable.declared)
 		default: break
 		}
 		let types = type(of: node, before: use, depth: depth + 1).classes.filter { $0.lowercased() != "closure" }
 		return search("__invoke", [.method], in: lookup(types)).map(Callable.declared)
+	}
+
+	/// The functions assigned to a property of `$this` in the class around.
+	private mutating func assigned(to property: Int, depth: Int) -> [Callable] {
+		let parts = tree.children(of: property)
+		guard parts.count > 1, ["$this", "self", "static"].contains(tree.text(of: parts[0])), let body = chain.last(where: { tree.nodes[$0].kind == .classBody }) else { return [] }
+		let name = tree.text(of: parts[1]), kind = tree.nodes[property].kind
+		var values: [(token: Int, value: Int)] = [], stack = [body]
+		while let node = stack.popLast(), values.count < Self.maxAssigned {
+			let children = tree.children(of: node)
+			// Inside of it `$this` is another object.
+			if tree.nodes[node].kind == .classBody, node != body { continue }
+			stack += children.reversed()
+			guard tree.nodes[node].kind == .assignment, children.count == 2, tree.nodes[children[0]].kind == kind else { continue }
+			let target = tree.children(of: children[0])
+			guard target.count > 1, tree.text(of: target[1]) == name, ["$this", "self", "static"].contains(tree.text(of: target[0])) else { continue }
+			values.append((Int(tree.nodes[node].firstToken), children[1]))
+		}
+		let saved = chain
+		defer { chain = saved }
+		return values.flatMap { token, value in
+			locate(token)
+			return callables(in: value, before: token, start: token, depth: depth + 1)
+		}
 	}
 
 	/// `f(...)`.
@@ -205,8 +241,14 @@ nonisolated extension PHPDefinition {
 		let reaching = reachingDefinitions(of: name, in: owner, before: use, path: path(ofToken: use))
 		if !reaching.isEmpty {
 			return reaching.flatMap { found -> [Callable] in
-				guard case .value(let value) = found.definition, found.loop == nil else { return [] }
-				return callables(in: value, before: found.token, start: found.token, depth: depth + 1)
+				switch found.definition {
+				case .value(let value) where found.loop == nil:
+					return callables(in: value, before: found.token, start: found.token, depth: depth + 1)
+				case .parameter:
+					let comment = tree.docComment(before: Int(tree.nodes[owner].firstToken)).map { tree.text(of: tree.tokens[$0]) }
+					return comment.flatMap { PHPCallback(parameter: name, in: $0) }.map { [.documented($0)] } ?? []
+				default: return []
+				}
 			}
 		}
 		guard let level, sees(name, from: owner) else { return [] }
