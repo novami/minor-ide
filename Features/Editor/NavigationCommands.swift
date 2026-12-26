@@ -269,6 +269,7 @@ extension DocumentWindow {
 		case #selector(showRecentFiles(_:)): return project != nil
 		case #selector(showLocalHistory(_:)):
 			return document.url != nil && FileDocument.history != nil
+		case #selector(showProjectHistory(_:)): return project != nil && FileDocument.history != nil
 		case #selector(openQuickly(_:)), #selector(searchEverywhere(_:)), #selector(goToSymbol(_:)), #selector(showNetteServices(_:)), #selector(findAction(_:)), #selector(findInProject(_:)), #selector(newTerminalTab(_:)):
 			return project != nil
 		case #selector(showToolchains(_:)): return project?.isTrusted == true

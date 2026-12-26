@@ -29,7 +29,9 @@ All notable changes are listed here.
 - Renaming a signal of a presenter or component changes `handleDelete()` with its links `delete!`, also `grid-delete!` where the code tells the class of the component.
 - Renaming a component changes `createComponentGrid()` with `{control grid}`, `{form …}`, `$this['grid']` and links to its signals, only where they mean the same component.
 - Move Class and Change Signature list uncertain places too: names of the class in strings and comments, and calls on an unknown type with their new arguments.
-- File › Local History… lists the changes of several files in the project, as renames, with all of their files. A right click takes a whole change back or makes it again, also after a restart and when other places of the files changed since. Refactor › Undo does the same for the last one, and ⌘Z in one of the files asks whether to undo all of them.
+- Local History keeps the changes of several files: renames, moved classes, changed signatures and Replace in Files. It shows their files in a tree beside the comparison, and a right click takes back or makes again a whole change, a folder or one file, also after a restart and when other places of the files changed since.
+- Local History opens from the project tree too, for a file or for everything changed in a folder, and by File › Local History of Project….
+- Refactor › Undo takes the last change of several files back everywhere, and ⌘Z in one of the files asks whether to undo all of them.
 - Fixed: when one of the files of a rename could not be written, the others stayed changed. Now all of them return to what they were.
 - Places that may belong to a rename in PHP or Latte are listed apart with the reason, instead of only counted: members of an unknown type, links in arrays, routes, addresses such as `/product/show` and IDs such as `snippet--list` in scripts and styles. Only those that are ticked change, the others can be listed in the bottom panel. Selecting a change shows the code around it, colored and with line numbers.
 - Fixed: `n:` attributes of Latte without quotes, as in `n:name=email`, and blocks made by `n:block` were not known.

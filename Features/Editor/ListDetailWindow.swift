@@ -56,14 +56,15 @@ class ListDetailWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NSTab
 		emptyLabel.isHidden = empty.isEmpty
 	}
 
-	/// Puts the window together: a row above the list, the list with its detail (`extra` goes under
+	/// Puts the window together: a row above the list, the list with its detail (`middle` goes between them, `extra` under
 	/// the detail) and a row below them, at the right edge unless it `fills` the width.
-	func layOut(top: NSView? = nil, extra: NSView? = nil, bottom: NSView? = nil, bottomFills: Bool = false, divider: CGFloat? = nil) {
+	func layOut(top: NSView? = nil, middle: NSView? = nil, extra: NSView? = nil, bottom: NSView? = nil, bottomFills: Bool = false, divider: CGFloat? = nil) {
 		split.isVertical = true
 		split.dividerStyle = .thin
 		split.addArrangedSubview(list)
+		if let middle { split.addArrangedSubview(middle) }
 		split.addArrangedSubview(extra.map(detailStack) ?? detailScroll)
-		split.setHoldingPriority(.defaultHigh, forSubviewAt: 0)
+		for at in 0..<split.arrangedSubviews.count - 1 { split.setHoldingPriority(.defaultHigh, forSubviewAt: at) }
 		let content = NSView()
 		for view in [top, split, bottom, emptyLabel].compactMap({ $0 }) {
 			view.translatesAutoresizingMaskIntoConstraints = false

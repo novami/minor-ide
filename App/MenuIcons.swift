@@ -15,7 +15,7 @@ enum MenuIcons {
 		"openDocument:": "folder", "cloneRepository:": "square.and.arrow.down.on.square",
 		"performClose:": "xmark", "reopenClosedTab:": "arrow.uturn.backward.square",
 		"saveDocument:": "square.and.arrow.down", "saveDocumentAs:": "square.and.arrow.down.on.square",
-		"showLocalHistory:": "clock.arrow.circlepath", "showDeletedFiles:": "trash.slash",
+		"showLocalHistory:": "clock.arrow.circlepath", "showProjectHistory:": "clock.arrow.circlepath", "showDeletedFiles:": "trash.slash",
 		"compareWithFile:": "doc.on.doc", "compareFolders:": "folder.badge.questionmark",
 		"showToolchains:": "wrench.and.screwdriver", "toggleProjectTrust:": "checkmark.shield",
 		// Edit and editor

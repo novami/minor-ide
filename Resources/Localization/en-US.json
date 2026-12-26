@@ -600,6 +600,7 @@
 		},
 		"prompt": "Type to search the project. Files ignored by Git are skipped.",
 		"replaceConfirmation": "Replace {matches} with “{replacement}”?",
+		"replacement": "Replace “{old}” with “{new}”",
 		"scopeFolder": "Folder: {folder}",
 		"scopeOpenFiles": "Open Files",
 		"scopeProject": "Whole Project",
@@ -807,8 +808,10 @@
 		"unterminatedTag": "The tag is not closed."
 	},
 	"localHistory": {
+		"changedFiles": "Changed Files",
 		"changesOfProject": "Changes of Several Files",
 		"empty": "No saved versions yet. A copy of the file is kept each time you save it, for 14 days.",
+		"emptyFolder": "No changes of several files yet. Renames, moves and replacements in several files are kept here for 14 days.",
 		"fileCount": {
 			"one": "{count} file",
 			"other": "{count} files"
@@ -818,13 +821,17 @@
 		"nameVersionDetail": "A named version is kept for good. Leave the name empty to remove it.",
 		"nameVersionPrompt": "Name this version",
 		"noDeletedFiles": "No deleted files of this project have a saved version (kept for 14 days).",
+		"ofProject": "Local History of Project",
+		"partlyUndone": "partly undone",
 		"redoChange": "Redo the Changes",
+		"redoPart": "Redo: {name}",
 		"restore": "Restore",
 		"restoreDeletedFiles": "Restore Deleted Files",
 		"restoreThisVersion": "Restore This Version",
 		"savedVersions": "Saved Versions",
 		"sideBySide": "Side by Side",
 		"undoChange": "Undo All Changes",
+		"undoPart": "Undo: {name}",
 		"undone": "undone"
 	},
 	"menu": {

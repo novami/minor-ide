@@ -548,6 +548,7 @@
 		},
 		"prompt": "Tippen Sie, um das Projekt zu durchsuchen. Von Git ignorierte Dateien werden übersprungen.",
 		"replaceConfirmation": "{matches} durch „{replacement}“ ersetzen?",
+		"replacement": "„{old}“ durch „{new}“ ersetzen",
 		"scopeFolder": "Ordner: {folder}",
 		"scopeOpenFiles": "Geöffnete Dateien",
 		"scopeProject": "Gesamtes Projekt",
@@ -723,8 +724,10 @@
 		"stoppedAfterCrashes": "Nach wiederholten Abstürzen gestoppt. Klicken Sie auf „Neu starten“, um es erneut zu versuchen."
 	},
 	"localHistory": {
+		"changedFiles": "Geänderte Dateien",
 		"changesOfProject": "Änderungen in mehreren Dateien",
 		"empty": "Noch keine gesicherten Versionen. Bei jedem Sichern wird 14 Tage lang eine Kopie der Datei aufbewahrt.",
+		"emptyFolder": "Noch keine Änderungen in mehreren Dateien. Umbenennungen, Verschiebungen und Ersetzungen bleiben hier 14 Tage.",
 		"fileCount": {
 			"one": "{count} Datei",
 			"other": "{count} Dateien"
@@ -734,13 +737,17 @@
 		"nameVersionDetail": "Eine benannte Version bleibt dauerhaft erhalten. Ein leerer Name entfernt sie.",
 		"nameVersionPrompt": "Diese Version benennen",
 		"noDeletedFiles": "Keine gelöschte Datei dieses Projekts hat eine gespeicherte Version (14 Tage lang aufbewahrt).",
+		"ofProject": "Lokaler Verlauf des Projekts",
+		"partlyUndone": "teilweise zurückgenommen",
 		"redoChange": "Änderungen wiederholen",
+		"redoPart": "Wiederholen: {name}",
 		"restore": "Wiederherstellen",
 		"restoreDeletedFiles": "Gelöschte Dateien wiederherstellen",
 		"restoreThisVersion": "Diese Version wiederherstellen",
 		"savedVersions": "Gesicherte Versionen",
 		"sideBySide": "Nebeneinander",
 		"undoChange": "Alle Änderungen zurücknehmen",
+		"undoPart": "Zurücknehmen: {name}",
 		"undone": "zurückgenommen"
 	},
 	"menu": {

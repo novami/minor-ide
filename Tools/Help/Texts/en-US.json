@@ -72,7 +72,7 @@
 		},
 		"localHistory": {
 			"title": "Local History",
-			"p1": "Each time you save a file, MinorIDE keeps a copy of it for 14 days (the first save also keeps the version that was on disk before). Choose <b>File › Local History…</b> to see the versions, each compared with the text in the editor. <b>Restore This Version</b> puts it into the editor. You can undo it with ⌘Z, and it is saved only when you save the file. The copies are stored in your Library folder, readable only by you. Files over 5 MB are not copied. At the top of the list are also the <b>Changes of Several Files</b> of this project, such as renames. On the right they show all of the changed files, and Control-clicking a change undoes it in all of them or makes it again."
+			"p1": "Each time you save a file, MinorIDE keeps a copy of it for 14 days (the first save also keeps the version that was on disk before). Choose <b>File › Local History…</b> to see the versions, each compared with the text in the editor. <b>Restore This Version</b> puts it into the editor. You can undo it with ⌘Z, and it is saved only when you save the file. The copies are stored in your Library folder, readable only by you. Files over 5 MB are not copied. At the top are also the <b>Changes of Several Files</b>: renames, moves and replacements. In the middle they show the tree of changed files, and Control-clicking takes back the whole change, a folder or one file. Control-click a folder in the project tree for its history, or choose <b>File › Local History of Project…</b>."
 		},
 		"binaryAndLargeFiles": {
 			"title": "Binary and large files",

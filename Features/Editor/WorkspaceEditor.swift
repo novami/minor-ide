@@ -1,13 +1,40 @@
 import AppKit
 
-/// A change of several files that is made, taken back and made again as one.
+/// A change of several files that is made, taken back and made again as one or by its files.
 struct WorkspaceChange {
 	struct File {
-		/// Before the files are renamed.
 		let url: URL
-		let edits: [EditReversal.Edit]
-		let before: Rope
-		let after: Rope
+		/// Its new name, when it gets one.
+		var movedTo: URL?
+		var edits: [EditReversal.Edit] = []
+		var before = Rope("")
+		var after = Rope("")
+		/// Its path when the change was made first.
+		var origin: String
+
+		/// Where the file is once the change is made.
+		var current: URL { movedTo ?? url }
+
+		/// The way back. The file has the name the change gave it.
+		var reversed: File {
+			File(url: current, movedTo: movedTo == nil ? nil : url, edits: EditReversal.inverse(of: edits, before: before), before: after, after: before, origin: origin)
+		}
+
+		init(url: URL, movedTo: URL? = nil, edits: [EditReversal.Edit] = [], before: Rope = Rope(""), after: Rope = Rope(""), origin: String? = nil) {
+			(self.url, self.movedTo, self.edits, self.before, self.after) = (url, movedTo, edits, before, after)
+			self.origin = origin ?? url.stablePath
+		}
+
+		/// As it is kept in Local History.
+		init(_ saved: ChangeHistory.File) {
+			self.init(url: URL(fileURLWithPath: saved.path), movedTo: saved.movedTo.map { URL(fileURLWithPath: $0) }, edits: saved.edits.map { ($0.start..<$0.end, $0.text) },
+			          before: Rope(saved.before), after: Rope(saved.after), origin: saved.origin)
+		}
+
+		func saved(isUndone: Bool) -> ChangeHistory.File {
+			.init(origin: origin, path: url.stablePath, movedTo: movedTo?.stablePath, edits: edits.map { .init(start: $0.range.lowerBound, end: $0.range.upperBound, text: $0.text) },
+			      before: before.string, after: after.string, isUndone: isUndone)
+		}
 	}
 
 	/// Stays the same when it is taken back and made again.
@@ -16,35 +43,8 @@ struct WorkspaceChange {
 	/// `Rename “show”`
 	let title: String
 	var files: [File]
-	var moves: [WorkspaceEdit.Move]
 
 	var size: Int { files.reduce(0) { $0 + $1.before.byteCount + $1.after.byteCount } }
-
-	/// Where the file is once the change is made.
-	func current(_ url: URL) -> URL { moves.first { $0.from.stablePath == url.stablePath }?.to ?? url }
-
-	/// The change back. Its files have the names the change gave them.
-	var reversed: WorkspaceChange {
-		WorkspaceChange(id: id, date: date, title: title, files: files.map { file in
-			File(url: current(file.url), edits: EditReversal.inverse(of: file.edits, before: file.before), before: file.after, after: file.before)
-		}, moves: moves.reversed().map { .init(from: $0.to, to: $0.from) })
-	}
-}
-
-extension WorkspaceChange {
-	/// As it is kept in Local History.
-	init(_ saved: ChangeHistory.Change) {
-		self.init(id: saved.id, date: saved.date, title: saved.title, files: saved.files.map { file in
-			File(url: URL(fileURLWithPath: file.path), edits: file.edits.map { ($0.start..<$0.end, $0.text) }, before: Rope(file.before), after: Rope(file.after))
-		}, moves: saved.moves.map { .init(from: URL(fileURLWithPath: $0.from), to: URL(fileURLWithPath: $0.to)) })
-	}
-
-	func saved(isUndone: Bool) -> ChangeHistory.Change {
-		.init(id: id, title: title, date: date, isUndone: isUndone, files: files.map { file in
-			.init(path: file.url.stablePath, edits: file.edits.map { .init(start: $0.range.lowerBound, end: $0.range.upperBound, text: $0.text) },
-			      before: file.before.string, after: file.after.string)
-		}, moves: moves.map { .init(from: $0.from.stablePath, to: $0.to.stablePath) })
-	}
 }
 
 /// Applies a `WorkspaceEdit`: open files change in their editors (one undo step each),
@@ -76,7 +76,8 @@ enum WorkspaceEditor {
 				return Strings.codeActions.fileChangedNamed(name: url.lastPathComponent)
 			}
 		}
-		var change = WorkspaceChange(title: title ?? "", files: [], moves: edit.moves)
+		var change = WorkspaceChange(title: title ?? "", files: [])
+		func newName(_ url: URL) -> URL? { edit.moves.first { $0.from.stablePath == url.stablePath }?.to }
 		for f in edit.files {
 			guard let url = f.url else { continue }
 			let changed = Strings.codeActions.fileChangedNamed(name: url.lastPathComponent)
@@ -91,80 +92,114 @@ enum WorkspaceEditor {
 			}
 			var after = rope
 			ChangeSet(list).apply(to: &after)
-			change.files.append(.init(url: url, edits: list.map { ($0.0, $0.1) }, before: rope, after: after))
+			change.files.append(.init(url: url, movedTo: newName(url), edits: list.map { ($0.0, $0.1) }, before: rope, after: after))
 		}
-		if let problem = perform(change) { return problem }
-		if title != nil {
-			undone.removeAll()
-			keep(change)
-			save(change, isUndone: false)
-		}
+		for move in edit.moves where !change.files.contains(where: { $0.url.stablePath == move.from.stablePath }) { change.files.append(.init(url: move.from, movedTo: move.to)) }
+		return title == nil ? perform(change.files) : apply(change)
+	}
+
+	/// The same for a change with everything worked out, which is kept to be taken back.
+	static func apply(_ change: WorkspaceChange) -> String? {
+		if let problem = perform(change.files) { return problem }
+		undone.removeAll()
+		done.append(change)
+		trim()
+		save(change, change.files, isUndone: false)
 		return nil
 	}
 
-	/// Takes the change back, or makes it again when it was taken back before.
+	/// Takes the change back, or makes it again when it was taken back before. All of its `files`, or only those given.
 	static func revert(_ change: WorkspaceChange, isRedo: Bool) -> String? {
-		var back = change.reversed, changed: [String] = [], finished: [WorkspaceChange.File] = [], left: [WorkspaceChange.File] = []
-		for file in back.files {
+		var changed: [String] = [], finished: [WorkspaceChange.File] = [], left: [WorkspaceChange.File] = []
+		for file in change.files.map(\.reversed) {
+			if file.movedTo != nil, !FileManager.default.fileExists(atPath: file.url.path) {
+				changed.append(file.url.lastPathComponent)
+				continue
+			}
+			if file.edits.isEmpty {
+				left.append(file)
+				continue
+			}
 			guard let current = (try? FileDocument.load(file.url))?.text.rope else {
 				changed.append(file.url.lastPathComponent)
 				continue
 			}
-			if EditReversal.same(current, file.after) {
+			if EditReversal.same(current, file.after), file.movedTo == nil {
 				// Taken back in its editor already.
 				finished.append(file)
+			} else if EditReversal.same(current, file.after) {
+				left.append(.init(url: file.url, movedTo: file.movedTo, before: current, after: current, origin: file.origin))
 			} else if let edits = EditReversal.moved(file.edits, after: file.before, current: current) {
 				var after = current
 				ChangeSet(edits.map { ($0.range, $0.text) }).apply(to: &after)
-				left.append(.init(url: file.url, edits: edits, before: current, after: after))
+				left.append(.init(url: file.url, movedTo: file.movedTo, edits: edits, before: current, after: after, origin: file.origin))
 			} else {
 				changed.append(file.url.lastPathComponent)
 			}
 		}
-		back.files = left
-		for move in back.moves where !FileManager.default.fileExists(atPath: move.from.path) { changed.append(move.from.lastPathComponent) }
 		if !changed.isEmpty {
 			return Strings.codeActions.undoRefused + "\n" + Set(changed).sorted().prefix(10).joined(separator: "\n")
 		}
-		if let problem = perform(back, isRevert: true) { return problem }
-		for move in back.moves {
-			var folder = move.from.deletingLastPathComponent().path
+		if let problem = perform(left, isRevert: true) { return problem }
+		for file in left where file.movedTo != nil {
+			var folder = file.url.deletingLastPathComponent().path
 			// Only an empty one can be removed like this.
 			while made.contains(folder), rmdir(folder) == 0 {
 				made.remove(folder)
 				folder = (folder as NSString).deletingLastPathComponent
 			}
 		}
-		done.removeAll { $0.id == change.id }
-		undone.removeAll { $0.id == change.id }
-		// Taking this one back makes the change again.
-		back.files += finished
-		if isRedo { keep(back) } else { undone.append(back) }
-		save(back, isUndone: !isRedo)
+		// These files go from one list to the other, the rest of the change stays where it is.
+		let back = left + finished, origins = Set(back.map(\.origin))
+		func take(_ list: inout [WorkspaceChange]) {
+			guard let at = list.firstIndex(where: { $0.id == change.id }) else { return }
+			list[at].files.removeAll { origins.contains($0.origin) }
+			if list[at].files.isEmpty { list.remove(at: at) }
+		}
+		func give(_ list: inout [WorkspaceChange]) {
+			var whole = WorkspaceChange(id: change.id, date: change.date, title: change.title, files: back)
+			if let at = list.firstIndex(where: { $0.id == change.id }) { whole.files += list.remove(at: at).files }
+			list.append(whole)
+		}
+		if isRedo {
+			take(&undone)
+			give(&done)
+			trim()
+		} else {
+			take(&done)
+			give(&undone)
+		}
+		save(change, back, isUndone: !isRedo)
 		return nil
 	}
 
 	/// Beside the versions of the files, also for the next launch.
-	private static func save(_ change: WorkspaceChange, isUndone: Bool) {
-		guard let history = FileDocument.history, change.files.count > 1 || !change.moves.isEmpty else { return }
-		try? ChangeHistory(history).save(change.saved(isUndone: isUndone))
+	private static func save(_ change: WorkspaceChange, _ files: [WorkspaceChange.File], isUndone: Bool) {
+		guard let history = FileDocument.history.map(ChangeHistory.init) else { return }
+		let new = files.map { $0.saved(isUndone: isUndone) }, origins = Set(files.map(\.origin))
+		let kept = history.change(change.id)?.files ?? []
+		// In the order they were changed first.
+		var all = kept.map { old in origins.contains(old.origin) ? new.first { $0.origin == old.origin } ?? old : old }
+		all += new.filter { file in !kept.contains { $0.origin == file.origin } }
+		guard all.count > 1 || all.contains(where: { $0.movedTo != nil }) else { return }
+		try? history.save(.init(id: change.id, title: change.title, date: change.date, files: all))
 	}
 
-	private static func keep(_ change: WorkspaceChange) {
-		done.append(change)
+	private static func trim() {
 		while done.count > maxChanges || done.count > 1 && done.reduce(0, { $0 + $1.size }) > maxSize { done.removeFirst() }
 	}
 
 	/// The last change of a project to take back, or to make again.
 	static func last(in project: Project?, isRedo: Bool) -> WorkspaceChange? {
-		(isRedo ? undone : done).last { change in (change.files.map(\.url) + change.moves.map(\.from)).contains { project?.contains($0) == true } }
+		(isRedo ? undone : done).last { change in change.files.contains { project?.contains($0.url) == true } }
 	}
 
 	// MARK: Files
 
 	/// Makes the change, and when a file cannot be changed takes back what was done before it.
-	private static func perform(_ change: WorkspaceChange, isRevert: Bool = false) -> String? {
-		for move in change.moves where FileManager.default.fileExists(atPath: move.to.path) {
+	private static func perform(_ files: [WorkspaceChange.File], isRevert: Bool = false) -> String? {
+		let moves = files.compactMap { file in file.movedTo.map { WorkspaceEdit.Move(from: file.url, to: $0) } }
+		for move in moves where FileManager.default.fileExists(atPath: move.to.path) {
 			// A change of case finds the file itself.
 			if move.from.path.lowercased() != move.to.path.lowercased() {
 				return Strings.common.alreadyExists(name: move.to.lastPathComponent)
@@ -173,7 +208,7 @@ enum WorkspaceEditor {
 		isBusy = true
 		defer { isBusy = false }
 		var written: [WorkspaceChange.File] = [], moved: [WorkspaceEdit.Move] = [], failed: [String] = []
-		for file in change.files where !file.edits.isEmpty {
+		for file in files where !file.edits.isEmpty {
 			do {
 				try write(file, byStep: isRevert)
 				written.append(file)
@@ -184,7 +219,7 @@ enum WorkspaceEditor {
 		}
 		// Only when every file has its new text.
 		if failed.isEmpty {
-			for move in change.moves {
+			for move in moves {
 				// A new namespace may need a new folder.
 				var folder = move.to.deletingLastPathComponent().path
 				while folder != "/", !FileManager.default.fileExists(atPath: folder) {
@@ -206,7 +241,7 @@ enum WorkspaceEditor {
 		}
 		for file in written.reversed() {
 			do {
-				try write(.init(url: file.url, edits: EditReversal.inverse(of: file.edits, before: file.before), before: file.after, after: file.before), byStep: true)
+				try write(.init(url: file.url, edits: EditReversal.inverse(of: file.edits, before: file.before), before: file.after, after: file.before, origin: file.origin), byStep: true)
 			} catch { failed.append(file.url.lastPathComponent) }
 		}
 		return Strings.refactor.someFilesFailed + "\n" + failed.prefix(10).joined(separator: "\n")
@@ -236,9 +271,9 @@ enum WorkspaceEditor {
 	/// Whether the undo of an editor is a part of a larger change, which is then asked about.
 	static func asks(for editor: EditorView, isRedo: Bool) -> Bool {
 		guard !isBusy, let window = editor.window, window.attachedSheet == nil, let change = (isRedo ? undone : done).last,
-		      change.files.count > 1 || !change.moves.isEmpty,
+		      change.files.count > 1 || change.files.contains(where: { $0.movedTo != nil }),
 		      let doc = FileDocument.all.first(where: { $0.text === editor.document }), let path = doc.url?.stablePath,
-		      let file = change.files.first(where: { change.current($0.url).stablePath == path }), EditReversal.same(editor.rope, file.after) else { return false }
+		      let file = change.files.first(where: { $0.current.stablePath == path }), EditReversal.same(editor.rope, file.after) else { return false }
 		let alert = NSAlert()
 		alert.messageText = title(of: change, isRedo: isRedo)
 		alert.informativeText = Strings.codeActions.undoEverywhereInfo

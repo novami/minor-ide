@@ -50,6 +50,7 @@ enum MainMenu {
 			m.item(Strings.server.uploadToServer.withEllipsis, #selector(DocumentWindow.uploadToServer(_:)))
 			m.addItem(.separator())
 			m.item(Strings.menu.localHistory.withEllipsis, #selector(DocumentWindow.showLocalHistory(_:)))
+			m.item(Strings.localHistory.ofProject.withEllipsis, #selector(DocumentWindow.showProjectHistory(_:)))
 			m.item(Strings.localHistory.restoreDeletedFiles.withEllipsis, #selector(DocumentWindow.showDeletedFiles(_:)))
 			m.addItem(.separator())
 			m.item(Strings.compare.withFile.withEllipsis, #selector(DocumentWindow.compareWithFile(_:)))

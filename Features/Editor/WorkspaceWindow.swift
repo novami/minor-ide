@@ -129,6 +129,11 @@ final class WorkspaceWindow: NSObject {
 		window.setContentSize(NSSize(width: 1300, height: 800))
 		split.onToggleSidebar = { [weak self] in self?.toggle(\.side) }
 		sidebar.onOpen = { url in (NSApp.delegate as? AppDelegate)?.open(url) }
+		sidebar.onShowHistory = { [weak self] url in
+			(NSApp.delegate as? AppDelegate)?.open(url)
+			guard let tab = self?.current, tab.document.url?.stablePath == url.stablePath else { return }
+			tab.showLocalHistory(nil)
+		}
 		sidebar.onOpenInSplit = { [weak self] url in
 			guard let tab = self?.current else { return }
 			(NSApp.delegate as? AppDelegate)?.open(url, inSplitOf: tab)

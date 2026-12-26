@@ -549,6 +549,7 @@
 		},
 		"prompt": "Saisissez pour rechercher dans le projet. Les fichiers exclus par Git sont écartés.",
 		"replaceConfirmation": "Remplacer {matches} par « {replacement} » ?",
+		"replacement": "Remplacer « {old} » par « {new} »",
 		"scopeFolder": "Dossier : {folder}",
 		"scopeOpenFiles": "Fichiers ouverts",
 		"scopeProject": "Projet entier",
@@ -724,8 +725,10 @@
 		"stoppedAfterCrashes": "Arrêté après des plantages répétés. Cliquez sur Redémarrer pour réessayer."
 	},
 	"localHistory": {
+		"changedFiles": "Fichiers modifiés",
 		"changesOfProject": "Modifications de plusieurs fichiers",
 		"empty": "Aucune version enregistrée pour l’instant. Une copie du fichier est conservée à chaque enregistrement, pendant 14 jours.",
+		"emptyFolder": "Aucune modification de plusieurs fichiers pour l’instant. Les renommages, déplacements et remplacements sont conservés ici 14 jours.",
 		"fileCount": {
 			"one": "{count} fichier",
 			"other": "{count} fichiers"
@@ -735,13 +738,17 @@
 		"nameVersionDetail": "Une version nommée est conservée définitivement. Un nom vide la retire.",
 		"nameVersionPrompt": "Nommer cette version",
 		"noDeletedFiles": "Aucun fichier supprimé de ce projet n’a de version enregistrée (conservée 14 jours).",
+		"ofProject": "Historique local du projet",
+		"partlyUndone": "annulé en partie",
 		"redoChange": "Rétablir les modifications",
+		"redoPart": "Rétablir : {name}",
 		"restore": "Restaurer",
 		"restoreDeletedFiles": "Restaurer les fichiers supprimés",
 		"restoreThisVersion": "Restaurer cette version",
 		"savedVersions": "Versions enregistrées",
 		"sideBySide": "Côte à côte",
 		"undoChange": "Annuler toutes les modifications",
+		"undoPart": "Annuler : {name}",
 		"undone": "annulé"
 	},
 	"menu": {

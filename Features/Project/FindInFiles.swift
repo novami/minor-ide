@@ -444,9 +444,15 @@ final class FindInFiles: ResultsPanel, NSSearchFieldDelegate {
 
 	private static let previewLimit = 300
 
+	/// For a title, on one line.
+	private static func short(_ text: String) -> String {
+		let line = text.replacing("\n", with: " ")
+		return line.count > 30 ? line.prefix(29) + "…" : line
+	}
+
 	private func performReplace() {
 		let query = findQuery, template = replaceField.stringValue
-		var failed: [String] = []
+		var failed: [String] = [], change = WorkspaceChange(title: Strings.findInFiles.replacement(old: Self.short(query.text), new: Self.short(template)), files: [])
 		for f in files {
 			// A link out of the project is never written.
 			guard project.paths.resolvesInside(f.result.path) else {
@@ -456,17 +462,23 @@ final class FindInFiles: ResultsPanel, NSSearchFieldDelegate {
 			let url = project.url.appendingPathComponent(f.result.path)
 			// Only the lines still listed (lines removed from the results stay as they are).
 			let lines = Set(f.result.lines.map(\.line))
-			do {
-				try FileDocument.replace(in: url) { rope in
-					try rope.replacements(of: query, with: template, preserveCase: false)
-						.filter { lines.contains(rope.line(containing: $0.0.lowerBound)) }
-				}
-			} catch let error as CocoaError where error.code == .fileWriteInapplicableStringEncoding {
-				failed.append(f.result.path + " – " + error.localizedDescription)
-			} catch {
+			guard let doc = try? FileDocument.load(url), !doc.text.isReadOnly, let found = try? doc.text.rope.replacements(of: query, with: template, preserveCase: false) else {
 				failed.append(f.result.path)
+				continue
 			}
+			let before = doc.text.rope, edits = found.filter { lines.contains(before.line(containing: $0.0.lowerBound)) }
+			if edits.isEmpty { continue }
+			var after = before
+			ChangeSet(edits).apply(to: &after)
+			// Nobody is asked here, so nothing may turn into "?".
+			guard TextFile.firstUnencodable(after.string, charset: doc.format.charset) == nil else {
+				failed.append(f.result.path + " – " + CocoaError(.fileWriteInapplicableStringEncoding).localizedDescription)
+				continue
+			}
+			change.files.append(.init(url: url, edits: edits.map { ($0.0, $0.1) }, before: before, after: after))
 		}
+		// Kept in Local History, where all of it or some of the files can be taken back.
+		if !change.files.isEmpty, let problem = WorkspaceEditor.apply(change) { failed.append(problem) }
 		searchNow(self)
 		if !failed.isEmpty, let window = view.window {
 			let alert = NSAlert()
