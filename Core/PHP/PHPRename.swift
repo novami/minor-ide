@@ -66,6 +66,8 @@ nonisolated public struct PHPRename: Sendable {
 	public let possible: [PossiblePlace]
 	/// How many more there are that cannot be shown, as the same parameter of a method outside of the project.
 	public let hidden: Int
+	/// The files named after the type.
+	var ownFiles: [String] { kind == .type ? Set(declarations.map(\.path)).filter { LatteNavigation.name($0) == name + ".php" }.sorted() : [] }
 	/// All of them.
 	public var uncertain: Int { possible.count + hidden }
 

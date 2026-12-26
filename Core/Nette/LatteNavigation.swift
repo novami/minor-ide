@@ -67,6 +67,7 @@ nonisolated struct LatteNavigation {
 		/// With the mark of a signal.
 		let range: Range<Int>
 		let actionRange: Range<Int>
+		var presenterRange: Range<Int>? { presenter.map { actionRange.lowerBound - 1 - $0.utf8.count..<actionRange.lowerBound - 1 } }
 
 		/// Nil for what only the running template knows, and for links into components.
 		init?(_ word: Word) {
@@ -151,8 +152,7 @@ nonisolated struct LatteNavigation {
 	}
 
 	/// Presenter classes called `name`, a relative link prefers the nearest ones.
-	private func presenters(named name: String, modules: [String], from path: String,
-	                        absolute: Bool) -> [PHPIndex.Declaration] {
+	func presenters(named name: String, modules: [String], from path: String, absolute: Bool) -> [PHPIndex.Declaration] {
 		let wanted = Array((name + "Presenter").utf8)
 		let found = index.declarations(in: [.type], excluding: "") { $0.elementsEqual(wanted) }.filter { declaration in
 			// The modules have to be namespaces of the class, in this order.

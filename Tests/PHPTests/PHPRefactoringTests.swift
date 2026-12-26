@@ -83,4 +83,46 @@ final class PHPRefactoringTests: XCTestCase {
 			XCTAssertFalse(error.message.isEmpty)
 		}
 	}
+
+	/// The class of a presenter takes its links and templates along, from the editor and from the project tree.
+	func testPresenterWithItsTemplates() async throws {
+		let root = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("refactor-" + UUID().uuidString)
+		defer { try? FileManager.default.removeItem(at: root) }
+		let files = [
+			"app/presenters/ProductPresenter.php": "<?php\nclass ProductPresenter extends P { function renderShow() { $this->redirect('Product:show'); } }\n",
+			"app/templates/Product/show.latte": "{link Product:show}{include 'row.latte'}{include '../Order/show.latte'}",
+			"app/templates/Product/row.latte": "",
+			"app/templates/Order/show.latte": "{include '../Product/row.latte'}{link Product:}",
+			"app/config.neon": "- addResource(Product)\n- ProductPresenter\n",
+		]
+		for (path, text) in files {
+			let url = root.appendingPathComponent(path)
+			try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+			try Data(text.utf8).write(to: url)
+		}
+		let project = Project(root: root, trust: ProjectTrust(storeURL: root.appendingPathComponent("trust.json")))
+		defer { project.close() }
+		let file = root.appendingPathComponent("app/presenters/ProductPresenter.php"), source = try XCTUnwrap(files["app/presenters/ProductPresenter.php"])
+		let doc = try FileDocument.load(file)
+		let inTree = try await XCTUnwrap(project.pathMove(of: file))(0, Rope(bytes: [])), inEditor = try await XCTUnwrap(project.phpRename(for: doc))(15, Rope(bytes: Array(source.utf8)))
+		for (prepared, name) in [(inTree, "GoodsPresenter.php"), (inEditor, "GoodsPresenter")] {
+			let found = try await prepared.edit(name), edit = try XCTUnwrap(found)
+			XCTAssertEqual(edit.moves.map { $0.to.path.dropFirst(root.path.count + 1) }.sorted(), ["app/presenters/GoodsPresenter.php", "app/templates/Goods"])
+			XCTAssertEqual(edit.files.reduce(into: [:]) { $0[String(URL(string: $1.uri)?.path.dropFirst(root.path.count + 1) ?? "")] = $1.edits.map { "\($0.range.start.line):\($0.range.start.character) \($0.newText)" } }, [
+				"app/presenters/ProductPresenter.php": ["1:6 GoodsPresenter", "1:76 Goods"], "app/templates/Product/show.latte": ["0:6 Goods"],
+				"app/templates/Order/show.latte": ["0:10 ../Goods/row.latte", "0:38 Goods"],
+			])
+			XCTAssertEqual(edit.possible.map { $0.expected + " " + $0.edit.newText }, ["ProductPresenter GoodsPresenter", "Product Goods"])
+		}
+		// Moved elsewhere at the same time, its templates are not looked for there.
+		let moved = try await XCTUnwrap(project.pathMove(of: file, to: "app/x/GoodsPresenter.php"))(0, Rope(bytes: [])).edit("app/x/GoodsPresenter.php")
+		XCTAssertEqual(moved?.moves.count, 1)
+		// The name is taken by a folder of templates.
+		do {
+			_ = try await inEditor.edit("OrderPresenter")
+			XCTFail("taken templates")
+		} catch let error as RPCError {
+			XCTAssertFalse(error.message.isEmpty)
+		}
+	}
 }
