@@ -1,5 +1,13 @@
 import Foundation
 
+nonisolated extension URL {
+	/// The path that is the same whether the file is there or not: the system leaves out `/private` only for existing ones.
+	var stablePath: String {
+		let path = standardizedFileURL.path
+		return ["/private/tmp/", "/private/var/"].contains(where: path.hasPrefix) ? String(path.dropFirst("/private".count)) : path
+	}
+}
+
 /// Changes of several files made as one, as a rename, kept beside the versions of Local History for the same time.
 /// Only the user can read them.
 nonisolated public struct ChangeHistory: Sendable {
@@ -62,7 +70,7 @@ nonisolated public struct ChangeHistory: Sendable {
 
 	/// Those that concern files of the folder, newest first.
 	public func changes(under root: URL) -> [Change] {
-		let path = root.standardizedFileURL.path
+		let path = root.stablePath
 		return files().compactMap(read).filter { $0.isInside(path) }.sorted { $0.date > $1.date }
 	}
 

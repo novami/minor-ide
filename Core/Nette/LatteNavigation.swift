@@ -297,15 +297,29 @@ nonisolated struct LatteNavigation {
 		return nil
 	}
 
-	/// `delete` for `handleDelete`.
-	static func signal(of method: String) -> String? {
-		guard method.hasPrefix("handle"), method.count > "handle".count else { return nil }
-		let rest = method.dropFirst("handle".count)
-		return rest.prefix(1).lowercased() + rest.dropFirst()
+	/// What Nette calls a method for by its name.
+	enum Role: Sendable {
+		case action, signal, component
+
+		var leads: [String] {
+			switch self {
+			case .action: ["render", "action"]
+			case .signal: ["handle"]
+			case .component: ["createComponent"]
+			}
+		}
 	}
 
-	/// The action or signal that the method is for.
-	static func called(by method: String) -> String? { action(of: method) ?? signal(of: method) }
+	/// `delete` with its role and what stands before it for `handleDelete`. Nil for other methods.
+	static func called(by method: String) -> (name: String, role: Role, lead: String)? {
+		for role in [Role.action, .signal, .component] {
+			for lead in role.leads where method.hasPrefix(lead) && method.dropFirst(lead.count).first?.isUppercase == true {
+				let rest = method.dropFirst(lead.count)
+				return (rest.prefix(1).lowercased() + rest.dropFirst(), role, lead)
+			}
+		}
+		return nil
+	}
 
 	// MARK: Text
 

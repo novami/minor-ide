@@ -95,10 +95,11 @@
 		"nothingToChange": "Rien à modifier.",
 		"possibleAddress": "adresse de la page",
 		"possibleElsewhere": "peut appartenir à autre chose",
+		"possibleForm": "ID du formulaire",
 		"possiblePlaces": "Peut-être aussi ({count})",
 		"possibleRunTime": "créé à l’exécution",
 		"possibleSnippet": "ID du snippet",
-		"possibleText": "texte hors d’un lien",
+		"possibleText": "écrit comme texte",
 		"possibleUnknownType": "type inconnu",
 		"remoteFileUnsupported": "La modification porte sur un fichier qui ne se trouve pas sur ce Mac.",
 		"rename": "Renommer",
@@ -1039,10 +1040,6 @@
 		"moveClassFileStays": "Le fichier reste où il est, car son dossier ne reflète pas le nouvel espace de noms.",
 		"moveClassHint": "Saisissez le nouvel espace de noms, ou \\ pour l’espace global.",
 		"moveClassInvalidNamespace": "Ce n’est pas un espace de noms valide.",
-		"moveClassMentions": {
-			"one": "{count} autre mention de l’ancien nom dans une chaîne, un commentaire ou une balise de documentation reste inchangée.",
-			"other": "{count} autres mentions de l’ancien nom dans des chaînes, commentaires ou balises de documentation restent inchangées."
-		},
 		"moveClassNoFolder": "Composer n’a pas de dossier PSR-4 pour cet espace de noms.",
 		"moveClassFolderOutside": "Le dossier de cet espace de noms mène hors du projet.",
 		"moveClassNotAlone": "Déplacer la classe exige un fichier qui ne déclare que ce type, avec un seul espace de noms sans accolades et de la place pour de nouvelles instructions use.",

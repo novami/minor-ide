@@ -872,7 +872,12 @@ extension AppDelegate {
 					RunLoop.main.run(until: Date().addingTimeInterval(2))
 					if let caret {
 						doc.editor.reveal(caret..<caret)
-						doc.focusedPane.codeActions?.rename()
+						// MINORIDE_ACTION=move|signature opens Move Class or Change Signature instead.
+						switch ProcessInfo.processInfo.environment["MINORIDE_ACTION"] {
+						case "move": doc.focusedPane.codeActions?.moveClass()
+						case "signature": doc.focusedPane.codeActions?.changeSignature()
+						default: doc.focusedPane.codeActions?.rename()
+						}
 					} else if let url = doc.url {
 						sidebar?.renameForSnapshot(url)
 					}
@@ -891,6 +896,17 @@ extension AppDelegate {
 					}
 					sheet()?.confirm()
 					RunLoop.main.run(until: Date().addingTimeInterval(1))
+					// MINORIDE_UNDO=1 presses ⌘Z and answers the question with its first button.
+					if ProcessInfo.processInfo.environment["MINORIDE_UNDO"] != nil {
+						doc.editor.undo(nil)
+						RunLoop.main.run(until: Date().addingTimeInterval(1))
+						if let sheet = doc.window.attachedSheet, let content = sheet.contentView {
+							print("undo asks:", all(NSTextField.self, in: content).map(\.stringValue).filter { !$0.isEmpty }, all(NSButton.self, in: content).map(\.title))
+							all(NSButton.self, in: content).first { $0.title == Strings.codeActions.undoEverywhere }?.performClick(nil)
+							RunLoop.main.run(until: Date().addingTimeInterval(1))
+						}
+						print("edited after undo:", doc.document.isEdited)
+					}
 					print("renamed, open:", doc.url?.lastPathComponent ?? "", "sheet closed:", sheet() == nil)
 				} else if mode == "sql" {
 					doc.project?.query.connect()

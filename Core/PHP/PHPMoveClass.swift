@@ -33,6 +33,8 @@ nonisolated public struct PHPMoveClass: Sendable {
 		public let replaced: Set<String>
 		/// Places that mention the old name in strings or comments and stay as they are.
 		public let unchanged: Int
+		/// Places that may mean the type, those in strings and comments with the new name.
+		public let possible: [PossibleChange]
 		/// The new fully qualified name.
 		public let fullName: String
 	}
@@ -41,11 +43,12 @@ nonisolated public struct PHPMoveClass: Sendable {
 	public let fullName: String
 	public let namespace: String
 	public let name: String
-	/// Places that may or may not mean the type. They stay as they are.
-	public let uncertain: Int
+	/// Places that may or may not mean the type.
+	private let possible: [PossiblePlace]
+	public var uncertain: Int { possible.count }
 
 	/// The files that change.
-	public var paths: Set<String> { Set(facts.keys) }
+	public var paths: Set<String> { Set(facts.keys).union(possible.map(\.path)).union(mentions.keys) }
 
 	/// The file that declares the type.
 	public let path: String
@@ -53,7 +56,13 @@ nonisolated public struct PHPMoveClass: Sendable {
 	private let files: Set<String>
 	private let index: PHPIndex
 	private let autoload: PHPAutoload
-	private let mentions: Int
+	private let mentions: [String: [Mention]]
+
+	/// The full name anywhere in a file, in a string with `\\` maybe twice.
+	private struct Mention: Sendable {
+		let range: Range<Int32>
+		let isEscaped: Bool
+	}
 
 	// MARK: Facts
 
@@ -142,8 +151,8 @@ nonisolated public struct PHPMoveClass: Sendable {
 
 		var parsed = finder.parsed
 		var facts: [String: Facts] = [:]
-		var uncertain = 0
-		var mentions = 0
+		var possible: [PossiblePlace] = []
+		var mentions: [String: [Mention]] = [:]
 		for file in own.sorted() {
 			let isDeclaring = file == declaration.path
 			guard let text = file == path ? source : read(file),
@@ -151,7 +160,8 @@ nonisolated public struct PHPMoveClass: Sendable {
 				if isDeclaring { throw Refusal.outsideProject }
 				continue
 			}
-			mentions += Self.occurrences(of: full, in: text)
+			let written = Self.occurrences(of: full, in: text)
+			if !written.isEmpty { mentions[file] = written }
 			let view = PHPReading(file, text, index: index)
 			var other = PHPDefinition(index: index, path: file, unsaved: read, tree: PHPParser.parse(view.source))
 			other.parsed = parsed
@@ -159,14 +169,15 @@ nonisolated public struct PHPMoveClass: Sendable {
 			other.bound = view.latte?.bound ?? [:]
 			defer { parsed = other.parsed }
 			let matches = other.matches(of: [target], named: [short.lowercased()])
+			possible += view.original(matches.mixed.map(\.range)).map { PossiblePlace(path: file, range: $0, reason: .elsewhere) }
 			if view.isPHP {
 				var result = Self.analyze(&other, matches: matches.sure.map(\.range), old: lowered)
 				result.source = text
-				uncertain += matches.mixed.count
 				if isDeclaring {
 					guard result.supported, other.parsed[file]?.count == 1 else { throw Refusal.notAlone }
 					Self.analyzeMoved(&other, &result, oldNamespace: oldNamespace, old: lowered, index: index)
-					uncertain += Self.count(of: "__NAMESPACE__", in: other.tree)
+					possible += other.tree.tokens.filter { $0.kind == .ident && other.tree.text(of: $0) == "__NAMESPACE__" }
+						.map { PossiblePlace(path: file, range: $0.start..<$0.end, reason: .runTime) }
 				}
 				if !result.names.isEmpty || !result.imports.isEmpty || !result.groups.isEmpty || !result.qualified.isEmpty
 					|| !result.viaNamespace.isEmpty || isDeclaring {
@@ -176,18 +187,17 @@ nonisolated public struct PHPMoveClass: Sendable {
 				var result = Facts()
 				result.isPHP = false
 				result.source = text
-				uncertain += matches.mixed.count
 				for range in view.original(matches.sure.map(\.range)) {
 					if let written = Self.written(range, in: text, equalTo: lowered) {
 						result.names.append(written)
 					} else {
-						uncertain += 1
+						possible.append(PossiblePlace(path: file, range: range, reason: .elsewhere))
 					}
 				}
 				if !result.names.isEmpty { facts[file] = result }
 			}
 		}
-		return PHPMoveClass(fullName: full, namespace: oldNamespace, name: short, uncertain: uncertain, path: declaration.path,
+		return PHPMoveClass(fullName: full, namespace: oldNamespace, name: short, possible: possible, path: declaration.path,
 		                    facts: facts, files: own, index: index, autoload: autoload, mentions: mentions)
 	}
 
@@ -209,9 +219,9 @@ nonisolated public struct PHPMoveClass: Sendable {
 	}
 
 	/// Whole-name occurrences of `name`, written with `\` or `\\`, ignoring case.
-	private static func occurrences(of name: String, in text: [UInt8]) -> Int {
-		guard name.contains("\\") else { return 0 }
-		var total = 0
+	private static func occurrences(of name: String, in text: [UInt8]) -> [Mention] {
+		guard name.contains("\\") else { return [] }
+		var result: [Mention] = []
 		for needle in [name, name.replacingOccurrences(of: "\\", with: "\\\\")] {
 			let bytes = Array(needle.utf8)
 			guard text.count >= bytes.count else { continue }
@@ -226,14 +236,10 @@ nonisolated public struct PHPMoveClass: Sendable {
 				// A longer name ends in this one. A leading `\` is fine.
 				if i > 0, isNameByte(text[i - 1]) { continue }
 				if needle == name, i > 1, text[i - 1] == UInt8(ascii: "\\"), isNameByte(text[i - 2]) { continue }
-				total += 1
+				result.append(Mention(range: Int32(i)..<Int32(after), isEscaped: needle != name))
 			}
 		}
-		return total
-	}
-
-	private static func count(of word: String, in tree: PHPSyntaxTree) -> Int {
-		tree.tokens.count { $0.kind == .ident && tree.text(of: $0) == word }
+		return result
 	}
 
 	private static func nodeRange(_ node: Int, in tree: PHPSyntaxTree) -> Range<Int32>? {
@@ -430,8 +436,6 @@ nonisolated public struct PHPMoveClass: Sendable {
 
 		var edits: [String: [Edit]] = [:]
 		var replaced: Set<String> = []
-		var handled = 0
-		let old = fullName.lowercased()
 		for (file, facts) in facts {
 			var list = try edit(file == path, facts, new: newName, namespace: target)
 			Self.merge(&list)
@@ -439,11 +443,19 @@ nonisolated public struct PHPMoveClass: Sendable {
 			for item in list where !item.range.isEmpty {
 				let text = String(decoding: facts.source[Int(item.range.lowerBound)..<Int(item.range.upperBound)], as: UTF8.self)
 				replaced.insert(text.lowercased())
-				if text.lowercased().contains(old) { handled += 1 }
 			}
 			edits[file] = list.sorted { $0.range.lowerBound < $1.range.lowerBound }
 		}
-		return Plan(edits: edits, moves: moves, replaced: replaced, unchanged: max(0, mentions - handled), fullName: newName)
+		var changes: [PossibleChange] = []
+		for (file, places) in mentions.sorted(by: { $0.key < $1.key }) {
+			for mention in places where edits[file]?.contains(where: { $0.range.overlaps(mention.range) }) != true {
+				let text = mention.isEscaped ? newName.replacingOccurrences(of: "\\", with: "\\\\") : newName
+				changes.append(PossibleChange(place: PossiblePlace(path: file, range: mention.range, reason: .text), text: text))
+			}
+		}
+		let others = possible.filter { place in !changes.contains { $0.place.path == place.path && $0.place.range.overlaps(place.range) } }
+		return Plan(edits: edits, moves: moves, replaced: replaced, unchanged: changes.count,
+		            possible: changes + others.map { PossibleChange(place: $0, text: nil) }, fullName: newName)
 	}
 
 	/// Insertions at one place become one, in the order they were made.

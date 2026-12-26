@@ -46,6 +46,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		public let replaced: Set<String>
 		/// Promoted parameters changed their order, so their properties do too.
 		public let reordersProperties: Bool
+		/// Calls that may mean the function, with their new arguments.
+		public var possible: [PossibleChange] = []
 	}
 
 	public struct Parameter: Equatable, Sendable {
@@ -104,11 +106,15 @@ nonisolated public struct PHPChangeSignature: Sendable {
 	public let parameters: [Parameter]
 	/// The parameters as one line.
 	public var list: String { parameters.map(\.text).joined(separator: ", ") }
-	/// Places that may or may not mean the function. They stay as they are.
-	public let uncertain: Int
+	/// Places that may or may not mean the function, a call with its arguments.
+	private let possible: [(place: PossiblePlace, site: Site?)]
+	/// How many more there are that cannot be shown.
+	public let hidden: Int
+	/// All of them.
+	public var uncertain: Int { possible.count + hidden }
 	/// Calls on a type nobody knows that were changed, because no other method is called like this.
 	public let byName: Int
-	/// Some of the places that stay, as `file:line`.
+	/// Files with some of the hidden ones.
 	public let checks: [String]
 	/// By file.
 	let sites: [String: [Site]]
@@ -120,7 +126,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 	private let readsArguments: Bool
 
 	/// The files that change.
-	public var paths: Set<String> { Set(sites.keys) }
+	public var paths: Set<String> { Set(sites.keys).union(possible.map(\.place.path)) }
 
 	public static func prepare(at offset: Int, source: [UInt8], path: String, index: PHPIndex,
 	                           files: [String], read: @escaping (String) -> [UInt8]?) throws -> PHPChangeSignature {
@@ -176,7 +182,8 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		var checks: [String] = []
 		let templates = files.filter { PHPReading.isLatte($0) }
 		var used: Set<String> = []
-		var uncertain = 0
+		var possible: [(place: PossiblePlace, site: Site?)] = []
+		var hidden = 0
 		var opaque = 0
 		var readsArguments = false
 		var parsed = finder.parsed
@@ -212,18 +219,27 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			}
 			let calls = isConstructor ? classTargets : targets
 			let matches = other.matches(of: calls, named: [wanted], access: isConstructor ? [] : [.methodCall, .staticCall])
-			func note(_ range: Range<Int32>) {
-				guard checks.count < 8, let at = view.latte.map({ $0.original(range)?.lowerBound }) ?? range.lowerBound,
-				      Int(at) <= text.count else { return }
-				checks.append("\(file):\(text[..<Int(at)].count { $0 == 10 } + 1)")
+			func note(_ range: Range<Int32>, _ reason: PossiblePlace.Reason, _ site: Site? = nil) {
+				guard let range = view.original([range]).first, Int(range.upperBound) <= text.count else { return hidden += 1 }
+				possible.append((PossiblePlace(path: file, range: range, reason: reason), site))
 			}
-			uncertain += (unique ? 0 : matches.unknown) + (isConstructor ? 0 : matches.mixed.count)
-			if !unique { matches.unknownNames.forEach(note) }
-			if !isConstructor { matches.mixed.forEach { note($0.range) } }
 			let guessed = Set(unique ? matches.unknownNames : [])
 			let lists = tree.argumentLists
 			let ends = tree.tokenEnds
 			let imports = tree.importedRanges
+			/// Where the template spells the brackets of a call.
+			func written(_ site: Site) -> Site? {
+				guard let latte = view.latte else { return site }
+				guard let inner = latte.original(site.inner), Int(inner.upperBound) <= text.count,
+				      Array(text[Int(inner.lowerBound)..<Int(inner.upperBound)]) == Array(site.text.utf8) else { return nil }
+				return Site(inner: inner, text: site.text, arguments: site.arguments)
+			}
+			let unknown = unique ? [] : matches.unknownNames.map { ($0, PossiblePlace.Reason.unknownType) }
+			for (range, reason) in unknown + (isConstructor ? [] : matches.mixed.map { ($0.range, .elsewhere) }) {
+				let list = ends[range.upperBound].flatMap { tree.significant(after: $0) }.flatMap { lists[$0] }
+				let site = list.flatMap { list in tree.arguments(of: list).flatMap { tree.site(of: list, arguments: $0) } }
+				note(range, reason, site.flatMap(written))
+			}
 			for usage in matches.sure + (isConstructor ? matches.mixed : []) + guessed.map({ PHPUsages.Usage(path: file, range: $0) }) {
 				guard let token = ends[usage.range.upperBound], !imports.contains(where: { $0.contains(Int32(token)) })
 				else { continue }
@@ -234,26 +250,20 @@ nonisolated public struct PHPChangeSignature: Sendable {
 				}
 				guard let open = next, let list = lists[open] else {
 					// Declarations are handled above, other mentions of a class are not calls.
-					if !isConstructor, !tree.isDeclarationName(token) {
-						uncertain += 1
-						note(usage.range)
-					}
+					if !isConstructor, !tree.isDeclarationName(token) { note(usage.range, .elsewhere) }
 					continue
 				}
 				if matches.mixed.contains(where: { $0.range == usage.range }) {
-					uncertain += 1
+					note(usage.range, .elsewhere)
 					continue
 				}
 				if let arguments = tree.arguments(of: list), var site = tree.site(of: list, arguments: arguments) {
 					// A call in a template is edited where the template spells it.
-					if let latte = view.latte {
-						guard let inner = latte.original(site.inner), Int(inner.upperBound) <= text.count,
-						      Array(text[Int(inner.lowerBound)..<Int(inner.upperBound)]) == Array(site.text.utf8) else {
-							uncertain += 1
-							continue
-						}
-						site = Site(inner: inner, text: site.text, arguments: site.arguments)
+					guard let place = written(site) else {
+						hidden += 1
+						continue
 					}
+					site = place
 					if guessed.contains(usage.range) {
 						byName += 1
 						site.guessed = true
@@ -263,14 +273,13 @@ nonisolated public struct PHPChangeSignature: Sendable {
 					opaque += 1
 				}
 			}
-			if isConstructor, !declarations.isEmpty { uncertain += tree.dynamicNew }
+			if isConstructor, !declarations.isEmpty { hidden += tree.dynamicNew }
 			// A name in a string may be a callable.
 			if !isConstructor {
 				for token in tree.tokens where token.kind == .string {
 					let written = tree.text(of: token).dropFirst().dropLast().lowercased()
 					guard written == wanted || written.hasSuffix("::" + wanted) else { continue }
-					uncertain += 1
-					note(token.start..<token.end)
+					note(token.start..<token.end, .text)
 				}
 			}
 			if !places.isEmpty { sites[file] = Array(places.values) }
@@ -294,7 +303,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			if !neon.sites.isEmpty { sites[file] = neon.sites }
 			byName += neon.guessed
 			let bare = max(0, (method.map { NEONNames(source: text).calls(of: $0).count } ?? 0) - neon.resolved)
-			uncertain += neon.unclear + bare
+			hidden += neon.unclear + bare
 			if neon.unclear + bare > 0, checks.count < 8 { checks.append(file) }
 		}
 		guard let parameters = primary ?? declared.first else { throw Refusal.unknown }
@@ -302,7 +311,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 		if declared.contains(where: { $0.map(\.name) != parameters.map(\.name) }) { throw Refusal.differs }
 		// PHP rejects a repeated name and the calls could not be matched to it.
 		if Set(parameters.map(\.name)).count != parameters.count { throw Refusal.unsupported }
-		return PHPChangeSignature(name: PHPDefinition.short(first.symbol.name), path: path, parameters: parameters, uncertain: uncertain,
+		return PHPChangeSignature(name: PHPDefinition.short(first.symbol.name), path: path, parameters: parameters, possible: possible, hidden: hidden,
 		                          byName: byName, checks: checks,
 		                          sites: sites, used: used, opaque: opaque, readsArguments: readsArguments)
 	}
@@ -390,7 +399,23 @@ nonisolated public struct PHPChangeSignature: Sendable {
 			}
 		}
 		let promoted = { (list: [Parameter]) in list.filter { $0.promoted && oldIndex[$0.name] != nil }.map(\.name) }
-		return Plan(edits: edits, replaced: replaced, reordersProperties: promoted(old) != promoted(new))
+		return Plan(edits: edits, replaced: replaced, reordersProperties: promoted(old) != promoted(new),
+		            possible: possible(new, oldIndex: oldIndex, besides: edits))
+	}
+
+	/// The new arguments of the calls that may mean the function. Those that stay right as they are, are left out.
+	private func possible(_ new: [Parameter], oldIndex: [String: Int], besides edits: [String: [Edit]]) -> [PossibleChange] {
+		var taken = edits.mapValues { $0.map(\.range) }
+		return possible.compactMap { place, site in
+			guard let site, let arguments = site.arguments, Self.fits(arguments, parameters), !site.hasComments,
+			      let parts = try? Self.arguments(arguments, old: parameters, new: new, oldIndex: oldIndex, readsArguments: readsArguments, neon: false)
+			else { return PossibleChange(place: place, text: nil) }
+			if parts == arguments.map(\.written) { return nil }
+			// A call inside of another one would change the same text.
+			if taken[place.path]?.contains(where: { $0.overlaps(site.inner) || $0 == site.inner }) == true { return PossibleChange(place: place, text: nil) }
+			taken[place.path, default: []].append(site.inner)
+			return PossibleChange(place: PossiblePlace(path: place.path, range: site.inner, reason: place.reason), text: Self.layout(parts, replacing: site.text))
+		}.sorted { ($0.place.path, $0.place.range.lowerBound) < ($1.place.path, $1.place.range.lowerBound) }
 	}
 
 	private static let neonValue = #"^(-?[0-9][0-9._]*|'[^']*'|"[^"]*"|true|false|null|\[\]|[A-Za-z_\\]+::[A-Za-z_]+)$"#

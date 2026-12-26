@@ -2,22 +2,23 @@ import Foundation
 
 /// Finds everything that names an action of a presenter: `renderShow()` and `actionShow()` with their relatives, the
 /// template `show.latte`, links in templates and PHP, and other text that may mean it. The same for a signal of
-/// a presenter or component: `handleDelete()` and `delete!`.
+/// a presenter or component: `handleDelete()` and `delete!`, and for components: `createComponentGrid()` and `{control grid}`.
 nonisolated struct LatteActions {
-	private enum Match { case all, some }
+	enum Match { case all, some }
 
 	/// Methods whose text is a link, and those that name an action of the presenter itself.
-	private static let linking: Set<String> = ["link", "lazyLink", "isLinkCurrent", "redirect", "redirectPermanent", "forward", "canonicalize"]
+	static let linking: Set<String> = ["link", "lazyLink", "isLinkCurrent", "redirect", "redirectPermanent", "forward", "canonicalize"]
 	private static let choosing: Set<String> = ["setView", "changeAction"]
 	private static let tags: Set<String> = ["link", "plink", "ifCurrent"]
 
-	private typealias Target = LatteNavigation.Target
-	private typealias Link = LatteNavigation.Link
+	typealias Target = LatteNavigation.Target
+	typealias Link = LatteNavigation.Link
 
-	/// The action or signal being renamed.
-	private struct Action {
+	/// The action, signal or component being renamed.
+	struct Action {
 		let name: String
-		let isSignal: Bool
+		let role: LatteNavigation.Role
+		var isSignal: Bool { role == .signal }
 		var methods: Set<Target> = []
 		var templates: Set<String> = []
 		/// The files of the presenters and components that have it, and of those and their parents.
@@ -25,14 +26,14 @@ nonisolated struct LatteActions {
 		var code: Set<String> = []
 
 		var names: Set<String> { Set(presenters.filter { $0.hasSuffix("Presenter.php") }.map { String(LatteNavigation.name($0).dropLast("Presenter.php".count)) }) }
-		var isDefault: Bool { name == "default" && !isSignal }
+		var isDefault: Bool { name == "default" && role == .action }
 		var isOfPresenter: Bool { presenters.contains { $0.hasSuffix("Presenter.php") } }
 		var isOfComponent: Bool { presenters.contains { !$0.hasSuffix("Presenter.php") } }
 	}
 
 	let owners: LatteOwners
 	let pages: LattePages
-	private var navigation: LatteNavigation { owners.navigation }
+	var navigation: LatteNavigation { owners.navigation }
 
 	init(owners: LatteOwners, pages: LattePages) {
 		self.owners = owners
@@ -43,11 +44,12 @@ nonisolated struct LatteActions {
 
 	/// Nil when the place names no action.
 	func rename(at offset: Int, source: [UInt8], path: String) throws -> LatteRename? {
+		if let (name, targets) = component(at: offset, source: source, path: path) { return try rename(targets, shown: name) }
 		if path.hasSuffix(".latte") {
 			let template = LatteTemplate(source: source)
 			guard let word = Self.links(in: template, source).first(where: { $0.range.lowerBound <= offset && offset <= $0.range.upperBound }),
 			      let link = Link(word), !link.action.isEmpty, link.action != "this", link.actionRange.lowerBound <= offset else { return nil }
-			let targets = link.presenter == nil && link.isSignal ? owners.owners(of: path).owners.lazy.map { members(of: $0.path, link.action, isSignal: true) }.first { !$0.isEmpty } ?? [] : navigation.targets(of: link, from: path)
+			let targets = link.presenter == nil && link.isSignal ? owners.owners(of: path).owners.lazy.map { members(of: $0.path, link.action, .signal) }.first { !$0.isEmpty } ?? [] : navigation.targets(of: link, from: path)
 			return try rename(targets, shown: link.action)
 		}
 		guard path.hasSuffix(".php") else { return nil }
@@ -57,48 +59,53 @@ nonisolated struct LatteActions {
 		guard !word.isEmpty, let finder = owners.finder(path) else { return nil }
 		if let (link, call) = Self.calls(in: finder).lazy.compactMap({ call in call.literals.lazy.compactMap { Self.link($0, in: finder) }.first { $0.actionRange == word }.map { ($0, call) } }).first {
 			guard link.action != "this" else { return nil }
-			let targets = link.presenter == nil && call.isOwn ? members(of: path, link.action, isSignal: link.isSignal) : navigation.targets(of: link, from: path)
+			let targets = link.presenter == nil && call.isOwn ? members(of: path, link.action, link.isSignal ? .signal : .action) : navigation.targets(of: link, from: path)
 			return try rename(targets, shown: link.action)
 		}
 		let name = String(decoding: source[word], as: UTF8.self)
-		guard let action = LatteNavigation.called(by: name), name.dropFirst("render".count).first?.isUppercase == true else { return nil }
+		guard let called = LatteNavigation.called(by: name) else { return nil }
 		var asked = finder
-		let found = asked.find(at: offset).filter { $0.symbol.kind == .method && $0.symbol.name.prefix("render".count) == name.prefix("render".count) && LatteNavigation.called(by: $0.symbol.name)?.lowercased() == action.lowercased() }
-		// Nette calls only public ones.
-		guard !found.isEmpty, found.allSatisfy({ $0.symbol.modifiers.isDisjoint(with: [.private, .protected]) }) else { return nil }
+		let found = asked.find(at: offset).filter { $0.symbol.kind == .method && $0.symbol.name.lowercased() == name.lowercased() }
+		// Nette calls only public actions and signals.
+		guard !found.isEmpty, called.role == .component || found.allSatisfy({ $0.symbol.modifiers.isDisjoint(with: [.private, .protected]) }) else { return nil }
 		return try rename(found.map { Target($0.path, Int($0.symbol.nameRange.lowerBound)..<Int($0.symbol.nameRange.upperBound)) }, shown: name)
 	}
 
 	/// Nil when the template is only a part of others.
 	func rename(template: String) throws -> LatteRename? {
 		guard let owner = navigation.owners(of: template).first(where: { $0.path.hasSuffix("Presenter.php") }), let name = owner.action, PHPRename.isIdentifier(name) else { return nil }
-		let methods = members(of: owner.path, name, isSignal: false)
+		let methods = members(of: owner.path, name, .action)
 		let result = try rename(methods + [Target(template)], shown: LatteNavigation.name(template))
 		// Without a method and links nothing says that it is an action.
 		return methods.isEmpty && result?.places.isEmpty == true ? nil : result
 	}
 
-	private func rename(_ targets: [Target], shown: String) throws -> LatteRename? {
+	func rename(_ targets: [Target], shown: String) throws -> LatteRename? {
 		guard let action = action(targets) else { return nil }
 		var result = LatteRename(.action, shown)
 		result.action = action.name
-		result.isSignal = action.isSignal
+		result.role = action.role
 		result.templates = action.templates.sorted()
 		for method in ([targets[0]] + action.methods.sorted { ($0.path, $0.range.lowerBound) < ($1.path, $1.range.lowerBound) }) where action.methods.contains(method) {
 			let start = Int32(method.range.lowerBound)
 			guard !result.methods.contains(where: { $0.places[method.path]?.contains { $0.lowerBound == start } == true }), let source = navigation.read(method.path) else { continue }
 			let renamed = try PHPRename.prepare(at: method.range.lowerBound, source: source, path: method.path, index: navigation.index, files: navigation.files.sorted(), read: navigation.read)
-			for (path, ranges) in renamed.places { for range in ranges { result.add(Int(range.lowerBound) + "render".utf8.count..<Int(range.upperBound), in: path) } }
-			for place in renamed.possible { result.add(possible: Int(place.range.lowerBound) + "render".utf8.count..<Int(place.range.upperBound), in: place.path, place.reason) }
+			for (path, ranges) in renamed.places { for range in ranges { result.add(Int(range.upperBound) - action.name.utf8.count..<Int(range.upperBound), in: path) } }
+			for place in renamed.possible { result.add(possible: Int(place.range.upperBound) - action.name.utf8.count..<Int(place.range.upperBound), in: place.path, place.reason) }
 			result.hidden += renamed.hidden
 			result.methods.append(renamed)
 		}
 		for presenter in action.presenters {
-			result.taken.formUnion(owners.classes(in: presenter).flatMap(\.symbol.members).filter { $0.kind == .method }.compactMap { (action.isSignal ? LatteNavigation.signal(of: $0.name) : LatteNavigation.action(of: $0.name))?.lowercased() })
+			result.taken.formUnion(owners.classes(in: presenter).flatMap(\.symbol.members).filter { $0.kind == .method }.compactMap { LatteNavigation.called(by: $0.name).flatMap { $0.role == action.role ? $0.name.lowercased() : nil } })
 		}
 		for template in action.templates {
 			let lead = template.dropLast(action.name.count + ".latte".count)
 			result.taken.formUnion(navigation.files.filter { $0.hasPrefix(lead) && $0.hasSuffix(".latte") }.map { $0.dropFirst(lead.count).dropLast(".latte".count).lowercased() })
+		}
+		if action.role == .component {
+			readComponent(action, into: &result)
+			result.arrangePossible()
+			return result
 		}
 		for path in navigation.files.sorted() {
 			if path.hasSuffix(".php") {
@@ -119,33 +126,33 @@ nonisolated struct LatteActions {
 	/// Follows it to every presenter and component that shares its methods. Nil when it belongs to none.
 	private func action(_ targets: [Target]) -> Action? {
 		guard let first = targets.first else { return nil }
-		let name: String, isSignal: Bool
+		let name: String, role: LatteNavigation.Role
 		if first.path.hasSuffix(".latte") {
 			guard let action = navigation.owners(of: first.path).first(where: { $0.path.hasSuffix("Presenter.php") })?.action else { return nil }
-			(name, isSignal) = (action, false)
+			(name, role) = (action, .action)
 		} else {
 			guard let source = navigation.read(first.path), first.range.upperBound <= source.count else { return nil }
 			let method = String(decoding: source[first.range], as: UTF8.self)
 			guard let called = LatteNavigation.called(by: method) else { return nil }
-			(name, isSignal) = (called, LatteNavigation.signal(of: method) != nil)
+			(name, role) = (called.name, called.role)
 		}
-		var result = Action(name: name, isSignal: isSignal), templates: Set<String> = []
+		var result = Action(name: name, role: role), templates: Set<String> = []
 		for target in targets { if target.path.hasSuffix(".latte") { templates.insert(target.path) } else { result.methods.insert(target) } }
-		let all = isSignal ? components(naming: "handle" + name) : navigation.files.filter { $0.hasSuffix("Presenter.php") }.sorted()
+		let all = role != .action ? components(naming: role.leads[0] + name) : navigation.files.filter { $0.hasSuffix("Presenter.php") }.sorted()
 		result.presenters = Set(templates.flatMap { navigation.owners(of: $0).map(\.path) })
-		for presenter in result.presenters { result.methods.formUnion(members(of: presenter, name, isSignal: isSignal)) }
+		for presenter in result.presenters { result.methods.formUnion(members(of: presenter, name, role)) }
 		var count = -1
 		while count != result.presenters.count {
 			count = result.presenters.count
 			for presenter in all where !result.presenters.contains(presenter) {
-				let members = members(of: presenter, name, isSignal: isSignal)
+				let members = members(of: presenter, name, role)
 				guard !result.methods.isDisjoint(with: members) else { continue }
 				result.presenters.insert(presenter)
 				result.methods.formUnion(members)
 			}
 		}
 		guard !result.presenters.isEmpty else { return nil }
-		if !isSignal { result.templates = templates.union(result.presenters.flatMap { navigation.templates(of: $0, action: name) }) }
+		if role == .action { result.templates = templates.union(result.presenters.flatMap { navigation.templates(of: $0, action: name) }) }
 		result.code = Set(result.presenters.flatMap { owners.classes(in: $0).map(\.path) })
 		return result
 	}
@@ -160,9 +167,9 @@ nonisolated struct LatteActions {
 		}.sorted()
 	}
 
-	/// The methods of an action or signal in the class of the file and its parents.
-	private func members(of presenter: String, _ action: String, isSignal: Bool) -> [Target] {
-		let wanted = isSignal ? ["handle" + action.lowercased()] : ["render" + action.lowercased(), "action" + action.lowercased()]
+	/// The methods of an action, signal or component in the class of the file and its parents.
+	func members(of presenter: String, _ action: String, _ role: LatteNavigation.Role) -> [Target] {
+		let wanted = role.leads.map { ($0 + action).lowercased() }
 		return owners.classes(in: presenter).flatMap { type in
 			type.symbol.members.filter { $0.kind == .method && wanted.contains($0.name.lowercased()) }
 				.map { Target(type.path, Int($0.nameRange.lowerBound)..<Int($0.nameRange.upperBound)) }
@@ -188,20 +195,26 @@ nonisolated struct LatteActions {
 	}
 
 	/// The name of a signal in a link to a component, `delete` in `grid-delete!`, also when the rest is made at run time.
-	private func signal(ofComponent word: LatteNavigation.Word, _ action: Action) -> Range<Int>? {
+	/// `files` are the classes the link starts from, empty when they are not known.
+	private func signal(ofComponent word: LatteNavigation.Word, from files: [String], _ action: Action) -> (range: Range<Int>, match: Match)? {
 		guard action.isSignal, action.isOfComponent else { return nil }
 		let text = word.text.prefix { $0 != "#" && $0 != "?" }
 		guard text.hasSuffix("-" + action.name + "!") else { return nil }
-		let end = word.start + text.utf8.count - 1
-		return end - action.name.utf8.count..<end
+		let end = word.start + text.utf8.count - 1, range = end - action.name.utf8.count..<end
+		let parts = text.dropLast(action.name.count + 2).split(separator: "-", omittingEmptySubsequences: false).map(String.init)
+		guard !files.isEmpty, parts.allSatisfy(PHPRename.isIdentifier) else { return (range, .some) }
+		let found = files.map { classes(ofComponent: parts, from: $0) }
+		if found.contains(where: { $0 == nil }) { return (range, .some) }
+		let hits = found.compactMap(\.self).filter { !$0.isDisjoint(with: action.presenters) }.count
+		return hits == 0 ? nil : (range, hits == files.count ? .all : .some)
 	}
 
-	private func mayName(_ source: [UInt8], _ action: Action) -> Bool { action.isDefault || PHPUsages.contains(source, Array(action.name.utf8)) }
+	func mayName(_ source: [UInt8], _ action: Action) -> Bool { action.isDefault || PHPUsages.contains(source, Array(action.name.utf8)) }
 
 	// MARK: Templates
 
 	/// What `n:href`, `{link}`, `{plink}` and `{ifCurrent}` name.
-	private static func links(in template: LatteTemplate, _ source: [UInt8]) -> [LatteNavigation.Word] {
+	static func links(in template: LatteTemplate, _ source: [UInt8]) -> [LatteNavigation.Word] {
 		template.attributes.filter { $0.name == "href" }.compactMap { LatteNavigation.words(source[$0.value]).first }
 			+ template.tags.filter { !$0.closing && tags.contains($0.name) }.compactMap { LatteNavigation.words(source[$0.arguments]).first }
 	}
@@ -210,8 +223,8 @@ nonisolated struct LatteActions {
 		guard let (source, template) = owners.template(path) else { return }
 		for word in Self.links(in: template, source) {
 			guard let link = Link(word) else {
-				if let place = signal(ofComponent: word, action) {
-					result.add(possible: place, in: path, .elsewhere)
+				if let place = signal(ofComponent: word, from: owners.owners(of: path).owners.map(\.path), action) {
+					add(place.range, in: path, place.match, into: &result)
 				} else if word.text.contains("$"), mayMean(word.text, action) { result.add(possible: word.range, in: path, .runTime) }
 				continue
 			}
@@ -222,7 +235,7 @@ nonisolated struct LatteActions {
 		if mayName(source, action) { readText(source, path, action, into: &result) }
 	}
 
-	private func add(_ range: Range<Int>, in path: String, _ match: Match, into result: inout LatteRename) {
+	func add(_ range: Range<Int>, in path: String, _ match: Match, into result: inout LatteRename) {
 		if match == .all { result.add(range, in: path) } else { result.add(possible: range, in: path, .elsewhere) }
 	}
 
@@ -325,7 +338,7 @@ nonisolated struct LatteActions {
 	// MARK: PHP
 
 	/// A call that takes a link or an action.
-	private struct Call {
+	struct Call {
 		let receiver: String
 		/// The strings the link may be, also from both sides of a condition.
 		var literals: [Int] = []
@@ -335,7 +348,7 @@ nonisolated struct LatteActions {
 		var isOwn: Bool { receiver == "$this" }
 	}
 
-	private static func calls(in finder: PHPDefinition) -> [Call] {
+	static func calls(in finder: PHPDefinition) -> [Call] {
 		let tree = finder.tree
 		return tree.nodes.indices.compactMap { node in
 			guard tree.nodes[node].kind == .methodCall, let name = finder.memberName(of: node)?.text, linking.contains(name) || choosing.contains(name),
@@ -362,8 +375,8 @@ nonisolated struct LatteActions {
 		finder.key(literal).flatMap { Link(.init(text: $0, start: Int(finder.place(of: $0, at: literal).lowerBound), quoted: true)) }
 	}
 
-	private func component(_ literal: Int, _ finder: PHPDefinition, _ action: Action) -> Range<Int>? {
-		finder.key(literal).flatMap { signal(ofComponent: .init(text: $0, start: Int(finder.place(of: $0, at: literal).lowerBound), quoted: true), action) }
+	private func component(_ literal: Int, _ finder: PHPDefinition, _ owner: String?, _ action: Action) -> (range: Range<Int>, match: Match)? {
+		finder.key(literal).flatMap { signal(ofComponent: .init(text: $0, start: Int(finder.place(of: $0, at: literal).lowerBound), quoted: true), from: owner.map { [$0] } ?? [], action) }
 	}
 
 	private func readCode(_ path: String, _ action: Action, into result: inout LatteRename) {
@@ -374,7 +387,7 @@ nonisolated struct LatteActions {
 		for call in calls ? Self.calls(in: finder) : [] {
 			read.formUnion(call.literals)
 			for literal in call.literals {
-				if let place = component(literal, finder, action) { result.add(possible: place, in: path, .elsewhere) }
+				if let place = component(literal, finder, call.isOwn ? path : nil, action) { add(place.range, in: path, place.match, into: &result) }
 				guard let link = Self.link(literal, in: finder), link.isSignal == action.isSignal, names(link, action) else { continue }
 				if link.presenter != nil {
 					if let match = match(link, from: path, action) { add(link.actionRange, in: path, match, into: &result) }
@@ -392,7 +405,7 @@ nonisolated struct LatteActions {
 		}
 		guard mayName(source, action) else { return }
 		for literal in finder.tree.nodes.indices where finder.tree.nodes[literal].kind == .literal && !read.contains(literal) {
-			if let place = component(literal, finder, action) { result.add(possible: place, in: path, .text) }
+			if let place = component(literal, finder, nil, action) { result.add(possible: place.range, in: path, .text) }
 			guard let link = Self.link(literal, in: finder), link.isSignal == action.isSignal, names(link, action) else { continue }
 			if link.presenter != nil {
 				if match(link, from: path, action) != nil { result.add(possible: link.actionRange, in: path, .text) }

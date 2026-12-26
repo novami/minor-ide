@@ -10,12 +10,12 @@ nonisolated struct LatteRename: Sendable {
 		let edits: [String: [Range<Int32>]]
 		let moves: [String: String]
 		var kind = Kind.block
-		var isSignal = false
+		var role = LatteNavigation.Role.action
 
 		/// What stands in place of `old`.
 		func text(replacing old: String, _ reason: PossiblePlace.Reason? = nil) -> String {
 			guard kind == .action else { return name }
-			if reason == .address, !isSignal { return LatteRename.address(name) }
+			if reason == .address, role == .action { return LatteRename.address(name) }
 			return old.first?.isUppercase == true ? name.prefix(1).uppercased() + name.dropFirst() : name
 		}
 	}
@@ -35,8 +35,8 @@ nonisolated struct LatteRename: Sendable {
 
 	/// The action itself, `show` where the name is `renderShow` or `show.latte`.
 	var action = ""
-	/// `handleDelete()` with `delete!` instead of an action.
-	var isSignal = false
+	/// Whether it is an action, a signal as `delete!` or a component as `{control grid}`.
+	var role = LatteNavigation.Role.action
 	/// Its methods, the one asked about first.
 	var methods: [PHPRename] = []
 	/// The templates Nette finds by its name.
@@ -73,8 +73,8 @@ nonisolated struct LatteRename: Sendable {
 
 	/// The action in a new name written as the current one, nil when the name no longer stands for an action.
 	func action(in new: String) -> String? {
-		if name != action, LatteNavigation.called(by: name) == action {
-			return new.hasPrefix(name.prefix("render".count)) && new.dropFirst("render".count).first?.isUppercase == true ? LatteNavigation.called(by: new) : nil
+		if let method = LatteNavigation.called(by: name), method.name == action {
+			return LatteNavigation.called(by: new).flatMap { $0.lead == method.lead ? $0.name : nil }
 		}
 		var new = new
 		if name.hasSuffix(".latte") {
@@ -89,12 +89,12 @@ nonisolated struct LatteRename: Sendable {
 
 	private func plan(action newName: String) throws -> Plan {
 		guard let new = action(in: newName), PHPRename.isIdentifier(new), new != "this" else { throw PHPRename.Refusal.invalidName }
-		if new == action { return Plan(name: new, edits: [:], moves: [:], kind: .action, isSignal: isSignal) }
+		if new == action { return Plan(name: new, edits: [:], moves: [:], kind: .action, role: role) }
 		if new.lowercased() != action.lowercased(), taken.contains(new.lowercased()) { throw PHPRename.Refusal.taken }
 		let capital = new.prefix(1).uppercased() + new.dropFirst()
-		for method in methods { _ = try method.plan(to: method.name.prefix("render".count) + capital) }
+		for method in methods { _ = try method.plan(to: method.name.dropLast(action.count) + capital) }
 		let moves = templates.map { ($0, String($0.dropLast(action.count + ".latte".count)) + new + ".latte") }
-		return Plan(name: new, edits: places, moves: Dictionary(uniqueKeysWithValues: moves), kind: .action, isSignal: isSignal)
+		return Plan(name: new, edits: places, moves: Dictionary(uniqueKeysWithValues: moves), kind: .action, role: role)
 	}
 
 	mutating func add(_ range: Range<Int>, in path: String) {

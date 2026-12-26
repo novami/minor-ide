@@ -142,6 +142,41 @@ final class LatteActionsTests: XCTestCase {
 		XCTAssertNil(try rename("handleDelete", "app/Queue.php"))
 	}
 
+	func testComponents() throws {
+		let sources = [
+			"app/templates/Product/show.latte": "{control grid}{control grid:footer, 1}{control grid-paginator}{link grid-delete!}{link grid-paginator-next!}{form grid}{/form}<form n:name=\"grid\"></form><input n:name=\"grid\">{$control['grid']->x}{$presenter['grid']}{control $grid}",
+			"app/templates/Order/show.latte": "{control grid}{link grid-delete!}",
+			"app/presenters/ProductPresenter.php": "<?php namespace App; class ProductPresenter extends \\Nette\\Application\\UI\\Presenter { function renderShow() { $this['grid']->x(); $this->getComponent('grid-paginator'); $this->link('grid-delete!'); $form['grid']; $this->presenter['grid']; } protected function createComponentGrid() { return new Grid; } protected function createComponentOther(): Grid {} }",
+			"app/presenters/OrderPresenter.php": "<?php namespace App; class OrderPresenter extends \\Nette\\Application\\UI\\Presenter { function renderShow() {} function createComponentGrid(): Orders {} }",
+			"app/Grid.php": "<?php namespace App; class Grid extends \\Nette\\Application\\UI\\Control { function handleDelete() {} function createComponentPaginator(): Paginator {} function render() { $this['paginator']; } }",
+			"app/Grid.latte": "{control paginator}{link paginator-next!}",
+			"app/Paginator.php": "<?php namespace App; class Paginator extends \\Nette\\Application\\UI\\Control { function handleNext() {} }",
+			"app/Orders.php": "<?php namespace App; class Orders extends \\Nette\\Application\\UI\\Control { function handleDelete() {} }",
+			"www/a.js": "'#snippet-grid-list'; '#snippet-grid'; '#frm-grid-name'; '?do=grid-paginator-next'; 'grid'",
+		].mapValues { Array($0.utf8) }
+		let index = PHPIndex(), pages = ["www/a.js"]
+		for (path, source) in sources where path.hasSuffix(".php") { index.update(path, source: source) }
+		func rename(_ text: String, _ path: String, _ offset: Int = 0) throws -> LatteRename {
+			let navigation = LatteNavigation(files: Set(sources.keys).subtracting(pages), index: index) { sources[$0] }
+			let source = sources[path] ?? [], place = try XCTUnwrap(source.firstRange(of: Array(text.utf8)))
+			return try XCTUnwrap(LatteRenaming(owners: LatteOwners(navigation: navigation), pages: LattePages(files: pages) { sources[$0] }).prepare(at: place.lowerBound + offset, source: source, path: path))
+		}
+		func count(_ rename: LatteRename) -> [String: Int] { rename.places.mapValues(\.count) }
+		for (text, path, offset) in [("createComponentGrid", "app/presenters/ProductPresenter.php", 3), ("grid:footer", "app/templates/Product/show.latte", 1), ("grid']->x", "app/presenters/ProductPresenter.php", 0)] {
+			let result = try rename(text, path, offset)
+			XCTAssertEqual(count(result), ["app/templates/Product/show.latte": 8, "app/presenters/ProductPresenter.php": 4])
+			XCTAssertEqual(result.possible.map { "\($0.path) \($0.reason)" }, ["app/presenters/ProductPresenter.php elsewhere", "app/templates/Product/show.latte elsewhere"] + ["snippet", "form", "address"].map { "www/a.js " + $0 })
+			XCTAssertThrowsError(try result.plan(to: text.hasPrefix("create") ? "createComponentOther" : "other")) { XCTAssertEqual($0 as? PHPRename.Refusal, .taken) }
+			XCTAssertEqual(try result.plan(to: text.hasPrefix("create") ? "createComponentItemList" : "itemList").text(replacing: "Grid"), "ItemList")
+		}
+		XCTAssertEqual(try count(rename("createComponentPaginator", "app/Grid.php")), ["app/Grid.php": 2, "app/Grid.latte": 2, "app/templates/Product/show.latte": 2, "app/presenters/ProductPresenter.php": 1])
+		// Links to a component change with its signal, as far as its class is known.
+		let signal = try rename("handleDelete", "app/Grid.php")
+		XCTAssertEqual(count(signal), ["app/Grid.php": 1, "app/templates/Product/show.latte": 1, "app/presenters/ProductPresenter.php": 1])
+		XCTAssertEqual(signal.possible, [])
+		XCTAssertEqual(try count(rename("handleNext", "app/Paginator.php")), ["app/Paginator.php": 1, "app/Grid.latte": 1, "app/templates/Product/show.latte": 1])
+	}
+
 	func testSnippetInScriptsAndStyles() throws {
 		let sources = [
 			"app/templates/Product/show.latte": "{snippet list}{/snippet}",

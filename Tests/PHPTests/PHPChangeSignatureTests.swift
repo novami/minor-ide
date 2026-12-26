@@ -48,6 +48,20 @@ final class PHPChangeSignatureTests: XCTestCase {
 		               "<?php\nclass A { function __construct(public int $b = 2, public int $a = 0) {} }\nnew A(3, 1);\n")
 	}
 
+	func testPossibleCalls() throws {
+		let text = "<?php class A { function run($a, $b) {} } class B { function run($a, $b) {} } function f(A|B $m, $x) { $m->run(1, 2); $x->run(3, 4); $x->run($x->run(5, 6), 7); $x->run(8); [$x, 'run']; }"
+		let source = Array(text.utf8), index = PHPIndex()
+		index.update("a.php", source: source)
+		let change = try PHPChangeSignature.prepare(at: 26, source: source, path: "a.php", index: index, files: ["a.php"]) { _ in source }
+		let plan = try change.plan(to: "$b, $a")
+		XCTAssertEqual(plan.edits["a.php"]?.count, 1)
+		XCTAssertEqual(plan.possible.map(\.text), ["2, 1", "4, 3", "7, $x->run(5, 6)", nil, nil, nil])
+		XCTAssertEqual(plan.possible.map(\.place.reason), [.elsewhere, .unknownType, .unknownType, .unknownType, .unknownType, .text])
+		XCTAssertEqual([change.uncertain, change.hidden], [6, 0])
+		// A new parameter with a default leaves every call right.
+		XCTAssertEqual(try change.plan(to: "$a, $b, $c = 1").possible.map(\.text), [nil, nil])
+	}
+
 	func testKeepsMultilineList() throws {
 		let result = try changed("<?php\nfunction f^oo(\n\t$a,\n\t$b,\n) {}\n", to: "$b, $a")
 		XCTAssertEqual(result["main.php"], "<?php\nfunction foo(\n\t$b,\n\t$a,\n) {}\n")
