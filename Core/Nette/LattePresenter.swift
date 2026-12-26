@@ -56,7 +56,18 @@ nonisolated struct LattePresenter: Sendable {
 
 	// MARK: Reading
 
-	private static func isQuote(_ at: Int, _ source: [UInt8]) -> Bool { source.indices.contains(at) && (source[at] == UInt8(ascii: "'") || source[at] == UInt8(ascii: "\"")) }
+	static func isQuote(_ at: Int, _ source: [UInt8]) -> Bool { source.indices.contains(at) && (source[at] == UInt8(ascii: "'") || source[at] == UInt8(ascii: "\"")) }
+
+	/// What is a link whatever it says, and in PHP the strings.
+	static func texts(in file: String, _ source: [UInt8], _ owners: LatteOwners) -> (links: [Range<Int>], strings: [Range<Int>]?) {
+		if file.hasSuffix(".latte") { return (owners.template(file).map { LatteActions.links(in: $0.template, source).map(\.range) } ?? [], nil) }
+		guard !PHPReading.isNEON(file) else { return ([], nil) }
+		guard let finder = owners.finder(file) else { return ([], []) }
+		let tree = finder.tree
+		func range(_ node: Int) -> Range<Int> { Int(tree.tokens[Int(tree.nodes[node].firstToken)].start)..<Int(tree.tokens[max(Int(tree.nodes[node].firstToken), Int(tree.nodes[node].endToken) - 1)].end) }
+		return (LatteActions.calls(in: finder).flatMap { ($0.literals + $0.others).map(range) },
+		        tree.nodes.indices.filter { [.literal, .interpolatedString].contains(tree.nodes[$0].kind) }.map(range))
+	}
 
 	private mutating func read(_ source: [UInt8], _ file: String, _ presenter: String, _ owners: LatteOwners) {
 		let colon = UInt8(ascii: ":"), slash = UInt8(ascii: "/"), isNEON = PHPReading.isNEON(file), isTemplate = file.hasSuffix(".latte")
@@ -67,18 +78,7 @@ nonisolated struct LattePresenter: Sendable {
 			return isNEON || next == colon && (place.upperBound + 1 == source.count || source[place.upperBound + 1] != colon) || Self.isQuote(place.upperBound, source)
 		}
 		guard !written.isEmpty else { return }
-		/// What is a link whatever it says, and in PHP the strings.
-		var links: [Range<Int>] = [], strings: [Range<Int>]?
-		if isTemplate {
-			guard let template = owners.template(file)?.1 else { return }
-			links = LatteActions.links(in: template, source).map(\.range)
-		} else if !isNEON {
-			guard let finder = owners.finder(file) else { return }
-			let tree = finder.tree
-			func range(_ node: Int) -> Range<Int> { Int(tree.tokens[Int(tree.nodes[node].firstToken)].start)..<Int(tree.tokens[max(Int(tree.nodes[node].firstToken), Int(tree.nodes[node].endToken) - 1)].end) }
-			links = LatteActions.calls(in: finder).flatMap { ($0.literals + $0.others).map(range) }
-			strings = tree.nodes.indices.filter { [.literal, .interpolatedString].contains(tree.nodes[$0].kind) }.map(range)
-		}
+		let (links, strings) = Self.texts(in: file, source, owners)
 		for place in written {
 			if let strings, !strings.contains(where: { $0.contains(place.lowerBound) }) { continue }
 			var start = place.lowerBound, end = place.upperBound

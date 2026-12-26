@@ -10,6 +10,8 @@ nonisolated struct PHPMoveNamespaces: Sendable {
 		var replaced: Set<String> = []
 		/// Files that get another namespace.
 		var changed: Set<String> = []
+		/// The new names of types by the old ones in lowercase.
+		var types: [String: String] = [:]
 	}
 
 	/// A file whose place spells the name of a type in it.
@@ -59,6 +61,8 @@ nonisolated struct PHPMoveNamespaces: Sendable {
 	private let rules: [PHPAutoload.Rule]
 	private let index: PHPIndex
 
+	/// The files whose types may get another name.
+	var ownFiles: Set<String> { Set(moved.keys) }
 	var paths: Set<String> { Set(files.keys).union(uncertain.map(\.path)) }
 
 	// MARK: Reading
@@ -243,6 +247,7 @@ nonisolated struct PHPMoveNamespaces: Sendable {
 		}
 		guard !spaces.isEmpty else { return plan }
 		plan.changed = Set(spaces.keys)
+		plan.types = types
 		// A namespace is only offered in a text when all of it goes to one place.
 		var whole: [String: String] = [:]
 		for (_, items) in Dictionary(grouping: moved, by: { $0.value.namespace.lowercased() }) {
