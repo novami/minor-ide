@@ -125,4 +125,39 @@ final class PHPRefactoringTests: XCTestCase {
 			XCTAssertFalse(error.message.isEmpty)
 		}
 	}
+
+	/// A folder of a module and a class moved out of it change the links by the settings of Nette.
+	func testModuleOfPresenters() async throws {
+		let root = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("refactor-" + UUID().uuidString)
+		defer { try? FileManager.default.removeItem(at: root) }
+		let files = [
+			"composer.json": #"{"autoload": {"psr-4": {"App\\": "app/"}}}"#,
+			"config/common.neon": "application:\n\tmapping: App\\UI\\*\\**Presenter\n",
+			"app/UI/Admin/Product/ProductPresenter.php": "<?php\nnamespace App\\UI\\Admin\\Product;\n\nclass ProductPresenter extends \\P { function a() { $this->redirect('Order:list'); } }\n",
+			"app/UI/Admin/Product/show.latte": "{link :Admin:Order:list}",
+			"app/UI/Admin/Order/OrderPresenter.php": "<?php\nnamespace App\\UI\\Admin\\Order;\n\nclass OrderPresenter extends \\P {}\n",
+			"app/UI/Home/HomePresenter.php": "<?php\nnamespace App\\UI\\Home;\n\nclass HomePresenter extends \\P { function a() { $this->redirect('Admin:Product:show'); } }\n",
+		]
+		for (path, text) in files {
+			let url = root.appendingPathComponent(path)
+			try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+			try Data(text.utf8).write(to: url)
+		}
+		let project = Project(root: root, trust: ProjectTrust(storeURL: root.appendingPathComponent("trust.json")))
+		defer { project.close() }
+		func texts(_ edit: WorkspaceEdit?) -> [String: [String]] {
+			(edit?.files ?? []).reduce(into: [:]) { $0[URL(string: $1.uri)?.lastPathComponent ?? ""] = $1.edits.map(\.newText) }
+		}
+		let folder = try await XCTUnwrap(project.pathMove(of: root.appendingPathComponent("app/UI/Admin")))(0, Rope(bytes: [])).edit("Back")
+		XCTAssertEqual(texts(folder), ["ProductPresenter.php": ["App\\UI\\Back\\Product"], "OrderPresenter.php": ["App\\UI\\Back\\Order"], "show.latte": [":Back:Order"], "HomePresenter.php": ["Back:Product"]])
+		XCTAssertEqual(folder?.remarks.contains(Strings.codeActions.presenterMapping), false)
+		// The folder is a part of the name too.
+		let lost = try await XCTUnwrap(project.pathMove(of: root.appendingPathComponent("app/UI/Admin/Product")))(0, Rope(bytes: [])).edit("Goods")
+		XCTAssertEqual(lost?.remarks.contains(Strings.codeActions.presenterMapping), true)
+
+		let file = root.appendingPathComponent("app/UI/Admin/Product/ProductPresenter.php"), source = try XCTUnwrap(files["app/UI/Admin/Product/ProductPresenter.php"])
+		let caret = try XCTUnwrap(source.range(of: "ProductPresenter")).lowerBound.utf16Offset(in: source) + 1
+		let moved = try await XCTUnwrap(project.phpMoveClass(for: FileDocument.load(file)))(caret, Rope(bytes: Array(source.utf8))).edit("App\\UI\\Product")
+		XCTAssertEqual(texts(moved), ["ProductPresenter.php": ["App\\UI\\Product", "Admin:Order"], "HomePresenter.php": ["Product"]])
+	}
 }

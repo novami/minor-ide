@@ -107,6 +107,7 @@
 		"possibleText": "zapisane jako tekst",
 		"possibleUnknownType": "nieznany typ",
 		"presenterFolder": "Folder „{name}” pozostaje. Jeśli Nette znajduje presenter według niego, zmień również jego nazwę.",
+		"presenterMapping": "Po tym Nette nie znajdzie niektórych presenterów według „mapping” w konfiguracji. Zmień go również.",
 		"remoteFileUnsupported": "Zmiana edytuje plik, który nie znajduje się na tym Macu.",
 		"rename": "Zmień nazwę",
 		"renameSymbol": "Zmień nazwę „{name}”",

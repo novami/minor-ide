@@ -8,6 +8,7 @@ All notable changes are listed here.
 - Where Composer finds classes by their folders (PSR-4), moving or renaming a folder, or moving a file, also changes the PHP namespaces and every place that names the types: `use`, code, doc comments, NEON and Latte. The names in strings and other comments are offered to tick.
 - Renaming the file of a PHP class in the project tree renames the class too, with all of its uses, as Rename in the editor does the other way round. Move… does both when the path has another folder and another name.
 - Renaming the class of a Nette presenter, in the editor or by its file in the project tree, also changes links to it in templates and PHP, `'presenter' => 'Product'` of routes and the folder of its templates with the paths that lead there. Resources of permissions, links written as text and addresses are offered to tick.
+- When a presenter of Nette gets another namespace, by moving its folder or by Move Class…, the module in links and routes changes too (`Admin:Product:show`), as `mapping` in the configuration says. Relative links of what moves get the module they need, and a presenter that the mapping no longer leads to is pointed out.
 
 ## 0.19.0 - 2026-12-26
 

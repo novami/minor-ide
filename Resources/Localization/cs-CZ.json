@@ -107,6 +107,7 @@
 		"possibleText": "zapsáno jako text",
 		"possibleUnknownType": "neznámý typ",
 		"presenterFolder": "Složka „{name}“ zůstane. Pokud podle ní Nette presenter hledá, přejmenuj ji taky.",
+		"presenterMapping": "Nette pak podle „mapping“ v konfiguraci některé presentery nenajde. Uprav ho také.",
 		"remoteFileUnsupported": "Změna upravuje soubor, který není na tomto Macu.",
 		"rename": "Přejmenovat",
 		"renameSymbol": "Přejmenovat „{name}“",

@@ -145,6 +145,7 @@ nonisolated extension L10n {
 			"possibleText": "written as text",
 			"possibleUnknownType": "unknown type",
 			"presenterFolder": "The folder “{name}” stays. If Nette finds the presenter by it, rename it too.",
+			"presenterMapping": "After this Nette will not find some presenters by “mapping” in the configuration. Change it too.",
 			"remoteFileUnsupported": "The change edits a file that is not on this Mac.",
 			"rename": "Rename",
 			"renameSymbol": "Rename “{name}”",
@@ -1901,6 +1902,7 @@ nonisolated public enum Strings {
 		public static var possibleText: String { L10n.string("codeActions.possibleText") }
 		public static var possibleUnknownType: String { L10n.string("codeActions.possibleUnknownType") }
 		public static func presenterFolder(name: some CustomStringConvertible) -> String { L10n.string("codeActions.presenterFolder", ["name": .text(String(describing: name))]) }
+		public static var presenterMapping: String { L10n.string("codeActions.presenterMapping") }
 		public static var remoteFileUnsupported: String { L10n.string("codeActions.remoteFileUnsupported") }
 		public static var rename: String { L10n.string("codeActions.rename") }
 		public static func renameSymbol(name: some CustomStringConvertible) -> String { L10n.string("codeActions.renameSymbol", ["name": .text(String(describing: name))]) }

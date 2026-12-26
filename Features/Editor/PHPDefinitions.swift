@@ -830,14 +830,25 @@ nonisolated private struct PHPQuery: Sendable {
 		}
 	}
 
-	/// Adds what belongs to the presenter, `edits` are those of its class.
-	private func add(_ presenter: Presenter, _ change: Presenter.Change, _ texts: [String: Rope], to result: inout WorkspaceEdit, _ edits: [String: [PHPMoveClass.Edit]], replaced: Set<String>) {
+	/// The change of modules with that of a name, nil when there is nothing in them.
+	private func joined(_ modules: LatteModules.Plan, _ change: Presenter.Change?, to result: inout WorkspaceEdit) -> Presenter.Change? {
+		if modules.isLost { result.remarks.append(Strings.codeActions.presenterMapping) }
+		guard !modules.edits.isEmpty || !modules.possible.isEmpty else { return change }
+		var joined = Presenter.Change(edits: modules.edits, possible: modules.possible + (change?.possible ?? []), replaced: modules.replaced.union(change?.replaced ?? []), moves: change?.moves ?? [:])
+		for (file, edits) in change?.edits ?? [:] {
+			joined.edits[file, default: []] += edits.filter { edit in modules.edits[file]?.contains { $0.range.overlaps(edit.range) } != true }
+		}
+		return joined
+	}
+
+	/// Adds what belongs to a presenter, `edits` are those of its class.
+	private func add(_ presenter: LattePresenter?, _ change: Presenter.Change, _ texts: [String: Rope], to result: inout WorkspaceEdit, _ edits: [String: [PHPMoveClass.Edit]], replaced: Set<String>) {
 		let all = edits.merging(change.edits) { $0 + $1 }
 		result.files = fileEdits(all, texts, replaced.union(change.replaced))
 		result.moves += change.moves.sorted { $0.key < $1.key }.map { .init(from: url(of: $0.key), to: url(of: $0.value)) }
 		result.remarks += change.moves.sorted { $0.key < $1.key }.map { Strings.codeActions.fileRenamed(name: $0.key, newName: LatteNavigation.name($0.value)) }
 		result.remarks.append(Strings.codeActions.actionAddress)
-		if presenter.names.isInOwnFolder { result.remarks.append(Strings.codeActions.presenterFolder(name: presenter.names.name)) }
+		if let presenter, presenter.isInOwnFolder { result.remarks.append(Strings.codeActions.presenterFolder(name: presenter.name)) }
 		var kept: [PossibleChange] = []
 		for item in change.possible where all[item.place.path]?.contains(where: { $0.range.overlaps(item.place.range) }) != true {
 			if !kept.contains(where: { $0.place.path == item.place.path && $0.place.range.overlaps(item.place.range) }) { kept.append(item) }
@@ -884,7 +895,7 @@ nonisolated private struct PHPQuery: Sendable {
 		var result = edit(plan.edits, plan.moves, texts, uncertain: rename.hidden, expected: [rename.name.lowercased()]) { _ in plan.name }
 		if plan.name != rename.name { result.possible = possible(rename.possible, texts) { _, _ in plan.name } }
 		if let presenter, let change = try presenter.change(to: plan.name, movesTemplates: true, exists: exists) {
-			add(presenter, change, texts, to: &result, plan.edits.mapValues { $0.map { .init(range: $0, text: plan.name) } }, replaced: [rename.name.lowercased()])
+			add(presenter.names, change, texts, to: &result, plan.edits.mapValues { $0.map { .init(range: $0, text: plan.name) } }, replaced: [rename.name.lowercased()])
 		}
 		return result
 	}
@@ -947,7 +958,7 @@ nonisolated private struct PHPQuery: Sendable {
 	}
 
 	/// The places of paths with the texts they are in, and the PHP files and templates there are.
-	typealias PathPlaces = (move: PathMove, namespaces: PHPMoveNamespaces, type: PHPRename?, presenter: Presenter?, texts: [String: Rope], code: [String])
+	typealias PathPlaces = (move: PathMove, namespaces: PHPMoveNamespaces, type: PHPRename?, presenter: Presenter?, modules: LatteModules?, texts: [String: Rope], code: [String])
 
 	func pathMove(files: [String]) -> PathPlaces {
 		let own = files.filter { !$0.split(separator: "/").contains("vendor") && !$0.split(separator: "/").contains("node_modules") }
@@ -960,10 +971,19 @@ nonisolated private struct PHPQuery: Sendable {
 		let move = PathMove(path, code: code, pages: pages, index: index) { texts.loaded($0)?.allBytes }
 		let namespaces = PHPMoveNamespaces(path, code: code, rules: PHPAutoload(root: paths.root).psr4, index: index) { texts.loaded($0)?.allBytes }
 		let type = code.contains(path) ? typeOfFile(code) { texts.loaded($0)?.allBytes } : nil
-		let presenter = type == nil ? nil : presenter(path, code, pages, &texts)
-		let wanted = move.files.union(namespaces.paths).union(type.map { Set($0.places.keys).union($0.possible.map(\.path)) } ?? []).union(presenter?.files ?? [])
+		let presenter = type == nil ? nil : presenter(path, code, pages, &texts), modules = modules(namespaces.ownFiles, code, &texts)
+		let wanted = move.files.union(namespaces.paths).union(type.map { Set($0.places.keys).union($0.possible.map(\.path)) } ?? []).union(presenter?.files ?? []).union(modules?.paths ?? [])
 		for file in wanted { _ = texts.edited(file) }
-		return (move, namespaces, type, presenter, texts.kept(where: wanted.contains), code)
+		return (move, namespaces, type, presenter, modules, texts.kept(where: wanted.contains), code)
+	}
+
+	/// What names the module of presenters in the files when their namespace changes.
+	private func modules(_ moved: Set<String>, _ files: [String], _ texts: inout PHPTexts) -> LatteModules? {
+		var read = texts
+		let navigation = LatteNavigation(files: Set(files), index: index) { read.edited($0)?.allBytes }
+		let modules = LatteModules(moved: moved, owners: LatteOwners(navigation: navigation) { open[$0]?.allBytes })
+		texts = read
+		return modules
 	}
 
 	/// The type that has the name of the file, which is how it is found.
@@ -1007,7 +1027,7 @@ nonisolated private struct PHPQuery: Sendable {
 			edits[file, default: []] += ranges.filter { range in !whole.contains { $0.overlaps(range) } }.map { .init(range: $0, text: type?.name ?? "") }
 		}
 		let replaced = plan.replaced.union(namespaces.replaced).union([""]).union(type == nil ? [] : [prepared.type?.name.lowercased() ?? ""])
-		let change = try type.flatMap { try prepared.presenter?.change(to: $0.name, movesTemplates: isRenamedOnly, exists: exists) }
+		var change = try type.flatMap { try prepared.presenter?.change(to: $0.name, movesTemplates: isRenamedOnly, exists: exists) }
 		var remarks = [isMove ? Strings.sidebar.movesTo(name: name, path: target) : Strings.codeActions.fileRenamed(name: name, newName: LatteNavigation.name(target))]
 		let classes = PathMove.misplacedClasses(from: path, to: target, in: prepared.code.filter { !namespaces.changed.contains($0) && (type == nil || !isRenamedOnly || $0 != path) }, index, PHPAutoload(root: paths.root).psr4)
 		if classes > 0 { remarks.append(Strings.sidebar.moveKeepsNamespaces(count: classes)) }
@@ -1021,30 +1041,25 @@ nonisolated private struct PHPQuery: Sendable {
 			result.possible += possible(rename.possible.filter { place in !(plan.possible + namespaces.possible).contains { $0.place.path == place.path && $0.place.range.overlaps(place.range) } }, prepared.texts) { _, _ in type.name }
 			if rename.hidden > 0 { result.remarks.append(Strings.codeActions.uncertainPlaces(count: rename.hidden)) }
 		}
-		if let presenter = prepared.presenter, let change { add(presenter, change, prepared.texts, to: &result, edits, replaced: replaced) }
+		// The whole name of a presenter has the new one in it.
+		if let modules = prepared.modules?.plan(namespaces.types) { change = joined(modules, change, to: &result) }
+		if let change { add(prepared.presenter?.names, change, prepared.texts, to: &result, edits, replaced: replaced) }
 		return result
 	}
 
-	func moveClass(at offset: Int, in rope: Rope, files: [String]) throws -> (move: PHPMoveClass, texts: [String: Rope]) {
+	func moveClass(at offset: Int, in rope: Rope, files: [String]) throws -> (move: PHPMoveClass, modules: LatteModules?, texts: [String: Rope]) {
 		var texts = PHPTexts(self, rope)
 		let move = try PHPMoveClass.prepare(at: offset, source: rope.allBytes, path: path, index: index,
 		                                    autoload: PHPAutoload(root: paths.root), files: files) {
 			texts.edited($0)?.allBytes
 		}
-		return (move, texts.kept(where: move.paths.contains))
+		let modules = modules([move.path], files, &texts), wanted = Set(move.paths).union(modules?.paths ?? [])
+		for file in wanted { _ = texts.edited(file) }
+		return (move, modules, texts.kept(where: wanted.contains))
 	}
 
-	func edit(_ prepared: (move: PHPMoveClass, texts: [String: Rope]), to namespace: String) throws -> WorkspaceEdit {
+	func edit(_ prepared: (move: PHPMoveClass, modules: LatteModules?, texts: [String: Rope]), to namespace: String) throws -> WorkspaceEdit {
 		let plan = try prepared.move.plan(to: namespace)
-		let files = plan.edits.sorted { $0.key < $1.key }.compactMap { file, edits -> WorkspaceEdit.FileEdit? in
-			guard let text = prepared.texts[file] else { return nil }
-			let list = edits.map {
-				TextEdit(range: text.lspRange(Int($0.range.lowerBound)..<Int($0.range.upperBound), encoding: .utf16), newText: $0.text)
-			}
-			// Insertions replace nothing.
-			return .init(uri: url(of: file).absoluteString, version: nil, edits: list, expected: nil,
-			             expectedTexts: plan.replaced.union([""]))
-		}
 		// A PSR-4 folder may be a link out of the project.
 		guard plan.moves.values.allSatisfy(paths.canCreateInside) else { throw PHPMoveClass.Refusal.folderOutsideProject }
 		var remarks: [String] = []
@@ -1054,8 +1069,14 @@ nonisolated private struct PHPQuery: Sendable {
 			remarks.append(Strings.refactor.moveClassFileStays)
 		}
 		let moves = plan.moves.map { WorkspaceEdit.Move(from: url(of: $0.key), to: url(of: $0.value)) }
-		var result = WorkspaceEdit(files: files, moves: moves, remarks: remarks)
+		// Insertions replace nothing.
+		let replaced = plan.replaced.union([""])
+		var result = WorkspaceEdit(files: fileEdits(plan.edits, prepared.texts, replaced), moves: moves, remarks: remarks)
 		result.possible = possible(plan.possible, prepared.texts)
+		let old = (prepared.move.namespace.isEmpty ? "" : prepared.move.namespace + "\\") + prepared.move.name
+		if let modules = prepared.modules?.plan([old.lowercased(): plan.fullName]), let change = joined(modules, nil, to: &result) {
+			add(nil, change, prepared.texts, to: &result, plan.edits, replaced: replaced)
+		}
 		return result
 	}
 

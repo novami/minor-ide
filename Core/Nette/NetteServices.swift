@@ -203,12 +203,12 @@ nonisolated struct NetteServices: Sendable {
 		}
 	}
 
-	private static func text(_ token: NEONParser.Token, _ source: [UInt8]) -> String {
+	static func text(_ token: NEONParser.Token, _ source: [UInt8]) -> String {
 		let text = String(decoding: source[token.range], as: UTF8.self)
 		return token.kind == .string ? String(text.dropFirst().dropLast()) : text
 	}
 
-	private static func isChar(_ token: NEONParser.Token, _ character: Character) -> Bool {
+	static func isChar(_ token: NEONParser.Token, _ character: Character) -> Bool {
 		token.kind == .char(character.asciiValue ?? 0)
 	}
 
@@ -233,7 +233,7 @@ nonisolated struct NetteServices: Sendable {
 	}
 
 	/// The keys of a service written as `{create: Foo}`, in a block below or after its bullet.
-	private static func pairs(_ value: ArraySlice<NEONParser.Token>, _ source: [UInt8]) -> [(key: String, value: ArraySlice<NEONParser.Token>)] {
+	static func pairs(_ value: ArraySlice<NEONParser.Token>, _ source: [UInt8]) -> [(key: String, value: ArraySlice<NEONParser.Token>)] {
 		guard let first = value.firstIndex(where: { $0.kind != .newline }) else { return [] }
 		if isChar(value[first], "{") {
 			var result: [(String, ArraySlice<NEONParser.Token>)] = []

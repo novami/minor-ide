@@ -102,6 +102,7 @@
 		"possibleText": "écrit comme texte",
 		"possibleUnknownType": "type inconnu",
 		"presenterFolder": "Le dossier « {name} » reste. Si Nette trouve le presenter grâce à lui, renommez-le aussi.",
+		"presenterMapping": "Ensuite, Nette ne trouvera plus certains presenters selon « mapping » dans la configuration. Modifiez-le aussi.",
 		"remoteFileUnsupported": "La modification porte sur un fichier qui ne se trouve pas sur ce Mac.",
 		"rename": "Renommer",
 		"renameSymbol": "Renommer « {name} »",
