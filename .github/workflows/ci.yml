@@ -1,8 +1,9 @@
 name: CI
 
-# Own pull requests are only linted, their tests run locally before the push. macOS runners are scarce, so on
-# main the full suite runs only for a release commit ("release X.Y.Z"), which release.yml requires to have
-# passed. Run it by hand (workflow_dispatch) for any other commit.
+# The compiler here is older than the local one, so an own pull request that changes Swift code is tested before its
+# merge, any other one is only linted. macOS runners are scarce, so on main the full suite runs only for a release
+# commit ("release X.Y.Z"), which release.yml requires to have passed, and not on its pull request. Run it by hand
+# (workflow_dispatch) for any other commit.
 on:
   pull_request:
   push:
@@ -21,9 +22,32 @@ jobs:
   lint:
     uses: novami/minor-swift-core/.github/workflows/lint.yml@6a65929d56c4d8eaf04b261a917bef139d4e1fee # main, after 0.1.9
 
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - name: Look for files that the compiler reads
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          files=$(gh api --paginate "repos/$GH_REPO/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          if grep -E '\.(swift|xcconfig)$|\.xcodeproj/|(^|/)Package\.resolved$|^\.github/workflows/ci\.yml$' <<< "$files"; then code=true; else code=false; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: changes
     # The test branch is skipped inside the reusable workflow, so the required check keeps its name.
-    if: github.event_name != 'push' || github.ref_name == 'test' || startsWith(github.event.head_commit.message, 'release ')
-    uses: novami/minor-swift-core/.github/workflows/app-test.yml@5a1e774aa5158efc8cf0d238b22256663843f2c3 # main, after 0.2.0
+    if: ${{ !cancelled() && (github.event_name != 'push' || github.ref_name == 'test' || startsWith(github.event.head_commit.message, 'release ')) }}
+    uses: novami/minor-swift-core/.github/workflows/app-test.yml@099f8c6934c39813c9713b1acc8949356cee4f50 # main, after 0.2.2
     with:
       scheme: MinorIDE
+      # When the files are not known, the tests run.
+      own-pull-requests: ${{ needs.changes.outputs.code != 'false' && !startsWith(github.head_ref, 'release-') }}

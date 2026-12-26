@@ -15,3 +15,36 @@ jobs:
     uses: novami/minor-swift-core/.github/workflows/test-pr.yml@9e15353e199087b87af993b1a4e8090737c0ceea # main, after 0.2.2
     secrets:
       TEST_PR_TOKEN: ${{ secrets.TEST_PR_TOKEN }}
+
+  # GitHub cancels a job that has waited 15 minutes for a macOS machine, which would keep the pull request open.
+  rerun-tests:
+    needs: pull-request
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    # A newer push takes over.
+    concurrency:
+      group: rerun-tests
+      cancel-in-progress: true
+    permissions:
+      actions: write
+      pull-requests: read
+    steps:
+      - name: Run the tests again until a machine is free
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for _ in $(seq 1 330); do
+            sleep 60
+            head=$(gh pr list --head test --base main --state open --json headRefOid --jq '.[0].headRefOid // "none"') || continue
+            if [ "$head" != "$GITHUB_SHA" ]; then echo "Merged, closed or pushed again."; exit 0; fi
+            run=$(gh run list --workflow ci.yml --event pull_request --commit "$GITHUB_SHA" --json databaseId,status,conclusion \
+              --jq '.[0] | select(.status == "completed" and .conclusion != "success") | .databaseId') || continue
+            [ -n "$run" ] || continue
+            # Only a job without a single step never got its machine.
+            failed=$(gh run view "$run" --json jobs --jq '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | select(.conclusion != "cancelled" or (.steps | length) > 0) | .name] | join(", ")') || continue
+            if [ -n "$failed" ]; then echo "::error::Failed: $failed"; exit 1; fi
+            echo "No machine for the tests, again."
+            gh run rerun "$run" --failed || true
+          done
+          echo "::error::No machine was free, run the failed tests again by hand."; exit 1
