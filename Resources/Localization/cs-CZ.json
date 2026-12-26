@@ -1542,7 +1542,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "TypeScript, JavaScript a Vue mají doplňování, kontroly, přejmenování i formátování přes své jazykové servery.\nPHP hlásí proměnné bez hodnoty, neznámé konstanty, hodnoty špatného typu a volání zastaralých funkcí.\nPřejmenování parametru v PHP ho změní i v předcích, potomcích a v konfiguraci NEON.\nSoubory a složky jdou přesunout ve stromu i s cestami, které na ně vedou.\nKonfigurace spuštění jde sdílet s kolegy přes Git, tajné hodnoty zůstávají v Klíčence.\nŠablony Latte znají proměnné z presenteru, doplňují formuláře, bloky a vlastní filtry a chybějící ohlásí.",
+		"notes": "Přesun složky v projektu změní i jmenné prostory PHP, pokud je Composer hledá podle složek.\nPřesun souborů TypeScriptu a Vue opraví i importy začínající @/ podle tsconfig.json.\nNázvy tříd v textech a komentářích se při přesunu nabídnou k zaškrtnutí.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",

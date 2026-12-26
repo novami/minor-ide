@@ -4,6 +4,9 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Moving a file or folder in the project tree also corrects imports of scripts by names from `paths` of `tsconfig.json` (`@/api/user`), `./x.js` of `x.ts`, `./folder` of its `index.ts`, `import.meta.glob()` and the paths in `tsconfig.json` itself.
+- Where Composer finds classes by their folders (PSR-4), moving or renaming a folder, or moving a file, also changes the PHP namespaces and every place that names the types: `use`, code, doc comments, NEON and Latte. The names in strings and other comments are offered to tick.
+
 ## 0.19.0 - 2026-12-26
 
 - TypeScript and JavaScript have completion with imports, problems, quick fixes, jump to definition, usages, call hierarchy, descriptions, parameters of calls, rename, formatting and symbols in Go to Symbol, by the TypeScript server. MinorIDE installs it on request with npm into its own folder, the project does not change. It needs Node.js 22.22.2 or newer.
@@ -34,8 +37,7 @@ All notable changes are listed here.
 - Local History keeps the changes of several files: renames, moved classes, changed signatures and Replace in Files. It shows their files in a tree beside the comparison, and a right click takes back or makes again a whole change, a folder or one file, also after a restart and when other places of the files changed since.
 - Local History opens from the project tree too, for a file or for everything changed in a folder, and by File › Local History of Project….
 - Refactor › Undo takes the last change of several files back everywhere, and ⌘Z in one of the files asks whether to undo all of them.
-- Move… in the project tree, or dragging, moves a file or folder with the paths that lead to it and out of it: `{include '../row.latte'}`, `__DIR__ . '/../x.php'`, `includes` of NEON and imports of scripts and styles, also `@/x` by `paths` of `tsconfig.json`, `./x.js` of `x.ts` and `./folder` of its `index.ts`. A preview shows them first, other mentions of the path are offered to tick. Renaming a folder or file does the same, and both can be taken back as a whole.
-- Where Composer finds classes by their folders (PSR-4), moving or renaming a folder, or moving a file, also changes the PHP namespaces and every place that names the types: `use`, code, doc comments, NEON and Latte. The names in strings and other comments are offered to tick.
+- Move… in the project tree, or dragging, moves a file or folder with the paths that lead to it and out of it: `{include '../row.latte'}`, `__DIR__ . '/../x.php'`, `includes` of NEON and relative imports of scripts and styles. A preview shows them first, other mentions of the path are offered to tick. Renaming a folder or file does the same, and both can be taken back as a whole.
 - Local History no longer removes versions after 14 days. It takes at most 1 GB on the disk, then the oldest versions and changes go and new ones are still kept. Settings › General shows what it takes now and changes the limit (`local_history_limit` in settings.json, in megabytes). Named versions always stay.
 - Quick fixes that a language server makes in several files are kept in Local History too.
 - Fixed: when one of the files of a rename could not be written, the others stayed changed. Now all of them return to what they were.

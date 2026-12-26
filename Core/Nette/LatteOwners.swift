@@ -422,7 +422,7 @@ nonisolated extension PHPDefinition {
 				let values = values(of: node)
 				switch name {
 				case "setParameters": addAll(values.first)
-				case "render", "renderToString" where receiver == nil: addAll(values.dropFirst().first)
+				case "render" where receiver == nil, "renderToString" where receiver == nil: addAll(values.dropFirst().first)
 				case "add": if values.count > 1, let name = key(values[0]) { add(name, at: values[0], values[1]) }
 				default: continue
 				}
