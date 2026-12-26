@@ -240,6 +240,7 @@ extension Project {
 			let (prepared, own) = await Task.detached(priority: .userInitiated) {
 				(query.pathMove(files: files, isMove: target != nil), target == nil ? query.presenterFolder(of: path, files) : nil)
 			}.value
+			let settled = prepared.move.understood, known = Set(files.filter { !$0.split(separator: "/").contains(where: ["vendor", "node_modules"].contains) })
 			let style = target.map { target in
 				RenameSheet.Style(title: Strings.refactor.moveClassTitle(name: name), label: Strings.sidebar.movePath, hint: Strings.sidebar.moveHint,
 				                  button: Strings.refactor.moveClassButton, field: target, isProposal: target != path)
@@ -248,12 +249,19 @@ extension Project {
 				let folder = LatteNavigation.folder(path)
 				guard target != nil || !text.contains("/") else { throw RPCError(code: 0, message: Strings.sidebar.invalidFileName(name: text)) }
 				let new = target != nil || folder.isEmpty ? text : folder + "/" + text
-				return try await Task.detached(priority: .userInitiated) {
+				let edit = try await Task.detached(priority: .userInitiated) {
 					try PHPQuery.explaining {
 						if let own, text.hasSuffix(".php"), let edit = try query.edit(own, to: String(text.dropLast(".php".count))) { return edit }
 						return try query.edit(prepared, to: new, isMove: target != nil)
 					}
 				}.value
+				// The same files as those searched here.
+				guard let servers = self?.languageServers else { return edit }
+				return await servers.addImports(to: edit) { url in
+					let file = PHPQuery.indexPath(url, in: paths)
+					guard known.contains(file), let rope = PHPTexts(query).loaded(file) else { return nil }
+					return (rope: rope, settled: settled[file] ?? [])
+				}
 			}
 		}
 	}

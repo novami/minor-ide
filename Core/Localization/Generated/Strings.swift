@@ -1500,6 +1500,7 @@ nonisolated extension L10n {
 			"movePath": "New path",
 			"moveTemplatesByName": "Nette finds templates by the place of their presenter or control. After this it may not find them.",
 			"moveToTrash": "Move to Trash",
+			"moveWithoutServer": "The TypeScript server did not answer. Imports that only it understands are missing here, check them.",
 			"movesTo": "“{name}” moves to “{path}”.",
 			"newFileName": "New file name",
 			"newFolder": "New Folder…",
@@ -3220,6 +3221,7 @@ nonisolated public enum Strings {
 		public static var movePath: String { L10n.string("sidebar.movePath") }
 		public static var moveTemplatesByName: String { L10n.string("sidebar.moveTemplatesByName") }
 		public static var moveToTrash: String { L10n.string("sidebar.moveToTrash") }
+		public static var moveWithoutServer: String { L10n.string("sidebar.moveWithoutServer") }
 		public static func movesTo(name: some CustomStringConvertible, path: some CustomStringConvertible) -> String { L10n.string("sidebar.movesTo", ["name": .text(String(describing: name)), "path": .text(String(describing: path))]) }
 		public static var newFileName: String { L10n.string("sidebar.newFileName") }
 		public static var newFolder: String { L10n.string("sidebar.newFolder") }

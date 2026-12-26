@@ -870,6 +870,14 @@ extension AppDelegate {
 				} else if mode == "rename" {
 					let sidebar = doc.shell.sidebar, caret = ProcessInfo.processInfo.environment["MINORIDE_CARET"].flatMap { Int($0) }
 					RunLoop.main.run(until: Date().addingTimeInterval(2))
+					// MINORIDE_SERVER=1 waits for the language server of the file, which needs trust.
+					let hasServer = ProcessInfo.processInfo.environment["MINORIDE_SERVER"] != nil
+					if hasServer {
+						try? doc.project?.setTrusted(true)
+						for _ in 0..<300 where !doc.editor.document.hasSemanticTokens { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+						print("server:", doc.editor.document.hasSemanticTokens)
+					}
+					defer { if hasServer { try? doc.project?.setTrusted(false) } }
 					if let caret {
 						doc.editor.reveal(caret..<caret)
 						// MINORIDE_ACTION=move|signature opens Move Class or Change Signature instead.

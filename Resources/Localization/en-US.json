@@ -1496,6 +1496,7 @@
 		"movePath": "New path",
 		"moveTemplatesByName": "Nette finds templates by the place of their presenter or control. After this it may not find them.",
 		"moveToTrash": "Move to Trash",
+		"moveWithoutServer": "The TypeScript server did not answer. Imports that only it understands are missing here, check them.",
 		"movesTo": "“{name}” moves to “{path}”.",
 		"newFileName": "New file name",
 		"newFolder": "New Folder…",

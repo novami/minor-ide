@@ -120,6 +120,9 @@ final class TypeScriptServerTests: XCTestCase {
 		XCTAssertEqual(Set(usages.compactMap { $0.url?.lastPathComponent }), ["a.ts", "b.ts"])
 		let item = try await server.hierarchyItem(ofTypes: false, uri: uri, offset: 17, in: source)
 		XCTAssertEqual(item?.name, "add")
+		XCTAssertTrue(server.changesImports)
+		let moved = try await server.imports(moving: file, to: root.appendingPathComponent("lib/sum.ts"))
+		XCTAssertEqual(moved.files.map { [$0.url?.lastPathComponent] + $0.edits.map(\.newText) }, [["b.ts", "./lib/sum"]])
 		await server.stop()
 	}
 }

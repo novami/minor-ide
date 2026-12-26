@@ -2,6 +2,13 @@ import XCTest
 @testable import MinorIDE
 
 final class PathMoveTests: XCTestCase {
+	/// What is known here is not left to a language server, also when it stays as it is.
+	func testUnderstoodPaths() {
+		let texts = ["src/a.ts": "import './b'\nimport '@/b'\nimport '#b'\nimport '@/none'\n", "src/b.ts": "", "tsconfig.json": "{\"compilerOptions\": {\"paths\": {\"@/*\": [\"./src/*\"]}}}"].mapValues { Array($0.utf8) }
+		let move = PathMove("src", code: [], pages: Array(texts.keys), index: PHPIndex()) { texts[$0] }
+		XCTAssertEqual(move.understood["src/a.ts"], [8..<11, 21..<24])
+	}
+
 	private let files = [
 		"app/templates/Product/show.latte": "{include '../ban.latte'}{include 'row.latte', a: 1}{include './row.latte'}{include title}{include $file . 'row.latte'}",
 		"app/templates/Product/row.latte": "{include '../Product/show.latte'}",

@@ -1342,6 +1342,7 @@
 		"movePath": "Neuer Pfad",
 		"moveTemplatesByName": "Nette findet Templates über den Ort des Presenters oder der Komponente. Danach findet es sie womöglich nicht mehr.",
 		"moveToTrash": "In den Papierkorb legen",
+		"moveWithoutServer": "Der TypeScript-Server hat nicht geantwortet. Importe, die nur er versteht, fehlen hier. Prüfen Sie sie.",
 		"movesTo": "„{name}“ wird nach „{path}“ verschoben.",
 		"newFileName": "Name der neuen Datei",
 		"newFolder": "Neuer Ordner…",

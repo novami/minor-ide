@@ -1342,6 +1342,7 @@
 		"movePath": "Nueva ruta",
 		"moveTemplatesByName": "Nette busca las plantillas según la ubicación del presenter o componente. Después puede que no las encuentre.",
 		"moveToTrash": "Mover a la Papelera",
+		"moveWithoutServer": "El servidor de TypeScript no respondió. Faltan aquí las importaciones que solo él entiende. Revíselas.",
 		"movesTo": "“{name}” se moverá a “{path}”.",
 		"newFileName": "Nombre del archivo nuevo",
 		"newFolder": "Nueva carpeta…",
