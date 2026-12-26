@@ -14,9 +14,9 @@ nonisolated struct NEONNames {
 
 	private(set) var references: [Reference] = []
 	/// Names called without a class, as in `setup: [setLogger(…)]`.
-	private var calls: [String] = []
+	private var calls: [(name: String, range: Range<Int>)] = []
 	/// Single words that may or may not name a class of the global namespace.
-	private var words: [String] = []
+	private var words: [(name: String, range: Range<Int>)] = []
 
 	init(source: [UInt8]) {
 		var section = ""
@@ -46,8 +46,8 @@ nonisolated struct NEONNames {
 			let certain = names.count > 1 || rooted
 				|| !service && (parts.count == 2 || called && !quoted && names[0].first?.isUppercase == true)
 			guard certain else {
-				if called { calls.append(written) }
-				words.append(written)
+				if called { calls.append((written, range)) }
+				words.append((written, range))
 				continue
 			}
 			references.append(Reference(range: range, type: names.joined(separator: "\\"),
@@ -56,14 +56,18 @@ nonisolated struct NEONNames {
 		}
 	}
 
-	/// How many places may mean the method `name` without saying of which class.
-	func calls(of name: String) -> Int {
-		calls.count { $0.lowercased() == name.lowercased() }
+	/// The places that may mean the method `name` without saying of which class.
+	func calls(of name: String) -> [Range<Int32>] {
+		Self.places(of: name, in: calls)
 	}
 
-	/// How many single words may mean the global class `name`.
-	func words(matching name: String) -> Int {
-		words.count { $0.lowercased() == name.lowercased() }
+	/// The single words that may mean the global class `name`.
+	func words(matching name: String) -> [Range<Int32>] {
+		Self.places(of: name, in: words)
+	}
+
+	private static func places(of name: String, in written: [(name: String, range: Range<Int>)]) -> [Range<Int32>] {
+		written.filter { $0.name.lowercased() == name.lowercased() }.map { Int32($0.range.lowerBound)..<Int32($0.range.upperBound) }
 	}
 
 	private static func isIdentifier(_ text: some StringProtocol) -> Bool {

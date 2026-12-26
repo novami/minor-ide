@@ -98,6 +98,7 @@
 		"possibleRunTime": "se crea al ejecutar",
 		"possibleSnippet": "ID del snippet",
 		"possibleText": "texto fuera de un enlace",
+		"possibleUnknownType": "tipo desconocido",
 		"remoteFileUnsupported": "El cambio edita un archivo que no está en este Mac.",
 		"rename": "Renombrar",
 		"renameSymbol": "Renombrar “{name}”",

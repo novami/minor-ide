@@ -104,6 +104,7 @@
 		"possibleRunTime": "vzniká až za běhu",
 		"possibleSnippet": "ID snippetu",
 		"possibleText": "text mimo odkaz",
+		"possibleUnknownType": "neznámý typ",
 		"remoteFileUnsupported": "Změna upravuje soubor, který není na tomto Macu.",
 		"rename": "Přejmenovat",
 		"renameSymbol": "Přejmenovat „{name}“",

@@ -56,6 +56,8 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	/// Places the user ticked, kept while the name changes.
 	private var chosen: Set<WorkspaceEdit.Possible.Key> = []
 	private var selectedPlace: Place?
+	/// Whether the user chose what happens with the places left.
+	private var hasDecidedLeft = false
 	private var task: Task<Void, Never>?
 
 	/// Other words for another use of the sheet.
@@ -112,7 +114,8 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		table.onToggle = { [weak self] in self?.toggle(row: $0) }
 		context.isHidden = true
 		showsLeft.isHidden = true
-		showsLeft.state = .on
+		showsLeft.target = self
+		showsLeft.action = #selector(leftPicked(_:))
 		let scroll = NSScrollView()
 		scroll.documentView = table
 		scroll.hasVerticalScroller = true
@@ -237,6 +240,8 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 			items += possible.map(Item.row)
 		}
 		showsLeft.isHidden = !possible.contains { $0.possible?.isChangeable == true }
+		// A long list below would only be in the way, unless asked for.
+		if !hasDecidedLeft { showsLeft.state = possible.count > Self.maxShown ? .off : .on }
 		if !possible.isEmpty, let size = panel.contentView?.frame.size, size.height < Self.roomy.height || size.width < Self.roomy.width {
 			panel.setContentSize(NSSize(width: max(size.width, Self.roomy.width), height: max(size.height, Self.roomy.height)))
 		}
@@ -250,6 +255,8 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		status.stringValue = text
 	}
 
+	private static let maxShown = 30
+
 	/// The size once there are two groups of places.
 	private static let roomy = NSSize(width: 760, height: 600)
 
@@ -262,12 +269,28 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		renameButton.isEnabled = !edit.isEmpty && !edit.hasFileOperations
 	}
 
+	private var changeable: [WorkspaceEdit.Possible.Key] { rows.compactMap(\.possible).filter(\.isChangeable).map(\.key) }
+
+	/// The tick of the whole group, nil when there is nothing to tick.
+	private var allTicked: NSControl.StateValue? {
+		let all = changeable, ticked = all.count { chosen.contains($0) }
+		return all.isEmpty ? nil : ticked == 0 ? .off : ticked == all.count ? .on : .mixed
+	}
+
 	private func toggle(row: Int) {
+		if items.indices.contains(row), case .title(_, isCertain: false) = items[row] {
+			if allTicked == .on { chosen.subtract(changeable) } else { chosen.formUnion(changeable) }
+			table.reloadData(forRowIndexes: IndexSet(row..<items.count), columnIndexes: [0])
+			return showCount()
+		}
 		guard items.indices.contains(row), case .row(let item) = items[row], let possible = item.possible, possible.isChangeable else { return }
 		if chosen.remove(possible.key) == nil { chosen.insert(possible.key) }
-		table.reloadData(forRowIndexes: [row], columnIndexes: [0])
+		let title = items.firstIndex { if case .title(_, isCertain: false) = $0 { true } else { false } }
+		table.reloadData(forRowIndexes: IndexSet([row, title].compactMap(\.self)), columnIndexes: [0])
 		showCount()
 	}
+
+	@objc private func leftPicked(_ sender: NSButton) { hasDecidedLeft = true }
 
 	@objc private func ticked(_ sender: NSButton) { toggle(row: table.row(for: sender)) }
 
@@ -310,7 +333,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		}()
 		if case .gap = items[row] { return nil }
 		guard case .row(let r) = items[row] else {
-			if case .title(let title, let isCertain) = items[row] { cell.show(title: title, isCertain: isCertain) }
+			if case .title(let title, let isCertain) = items[row] { cell.show(title: title, isCertain: isCertain, tick: isCertain ? nil : allTicked) }
 			return cell
 		}
 		let isChosen = r.possible.map { chosen.contains($0.key) } ?? true, line = isChosen ? r.line : r.kept ?? r.line

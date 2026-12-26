@@ -45,7 +45,7 @@ final class LatteActionsTests: XCTestCase {
 	/// The changed files, with every possible place changed too when asked for.
 	private func changed(_ rename: LatteRename, to name: String, all: Bool = false) throws -> [String: String] {
 		let plan = try rename.plan(to: name)
-		var edits = plan.edits.mapValues { $0.map { ($0, LatteRename.Possible.Reason?.none) } }
+		var edits = plan.edits.mapValues { $0.map { ($0, PossiblePlace.Reason?.none) } }
 		if all { for place in rename.possible where place.reason != .runTime { edits[place.path, default: []].append((place.range, place.reason)) } }
 		return Dictionary(uniqueKeysWithValues: edits.map { path, places in
 			var source = Array((files[path] ?? "").utf8)
@@ -105,6 +105,41 @@ final class LatteActionsTests: XCTestCase {
 		// Another kind of method and one that Nette does not call.
 		XCTAssertNil(try prepare("renderShow", in: "app/presenters/ProductPresenter.php")?.action(in: "actionShow"))
 		XCTAssertNil(try prepare("renderPart", in: "app/presenters/ProductPresenter.php"))
+	}
+
+	func testSignals() throws {
+		let sources = [
+			"app/templates/Product/show.latte": "<a n:href=\"delete! $id\"></a>{link grid-delete!}{link Product:delete!}{link delete}{if $presenter->isLinkCurrent('delete!')}{/if}{control grid}",
+			"app/templates/Order/show.latte": "{link delete!}",
+			"app/presenters/ProductPresenter.php": "<?php class ProductPresenter extends \\Nette\\Application\\UI\\Presenter { function renderShow() { $this->redirect('delete!'); $this['grid']->link('delete!'); $a = ['delete!', 'delete']; $this->link($b . 'x!'); $this->link($b); } function handleDelete($id) {} function handleSort() {} }",
+			"app/presenters/OrderPresenter.php": "<?php class OrderPresenter extends \\Nette\\Application\\UI\\Presenter { function renderShow() {} function handleDelete() {} }",
+			"app/Grid.php": "<?php class Grid extends \\Nette\\Application\\UI\\Control { function handleDelete($id) { $this->link('delete!'); } }",
+			"app/Grid.latte": "{link delete!, 1}{plink delete!}",
+			"app/Queue.php": "<?php class Queue { function handleDelete() {} }",
+			"www/a.js": "'?do=delete&id=1'; '?do=grid-delete'; '?undo=delete'; '?do=delete-all'",
+		].mapValues { Array($0.utf8) }
+		let index = PHPIndex(), pages = ["www/a.js"]
+		for (path, source) in sources where path.hasSuffix(".php") { index.update(path, source: source) }
+		func rename(_ text: String, _ path: String) throws -> LatteRename? {
+			let navigation = LatteNavigation(files: Set(sources.keys).subtracting(pages), index: index) { sources[$0] }
+			let source = sources[path] ?? [], place = try XCTUnwrap(source.firstRange(of: Array(text.utf8)))
+			return try LatteRenaming(owners: LatteOwners(navigation: navigation), pages: LattePages(files: pages) { sources[$0] }).prepare(at: place.lowerBound, source: source, path: path)
+		}
+		func count(_ rename: LatteRename) -> [String: Int] { Dictionary(uniqueKeysWithValues: rename.places.map { (LatteNavigation.name(LatteNavigation.folder($0.key)) + "/" + LatteNavigation.name($0.key), $0.value.count) }) }
+		for (text, path) in [("handleDelete", "app/presenters/ProductPresenter.php"), ("delete! $id", "app/templates/Product/show.latte"), ("delete!'); $this['", "app/presenters/ProductPresenter.php")] {
+			let result = try XCTUnwrap(rename(text, path))
+			XCTAssertEqual(count(result), ["presenters/ProductPresenter.php": 2, "Product/show.latte": 3])
+			XCTAssertEqual(result.possible.map { "\(LatteNavigation.name($0.path)) \($0.reason)" }, ["ProductPresenter.php elsewhere", "ProductPresenter.php text", "a.js address", "ProductPresenter.php runTime"])
+			let plan = try result.plan(to: text.hasPrefix("handle") ? "handleRemoveItem" : "removeItem")
+			XCTAssertEqual([plan.text(replacing: "Delete"), plan.text(replacing: "delete"), plan.text(replacing: "delete", .address)], ["RemoveItem", "removeItem", "removeItem"])
+			XCTAssertEqual(plan.moves, [:])
+			XCTAssertThrowsError(try result.plan(to: text.hasPrefix("handle") ? "handleSort" : "sort")) { XCTAssertEqual($0 as? PHPRename.Refusal, .taken) }
+		}
+		let component = try XCTUnwrap(rename("handleDelete", "app/Grid.php"))
+		XCTAssertEqual(count(component), ["app/Grid.php": 2, "app/Grid.latte": 2])
+		XCTAssertTrue(component.possible.contains { $0.path == "app/templates/Product/show.latte" && $0.reason == .elsewhere })
+		XCTAssertEqual(component.possible.filter { $0.path == "www/a.js" }.map(\.range), [29..<35])
+		XCTAssertNil(try rename("handleDelete", "app/Queue.php"))
 	}
 
 	func testSnippetInScriptsAndStyles() throws {

@@ -104,6 +104,7 @@
 		"possibleRunTime": "powstaje w czasie działania",
 		"possibleSnippet": "ID snippetu",
 		"possibleText": "tekst poza linkiem",
+		"possibleUnknownType": "nieznany typ",
 		"remoteFileUnsupported": "Zmiana edytuje plik, który nie znajduje się na tym Macu.",
 		"rename": "Zmień nazwę",
 		"renameSymbol": "Zmień nazwę „{name}”",

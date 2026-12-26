@@ -98,6 +98,7 @@
 		"possibleRunTime": "entsteht erst zur Laufzeit",
 		"possibleSnippet": "ID des Snippets",
 		"possibleText": "Text außerhalb eines Links",
+		"possibleUnknownType": "unbekannter Typ",
 		"remoteFileUnsupported": "Die Änderung bearbeitet eine Datei, die sich nicht auf diesem Mac befindet.",
 		"rename": "Umbenennen",
 		"renameSymbol": "„{name}“ umbenennen",

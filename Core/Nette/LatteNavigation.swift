@@ -297,6 +297,16 @@ nonisolated struct LatteNavigation {
 		return nil
 	}
 
+	/// `delete` for `handleDelete`.
+	static func signal(of method: String) -> String? {
+		guard method.hasPrefix("handle"), method.count > "handle".count else { return nil }
+		let rest = method.dropFirst("handle".count)
+		return rest.prefix(1).lowercased() + rest.dropFirst()
+	}
+
+	/// The action or signal that the method is for.
+	static func called(by method: String) -> String? { action(of: method) ?? signal(of: method) }
+
 	// MARK: Text
 
 	struct Word {
