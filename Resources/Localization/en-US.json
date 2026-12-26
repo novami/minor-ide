@@ -1635,7 +1635,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "Moving a folder changes PHP namespaces too, where Composer finds classes by their folders.\nMoving TypeScript and Vue files also corrects imports that start with @/ by tsconfig.json.\nClass names in strings and comments are offered to tick when they move.",
+		"notes": "Moving a folder changes PHP namespaces too, where Composer finds classes by their folders.\nRenaming the file of a class in the project tree renames the class and all of its uses.\nMoving TypeScript and Vue files also corrects imports that start with @/ by tsconfig.json.\nClass names in strings and comments are offered to tick when they move.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",

@@ -1462,7 +1462,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Al mover una carpeta cambian también los espacios de nombres de PHP si Composer busca las clases por carpetas.\nAl mover archivos de TypeScript y Vue se corrigen también las importaciones que empiezan por @/ según tsconfig.json.\nLos nombres de clases en textos y comentarios se ofrecen para marcarlos al moverlas.",
+		"notes": "Al mover una carpeta cambian también los espacios de nombres de PHP si Composer busca las clases por carpetas.\nAl cambiar en el árbol el nombre del archivo de una clase cambian también la clase y todos sus usos.\nAl mover archivos de TypeScript y Vue se corrigen también las importaciones que empiezan por @/ según tsconfig.json.\nLos nombres de clases en textos y comentarios se ofrecen para marcarlos al moverlas.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",

@@ -1463,7 +1463,7 @@
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
-		"notes": "Déplacer un dossier change aussi les espaces de noms PHP là où Composer trouve les classes selon leurs dossiers.\nDéplacer des fichiers TypeScript et Vue corrige aussi les imports commençant par @/ selon tsconfig.json.\nLes noms de classes dans les textes et commentaires sont proposés à cocher lors du déplacement.",
+		"notes": "Déplacer un dossier change aussi les espaces de noms PHP là où Composer trouve les classes selon leurs dossiers.\nRenommer le fichier d’une classe dans l’arborescence renomme aussi la classe et toutes ses utilisations.\nDéplacer des fichiers TypeScript et Vue corrige aussi les imports commençant par @/ selon tsconfig.json.\nLes noms de classes dans les textes et commentaires sont proposés à cocher lors du déplacement.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
 		"readOnlyLocation": "Le dossier de l’app est en lecture seule pour vous, la mise à jour est donc installée dans ~/Applications. Le mot de passe administrateur n’est demandé que si cela échoue.",
 		"releasePage": "Ouvrir la page de la version",
