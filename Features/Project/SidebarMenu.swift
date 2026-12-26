@@ -50,6 +50,10 @@ extension ProjectSidebar: NSMenuDelegate {
 				}
 			}
 		}
+		if FileDocument.history != nil {
+			menu.addItem(.separator())
+			add(Strings.menu.localHistory.withEllipsis, #selector(showLocalHistory(_:)))
+		}
 		menu.addItem(.separator())
 		add(Strings.common.showInFinder, #selector(showInFinder(_:)))
 		add(Strings.sidebar.copyPath, #selector(copyPath(_:)))
@@ -84,6 +88,12 @@ extension ProjectSidebar: NSMenuDelegate {
 			if case .failure(let failure) = result { fail(Strings.git.failed, detail: failure.message) }
 			project.fileKinds.refresh()
 		}
+	}
+
+	/// A version is restored in the editor, so a file opens first.
+	@objc private func showLocalHistory(_ sender: Any?) {
+		guard let node = node(sender) else { return }
+		if node.isDirectory { (window?.delegate as? DocumentWindow)?.showHistory(ofFolder: node.url) } else { onShowHistory?(node.url) }
 	}
 
 	@objc private func findInFolder(_ sender: Any?) {

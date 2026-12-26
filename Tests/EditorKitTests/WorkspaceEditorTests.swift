@@ -80,21 +80,57 @@ final class WorkspaceEditorTests: XCTestCase {
 		try write("a.php", "show ž\n")
 		try write("b.php", "show\n")
 		XCTAssertNil(WorkspaceEditor.apply(rename(["a.php", "b.php"], "show", "detail", move: ("a.php", "c.php")), encoding: .utf16, title: "Rename “show”"))
-		let kept = ChangeHistory(history), saved = try XCTUnwrap(kept.changes(under: folder).first)
+		let kept = ChangeHistory(history), saved = try XCTUnwrap(kept.changes(of: folder).first)
 		XCTAssertEqual([saved.title, saved.files.last?.before, saved.files.last?.after], ["Rename “show”", "show\n", "detail\n"])
-		XCTAssertEqual(kept.changes(under: folder.appendingPathComponent("other")).count, 0)
+		XCTAssertEqual(kept.changes(of: folder.appendingPathComponent("other")).count, 0)
 		let attributes = try FileManager.default.attributesOfItem(atPath: kept.folder.appendingPathComponent(saved.id.uuidString + ".json").path)
 		XCTAssertEqual(attributes[.posixPermissions] as? Int, 0o600)
 
-		XCTAssertNil(WorkspaceEditor.revert(WorkspaceChange(saved), isRedo: false))
+		XCTAssertNil(WorkspaceEditor.revert(change(saved), isRedo: false))
 		XCTAssertEqual([read("a.php"), read("b.php"), read("c.php")], ["show ž\n", "show\n", nil])
-		let undone = try XCTUnwrap(kept.changes(under: folder).first)
+		let undone = try XCTUnwrap(kept.changes(of: folder).first)
 		XCTAssertTrue(undone.isUndone && undone.id == saved.id)
-		XCTAssertNil(WorkspaceEditor.revert(WorkspaceChange(undone), isRedo: true))
+		XCTAssertNil(WorkspaceEditor.revert(change(undone), isRedo: true))
 		XCTAssertEqual([read("c.php"), read("b.php")], ["detail ž\n", "detail\n"])
-		XCTAssertEqual(kept.changes(under: folder).map(\.isUndone), [false])
+		XCTAssertEqual(kept.changes(of: folder).map(\.isUndone), [false])
 		kept.prune(now: Date().addingTimeInterval(15 * 86_400))
-		XCTAssertEqual(kept.changes(under: folder).count, 0)
+		XCTAssertEqual(kept.changes(of: folder).count, 0)
+	}
+
+	private func change(_ saved: ChangeHistory.Change, only names: [String]? = nil) -> WorkspaceChange {
+		WorkspaceChange(id: saved.id, date: saved.date, title: saved.title, files: saved.files.filter { file in names?.contains { file.origin.hasSuffix("/" + $0) } ?? true }.map(WorkspaceChange.File.init))
+	}
+
+	/// One file of a change is taken back, the others and their undo stay.
+	func testPartOfAChange() throws {
+		let before = FileDocument.history, history = LocalHistory(root: folder.appendingPathComponent("history")), kept = ChangeHistory(history)
+		FileDocument.history = history
+		defer { FileDocument.history = before }
+		for name in ["a.php", "b.php", "c.php"] { try write(name, "show\n") }
+		XCTAssertNil(WorkspaceEditor.apply(rename(["a.php", "b.php", "c.php"], "show", "detail", move: ("a.php", "d.php")), encoding: .utf16, title: "Rename"))
+		XCTAssertNil(WorkspaceEditor.revert(change(try XCTUnwrap(kept.changes(of: folder).first), only: ["a.php"]), isRedo: false))
+		XCTAssertEqual([read("a.php"), read("d.php"), read("b.php"), read("c.php")], ["show\n", nil, "detail\n", "detail\n"])
+		let part = try XCTUnwrap(kept.changes(of: folder.appendingPathComponent("a.php")).first)
+		XCTAssertEqual(part.files.map(\.isUndone), [true, false, false])
+		XCTAssertFalse(part.isUndone)
+		XCTAssertEqual([WorkspaceEditor.done.last?.files.count, WorkspaceEditor.undone.last?.files.count], [2, 1])
+		// The rest by the menu, then all of it again.
+		XCTAssertNil(WorkspaceEditor.revert(try XCTUnwrap(WorkspaceEditor.done.last), isRedo: false))
+		XCTAssertEqual(kept.changes(of: folder).first?.isUndone, true)
+		XCTAssertNil(WorkspaceEditor.revert(try XCTUnwrap(WorkspaceEditor.undone.last), isRedo: true))
+		XCTAssertEqual([read("a.php"), read("d.php"), read("b.php"), read("c.php")], [nil, "detail\n", "detail\n", "detail\n"])
+	}
+
+	func testTreeOfChangedFiles() {
+		func file(_ path: String, movedTo: String? = nil, isUndone: Bool = false) -> ChangeHistory.File {
+			.init(origin: path, path: path, movedTo: movedTo, edits: [], before: "", after: "", isUndone: isUndone)
+		}
+		let roots = ChangedFilesTree.nodes([file("/p/b.php"), file("/p/app/x/B.php"), file("/p/app/a.latte", movedTo: "/p/app/x/a.latte", isUndone: true), file("/other/c.php")], root: "/p")
+		XCTAssertEqual(roots.map(\.path), ["app", "other", "b.php"])
+		XCTAssertEqual(roots[0].children[0].children.map(\.path), ["app/x/a.latte", "app/x/B.php"])
+		XCTAssertEqual(roots[0].files.map(\.origin), ["/p/app/a.latte", "/p/app/x/B.php"])
+		XCTAssertEqual(ChangedFilesTree.actions(for: roots[0].files, named: "app") { _, _ in }.count, 2)
+		XCTAssertEqual(ChangedFilesTree.actions(for: roots[2].files, named: "b.php") { _, _ in }.count, 1)
 	}
 
 	/// The second file cannot be written, so the first one gets its text back.

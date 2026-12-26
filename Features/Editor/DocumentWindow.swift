@@ -258,9 +258,24 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSMenuItemValidation {
 
 	/// File › Local History…: saved versions of the focused file.
 	@objc func showLocalHistory(_ sender: Any?) {
-		if let historyWindow, historyWindow.document === document { return historyWindow.window.makeKeyAndOrderFront(nil) }
+		guard let url = document.url else { return NSSound.beep() }
+		showHistory(of: url) { [document, project] in LocalHistoryWindow(document: document, project: project) }
+	}
+
+	/// File › Local History of Project…: the changes of several files.
+	@objc func showProjectHistory(_ sender: Any?) {
+		if let folder = project?.url { showHistory(ofFolder: folder) }
+	}
+
+	/// The changes of several files that concern the folder.
+	func showHistory(ofFolder folder: URL) {
+		showHistory(of: folder) { [project] in LocalHistoryWindow(folder: folder, project: project) }
+	}
+
+	private func showHistory(of place: URL, _ make: () -> LocalHistoryWindow?) {
+		if let historyWindow, historyWindow.place.stablePath == place.stablePath { return historyWindow.window.makeKeyAndOrderFront(nil) }
 		historyWindow?.window.close()
-		let history = LocalHistoryWindow(document: document, project: project)
+		guard let history = make() else { return }
 		history.onClose = { [weak self] in self?.historyWindow = nil }
 		historyWindow = history
 	}

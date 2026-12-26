@@ -594,6 +594,7 @@
 		},
 		"prompt": "Wpisz, aby przeszukać projekt. Pliki ignorowane przez Git są pomijane.",
 		"replaceConfirmation": "Zamienić {matches} na „{replacement}”?",
+		"replacement": "Zamień „{old}” na „{new}”",
 		"scopeFolder": "Folder: {folder}",
 		"scopeOpenFiles": "Otwarte pliki",
 		"scopeProject": "Cały projekt",
@@ -773,8 +774,10 @@
 		"stoppedAfterCrashes": "Zatrzymano po powtarzających się awariach. Kliknij Uruchom ponownie, aby spróbować jeszcze raz."
 	},
 	"localHistory": {
+		"changedFiles": "Zmienione pliki",
 		"changesOfProject": "Zmiany w wielu plikach",
 		"empty": "Brak zapisanych wersji. Kopia pliku jest zachowywana przy każdym zapisie przez 14 dni.",
+		"emptyFolder": "Nie ma jeszcze zmian w wielu plikach. Zmiany nazw, przeniesienia i zamiany są tu przechowywane przez 14 dni.",
 		"fileCount": {
 			"one": "{count} plik",
 			"few": "{count} pliki",
@@ -786,13 +789,17 @@
 		"nameVersionDetail": "Nazwana wersja jest przechowywana na stałe. Pusta nazwa ją usuwa.",
 		"nameVersionPrompt": "Nazwij tę wersję",
 		"noDeletedFiles": "Żaden usunięty plik tego projektu nie ma zapisanej wersji (przechowywane 14 dni).",
+		"ofProject": "Historia lokalna projektu",
+		"partlyUndone": "częściowo cofnięto",
 		"redoChange": "Ponów zmiany",
+		"redoPart": "Ponów: {name}",
 		"restore": "Przywróć",
 		"restoreDeletedFiles": "Przywróć usunięte pliki",
 		"restoreThisVersion": "Przywróć tę wersję",
 		"savedVersions": "Zapisane wersje",
 		"sideBySide": "Obok siebie",
 		"undoChange": "Cofnij wszystkie zmiany",
+		"undoPart": "Cofnij: {name}",
 		"undone": "cofnięto"
 	},
 	"menu": {

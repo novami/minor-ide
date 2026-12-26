@@ -3,7 +3,9 @@ import MinorUI
 
 /// File › Local History…: versions kept when the file was saved, each compared with the
 /// editor's text. Restore puts the chosen version into the editor as one undoable step.
-/// Above them are the changes of several files of the project, as renames, which are taken back as a whole.
+/// Above them are the changes of several files it took part in, as renames and replacements in files. The files of a
+/// change are between the list and the comparison, where a whole change, a folder or a file is taken back.
+/// For a folder there are only those changes, of everything in it.
 @MainActor
 final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 	private enum Row {
@@ -12,8 +14,12 @@ final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 		case version(LocalHistory.Version)
 	}
 
-	let document: FileDocument
+	/// The file or folder it is about.
+	let place: URL
+	private let document: FileDocument?
 	private let project: Project?
+	private let tree = ChangedFilesTree()
+	private var root: String { project?.url.stablePath ?? place.deletingLastPathComponent().stablePath }
 	private var rows: [Row] = []
 	private lazy var buttons = [
 		button(Strings.localHistory.nameVersion.withEllipsis, #selector(nameVersion(_:))),
@@ -32,23 +38,35 @@ final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 		return f
 	}()
 
-	init(document: FileDocument, project: Project? = nil) {
-		self.document = document
-		self.project = project
-		super.init(title: document.url?.lastPathComponent ?? "", subtitle: Strings.menu.localHistory,
-		           label: Strings.localHistory.savedVersions, empty: Strings.localHistory.empty, listWidth: 220)
-		layOut(bottom: NSStackView(views: [revertButton] + buttons), divider: 270)
+	convenience init?(document: FileDocument, project: Project?) {
+		guard let url = document.url else { return nil }
+		self.init(place: url, document: document, project: project)
+	}
+
+	/// The history of a folder.
+	convenience init(folder: URL, project: Project?) { self.init(place: folder, document: nil, project: project) }
+
+	private init(place: URL, document: FileDocument?, project: Project?) {
+		(self.place, self.document, self.project) = (place, document, project)
+		super.init(title: place.lastPathComponent, subtitle: Strings.menu.localHistory, label: Strings.localHistory.savedVersions,
+		           empty: document == nil ? Strings.localHistory.emptyFolder : Strings.localHistory.empty, listWidth: 280)
+		tree.widthAnchor.constraint(greaterThanOrEqualToConstant: 230).isActive = true
+		layOut(middle: tree, bottom: NSStackView(views: [revertButton] + buttons), divider: 280)
+		window.setContentSize(NSSize(width: 1180, height: 640))
+		window.center()
 		let menu = NSMenu()
 		menu.delegate = self
 		menu.autoenablesItems = false
 		table.menu = menu
+		tree.onSelect = { [weak self] in self?.showChange() }
+		tree.onRevert = { [weak self] in self?.revert($0, isRedo: $1) }
+		tree.onOpen = { url in (NSApp.delegate as? AppDelegate)?.open(url) }
 		reload()
 		show()
 	}
 
 	private func reload(selecting id: UUID? = nil) {
-		let changes = project.flatMap { project in FileDocument.history.map { ChangeHistory($0).changes(under: project.url) } } ?? []
-		let versions = document.versions
+		let changes = FileDocument.history.map { ChangeHistory($0).changes(of: place) } ?? [], versions = document?.versions ?? []
 		rows = changes.isEmpty ? [] : [.title(Strings.localHistory.changesOfProject)] + changes.map(Row.change)
 		if !versions.isEmpty { rows += (changes.isEmpty ? [] : [.title(Strings.localHistory.savedVersions)]) + versions.map(Row.version) }
 		table.reloadData()
@@ -75,19 +93,22 @@ final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 
 	/// The name of the file, and how the selected version and the editor's text are called in a comparison.
 	private func labels(of version: LocalHistory.Version) -> (name: String, old: String, new: String) {
-		let name = document.url?.lastPathComponent ?? ""
+		let name = place.lastPathComponent
 		return (name, "\(name) (\(Self.relativeDateFormat.string(from: version.date)))", Strings.common.inEditor(name: name))
 	}
 
 	override func showSelected() {
 		let change = change(at: table.selectedRow)
-		buttons.forEach { ($0.isEnabled, $0.isHidden) = (selected != nil, change != nil) }
+		buttons.forEach { ($0.isEnabled, $0.isHidden) = (selected != nil, change != nil || document == nil) }
 		revertButton.isHidden = change == nil
+		tree.isHidden = change == nil
 		if let change {
-			revertButton.title = title(of: change)
-			return show(change)
+			// Asked from a folder or file, that is what is meant first.
+			let path = place.stablePath.hasPrefix(root + "/") ? String(place.stablePath.dropFirst(root.count + 1)) : nil
+			tree.show(change.files, root: root, selecting: tree.selected?.path ?? path)
+			return showChange()
 		}
-		guard let version = selected, let old = document.text(of: version) else { return clearDetail() }
+		guard let document, let version = selected, let old = document.text(of: version) else { return clearDetail() }
 		let labels = labels(of: version)
 		detail.textStorage?.setAttributedString(CompareWindow.diff(
 			old: old, new: document.text.rope.string, oldLabel: labels.old, newLabel: labels.new))
@@ -96,44 +117,54 @@ final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 
 	// MARK: Changes of several files
 
-	private func title(of change: ChangeHistory.Change) -> String { change.isUndone ? Strings.localHistory.redoChange : Strings.localHistory.undoChange }
+	/// What is selected in the tree, or all of the change.
+	private var chosen: (files: [ChangeHistory.File], name: String?)? {
+		guard let change = change(at: table.selectedRow) else { return nil }
+		return tree.selected.map { ($0.files, $0.name) } ?? (change.files, nil)
+	}
 
-	/// Every file of the change with what was different, a taken back one as it would be made again.
-	private func show(_ change: ChangeHistory.Change) {
+	/// The files with what was different, one that was taken back as it would be made again.
+	private func showChange() {
+		guard let (files, name) = chosen else { return }
+		revertButton.title = ChangedFilesTree.title(isRedo: files.allSatisfy(\.isUndone), name)
 		let text = NSMutableAttributedString()
-		for file in change.files.prefix(Self.maxFiles) {
-			let url = URL(fileURLWithPath: file.path), moved = change.moves.first { $0.from == file.path }?.to
-			let old = NavigationController.path(url, root: project?.url), new = moved.map { NavigationController.path(URL(fileURLWithPath: $0), root: project?.url) } ?? old
+		func shown(_ path: String) -> String { path.hasPrefix(root + "/") ? String(path.dropFirst(root.count + 1)) : path }
+		for file in files.prefix(Self.maxFiles) {
 			if text.length > 0 { text.append(NSAttributedString(string: "\n")) }
-			text.append(change.isUndone ? CompareWindow.diff(old: file.after, new: file.before, oldLabel: new, newLabel: old)
-				: CompareWindow.diff(old: file.before, new: file.after, oldLabel: old, newLabel: new))
+			text.append(file.isUndone ? CompareWindow.diff(old: file.after, new: file.before, oldLabel: shown(file.current), newLabel: shown(file.path))
+				: CompareWindow.diff(old: file.before, new: file.after, oldLabel: shown(file.path), newLabel: shown(file.current)))
 		}
 		detail.textStorage?.setAttributedString(text)
 		detail.scrollToBeginningOfDocument(nil)
 	}
 
-	@objc private func revertSelected(_ sender: Any?) { change(at: table.selectedRow).map(revert) }
+	@objc private func revertSelected(_ sender: Any?) {
+		guard let files = chosen?.files else { return }
+		let isRedo = files.allSatisfy(\.isUndone)
+		revert(files.filter { $0.isUndone == isRedo }, isRedo: isRedo)
+	}
 
-	@objc private func revertClicked(_ sender: NSMenuItem) { change(at: sender.tag).map(revert) }
-
-	private func revert(_ change: ChangeHistory.Change) {
-		if let problem = WorkspaceEditor.revert(WorkspaceChange(change), isRedo: change.isUndone) { WorkspaceEditor.report(problem, in: window) }
+	private func revert(_ files: [ChangeHistory.File], isRedo: Bool) {
+		guard let change = change(at: table.selectedRow) else { return }
+		let part = WorkspaceChange(id: change.id, date: change.date, title: change.title, files: files.map(WorkspaceChange.File.init))
+		if let problem = WorkspaceEditor.revert(part, isRedo: isRedo) { WorkspaceEditor.report(problem, in: window) }
 		reload(selecting: change.id)
 	}
 
 	func menuNeedsUpdate(_ menu: NSMenu) {
 		menu.removeAllItems()
-		guard let change = change(at: table.clickedRow) else { return }
-		let item = NSMenuItem(title: title(of: change), action: #selector(revertClicked(_:)), keyEquivalent: "")
-		item.target = self
-		item.tag = table.clickedRow
-		menu.addItem(item)
+		let row = table.clickedRow
+		guard let change = change(at: row) else { return }
+		for item in ChangedFilesTree.actions(for: change.files, named: nil, run: { [weak self] files, isRedo in
+			self?.table.selectRowIndexes([row], byExtendingSelection: false)
+			self?.revert(files, isRedo: isRedo)
+		}) { menu.addItem(item) }
 	}
 
 	// MARK: Versions
 
 	@objc private func sideBySide(_ sender: Any?) {
-		guard let version = selected, let old = document.text(of: version) else { return }
+		guard let document, let version = selected, let old = document.text(of: version) else { return }
 		let labels = labels(of: version)
 		compareWindow?.window.close()
 		compareWindow = CompareWindow(title: labels.name, old: old, new: document.text.rope.string,
@@ -160,7 +191,7 @@ final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 	}
 
 	@objc private func restore(_ sender: Any?) {
-		guard let version = selected else { return }
+		guard let document, let version = selected else { return }
 		document.restore(version)
 		showSelected() // now identical to the editor
 	}
@@ -190,9 +221,8 @@ final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 			field.lineBreakMode = .byTruncatingMiddle
 			return Self.cell(NSStackView(views: [field]), textField: field)
 		case .change(let change):
-			let count = Set(change.files.map(\.path) + change.moves.map(\.from)).count
-			var info = Self.relativeDateFormat.string(from: change.date) + " · " + Strings.localHistory.fileCount(count: count)
-			if change.isUndone { info += " · " + Strings.localHistory.undone }
+			var info = Self.relativeDateFormat.string(from: change.date) + " · " + Strings.localHistory.fileCount(count: change.files.count)
+			if change.files.contains(where: \.isUndone) { info += " · " + (change.isUndone ? Strings.localHistory.undone : Strings.localHistory.partlyUndone) }
 			return Self.cell(change.title, info)
 		case .version(let version):
 			return Self.cell(Self.relativeDateFormat.string(from: version.date),

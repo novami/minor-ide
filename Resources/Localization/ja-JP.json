@@ -525,6 +525,7 @@
 		},
 		"prompt": "入力してプロジェクトを検索します。Gitで無視されるファイルはスキップされます。",
 		"replaceConfirmation": "{matches}を「{replacement}」に置換しますか？",
+		"replacement": "「{old}」を「{new}」に置換",
 		"scopeFolder": "フォルダ: {folder}",
 		"scopeOpenFiles": "開いているファイル",
 		"scopeProject": "プロジェクト全体",
@@ -698,8 +699,10 @@
 		"stoppedAfterCrashes": "クラッシュが繰り返されたため停止しました。再試行するには「再起動」をクリックしてください。"
 	},
 	"localHistory": {
+		"changedFiles": "変更されたファイル",
 		"changesOfProject": "複数ファイルの変更",
 		"empty": "保存されたバージョンはまだありません。ファイルを保存するたびにコピーが14日間保持されます。",
+		"emptyFolder": "複数ファイルの変更はまだありません。名前の変更、移動、置換は14日間ここに保存されます。",
 		"fileCount": {
 			"other": "{count} 個のファイル"
 		},
@@ -708,13 +711,17 @@
 		"nameVersionDetail": "名前を付けた版は削除されずに残ります。名前を空にすると解除されます。",
 		"nameVersionPrompt": "この版に名前を付ける",
 		"noDeletedFiles": "このプロジェクトの削除済みファイルに保存された版はありません(14日間保持)。",
+		"ofProject": "プロジェクトのローカル履歴",
+		"partlyUndone": "一部取り消し済み",
 		"redoChange": "変更をやり直す",
+		"redoPart": "やり直す：{name}",
 		"restore": "復元",
 		"restoreDeletedFiles": "削除したファイルを復元",
 		"restoreThisVersion": "このバージョンを復元",
 		"savedVersions": "保存済みバージョン",
 		"sideBySide": "並べて表示",
 		"undoChange": "すべての変更を取り消す",
+		"undoPart": "取り消す：{name}",
 		"undone": "取り消し済み"
 	},
 	"menu": {

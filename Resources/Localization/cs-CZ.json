@@ -594,6 +594,7 @@
 		},
 		"prompt": "Pište pro hledání v projektu. Soubory ignorované Gitem se přeskočí.",
 		"replaceConfirmation": "Nahradit {matches} textem „{replacement}“?",
+		"replacement": "Nahradit „{old}“ za „{new}“",
 		"scopeFolder": "Složka: {folder}",
 		"scopeOpenFiles": "Otevřené soubory",
 		"scopeProject": "Celý projekt",
@@ -773,8 +774,10 @@
 		"stoppedAfterCrashes": "Zastaveno po opakovaných pádech. Zkuste to znovu tlačítkem Restartovat."
 	},
 	"localHistory": {
+		"changedFiles": "Změněné soubory",
 		"changesOfProject": "Změny ve více souborech",
 		"empty": "Zatím žádné uložené verze. Při každém uložení se kopie souboru uchová na 14 dní.",
+		"emptyFolder": "Zatím žádné hromadné změny. Přejmenování, přesuny a nahrazení ve více souborech se tu uchovají na 14 dní.",
 		"fileCount": {
 			"few": "{count} soubory",
 			"many": "{count} souboru",
@@ -786,13 +789,17 @@
 		"nameVersionDetail": "Pojmenovaná verze se uchová natrvalo. Prázdný název ji zruší.",
 		"nameVersionPrompt": "Pojmenujte tuto verzi",
 		"noDeletedFiles": "Žádný smazaný soubor tohoto projektu nemá uloženou verzi (drží se 14 dní).",
+		"ofProject": "Místní historie projektu",
+		"partlyUndone": "zčásti vráceno",
 		"redoChange": "Provést změny znovu",
+		"redoPart": "Provést znovu: {name}",
 		"restore": "Obnovit",
 		"restoreDeletedFiles": "Obnovit smazané soubory",
 		"restoreThisVersion": "Obnovit tuto verzi",
 		"savedVersions": "Uložené verze",
 		"sideBySide": "Vedle sebe",
 		"undoChange": "Vrátit všechny změny",
+		"undoPart": "Vrátit: {name}",
 		"undone": "vráceno"
 	},
 	"menu": {

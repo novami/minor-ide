@@ -17,18 +17,21 @@ nonisolated public struct ChangeHistory: Sendable {
 		let text: String
 	}
 
+	/// What to do with one file to get from the text before to the one after. For one taken back that is the way to make it again.
 	public struct File: Codable, Sendable {
-		/// Before the files were renamed.
+		/// Its path when the change was made first, which stays.
+		public let origin: String
 		public let path: String
-		/// What was replaced, in bytes of the text before.
+		/// Its new name, when it gets one.
+		public let movedTo: String?
+		/// What is replaced, in bytes of the text before.
 		let edits: [Edit]
 		public let before: String
 		public let after: String
-	}
+		public let isUndone: Bool
 
-	public struct Move: Codable, Sendable {
-		public let from: String
-		public let to: String
+		/// Where the file is now.
+		public var current: String { movedTo ?? path }
 	}
 
 	public struct Change: Codable, Sendable, Identifiable {
@@ -36,11 +39,14 @@ nonisolated public struct ChangeHistory: Sendable {
 		/// `Rename “show”`
 		public let title: String
 		public let date: Date
-		public var isUndone: Bool
 		public var files: [File]
-		public var moves: [Move]
 
-		func isInside(_ folder: String) -> Bool { (files.map(\.path) + moves.map(\.from)).contains { $0.hasPrefix(folder + "/") } }
+		public var isUndone: Bool { files.allSatisfy(\.isUndone) }
+
+		/// Whether it concerns the file or something in the folder.
+		func concerns(_ path: String) -> Bool {
+			files.contains { file in [file.origin, file.path, file.current].contains { $0 == path || $0.hasPrefix(path + "/") } }
+		}
 	}
 
 	static let maxChanges = 50
@@ -68,10 +74,12 @@ nonisolated public struct ChangeHistory: Sendable {
 
 	public func remove(_ id: UUID) { try? FileManager.default.removeItem(at: url(id)) }
 
-	/// Those that concern files of the folder, newest first.
-	public func changes(under root: URL) -> [Change] {
-		let path = root.stablePath
-		return files().compactMap(read).filter { $0.isInside(path) }.sorted { $0.date > $1.date }
+	public func change(_ id: UUID) -> Change? { read(url(id)) }
+
+	/// Those that concern the file or folder, newest first.
+	public func changes(of place: URL) -> [Change] {
+		let path = place.stablePath
+		return files().compactMap(read).filter { $0.concerns(path) }.sorted { $0.date > $1.date }
 	}
 
 	private func files() -> [URL] {

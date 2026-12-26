@@ -548,6 +548,7 @@
 		},
 		"prompt": "Escribe para buscar en el proyecto. Se omiten los archivos ignorados por Git.",
 		"replaceConfirmation": "¿Reemplazar {matches} por “{replacement}”?",
+		"replacement": "Reemplazar «{old}» por «{new}»",
 		"scopeFolder": "Carpeta: {folder}",
 		"scopeOpenFiles": "Archivos abiertos",
 		"scopeProject": "Todo el proyecto",
@@ -723,8 +724,10 @@
 		"stoppedAfterCrashes": "Detenido tras fallos repetidos. Haz clic en Reiniciar para volver a intentarlo."
 	},
 	"localHistory": {
+		"changedFiles": "Archivos modificados",
 		"changesOfProject": "Cambios en varios archivos",
 		"empty": "Aún no hay versiones guardadas. Se conserva una copia del archivo cada vez que lo guardas, durante 14 días.",
+		"emptyFolder": "Aún no hay cambios en varios archivos. Los cambios de nombre, movimientos y reemplazos se conservan aquí 14 días.",
 		"fileCount": {
 			"one": "{count} archivo",
 			"other": "{count} archivos"
@@ -734,13 +737,17 @@
 		"nameVersionDetail": "Una versión con nombre se conserva para siempre. Un nombre vacío la quita.",
 		"nameVersionPrompt": "Nombra esta versión",
 		"noDeletedFiles": "Ningún archivo eliminado de este proyecto tiene una versión guardada (se conservan 14 días).",
+		"ofProject": "Historial local del proyecto",
+		"partlyUndone": "deshecho en parte",
 		"redoChange": "Rehacer los cambios",
+		"redoPart": "Rehacer: {name}",
 		"restore": "Restaurar",
 		"restoreDeletedFiles": "Restaurar archivos eliminados",
 		"restoreThisVersion": "Restaurar esta versión",
 		"savedVersions": "Versiones guardadas",
 		"sideBySide": "Lado a lado",
 		"undoChange": "Deshacer todos los cambios",
+		"undoPart": "Deshacer: {name}",
 		"undone": "deshecho"
 	},
 	"menu": {

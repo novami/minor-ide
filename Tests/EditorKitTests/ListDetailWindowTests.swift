@@ -10,6 +10,7 @@ final class ListDetailWindowTests: XCTestCase {
 		XCTAssertTrue(GitHistoryWindow.instancesRespond(to: #selector(NSTableViewDelegate.tableView(_:didAdd:forRow:))))
 		XCTAssertTrue(LocalHistoryWindow.instancesRespond(to: #selector(NSTableViewDelegate.tableView(_:heightOfRow:))))
 		XCTAssertTrue(LocalHistoryWindow.instancesRespond(to: #selector(NSTableViewDelegate.tableView(_:shouldSelectRow:))))
+		XCTAssertTrue(ChangedFilesTree.instancesRespond(to: #selector(NSOutlineViewDelegate.outlineViewSelectionDidChange(_:))))
 		XCTAssertTrue(FindInFiles.instancesRespond(to: #selector(NSControlTextEditingDelegate.controlTextDidChange(_:))))
 		XCTAssertTrue(RebaseWindow.instancesRespond(to: #selector(NSTextDelegate.textDidChange(_:))))
 	}

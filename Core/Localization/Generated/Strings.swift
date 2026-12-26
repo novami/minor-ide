@@ -604,6 +604,7 @@ nonisolated extension L10n {
 			},
 			"prompt": "Type to search the project. Files ignored by Git are skipped.",
 			"replaceConfirmation": "Replace {matches} with “{replacement}”?",
+			"replacement": "Replace “{old}” with “{new}”",
 			"scopeFolder": "Folder: {folder}",
 			"scopeOpenFiles": "Open Files",
 			"scopeProject": "Whole Project",
@@ -811,8 +812,10 @@ nonisolated extension L10n {
 			"unterminatedTag": "The tag is not closed."
 		},
 		"localHistory": {
+			"changedFiles": "Changed Files",
 			"changesOfProject": "Changes of Several Files",
 			"empty": "No saved versions yet. A copy of the file is kept each time you save it, for 14 days.",
+			"emptyFolder": "No changes of several files yet. Renames, moves and replacements in several files are kept here for 14 days.",
 			"fileCount": {
 				"one": "{count} file",
 				"other": "{count} files"
@@ -822,13 +825,17 @@ nonisolated extension L10n {
 			"nameVersionDetail": "A named version is kept for good. Leave the name empty to remove it.",
 			"nameVersionPrompt": "Name this version",
 			"noDeletedFiles": "No deleted files of this project have a saved version (kept for 14 days).",
+			"ofProject": "Local History of Project",
+			"partlyUndone": "partly undone",
 			"redoChange": "Redo the Changes",
+			"redoPart": "Redo: {name}",
 			"restore": "Restore",
 			"restoreDeletedFiles": "Restore Deleted Files",
 			"restoreThisVersion": "Restore This Version",
 			"savedVersions": "Saved Versions",
 			"sideBySide": "Side by Side",
 			"undoChange": "Undo All Changes",
+			"undoPart": "Undo: {name}",
 			"undone": "undone"
 		},
 		"menu": {
@@ -2302,6 +2309,7 @@ nonisolated public enum Strings {
 		public static func previewMore(count: Int) -> String { L10n.string("findInFiles.previewMore", count: count) }
 		public static var prompt: String { L10n.string("findInFiles.prompt") }
 		public static func replaceConfirmation(matches: some CustomStringConvertible, replacement: some CustomStringConvertible) -> String { L10n.string("findInFiles.replaceConfirmation", ["matches": .text(String(describing: matches)), "replacement": .text(String(describing: replacement))]) }
+		public static func replacement(old: some CustomStringConvertible, new: some CustomStringConvertible) -> String { L10n.string("findInFiles.replacement", ["old": .text(String(describing: old)), "new": .text(String(describing: new))]) }
 		public static func scopeFolder(folder: some CustomStringConvertible) -> String { L10n.string("findInFiles.scopeFolder", ["folder": .text(String(describing: folder))]) }
 		public static var scopeOpenFiles: String { L10n.string("findInFiles.scopeOpenFiles") }
 		public static var scopeProject: String { L10n.string("findInFiles.scopeProject") }
@@ -2511,21 +2519,27 @@ nonisolated public enum Strings {
 		public static var unterminatedTag: String { L10n.string("latteSyntax.unterminatedTag") }
 	}
 	nonisolated public enum localHistory {
+		public static var changedFiles: String { L10n.string("localHistory.changedFiles") }
 		public static var changesOfProject: String { L10n.string("localHistory.changesOfProject") }
 		public static var empty: String { L10n.string("localHistory.empty") }
+		public static var emptyFolder: String { L10n.string("localHistory.emptyFolder") }
 		public static func fileCount(count: Int) -> String { L10n.string("localHistory.fileCount", count: count) }
 		public static var lastSaved: String { L10n.string("localHistory.lastSaved") }
 		public static var nameVersion: String { L10n.string("localHistory.nameVersion") }
 		public static var nameVersionDetail: String { L10n.string("localHistory.nameVersionDetail") }
 		public static var nameVersionPrompt: String { L10n.string("localHistory.nameVersionPrompt") }
 		public static var noDeletedFiles: String { L10n.string("localHistory.noDeletedFiles") }
+		public static var ofProject: String { L10n.string("localHistory.ofProject") }
+		public static var partlyUndone: String { L10n.string("localHistory.partlyUndone") }
 		public static var redoChange: String { L10n.string("localHistory.redoChange") }
+		public static func redoPart(name: some CustomStringConvertible) -> String { L10n.string("localHistory.redoPart", ["name": .text(String(describing: name))]) }
 		public static var restore: String { L10n.string("localHistory.restore") }
 		public static var restoreDeletedFiles: String { L10n.string("localHistory.restoreDeletedFiles") }
 		public static var restoreThisVersion: String { L10n.string("localHistory.restoreThisVersion") }
 		public static var savedVersions: String { L10n.string("localHistory.savedVersions") }
 		public static var sideBySide: String { L10n.string("localHistory.sideBySide") }
 		public static var undoChange: String { L10n.string("localHistory.undoChange") }
+		public static func undoPart(name: some CustomStringConvertible) -> String { L10n.string("localHistory.undoPart", ["name": .text(String(describing: name))]) }
 		public static var undone: String { L10n.string("localHistory.undone") }
 	}
 	nonisolated public enum menu {
