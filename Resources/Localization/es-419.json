@@ -726,8 +726,8 @@
 	"localHistory": {
 		"changedFiles": "Archivos modificados",
 		"changesOfProject": "Cambios en varios archivos",
-		"empty": "Aún no hay versiones guardadas. Se conserva una copia del archivo cada vez que lo guardas, durante 14 días.",
-		"emptyFolder": "Aún no hay cambios en varios archivos. Los cambios de nombre, movimientos y reemplazos se conservan aquí 14 días.",
+		"empty": "Aún no hay versiones guardadas. Se conserva una copia del archivo cada vez que lo guardas.",
+		"emptyFolder": "Aún no hay cambios en varios archivos. Los cambios de nombre, movimientos y reemplazos se conservan aquí.",
 		"fileCount": {
 			"one": "{count} archivo",
 			"other": "{count} archivos"
@@ -736,7 +736,7 @@
 		"nameVersion": "Nombrar versión",
 		"nameVersionDetail": "Una versión con nombre se conserva para siempre. Un nombre vacío la quita.",
 		"nameVersionPrompt": "Nombra esta versión",
-		"noDeletedFiles": "Ningún archivo eliminado de este proyecto tiene una versión guardada (se conservan 14 días).",
+		"noDeletedFiles": "Ningún archivo eliminado de este proyecto tiene una versión guardada.",
 		"ofProject": "Historial local del proyecto",
 		"partlyUndone": "deshecho en parte",
 		"redoChange": "Rehacer los cambios",
@@ -1290,7 +1290,8 @@
 		"formatting": "Formato",
 		"general": "General",
 		"historyLimit": "Historial local como máximo",
-		"historyLimitInfo": "Al superarlo se eliminan las versiones y los cambios más antiguos, y los nuevos se siguen guardando. Las versiones con nombre se quedan siempre. El tamaño se comprueba al iniciar y luego cada hora.",
+		"historyLimitInfo": "Nada se elimina por antigüedad ni por cantidad. Solo al superar este tamaño se eliminan las versiones y los cambios más antiguos, y los nuevos se siguen guardando. Las versiones con nombre se quedan siempre. Se comprueba al iniciar y luego cada hora.",
+		"historySize": "Historial local ocupa ahora",
 		"indentSize": "Tamaño de sangría",
 		"indentWith": "Sangrar con",
 		"invalidSettingsFile": "settings.json no es un JSON válido. Corrígelo en el editor. Hasta entonces no se pueden cambiar aquí estos ajustes.",

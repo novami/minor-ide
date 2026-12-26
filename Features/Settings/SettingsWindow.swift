@@ -15,6 +15,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 		if ToolsModel.shared.checks.isEmpty { ToolsModel.shared.refresh() }
 		if window == nil { window = makeWindow() }
 		window?.makeKeyAndOrderFront(nil)
+		store.measureHistory()
 	}
 
 	private func makeWindow() -> NSWindow {
@@ -60,7 +61,10 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 #endif
 
 	/// The file may have been edited by hand meanwhile.
-	func windowDidBecomeKey(_ notification: Notification) { store.load() }
+	func windowDidBecomeKey(_ notification: Notification) {
+		store.load()
+		store.measureHistory()
+	}
 }
 
 /// The window title follows the selected tab (HIG).
@@ -80,6 +84,9 @@ final class SettingsStore {
 	/// Section shown in Formatting: "*" or a language id. (A store property, not @State:
 	/// SwiftUI's macros are not available with the Command Line Tools.)
 	var section = "*"
+	/// Bytes Local History takes now, nil until they are counted.
+	private(set) var historySize: Int?
+	private var isMeasuring = false
 	private let url: URL
 
 	init(url: URL = SettingsFile.userURL) { self.url = url }
@@ -95,6 +102,15 @@ final class SettingsStore {
 			unreadable = false
 		} else {
 			unreadable = true
+		}
+	}
+
+	func measureHistory() {
+		guard !isMeasuring else { return }
+		isMeasuring = true
+		Task {
+			historySize = await Task.detached(priority: .userInitiated) { LocalHistory().size() }.value
+			isMeasuring = false
 		}
 	}
 
@@ -136,8 +152,8 @@ struct GeneralSettingsView: View {
 	}
 
 	/// `1 GB`, in the language of the application.
-	private static func size(_ megabytes: Int) -> String {
-		(Int64(megabytes) << 20).formatted(.byteCount(style: .memory).locale(L10n.current.locale))
+	private static func size(_ bytes: Int) -> String {
+		Int64(bytes).formatted(.byteCount(style: .memory).locale(L10n.current.locale))
 	}
 
 	/// Open editors change at once. The file watcher would follow a moment later.
@@ -198,8 +214,9 @@ struct GeneralSettingsView: View {
 				Picker(Strings.settings.historyLimit, selection: Binding(
 					get: { store.file.localHistoryLimit ?? LocalHistory.defaultLimit },
 					set: { store.set(nil, "local_history_limit", $0 == LocalHistory.defaultLimit ? nil : .number(Double($0))) })) {
-					ForEach(historyLimits, id: \.self) { Text(Self.size($0)).tag($0) }
+					ForEach(historyLimits, id: \.self) { Text(Self.size($0 << 20)).tag($0) }
 				}
+				LabeledContent(Strings.settings.historySize, value: store.historySize.map(Self.size) ?? "…")
 				Text(Strings.settings.historyLimitInfo)
 					.font(.callout).foregroundStyle(.secondary)
 			}

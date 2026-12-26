@@ -80,7 +80,7 @@ final class WorkspaceEditorTests: XCTestCase {
 		try write("a.php", "show ž\n")
 		try write("b.php", "show\n")
 		XCTAssertNil(WorkspaceEditor.apply(rename(["a.php", "b.php"], "show", "detail", move: ("a.php", "c.php")), encoding: .utf16, title: "Rename “show”"))
-		let kept = ChangeHistory(history), saved = try XCTUnwrap(kept.changes(of: folder).first)
+		let kept = ChangeHistory(history), saved = try XCTUnwrap(newest(kept))
 		XCTAssertEqual([saved.title, saved.files.last?.before, saved.files.last?.after], ["Rename “show”", "show\n", "detail\n"])
 		XCTAssertEqual(kept.changes(of: folder.appendingPathComponent("other")).count, 0)
 		let attributes = try FileManager.default.attributesOfItem(atPath: kept.folder.appendingPathComponent(saved.id.uuidString + ".json").path)
@@ -88,14 +88,15 @@ final class WorkspaceEditorTests: XCTestCase {
 
 		XCTAssertNil(WorkspaceEditor.revert(change(saved), isRedo: false))
 		XCTAssertEqual([read("a.php"), read("b.php"), read("c.php")], ["show ž\n", "show\n", nil])
-		let undone = try XCTUnwrap(kept.changes(of: folder).first)
-		XCTAssertTrue(undone.isUndone && undone.id == saved.id)
+		let undone = try XCTUnwrap(newest(kept))
+		XCTAssertEqual(undone.id, saved.id)
+		XCTAssertEqual(kept.changes(of: folder).map(\.isUndone), [true])
 		XCTAssertNil(WorkspaceEditor.revert(change(undone), isRedo: true))
 		XCTAssertEqual([read("c.php"), read("b.php")], ["detail ž\n", "detail\n"])
 		XCTAssertEqual(kept.changes(of: folder).map(\.isUndone), [false])
-		kept.prune(now: Date().addingTimeInterval(15 * 86_400))
-		XCTAssertEqual(kept.changes(of: folder).count, 0)
 	}
+
+	private func newest(_ kept: ChangeHistory) -> ChangeHistory.Change? { kept.changes(of: folder).first.flatMap { kept.change($0.id) } }
 
 	private func change(_ saved: ChangeHistory.Change, only names: [String]? = nil) -> WorkspaceChange {
 		WorkspaceChange(id: saved.id, date: saved.date, title: saved.title, files: saved.files.filter { file in names?.contains { file.origin.hasSuffix("/" + $0) } ?? true }.map(WorkspaceChange.File.init))
@@ -108,10 +109,10 @@ final class WorkspaceEditorTests: XCTestCase {
 		defer { FileDocument.history = before }
 		for name in ["a.php", "b.php", "c.php"] { try write(name, "show\n") }
 		XCTAssertNil(WorkspaceEditor.apply(rename(["a.php", "b.php", "c.php"], "show", "detail", move: ("a.php", "d.php")), encoding: .utf16, title: "Rename"))
-		XCTAssertNil(WorkspaceEditor.revert(change(try XCTUnwrap(kept.changes(of: folder).first), only: ["a.php"]), isRedo: false))
+		XCTAssertNil(WorkspaceEditor.revert(change(try XCTUnwrap(newest(kept)), only: ["a.php"]), isRedo: false))
 		XCTAssertEqual([read("a.php"), read("d.php"), read("b.php"), read("c.php")], ["show\n", nil, "detail\n", "detail\n"])
 		let part = try XCTUnwrap(kept.changes(of: folder.appendingPathComponent("a.php")).first)
-		XCTAssertEqual(part.files.map(\.isUndone), [true, false, false])
+		XCTAssertEqual(part.places.map(\.isUndone), [true, false, false])
 		XCTAssertFalse(part.isUndone)
 		XCTAssertEqual([WorkspaceEditor.done.last?.files.count, WorkspaceEditor.undone.last?.files.count], [2, 1])
 		// The rest by the menu, then all of it again.
@@ -133,13 +134,13 @@ final class WorkspaceEditorTests: XCTestCase {
 		XCTAssertEqual([read("new/place/a.php"), read("new/place/deep/b.php"), read("c.php"), read("old/a.php")], ["detail\n", "show\n", "detail\n", nil])
 		XCTAssertEqual(doc.url?.stablePath, folder.appendingPathComponent("new/place/deep/b.php").stablePath)
 
-		let saved = try XCTUnwrap(kept.changes(of: folder).first), root = ChangedFilesTree.nodes(saved.files, root: folder.stablePath)
+		let saved = try XCTUnwrap(newest(kept)), root = ChangedFilesTree.nodes(saved.files, root: folder.stablePath)
 		XCTAssertEqual(root.map(\.path), ["new", "c.php"])
 		XCTAssertEqual([root[0].files.count, saved.whole(root[0].files).count, saved.whole(root[1].files).count], [2, 3, 1])
 		XCTAssertNil(WorkspaceEditor.revert(change(saved), isRedo: false))
 		XCTAssertEqual([read("old/a.php"), read("old/deep/b.php"), read("c.php"), read("new")], ["show\n", "show\n", "show\n", nil])
 		XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("new").path))
-		XCTAssertNil(WorkspaceEditor.revert(change(try XCTUnwrap(kept.changes(of: folder).first)), isRedo: true))
+		XCTAssertNil(WorkspaceEditor.revert(change(try XCTUnwrap(newest(kept))), isRedo: true))
 		XCTAssertEqual([read("new/place/a.php"), read("c.php"), editor.rope.string], ["detail\n", "detail\n", "show\n"])
 	}
 

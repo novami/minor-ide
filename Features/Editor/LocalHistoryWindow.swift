@@ -10,7 +10,7 @@ import MinorUI
 final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 	private enum Row {
 		case title(String)
-		case change(ChangeHistory.Change)
+		case change(ChangeHistory.Summary)
 		case version(LocalHistory.Version)
 	}
 
@@ -21,6 +21,8 @@ final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 	private let tree = ChangedFilesTree()
 	private var root: String { project?.url.stablePath ?? place.deletingLastPathComponent().stablePath }
 	private var rows: [Row] = []
+	/// The one shown, with its texts.
+	private var loaded: ChangeHistory.Change?
 	private lazy var buttons = [
 		button(Strings.localHistory.nameVersion.withEllipsis, #selector(nameVersion(_:))),
 		button(Strings.localHistory.sideBySide, #selector(sideBySide(_:))),
@@ -66,6 +68,7 @@ final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 	}
 
 	private func reload(selecting id: UUID? = nil) {
+		loaded = nil
 		let changes = FileDocument.history.map { ChangeHistory($0).changes(of: place) } ?? [], versions = document?.versions ?? []
 		rows = changes.isEmpty ? [] : [.title(Strings.localHistory.changesOfProject)] + changes.map(Row.change)
 		if !versions.isEmpty { rows += (changes.isEmpty ? [] : [.title(Strings.localHistory.savedVersions)]) + versions.map(Row.version) }
@@ -88,7 +91,9 @@ final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 	}
 
 	private func change(at row: Int) -> ChangeHistory.Change? {
-		if rows.indices.contains(row), case .change(let change) = rows[row] { change } else { nil }
+		guard rows.indices.contains(row), case .change(let summary) = rows[row] else { return nil }
+		if loaded?.id != summary.id { loaded = FileDocument.history.flatMap { ChangeHistory($0).change(summary.id) } }
+		return loaded
 	}
 
 	/// The name of the file, and how the selected version and the editor's text are called in a comparison.
@@ -225,8 +230,8 @@ final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 			field.lineBreakMode = .byTruncatingMiddle
 			return Self.cell(NSStackView(views: [field]), textField: field)
 		case .change(let change):
-			var info = Self.relativeDateFormat.string(from: change.date) + " · " + Strings.localHistory.fileCount(count: change.files.count)
-			if change.files.contains(where: \.isUndone) { info += " · " + (change.isUndone ? Strings.localHistory.undone : Strings.localHistory.partlyUndone) }
+			var info = Self.relativeDateFormat.string(from: change.date) + " · " + Strings.localHistory.fileCount(count: change.places.count)
+			if change.places.contains(where: \.isUndone) { info += " · " + (change.isUndone ? Strings.localHistory.undone : Strings.localHistory.partlyUndone) }
 			return Self.cell(change.title, info)
 		case .version(let version):
 			return Self.cell(Self.relativeDateFormat.string(from: version.date),

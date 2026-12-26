@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// Copies of files taken when they are saved (File › Local History), kept outside projects
-/// for `keepDays` days (named versions for good). One folder per file path (SHA-256 of the path, the path itself in
+/// until all of them take more than the limit in Settings (named versions for good). One folder per file path (SHA-256 of the path, the path itself in
 /// `path`), one file per version named by its time in milliseconds. Only the user can read
 /// them: saved files may hold secrets.
 nonisolated public struct LocalHistory: Sendable {
@@ -14,7 +14,6 @@ nonisolated public struct LocalHistory: Sendable {
 		public let label: String?
 	}
 
-	public static let keepDays = 14
 	static let maxLabelLength = 200
 	/// Larger files are not copied (the same limit as the simplified editor mode).
 	public static let maxFileSize = 5 * 1024 * 1024
@@ -35,9 +34,9 @@ nonisolated public struct LocalHistory: Sendable {
 	/// Stores `data` as a version of `path`, unless it is too large or equals the newest one.
 	public func record(_ data: Data, for path: String, date: Date = Date()) throws {
 		guard data.count <= Self.maxFileSize else { return }
-		if let newest = versions(of: path).first, (try? Data(contentsOf: newest.url)) == data { return }
 		let fm = FileManager.default
 		let dir = folder(for: path)
+		if let newest = Self.times(in: dir).max(), (try? Data(contentsOf: dir.appendingPathComponent("\(newest).snap"))) == data { return }
 		try fm.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
 		try? fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path)
 		let pathFile = dir.appendingPathComponent("path")
@@ -50,17 +49,30 @@ nonisolated public struct LocalHistory: Sendable {
 		}
 	}
 
+	/// Times of the versions in a folder. A file may have thousands of them, so only their names are read.
+	private static func times(in dir: URL) -> [Int64] {
+		((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).compactMap { $0.hasSuffix(".snap") ? Int64($0.dropLast(5)) : nil }
+	}
+
+	public func hasVersions(of path: String) -> Bool { !Self.times(in: folder(for: path)).isEmpty }
+
 	/// Versions of `path`, newest first.
 	public func versions(of path: String) -> [Version] {
 		let dir = folder(for: path)
 		let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
-		return names.compactMap { name -> Version? in
+		let named = Set(names.filter { $0.hasSuffix(".label") }.map { $0.dropLast(6) })
+		return names.compactMap { name in
 			guard name.hasSuffix(".snap"), let millis = Int64(name.dropLast(5)) else { return nil }
-			let url = dir.appendingPathComponent(name)
-			let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
-			let label = (try? String(contentsOf: Self.labelURL(url), encoding: .utf8)).flatMap { $0.isEmpty ? nil : $0 }
-			return Version(date: Date(timeIntervalSince1970: Double(millis) / 1000), url: url, size: size, label: label)
+			return Self.version(millis, in: dir, isNamed: named.contains(name.dropLast(5)))
 		}.sorted { $0.date > $1.date }
+	}
+
+	private static func version(_ millis: Int64, in dir: URL, isNamed: Bool) -> Version {
+		let url = dir.appendingPathComponent("\(millis).snap", isDirectory: false)
+		var info = stat()
+		let size = lstat(url.path, &info) == 0 ? Int(info.st_size) : 0
+		let label = !isNamed ? nil : (try? String(contentsOf: labelURL(url), encoding: .utf8)).flatMap { $0.isEmpty ? nil : $0 }
+		return Version(date: Date(timeIntervalSince1970: Double(millis) / 1000), url: url, size: size, label: label)
 	}
 
 	private static func labelURL(_ version: URL) -> URL { version.deletingPathExtension().appendingPathExtension("label") }
@@ -83,47 +95,72 @@ nonisolated public struct LocalHistory: Sendable {
 		var found: [(String, Version)] = []
 		for dir in (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? [] {
 			guard let path = try? String(contentsOf: dir.appendingPathComponent("path"), encoding: .utf8),
-			      path.hasPrefix(prefix), !exists(path), let newest = versions(of: path).first else { continue }
-			found.append((path, newest))
+			      path.hasPrefix(prefix), !exists(path), let newest = Self.times(in: dir).max() else { continue }
+			found.append((path, Self.version(newest, in: dir, isNamed: true)))
 		}
 		return found.sorted { $0.0 < $1.0 }
-	}
-
-	/// Removes versions older than `keepDays` and folders left without versions.
-	public func prune(now: Date = Date()) {
-		let fm = FileManager.default
-		let limit = now.addingTimeInterval(-Double(Self.keepDays) * 86_400)
-		for dir in (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? [] {
-			guard let path = try? String(contentsOf: dir.appendingPathComponent("path"), encoding: .utf8) else { continue }
-			let all = versions(of: path)
-			for version in all where version.date < limit && version.label == nil { try? fm.removeItem(at: version.url) }
-			if all.allSatisfy({ $0.date < limit && $0.label == nil }) { try? fm.removeItem(at: dir) }
-		}
 	}
 
 	/// Megabytes for all versions and changes of several files together, unless settings.json says otherwise.
 	public static let defaultLimit = 1024
 
+	/// What the whole history takes on the disk, in bytes.
+	public func size() -> Int {
+		var total = 0
+		forEachFile { _, size, _ in total += size }
+		return total
+	}
+
+	private func forEachFile(_ body: (_ url: URL, _ size: Int, _ changed: Date) -> Void) {
+		let keys: Set<URLResourceKey> = [.totalFileAllocatedSizeKey, .contentModificationDateKey, .isRegularFileKey]
+		guard let all = FileManager.default.enumerator(at: root, includingPropertiesForKeys: Array(keys)) else { return }
+		// There may be hundreds of thousands, which must not stay in memory until the end.
+		while autoreleasepool(invoking: {
+			guard let url = all.nextObject() as? URL else { return false }
+			if let values = try? url.resourceValues(forKeys: keys), values.isRegularFile == true {
+				body(url, values.totalFileAllocatedSize ?? 0, values.contentModificationDate ?? .distantPast)
+			}
+			return true
+		}) {}
+	}
+
 	/// Removes the oldest versions and changes of several files until the rest takes at most `limit` bytes.
 	/// Named versions count, but always stay.
-	public func trim(to limit: Int) {
-		let fm = FileManager.default, keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
-		var total = 0, removable: [(url: URL, date: Date, size: Int)] = []
-		guard let all = fm.enumerator(at: root, includingPropertiesForKeys: Array(keys)) else { return }
-		for case let url as URL in all {
-			guard let values = try? url.resourceValues(forKeys: keys), values.isRegularFile == true, let size = values.fileSize else { continue }
-			total += size
+	public func trim(to limit: Int, now: Date = Date()) {
+		let fm = FileManager.default
+		var total = 0, left: [URL] = []
+		forEachFile { url, size, changed in
+			// Left by a launch that ended while it was writing.
+			if url.pathExtension == "part", changed < now.addingTimeInterval(-3600) { left.append(url) } else { total += size }
+		}
+		for url in left { try? fm.removeItem(at: url) }
+		guard total > limit else { return }
+		// Only the ends of the paths, for the memory.
+		var removable: [(path: String, date: Double, size: Int)] = [], named: Set<String> = []
+		forEachFile { url, size, changed in
+			let path = url.deletingLastPathComponent().lastPathComponent + "/" + url.lastPathComponent, stem = (path as NSString).deletingPathExtension
 			switch url.pathExtension {
 			case "snap":
-				guard let millis = Int64(url.deletingPathExtension().lastPathComponent), !fm.fileExists(atPath: Self.labelURL(url).path) else { continue }
-				removable.append((url, Date(timeIntervalSince1970: Double(millis) / 1000), size))
-			case "json": removable.append((url, values.contentModificationDate ?? .distantPast, size))
+				if let millis = Double((stem as NSString).lastPathComponent) { removable.append((path, millis / 1000, size)) }
+			case "label": named.insert(stem + ".snap")
+			case "json": removable.append((path, changed.timeIntervalSince1970, size))
 			default: break
 			}
 		}
-		guard total > limit else { return }
-		for item in removable.sorted(by: { $0.date < $1.date }) where total > limit {
-			if (try? fm.removeItem(at: item.url)) != nil { total -= item.size }
+		var folders: Set<String> = []
+		for item in removable.sorted(by: { $0.date < $1.date }) where total > limit && !named.contains(item.path) {
+			guard (try? fm.removeItem(at: root.appendingPathComponent(item.path))) != nil else { continue }
+			total -= item.size
+			if item.path.hasSuffix(".snap") { folders.insert((item.path as NSString).deletingLastPathComponent) }
 		}
+		for name in folders { removeEmpty(root.appendingPathComponent(name)) }
+	}
+
+	/// Removes a folder left without versions, unless one is being saved to it right now.
+	private func removeEmpty(_ dir: URL) {
+		let pathFile = dir.appendingPathComponent("path")
+		guard Self.times(in: dir).isEmpty, let path = try? Data(contentsOf: pathFile) else { return }
+		try? FileManager.default.removeItem(at: pathFile)
+		if rmdir(dir.path) != 0 { try? path.write(to: pathFile) }
 	}
 }
