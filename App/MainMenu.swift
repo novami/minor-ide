@@ -200,6 +200,9 @@ enum MainMenu {
 			m.item(Strings.menu.inline, #selector(DocumentWindow.inlineSymbol(_:)), "n", [.command, .option])
 			m.addItem(.separator())
 			m.item(Strings.menu.safeDelete, #selector(DocumentWindow.safeDelete(_:)))
+			m.addItem(.separator())
+			m.item(Strings.menu.undoLastRefactoring, #selector(DocumentWindow.undoRefactoring(_:)))
+			m.item(Strings.menu.redoLastRefactoring, #selector(DocumentWindow.redoRefactoring(_:)))
 		}
 
 		main.add(submenu: Strings.run.menu) { m in

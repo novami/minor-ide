@@ -73,7 +73,7 @@
 		},
 		"localHistory": {
 			"title": "Historia lokalna",
-			"p1": "Przy każdym zapisie pliku MinorIDE przechowuje jego kopię przez 14 dni (pierwszy zapis zachowuje też wersję, która była wcześniej na dysku). Wybierz <b>Plik › Historia lokalna…</b>, aby zobaczyć wersje, każdą porównaną z tekstem w edytorze. <b>Przywróć tę wersję</b> wstawia ją do edytora. Możesz to cofnąć skrótem ⌘Z, a zapisana zostanie dopiero po zapisie pliku. Kopie są przechowywane w folderze Biblioteka, czytelne tylko dla Ciebie. Pliki większe niż 5 MB nie są kopiowane."
+			"p1": "Przy każdym zapisie pliku MinorIDE przechowuje jego kopię przez 14 dni (pierwszy zapis zachowuje też wersję, która była wcześniej na dysku). Wybierz <b>Plik › Historia lokalna…</b>, aby zobaczyć wersje, każdą porównaną z tekstem w edytorze. <b>Przywróć tę wersję</b> wstawia ją do edytora. Możesz to cofnąć skrótem ⌘Z, a zapisana zostanie dopiero po zapisie pliku. Kopie są przechowywane w folderze Biblioteka, czytelne tylko dla Ciebie. Pliki większe niż 5 MB nie są kopiowane. Na górze listy są też <b>Zmiany w wielu plikach</b> tego projektu, na przykład zmiany nazw. Po prawej pokazują wszystkie zmienione pliki, a kliknięcie zmiany prawym przyciskiem cofa ją we wszystkich lub ponawia."
 		},
 		"binaryAndLargeFiles": {
 			"title": "Pliki binarne i duże",

@@ -41,6 +41,8 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	private let status = NSTextField(labelWithString: "")
 	private let renameButton = NSButton()
 	private let remarks = RemarkBox()
+	/// What the sheet does, also said when it is taken back.
+	let title: String
 	private let original: String
 	private let allowsEmpty: Bool
 	private let isProposal: Bool
@@ -77,6 +79,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	}
 
 	init(name: String, root: URL?, style: Style? = nil, compute: @escaping @MainActor (String) async throws -> WorkspaceEdit?) {
+		title = style?.title ?? Strings.codeActions.renameSymbol(name: name)
 		original = style?.field ?? name
 		allowsEmpty = style?.allowsEmpty ?? false
 		isProposal = style?.isProposal ?? false
@@ -87,9 +90,9 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 600, height: 380), styleMask: [.titled, .resizable], backing: .buffered, defer: true)
 		super.init()
 		panel.minSize = NSSize(width: 440, height: 280)
-		let title = NSTextField(labelWithString: style?.title ?? Strings.codeActions.renameSymbol(name: name))
-		title.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
-		title.lineBreakMode = .byTruncatingMiddle
+		let heading = NSTextField(labelWithString: title)
+		heading.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
+		heading.lineBreakMode = .byTruncatingMiddle
 		field.keepOnOneLine(keepingLineBreaks: true) // a default value of a parameter can have several lines
 		field.stringValue = style?.field ?? name
 		field.font = .monospacedSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
@@ -145,12 +148,12 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 
 		remarks.isHidden = true
 
-		let stack = NSStackView(views: [title, grid, list, context, showsLeft, remarks, note, buttons])
+		let stack = NSStackView(views: [heading, grid, list, context, showsLeft, remarks, note, buttons])
 		stack.orientation = .vertical
 		stack.alignment = .leading
 		stack.spacing = 10
 		stack.edgeInsets = NSEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)
-		for v in [title, grid, list, context, remarks, note, buttons] as [NSView] {
+		for v in [heading, grid, list, context, remarks, note, buttons] as [NSView] {
 			v.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -40).isActive = true
 		}
 		list.setContentHuggingPriority(.defaultLow, for: .vertical)

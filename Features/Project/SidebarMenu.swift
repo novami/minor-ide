@@ -225,8 +225,8 @@ extension ProjectSidebar: NSMenuDelegate {
 				let prepared = try await rename(0, Rope(bytes: []))
 				guard let self, let window, renameSheet == nil else { return }
 				let sheet = RenameSheet(name: prepared.name, root: project.url, compute: prepared.edit)
-				sheet.onApply = { [weak self] edit in
-					if let problem = WorkspaceEditor.apply(edit, encoding: .utf16) {
+				sheet.onApply = { [weak self, title = sheet.title] edit in
+					if let problem = WorkspaceEditor.apply(edit, encoding: .utf16, title: title) {
 						WorkspaceEditor.report(problem, in: self?.window)
 						return false
 					}

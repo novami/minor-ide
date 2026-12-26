@@ -301,6 +301,7 @@ extension DocumentWindow {
 				guard let self, let doc else { return nil }
 				return project?.phpSafeDelete(for: doc)
 			}
+			editor.asksBeforeUndo = { [weak editor] isRedo in editor.map { WorkspaceEditor.asks(for: $0, isRedo: isRedo) } ?? false }
 			codeActions.showUsages = { [weak self] name, search in self?.showUsages(name, search) }
 			codeActions.localActions = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }

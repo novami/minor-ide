@@ -111,7 +111,11 @@
 		"uncertainPlaces": {
 			"one": "{count} lugar con el mismo nombre podría referirse a él o no, y no se modifica.",
 			"other": "{count} lugares con el mismo nombre podrían referirse a él o no, y no se modifican."
-		}
+		},
+		"undoEverywhere": "En todos los archivos",
+		"undoEverywhereInfo": "El cambio afecta también a otros archivos. Solo en este archivo, el código dejaría de encajar.",
+		"undoHere": "Solo en este archivo",
+		"undoRefused": "No se deshizo nada, porque estos archivos cambiaron en el mismo lugar o faltan:"
 	},
 	"common": {
 		"add": "Añadir",
@@ -718,17 +722,25 @@
 		"stoppedAfterCrashes": "Detenido tras fallos repetidos. Haz clic en Reiniciar para volver a intentarlo."
 	},
 	"localHistory": {
+		"changesOfProject": "Cambios en varios archivos",
 		"empty": "Aún no hay versiones guardadas. Se conserva una copia del archivo cada vez que lo guardas, durante 14 días.",
+		"fileCount": {
+			"one": "{count} archivo",
+			"other": "{count} archivos"
+		},
 		"lastSaved": "Último guardado",
 		"nameVersion": "Nombrar versión",
 		"nameVersionDetail": "Una versión con nombre se conserva para siempre. Un nombre vacío la quita.",
 		"nameVersionPrompt": "Nombra esta versión",
 		"noDeletedFiles": "Ningún archivo eliminado de este proyecto tiene una versión guardada (se conservan 14 días).",
+		"redoChange": "Rehacer los cambios",
 		"restore": "Restaurar",
 		"restoreDeletedFiles": "Restaurar archivos eliminados",
 		"restoreThisVersion": "Restaurar esta versión",
 		"savedVersions": "Versiones guardadas",
-		"sideBySide": "Lado a lado"
+		"sideBySide": "Lado a lado",
+		"undoChange": "Deshacer todos los cambios",
+		"undone": "deshecho"
 	},
 	"menu": {
 		"aboutMinoride": "Acerca de MinorIDE",
@@ -792,6 +804,8 @@
 		"quitAndKeepWindows": "Salir y conservar ventanas",
 		"quitMinoride": "Salir de MinorIDE",
 		"redo": "Rehacer",
+		"redoLastRefactoring": "Rehacer la refactorización",
+		"redoRefactoring": "Rehacer: {name}",
 		"refactor": "Refactorizar",
 		"reopenClosedTab": "Reabrir pestaña cerrada",
 		"reportIssue": "Informar de un problema…",
@@ -826,6 +840,8 @@
 		"trustProject": "Confiar en el proyecto…",
 		"twoSpaces": "2 espacios",
 		"undo": "Deshacer",
+		"undoLastRefactoring": "Deshacer la última refactorización",
+		"undoRefactoring": "Deshacer: {name}",
 		"unfold": "Desplegar",
 		"unfoldAll": "Desplegar todo",
 		"useSelectionForFind": "Usar selección para buscar",

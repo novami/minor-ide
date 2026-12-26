@@ -116,6 +116,8 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	public var onMouseWord: ((Range<Int>?) -> Void)?
 	public var mouseWord: Range<Int>?
 	/// Tab stops of the inserted snippet while Tab visits them (framed in the text).
+	/// Told whether it is a redo. True when something else takes care of it, as of a change of several files.
+	public var asksBeforeUndo: ((Bool) -> Bool)?
 	var snippetSession: SnippetSession? {
 		didSet {
 			for s in [oldValue, snippetSession].compactMap({ $0 }) {
@@ -1015,6 +1017,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	// MARK: Undo, clipboard
 
 	@objc public func undo(_ sender: Any?) {
+		if document.history.canUndo, asksBeforeUndo?(false) == true { return }
 		discardMarkedText()
 		snippetSession = nil
 		guard let step = document.history.undo() else { return }
@@ -1022,6 +1025,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	}
 
 	@objc public func redo(_ sender: Any?) {
+		if document.history.canRedo, asksBeforeUndo?(true) == true { return }
 		discardMarkedText()
 		snippetSession = nil
 		guard let step = document.history.redo() else { return }

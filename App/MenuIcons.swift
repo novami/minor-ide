@@ -35,7 +35,7 @@ enum MenuIcons {
 		"showOutline:": "list.bullet.indent", "showCallHierarchy:": "arrow.left.arrow.right", "showTodos:": "checklist", "analyzeProject:": "stethoscope", "analyzeGoProject:": "stethoscope",
 		"editCodeTemplates:": "text.badge.plus",
 		// Refactor
-		"showQuickActions:": "lightbulb", "renameSymbol:": "pencil",
+		"showQuickActions:": "lightbulb", "renameSymbol:": "pencil", "undoRefactoring:": "arrow.uturn.backward", "redoRefactoring:": "arrow.uturn.forward",
 		// Run and Docker
 		"runFile:": "play", "runTests:": "checkmark.diamond", "runFileTests:": "checkmark.diamond", "runTestAtCursor:": "play.circle", "runFailedTests:": "arrow.clockwise.circle", "runTestsWithCoverage:": "chart.bar", "hideCoverage:": "eye.slash", "profileFile:": "gauge.with.needle",
 		"runAgain:": "arrow.counterclockwise", "runConfiguration:": "play", "debugConfiguration:": "ladybug", "debugFile:": "ladybug", "debugFileTests:": "ladybug",

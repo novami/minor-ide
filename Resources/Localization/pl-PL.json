@@ -119,7 +119,11 @@
 			"few": "{count} miejsca o tej samej nazwie mogą się do tego odnosić albo nie i pozostają bez zmian.",
 			"many": "{count} miejsc o tej samej nazwie może się do tego odnosić albo nie i pozostaje bez zmian.",
 			"other": "{count} miejsca o tej samej nazwie mogą się do tego odnosić albo nie i pozostają bez zmian."
-		}
+		},
+		"undoEverywhere": "We wszystkich plikach",
+		"undoEverywhereInfo": "Zmiana dotyczy też innych plików. Tylko w tym pliku kod przestałby do siebie pasować.",
+		"undoHere": "Tylko w tym pliku",
+		"undoRefused": "Nic nie cofnięto, ponieważ te pliki zmieniły się w tym samym miejscu lub ich brakuje:"
 	},
 	"common": {
 		"add": "Dodaj",
@@ -768,17 +772,27 @@
 		"stoppedAfterCrashes": "Zatrzymano po powtarzających się awariach. Kliknij Uruchom ponownie, aby spróbować jeszcze raz."
 	},
 	"localHistory": {
+		"changesOfProject": "Zmiany w wielu plikach",
 		"empty": "Brak zapisanych wersji. Kopia pliku jest zachowywana przy każdym zapisie przez 14 dni.",
+		"fileCount": {
+			"one": "{count} plik",
+			"few": "{count} pliki",
+			"many": "{count} plików",
+			"other": "{count} pliku"
+		},
 		"lastSaved": "Ostatnio zapisano",
 		"nameVersion": "Nazwij wersję",
 		"nameVersionDetail": "Nazwana wersja jest przechowywana na stałe. Pusta nazwa ją usuwa.",
 		"nameVersionPrompt": "Nazwij tę wersję",
 		"noDeletedFiles": "Żaden usunięty plik tego projektu nie ma zapisanej wersji (przechowywane 14 dni).",
+		"redoChange": "Ponów zmiany",
 		"restore": "Przywróć",
 		"restoreDeletedFiles": "Przywróć usunięte pliki",
 		"restoreThisVersion": "Przywróć tę wersję",
 		"savedVersions": "Zapisane wersje",
-		"sideBySide": "Obok siebie"
+		"sideBySide": "Obok siebie",
+		"undoChange": "Cofnij wszystkie zmiany",
+		"undone": "cofnięto"
 	},
 	"menu": {
 		"aboutMinoride": "O MinorIDE",
@@ -842,6 +856,8 @@
 		"quitAndKeepWindows": "Zakończ i zachowaj okna",
 		"quitMinoride": "Zakończ MinorIDE",
 		"redo": "Ponów",
+		"redoLastRefactoring": "Ponów refaktoryzację",
+		"redoRefactoring": "Ponów: {name}",
 		"refactor": "Refaktoryzacja",
 		"reopenClosedTab": "Otwórz ponownie zamkniętą kartę",
 		"reportIssue": "Zgłoś problem…",
@@ -876,6 +892,8 @@
 		"trustProject": "Zaufaj projektowi…",
 		"twoSpaces": "2 spacje",
 		"undo": "Cofnij",
+		"undoLastRefactoring": "Cofnij ostatnią refaktoryzację",
+		"undoRefactoring": "Cofnij: {name}",
 		"unfold": "Rozwiń",
 		"unfoldAll": "Rozwiń wszystko",
 		"useSelectionForFind": "Użyj zaznaczenia do wyszukiwania",

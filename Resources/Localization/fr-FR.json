@@ -112,7 +112,11 @@
 		"uncertainPlaces": {
 			"one": "{count} endroit portant le même nom peut ou non y faire référence et reste inchangé.",
 			"other": "{count} endroits portant le même nom peuvent ou non y faire référence et restent inchangés."
-		}
+		},
+		"undoEverywhere": "Dans tous les fichiers",
+		"undoEverywhereInfo": "La modification concerne aussi d’autres fichiers. Seulement dans ce fichier, le code ne concorderait plus.",
+		"undoHere": "Seulement dans ce fichier",
+		"undoRefused": "Rien n’a été annulé, car ces fichiers ont changé au même endroit depuis ou sont absents :"
 	},
 	"common": {
 		"add": "Ajouter",
@@ -719,17 +723,25 @@
 		"stoppedAfterCrashes": "Arrêté après des plantages répétés. Cliquez sur Redémarrer pour réessayer."
 	},
 	"localHistory": {
+		"changesOfProject": "Modifications de plusieurs fichiers",
 		"empty": "Aucune version enregistrée pour l’instant. Une copie du fichier est conservée à chaque enregistrement, pendant 14 jours.",
+		"fileCount": {
+			"one": "{count} fichier",
+			"other": "{count} fichiers"
+		},
 		"lastSaved": "Dernier enregistrement",
 		"nameVersion": "Nommer la version",
 		"nameVersionDetail": "Une version nommée est conservée définitivement. Un nom vide la retire.",
 		"nameVersionPrompt": "Nommer cette version",
 		"noDeletedFiles": "Aucun fichier supprimé de ce projet n’a de version enregistrée (conservée 14 jours).",
+		"redoChange": "Rétablir les modifications",
 		"restore": "Restaurer",
 		"restoreDeletedFiles": "Restaurer les fichiers supprimés",
 		"restoreThisVersion": "Restaurer cette version",
 		"savedVersions": "Versions enregistrées",
-		"sideBySide": "Côte à côte"
+		"sideBySide": "Côte à côte",
+		"undoChange": "Annuler toutes les modifications",
+		"undone": "annulé"
 	},
 	"menu": {
 		"aboutMinoride": "À propos de MinorIDE",
@@ -793,6 +805,8 @@
 		"quitAndKeepWindows": "Quitter et conserver les fenêtres",
 		"quitMinoride": "Quitter MinorIDE",
 		"redo": "Rétablir",
+		"redoLastRefactoring": "Rétablir la refactorisation",
+		"redoRefactoring": "Rétablir : {name}",
 		"refactor": "Refactoriser",
 		"reopenClosedTab": "Rouvrir l’onglet fermé",
 		"reportIssue": "Signaler un problème…",
@@ -827,6 +841,8 @@
 		"trustProject": "Faire confiance au projet…",
 		"twoSpaces": "2 espaces",
 		"undo": "Annuler",
+		"undoLastRefactoring": "Annuler la dernière refactorisation",
+		"undoRefactoring": "Annuler : {name}",
 		"unfold": "Déplier",
 		"unfoldAll": "Tout déplier",
 		"useSelectionForFind": "Utiliser la sélection pour la recherche",

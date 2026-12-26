@@ -1,0 +1,92 @@
+import Foundation
+
+/// Changes of several files made as one, as a rename, kept beside the versions of Local History for the same time.
+/// Only the user can read them.
+nonisolated public struct ChangeHistory: Sendable {
+	public struct Edit: Codable, Sendable {
+		let start: Int
+		let end: Int
+		let text: String
+	}
+
+	public struct File: Codable, Sendable {
+		/// Before the files were renamed.
+		public let path: String
+		/// What was replaced, in bytes of the text before.
+		let edits: [Edit]
+		public let before: String
+		public let after: String
+	}
+
+	public struct Move: Codable, Sendable {
+		public let from: String
+		public let to: String
+	}
+
+	public struct Change: Codable, Sendable, Identifiable {
+		public let id: UUID
+		/// `Rename “show”`
+		public let title: String
+		public let date: Date
+		public var isUndone: Bool
+		public var files: [File]
+		public var moves: [Move]
+
+		func isInside(_ folder: String) -> Bool { (files.map(\.path) + moves.map(\.from)).contains { $0.hasPrefix(folder + "/") } }
+	}
+
+	static let maxChanges = 50
+	/// Larger ones can be taken back only until the application quits.
+	static let maxSize = 16 << 20
+
+	let folder: URL
+
+	public init(_ history: LocalHistory) { folder = history.root.appendingPathComponent("Changes") }
+
+	private func url(_ id: UUID) -> URL { folder.appendingPathComponent(id.uuidString + ".json") }
+
+	/// Stores the change in place of the one with the same `id`.
+	public func save(_ change: Change) throws {
+		guard change.files.reduce(0, { $0 + $1.before.utf8.count + $1.after.utf8.count }) <= Self.maxSize else { return remove(change.id) }
+		let fm = FileManager.default
+		try fm.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+		// Never readable by others, not even while it is written.
+		let data = try JSONEncoder().encode(change), part = folder.appendingPathComponent(UUID().uuidString + ".part")
+		guard fm.createFile(atPath: part.path, contents: data, attributes: [.posixPermissions: 0o600]), rename(part.path, url(change.id).path) == 0 else {
+			try? fm.removeItem(at: part)
+			throw CocoaError(.fileWriteUnknown)
+		}
+	}
+
+	public func remove(_ id: UUID) { try? FileManager.default.removeItem(at: url(id)) }
+
+	/// Those that concern files of the folder, newest first.
+	public func changes(under root: URL) -> [Change] {
+		let path = root.standardizedFileURL.path
+		return files().compactMap(read).filter { $0.isInside(path) }.sorted { $0.date > $1.date }
+	}
+
+	private func files() -> [URL] {
+		((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension == "json" }
+	}
+
+	private func read(_ url: URL) -> Change? {
+		BoundedRead.data(url, limit: 8 * Self.maxSize).flatMap { try? JSONDecoder().decode(Change.self, from: $0) }
+	}
+
+	/// Removes what is older than the versions of Local History, or more than is kept.
+	public func prune(now: Date = Date()) {
+		let limit = now.addingTimeInterval(-Double(LocalHistory.keepDays) * 86_400)
+		var dated: [(url: URL, date: Date)] = []
+		for url in files() {
+			guard let change = read(url) else {
+				try? FileManager.default.removeItem(at: url)
+				continue
+			}
+			dated.append((url, change.date))
+		}
+		for (at, item) in dated.sorted(by: { $0.date > $1.date }).enumerated() where at >= Self.maxChanges || item.date < limit {
+			try? FileManager.default.removeItem(at: item.url)
+		}
+	}
+}

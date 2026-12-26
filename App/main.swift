@@ -78,6 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 			Task.detached(priority: .utility) {
 				repeat {
 					history.prune()
+					ChangeHistory(history).prune()
 					PHPStubs.prune()
 					TemporaryFiles.sweep()
 				} while (try? await Task.sleep(for: .seconds(86_400))) != nil

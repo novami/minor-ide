@@ -73,7 +73,7 @@
 		},
 		"localHistory": {
 			"title": "Historial local",
-			"p1": "Cada vez que guardas un archivo, MinorIDE conserva una copia durante 14 días (el primer guardado conserva también la versión que había antes en el disco). Elige <b>Archivo › Historial local…</b> para ver las versiones, cada una comparada con el texto del editor. <b>Restaurar esta versión</b> la lleva al editor. Puedes deshacerlo con ⌘Z, y solo se guarda cuando guardas el archivo. Las copias se guardan en tu carpeta Biblioteca, legibles solo por ti. Los archivos de más de 5 MB no se copian."
+			"p1": "Cada vez que guardas un archivo, MinorIDE conserva una copia durante 14 días (el primer guardado conserva también la versión que había antes en el disco). Elige <b>Archivo › Historial local…</b> para ver las versiones, cada una comparada con el texto del editor. <b>Restaurar esta versión</b> la lleva al editor. Puedes deshacerlo con ⌘Z, y solo se guarda cuando guardas el archivo. Las copias se guardan en tu carpeta Biblioteca, legibles solo por ti. Los archivos de más de 5 MB no se copian. Arriba en la lista están también los <b>Cambios en varios archivos</b> de este proyecto, por ejemplo los cambios de nombre. A la derecha muestran todos los archivos modificados, y con un clic derecho en el cambio se deshace en todos o se rehace."
 		},
 		"binaryAndLargeFiles": {
 			"title": "Archivos binarios y grandes",

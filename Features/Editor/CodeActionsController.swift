@@ -1,72 +1,6 @@
 import AppKit
 import MinorUI
 
-/// Applies a `WorkspaceEdit`: open files change in their editors (one undo step each),
-/// others are written at once like Replace in Files (previous versions in Local History).
-@MainActor
-enum WorkspaceEditor {
-	/// Nil when applied, else what went wrong.
-	static func apply(_ edit: WorkspaceEdit, encoding: PositionEncoding) -> String? {
-		if edit.hasFileOperations { return Strings.codeActions.fileOperationsUnsupported }
-		// All or nothing: a file edited since the server computed the change stops it.
-		for f in edit.files {
-			guard let url = f.url else { return Strings.codeActions.remoteFileUnsupported }
-			if let version = f.version, let doc = FileDocument.document(for: url), doc.text.version != version {
-				return Strings.codeActions.fileChangedNamed(name: url.lastPathComponent)
-			}
-		}
-		// Without versions the text itself tells whether the places are still right.
-		for f in edit.files {
-			guard let url = f.url, f.expected != nil || f.expectedTexts != nil else { continue }
-			let rope = (try? FileDocument.load(url))?.text.rope
-			let matches = rope.flatMap { rope in
-				rope.replacements(f.edits, encoding: encoding)?.allSatisfy {
-					let text = rope.string(in: $0.0).lowercased()
-					return f.expectedTexts?.contains(text) ?? (text == f.expected?.lowercased())
-				}
-			}
-			if matches != true { return Strings.codeActions.fileChangedNamed(name: url.lastPathComponent) }
-		}
-		for move in edit.moves where FileManager.default.fileExists(atPath: move.to.path) {
-			// A change of case finds the file itself.
-			if move.from.path.lowercased() != move.to.path.lowercased() {
-				return Strings.common.alreadyExists(name: move.to.lastPathComponent)
-			}
-		}
-		var failed: [String] = []
-		for f in edit.files {
-			guard let url = f.url else { continue }
-			do {
-				try FileDocument.replace(in: url) { rope in
-					guard let list = rope.replacements(f.edits, encoding: encoding) else { throw CocoaError(.fileWriteUnknown) }
-					return list
-				}
-			} catch {
-				failed.append(url.lastPathComponent)
-			}
-		}
-		// Only when every file has its new text.
-		if failed.isEmpty {
-			for move in edit.moves {
-				// A new namespace may need a new folder.
-				try? FileManager.default.createDirectory(at: move.to.deletingLastPathComponent(), withIntermediateDirectories: true)
-				guard rename(move.from.path, move.to.path) == 0 else {
-					failed.append(move.from.lastPathComponent)
-					continue
-				}
-				(NSApp.delegate as? AppDelegate)?.filesMoved(from: move.from, to: move.to)
-			}
-		}
-		return failed.isEmpty ? nil : Strings.refactor.someFilesFailed + "\n" + failed.prefix(10).joined(separator: "\n")
-	}
-
-	static func report(_ message: String, in window: NSWindow?) {
-		let alert = NSAlert()
-		alert.messageText = message
-		if let window { alert.beginSheetModal(for: window) } else { alert.runModal() }
-	}
-}
-
 /// Quick Actions (⌥↩): fixes for the problems at the caret and refactorings of the selection
 /// as a menu at the caret. Rename… (⇧F6) in a sheet with a preview of every change.
 @MainActor
@@ -238,7 +172,7 @@ final class CodeActionController {
 				guard let self, let editor = self.editor else { return }
 				if let edit = resolved.edit {
 					guard editor.document.version == version else { return NSSound.beep() }
-					if let problem = WorkspaceEditor.apply(edit, encoding: encoding) {
+					if let problem = WorkspaceEditor.apply(edit, encoding: encoding, title: action.title) {
 						return WorkspaceEditor.report(problem, in: editor.window)
 					}
 				}
@@ -381,13 +315,13 @@ final class CodeActionController {
 		let root = (window.delegate as? DocumentWindow)?.project?.url
 		let sheet = RenameSheet(name: name, root: root, style: style, compute: compute)
 		sheet.encoding = encoding
-		sheet.onApply = { [weak self] edit in
+		sheet.onApply = { [weak self, title = sheet.title] edit in
 			guard let editor = self?.editor else { return false }
 			guard editor.document.version == version else {
 				WorkspaceEditor.report(Strings.codeActions.fileChanged, in: editor.window)
 				return false
 			}
-			if let problem = WorkspaceEditor.apply(edit, encoding: encoding) {
+			if let problem = WorkspaceEditor.apply(edit, encoding: encoding, title: title) {
 				WorkspaceEditor.report(problem, in: editor.window)
 				return false
 			}
