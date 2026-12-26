@@ -846,7 +846,7 @@ extension AppDelegate {
 			// =value the one for a new value in the debugger, =templates the code templates, =template types MINORIDE_TYPE at the end and
 			// presses Return, =delete the Safe Delete and =inline the Inline Method dialog for the name at MINORIDE_CARET=<byte>, =constant, =property
 			// and =parameter the one for the expression at MINORIDE_CARET=<from>-<to>. =rename changes the project: the name at MINORIDE_CARET=<byte>,
-			// or without it the file in the project tree, gets the name MINORIDE_TYPE. =sql connects the only database of the project,
+			// or without it the file in the project tree, gets the name MINORIDE_TYPE, or with MINORIDE_ACTION=path|folder it or its folder moves to that path. =sql connects the only database of the project,
 			// prints the problems and what is offered (with MINORIDE_USAGES=1 also used) at MINORIDE_CARET=<byte>[,<byte>…] and runs the statement at the last one.
 			if let mode = ProcessInfo.processInfo.environment["MINORIDE_FORMAT"], let doc = documents.last {
 				let introduced: [String: Selector] = [

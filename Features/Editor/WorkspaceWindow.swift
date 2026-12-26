@@ -138,7 +138,6 @@ final class WorkspaceWindow: NSObject {
 			guard let tab = self?.current else { return }
 			(NSApp.delegate as? AppDelegate)?.open(url, inSplitOf: tab)
 		}
-		sidebar.onMoved = { from, to in (NSApp.delegate as? AppDelegate)?.filesMoved(from: from, to: to) }
 		bottomPanel.onPick = { [weak self] section in
 			if section == PanelView.terminalSection { self?.focusTerminal() }
 		}

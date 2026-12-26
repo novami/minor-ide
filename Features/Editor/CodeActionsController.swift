@@ -177,7 +177,11 @@ final class CodeActionController {
 					}
 				}
 				// A command's edits come back as workspace/applyEdit.
-				if let command = resolved.command { try await end.server.execute(command) }
+				if let command = resolved.command {
+					WorkspaceEditor.command = action.title
+					defer { WorkspaceEditor.command = nil }
+					try await end.server.execute(command)
+				}
 			} catch is CancellationError {
 			} catch {
 				WorkspaceEditor.report(Self.message(error), in: self?.editor?.window)

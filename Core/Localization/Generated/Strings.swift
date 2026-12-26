@@ -1483,7 +1483,18 @@ nonisolated extension L10n {
 			"findInFolder": "Find in Folder…",
 			"includeInSearch": "Include in Search",
 			"invalidFileName": "“{name}” is not a valid file name.",
+			"move": "Move",
+			"moveHint": "Type a path in the project. An existing folder means into it.",
+			"moveIntoItself": "A folder cannot move into itself.",
+			"moveInvalidPath": "This is not a valid path in the project.",
+			"moveKeepsNamespaces": {
+				"one": "{count} type keeps its namespace, so Composer will not find it at the new place. Move Class corrects that.",
+				"other": "{count} types keep their namespace, so Composer will not find them at the new place. Move Class on each of them corrects that."
+			},
+			"movePath": "New path",
+			"moveTemplatesByName": "Nette finds templates by the place of their presenter or control. After this it may not find them.",
 			"moveToTrash": "Move to Trash",
+			"movesTo": "“{name}” moves to “{path}”.",
 			"newFileName": "New file name",
 			"newFolder": "New Folder…",
 			"newFolderName": "New folder name",
@@ -1625,7 +1636,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "TypeScript, JavaScript and Vue are completed, checked, renamed and formatted by their language servers.\nPHP files mark variables without a value, unknown constants and values of a wrong type.\nCalls of deprecated functions and methods are pointed out.\nRenaming a PHP parameter changes it in parent and descendant classes and in NEON configuration too.\nRun configurations can be shared with colleagues through Git, secret values stay in the Keychain.\nLatte templates know the variables from the presenter, complete forms, blocks and own filters and report missing ones.",
+			"notes": "TypeScript, JavaScript and Vue are completed, checked, renamed and formatted by their language servers.\nPHP files mark variables without a value, unknown constants, values of a wrong type and calls of deprecated functions.\nRenaming a PHP parameter changes it in parent and descendant classes and in NEON configuration too.\nFiles and folders move in the project tree with the paths that lead to them.\nRun configurations can be shared with colleagues through Git, secret values stay in the Keychain.\nLatte templates know the variables from the presenter, complete forms, blocks and own filters and report missing ones.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -3189,7 +3200,15 @@ nonisolated public enum Strings {
 		public static var findInFolder: String { L10n.string("sidebar.findInFolder") }
 		public static var includeInSearch: String { L10n.string("sidebar.includeInSearch") }
 		public static func invalidFileName(name: some CustomStringConvertible) -> String { L10n.string("sidebar.invalidFileName", ["name": .text(String(describing: name))]) }
+		public static var move: String { L10n.string("sidebar.move") }
+		public static var moveHint: String { L10n.string("sidebar.moveHint") }
+		public static var moveIntoItself: String { L10n.string("sidebar.moveIntoItself") }
+		public static var moveInvalidPath: String { L10n.string("sidebar.moveInvalidPath") }
+		public static func moveKeepsNamespaces(count: Int) -> String { L10n.string("sidebar.moveKeepsNamespaces", count: count) }
+		public static var movePath: String { L10n.string("sidebar.movePath") }
+		public static var moveTemplatesByName: String { L10n.string("sidebar.moveTemplatesByName") }
 		public static var moveToTrash: String { L10n.string("sidebar.moveToTrash") }
+		public static func movesTo(name: some CustomStringConvertible, path: some CustomStringConvertible) -> String { L10n.string("sidebar.movesTo", ["name": .text(String(describing: name)), "path": .text(String(describing: path))]) }
 		public static var newFileName: String { L10n.string("sidebar.newFileName") }
 		public static var newFolder: String { L10n.string("sidebar.newFolder") }
 		public static var newFolderName: String { L10n.string("sidebar.newFolderName") }

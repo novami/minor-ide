@@ -10,8 +10,6 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 	var onOpen: ((URL) -> Void)?
 	/// Opens a file in the other pane of the editor (⌥-click, ⌥-Return, context menu).
 	var onOpenInSplit: ((URL) -> Void)?
-	/// A file or folder was renamed (open windows follow it).
-	var onMoved: ((URL, URL) -> Void)?
 	/// Local History of a file.
 	var onShowHistory: ((URL) -> Void)?
 	var renameSheet: RenameSheet?
@@ -45,6 +43,9 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 		project.fileKinds.onChange.append { [weak self] in self?.updateColors() }
 		NotificationCenter.default.addObserver(self, selector: #selector(updateColors), name: .fileTabsDidChange, object: nil)
 		installMenu()
+		outline.registerForDraggedTypes([.fileURL])
+		outline.setDraggingSourceOperationMask(.move, forLocal: true)
+		outline.setDraggingSourceOperationMask(.copy, forLocal: false)
 		outline.reloadData()
 		outline.expandItem(project.root) // the single top row
 		updateWidth()

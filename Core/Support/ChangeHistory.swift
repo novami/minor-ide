@@ -6,6 +6,12 @@ nonisolated extension URL {
 		let path = standardizedFileURL.path
 		return ["/private/tmp/", "/private/var/"].contains(where: path.hasPrefix) ? String(path.dropFirst("/private".count)) : path
 	}
+
+	/// Whether there is a folder now.
+	var isFolder: Bool {
+		var isFolder: ObjCBool = false
+		return FileManager.default.fileExists(atPath: path, isDirectory: &isFolder) && isFolder.boolValue
+	}
 }
 
 /// Changes of several files made as one, as a rename, kept beside the versions of Local History for the same time.
@@ -29,6 +35,10 @@ nonisolated public struct ChangeHistory: Sendable {
 		public let before: String
 		public let after: String
 		public let isUndone: Bool
+		/// A whole folder, or a file that moves with its folder. They are only taken back together.
+		var folder: Folder?
+
+		enum Folder: String, Codable, Sendable { case itself, inside }
 
 		/// Where the file is now.
 		public var current: String { movedTo ?? path }
@@ -43,6 +53,13 @@ nonisolated public struct ChangeHistory: Sendable {
 
 		public var isUndone: Bool { files.allSatisfy(\.isUndone) }
 
+		/// The files with what can only change together with them.
+		func whole(_ files: [File]) -> [File] {
+			guard files.contains(where: { $0.folder != nil }) else { return files }
+			let isUndone = files.allSatisfy(\.isUndone)
+			return self.files.filter { $0.isUndone == isUndone }
+		}
+
 		/// Whether it concerns the file or something in the folder.
 		func concerns(_ path: String) -> Bool {
 			files.contains { file in [file.origin, file.path, file.current].contains { $0 == path || $0.hasPrefix(path + "/") } }
@@ -52,6 +69,8 @@ nonisolated public struct ChangeHistory: Sendable {
 	static let maxChanges = 50
 	/// Larger ones can be taken back only until the application quits.
 	static let maxSize = 16 << 20
+	/// All of them together on the disk. The oldest go first.
+	static let maxTotal = 200 << 20
 
 	let folder: URL
 
@@ -79,7 +98,16 @@ nonisolated public struct ChangeHistory: Sendable {
 	/// Those that concern the file or folder, newest first.
 	public func changes(of place: URL) -> [Change] {
 		let path = place.stablePath
-		return files().compactMap(read).filter { $0.concerns(path) }.sorted { $0.date > $1.date }
+		// Reading a large change takes much longer than telling that the path is not in it.
+		let encoder = JSONEncoder()
+		let written = [JSONEncoder.OutputFormatting(), .withoutEscapingSlashes].compactMap { format in
+			encoder.outputFormatting = format
+			return (try? encoder.encode(path)).map { [UInt8]($0.dropLast()) }
+		}
+		return files().compactMap { url in
+			guard let data = data(of: url), written.contains(where: { PHPUsages.contains([UInt8](data), $0) }) else { return nil }
+			return try? JSONDecoder().decode(Change.self, from: data)
+		}.filter { $0.concerns(path) }.sorted { $0.date > $1.date }
 	}
 
 	private func files() -> [URL] {
@@ -87,8 +115,10 @@ nonisolated public struct ChangeHistory: Sendable {
 	}
 
 	private func read(_ url: URL) -> Change? {
-		BoundedRead.data(url, limit: 8 * Self.maxSize).flatMap { try? JSONDecoder().decode(Change.self, from: $0) }
+		data(of: url).flatMap { try? JSONDecoder().decode(Change.self, from: $0) }
 	}
+
+	private func data(of url: URL) -> Data? { BoundedRead.data(url, limit: 8 * Self.maxSize) }
 
 	/// Removes what is older than the versions of Local History, or more than is kept.
 	public func prune(now: Date = Date()) {
@@ -101,8 +131,15 @@ nonisolated public struct ChangeHistory: Sendable {
 			}
 			dated.append((url, change.date))
 		}
-		for (at, item) in dated.sorted(by: { $0.date > $1.date }).enumerated() where at >= Self.maxChanges || item.date < limit {
-			try? FileManager.default.removeItem(at: item.url)
+		// Left by a launch that ended while it was writing.
+		for part in ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []) where part.pathExtension == "part" {
+			let date = (try? part.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+			if let date, date < now.addingTimeInterval(-3600) { try? FileManager.default.removeItem(at: part) }
+		}
+		var total = 0
+		for (at, item) in dated.sorted(by: { $0.date > $1.date }).enumerated() {
+			total += (try? item.url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+			if at >= Self.maxChanges || item.date < limit || total > Self.maxTotal { try? FileManager.default.removeItem(at: item.url) }
 		}
 	}
 }

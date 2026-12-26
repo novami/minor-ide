@@ -10,10 +10,12 @@ final class ChangedFilesTree: NSScrollView, NSOutlineViewDataSource, NSOutlineVi
 		let path: String
 		fileprivate(set) var children: [Node] = []
 		fileprivate(set) var file: ChangeHistory.File?
+		/// The folder itself, when it moved.
+		fileprivate(set) var folder: ChangeHistory.File?
 
 		init(name: String, path: String) { (self.name, self.path) = (name, path) }
 
-		var files: [ChangeHistory.File] { file.map { [$0] } ?? children.flatMap(\.files) }
+		var files: [ChangeHistory.File] { file.map { [$0] } ?? [folder].compactMap(\.self) + children.flatMap(\.files) }
 	}
 
 	private(set) var roots: [Node] = []
@@ -64,7 +66,8 @@ final class ChangedFilesTree: NSScrollView, NSOutlineViewDataSource, NSOutlineVi
 	/// Folders first, each in the order of names.
 	static func nodes(_ files: [ChangeHistory.File], root: String) -> [Node] {
 		let top = Node(name: "", path: "")
-		for file in files {
+		// A moved folder is there before a file of the same name could be.
+		for file in files.sorted(by: { ($0.folder == .itself ? 0 : 1) < ($1.folder == .itself ? 0 : 1) }) {
 			let path = file.current.hasPrefix(root + "/") ? String(file.current.dropFirst(root.count + 1)) : file.current
 			var node = top
 			for part in path.split(separator: "/").map(String.init) {
@@ -76,7 +79,7 @@ final class ChangedFilesTree: NSScrollView, NSOutlineViewDataSource, NSOutlineVi
 					node = child
 				}
 			}
-			node.file = file
+			if file.folder == .itself { node.folder = file } else { node.file = file }
 		}
 		func sort(_ node: Node) {
 			node.children.sort { ($0.file == nil ? 0 : 1, $0.name.lowercased()) < ($1.file == nil ? 0 : 1, $1.name.lowercased()) }
@@ -138,10 +141,13 @@ final class ChangedFilesTree: NSScrollView, NSOutlineViewDataSource, NSOutlineVi
 	/// Taking the files back and making them again, whichever can be done.
 	static func actions(for files: [ChangeHistory.File], named name: String?, run: @escaping @MainActor ([ChangeHistory.File], Bool) -> Void) -> [NSMenuItem] {
 		[false, true].compactMap { isRedo in
-			let wanted = files.filter { $0.isUndone == isRedo }
+			let wanted = files.filter { $0.isUndone == isRedo }, name = Self.name(name, of: wanted)
 			return wanted.isEmpty ? nil : MenuAction(title(isRedo: isRedo, name)) { run(wanted, isRedo) }
 		}
 	}
+
+	/// What a part is called. A moved folder takes the whole change with it.
+	static func name(_ name: String?, of files: [ChangeHistory.File]) -> String? { files.contains { $0.folder != nil } ? nil : name }
 
 	static func title(isRedo: Bool, _ name: String?) -> String {
 		guard let name else { return isRedo ? Strings.localHistory.redoChange : Strings.localHistory.undoChange }

@@ -46,8 +46,9 @@
 		},
 		"theFileTree": {
 			"title": "L’arborescence des fichiers",
-			"p1": "Cliquez sur un fichier pour l’ouvrir, ou sélectionnez-le et tapez Retour. Maintenez Option (⌥-clic ou ⌥Retour) pour ouvrir le fichier dans l’autre partie d’un éditeur divisé. Cliquez avec Contrôle sur un fichier ou un dossier pour <b>Nouveau fichier…</b>, <b>Nouveau dossier…</b>, <b>Renommer…</b>, <b>Mettre à la corbeille</b>, <b>Afficher dans le Finder</b> et copier son chemin.",
-			"p2": "Affichez ou masquez l’arborescence avec <b>Présentation › Afficher la barre latérale</b> (⌘1), le panneau de droite avec ⌃⌘I et le panneau du bas avec ⌃`."
+			"p1": "Cliquez sur un fichier pour l’ouvrir, ou sélectionnez-le et tapez Retour. Maintenez Option (⌥-clic ou ⌥Retour) pour ouvrir le fichier dans l’autre partie d’un éditeur divisé. Cliquez avec Contrôle sur un fichier ou un dossier pour <b>Nouveau fichier…</b>, <b>Nouveau dossier…</b>, <b>Renommer…</b>, <b>Déplacer…</b>, <b>Mettre à la corbeille</b>, <b>Afficher dans le Finder</b> et copier son chemin.",
+			"p2": "<b>Renommer…</b> et <b>Déplacer…</b> (ou le glisser dans l’arborescence) montrent d’abord ce qui change avec eux : chemins des templates Latte, <code>__DIR__ . '/…'</code> en PHP, <code>includes</code> de NEON et imports relatifs des scripts et styles. Vous cochez vous-même les autres mentions du chemin. Les espaces de noms PHP ne changent pas, <b>Déplacer la classe…</b> s’en charge. Le menu <b>Refactoriser</b> ou l’historique local annule le tout.",
+			"p3": "Affichez ou masquez l’arborescence avec <b>Présentation › Afficher la barre latérale</b> (⌘1), le panneau de droite avec ⌃⌘I et le panneau du bas avec ⌃`."
 		},
 		"filesChangedOnDisk": {
 			"title": "Fichiers modifiés sur le disque",

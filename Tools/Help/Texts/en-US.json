@@ -45,8 +45,9 @@
 		},
 		"theFileTree": {
 			"title": "The file tree",
-			"p1": "Click a file to open it, or select it and press Return. Hold Option (⌥-click or ⌥Return) to open the file in the other part of a split editor. Control-click a file or folder for <b>New File…</b>, <b>New Folder…</b>, <b>Rename…</b>, <b>Move to Trash</b>, <b>Show in Finder</b> and copying its path.",
-			"p2": "Show or hide the tree with <b>View › Show Sidebar</b> (⌘1), the right panel with ⌃⌘I and the bottom panel with ⌃`."
+			"p1": "Click a file to open it, or select it and press Return. Hold Option (⌥-click or ⌥Return) to open the file in the other part of a split editor. Control-click a file or folder for <b>New File…</b>, <b>New Folder…</b>, <b>Rename…</b>, <b>Move…</b>, <b>Move to Trash</b>, <b>Show in Finder</b> and copying its path.",
+			"p2": "<b>Rename…</b> and <b>Move…</b> (or dragging in the tree) show first what changes with them: paths in Latte templates, <code>__DIR__ . '/…'</code> in PHP, <code>includes</code> of NEON and relative imports of scripts and styles. Other mentions of the path are for you to tick. PHP namespaces stay, <b>Move Class…</b> changes those. The <b>Refactor</b> menu or Local History takes all of it back.",
+			"p3": "Show or hide the tree with <b>View › Show Sidebar</b> (⌘1), the right panel with ⌃⌘I and the bottom panel with ⌃`."
 		},
 		"filesChangedOnDisk": {
 			"title": "Files changed on disk",

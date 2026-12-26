@@ -58,8 +58,19 @@ nonisolated public struct WorkspaceEdit: Sendable {
 			var range = place.edit.range
 			range.start.character += shift
 			if range.end.line == start.line { range.end.character += shift }
-			return Location(uri: (moves.first { $0.from.standardizedFileURL == url }?.to ?? place.url).absoluteString, range: range)
+			return Location(uri: (moved(url) ?? place.url).absoluteString, range: range)
 		}
+	}
+
+	/// Where the file is after the moves, also one in a moved folder. Nil when it stays.
+	public func moved(_ url: URL) -> URL? {
+		let path = url.stablePath
+		for move in moves {
+			let old = move.from.stablePath
+			if path == old { return move.to }
+			if path.hasPrefix(old + "/") { return URL(fileURLWithPath: move.to.path + path.dropFirst(old.count)) }
+		}
+		return nil
 	}
 
 	/// The edit with the places the user chose.
