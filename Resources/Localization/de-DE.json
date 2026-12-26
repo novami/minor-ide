@@ -726,8 +726,8 @@
 	"localHistory": {
 		"changedFiles": "Geänderte Dateien",
 		"changesOfProject": "Änderungen in mehreren Dateien",
-		"empty": "Noch keine gesicherten Versionen. Bei jedem Sichern wird 14 Tage lang eine Kopie der Datei aufbewahrt.",
-		"emptyFolder": "Noch keine Änderungen in mehreren Dateien. Umbenennungen, Verschiebungen und Ersetzungen bleiben hier 14 Tage.",
+		"empty": "Noch keine gesicherten Versionen. Bei jedem Sichern wird eine Kopie der Datei aufbewahrt.",
+		"emptyFolder": "Noch keine Änderungen in mehreren Dateien. Umbenennungen, Verschiebungen und Ersetzungen werden hier aufbewahrt.",
 		"fileCount": {
 			"one": "{count} Datei",
 			"other": "{count} Dateien"
@@ -736,7 +736,7 @@
 		"nameVersion": "Version benennen",
 		"nameVersionDetail": "Eine benannte Version bleibt dauerhaft erhalten. Ein leerer Name entfernt sie.",
 		"nameVersionPrompt": "Diese Version benennen",
-		"noDeletedFiles": "Keine gelöschte Datei dieses Projekts hat eine gespeicherte Version (14 Tage lang aufbewahrt).",
+		"noDeletedFiles": "Keine gelöschte Datei dieses Projekts hat eine gespeicherte Version.",
 		"ofProject": "Lokaler Verlauf des Projekts",
 		"partlyUndone": "teilweise zurückgenommen",
 		"redoChange": "Änderungen wiederholen",
@@ -1290,7 +1290,8 @@
 		"formatting": "Formatierung",
 		"general": "Allgemein",
 		"historyLimit": "Lokaler Verlauf höchstens",
-		"historyLimitInfo": "Darüber werden die ältesten Versionen und Änderungen gelöscht, neue werden weiter gespeichert. Benannte Versionen bleiben immer. Die Größe wird beim Start und danach stündlich geprüft.",
+		"historyLimitInfo": "Nach Alter oder Anzahl wird nichts gelöscht. Erst über dieser Größe werden die ältesten Versionen und Änderungen gelöscht, neue werden weiter gespeichert. Benannte Versionen bleiben immer. Geprüft wird beim Start und danach stündlich.",
+		"historySize": "Lokaler Verlauf belegt jetzt",
 		"indentSize": "Einrückungsgröße",
 		"indentWith": "Einrücken mit",
 		"invalidSettingsFile": "settings.json ist kein gültiges JSON. Korrigieren Sie die Datei im Editor. Bis dahin können diese Einstellungen hier nicht geändert werden.",

@@ -727,8 +727,8 @@
 	"localHistory": {
 		"changedFiles": "Fichiers modifiés",
 		"changesOfProject": "Modifications de plusieurs fichiers",
-		"empty": "Aucune version enregistrée pour l’instant. Une copie du fichier est conservée à chaque enregistrement, pendant 14 jours.",
-		"emptyFolder": "Aucune modification de plusieurs fichiers pour l’instant. Les renommages, déplacements et remplacements sont conservés ici 14 jours.",
+		"empty": "Aucune version enregistrée pour l’instant. Une copie du fichier est conservée à chaque enregistrement.",
+		"emptyFolder": "Aucune modification de plusieurs fichiers pour l’instant. Les renommages, déplacements et remplacements sont conservés ici.",
 		"fileCount": {
 			"one": "{count} fichier",
 			"other": "{count} fichiers"
@@ -737,7 +737,7 @@
 		"nameVersion": "Nommer la version",
 		"nameVersionDetail": "Une version nommée est conservée définitivement. Un nom vide la retire.",
 		"nameVersionPrompt": "Nommer cette version",
-		"noDeletedFiles": "Aucun fichier supprimé de ce projet n’a de version enregistrée (conservée 14 jours).",
+		"noDeletedFiles": "Aucun fichier supprimé de ce projet n’a de version enregistrée.",
 		"ofProject": "Historique local du projet",
 		"partlyUndone": "annulé en partie",
 		"redoChange": "Rétablir les modifications",
@@ -1291,7 +1291,8 @@
 		"formatting": "Formatage",
 		"general": "Général",
 		"historyLimit": "Historique local au maximum",
-		"historyLimitInfo": "Au-delà, les versions et modifications les plus anciennes sont supprimées et les nouvelles restent enregistrées. Les versions nommées sont toujours conservées. La taille est vérifiée au lancement, puis toutes les heures.",
+		"historyLimitInfo": "Rien n’est supprimé selon l’âge ou le nombre. Au-delà de cette taille seulement, les versions et modifications les plus anciennes sont supprimées et les nouvelles restent enregistrées. Les versions nommées restent toujours. La vérification a lieu au lancement, puis toutes les heures.",
+		"historySize": "L’historique local occupe actuellement",
 		"indentSize": "Taille de l’indentation",
 		"indentWith": "Indenter avec",
 		"invalidSettingsFile": "settings.json n’est pas un JSON valide. Corrigez-le dans l’éditeur. D’ici là, ces réglages ne peuvent pas être modifiés ici.",

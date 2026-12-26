@@ -384,7 +384,7 @@ public final class FileDocument {
 		let data = TextFile.save(string, settings: format, originalLines: originalLines)
 		let key = Self.key(url)
 		// The first save also keeps the version that was on disk before.
-		if let history = Self.history, history.versions(of: key).isEmpty, BoundedRead.isRegularFile(url), let old = try? Data(contentsOf: url) {
+		if let history = Self.history, !history.hasVersions(of: key), BoundedRead.isRegularFile(url), let old = try? Data(contentsOf: url) {
 			try? history.record(old, for: key, date: FileStamp(url)?.date ?? Date())
 		}
 		try TextFile.write(data, to: url)

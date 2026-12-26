@@ -99,8 +99,8 @@ symbolic links are never uploaded this way and nothing is deleted on the server.
 
 Temporary files carry the number of the process that made them. They are removed after use. What a crash or a quit left
 behind is removed at the next launch and then daily (in `.minoride/` of a trusted project when it opens). Cached PHP
-declarations go after 30 days without use, Local History versions and changes of several files after 14 days, or the
-oldest sooner when they take more than 1 GB together (or the limit in Settings).
+declarations go after 30 days without use, the oldest Local History versions and changes of several files when
+they take more than 1 GB together (or the limit in Settings).
 
 ## Environment of started programs
 

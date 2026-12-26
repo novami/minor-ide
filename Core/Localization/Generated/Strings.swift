@@ -814,8 +814,8 @@ nonisolated extension L10n {
 		"localHistory": {
 			"changedFiles": "Changed Files",
 			"changesOfProject": "Changes of Several Files",
-			"empty": "No saved versions yet. A copy of the file is kept each time you save it, for 14 days.",
-			"emptyFolder": "No changes of several files yet. Renames, moves and replacements in several files are kept here for 14 days.",
+			"empty": "No saved versions yet. A copy of the file is kept each time you save it.",
+			"emptyFolder": "No changes of several files yet. Renames, moves and replacements in several files are kept here.",
 			"fileCount": {
 				"one": "{count} file",
 				"other": "{count} files"
@@ -824,7 +824,7 @@ nonisolated extension L10n {
 			"nameVersion": "Name Version",
 			"nameVersionDetail": "A named version is kept for good. Leave the name empty to remove it.",
 			"nameVersionPrompt": "Name this version",
-			"noDeletedFiles": "No deleted files of this project have a saved version (kept for 14 days).",
+			"noDeletedFiles": "No deleted files of this project have a saved version.",
 			"ofProject": "Local History of Project",
 			"partlyUndone": "partly undone",
 			"redoChange": "Redo the Changes",
@@ -1448,7 +1448,8 @@ nonisolated extension L10n {
 			"formatting": "Formatting",
 			"general": "General",
 			"historyLimit": "Local History at most",
-			"historyLimitInfo": "Above that the oldest versions and changes are removed and new ones are still kept. Named versions always stay. The size is checked at launch and then every hour.",
+			"historyLimitInfo": "Nothing is removed by age or number. Only above this size the oldest versions and changes go and new ones are still kept. Named versions always stay. It is checked at launch and then every hour.",
+			"historySize": "Local History takes now",
 			"indentSize": "Indent size",
 			"indentWith": "Indent with",
 			"invalidSettingsFile": "settings.json is not valid JSON. Fix it in the editor. Until then these settings can’t be changed here.",
@@ -3168,6 +3169,7 @@ nonisolated public enum Strings {
 		public static var general: String { L10n.string("settings.general") }
 		public static var historyLimit: String { L10n.string("settings.historyLimit") }
 		public static var historyLimitInfo: String { L10n.string("settings.historyLimitInfo") }
+		public static var historySize: String { L10n.string("settings.historySize") }
 		public static var indentSize: String { L10n.string("settings.indentSize") }
 		public static var indentWith: String { L10n.string("settings.indentWith") }
 		public static var invalidSettingsFile: String { L10n.string("settings.invalidSettingsFile") }
