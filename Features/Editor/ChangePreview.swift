@@ -90,8 +90,11 @@ final class CodePreview: RoundedBox {
 			let range = rope.lineRange(number), end = rope.scalarBoundary(atOrBefore: min(range.upperBound, range.lowerBound + 400))
 			var bytes = rope.bytes(in: range.lowerBound..<end)
 			while let byte = bytes.last, byte == 0x0A || byte == 0x0D { bytes.removeLast() }
-			let marked = number == line ? marks.map { $0.lowerBound - range.lowerBound..<$0.upperBound - range.lowerBound } : []
-			texts.append(.init(number: number + 1, bytes: bytes, tokens: colors[at], marks: marked.filter { $0.lowerBound >= 0 && $0.upperBound <= bytes.count && !$0.isEmpty }, isCurrent: number == line))
+			var marked: [Range<Int>] = []
+			for mark in marks where number == line && !mark.isEmpty && mark.lowerBound >= range.lowerBound && mark.upperBound <= range.lowerBound + bytes.count {
+				marked.append(mark.lowerBound - range.lowerBound..<mark.upperBound - range.lowerBound)
+			}
+			texts.append(.init(number: number + 1, bytes: bytes, tokens: colors[at], marks: marked, isCurrent: number == line))
 		}
 		lines.show(texts, title: path)
 	}
@@ -159,7 +162,9 @@ private final class PreviewLines: NSView {
 		NSRect(x: 0, y: Self.titleHeight, width: bounds.width, height: 1).fill()
 		let numbers = lines.map { NSAttributedString(string: String($0.number), attributes: [.font: small, .foregroundColor: $0.isCurrent ? NSColor.labelColor : NSColor.tertiaryLabelColor]) }
 		let gutter = 10 + ceil(numbers.map { $0.size().width }.max() ?? 0)
-		let indent = lines.filter { $0.bytes.contains { !$0.isASCIISpace } }.map { Self.indent($0.bytes) }.min { $0.count < $1.count }?.count ?? 0
+		let written: [Line] = lines.filter { line in line.bytes.contains { !$0.isASCIISpace } }
+		let indents: [Int] = written.map { Self.indent($0.bytes).count }
+		let indent = indents.min() ?? 0
 		for (at, line) in lines.enumerated() {
 			let y = Self.titleHeight + Self.margin + CGFloat(at) * Self.lineHeight
 			if line.isCurrent {
@@ -182,11 +187,14 @@ private final class PreviewLines: NSView {
 		style.defaultTabInterval = 4 * ("0" as NSString).size(withAttributes: [.font: font]).width
 		let result = NSMutableAttributedString()
 		// Every place where the look may change. Tokens and marks never split a character.
-		let cuts = Set([indent, line.bytes.count] + line.tokens.flatMap { [$0.start, $0.start + $0.length] } + line.marks.flatMap { [$0.lowerBound, $0.upperBound] })
-			.filter { $0 >= indent && $0 <= line.bytes.count }.sorted()
+		var places: Set<Int> = [indent, line.bytes.count]
+		for token in line.tokens { places.formUnion([token.start, token.start + token.length]) }
+		for mark in line.marks { places.formUnion([mark.lowerBound, mark.upperBound]) }
+		let cuts: [Int] = places.filter { $0 >= indent && $0 <= line.bytes.count }.sorted()
 		for (from, to) in zip(cuts, cuts.dropFirst()) {
 			let kind = line.tokens.last { $0.start <= from && from < $0.start + $0.length }?.kind
-			var attributes: [NSAttributedString.Key: Any] = [.font: font, .paragraphStyle: style, .foregroundColor: kind.flatMap { MarkupText.color($0, effectiveAppearance) } ?? NSColor.labelColor]
+			let color: NSColor = kind.flatMap { MarkupText.color($0, effectiveAppearance) } ?? .labelColor
+			var attributes: [NSAttributedString.Key: Any] = [.font: font, .paragraphStyle: style, .foregroundColor: color]
 			if line.marks.contains(where: { $0.contains(from) }) {
 				attributes[.backgroundColor] = marked
 				attributes[.font] = NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask)

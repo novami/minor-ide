@@ -227,15 +227,19 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 	private func show(_ rows: [Row], status text: String) {
 		self.rows = rows
 		let possible = rows.filter { $0.possible != nil }, sure = rows.filter { $0.possible == nil }
-		items = possible.isEmpty ? sure.map(Item.row)
-			: (sure.isEmpty ? [] : [.title(Strings.codeActions.certainPlaces(count: edit?.editCount ?? sure.count), isCertain: true)]) + sure.map(Item.row)
-				+ [.title(Strings.codeActions.possiblePlaces(count: possible.count), isCertain: false)] + possible.map(Item.row)
+		items = sure.map(Item.row)
+		if !possible.isEmpty {
+			if !sure.isEmpty { items.insert(.title(Strings.codeActions.certainPlaces(count: edit?.editCount ?? sure.count), isCertain: true), at: 0) }
+			items.append(.title(Strings.codeActions.possiblePlaces(count: possible.count), isCertain: false))
+			items += possible.map(Item.row)
+		}
 		showsLeft.isHidden = !possible.contains { $0.possible?.isChangeable == true }
 		if !possible.isEmpty, let size = panel.contentView?.frame.size, size.height < Self.roomy.height || size.width < Self.roomy.width {
 			panel.setContentSize(NSSize(width: max(size.width, Self.roomy.width), height: max(size.height, Self.roomy.height)))
 		}
 		// The same place stays selected while the name changes, at first the one to decide about.
-		let selected = selectedPlace, at = items.firstIndex { place(of: $0) == selected && selected != nil } ?? items.firstIndex { if case .row(let row) = $0 { row.possible != nil } else { false } }
+		var at = selectedPlace.flatMap { selected in items.firstIndex { place(of: $0) == selected } }
+		if at == nil { at = items.firstIndex { if case .row(let row) = $0 { row.possible != nil } else { false } } }
 		table.reloadData()
 		if let at { table.selectRowIndexes([at], byExtendingSelection: false) }
 		showContext()
