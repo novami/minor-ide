@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+## 0.19.0 - 2026-12-26
+
 - TypeScript and JavaScript have completion with imports, problems, quick fixes, jump to definition, usages, call hierarchy, descriptions, parameters of calls, rename, formatting and symbols in Go to Symbol, by the TypeScript server. MinorIDE installs it on request with npm into its own folder, the project does not change. It needs Node.js 22.22.2 or newer.
 - The TypeScript of the project is used up to version 6. JavaScript is served in folders with `tsconfig.json` or `jsconfig.json`. The server runs only while such a file is open.
 - Vue 3 components (`.vue`) are colored and have the same in the script and the template, together with components and their imports, properties, events, directives, styles and problems of the template, by the server of Vue. Formatting leaves the template as it is.
