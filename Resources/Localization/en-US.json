@@ -134,10 +134,11 @@
 		"nothingToChange": "Nothing to change.",
 		"possibleAddress": "address of the page",
 		"possibleElsewhere": "may belong elsewhere",
+		"possibleForm": "ID of the form",
 		"possiblePlaces": "Maybe also ({count})",
 		"possibleRunTime": "made at run time",
 		"possibleSnippet": "ID of the snippet",
-		"possibleText": "text outside a link",
+		"possibleText": "written as text",
 		"possibleUnknownType": "unknown type",
 		"remoteFileUnsupported": "The change edits a file that is not on this Mac.",
 		"rename": "Rename",
@@ -1192,10 +1193,6 @@
 		"moveClassFileStays": "The file stays where it is, because its folder does not spell the new namespace.",
 		"moveClassHint": "Type the new namespace, or \\ for the global one.",
 		"moveClassInvalidNamespace": "This is not a valid namespace.",
-		"moveClassMentions": {
-			"one": "{count} more mention of the old name in a string, comment or doc tag stays unchanged.",
-			"other": "{count} more mentions of the old name in strings, comments or doc tags stay unchanged."
-		},
 		"moveClassNoFolder": "Composer has no PSR-4 folder for that namespace.",
 		"moveClassFolderOutside": "The folder for that namespace leads out of the project.",
 		"moveClassNotAlone": "Move Class needs a file that declares only this type, has one namespace statement without braces and has room for new use statements.",

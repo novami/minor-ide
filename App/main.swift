@@ -210,9 +210,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
 	/// Renamed files (or files in a renamed folder) follow the new path.
 	func filesMoved(from old: URL, to new: URL) {
-		let oldPath = old.standardizedFileURL.path
+		let oldPath = old.stablePath
 		for doc in FileDocument.all {
-			guard let path = doc.url?.standardizedFileURL.path else { continue }
+			guard let path = doc.url?.stablePath else { continue }
 			if path == oldPath {
 				doc.fileMoved(to: new)
 			} else if path.hasPrefix(oldPath + "/") {

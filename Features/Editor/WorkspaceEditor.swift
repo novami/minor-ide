@@ -21,7 +21,7 @@ struct WorkspaceChange {
 	var size: Int { files.reduce(0) { $0 + $1.before.byteCount + $1.after.byteCount } }
 
 	/// Where the file is once the change is made.
-	func current(_ url: URL) -> URL { moves.first { $0.from.standardizedFileURL == url.standardizedFileURL }?.to ?? url }
+	func current(_ url: URL) -> URL { moves.first { $0.from.stablePath == url.stablePath }?.to ?? url }
 
 	/// The change back. Its files have the names the change gave them.
 	var reversed: WorkspaceChange {
@@ -41,9 +41,9 @@ extension WorkspaceChange {
 
 	func saved(isUndone: Bool) -> ChangeHistory.Change {
 		.init(id: id, title: title, date: date, isUndone: isUndone, files: files.map { file in
-			.init(path: file.url.standardizedFileURL.path, edits: file.edits.map { .init(start: $0.range.lowerBound, end: $0.range.upperBound, text: $0.text) },
+			.init(path: file.url.stablePath, edits: file.edits.map { .init(start: $0.range.lowerBound, end: $0.range.upperBound, text: $0.text) },
 			      before: file.before.string, after: file.after.string)
-		}, moves: moves.map { .init(from: $0.from.standardizedFileURL.path, to: $0.to.standardizedFileURL.path) })
+		}, moves: moves.map { .init(from: $0.from.stablePath, to: $0.to.stablePath) })
 	}
 }
 
@@ -237,8 +237,8 @@ enum WorkspaceEditor {
 	static func asks(for editor: EditorView, isRedo: Bool) -> Bool {
 		guard !isBusy, let window = editor.window, window.attachedSheet == nil, let change = (isRedo ? undone : done).last,
 		      change.files.count > 1 || !change.moves.isEmpty,
-		      let doc = FileDocument.all.first(where: { $0.text === editor.document }), let url = doc.url?.standardizedFileURL,
-		      let file = change.files.first(where: { change.current($0.url).standardizedFileURL == url }), EditReversal.same(editor.rope, file.after) else { return false }
+		      let doc = FileDocument.all.first(where: { $0.text === editor.document }), let path = doc.url?.stablePath,
+		      let file = change.files.first(where: { change.current($0.url).stablePath == path }), EditReversal.same(editor.rope, file.after) else { return false }
 		let alert = NSAlert()
 		alert.messageText = title(of: change, isRedo: isRedo)
 		alert.informativeText = Strings.codeActions.undoEverywhereInfo

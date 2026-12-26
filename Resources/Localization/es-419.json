@@ -94,10 +94,11 @@
 		"nothingToChange": "No hay nada que cambiar.",
 		"possibleAddress": "dirección de la página",
 		"possibleElsewhere": "puede pertenecer a otro lugar",
+		"possibleForm": "ID del formulario",
 		"possiblePlaces": "Quizá también ({count})",
 		"possibleRunTime": "se crea al ejecutar",
 		"possibleSnippet": "ID del snippet",
-		"possibleText": "texto fuera de un enlace",
+		"possibleText": "escrito como texto",
 		"possibleUnknownType": "tipo desconocido",
 		"remoteFileUnsupported": "El cambio edita un archivo que no está en este Mac.",
 		"rename": "Renombrar",
@@ -1038,10 +1039,6 @@
 		"moveClassFileStays": "El archivo se queda donde está, porque su carpeta no refleja el nuevo espacio de nombres.",
 		"moveClassHint": "Escribe el nuevo espacio de nombres, o \\ para el global.",
 		"moveClassInvalidNamespace": "Este no es un espacio de nombres válido.",
-		"moveClassMentions": {
-			"one": "{count} mención más del nombre anterior en una cadena, comentario o etiqueta de documentación no se modifica.",
-			"other": "{count} menciones más del nombre anterior en cadenas, comentarios o etiquetas de documentación no se modifican."
-		},
 		"moveClassNoFolder": "Composer no tiene una carpeta PSR-4 para ese espacio de nombres.",
 		"moveClassFolderOutside": "La carpeta de ese espacio de nombres apunta fuera del proyecto.",
 		"moveClassNotAlone": "Mover clase necesita un archivo que declare solo este tipo, con una sola declaración de espacio de nombres sin llaves y con lugar para nuevas instrucciones use.",

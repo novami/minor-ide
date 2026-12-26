@@ -159,7 +159,7 @@ nonisolated struct LatteForms {
 	}
 
 	/// The HTML element whose attributes are at the place.
-	private static func element(before offset: Int, in source: [UInt8]) -> (name: String, start: Int) {
+	static func element(before offset: Int, in source: [UInt8]) -> (name: String, start: Int) {
 		guard let start = source[..<offset].lastIndex(of: UInt8(ascii: "<")) else { return ("", offset) }
 		return (String(decoding: source[(start + 1)..<offset].prefix { PHPCompletion.isWord($0) }, as: UTF8.self).lowercased(), start)
 	}

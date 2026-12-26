@@ -94,10 +94,11 @@
 		"nothingToChange": "Nichts zu ändern.",
 		"possibleAddress": "Adresse der Seite",
 		"possibleElsewhere": "gehört vielleicht woanders hin",
+		"possibleForm": "ID des Formulars",
 		"possiblePlaces": "Vielleicht auch ({count})",
 		"possibleRunTime": "entsteht erst zur Laufzeit",
 		"possibleSnippet": "ID des Snippets",
-		"possibleText": "Text außerhalb eines Links",
+		"possibleText": "als Text geschrieben",
 		"possibleUnknownType": "unbekannter Typ",
 		"remoteFileUnsupported": "Die Änderung bearbeitet eine Datei, die sich nicht auf diesem Mac befindet.",
 		"rename": "Umbenennen",
@@ -1038,10 +1039,6 @@
 		"moveClassFileStays": "Die Datei bleibt, wo sie ist, weil ihr Ordner den neuen Namespace nicht abbildet.",
 		"moveClassHint": "Neuen Namespace eingeben oder \\ für den globalen.",
 		"moveClassInvalidNamespace": "Das ist kein gültiger Namespace.",
-		"moveClassMentions": {
-			"one": "Noch {count} Erwähnung des alten Namens in einem String, Kommentar oder Doc-Tag bleibt unverändert.",
-			"other": "Noch {count} Erwähnungen des alten Namens in Strings, Kommentaren oder Doc-Tags bleiben unverändert."
-		},
 		"moveClassNoFolder": "Composer hat für diesen Namespace keinen PSR-4-Ordner.",
 		"moveClassFolderOutside": "Der Ordner für diesen Namespace führt aus dem Projekt hinaus.",
 		"moveClassNotAlone": "Klasse verschieben braucht eine Datei, die nur diesen Typ deklariert, genau einen Namespace ohne geschweifte Klammern hat und Platz für neue use-Anweisungen bietet.",

@@ -11,8 +11,8 @@ nonisolated public struct PossiblePlace: Equatable, Sendable {
 		/// Written outside of a link, as in an array with a menu.
 		case text
 		case address
-		/// The ID that a snippet has in the page.
-		case snippet
+		/// The ID that a snippet or form has in the page.
+		case snippet, form
 		/// Made when the code runs, so there is nothing to change.
 		case runTime
 	}
@@ -20,6 +20,12 @@ nonisolated public struct PossiblePlace: Equatable, Sendable {
 	public let path: String
 	public let range: Range<Int32>
 	public let reason: Reason
+}
+
+/// A possible place with its new text, nil when there is nothing to put there.
+nonisolated public struct PossibleChange: Equatable, Sendable {
+	public let place: PossiblePlace
+	public let text: String?
 }
 
 /// Renames what a name refers to, in two steps: `prepare` finds every place once, `plan`

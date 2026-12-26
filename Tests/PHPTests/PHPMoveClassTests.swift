@@ -192,4 +192,14 @@ final class PHPMoveClassTests: XCTestCase {
 		assertRefused(.taken, "<?php namespace App; class Us^er {}", to: "B", ["b.php": "<?php namespace B; class User {}"])
 		assertRefused(.unknown, "<?php namespace App; class User {} func^tion f() {}", to: "B")
 	}
+
+	func testMentionsAreOffered() throws {
+		let main = "<?php\nnamespace App\\Model;\n\nclass User {}\n", other = "<?php\n// App\\Model\\User\n$a = 'App\\\\Model\\\\User'; $b = 'App\\Model\\UserList'; new \\App\\Model\\User;\n"
+		let files = ["src/User.php": Array(main.utf8), "x.php": Array(other.utf8)], index = PHPIndex()
+		for (path, source) in files { index.update(path, source: source) }
+		let offset = try XCTUnwrap(main.range(of: "User")).lowerBound.utf16Offset(in: main)
+		let plan = try PHPMoveClass.prepare(at: offset, source: Array(main.utf8), path: "src/User.php", index: index, autoload: PHPAutoload(), files: Array(files.keys)) { files[$0] }.plan(to: "Lib")
+		XCTAssertEqual(plan.possible.map(\.text), ["Lib\\User", "Lib\\\\User"])
+		XCTAssertEqual(plan.unchanged, 2)
+	}
 }

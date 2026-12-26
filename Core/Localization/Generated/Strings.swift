@@ -138,10 +138,11 @@ nonisolated extension L10n {
 			"nothingToChange": "Nothing to change.",
 			"possibleAddress": "address of the page",
 			"possibleElsewhere": "may belong elsewhere",
+			"possibleForm": "ID of the form",
 			"possiblePlaces": "Maybe also ({count})",
 			"possibleRunTime": "made at run time",
 			"possibleSnippet": "ID of the snippet",
-			"possibleText": "text outside a link",
+			"possibleText": "written as text",
 			"possibleUnknownType": "unknown type",
 			"remoteFileUnsupported": "The change edits a file that is not on this Mac.",
 			"rename": "Rename",
@@ -1196,10 +1197,6 @@ nonisolated extension L10n {
 			"moveClassFileStays": "The file stays where it is, because its folder does not spell the new namespace.",
 			"moveClassHint": "Type the new namespace, or \\ for the global one.",
 			"moveClassInvalidNamespace": "This is not a valid namespace.",
-			"moveClassMentions": {
-				"one": "{count} more mention of the old name in a string, comment or doc tag stays unchanged.",
-				"other": "{count} more mentions of the old name in strings, comments or doc tags stay unchanged."
-			},
 			"moveClassNoFolder": "Composer has no PSR-4 folder for that namespace.",
 			"moveClassFolderOutside": "The folder for that namespace leads out of the project.",
 			"moveClassNotAlone": "Move Class needs a file that declares only this type, has one namespace statement without braces and has room for new use statements.",
@@ -1875,6 +1872,7 @@ nonisolated public enum Strings {
 		public static var nothingToChange: String { L10n.string("codeActions.nothingToChange") }
 		public static var possibleAddress: String { L10n.string("codeActions.possibleAddress") }
 		public static var possibleElsewhere: String { L10n.string("codeActions.possibleElsewhere") }
+		public static var possibleForm: String { L10n.string("codeActions.possibleForm") }
 		public static func possiblePlaces(count: some CustomStringConvertible) -> String { L10n.string("codeActions.possiblePlaces", ["count": .text(String(describing: count))]) }
 		public static var possibleRunTime: String { L10n.string("codeActions.possibleRunTime") }
 		public static var possibleSnippet: String { L10n.string("codeActions.possibleSnippet") }
@@ -2933,7 +2931,6 @@ nonisolated public enum Strings {
 		public static var moveClassFolderOutside: String { L10n.string("refactor.moveClassFolderOutside") }
 		public static var moveClassHint: String { L10n.string("refactor.moveClassHint") }
 		public static var moveClassInvalidNamespace: String { L10n.string("refactor.moveClassInvalidNamespace") }
-		public static func moveClassMentions(count: Int) -> String { L10n.string("refactor.moveClassMentions", count: count) }
 		public static var moveClassNoFolder: String { L10n.string("refactor.moveClassNoFolder") }
 		public static var moveClassNotAlone: String { L10n.string("refactor.moveClassNotAlone") }
 		public static var moveClassOutsideProject: String { L10n.string("refactor.moveClassOutsideProject") }

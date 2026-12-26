@@ -91,10 +91,11 @@
 		"nothingToChange": "変更する項目はありません。",
 		"possibleAddress": "ページのアドレス",
 		"possibleElsewhere": "別のものの可能性",
+		"possibleForm": "フォームの ID",
 		"possiblePlaces": "関連する可能性のある箇所 ({count})",
 		"possibleRunTime": "実行時に生成",
 		"possibleSnippet": "スニペットの ID",
-		"possibleText": "リンク以外のテキスト",
+		"possibleText": "テキストとして記述",
 		"possibleUnknownType": "不明な型",
 		"remoteFileUnsupported": "この変更は、このMac上にないファイルを編集します。",
 		"rename": "名前を変更",
@@ -1005,9 +1006,6 @@
 		"moveClassFileStays": "フォルダが新しい名前空間と対応していないため、ファイルはそのままです。",
 		"moveClassHint": "新しい名前空間を入力してください。グローバルは \\ です。",
 		"moveClassInvalidNamespace": "有効な名前空間ではありません。",
-		"moveClassMentions": {
-			"other": "文字列、コメント、docタグにある古い名前の言及があと{count}件、変更されません。"
-		},
 		"moveClassNoFolder": "その名前空間に対応する Composer の PSR-4 フォルダがありません。",
 		"moveClassFolderOutside": "その名前空間のフォルダはプロジェクトの外を指しています。",
 		"moveClassNotAlone": "クラスの移動には、この型だけを宣言し、波括弧なしの名前空間宣言が1つで、新しい use 文を追加できるファイルが必要です。",

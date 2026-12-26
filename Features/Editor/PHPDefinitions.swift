@@ -787,15 +787,23 @@ nonisolated private struct PHPQuery: Sendable {
 		var result = edit(plan.edits, plan.moves, texts, uncertain: rename.hidden, expected: expected) { plan.text(replacing: $0) }
 		if rename.isConvention { result.remarks.append(Strings.codeActions.templateFoundByName) }
 		guard !plan.edits.isEmpty || !plan.moves.isEmpty || !rename.possible.isEmpty else { return result }
-		if rename.kind == .action, !rename.isSignal, plan.name != rename.action { result.remarks.append(Strings.codeActions.actionAddress) }
+		if rename.kind == .action, rename.role == .action, plan.name != rename.action { result.remarks.append(Strings.codeActions.actionAddress) }
 		if plan.name == (rename.kind == .action ? rename.action : rename.name) { return result }
 		result.possible = possible(rename.possible, texts) { plan.text(replacing: $0, $1) }
 		return result
 	}
 
 	private func possible(_ places: [PossiblePlace], _ texts: [String: Rope], _ new: (String, PossiblePlace.Reason) -> String) -> [WorkspaceEdit.Possible] {
-		places.compactMap { place in
-			guard let text = texts[place.path] else { return nil }
+		possible(places.map { place in
+			let old = texts[place.path].map { $0.string(in: Int(place.range.lowerBound)..<Int(place.range.upperBound)) } ?? ""
+			return PossibleChange(place: place, text: place.reason == .runTime ? nil : new(old, place.reason))
+		}, texts)
+	}
+
+	private func possible(_ changes: [PossibleChange], _ texts: [String: Rope]) -> [WorkspaceEdit.Possible] {
+		changes.compactMap { change in
+			let place = change.place
+			guard let text = texts[place.path], Int(place.range.upperBound) <= text.byteCount else { return nil }
 			let range = Int(place.range.lowerBound)..<Int(place.range.upperBound), old = text.string(in: range)
 			let note = switch place.reason {
 			case .elsewhere: Strings.codeActions.possibleElsewhere
@@ -803,10 +811,11 @@ nonisolated private struct PHPQuery: Sendable {
 			case .text: Strings.codeActions.possibleText
 			case .address: Strings.codeActions.possibleAddress
 			case .snippet: Strings.codeActions.possibleSnippet
+			case .form: Strings.codeActions.possibleForm
 			case .runTime: Strings.codeActions.possibleRunTime
 			}
-			return .init(url: url(of: place.path), edit: TextEdit(range: text.lspRange(range, encoding: .utf16), newText: place.reason == .runTime ? old : new(old, place.reason)),
-			             expected: old, note: note, isChangeable: place.reason != .runTime)
+			return .init(url: url(of: place.path), edit: TextEdit(range: text.lspRange(range, encoding: .utf16), newText: change.text ?? old),
+			             expected: old, note: note, isChangeable: change.text != nil)
 		}
 	}
 
@@ -856,10 +865,10 @@ nonisolated private struct PHPQuery: Sendable {
 		} else {
 			remarks.append(Strings.refactor.moveClassFileStays)
 		}
-		if prepared.move.uncertain > 0 { remarks.append(Strings.codeActions.uncertainPlaces(count: prepared.move.uncertain)) }
-		if plan.unchanged > 0 { remarks.append(Strings.refactor.moveClassMentions(count: plan.unchanged)) }
 		let moves = plan.moves.map { WorkspaceEdit.Move(from: url(of: $0.key), to: url(of: $0.value)) }
-		return WorkspaceEdit(files: files, moves: moves, remarks: remarks)
+		var result = WorkspaceEdit(files: files, moves: moves, remarks: remarks)
+		result.possible = possible(plan.possible, prepared.texts)
+		return result
 	}
 
 	func changeSignature(at offset: Int, in rope: Rope, files: [String]) throws -> (change: PHPChangeSignature, texts: [String: Rope]) {
@@ -926,11 +935,13 @@ nonisolated private struct PHPQuery: Sendable {
 		var remarks: [String] = []
 		if plan.reordersProperties { remarks.append(Strings.refactor.changeSignaturePropertyOrder) }
 		if prepared.change.byName > 0 { remarks.append(Strings.refactor.changeSignatureByName(count: prepared.change.byName)) }
-		if prepared.change.uncertain > 0 { remarks.append(Strings.codeActions.uncertainPlaces(count: prepared.change.uncertain)) }
+		if prepared.change.hidden > 0 { remarks.append(Strings.codeActions.uncertainPlaces(count: prepared.change.hidden)) }
 		if !prepared.change.checks.isEmpty {
 			remarks.append(Strings.refactor.changeSignatureCheck(places: prepared.change.checks.joined(separator: ", ")))
 		}
-		return WorkspaceEdit(files: files, moves: [], remarks: remarks)
+		var result = WorkspaceEdit(files: files, moves: [], remarks: remarks)
+		result.possible = possible(plan.possible, prepared.texts)
+		return result
 	}
 
 	func proposals(at offset: Int, in rope: Rope) -> PHPProposals {
