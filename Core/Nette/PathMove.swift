@@ -1,7 +1,7 @@
 import Foundation
 
 /// Moves or renames a file or folder of the project with the paths that lead to it and out of it: `{include '../row.latte'}`,
-/// `__DIR__ . '/../x.php'`, `includes` of NEON and relative imports of scripts and styles. Other mentions of the path are only possible.
+/// `__DIR__ . '/../x.php'`, `includes` of NEON and imports of scripts and styles, relative or by a name from `tsconfig.json`. Other mentions of the path are only possible.
 nonisolated struct PathMove: Sendable {
 	enum Refusal: Error, Equatable { case invalidPath, taken, intoItself }
 
@@ -27,10 +27,13 @@ nonisolated struct PathMove: Sendable {
 		let above: Int
 		/// Where it leads, relative to the project.
 		let target: String
-		/// The end of the name that a script leaves out.
-		let ending: String
 		/// `/x` follows `__DIR__`, a script needs `./x`.
 		let lead: String
+		/// The end of the target that a script leaves out, `.ts` or `/index.ts`, and what it writes instead, as `.js`.
+		var cut = "", instead = ""
+		/// The folder it starts from when that is not the one of the file.
+		var base: String?
+		var alias: ScriptPaths.Alias?
 	}
 
 	/// A path from somewhere else, as `%appDir%/model` or `@/components/Row.vue`.
@@ -47,6 +50,7 @@ nonisolated struct PathMove: Sendable {
 	let path: String
 	private var references: [Reference] = []
 	private var mentions: [Mention] = []
+	private var aliases: [ScriptPaths.Alias] = []
 	/// Folders that a variable part continues, which may lead here.
 	private var open: [(file: String, range: Range<Int>)] = []
 
@@ -57,11 +61,18 @@ nonisolated struct PathMove: Sendable {
 	init(_ path: String, code: [String], pages: [String], index: PHPIndex, read stored: (String) -> [UInt8]?) {
 		self.path = path
 		let known = Set(code + pages), name = Array(LatteNavigation.name(path).utf8), stem = Array(Self.stem(LatteNavigation.name(path)).utf8)
+		// A folder is imported by its index, which only its name says, or `..`.
+		let isIndex = Self.stem(LatteNavigation.name(path)) == "index"
+		for file in pages.sorted() where ScriptPaths.isConfig(file) {
+			if let source = stored(file) { read(config: source, file, known) }
+		}
+		// The nearest one and the longest name first.
+		aliases.sort { ($0.config.count, $0.prefix.count) > ($1.config.count, $1.prefix.count) }
 		for file in code.sorted() + pages.sorted() {
 			guard let source = stored(file) else { continue }
 			// A file that stays has something to say only when it names what moves.
 			let isMoved = Self.isInside(file, path)
-			guard isMoved || PHPUsages.contains(source, stem) || PHPUsages.contains(source, Array("__DIR__".utf8)) else { continue }
+			guard isMoved || isIndex && known.contains(file) && !code.contains(file) || PHPUsages.contains(source, stem) || PHPUsages.contains(source, Array("__DIR__".utf8)) else { continue }
 			if file.hasSuffix(".latte") {
 				read(latte: source, file)
 			} else if PHPReading.isNEON(file) {
@@ -90,9 +101,9 @@ nonisolated struct PathMove: Sendable {
 
 	// MARK: Reading
 
-	private mutating func add(_ written: String, at start: Int, in file: String, above: Int = 0, lead: String = "", ending: String = "") {
+	private mutating func add(_ written: String, at start: Int, in file: String, above: Int = 0, lead: String = "") {
 		guard let base = Self.folder(above, of: file), let target = LatteNavigation.join(base, written) else { return }
-		references.append(Reference(file: file, start: start, written: written, above: above, target: target + ending, ending: ending, lead: lead))
+		references.append(Reference(file: file, start: start, written: written, above: above, target: target, lead: lead))
 	}
 
 	private static func folder(_ above: Int, of file: String) -> String? {
@@ -178,27 +189,87 @@ nonisolated struct PathMove: Sendable {
 		}
 	}
 
-	private static let importing = ["from", "import", "import(", "require(", "mock(", "URL(", "@import", "@use", "@forward", "url("].map { Array($0.utf8) }
+	private static let importing = ["from", "import", "import(", "require(", "mock(", "Actual(", "glob(", "URL(", "@import", "@use", "@forward", "url("].map { Array($0.utf8) }
 	private static let leftOut = [".ts", ".tsx", ".d.ts", ".js", ".jsx", ".mjs", ".vue", ".svelte", ".scss", ".sass", ".less", ".css", ".json"]
 
 	private mutating func read(script source: [UInt8], _ file: String, _ known: Set<String>) {
 		let isStyled = [".css", ".scss", ".sass", ".less", ".vue", ".svelte"].contains(where: file.hasSuffix), hasTemplate = file.hasSuffix(".vue") || file.hasSuffix(".svelte")
-		for at in source.indices.dropLast(2) where source[at] == UInt8(ascii: ".") && (source[at + 1] == UInt8(ascii: "/") || source[at + 1] == UInt8(ascii: ".") && source[at + 2] == UInt8(ascii: "/")) {
-			guard at > 0 else { continue }
-			let quote = source[at - 1], isQuoted = "'\"`".utf8.contains(quote)
-			guard isQuoted || isStyled && quote == UInt8(ascii: "(") else { continue }
+		let folder = LatteNavigation.folder(file), aliases = aliases.filter { Self.isInside(file, LatteNavigation.folder($0.config)) || LatteNavigation.folder($0.config).isEmpty }
+		let starts = source.withUnsafeBufferPointer { bytes in
+			bytes.indices.dropLast().filter { at in
+				let byte = bytes[at]
+				return byte == UInt8(ascii: "'") || byte == UInt8(ascii: "\"") || byte == UInt8(ascii: "`") || isStyled && byte == UInt8(ascii: "(")
+			}
+		}
+		for quoteAt in starts {
+			let at = quoteAt + 1, quote = source[quoteAt], isQuoted = quote != UInt8(ascii: "(")
+			guard Self.isRelative(source[at...], quote) || aliases.contains(where: { source[at...].starts(with: $0.prefix.utf8) }) else { continue }
 			let before = source[..<(isQuoted ? at - 1 : at)].reversed().drop { $0 == UInt8(ascii: " ") }.prefix(10)
 			guard Self.importing.contains(where: { before.starts(with: $0.reversed()) }) || hasTemplate && before.starts(with: "src=".utf8.reversed()) else { continue }
-			let end = source[at...].firstIndex { $0 == (isQuoted ? quote : UInt8(ascii: ")")) || $0 == UInt8(ascii: "\n") || "$?#".utf8.contains($0) } ?? source.count
+			let end = source[(at + 1)...].firstIndex { $0 == (isQuoted ? quote : UInt8(ascii: ")")) || $0 == UInt8(ascii: "\n") || "$?#".utf8.contains($0) } ?? source.count
 			guard end < source.count, !"\n$".utf8.contains(source[end]) else { continue }
-			let written = String(decoding: source[at..<end], as: UTF8.self)
-			add(written, at: at, in: file, lead: "./", ending: Self.ending(of: LatteNavigation.join(LatteNavigation.folder(file), written) ?? "", known))
+			// `import.meta.glob('./pages/*.vue')` means the folder.
+			let whole = String(decoding: source[at..<end], as: UTF8.self), isGlob = whole.contains("*")
+			guard let written = ScriptPaths.beforeStar(whole) else { continue }
+			var found: [Reference] = []
+			for alias in aliases where written.hasPrefix(alias.prefix) {
+				if let target = LatteNavigation.join(alias.folder, String(written.dropFirst(alias.prefix.count))) {
+					found.append(Reference(file: file, start: at, written: written, above: 0, target: target, lead: "./", alias: alias))
+				}
+			}
+			if found.isEmpty, let target = LatteNavigation.join(folder, written) {
+				found = [Reference(file: file, start: at, written: written, above: 0, target: target, lead: "./")]
+			}
+			// More folders may have the same name.
+			if let reference = (isGlob ? nil : found.lazy.compactMap { Self.resolved($0, known) }.first) ?? found.first { references.append(reference) }
 		}
 	}
 
-	/// What `./row` leaves out of `row.ts`.
-	private static func ending(of target: String, _ known: Set<String>) -> String {
-		known.contains(target) ? "" : leftOut.first { known.contains(target + $0) } ?? ""
+	/// `./x`, `../x`, `.` and `..`
+	private static func isRelative(_ text: ArraySlice<UInt8>, _ quote: UInt8) -> Bool {
+		let rest = text.prefix(3).drop { $0 == UInt8(ascii: ".") }
+		return text.first == UInt8(ascii: ".") && rest.first.map { $0 == UInt8(ascii: "/") || $0 == quote } == true
+	}
+
+	private mutating func read(config source: [UInt8], _ file: String, _ known: Set<String>) {
+		let config = ScriptPaths(config: file, source)
+		aliases += config.aliases
+		for path in config.paths {
+			guard let target = LatteNavigation.join(path.base, path.written) else { continue }
+			let isShort = !known.contains(target) && known.contains(target + ".json")
+			references.append(Reference(file: file, start: path.start, written: path.written, above: 0, target: target + (isShort ? ".json" : ""), lead: "",
+			                            cut: isShort ? ".json" : "", base: path.base))
+		}
+	}
+
+	/// What a script may write for the file it means: `./row.js` for `row.ts`.
+	private static let compiled = [".js": [".ts", ".tsx", ".d.ts"], ".jsx": [".tsx"], ".mjs": [".mts"], ".cjs": [".cts"]]
+
+	/// The file it means, nil when there is none.
+	private static func resolved(_ reference: Reference, _ known: Set<String>) -> Reference? {
+		let path = reference.target
+		func with(_ cut: String, instead: String = "") -> Reference? {
+			let target = String(path.dropLast(instead.count)) + cut
+			guard known.contains(target) else { return nil }
+			return Reference(file: reference.file, start: reference.start, written: reference.written, above: 0, target: target, lead: reference.lead,
+			                 cut: cut, instead: instead, base: reference.base, alias: reference.alias)
+		}
+		if let found = with("") ?? leftOut.lazy.compactMap({ with($0) }).first { return found }
+		for (written, real) in compiled where path.hasSuffix(written) {
+			if let found = real.lazy.compactMap({ with($0, instead: written) }).first { return found }
+		}
+		return leftOut.lazy.compactMap { with("/index" + $0) }.first
+	}
+
+	/// How a script writes the target after the move, and whether it means a folder.
+	private static func shown(_ target: String, as reference: Reference) -> (path: String, isFolder: Bool) {
+		let cut = reference.cut
+		if cut.isEmpty { return (target, reference.written.hasSuffix("/") || [".", ".."].contains(reference.written)) }
+		if target.hasSuffix(cut) { return (target.dropLast(cut.count) + reference.instead, cut.hasPrefix("/")) }
+		if let ending = compiled[reference.instead]?.last(where: target.hasSuffix) { return (target.dropLast(ending.count) + reference.instead, false) }
+		// No longer the index of a folder. Another kind of file cannot be left out any more.
+		if cut.hasPrefix("/"), let ending = leftOut.first(where: cut.hasSuffix), target.hasSuffix(ending) { return (String(target.dropLast(ending.count)), false) }
+		return (target, false)
 	}
 
 	private static func isWordByte(_ byte: UInt8) -> Bool { PHPCompletion.isWord(byte) || "./%@~-".utf8.contains(byte) }
@@ -275,14 +346,18 @@ nonisolated struct PathMove: Sendable {
 		if target == path { return plan }
 		for reference in references {
 			let file = Self.moved(reference.file, from: path, to: target), new = Self.moved(reference.target, from: path, to: target)
-			let real = reference.ending
-			guard let base = Self.folder(reference.above, of: file) else { continue }
-			if LatteNavigation.join(base, reference.written).map({ $0 + real }) == new { continue }
-			// Another kind of file cannot be left out any more.
-			let shown = real.isEmpty || !new.hasSuffix(real) ? new : String(new.dropLast(real.count))
-			var text = LatteBlocks.relative(shown, to: base)
-			if reference.written.hasSuffix("/"), !text.isEmpty { text += "/" }
-			if reference.lead == "/" { text = "/" + text } else if !text.hasPrefix("../"), reference.lead == "./" || reference.written.hasPrefix("./") { text = "./" + text }
+			guard let base = reference.base.map({ Self.moved($0, from: path, to: target) }) ?? Self.folder(reference.above, of: file) else { continue }
+			let (shown, isFolder) = Self.shown(new, as: reference)
+			var text = ""
+			if let alias = reference.alias, let named = named(shown, by: alias, in: file, target) {
+				text = named
+			} else {
+				if reference.alias == nil, LatteNavigation.join(base, reference.written) == shown { continue }
+				text = isFolder && reference.lead != "/" ? Self.relative(folder: shown, to: base) : LatteBlocks.relative(shown, to: base)
+				if reference.written.hasSuffix("/"), !text.isEmpty { text += "/" }
+				if reference.lead == "/" { text = "/" + text } else if text != "..", !text.hasPrefix("../"), reference.lead == "./" || reference.written.hasPrefix("./") { text = "./" + text }
+			}
+			if text == reference.written { continue }
 			let start = Int32(reference.start), change = Edit(range: start..<start + Int32(reference.written.utf8.count), text: text)
 			guard plan.edits[reference.file]?.contains(change) != true else { continue }
 			plan.edits[reference.file, default: []].append(change)
@@ -304,10 +379,22 @@ nonisolated struct PathMove: Sendable {
 		return plan
 	}
 
+	/// `@/x` while the folder with that name has the target and its settings reach the file.
+	private func named(_ target: String, by alias: ScriptPaths.Alias, in file: String, _ new: String) -> String? {
+		let folder = Self.moved(alias.folder, from: path, to: new), scope = LatteNavigation.folder(Self.moved(alias.config, from: path, to: new))
+		guard alias.config == path || scope.isEmpty || Self.isInside(file, scope), folder.isEmpty || Self.isInside(target, folder) else { return nil }
+		return alias.prefix + target.dropFirst(folder.isEmpty ? 0 : folder.count + 1)
+	}
+
+	private static func relative(folder: String, to base: String) -> String {
+		let parts = folder.split(separator: "/"), from = base.split(separator: "/"), shared = zip(parts, from).prefix { $0 == $1 }.count
+		return (Array(repeating: "..", count: from.count - shared) + parts[shared...]).joined(separator: "/")
+	}
+
 	// MARK: What does not follow
 
 	/// Files of settings that name folders.
-	static let settings: Set<String> = ["composer.json", "package.json", "tsconfig.json", "jsconfig.json"]
+	static func isSettings(_ file: String) -> Bool { ["composer.json", "package.json"].contains(LatteNavigation.name(file)) || ScriptPaths.isConfig(file) }
 
 	/// How many types were where Composer looks for them by PSR-4, and no longer are.
 	static func misplacedClasses(from path: String, to target: String, in files: [String], _ index: PHPIndex, _ rules: [PHPAutoload.Rule]) -> Int {

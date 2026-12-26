@@ -873,7 +873,7 @@ nonisolated private struct PHPQuery: Sendable {
 		let code = own.filter { PHPAutoload.isPHP($0) || $0.hasSuffix(".latte") || PHPReading.isNEON($0) }
 		let pages = own.filter { file in
 			let end = (file as NSString).pathExtension.lowercased()
-			return LattePages.extensions.contains(end) && !file.contains(".min.") || PathMove.settings.contains(LatteNavigation.name(file))
+			return LattePages.extensions.contains(end) && !file.contains(".min.") || PathMove.isSettings(file)
 		}
 		var texts = PHPTexts(self)
 		let move = PathMove(path, code: code, pages: pages, index: index) { texts.loaded($0)?.allBytes }, wanted = move.files

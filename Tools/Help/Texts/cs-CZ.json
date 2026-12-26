@@ -47,7 +47,7 @@
 		"theFileTree": {
 			"title": "Strom souborů",
 			"p1": "Kliknutím soubor otevřete, nebo ho vyberte a stiskněte Return. S klávesou Option (⌥+klik nebo ⌥Return) se soubor otevře ve druhé části rozděleného editoru. Klik s Controlem na soubor nebo složku nabídne <b>Nový soubor…</b>, <b>Nová složka…</b>, <b>Přejmenovat…</b>, <b>Přesunout…</b>, <b>Přesunout do koše</b>, <b>Ukázat ve Finderu</b> a kopírování cesty.",
-			"p2": "<b>Přejmenovat…</b> a <b>Přesunout…</b> (nebo přetažení ve stromu) ukážou předem, co se změní s nimi: cesty v šablonách Latte, <code>__DIR__ . '/…'</code> v PHP, <code>includes</code> v NEON a relativní importy skriptů a stylů. Ostatní zmínky o cestě si vyberete zaškrtnutím. Jmenné prostory PHP se nemění, k tomu slouží <b>Přesunout třídu…</b>. Celý přesun vrátíte přes <b>Refaktorovat</b> nebo místní historii.",
+			"p2": "<b>Přejmenovat…</b> a <b>Přesunout…</b> (nebo přetažení ve stromu) ukážou předem, co se změní s nimi: cesty v šablonách Latte, <code>__DIR__ . '/…'</code> v PHP, <code>includes</code> v NEON a importy skriptů a stylů. Ostatní zmínky o cestě si vyberete zaškrtnutím. Jmenné prostory PHP se nemění, k tomu slouží <b>Přesunout třídu…</b>. Celý přesun vrátíte přes <b>Refaktorovat</b> nebo místní historii.",
 			"p3": "Strom zobrazíte nebo skryjete přes <b>Zobrazení › Zobrazit boční panel</b> (⌘1), pravý panel ⌃⌘I a spodní panel ⌃`."
 		},
 		"filesChangedOnDisk": {

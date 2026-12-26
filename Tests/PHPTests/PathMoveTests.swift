@@ -89,6 +89,42 @@ final class PathMoveTests: XCTestCase {
 		XCTAssertEqual(try possible("www/src/parts/Row.vue", to: "www/src/Row.vue"), ["main.ts parts/Row.vue → Row.vue"])
 	}
 
+	/// Names of folders from `tsconfig.json`, `index.ts` left out and `.js` written for `.ts`.
+	func testScriptPaths() throws {
+		let files = [
+			"web/tsconfig.json": "{ // names\n\"extends\": \"./tsconfig.base\", \"compilerOptions\": {\"paths\": {\"@/*\": [\"./src/*\"], /* x */ \"#ui/*\": [\"src/ui/*\"],}},\n\"include\": [\"src/**/*.ts\", \"*.ts\"]}",
+			"web/tsconfig.base.json": "{\"extends\": \"@tsconfig/strict\"}",
+			"web/src/main.ts": "import a from '@/api/user'\nimport b from \"./api\"\nimport c from './api/user.js'\nimport d from '#ui/Row.vue'\nvi.mock('@/api')\nimport e from '@vue/x'\nimport.meta.glob('./api/*.ts')\n",
+			"web/src/api/index.ts": "export * from './user'",
+			"web/src/api/user.ts": "import x from '.'\nimport y from '@/ui/Row.vue'\nimport z from '..'",
+			"web/src/ui/Row.vue": "<img src=\"@/ui/a.png\"><script>import x from '../api'</script>",
+			"other/x.ts": "import a from '@/api/user'",
+		]
+		func changes(_ path: String, to target: String) throws -> [String: [String]] {
+			try move(path, files).plan(to: target).edits.reduce(into: [:]) { result, item in
+				let source = Array(files[item.key]!.utf8)
+				result[LatteNavigation.name(item.key)] = item.value.map { String(decoding: source[Int($0.range.lowerBound)..<Int($0.range.upperBound)], as: UTF8.self) + " → " + $0.text }
+			}
+		}
+		XCTAssertEqual(try changes("web/src/api/user.ts", to: "web/src/model/person.ts"), [
+			"main.ts": ["@/api/user → @/model/person", "./api/user.js → ./model/person.js"], "index.ts": ["./user → ../model/person"], "user.ts": [". → ../api"],
+		])
+		XCTAssertEqual(try changes("web/src/api", to: "web/src/lib/http"), [
+			"main.ts": ["@/api/user → @/lib/http/user", "./api → ./lib/http", "./api/user.js → ./lib/http/user.js", "@/api → @/lib/http", "./api/ → ./lib/http/"],
+			"user.ts": [".. → ../.."], "Row.vue": ["../api → ../lib/http"],
+		])
+		// The index becomes a file as others.
+		XCTAssertEqual(try changes("web/src/api/index.ts", to: "web/src/api/all.ts"), ["main.ts": ["./api → ./api/all", "@/api → @/api/all"], "user.ts": [". → ./all"], "Row.vue": ["../api → ../api/all"]])
+		// Out of the folder with the name.
+		XCTAssertEqual(try changes("web/src/ui/Row.vue", to: "shared/Row.vue"), [
+			"main.ts": ["#ui/Row.vue → ../../shared/Row.vue"], "user.ts": ["@/ui/Row.vue → ../../../shared/Row.vue"], "Row.vue": ["@/ui/a.png → ../web/src/ui/a.png", "../api → ../web/src/api"],
+		])
+		// The names stay when their folder moves.
+		XCTAssertEqual(try changes("web/src", to: "web/app"), ["tsconfig.json": ["./src/ → ./app/", "src/ui/ → app/ui/", "src/ → app/"]])
+		XCTAssertEqual(try changes("web", to: "front/web"), [:])
+		XCTAssertEqual(try changes("web/tsconfig.base.json", to: "web/config/base.json"), ["tsconfig.json": ["./tsconfig.base → ./config/base"]])
+	}
+
 	func testRefusals() throws {
 		let move = move("app/templates")
 		for (target, refusal) in [("app/templates/x", PathMove.Refusal.intoItself), ("../x", .invalidPath), ("a//b", .invalidPath), ("", .invalidPath)] {
