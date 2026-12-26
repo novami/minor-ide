@@ -1,7 +1,7 @@
 import Foundation
 
 /// Moves or renames a file or folder of the project with the paths that lead to it and out of it: `{include '../row.latte'}`,
-/// `__DIR__ . '/../x.php'`, `includes` of NEON and imports of scripts and styles, relative or by a name from `tsconfig.json`. Other mentions of the path are only possible.
+/// `__DIR__ . '/../x.php'`, `includes` of NEON and imports of scripts and styles, relative or by a name from `tsconfig.json` or Vite. Other mentions of the path are only possible.
 nonisolated struct PathMove: Sendable {
 	enum Refusal: Error, Equatable { case invalidPath, taken, intoItself }
 
@@ -63,11 +63,9 @@ nonisolated struct PathMove: Sendable {
 		let known = Set(code + pages), name = Array(LatteNavigation.name(path).utf8), stem = Array(Self.stem(LatteNavigation.name(path)).utf8)
 		// A folder is imported by its index, which only its name says, or `..`.
 		let isIndex = Self.stem(LatteNavigation.name(path)) == "index"
-		for file in pages.sorted() where ScriptPaths.isConfig(file) {
-			if let source = stored(file) { read(config: source, file, known) }
-		}
+		for (file, paths) in ScriptPaths.all(in: Set(pages), read: stored) { read(config: paths, file, known) }
 		// The nearest one and the longest name first.
-		aliases.sort { ($0.config.count, $0.prefix.count) > ($1.config.count, $1.prefix.count) }
+		aliases.sort { (LatteNavigation.folder($0.config).count, $0.prefix.count, $0.config) > (LatteNavigation.folder($1.config).count, $1.prefix.count, $1.config) }
 		for file in code.sorted() + pages.sorted() {
 			guard let source = stored(file) else { continue }
 			// A file that stays has something to say only when it names what moves.
@@ -231,8 +229,7 @@ nonisolated struct PathMove: Sendable {
 		return text.first == UInt8(ascii: ".") && rest.first.map { $0 == UInt8(ascii: "/") || $0 == quote } == true
 	}
 
-	private mutating func read(config source: [UInt8], _ file: String, _ known: Set<String>) {
-		let config = ScriptPaths(config: file, source)
+	private mutating func read(config: ScriptPaths, _ file: String, _ known: Set<String>) {
 		aliases += config.aliases
 		for path in config.paths {
 			guard let target = LatteNavigation.join(path.base, path.written) else { continue }
