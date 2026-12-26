@@ -275,7 +275,7 @@ nonisolated struct LatteBlocks {
 	}
 
 	/// `../Shared/row.latte`
-	private static func relative(_ path: String, to folder: String) -> String {
+	static func relative(_ path: String, to folder: String) -> String {
 		let parts = path.split(separator: "/"), from = folder.split(separator: "/")
 		let shared = zip(parts.dropLast(), from).prefix { $0 == $1 }.count
 		return (Array(repeating: "..", count: from.count - shared) + parts[shared...]).joined(separator: "/")

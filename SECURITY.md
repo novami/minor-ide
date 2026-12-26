@@ -31,7 +31,7 @@ connections.
 | Compromised dependency or CI | moved tag, malicious new version | `Package.resolved` pins commits, workflows and GitHub Actions are pinned by commit, release secrets are passed one by one |
 | Local network attack | another process connects to the app | the app listens on a port only while PHP is debugged, and only on `127.0.0.1` (see [Debugging PHP](#debugging-php)). The sockets of an SSH tunnel and of Delve are in folders only the user can enter |
 | Data loss | crash while saving, replace in files | atomic save preserving permissions, owner, extended attributes and symlink targets. Files that do not decode open read only. Replacing never writes characters the encoding cannot store. Local History. Crash backups. Deleted files go to the Trash |
-| Path traversal | `../` in Composer manifests, links out of a project | autoload paths must stay inside the project, a project’s toolchain choice is taken only when it names an installed PHP or Go. Rename does not follow links out of it |
+| Path traversal | `../` in Composer manifests, links out of a project | autoload paths must stay inside the project, a project’s toolchain choice is taken only when it names an installed PHP or Go. Renaming and moving do not follow links out of it |
 
 ## Databases
 

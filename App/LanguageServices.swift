@@ -423,7 +423,7 @@ final class LanguageServices {
 			guard let edit = WorkspaceEdit(json) else { return false }
 			return await MainActor.run {
 				guard let self, gen == self.generation, let server = self.server else { return false }
-				if let problem = WorkspaceEditor.apply(edit, encoding: server.positionEncoding) {
+				if let problem = WorkspaceEditor.apply(edit, encoding: server.positionEncoding, title: WorkspaceEditor.command) {
 					self.append(problem)
 					return false
 				}

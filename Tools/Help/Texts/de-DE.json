@@ -46,8 +46,9 @@
 		},
 		"theFileTree": {
 			"title": "Der Dateibaum",
-			"p1": "Klicken Sie auf eine Datei, um sie zu öffnen, oder wählen Sie sie aus und drücken Sie Return. Halten Sie die Wahltaste gedrückt (⌥-Klick oder ⌥Return), um die Datei im anderen Teil eines geteilten Editors zu öffnen. Mit Control-Klick auf eine Datei oder einen Ordner erhalten Sie <b>Neue Datei…</b>, <b>Neuer Ordner…</b>, <b>Umbenennen…</b>, <b>In den Papierkorb legen</b>, <b>Im Finder anzeigen</b> und das Kopieren des Pfads.",
-			"p2": "Den Baum blenden Sie mit <b>Darstellung › Seitenleiste einblenden</b> (⌘1) ein oder aus, den rechten Bereich mit ⌃⌘I und den unteren Bereich mit ⌃`."
+			"p1": "Klicken Sie auf eine Datei, um sie zu öffnen, oder wählen Sie sie aus und drücken Sie Return. Halten Sie die Wahltaste gedrückt (⌥-Klick oder ⌥Return), um die Datei im anderen Teil eines geteilten Editors zu öffnen. Mit Control-Klick auf eine Datei oder einen Ordner erhalten Sie <b>Neue Datei…</b>, <b>Neuer Ordner…</b>, <b>Umbenennen…</b>, <b>Verschieben…</b>, <b>In den Papierkorb legen</b>, <b>Im Finder anzeigen</b> und das Kopieren des Pfads.",
+			"p2": "<b>Umbenennen…</b> und <b>Verschieben…</b> (oder Ziehen im Baum) zeigen vorher, was sich mit ändert: Pfade in Latte-Templates, <code>__DIR__ . '/…'</code> in PHP, <code>includes</code> in NEON und relative Importe von Skripten und Stylesheets. Andere Erwähnungen des Pfads wählen Sie per Häkchen. PHP-Namespaces ändern sich nicht, dafür gibt es <b>Klasse verschieben…</b>. Rückgängig machen Sie alles über <b>Refactoring</b> oder die lokale Historie.",
+			"p3": "Den Baum blenden Sie mit <b>Darstellung › Seitenleiste einblenden</b> (⌘1) ein oder aus, den rechten Bereich mit ⌃⌘I und den unteren Bereich mit ⌃`."
 		},
 		"filesChangedOnDisk": {
 			"title": "Auf dem Datenträger geänderte Dateien",

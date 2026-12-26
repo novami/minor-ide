@@ -121,6 +121,28 @@ final class WorkspaceEditorTests: XCTestCase {
 		XCTAssertEqual([read("a.php"), read("d.php"), read("b.php"), read("c.php")], [nil, "detail\n", "detail\n", "detail\n"])
 	}
 
+	/// A folder moves with a file that changes in it, and all of it is taken back together.
+	func testMovedFolder() throws {
+		let before = FileDocument.history, history = LocalHistory(root: folder.appendingPathComponent("history")), kept = ChangeHistory(history)
+		FileDocument.history = history
+		defer { FileDocument.history = before }
+		try FileManager.default.createDirectory(at: folder.appendingPathComponent("old/deep"), withIntermediateDirectories: true)
+		for name in ["old/a.php", "old/deep/b.php", "c.php"] { try write(name, "show\n") }
+		let doc = try FileDocument.load(folder.appendingPathComponent("old/deep/b.php")), editor = EditorView(document: doc.text)
+		XCTAssertNil(WorkspaceEditor.apply(rename(["old/a.php", "c.php"], "show", "detail", move: ("old", "new/place")), encoding: .utf16, title: "Move"))
+		XCTAssertEqual([read("new/place/a.php"), read("new/place/deep/b.php"), read("c.php"), read("old/a.php")], ["detail\n", "show\n", "detail\n", nil])
+		XCTAssertEqual(doc.url?.stablePath, folder.appendingPathComponent("new/place/deep/b.php").stablePath)
+
+		let saved = try XCTUnwrap(kept.changes(of: folder).first), root = ChangedFilesTree.nodes(saved.files, root: folder.stablePath)
+		XCTAssertEqual(root.map(\.path), ["new", "c.php"])
+		XCTAssertEqual([root[0].files.count, saved.whole(root[0].files).count, saved.whole(root[1].files).count], [2, 3, 1])
+		XCTAssertNil(WorkspaceEditor.revert(change(saved), isRedo: false))
+		XCTAssertEqual([read("old/a.php"), read("old/deep/b.php"), read("c.php"), read("new")], ["show\n", "show\n", "show\n", nil])
+		XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("new").path))
+		XCTAssertNil(WorkspaceEditor.revert(change(try XCTUnwrap(kept.changes(of: folder).first)), isRedo: true))
+		XCTAssertEqual([read("new/place/a.php"), read("c.php"), editor.rope.string], ["detail\n", "detail\n", "show\n"])
+	}
+
 	func testTreeOfChangedFiles() {
 		func file(_ path: String, movedTo: String? = nil, isUndone: Bool = false) -> ChangeHistory.File {
 			.init(origin: path, path: path, movedTo: movedTo, edits: [], before: "", after: "", isUndone: isUndone)

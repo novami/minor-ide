@@ -268,7 +268,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 
 	private func showCount() {
 		guard let edit = chosenEdit else { return }
-		status.stringValue = Strings.codeActions.changeCount(count: edit.editCount) + " " + Strings.common.inFiles(count: edit.files.count)
+		status.stringValue = edit.editCount == 0 ? "" : Strings.codeActions.changeCount(count: edit.editCount) + " " + Strings.common.inFiles(count: edit.files.count)
 		renameButton.isEnabled = !edit.isEmpty && !edit.hasFileOperations
 	}
 

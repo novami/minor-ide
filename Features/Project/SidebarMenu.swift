@@ -31,6 +31,7 @@ extension ProjectSidebar: NSMenuDelegate {
 		if node !== project.root {
 			menu.addItem(.separator())
 			add(Strings.codeActions.rename.withEllipsis, #selector(rename(_:)))
+			add(Strings.sidebar.move.withEllipsis, #selector(move(_:)))
 			add(Strings.sidebar.moveToTrash, #selector(moveToTrash(_:)))
 		}
 		if !project.fileKinds.untracked(at: node.url).isEmpty {
@@ -206,41 +207,75 @@ extension ProjectSidebar: NSMenuDelegate {
 
 	@objc private func rename(_ sender: Any?) {
 		guard let node = node(sender), let parent = node.parent else { return }
-		if let rename = project.latteRename(of: node.url) { return self.rename(in: parent, with: rename) }
-		askName(Strings.common.newName.label, initial: node.name, in: parent.url) { name in
-			guard name != node.name else { return }
-			let target = parent.url.appendingPathComponent(name)
-			do {
-				try FileManager.default.moveItem(at: node.url, to: target)
-				self.onMoved?(node.url, target)
-				self.refresh(parent)
-			} catch {
-				self.fail(error.localizedDescription)
-			}
-		}
+		if let rename = project.latteRename(of: node.url) ?? project.pathMove(of: node.url) { self.rename(in: parent, with: rename) }
+	}
+
+	@objc private func move(_ sender: Any?) {
+		guard let node = node(sender), let path = project.paths.relative(node.url.path) else { return }
+		move(node, to: path)
+	}
+
+	/// Asks for the new path, `target` is offered first.
+	private func move(_ node: FileNode, to target: String) {
+		if let parent = node.parent, let move = project.pathMove(of: node.url, to: target) { rename(in: parent, with: move) }
+	}
+
+	// MARK: Dragging
+
+	private func dragged(_ info: any NSDraggingInfo) -> FileNode? {
+		guard info.draggingSource as? NSOutlineView === outline, let url = NSURL(from: info.draggingPasteboard) as URL? else { return nil }
+		return project.root.loadedNode(for: url)
+	}
+
+	/// A dropped file or folder is not moved at once: the sheet shows what changes with it.
+	func outlineView(_ outlineView: NSOutlineView, pasteboardWriterForItem item: Any) -> (any NSPasteboardWriting)? {
+		guard let node = item as? FileNode, node !== project.root else { return nil }
+		return node.url as NSURL
+	}
+
+	func outlineView(_ outlineView: NSOutlineView, validateDrop info: any NSDraggingInfo, proposedItem item: Any?, proposedChildIndex index: Int) -> NSDragOperation {
+		guard let node = dragged(info), let over = item as? FileNode, let folder = over.isDirectory ? over : over.parent, Self.canMove(node, into: folder) else { return [] }
+		outlineView.setDropItem(folder, dropChildIndex: NSOutlineViewDropOnItemIndex)
+		return .move
+	}
+
+	func outlineView(_ outlineView: NSOutlineView, acceptDrop info: any NSDraggingInfo, item: Any?, childIndex index: Int) -> Bool {
+		guard let node = dragged(info), let folder = item as? FileNode, Self.canMove(node, into: folder), let path = project.paths.relative(folder.url.path) else { return false }
+		move(node, to: path.isEmpty ? node.name : path + "/" + node.name)
+		return true
+	}
+
+	static func canMove(_ node: FileNode, into folder: FileNode) -> Bool {
+		folder.isDirectory && node.parent !== folder && !PathMove.isInside(folder.url.path, node.url.path)
 	}
 
 #if DEBUG
 	/// The command of the menu for a template.
 	func renameForSnapshot(_ url: URL) {
-		if let rename = project.latteRename(of: url) { self.rename(in: project.root, with: rename) }
+		let action = ProcessInfo.processInfo.environment["MINORIDE_ACTION"], url = action == "folder" ? url.deletingLastPathComponent() : url
+		let target = action == "path" || action == "folder" ? project.paths.relative(url.standardizedFileURL.path) : nil
+		if let target { return project.pathMove(of: url, to: target).map { self.rename(in: project.root, with: $0) } ?? () }
+		if let rename = project.latteRename(of: url) ?? project.pathMove(of: url) { self.rename(in: project.root, with: rename) }
 	}
 #endif
 
-	/// A template, with the places that name it.
+	/// A file or folder, with the places that name it.
 	private func rename(in parent: FileNode, with rename: @escaping LocalRename) {
 		guard renameSheet == nil else { return NSSound.beep() }
 		Task { [weak self] in
 			do {
 				let prepared = try await rename(0, Rope(bytes: []))
 				guard let self, let window, renameSheet == nil else { return }
-				let sheet = RenameSheet(name: prepared.name, root: project.url, compute: prepared.edit)
+				let sheet = RenameSheet(name: prepared.name, root: project.url, style: prepared.style, compute: prepared.edit)
 				sheet.onApply = { [weak self, title = sheet.title] edit in
 					if let problem = WorkspaceEditor.apply(edit, encoding: .utf16, title: title) {
 						WorkspaceEditor.report(problem, in: self?.window)
 						return false
 					}
-					self?.refresh(parent)
+					guard let self else { return true }
+					refresh(parent)
+					// The folder it is in now.
+					if let to = edit.moves.first?.to.deletingLastPathComponent(), let folder = project.root.loadedNode(for: to), folder !== parent { refresh(folder) }
 					return true
 				}
 				sheet.onClose = { [weak self] in self?.renameSheet = nil }

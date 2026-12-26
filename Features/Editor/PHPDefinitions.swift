@@ -226,6 +226,30 @@ extension Project {
 		}
 	}
 
+	/// Renames a file or folder in the project tree, or moves it when there is a `target` relative to the project, with the paths
+	/// that lead to it and out of it. The field of the sheet holds the name or the whole path. Nil for what is not in the project.
+	func pathMove(of url: URL, to target: String? = nil) -> LocalRename? {
+		guard let path = paths.relative(url.standardizedFileURL.path), !path.isEmpty else { return nil }
+		let name = LatteNavigation.name(path), paths = paths, index = php?.index
+		return { _, _ in
+			let query = PHPQuery(index: index ?? PHPIndex(), paths: paths, path: path, open: PHPContext.open(in: paths))
+			let files = await withCheckedContinuation { done in paths.whenReady { done.resume(returning: paths.trackedFiles().filter(paths.resolvesInside)) } }
+			let prepared = await Task.detached(priority: .userInitiated) { query.pathMove(files: files) }.value
+			let style = target.map { target in
+				RenameSheet.Style(title: Strings.refactor.moveClassTitle(name: name), label: Strings.sidebar.movePath, hint: Strings.sidebar.moveHint,
+				                  button: Strings.refactor.moveClassButton, field: target, isProposal: target != path)
+			}
+			return PreparedRename(name: name, style: style) { text in
+				let folder = LatteNavigation.folder(path)
+				guard target != nil || !text.contains("/") else { throw RPCError(code: 0, message: Strings.sidebar.invalidFileName(name: text)) }
+				let new = target != nil || folder.isEmpty ? text : folder + "/" + text
+				return try await Task.detached(priority: .userInitiated) {
+					try PHPQuery.explaining { try query.edit(prepared, to: new, isMove: target != nil) }
+				}.value
+			}
+		}
+	}
+
 	/// Move Class of the type at a byte offset of a PHP file of this project.
 	/// The field of the sheet holds the namespace.
 	func phpMoveClass(for doc: FileDocument) -> LocalRename? {
@@ -499,13 +523,17 @@ private struct PHPContext {
 
 	/// What a request needs, taken at the time of asking. `database` tells the columns of rows, not for changes of the code.
 	func query(_ database: PHPDatabase? = nil) -> PHPQuery {
-		// Unsaved files count as they are in the editor.
+		PHPQuery(index: indexer.index, paths: paths, path: PHPQuery.indexPath(url, in: paths), open: Self.open(in: paths), database: database)
+	}
+
+	/// Unsaved files count as they are in the editor.
+	static func open(in paths: PathIndex) -> [String: Rope] {
 		var open: [String: Rope] = [:]
 		for other in FileDocument.all where other.isEdited {
 			guard let url = other.url else { continue }
 			open[PHPQuery.indexPath(url, in: paths)] = other.text.rope
 		}
-		return PHPQuery(index: indexer.index, paths: paths, path: PHPQuery.indexPath(url, in: paths), open: open, database: database)
+		return open
 	}
 
 	/// The project's files that may name its PHP declarations.
@@ -837,6 +865,50 @@ nonisolated private struct PHPQuery: Sendable {
 		return WorkspaceEdit(files: files, moves: moves, remarks: remarks)
 	}
 
+	/// The places of paths with the texts they are in, and the PHP files and templates there are.
+	typealias PathPlaces = (move: PathMove, texts: [String: Rope], code: [String])
+
+	func pathMove(files: [String]) -> PathPlaces {
+		let own = files.filter { !$0.split(separator: "/").contains("vendor") && !$0.split(separator: "/").contains("node_modules") }
+		let code = own.filter { PHPAutoload.isPHP($0) || $0.hasSuffix(".latte") || PHPReading.isNEON($0) }
+		let pages = own.filter { file in
+			let end = (file as NSString).pathExtension.lowercased()
+			return LattePages.extensions.contains(end) && !file.contains(".min.") || PathMove.settings.contains(LatteNavigation.name(file))
+		}
+		var texts = PHPTexts(self)
+		let move = PathMove(path, code: code, pages: pages, index: index) { texts.loaded($0)?.allBytes }, wanted = move.files
+		for file in wanted { _ = texts.edited(file) }
+		return (move, texts.kept(where: wanted.contains), code)
+	}
+
+	func edit(_ prepared: PathPlaces, to written: String, isMove: Bool) throws -> WorkspaceEdit {
+		let name = LatteNavigation.name(path)
+		var target = written.hasPrefix("/") ? String(written.dropFirst()) : written
+		// A folder that is there means into it.
+		if isMove, target.isEmpty || target.hasSuffix("/") || target != path && url(of: target).isFolder && target.lowercased() != path.lowercased() {
+			while target.hasSuffix("/") { target.removeLast() }
+			target = target.isEmpty ? name : target + "/" + name
+		}
+		let plan = try prepared.move.plan(to: target)
+		if target == path { return WorkspaceEdit(files: []) }
+		// A change of case names the same file on most disks.
+		if target.lowercased() != path.lowercased(), FileManager.default.fileExists(atPath: url(of: target).path) { throw PathMove.Refusal.taken }
+		guard paths.canCreateInside(target) else { throw PHPMoveClass.Refusal.folderOutsideProject }
+		let files = plan.edits.sorted { $0.key < $1.key }.compactMap { file, edits -> WorkspaceEdit.FileEdit? in
+			guard let text = prepared.texts[file] else { return nil }
+			let list = edits.map { TextEdit(range: text.lspRange(Int($0.range.lowerBound)..<Int($0.range.upperBound), encoding: .utf16), newText: $0.text) }
+			return .init(uri: url(of: file).absoluteString, version: nil, edits: list, expected: nil, expectedTexts: plan.replaced)
+		}
+		var remarks = [isMove ? Strings.sidebar.movesTo(name: name, path: target) : Strings.codeActions.fileRenamed(name: name, newName: LatteNavigation.name(target))]
+		let classes = PathMove.misplacedClasses(from: path, to: target, in: prepared.code, index, PHPAutoload(root: paths.root).psr4)
+		if classes > 0 { remarks.append(Strings.sidebar.moveKeepsNamespaces(count: classes)) }
+		let navigation = LatteNavigation(files: Set(prepared.code), index: index) { source(of: $0) }
+		if prepared.move.partsConvention(LatteOwners(navigation: navigation)) { remarks.append(Strings.sidebar.moveTemplatesByName) }
+		var result = WorkspaceEdit(files: files, moves: [.init(from: url(of: path), to: url(of: target))], remarks: remarks)
+		result.possible = possible(plan.possible, prepared.texts)
+		return result
+	}
+
 	func moveClass(at offset: Int, in rope: Rope, files: [String]) throws -> (move: PHPMoveClass, texts: [String: Rope]) {
 		var texts = PHPTexts(self, rope)
 		let move = try PHPMoveClass.prepare(at: offset, source: rope.allBytes, path: path, index: index,
@@ -1023,6 +1095,16 @@ nonisolated extension PHPInlineMethod.Refusal: PHPRefusal {
 }
 
 nonisolated extension PHPExtractVariable.Refusal: PHPRefusal {}
+
+nonisolated extension PathMove.Refusal: PHPRefusal {
+	var message: String {
+		switch self {
+		case .invalidPath: Strings.sidebar.moveInvalidPath
+		case .taken: Strings.refactor.moveClassTargetExists
+		case .intoItself: Strings.sidebar.moveIntoItself
+		}
+	}
+}
 
 nonisolated extension PHPIntroduce.Refusal: PHPRefusal {
 	var message: String {

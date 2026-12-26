@@ -86,6 +86,8 @@ final class CompareWindow: NSObject, NSWindowDelegate {
 	func windowWillClose(_ notification: Notification) { onClose?() }
 
 	/// Unified line diff, removed lines red and added lines green.
+	static func note(_ text: String) -> NSAttributedString { DiffText.render([.init(text: text, kind: .note)]) }
+
 	static func diff(old: String, new: String, oldLabel: String, newLabel: String) -> NSAttributedString {
 		var shown = [DiffText.Line(text: "\(oldLabel) → \(newLabel)", kind: .note)]
 		let lines = LineDiff.unified(old.components(separatedBy: "\n"), new.components(separatedBy: "\n"))

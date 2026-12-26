@@ -126,10 +126,14 @@ final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 	/// The files with what was different, one that was taken back as it would be made again.
 	private func showChange() {
 		guard let (files, name) = chosen else { return }
-		revertButton.title = ChangedFilesTree.title(isRedo: files.allSatisfy(\.isUndone), name)
+		revertButton.title = ChangedFilesTree.title(isRedo: files.allSatisfy(\.isUndone), ChangedFilesTree.name(name, of: files))
 		let text = NSMutableAttributedString()
 		func shown(_ path: String) -> String { path.hasPrefix(root + "/") ? String(path.dropFirst(root.count + 1)) : path }
 		for file in files.prefix(Self.maxFiles) {
+			if file.folder == .itself {
+				text.append(CompareWindow.note(shown(file.path) + " → " + shown(file.current)))
+				continue
+			}
 			if text.length > 0 { text.append(NSAttributedString(string: "\n")) }
 			text.append(file.isUndone ? CompareWindow.diff(old: file.after, new: file.before, oldLabel: shown(file.current), newLabel: shown(file.path))
 				: CompareWindow.diff(old: file.before, new: file.after, oldLabel: shown(file.path), newLabel: shown(file.current)))
@@ -146,7 +150,7 @@ final class LocalHistoryWindow: ListDetailWindow, NSMenuDelegate {
 
 	private func revert(_ files: [ChangeHistory.File], isRedo: Bool) {
 		guard let change = change(at: table.selectedRow) else { return }
-		let part = WorkspaceChange(id: change.id, date: change.date, title: change.title, files: files.map(WorkspaceChange.File.init))
+		let part = WorkspaceChange(id: change.id, date: change.date, title: change.title, files: change.whole(files).map(WorkspaceChange.File.init))
 		if let problem = WorkspaceEditor.revert(part, isRedo: isRedo) { WorkspaceEditor.report(problem, in: window) }
 		reload(selecting: change.id)
 	}
