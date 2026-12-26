@@ -205,9 +205,9 @@ private final class PreviewLines: NSView {
 	}
 }
 
-/// The title of a group stands on a band. The selection keeps the colors of the text readable.
+/// The title of a group stands on a band of its color. The selection keeps the colors of the text readable.
 final class ChangeRowView: NSTableRowView {
-	var isTitle = false
+	var tint: NSColor?
 
 	override var isEmphasized: Bool {
 		get { false }
@@ -215,8 +215,8 @@ final class ChangeRowView: NSTableRowView {
 	}
 
 	override func drawBackground(in dirtyRect: NSRect) {
-		guard isTitle else { return super.drawBackground(in: dirtyRect) }
-		NSColor.quaternarySystemFill.setFill()
+		guard let tint else { return super.drawBackground(in: dirtyRect) }
+		tint.withAlphaComponent(0.14).setFill()
 		bounds.fill()
 	}
 }
@@ -259,7 +259,7 @@ final class ChangeCell: NSTableCellView {
 		beside = [note.leadingAnchor.constraint(greaterThanOrEqualTo: text.trailingAnchor, constant: 15), trailingAnchor.constraint(equalTo: note.trailingAnchor, constant: 15)]
 		NSLayoutConstraint.activate(beside + [
 			leading,
-			tick.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+			tick.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 28),
 			icon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
 			badge.heightAnchor.constraint(equalToConstant: 15),
 			badge.leadingAnchor.constraint(equalTo: note.leadingAnchor, constant: -7),
@@ -283,7 +283,7 @@ final class ChangeCell: NSTableCellView {
 	}
 
 	/// `tick` is nil for a place that cannot change.
-	func show(_ line: NSAttributedString, note reason: String?, tick isChosen: Bool?, isIndented: Bool) {
+	func show(_ line: NSAttributedString, note reason: String?, tick isChosen: Bool?, indent: CGFloat) {
 		text.attributedStringValue = line
 		text.toolTip = line.string
 		note.stringValue = reason ?? ""
@@ -291,7 +291,7 @@ final class ChangeCell: NSTableCellView {
 		(tick.isHidden, icon.isHidden, badge.isHidden) = (isChosen == nil, true, reason == nil)
 		tick.state = isChosen == true ? .on : .off
 		tick.setAccessibilityLabel(line.string)
-		leading?.constant = isIndented ? 28 : 8
+		leading?.constant = indent
 	}
 }
 
