@@ -24,7 +24,7 @@ final class PathMoveTests: XCTestCase {
 	private func move(_ path: String, _ files: [String: String]? = nil) -> PathMove {
 		let sources = (files ?? self.files).mapValues { Array($0.utf8) }, index = PHPIndex()
 		for (path, source) in sources where path.hasSuffix(".php") { index.update(path, source: source) }
-		let pages = sources.keys.filter { [".ts", ".vue", ".json", ".css"].contains(where: $0.hasSuffix) }
+		let pages = sources.keys.filter { [".ts", ".js", ".vue", ".json", ".css"].contains(where: $0.hasSuffix) }
 		return PathMove(path, code: sources.keys.filter { !pages.contains($0) }, pages: pages, index: index) { sources[$0] }
 	}
 
@@ -123,6 +123,43 @@ final class PathMoveTests: XCTestCase {
 		XCTAssertEqual(try changes("web/src", to: "web/app"), ["tsconfig.json": ["./src/ → ./app/", "src/ui/ → app/ui/", "src/ → app/"]])
 		XCTAssertEqual(try changes("web", to: "front/web"), [:])
 		XCTAssertEqual(try changes("web/tsconfig.base.json", to: "web/config/base.json"), ["tsconfig.json": ["./tsconfig.base → ./config/base"]])
+	}
+
+	/// `paths` taken over by `extends`, and `alias` of Vite where `tsconfig.json` is not.
+	func testNamesFromOtherSettings() throws {
+		func changes(_ files: [String: String], _ path: String, to target: String) throws -> [String: [String]] {
+			try move(path, files).plan(to: target).edits.reduce(into: [:]) { result, item in
+				let source = Array(files[item.key]!.utf8)
+				result[item.key] = item.value.map { String(decoding: source[Int($0.range.lowerBound)..<Int($0.range.upperBound)], as: UTF8.self) + " → " + $0.text }
+			}
+		}
+		let shared = [
+			"config/tsconfig.base.json": "{\"compilerOptions\": {\"baseUrl\": \"..\", \"paths\": {\"@lib/*\": [\"lib/*\"], \"~/*\": [\"${configDir}/src/*\"]}}}",
+			"ui/tsconfig.json": "{\"extends\": [\"../config/tsconfig.base\"]}",
+			"ui/src/a.ts": "import x from '@lib/x'\nimport b from '~/b'",
+			"ui/src/b.ts": "",
+			"lib/x.ts": "",
+		]
+		XCTAssertEqual(try changes(shared, "lib/x.ts", to: "lib/y.ts"), ["ui/src/a.ts": ["@lib/x → @lib/y"]])
+		XCTAssertEqual(try changes(shared, "ui/src/b.ts", to: "ui/src/c/b.ts"), ["ui/src/a.ts": ["~/b → ~/c/b"]])
+		XCTAssertEqual(try changes(shared, "lib", to: "libs"), ["config/tsconfig.base.json": ["lib/ → libs/"]])
+
+		// Two that lead to each other are wrong, but must not hang.
+		let circle = ["a/tsconfig.json": "{\"extends\": \"../b/tsconfig.json\"}", "b/tsconfig.json": "{\"extends\": \"../a/tsconfig.json\"}"]
+		XCTAssertEqual(try changes(circle, "b", to: "c"), ["a/tsconfig.json": ["../b/tsconfig.json → ../c/tsconfig.json"]])
+
+		let bundled = [
+			"web/vite.config.ts": "import { x } from './src/x'\nexport default { build: { outDir: resolve(__dirname, 'dist') }, resolve: { alias: {\n\t// 'old': path.resolve(__dirname, 'old'),\n\t'@': fileURLToPath(new URL('./src', import.meta.url)), lib: path.resolve(__dirname, './src/lib') } } }",
+			"web/webpack.config.js": "module.exports = { alias: [{ find: '~ui', replacement: path.join(__dirname, 'src/ui') }], root: path.join(__dirname, 'src') }",
+			"web/src/x.js": "import a from '@/ui/a'\nimport b from 'lib/b'\nimport c from '~ui/a'\nimport d from 'old/a'",
+			"web/src/ui/a.js": "", "web/src/lib/b.js": "", "web/old/a.js": "",
+		]
+		XCTAssertEqual(try changes(bundled, "web/src/ui/a.js", to: "web/src/ui/c.js"), ["web/src/x.js": ["@/ui/a → @/ui/c", "~ui/a → ~ui/c"]])
+		XCTAssertEqual(try changes(bundled, "web/src/lib", to: "web/lib"), ["web/vite.config.ts": ["./src/lib → ./lib"]])
+		XCTAssertEqual(try changes(bundled, "web/src", to: "web/app"), [
+			"web/vite.config.ts": ["./src/lib → ./app/lib", "./src/x → ./app/x", "./src → ./app"], "web/webpack.config.js": ["src/ui → app/ui", "src → app"],
+		])
+		XCTAssertEqual(try changes(bundled, "web/old/a.js", to: "web/old/b.js"), [:])
 	}
 
 	func testRefusals() throws {

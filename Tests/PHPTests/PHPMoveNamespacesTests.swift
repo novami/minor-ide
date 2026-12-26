@@ -4,10 +4,10 @@ import XCTest
 final class PHPMoveNamespacesTests: XCTestCase {
 	private let rules = [PHPAutoload.Rule(prefix: "App", folder: "app"), PHPAutoload.Rule(prefix: "Tests", folder: "tests")]
 
-	private func result(_ files: [String: String], _ path: String, to target: String) -> (files: [String: String], possible: [String], changed: Set<String>) {
+	private func result(_ files: [String: String], _ path: String, to target: String, renamed: (old: String, new: String)? = nil) -> (files: [String: String], possible: [String], changed: Set<String>) {
 		let sources = files.mapValues { Array($0.utf8) }, index = PHPIndex()
 		for (path, source) in sources where path.hasSuffix(".php") { index.update(path, source: source) }
-		let plan = PHPMoveNamespaces(path, code: Array(files.keys), rules: rules, index: index) { sources[$0] }.plan(to: target)
+		let plan = PHPMoveNamespaces(path, code: Array(files.keys), rules: rules, index: index) { sources[$0] }.plan(to: target, renamed: renamed)
 		var changed: [String: String] = [:]
 		for (file, edits) in plan.edits {
 			var text = sources[file]!
@@ -39,6 +39,24 @@ final class PHPMoveNamespacesTests: XCTestCase {
 			"app/a.latte": "{varType App\\Core\\Entity\\User $user}",
 		])
 		XCTAssertEqual(found.possible, ["Main.php → App\\Core\\Entity\\User", "Main.php → App\\\\Core\\\\Entity", "x.neon → App\\Core\\Entity"])
+	}
+
+	/// Whole names have the new one in them, `PHPRename` changes the short ones.
+	func testFileWithAnotherName() {
+		let files = [
+			"app/Model/User.php": "<?php\nnamespace App\\Model;\n\nclass User { function a(): User {} }\n",
+			"app/Model/Base.php": "<?php\nnamespace App\\Model;\n\nclass Base { public User $a; }\n",
+			"app/Model/Role.php": "<?php\nnamespace App\\Model;\n\nuse App\\X\\Person;\n\nclass Role { public User $a; public Person $b; }\n",
+			"app/Main.php": "<?php\nnamespace App;\n\nuse App\\Model\\{User as U, Base};\n\nclass Main { const A = Model\\User::class . 'App\\Model\\User'; }\n",
+		]
+		let found = result(files, "app/Model/User.php", to: "app/Core/Person.php", renamed: ("User", "Person"))
+		XCTAssertEqual(found.files, [
+			"app/Model/User.php": "<?php\nnamespace App\\Core;\n\nclass User { function a(): User {} }\n",
+			"app/Model/Base.php": "<?php\nnamespace App\\Model;\n\nuse App\\Core\\Person;\n\nclass Base { public User $a; }\n",
+			"app/Model/Role.php": "<?php\nnamespace App\\Model;\n\nuse App\\X\\Person;\n\nclass Role { public \\App\\Core\\Person $a; public Person $b; }\n",
+			"app/Main.php": "<?php\nnamespace App;\n\nuse App\\Model\\{Base};\nuse App\\Core\\Person as U;\n\nclass Main { const A = \\App\\Core\\Person::class . 'App\\Model\\User'; }\n",
+		])
+		XCTAssertEqual(found.possible, ["Main.php → App\\Core\\Person"])
 	}
 
 	/// The neighbors of one file are imported in it, and it is in them.

@@ -68,6 +68,11 @@ final class PHPRefactoringTests: XCTestCase {
 		XCTAssertEqual(moved, ["User.php": ["1:10 App\\Core"], "Main.php": ["3:4 App\\Core\\User", "5:19 /Core/User.php"]])
 		let renamed = try await changes(file, nil, "Person.php")
 		XCTAssertEqual(renamed, ["User.php": ["3:6 Person", "3:25 Person", "3:59 Person"], "Main.php": ["3:14 Person", "5:19 /Model/Person.php", "6:9 Person"]])
+		// To another folder with another name at once.
+		let both = try await changes(file, "app/Model/User.php", "app/Core/Person.php")
+		XCTAssertEqual(both, ["User.php": ["1:10 App\\Core", "3:6 Person", "3:25 Person", "3:59 Person"], "Main.php": ["3:4 App\\Core\\Person", "5:19 /Core/Person.php", "6:9 Person"]])
+		let outside = try await changes(file, "app/Model/User.php", "bin/Person.php")
+		XCTAssertEqual(outside["Main.php"], ["3:14 Person", "5:19 /../bin/Person.php", "6:9 Person"])
 		// Not a name of a class, so only the file changes.
 		let other = try await changes(file, nil, "User.old.php")
 		XCTAssertEqual(other, ["Main.php": ["5:19 /Model/User.old.php"]])

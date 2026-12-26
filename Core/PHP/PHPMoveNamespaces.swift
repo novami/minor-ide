@@ -219,18 +219,23 @@ nonisolated struct PHPMoveNamespaces: Sendable {
 
 	// MARK: Change
 
-	/// `target` is the new path relative to the project.
-	func plan(to target: String) -> Plan {
+	/// `target` is the new path relative to the project. A type `renamed` at the same time has another file name too, and its short names
+	/// change by `PHPRename`.
+	func plan(to target: String, renamed: (old: String, new: String)? = nil) -> Plan {
 		var plan = Plan(), spaces: [String: String] = [:], types: [String: String] = [:]
 		/// Where Composer looks for a file is what gives it a name, unless the folder of the rule itself moves.
 		func namespace(_ file: String, _ item: Moved) -> String? {
 			let new = PathMove.moved(file, from: path, to: target)
-			guard !PathMove.isInside(item.rule.folder, path), LatteNavigation.name(new) == LatteNavigation.name(file) else { return nil }
+			guard !PathMove.isInside(item.rule.folder, path), renamed != nil || LatteNavigation.name(new) == LatteNavigation.name(file) else { return nil }
 			return Self.namespace(of: LatteNavigation.folder(new), by: rules).flatMap { $0.isEmpty || $0 == item.namespace ? nil : $0 }
+		}
+		func short(_ name: String) -> String {
+			let short = PHPDefinition.short(name)
+			return renamed.flatMap { $0.old.lowercased() == short.lowercased() ? $0.new : nil } ?? short
 		}
 		for (file, item) in moved {
 			guard let new = namespace(file, item) else { continue }
-			let names = item.names.map { new + "\\" + PHPDefinition.short($0) }
+			let names = item.names.map { new + "\\" + short($0) }
 			// Another type has the name already.
 			guard names.allSatisfy({ name in index.declarations(of: name, in: .type).allSatisfy { moved[$0.path] != nil } }) else { continue }
 			spaces[file] = new
@@ -251,7 +256,7 @@ nonisolated struct PHPMoveNamespaces: Sendable {
 		   !moved.values.contains(where: { $0.namespace.lowercased() == old.lowercased() }) { whole[old.lowercased()] = new }
 
 		for (path, file) in files {
-			let list = edits(file, spaces[path], types)
+			let list = edits(file, spaces[path], types, short)
 			if !list.isEmpty { plan.edits[path] = list.sorted { $0.range.lowerBound < $1.range.lowerBound } }
 			for edit in list where !edit.range.isEmpty && !file.facts.source.isEmpty {
 				plan.replaced.insert(String(decoding: file.facts.source[Int(edit.range.lowerBound)..<Int(edit.range.upperBound)], as: UTF8.self).lowercased())
@@ -267,7 +272,7 @@ nonisolated struct PHPMoveNamespaces: Sendable {
 		return plan
 	}
 
-	private func edits(_ file: File, _ namespace: String?, _ types: [String: String]) -> [PHPMoveClass.Edit] {
+	private func edits(_ file: File, _ namespace: String?, _ types: [String: String], _ short: (String) -> String) -> [PHPMoveClass.Edit] {
 		let facts = file.facts, own = namespace ?? facts.namespace
 		var list: [PHPMoveClass.Edit] = [], lines: [String] = []
 		func add(_ line: String) { if !lines.contains(line) { lines.append(line) } }
@@ -282,8 +287,9 @@ nonisolated struct PHPMoveNamespaces: Sendable {
 			case .short:
 				// What stays is named as before, unless this file goes away from it.
 				guard let name = new ?? (namespace == nil ? nil : fullName(place.old)) else { continue }
-				if name.lowercased() == (own.isEmpty ? "" : own + "\\").lowercased() + place.written.lowercased() { continue }
-				if let meaning = file.meaning[place.written.lowercased()], meaning != place.old || facts.anchor == nil {
+				let written = short(place.written).lowercased()
+				if name.lowercased() == (own.isEmpty ? "" : own + "\\").lowercased() + written { continue }
+				if let meaning = file.meaning[written], meaning != place.old || facts.anchor == nil {
 					list.append(.init(range: place.range, text: "\\" + name))
 				} else if facts.anchor == nil || !facts.supported {
 					list.append(.init(range: place.range, text: "\\" + name))

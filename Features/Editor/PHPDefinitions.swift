@@ -896,13 +896,14 @@ nonisolated private struct PHPQuery: Sendable {
 		return rename.kind == .type && rename.places[path] != nil ? rename : nil
 	}
 
-	/// The new name of the type when the file only gets another name.
+	/// The new name of the type when the file gets another name.
 	private func typePlan(_ prepared: PathPlaces, to target: String) throws -> PHPRename.Plan? {
 		let name = LatteNavigation.name(target)
-		guard let type = prepared.type, name.hasSuffix(".php"), LatteNavigation.folder(target) == LatteNavigation.folder(path), PHPRename.isIdentifier(String(name.dropLast(4))) else { return nil }
+		guard let type = prepared.type, name.hasSuffix(".php"), name != LatteNavigation.name(path), PHPRename.isIdentifier(String(name.dropLast(4))) else { return nil }
 		let plan = try type.plan(to: String(name.dropLast(4)))
 		// Declared twice, so another file would have to follow.
-		return plan.moves == [path: target] ? plan : nil
+		let folder = LatteNavigation.folder(path)
+		return plan.moves == [path: (folder.isEmpty ? "" : folder + "/") + name] ? plan : nil
 	}
 
 	func edit(_ prepared: PathPlaces, to written: String, isMove: Bool) throws -> WorkspaceEdit {
@@ -918,10 +919,14 @@ nonisolated private struct PHPQuery: Sendable {
 		// A change of case names the same file on most disks.
 		if target.lowercased() != path.lowercased(), FileManager.default.fileExists(atPath: url(of: target).path) { throw PathMove.Refusal.taken }
 		guard paths.canCreateInside(target) else { throw PHPMoveClass.Refusal.folderOutsideProject }
-		let namespaces = prepared.namespaces.plan(to: target)
-		let type = try typePlan(prepared, to: target)
+		let type = try typePlan(prepared, to: target), isRenamedOnly = LatteNavigation.folder(target) == LatteNavigation.folder(path)
+		let namespaces = prepared.namespaces.plan(to: target, renamed: type.flatMap { type in prepared.type.map { ($0.name, type.name) } })
 		var edits = plan.edits.mapValues { $0.map { PHPMoveClass.Edit(range: $0.range, text: $0.text) } }.merging(namespaces.edits) { $0 + $1 }
-		if let type { edits.merge(type.edits.mapValues { $0.map { .init(range: $0, text: type.name) } }) { $0 + $1 } }
+		// A whole name that changes has the new one in it.
+		for (file, ranges) in type?.edits ?? [:] {
+			let whole = namespaces.edits[file, default: []].map(\.range)
+			edits[file, default: []] += ranges.filter { range in !whole.contains { $0.overlaps(range) } }.map { .init(range: $0, text: type?.name ?? "") }
+		}
 		let replaced = plan.replaced.union(namespaces.replaced).union([""]).union(type == nil ? [] : [prepared.type?.name.lowercased() ?? ""])
 		let files = edits.sorted { $0.key < $1.key }.compactMap { file, edits -> WorkspaceEdit.FileEdit? in
 			guard let text = prepared.texts[file] else { return nil }
@@ -932,7 +937,7 @@ nonisolated private struct PHPQuery: Sendable {
 			return .init(uri: url(of: file).absoluteString, version: nil, edits: list, expected: nil, expectedTexts: replaced)
 		}
 		var remarks = [isMove ? Strings.sidebar.movesTo(name: name, path: target) : Strings.codeActions.fileRenamed(name: name, newName: LatteNavigation.name(target))]
-		let classes = PathMove.misplacedClasses(from: path, to: target, in: prepared.code.filter { !namespaces.changed.contains($0) && (type == nil || $0 != path) }, index, PHPAutoload(root: paths.root).psr4)
+		let classes = PathMove.misplacedClasses(from: path, to: target, in: prepared.code.filter { !namespaces.changed.contains($0) && (type == nil || !isRenamedOnly || $0 != path) }, index, PHPAutoload(root: paths.root).psr4)
 		if classes > 0 { remarks.append(Strings.sidebar.moveKeepsNamespaces(count: classes)) }
 		let navigation = LatteNavigation(files: Set(prepared.code), index: index) { source(of: $0) }
 		if prepared.move.partsConvention(LatteOwners(navigation: navigation)) { remarks.append(Strings.sidebar.moveTemplatesByName) }
@@ -940,7 +945,7 @@ nonisolated private struct PHPQuery: Sendable {
 		result.possible = possible(plan.possible + namespaces.possible, prepared.texts)
 		if let type, let rename = prepared.type {
 			// The name in a path is one place for both.
-			result.possible += possible(rename.possible.filter { place in !plan.possible.contains { $0.place.path == place.path && $0.place.range.overlaps(place.range) } }, prepared.texts) { _, _ in type.name }
+			result.possible += possible(rename.possible.filter { place in !(plan.possible + namespaces.possible).contains { $0.place.path == place.path && $0.place.range.overlaps(place.range) } }, prepared.texts) { _, _ in type.name }
 			if rename.hidden > 0 { result.remarks.append(Strings.codeActions.uncertainPlaces(count: rename.hidden)) }
 		}
 		return result
