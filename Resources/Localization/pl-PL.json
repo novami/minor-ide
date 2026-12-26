@@ -1361,6 +1361,8 @@
 		"formatTheFile": "Formatuj plik",
 		"formatting": "Formatowanie",
 		"general": "Ogólne",
+		"historyLimit": "Historia lokalna najwyżej",
+		"historyLimitInfo": "Po przekroczeniu usuwane są najstarsze wersje i zmiany, a nowe nadal się zapisują. Nazwane wersje zostają zawsze. Rozmiar jest sprawdzany przy uruchomieniu, a potem co godzinę.",
 		"indentSize": "Rozmiar wcięcia",
 		"indentWith": "Wcinaj za pomocą",
 		"invalidSettingsFile": "settings.json nie jest poprawnym JSON-em. Popraw go w edytorze. Do tego czasu tych ustawień nie można tu zmieniać.",

@@ -1361,6 +1361,8 @@
 		"formatTheFile": "Formátovat soubor",
 		"formatting": "Formát",
 		"general": "Obecné",
+		"historyLimit": "Místní historie nejvýše",
+		"historyLimitInfo": "Po překročení se smažou nejstarší verze a změny, nové se ukládají dál. Pojmenované verze zůstanou vždy. Velikost se kontroluje při spuštění a pak každou hodinu.",
 		"indentSize": "Velikost odsazení",
 		"indentWith": "Odsazení",
 		"invalidSettingsFile": "settings.json není platný JSON. Opravte ho v editoru. Do té doby tu nastavení nejde měnit.",

@@ -69,8 +69,6 @@ nonisolated public struct ChangeHistory: Sendable {
 	static let maxChanges = 50
 	/// Larger ones can be taken back only until the application quits.
 	static let maxSize = 16 << 20
-	/// All of them together on the disk. The oldest go first.
-	static let maxTotal = 200 << 20
 
 	let folder: URL
 
@@ -136,10 +134,8 @@ nonisolated public struct ChangeHistory: Sendable {
 			let date = (try? part.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
 			if let date, date < now.addingTimeInterval(-3600) { try? FileManager.default.removeItem(at: part) }
 		}
-		var total = 0
-		for (at, item) in dated.sorted(by: { $0.date > $1.date }).enumerated() {
-			total += (try? item.url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-			if at >= Self.maxChanges || item.date < limit || total > Self.maxTotal { try? FileManager.default.removeItem(at: item.url) }
+		for (at, item) in dated.sorted(by: { $0.date > $1.date }).enumerated() where at >= Self.maxChanges || item.date < limit {
+			try? FileManager.default.removeItem(at: item.url)
 		}
 	}
 }

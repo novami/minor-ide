@@ -1290,6 +1290,8 @@
 		"formatTheFile": "Formater le fichier",
 		"formatting": "Formatage",
 		"general": "Général",
+		"historyLimit": "Historique local au maximum",
+		"historyLimitInfo": "Au-delà, les versions et modifications les plus anciennes sont supprimées et les nouvelles restent enregistrées. Les versions nommées sont toujours conservées. La taille est vérifiée au lancement, puis toutes les heures.",
 		"indentSize": "Taille de l’indentation",
 		"indentWith": "Indenter avec",
 		"invalidSettingsFile": "settings.json n’est pas un JSON valide. Corrigez-le dans l’éditeur. D’ici là, ces réglages ne peuvent pas être modifiés ici.",

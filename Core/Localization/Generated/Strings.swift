@@ -1447,6 +1447,8 @@ nonisolated extension L10n {
 			"formatTheFile": "Format the file",
 			"formatting": "Formatting",
 			"general": "General",
+			"historyLimit": "Local History at most",
+			"historyLimitInfo": "Above that the oldest versions and changes are removed and new ones are still kept. Named versions always stay. The size is checked at launch and then every hour.",
 			"indentSize": "Indent size",
 			"indentWith": "Indent with",
 			"invalidSettingsFile": "settings.json is not valid JSON. Fix it in the editor. Until then these settings can’t be changed here.",
@@ -3164,6 +3166,8 @@ nonisolated public enum Strings {
 		public static var formatTheFile: String { L10n.string("settings.formatTheFile") }
 		public static var formatting: String { L10n.string("settings.formatting") }
 		public static var general: String { L10n.string("settings.general") }
+		public static var historyLimit: String { L10n.string("settings.historyLimit") }
+		public static var historyLimitInfo: String { L10n.string("settings.historyLimitInfo") }
 		public static var indentSize: String { L10n.string("settings.indentSize") }
 		public static var indentWith: String { L10n.string("settings.indentWith") }
 		public static var invalidSettingsFile: String { L10n.string("settings.invalidSettingsFile") }

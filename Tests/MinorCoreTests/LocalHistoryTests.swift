@@ -39,4 +39,27 @@ final class LocalHistoryTests: XCTestCase {
 		history.prune(now: now)
 		XCTAssertTrue(history.versions(of: "/p/src/a.php").isEmpty)
 	}
+
+	/// The oldest go first, whether a version or a change of several files. A named one stays.
+	func testLimitRemovesTheOldest() throws {
+		let root = FileManager.default.temporaryDirectory.appendingPathComponent("LocalHistoryTests-\(UUID().uuidString)")
+		defer { try? FileManager.default.removeItem(at: root) }
+		let history = LocalHistory(root: root), changes = ChangeHistory(history), now = Date()
+		func text(_ letter: String) -> String { String(repeating: letter, count: 10_000) }
+		for (age, letter) in ["a", "b", "c", "d"].enumerated() { try history.record(Data(text(letter).utf8), for: "/p/a.php", date: now.addingTimeInterval(Double(age - 10) * 3600)) }
+		history.setLabel("first", for: try XCTUnwrap(history.versions(of: "/p/a.php").last))
+		let change = ChangeHistory.Change(id: UUID(), title: "x", date: now, files: [.init(origin: "/p/a.php", path: "/p/a.php", movedTo: nil, edits: [], before: text("e"), after: "", isUndone: false)])
+		try changes.save(change)
+		history.trim(to: 60_000)
+		XCTAssertEqual(history.versions(of: "/p/a.php").count, 4)
+		history.trim(to: 35_000)
+		XCTAssertEqual(history.versions(of: "/p/a.php").map(\.label), [nil, "first"])
+		XCTAssertEqual(changes.changes(of: URL(fileURLWithPath: "/p/a.php")).count, 1)
+		history.trim(to: 0)
+		XCTAssertEqual(history.versions(of: "/p/a.php").map(\.label), ["first"])
+		XCTAssertEqual(changes.changes(of: URL(fileURLWithPath: "/p/a.php")).count, 0)
+
+		XCTAssertEqual(try SettingsFile(json: Data(#"{"local_history_limit": 500}"#.utf8)).localHistoryLimit, 500)
+		XCTAssertNil(try SettingsFile(json: Data(#"{"local_history_limit": -1}"#.utf8)).localHistoryLimit)
+	}
 }

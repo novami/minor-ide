@@ -74,14 +74,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		if !utilityMode {
 			let history = LocalHistory()
 			FileDocument.history = history
-			// At launch and then daily, for an application that stays open.
+			// At launch and then daily, the size every hour, for an application that stays open.
 			Task.detached(priority: .utility) {
+				var hours = 0
 				repeat {
-					history.prune()
-					ChangeHistory(history).prune()
-					PHPStubs.prune()
-					TemporaryFiles.sweep()
-				} while (try? await Task.sleep(for: .seconds(86_400))) != nil
+					if hours % 24 == 0 {
+						history.prune()
+						ChangeHistory(history).prune()
+						PHPStubs.prune()
+						TemporaryFiles.sweep()
+					}
+					hours += 1
+					// Read each time, so a new limit counts within an hour.
+					history.trim(to: (SettingsFile.load(SettingsFile.userURL)?.localHistoryLimit ?? LocalHistory.defaultLimit) << 20)
+				} while (try? await Task.sleep(for: .seconds(3600))) != nil
 			}
 		}
 		let backups = BackupStore()

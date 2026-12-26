@@ -100,4 +100,30 @@ nonisolated public struct LocalHistory: Sendable {
 			if all.allSatisfy({ $0.date < limit && $0.label == nil }) { try? fm.removeItem(at: dir) }
 		}
 	}
+
+	/// Megabytes for all versions and changes of several files together, unless settings.json says otherwise.
+	public static let defaultLimit = 1024
+
+	/// Removes the oldest versions and changes of several files until the rest takes at most `limit` bytes.
+	/// Named versions count, but always stay.
+	public func trim(to limit: Int) {
+		let fm = FileManager.default, keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
+		var total = 0, removable: [(url: URL, date: Date, size: Int)] = []
+		guard let all = fm.enumerator(at: root, includingPropertiesForKeys: Array(keys)) else { return }
+		for case let url as URL in all {
+			guard let values = try? url.resourceValues(forKeys: keys), values.isRegularFile == true, let size = values.fileSize else { continue }
+			total += size
+			switch url.pathExtension {
+			case "snap":
+				guard let millis = Int64(url.deletingPathExtension().lastPathComponent), !fm.fileExists(atPath: Self.labelURL(url).path) else { continue }
+				removable.append((url, Date(timeIntervalSince1970: Double(millis) / 1000), size))
+			case "json": removable.append((url, values.contentModificationDate ?? .distantPast, size))
+			default: break
+			}
+		}
+		guard total > limit else { return }
+		for item in removable.sorted(by: { $0.date < $1.date }) where total > limit {
+			if (try? fm.removeItem(at: item.url)) != nil { total -= item.size }
+		}
+	}
 }

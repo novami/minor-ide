@@ -1289,6 +1289,8 @@
 		"formatTheFile": "Formatear el archivo",
 		"formatting": "Formato",
 		"general": "General",
+		"historyLimit": "Historial local como máximo",
+		"historyLimitInfo": "Al superarlo se eliminan las versiones y los cambios más antiguos, y los nuevos se siguen guardando. Las versiones con nombre se quedan siempre. El tamaño se comprueba al iniciar y luego cada hora.",
 		"indentSize": "Tamaño de sangría",
 		"indentWith": "Sangrar con",
 		"invalidSettingsFile": "settings.json no es un JSON válido. Corrígelo en el editor. Hasta entonces no se pueden cambiar aquí estos ajustes.",

@@ -33,6 +33,7 @@ All notable changes are listed here.
 - Local History opens from the project tree too, for a file or for everything changed in a folder, and by File › Local History of Project….
 - Refactor › Undo takes the last change of several files back everywhere, and ⌘Z in one of the files asks whether to undo all of them.
 - Move… in the project tree, or dragging, moves a file or folder with the paths that lead to it and out of it: `{include '../row.latte'}`, `__DIR__ . '/../x.php'`, `includes` of NEON and relative imports of scripts and styles. A preview shows them first, other mentions of the path are offered to tick. Renaming a folder or file does the same, and both can be taken back as a whole.
+- Local History takes at most 1 GB on the disk, then the oldest versions and changes go and new ones are still kept. Settings › General changes the limit (`local_history_limit` in settings.json, in megabytes). Named versions always stay.
 - Quick fixes that a language server makes in several files are kept in Local History too.
 - Fixed: when one of the files of a rename could not be written, the others stayed changed. Now all of them return to what they were.
 - Places that may belong to a rename in PHP or Latte are listed apart with the reason, instead of only counted: members of an unknown type, links in arrays, routes, addresses such as `/product/show` and IDs such as `snippet--list` in scripts and styles. Only those that are ticked change, the others can be listed in the bottom panel. Selecting a change shows the code around it, colored and with line numbers.
