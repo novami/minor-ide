@@ -1073,8 +1073,24 @@ extension AppDelegate {
 			let text = doc.document.text.rope.string
 			try? history.record(Data(("// older\n" + text).utf8), for: url.standardizedFileURL.path, date: Date().addingTimeInterval(-90_000))
 			try? history.record(Data(text.replacingOccurrences(of: "\n", with: "\n\n", options: [], range: text.range(of: "\n")).utf8), for: url.standardizedFileURL.path)
+			// With MINORIDE_HISTORY=change also a change of two files, clicked and taken back.
+			if ProcessInfo.processInfo.environment["MINORIDE_HISTORY"] == "change", let root = doc.project?.url {
+				let one = root.appendingPathComponent("app/Show.php"), two = root.appendingPathComponent("app/show.latte")
+				let texts = ["<?php\n\nclass Show\n{\n\tpublic function show(): void\n\t{\n\t}\n}\n", "<h1>Show</h1>\n{link show}\n"]
+				let files = zip([one, two], texts).map { url, text in
+					let at = text.range(of: "show").map { text[..<$0.lowerBound].utf8.count } ?? 0, before = Rope(text)
+					var after = before
+					ChangeSet([(at..<at + 4, "detail")]).apply(to: &after)
+					return WorkspaceChange.File(url: url, edits: [(at..<at + 4, "detail")], before: before, after: after)
+				}
+				try? ChangeHistory(history).save(WorkspaceChange(title: Strings.codeActions.renameSymbol(name: "show"), files: files, moves: [.init(from: two, to: root.appendingPathComponent("app/detail.latte"))]).saved(isUndone: false))
+			}
 			doc.showLocalHistory(nil)
 			if let window = NSApp.windows.first(where: { $0.subtitle == Strings.menu.localHistory }), let content = window.contentView {
+				if ProcessInfo.processInfo.environment["MINORIDE_HISTORY"] == "change", let table = all(NSTableView.self, in: content).first {
+					table.selectRowIndexes([1], byExtendingSelection: false)
+					table.menu.map { $0.delegate?.menuNeedsUpdate?($0) }
+				}
 				window.displayIfNeeded()
 				print("history", NSStringFromSize(content.bounds.size), doc.document.versions.count)
 				if let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {

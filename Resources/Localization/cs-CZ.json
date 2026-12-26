@@ -119,7 +119,11 @@
 			"many": "{count} místa se stejným názvem na něj možná odkazuje a zůstane beze změny.",
 			"one": "{count} místo se stejným názvem na něj možná odkazuje a zůstane beze změny.",
 			"other": "{count} míst se stejným názvem na něj možná odkazuje a zůstane beze změny."
-		}
+		},
+		"undoEverywhere": "Ve všech souborech",
+		"undoEverywhereInfo": "Změna se týká i dalších souborů. Jen v tomto souboru by k sobě kód přestal pasovat.",
+		"undoHere": "Jen v tomto souboru",
+		"undoRefused": "Nic se nevrátilo, protože se tyto soubory mezitím změnily na stejném místě nebo chybí:"
 	},
 	"common": {
 		"add": "Přidat",
@@ -768,17 +772,27 @@
 		"stoppedAfterCrashes": "Zastaveno po opakovaných pádech. Zkuste to znovu tlačítkem Restartovat."
 	},
 	"localHistory": {
+		"changesOfProject": "Změny ve více souborech",
 		"empty": "Zatím žádné uložené verze. Při každém uložení se kopie souboru uchová na 14 dní.",
+		"fileCount": {
+			"few": "{count} soubory",
+			"many": "{count} souboru",
+			"one": "{count} soubor",
+			"other": "{count} souborů"
+		},
 		"lastSaved": "Naposledy uloženo",
 		"nameVersion": "Pojmenovat verzi",
 		"nameVersionDetail": "Pojmenovaná verze se uchová natrvalo. Prázdný název ji zruší.",
 		"nameVersionPrompt": "Pojmenujte tuto verzi",
 		"noDeletedFiles": "Žádný smazaný soubor tohoto projektu nemá uloženou verzi (drží se 14 dní).",
+		"redoChange": "Provést změny znovu",
 		"restore": "Obnovit",
 		"restoreDeletedFiles": "Obnovit smazané soubory",
 		"restoreThisVersion": "Obnovit tuto verzi",
 		"savedVersions": "Uložené verze",
-		"sideBySide": "Vedle sebe"
+		"sideBySide": "Vedle sebe",
+		"undoChange": "Vrátit všechny změny",
+		"undone": "vráceno"
 	},
 	"menu": {
 		"aboutMinoride": "O aplikaci MinorIDE",
@@ -842,6 +856,8 @@
 		"quitAndKeepWindows": "Ukončit a ponechat okna",
 		"quitMinoride": "Ukončit MinorIDE",
 		"redo": "Znovu",
+		"redoLastRefactoring": "Znovu provést refaktoring",
+		"redoRefactoring": "Znovu: {name}",
 		"refactor": "Refaktorovat",
 		"reopenClosedTab": "Znovu otevřít zavřený panel",
 		"reportIssue": "Nahlásit problém…",
@@ -876,6 +892,8 @@
 		"trustProject": "Důvěřovat projektu…",
 		"twoSpaces": "2 mezery",
 		"undo": "Zpět",
+		"undoLastRefactoring": "Vrátit poslední refaktoring",
+		"undoRefactoring": "Vrátit: {name}",
 		"unfold": "Rozbalit",
 		"unfoldAll": "Rozbalit vše",
 		"useSelectionForFind": "Použít výběr pro hledání",

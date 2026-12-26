@@ -107,7 +107,11 @@
 		"typeNewName": "新しい名前を入力してください。",
 		"uncertainPlaces": {
 			"other": "同じ名前の{count}か所は、参照しているかどうか不明なため変更されません。"
-		}
+		},
+		"undoEverywhere": "すべてのファイル",
+		"undoEverywhereInfo": "この変更は他のファイルにも及びます。このファイルだけではコードの整合性が失われます。",
+		"undoHere": "このファイルのみ",
+		"undoRefused": "次のファイルは同じ箇所が変更されたか存在しないため、何も取り消されませんでした："
 	},
 	"common": {
 		"add": "追加",
@@ -693,17 +697,24 @@
 		"stoppedAfterCrashes": "クラッシュが繰り返されたため停止しました。再試行するには「再起動」をクリックしてください。"
 	},
 	"localHistory": {
+		"changesOfProject": "複数ファイルの変更",
 		"empty": "保存されたバージョンはまだありません。ファイルを保存するたびにコピーが14日間保持されます。",
+		"fileCount": {
+			"other": "{count} 個のファイル"
+		},
 		"lastSaved": "最終保存",
 		"nameVersion": "版に名前を付ける",
 		"nameVersionDetail": "名前を付けた版は削除されずに残ります。名前を空にすると解除されます。",
 		"nameVersionPrompt": "この版に名前を付ける",
 		"noDeletedFiles": "このプロジェクトの削除済みファイルに保存された版はありません(14日間保持)。",
+		"redoChange": "変更をやり直す",
 		"restore": "復元",
 		"restoreDeletedFiles": "削除したファイルを復元",
 		"restoreThisVersion": "このバージョンを復元",
 		"savedVersions": "保存済みバージョン",
-		"sideBySide": "並べて表示"
+		"sideBySide": "並べて表示",
+		"undoChange": "すべての変更を取り消す",
+		"undone": "取り消し済み"
 	},
 	"menu": {
 		"aboutMinoride": "MinorIDEについて",
@@ -767,6 +778,8 @@
 		"quitAndKeepWindows": "終了してウインドウを保持",
 		"quitMinoride": "MinorIDEを終了",
 		"redo": "やり直す",
+		"redoLastRefactoring": "リファクタリングをやり直す",
+		"redoRefactoring": "やり直す：{name}",
 		"refactor": "リファクタリング",
 		"reopenClosedTab": "閉じたタブを再度開く",
 		"reportIssue": "問題を報告…",
@@ -801,6 +814,8 @@
 		"trustProject": "プロジェクトを信頼…",
 		"twoSpaces": "スペース2個",
 		"undo": "取り消す",
+		"undoLastRefactoring": "最後のリファクタリングを取り消す",
+		"undoRefactoring": "取り消す：{name}",
 		"unfold": "展開",
 		"unfoldAll": "すべて展開",
 		"useSelectionForFind": "選択部分を検索に使用",

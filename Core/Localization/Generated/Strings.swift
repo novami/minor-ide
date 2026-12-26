@@ -155,7 +155,11 @@ nonisolated extension L10n {
 			"uncertainPlaces": {
 				"one": "{count} place with the same name may or may not refer to it and stays unchanged.",
 				"other": "{count} places with the same name may or may not refer to it and stay unchanged."
-			}
+			},
+			"undoEverywhere": "In All Files",
+			"undoEverywhereInfo": "The change concerns other files too. Only in this file the code would no longer fit together.",
+			"undoHere": "Only in This File",
+			"undoRefused": "Nothing was undone, because these files have changed in the same place since or are missing:"
 		},
 		"common": {
 			"add": "Add",
@@ -806,17 +810,25 @@ nonisolated extension L10n {
 			"unterminatedTag": "The tag is not closed."
 		},
 		"localHistory": {
+			"changesOfProject": "Changes of Several Files",
 			"empty": "No saved versions yet. A copy of the file is kept each time you save it, for 14 days.",
+			"fileCount": {
+				"one": "{count} file",
+				"other": "{count} files"
+			},
 			"lastSaved": "Last saved",
 			"nameVersion": "Name Version",
 			"nameVersionDetail": "A named version is kept for good. Leave the name empty to remove it.",
 			"nameVersionPrompt": "Name this version",
 			"noDeletedFiles": "No deleted files of this project have a saved version (kept for 14 days).",
+			"redoChange": "Redo the Changes",
 			"restore": "Restore",
 			"restoreDeletedFiles": "Restore Deleted Files",
 			"restoreThisVersion": "Restore This Version",
 			"savedVersions": "Saved Versions",
-			"sideBySide": "Side by Side"
+			"sideBySide": "Side by Side",
+			"undoChange": "Undo All Changes",
+			"undone": "undone"
 		},
 		"menu": {
 			"aboutMinoride": "About MinorIDE",
@@ -880,6 +892,8 @@ nonisolated extension L10n {
 			"quitAndKeepWindows": "Quit and Keep Windows",
 			"quitMinoride": "Quit MinorIDE",
 			"redo": "Redo",
+			"redoLastRefactoring": "Redo Refactoring",
+			"redoRefactoring": "Redo: {name}",
 			"refactor": "Refactor",
 			"reopenClosedTab": "Reopen Closed Tab",
 			"reportIssue": "Report an Issue…",
@@ -914,6 +928,8 @@ nonisolated extension L10n {
 			"trustProject": "Trust Project…",
 			"twoSpaces": "2 Spaces",
 			"undo": "Undo",
+			"undoLastRefactoring": "Undo Last Refactoring",
+			"undoRefactoring": "Undo: {name}",
 			"unfold": "Unfold",
 			"unfoldAll": "Unfold All",
 			"useSelectionForFind": "Use Selection for Find",
@@ -1874,6 +1890,10 @@ nonisolated public enum Strings {
 		public static var templateFoundByName: String { L10n.string("codeActions.templateFoundByName") }
 		public static var typeNewName: String { L10n.string("codeActions.typeNewName") }
 		public static func uncertainPlaces(count: Int) -> String { L10n.string("codeActions.uncertainPlaces", count: count) }
+		public static var undoEverywhere: String { L10n.string("codeActions.undoEverywhere") }
+		public static var undoEverywhereInfo: String { L10n.string("codeActions.undoEverywhereInfo") }
+		public static var undoHere: String { L10n.string("codeActions.undoHere") }
+		public static var undoRefused: String { L10n.string("codeActions.undoRefused") }
 	}
 	nonisolated public enum common {
 		public static var add: String { L10n.string("common.add") }
@@ -2493,17 +2513,22 @@ nonisolated public enum Strings {
 		public static var unterminatedTag: String { L10n.string("latteSyntax.unterminatedTag") }
 	}
 	nonisolated public enum localHistory {
+		public static var changesOfProject: String { L10n.string("localHistory.changesOfProject") }
 		public static var empty: String { L10n.string("localHistory.empty") }
+		public static func fileCount(count: Int) -> String { L10n.string("localHistory.fileCount", count: count) }
 		public static var lastSaved: String { L10n.string("localHistory.lastSaved") }
 		public static var nameVersion: String { L10n.string("localHistory.nameVersion") }
 		public static var nameVersionDetail: String { L10n.string("localHistory.nameVersionDetail") }
 		public static var nameVersionPrompt: String { L10n.string("localHistory.nameVersionPrompt") }
 		public static var noDeletedFiles: String { L10n.string("localHistory.noDeletedFiles") }
+		public static var redoChange: String { L10n.string("localHistory.redoChange") }
 		public static var restore: String { L10n.string("localHistory.restore") }
 		public static var restoreDeletedFiles: String { L10n.string("localHistory.restoreDeletedFiles") }
 		public static var restoreThisVersion: String { L10n.string("localHistory.restoreThisVersion") }
 		public static var savedVersions: String { L10n.string("localHistory.savedVersions") }
 		public static var sideBySide: String { L10n.string("localHistory.sideBySide") }
+		public static var undoChange: String { L10n.string("localHistory.undoChange") }
+		public static var undone: String { L10n.string("localHistory.undone") }
 	}
 	nonisolated public enum menu {
 		public static var aboutMinoride: String { L10n.string("menu.aboutMinoride") }
@@ -2567,6 +2592,8 @@ nonisolated public enum Strings {
 		public static var quitAndKeepWindows: String { L10n.string("menu.quitAndKeepWindows") }
 		public static var quitMinoride: String { L10n.string("menu.quitMinoride") }
 		public static var redo: String { L10n.string("menu.redo") }
+		public static var redoLastRefactoring: String { L10n.string("menu.redoLastRefactoring") }
+		public static func redoRefactoring(name: some CustomStringConvertible) -> String { L10n.string("menu.redoRefactoring", ["name": .text(String(describing: name))]) }
 		public static var refactor: String { L10n.string("menu.refactor") }
 		public static var reopenClosedTab: String { L10n.string("menu.reopenClosedTab") }
 		public static var reportIssue: String { L10n.string("menu.reportIssue") }
@@ -2601,6 +2628,8 @@ nonisolated public enum Strings {
 		public static var trustProject: String { L10n.string("menu.trustProject") }
 		public static var twoSpaces: String { L10n.string("menu.twoSpaces") }
 		public static var undo: String { L10n.string("menu.undo") }
+		public static var undoLastRefactoring: String { L10n.string("menu.undoLastRefactoring") }
+		public static func undoRefactoring(name: some CustomStringConvertible) -> String { L10n.string("menu.undoRefactoring", ["name": .text(String(describing: name))]) }
 		public static var unfold: String { L10n.string("menu.unfold") }
 		public static var unfoldAll: String { L10n.string("menu.unfoldAll") }
 		public static var useSelectionForFind: String { L10n.string("menu.useSelectionForFind") }

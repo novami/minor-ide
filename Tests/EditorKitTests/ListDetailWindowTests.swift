@@ -9,6 +9,7 @@ final class ListDetailWindowTests: XCTestCase {
 	func testTablesFindTheMethodsOfSubclasses() {
 		XCTAssertTrue(GitHistoryWindow.instancesRespond(to: #selector(NSTableViewDelegate.tableView(_:didAdd:forRow:))))
 		XCTAssertTrue(LocalHistoryWindow.instancesRespond(to: #selector(NSTableViewDelegate.tableView(_:heightOfRow:))))
+		XCTAssertTrue(LocalHistoryWindow.instancesRespond(to: #selector(NSTableViewDelegate.tableView(_:shouldSelectRow:))))
 		XCTAssertTrue(FindInFiles.instancesRespond(to: #selector(NSControlTextEditingDelegate.controlTextDidChange(_:))))
 		XCTAssertTrue(RebaseWindow.instancesRespond(to: #selector(NSTextDelegate.textDidChange(_:))))
 	}

@@ -111,7 +111,11 @@
 		"uncertainPlaces": {
 			"one": "{count} Stelle mit demselben Namen bezieht sich möglicherweise darauf und bleibt unverändert.",
 			"other": "{count} Stellen mit demselben Namen beziehen sich möglicherweise darauf und bleiben unverändert."
-		}
+		},
+		"undoEverywhere": "In allen Dateien",
+		"undoEverywhereInfo": "Die Änderung betrifft weitere Dateien. Nur in dieser Datei würde der Code nicht mehr zusammenpassen.",
+		"undoHere": "Nur in dieser Datei",
+		"undoRefused": "Nichts wurde zurückgenommen, weil diese Dateien inzwischen an derselben Stelle geändert wurden oder fehlen:"
 	},
 	"common": {
 		"add": "Hinzufügen",
@@ -718,17 +722,25 @@
 		"stoppedAfterCrashes": "Nach wiederholten Abstürzen gestoppt. Klicken Sie auf „Neu starten“, um es erneut zu versuchen."
 	},
 	"localHistory": {
+		"changesOfProject": "Änderungen in mehreren Dateien",
 		"empty": "Noch keine gesicherten Versionen. Bei jedem Sichern wird 14 Tage lang eine Kopie der Datei aufbewahrt.",
+		"fileCount": {
+			"one": "{count} Datei",
+			"other": "{count} Dateien"
+		},
 		"lastSaved": "Zuletzt gespeichert",
 		"nameVersion": "Version benennen",
 		"nameVersionDetail": "Eine benannte Version bleibt dauerhaft erhalten. Ein leerer Name entfernt sie.",
 		"nameVersionPrompt": "Diese Version benennen",
 		"noDeletedFiles": "Keine gelöschte Datei dieses Projekts hat eine gespeicherte Version (14 Tage lang aufbewahrt).",
+		"redoChange": "Änderungen wiederholen",
 		"restore": "Wiederherstellen",
 		"restoreDeletedFiles": "Gelöschte Dateien wiederherstellen",
 		"restoreThisVersion": "Diese Version wiederherstellen",
 		"savedVersions": "Gesicherte Versionen",
-		"sideBySide": "Nebeneinander"
+		"sideBySide": "Nebeneinander",
+		"undoChange": "Alle Änderungen zurücknehmen",
+		"undone": "zurückgenommen"
 	},
 	"menu": {
 		"aboutMinoride": "Über MinorIDE",
@@ -792,6 +804,8 @@
 		"quitAndKeepWindows": "Beenden und Fenster behalten",
 		"quitMinoride": "MinorIDE beenden",
 		"redo": "Wiederholen",
+		"redoLastRefactoring": "Refactoring wiederholen",
+		"redoRefactoring": "Wiederholen: {name}",
 		"refactor": "Refactoring",
 		"reopenClosedTab": "Geschlossenen Tab wieder öffnen",
 		"reportIssue": "Problem melden…",
@@ -826,6 +840,8 @@
 		"trustProject": "Projekt vertrauen…",
 		"twoSpaces": "2 Leerzeichen",
 		"undo": "Widerrufen",
+		"undoLastRefactoring": "Letztes Refactoring zurücknehmen",
+		"undoRefactoring": "Zurücknehmen: {name}",
 		"unfold": "Entfalten",
 		"unfoldAll": "Alle entfalten",
 		"useSelectionForFind": "Auswahl für Suchen verwenden",

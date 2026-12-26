@@ -260,7 +260,7 @@ final class DocumentWindow: NSObject, NSWindowDelegate, NSMenuItemValidation {
 	@objc func showLocalHistory(_ sender: Any?) {
 		if let historyWindow, historyWindow.document === document { return historyWindow.window.makeKeyAndOrderFront(nil) }
 		historyWindow?.window.close()
-		let history = LocalHistoryWindow(document: document)
+		let history = LocalHistoryWindow(document: document, project: project)
 		history.onClose = { [weak self] in self?.historyWindow = nil }
 		historyWindow = history
 	}

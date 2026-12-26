@@ -151,7 +151,11 @@
 		"uncertainPlaces": {
 			"one": "{count} place with the same name may or may not refer to it and stays unchanged.",
 			"other": "{count} places with the same name may or may not refer to it and stay unchanged."
-		}
+		},
+		"undoEverywhere": "In All Files",
+		"undoEverywhereInfo": "The change concerns other files too. Only in this file the code would no longer fit together.",
+		"undoHere": "Only in This File",
+		"undoRefused": "Nothing was undone, because these files have changed in the same place since or are missing:"
 	},
 	"common": {
 		"add": "Add",
@@ -802,17 +806,25 @@
 		"unterminatedTag": "The tag is not closed."
 	},
 	"localHistory": {
+		"changesOfProject": "Changes of Several Files",
 		"empty": "No saved versions yet. A copy of the file is kept each time you save it, for 14 days.",
+		"fileCount": {
+			"one": "{count} file",
+			"other": "{count} files"
+		},
 		"lastSaved": "Last saved",
 		"nameVersion": "Name Version",
 		"nameVersionDetail": "A named version is kept for good. Leave the name empty to remove it.",
 		"nameVersionPrompt": "Name this version",
 		"noDeletedFiles": "No deleted files of this project have a saved version (kept for 14 days).",
+		"redoChange": "Redo the Changes",
 		"restore": "Restore",
 		"restoreDeletedFiles": "Restore Deleted Files",
 		"restoreThisVersion": "Restore This Version",
 		"savedVersions": "Saved Versions",
-		"sideBySide": "Side by Side"
+		"sideBySide": "Side by Side",
+		"undoChange": "Undo All Changes",
+		"undone": "undone"
 	},
 	"menu": {
 		"aboutMinoride": "About MinorIDE",
@@ -876,6 +888,8 @@
 		"quitAndKeepWindows": "Quit and Keep Windows",
 		"quitMinoride": "Quit MinorIDE",
 		"redo": "Redo",
+		"redoLastRefactoring": "Redo Refactoring",
+		"redoRefactoring": "Redo: {name}",
 		"refactor": "Refactor",
 		"reopenClosedTab": "Reopen Closed Tab",
 		"reportIssue": "Report an Issue…",
@@ -910,6 +924,8 @@
 		"trustProject": "Trust Project…",
 		"twoSpaces": "2 Spaces",
 		"undo": "Undo",
+		"undoLastRefactoring": "Undo Last Refactoring",
+		"undoRefactoring": "Undo: {name}",
 		"unfold": "Unfold",
 		"unfoldAll": "Unfold All",
 		"useSelectionForFind": "Use Selection for Find",

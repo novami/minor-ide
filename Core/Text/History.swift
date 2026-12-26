@@ -98,7 +98,7 @@ nonisolated public struct EditHistory: Sendable {
 	}
 
 	/// Letters, digits, underscore and any non-ASCII byte (accented letters).
-	private static func isWordByte(_ b: UInt8) -> Bool {
+	static func isWordByte(_ b: UInt8) -> Bool {
 		b >= 0x80 || b == 0x5F || (b >= 0x30 && b <= 0x39) || ((b | 0x20) >= 0x61 && (b | 0x20) <= 0x7A)
 	}
 }

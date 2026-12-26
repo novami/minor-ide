@@ -25,6 +25,15 @@ extension DocumentWindow {
 	@objc func extractProperty(_ sender: Any?) { focusedPane.codeActions?.introduce(.property) }
 	@objc func extractParameter(_ sender: Any?) { focusedPane.codeActions?.introduce(.parameter) }
 	@objc func inlineSymbol(_ sender: Any?) { focusedPane.codeActions?.inline() }
+	/// The last rename or other change of several files, taken back everywhere.
+	@objc func undoRefactoring(_ sender: Any?) { revertRefactoring(isRedo: false) }
+	@objc func redoRefactoring(_ sender: Any?) { revertRefactoring(isRedo: true) }
+
+	private func revertRefactoring(isRedo: Bool) {
+		guard let change = WorkspaceEditor.last(in: project, isRedo: isRedo) else { return NSSound.beep() }
+		if let problem = WorkspaceEditor.revert(change, isRedo: isRedo) { WorkspaceEditor.report(problem, in: window) }
+	}
+
 	@objc func safeDelete(_ sender: Any?) { focusedPane.codeActions?.safeDelete() }
 	@objc func showMarkdownPreview(_ sender: Any?) { MarkdownPreview.show(focusedPane.document, beside: window) }
 	@objc func surroundWith(_ sender: Any?) { focusedPane.codeActions?.showSurround() }
@@ -226,6 +235,10 @@ extension DocumentWindow {
 		case #selector(extractConstant(_:)), #selector(extractProperty(_:)), #selector(extractParameter(_:)):
 			return focusedPane.codeActions?.canIntroduce ?? false
 		case #selector(inlineSymbol(_:)): return focusedPane.codeActions?.canInline ?? false
+		case #selector(undoRefactoring(_:)), #selector(redoRefactoring(_:)):
+			let isRedo = item.action == #selector(redoRefactoring(_:)), change = WorkspaceEditor.last(in: project, isRedo: isRedo)
+			item.title = change.map { WorkspaceEditor.title(of: $0, isRedo: isRedo) } ?? (isRedo ? Strings.menu.redoLastRefactoring : Strings.menu.undoLastRefactoring)
+			return change != nil
 		case #selector(safeDelete(_:)): return focusedPane.codeActions?.canSafeDelete ?? false
 		case #selector(showMarkdownPreview(_:)): return focusedPane.document.text.language?.name == SyntaxLanguage.markdown.name
 		case #selector(surroundWith(_:)): return !Surround.choices(for: focusedPane.editor.document.language).isEmpty
