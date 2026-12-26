@@ -250,6 +250,11 @@ nonisolated struct LatteNavigation {
 			found += existing([directory, Self.join(directory, "Presenters"), Self.join(directory, "presenters"),
 			                   Self.join(Self.folder(directory), "Presenters"), Self.join(Self.folder(directory), "presenters")]
 				.map { ($0.flatMap { Self.join($0, file) }, action) })
+			if found.isEmpty {
+				// Nette looks beside the folder of the presenter, whatever its name is, unless there are templates in it.
+				found = files.filter { $0.hasSuffix("/" + file) && Self.folder(Self.folder($0)) == directory }.sorted()
+					.filter { path in !files.contains { $0.hasPrefix(Self.folder(path) + "/templates/") } }.map { ($0, action) }
+			}
 		}
 		if !found.isEmpty { return found }
 		// Product/show.latte next to Product/ProductPresenter.php

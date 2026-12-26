@@ -99,6 +99,7 @@
 		"possibleUnknownType": "不明な型",
 		"presenterFolder": "フォルダ「{name}」はそのまま残ります。Nette がそのフォルダで presenter を探す場合は、フォルダの名前も変更してください。",
 		"presenterMapping": "この後、Nette は設定の「mapping」で一部の presenter を見つけられなくなります。こちらも変更してください。",
+		"presenterMappingInCode": "「mapping」がPHPで設定されているため、リンク内のモジュールは変わりません。確認してください。",
 		"remoteFileUnsupported": "この変更は、このMac上にないファイルを編集します。",
 		"rename": "名前を変更",
 		"renameSymbol": "「{name}」の名前を変更",

@@ -62,16 +62,18 @@ nonisolated public struct WorkspaceEdit: Sendable {
 		}
 	}
 
-	/// Where the file is after the moves, also one in a moved folder. Nil when it stays.
+	/// Where the file is after the moves, also one in a moved folder. Nil when it stays. A file with a move of its own goes by that.
 	public func moved(_ url: URL) -> URL? {
 		let path = url.stablePath
-		for move in moves {
+		if let own = moves.first(where: { $0.from.stablePath == path }) { return own.to }
+		return moves.lazy.compactMap { move in
 			let old = move.from.stablePath
-			if path == old { return move.to }
-			if path.hasPrefix(old + "/") { return URL(fileURLWithPath: move.to.path + path.dropFirst(old.count)) }
-		}
-		return nil
+			return path.hasPrefix(old + "/") ? URL(fileURLWithPath: move.to.path + path.dropFirst(old.count)) : nil
+		}.first
 	}
+
+	/// Whether a folder that the file is in moves.
+	func isCarried(_ url: URL) -> Bool { moves.contains { url.stablePath.hasPrefix($0.from.stablePath + "/") } }
 
 	/// The edit with the places the user chose.
 	public func including(_ chosen: [Possible]) -> WorkspaceEdit {
@@ -88,6 +90,7 @@ nonisolated public struct WorkspaceEdit: Sendable {
 		return result
 	}
 
+	/// Both places are those before and after the whole change, also for a file in a folder that moves too.
 	public struct Move: Sendable {
 		public var from: URL
 		public var to: URL

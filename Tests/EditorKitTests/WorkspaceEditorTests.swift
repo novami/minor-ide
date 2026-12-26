@@ -144,6 +144,32 @@ final class WorkspaceEditorTests: XCTestCase {
 		XCTAssertEqual([read("new/place/a.php"), read("c.php"), editor.rope.string], ["detail\n", "detail\n", "show\n"])
 	}
 
+	/// A file gets another name in a folder that moves too, there and back.
+	func testRenamedFileInAMovedFolder() throws {
+		try FileManager.default.createDirectory(at: folder.appendingPathComponent("Product"), withIntermediateDirectories: true)
+		try write("Product/Product.php", "class Product")
+		try write("Product/show.latte", "x")
+		let doc = try FileDocument.load(folder.appendingPathComponent("Product/Product.php")), editor = EditorView(document: doc.text)
+		var edit = rename(["Product/Product.php"], "Product", "Goods")
+		edit.moves = [("Product", "Goods"), ("Product/Product.php", "Goods/Goods.php")].map { .init(from: folder.appendingPathComponent($0.0), to: folder.appendingPathComponent($0.1)) }
+		XCTAssertEqual(edit.moved(folder.appendingPathComponent("Product/show.latte"))?.lastPathComponent, "show.latte")
+		func names(_ name: String) -> [String]? { try? FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent(name).path).sorted() }
+		XCTAssertNil(WorkspaceEditor.apply(edit, encoding: .utf16, title: "Rename"))
+		XCTAssertEqual([names("Goods"), names("Product")], [["Goods.php", "show.latte"], nil])
+		XCTAssertEqual([editor.rope.string, doc.url?.lastPathComponent], ["class Goods", "Goods.php"])
+		XCTAssertNil(WorkspaceEditor.revert(try XCTUnwrap(WorkspaceEditor.done.last), isRedo: false))
+		XCTAssertEqual([names("Goods"), names("Product")], [nil, ["Product.php", "show.latte"]])
+		XCTAssertEqual([editor.rope.string, doc.url?.lastPathComponent], ["class Product", "Product.php"])
+		XCTAssertNil(WorkspaceEditor.revert(try XCTUnwrap(WorkspaceEditor.undone.last), isRedo: true))
+		XCTAssertEqual(names("Goods"), ["Goods.php", "show.latte"])
+		XCTAssertNil(WorkspaceEditor.revert(try XCTUnwrap(WorkspaceEditor.done.last), isRedo: false))
+		// The folder brings a file of that name, which must not be overwritten.
+		try write("Product/Goods.php", "other")
+		XCTAssertNotNil(WorkspaceEditor.apply(edit, encoding: .utf16, title: "Rename"))
+		XCTAssertEqual([names("Goods"), names("Product")], [nil, ["Goods.php", "Product.php", "show.latte"]])
+		XCTAssertEqual([read("Product/Goods.php"), editor.rope.string], ["other", "class Product"])
+	}
+
 	func testTreeOfChangedFiles() {
 		func file(_ path: String, movedTo: String? = nil, isUndone: Bool = false) -> ChangeHistory.File {
 			.init(origin: path, path: path, movedTo: movedTo, edits: [], before: "", after: "", isUndone: isUndone)

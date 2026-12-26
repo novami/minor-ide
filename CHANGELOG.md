@@ -9,6 +9,9 @@ All notable changes are listed here.
 - Renaming the file of a PHP class in the project tree renames the class too, with all of its uses, as Rename in the editor does the other way round. Move… does both when the path has another folder and another name.
 - Renaming the class of a Nette presenter, in the editor or by its file in the project tree, also changes links to it in templates and PHP, `'presenter' => 'Product'` of routes and the folder of its templates with the paths that lead there. Resources of permissions, links written as text and addresses are offered to tick.
 - When a presenter of Nette gets another namespace, by moving its folder or by Move Class…, the module in links and routes changes too (`Admin:Product:show`), as `mapping` in the configuration says. Relative links of what moves get the module they need, and a presenter that the mapping no longer leads to is pointed out.
+- A presenter in a folder of its name (`Product/ProductPresenter.php`, as Nette has it since version 3.3) is renamed together with the folder, its namespace and the classes and templates in it, whether you rename the class, the file or the folder. It works without PSR-4 too. A folder with other presenters stays, because its name is then also that of a module.
+- Modules in links stay when `mapping` is set in PHP by `setMapping()`, and the preview of a move now says so.
+- Fixed: templates in `templates` beside the folder of a presenter are found also when that folder is not named `Presenters`.
 
 ## 0.19.0 - 2026-12-26
 
