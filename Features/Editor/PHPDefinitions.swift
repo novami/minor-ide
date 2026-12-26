@@ -240,7 +240,7 @@ extension Project {
 			let (prepared, own) = await Task.detached(priority: .userInitiated) {
 				(query.pathMove(files: files, isMove: target != nil), target == nil ? query.presenterFolder(of: path, files) : nil)
 			}.value
-			let settled = prepared.move.understood, known = Set(files.filter { !$0.split(separator: "/").contains(where: ["vendor", "node_modules"].contains) })
+			let settled = prepared.move.understood, known = Set(PHPQuery.own(files))
 			let style = target.map { target in
 				RenameSheet.Style(title: Strings.refactor.moveClassTitle(name: name), label: Strings.sidebar.movePath, hint: Strings.sidebar.moveHint,
 				                  button: Strings.refactor.moveClassButton, field: target, isProposal: target != path)
@@ -999,8 +999,13 @@ nonisolated private struct PHPQuery: Sendable {
 	/// a folder is named by.
 	typealias PathPlaces = (move: PathMove, namespaces: PHPMoveNamespaces, type: PHPRename?, presenter: Presenter?, modules: LatteModules?, own: String?, texts: [String: Rope], code: [String])
 
+	/// Without what was installed.
+	static func own(_ files: [String]) -> [String] {
+		files.filter { !$0.split(separator: "/").contains("vendor") && !$0.split(separator: "/").contains("node_modules") }
+	}
+
 	func pathMove(files: [String], isMove: Bool) -> PathPlaces {
-		let own = files.filter { !$0.split(separator: "/").contains("vendor") && !$0.split(separator: "/").contains("node_modules") }
+		let own = Self.own(files)
 		let code = own.filter { PHPAutoload.isPHP($0) || $0.hasSuffix(".latte") || PHPReading.isNEON($0) }
 		let pages = own.filter { file in
 			let end = (file as NSString).pathExtension.lowercased()
