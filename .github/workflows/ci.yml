@@ -7,7 +7,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, test]
+    # Not test: its skipped tests would pass the required check of the pull request, which has the same commit.
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -44,8 +45,7 @@ jobs:
 
   test:
     needs: changes
-    # The test branch is skipped inside the reusable workflow, so the required check keeps its name.
-    if: ${{ !cancelled() && (github.event_name != 'push' || github.ref_name == 'test' || startsWith(github.event.head_commit.message, 'release ')) }}
+    if: ${{ !cancelled() && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'release ')) }}
     uses: novami/minor-swift-core/.github/workflows/app-test.yml@099f8c6934c39813c9713b1acc8949356cee4f50 # main, after 0.2.2
     with:
       scheme: MinorIDE
