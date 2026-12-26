@@ -87,6 +87,15 @@ final class PHPRenameTests: XCTestCase {
 			.replacingOccurrences(of: "$a", with: "$z"))
 	}
 
+	func testPossiblePlacesArePlaces() throws {
+		let text = "<?php class A { function save() {} } class B { function save() {} } function f($x, A|B $y) { $x->save(); $y->save(); }", source = Array(text.utf8), index = PHPIndex()
+		index.update("a.php", source: source)
+		let rename = try PHPRename.prepare(at: 25, source: source, path: "a.php", index: index, files: ["a.php"]) { _ in source }
+		XCTAssertEqual(rename.possible.map(\.reason), [.unknownType, .elsewhere])
+		XCTAssertEqual(rename.possible.map { String(decoding: source[Int($0.range.lowerBound)..<Int($0.range.upperBound)], as: UTF8.self) }, ["save", "save"])
+		XCTAssertEqual(rename.hidden, 0)
+	}
+
 	func testRefusals() {
 		assertRefused(.outsideProject, "<?php new Th^ing;", to: "Other", outside: ["vendor.php": "<?php class Thing {}"])
 		assertRefused(.outsideProject, "<?php class A implements I { function ru^n() {} }", to: "go",

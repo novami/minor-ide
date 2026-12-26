@@ -736,7 +736,8 @@ nonisolated private struct PHPQuery: Sendable {
 		let rename = try PHPRename.prepare(at: offset, source: source, path: path, index: index, files: files) {
 			texts.edited($0)?.allBytes
 		}
-		return Rename(found: .code(rename), texts: texts.kept { rename.places[$0] != nil })
+		let wanted = Set(rename.places.keys).union(rename.possible.map(\.path))
+		return Rename(found: .code(rename), texts: texts.kept(where: wanted.contains))
 	}
 
 	func renameTemplate(files: [String]) throws -> Rename {
@@ -754,7 +755,7 @@ nonisolated private struct PHPQuery: Sendable {
 		guard let rename = try prepare(LatteRenaming(owners: owners, pages: LattePages(files: pages) { stored.loaded($0)?.allBytes })) else { return nil }
 		texts = read
 		var wanted = Set(rename.places.keys).union(rename.possible.map(\.path))
-		for method in rename.methods { wanted.formUnion(method.places.keys) }
+		for method in rename.methods { wanted.formUnion(Array(method.places.keys) + method.possible.map(\.path)) }
 		for file in wanted { _ = texts.edited(file) }
 		return Rename(found: .template(rename), texts: texts.kept(where: wanted.contains))
 	}
@@ -774,32 +775,39 @@ nonisolated private struct PHPQuery: Sendable {
 
 	private func edit(_ rename: PHPRename, _ texts: [String: Rope], to name: String) throws -> WorkspaceEdit {
 		let plan = try rename.plan(to: name)
-		return edit(plan.edits, plan.moves, texts, uncertain: rename.uncertain, expected: [rename.name.lowercased()]) { _ in plan.name }
+		var result = edit(plan.edits, plan.moves, texts, uncertain: rename.hidden, expected: [rename.name.lowercased()]) { _ in plan.name }
+		if plan.name != rename.name { result.possible = possible(rename.possible, texts) { _, _ in plan.name } }
+		return result
 	}
 
 	private func edit(_ rename: LatteRename, _ texts: [String: Rope], to name: String) throws -> WorkspaceEdit {
 		let plan = try rename.plan(to: name)
 		// A link may leave the default action out.
 		let expected: Set<String> = rename.kind == .action ? [rename.action.lowercased(), ""] : [rename.name.lowercased()]
-		var result = edit(plan.edits, plan.moves, texts, uncertain: rename.uncertain, expected: expected) { plan.text(replacing: $0) }
+		var result = edit(plan.edits, plan.moves, texts, uncertain: rename.hidden, expected: expected) { plan.text(replacing: $0) }
 		if rename.isConvention { result.remarks.append(Strings.codeActions.templateFoundByName) }
 		guard !plan.edits.isEmpty || !plan.moves.isEmpty || !rename.possible.isEmpty else { return result }
-		if rename.kind == .action, plan.name != rename.action { result.remarks.append(Strings.codeActions.actionAddress) }
+		if rename.kind == .action, !rename.isSignal, plan.name != rename.action { result.remarks.append(Strings.codeActions.actionAddress) }
 		if plan.name == (rename.kind == .action ? rename.action : rename.name) { return result }
-		result.possible = rename.possible.compactMap { place in
+		result.possible = possible(rename.possible, texts) { plan.text(replacing: $0, $1) }
+		return result
+	}
+
+	private func possible(_ places: [PossiblePlace], _ texts: [String: Rope], _ new: (String, PossiblePlace.Reason) -> String) -> [WorkspaceEdit.Possible] {
+		places.compactMap { place in
 			guard let text = texts[place.path] else { return nil }
 			let range = Int(place.range.lowerBound)..<Int(place.range.upperBound), old = text.string(in: range)
 			let note = switch place.reason {
 			case .elsewhere: Strings.codeActions.possibleElsewhere
+			case .unknownType: Strings.codeActions.possibleUnknownType
 			case .text: Strings.codeActions.possibleText
 			case .address: Strings.codeActions.possibleAddress
 			case .snippet: Strings.codeActions.possibleSnippet
 			case .runTime: Strings.codeActions.possibleRunTime
 			}
-			return .init(url: url(of: place.path), edit: TextEdit(range: text.lspRange(range, encoding: .utf16), newText: place.reason == .runTime ? old : plan.text(replacing: old, place.reason)),
+			return .init(url: url(of: place.path), edit: TextEdit(range: text.lspRange(range, encoding: .utf16), newText: place.reason == .runTime ? old : new(old, place.reason)),
 			             expected: old, note: note, isChangeable: place.reason != .runTime)
 		}
-		return result
 	}
 
 	private func edit(_ edits: [String: [Range<Int32>]], _ moved: [String: String], _ texts: [String: Rope], uncertain: Int, expected: Set<String>,

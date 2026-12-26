@@ -270,7 +270,7 @@ final class ChangeCell: NSTableCellView {
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-	func show(title: String, isCertain: Bool) {
+	func show(title: String, isCertain: Bool, tick all: NSControl.StateValue?) {
 		text.attributedStringValue = NSAttributedString(string: title, attributes: [
 			.font: NSFont.systemFont(ofSize: MinorMetrics.list.fontSize, weight: .semibold), .foregroundColor: NSColor.labelColor,
 		])
@@ -278,8 +278,11 @@ final class ChangeCell: NSTableCellView {
 		icon.image = NSImage(systemSymbolName: isCertain ? "checkmark.circle.fill" : "questionmark.circle.fill", accessibilityDescription: nil)
 		icon.contentTintColor = isCertain ? .systemGreen : .systemOrange
 		note.stringValue = ""
-		(tick.isHidden, icon.isHidden, badge.isHidden) = (true, false, true)
-		leading?.constant = 28
+		(tick.isHidden, icon.isHidden, badge.isHidden) = (all == nil, false, true)
+		tick.allowsMixedState = true
+		tick.state = all ?? .off
+		tick.setAccessibilityLabel(title)
+		leading?.constant = all == nil ? 28 : 48
 	}
 
 	/// `tick` is nil for a place that cannot change.
@@ -289,6 +292,7 @@ final class ChangeCell: NSTableCellView {
 		note.stringValue = reason ?? ""
 		for space in beside { space.constant = reason == nil ? 2 : 15 }
 		(tick.isHidden, icon.isHidden, badge.isHidden) = (isChosen == nil, true, reason == nil)
+		tick.allowsMixedState = false
 		tick.state = isChosen == true ? .on : .off
 		tick.setAccessibilityLabel(line.string)
 		leading?.constant = indent

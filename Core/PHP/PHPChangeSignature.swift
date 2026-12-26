@@ -293,7 +293,7 @@ nonisolated public struct PHPChangeSignature: Sendable {
 				derives: { classes.contains($0) || family.derives($0, from: classes) })
 			if !neon.sites.isEmpty { sites[file] = neon.sites }
 			byName += neon.guessed
-			let bare = max(0, (method.map { NEONNames(source: text).calls(of: $0) } ?? 0) - neon.resolved)
+			let bare = max(0, (method.map { NEONNames(source: text).calls(of: $0).count } ?? 0) - neon.resolved)
 			uncertain += neon.unclear + bare
 			if neon.unclear + bare > 0, checks.count < 8 { checks.append(file) }
 		}

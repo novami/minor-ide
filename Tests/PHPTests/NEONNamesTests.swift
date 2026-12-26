@@ -45,7 +45,7 @@ final class NEONNamesTests: XCTestCase {
 			"App\\Router::LEVEL", "App\\Missing", "App\\Router", "App\\Router::create", "App\\Router", "App\\Router",
 			"App\\Gone", "App\\Base::LEVEL", "App\\Quoted",
 		])
-		XCTAssertEqual(names.calls(of: "setup"), 1)
+		XCTAssertEqual(names.calls(of: "setup").count, 1)
 		// A service name, not a class.
 		XCTAssertEqual(NEONNames(source: Array("a: @router::create".utf8)).references, [])
 	}

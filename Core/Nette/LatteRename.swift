@@ -5,35 +5,17 @@ import Foundation
 nonisolated struct LatteRename: Sendable {
 	enum Kind: Equatable, Sendable { case block, snippet, filter, file, action }
 
-	/// A place that may mean it too. It changes only when the user says so.
-	struct Possible: Equatable, Sendable {
-		enum Reason: Sendable {
-			/// Something else has the same name.
-			case elsewhere
-			/// Written outside of a link, as in an array with a menu.
-			case text
-			case address
-			/// The ID that a snippet has in the page.
-			case snippet
-			/// Made when the code runs, so there is nothing to change.
-			case runTime
-		}
-
-		let path: String
-		let range: Range<Int32>
-		let reason: Reason
-	}
-
 	struct Plan: Equatable, Sendable {
 		let name: String
 		let edits: [String: [Range<Int32>]]
 		let moves: [String: String]
 		var kind = Kind.block
+		var isSignal = false
 
 		/// What stands in place of `old`.
-		func text(replacing old: String, _ reason: Possible.Reason? = nil) -> String {
+		func text(replacing old: String, _ reason: PossiblePlace.Reason? = nil) -> String {
 			guard kind == .action else { return name }
-			if reason == .address { return LatteRename.address(name) }
+			if reason == .address, !isSignal { return LatteRename.address(name) }
 			return old.first?.isUppercase == true ? name.prefix(1).uppercased() + name.dropFirst() : name
 		}
 	}
@@ -42,9 +24,9 @@ nonisolated struct LatteRename: Sendable {
 	/// The current name as shown, of a file without its folder.
 	let name: String
 	var places: [String: [Range<Int32>]] = [:]
-	private(set) var possible: [Possible] = []
-	/// Other places with the same name that may or may not mean it. They stay as they are.
-	var uncertain = 0
+	private(set) var possible: [PossiblePlace] = []
+	/// How many more there are that cannot be shown.
+	var hidden = 0
 	/// Whether Nette looks for the file by its name.
 	fileprivate(set) var isConvention = false
 	/// Names that would collide, those of filters and actions in lowercase.
@@ -53,6 +35,8 @@ nonisolated struct LatteRename: Sendable {
 
 	/// The action itself, `show` where the name is `renderShow` or `show.latte`.
 	var action = ""
+	/// `handleDelete()` with `delete!` instead of an action.
+	var isSignal = false
 	/// Its methods, the one asked about first.
 	var methods: [PHPRename] = []
 	/// The templates Nette finds by its name.
@@ -89,8 +73,8 @@ nonisolated struct LatteRename: Sendable {
 
 	/// The action in a new name written as the current one, nil when the name no longer stands for an action.
 	func action(in new: String) -> String? {
-		if let old = LatteNavigation.action(of: name), old == action {
-			return new.hasPrefix(name.prefix("render".count)) ? LatteNavigation.action(of: new).flatMap { new.dropFirst("render".count).first?.isUppercase == true ? $0 : nil } : nil
+		if name != action, LatteNavigation.called(by: name) == action {
+			return new.hasPrefix(name.prefix("render".count)) && new.dropFirst("render".count).first?.isUppercase == true ? LatteNavigation.called(by: new) : nil
 		}
 		var new = new
 		if name.hasSuffix(".latte") {
@@ -105,12 +89,12 @@ nonisolated struct LatteRename: Sendable {
 
 	private func plan(action newName: String) throws -> Plan {
 		guard let new = action(in: newName), PHPRename.isIdentifier(new), new != "this" else { throw PHPRename.Refusal.invalidName }
-		if new == action { return Plan(name: new, edits: [:], moves: [:], kind: .action) }
+		if new == action { return Plan(name: new, edits: [:], moves: [:], kind: .action, isSignal: isSignal) }
 		if new.lowercased() != action.lowercased(), taken.contains(new.lowercased()) { throw PHPRename.Refusal.taken }
 		let capital = new.prefix(1).uppercased() + new.dropFirst()
 		for method in methods { _ = try method.plan(to: method.name.prefix("render".count) + capital) }
 		let moves = templates.map { ($0, String($0.dropLast(action.count + ".latte".count)) + new + ".latte") }
-		return Plan(name: new, edits: places, moves: Dictionary(uniqueKeysWithValues: moves), kind: .action)
+		return Plan(name: new, edits: places, moves: Dictionary(uniqueKeysWithValues: moves), kind: .action, isSignal: isSignal)
 	}
 
 	mutating func add(_ range: Range<Int>, in path: String) {
@@ -118,9 +102,9 @@ nonisolated struct LatteRename: Sendable {
 		if places[path]?.contains(range) != true { places[path, default: []].append(range) }
 	}
 
-	mutating func add(possible range: Range<Int>, in path: String, _ reason: Possible.Reason) {
+	mutating func add(possible range: Range<Int>, in path: String, _ reason: PossiblePlace.Reason) {
 		let range = Int32(range.lowerBound)..<Int32(range.upperBound)
-		if !possible.contains(where: { $0.path == path && $0.range.lowerBound == range.lowerBound }) { possible.append(Possible(path: path, range: range, reason: reason)) }
+		if !possible.contains(where: { $0.path == path && $0.range.lowerBound == range.lowerBound }) { possible.append(PossiblePlace(path: path, range: range, reason: reason)) }
 	}
 
 	/// Leaves out what changes anyway, and puts what cannot change last.
@@ -303,7 +287,8 @@ nonisolated final class LatteRenaming {
 			guard filter.isMethod, let source = navigation.read(filter.place.path) else { continue }
 			let method = try PHPRename.prepare(at: Int(range.lowerBound), source: source, path: filter.place.path, index: navigation.index, files: navigation.files.sorted(), read: navigation.read)
 			for (path, ranges) in method.places { for range in ranges { result.add(Int(range.lowerBound)..<Int(range.upperBound), in: path) } }
-			result.uncertain += method.uncertain
+			for place in method.possible { result.add(possible: Int(place.range.lowerBound)..<Int(place.range.upperBound), in: place.path, place.reason) }
+			result.hidden += method.hidden
 		}
 		let name = Array(first.name.utf8)
 		for path in templates {
@@ -318,6 +303,7 @@ nonisolated final class LatteRenaming {
 				result.add(Int(place.lowerBound)..<Int(place.upperBound), in: path)
 			}
 		}
+		result.arrangePossible()
 		return result
 	}
 

@@ -138,6 +138,7 @@
 		"possibleRunTime": "made at run time",
 		"possibleSnippet": "ID of the snippet",
 		"possibleText": "text outside a link",
+		"possibleUnknownType": "unknown type",
 		"remoteFileUnsupported": "The change edits a file that is not on this Mac.",
 		"rename": "Rename",
 		"renameSymbol": "Rename “{name}”",

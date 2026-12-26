@@ -95,6 +95,7 @@
 		"possibleRunTime": "実行時に生成",
 		"possibleSnippet": "スニペットの ID",
 		"possibleText": "リンク以外のテキスト",
+		"possibleUnknownType": "不明な型",
 		"remoteFileUnsupported": "この変更は、このMac上にないファイルを編集します。",
 		"rename": "名前を変更",
 		"renameSymbol": "「{name}」の名前を変更",

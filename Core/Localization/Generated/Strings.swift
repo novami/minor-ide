@@ -142,6 +142,7 @@ nonisolated extension L10n {
 			"possibleRunTime": "made at run time",
 			"possibleSnippet": "ID of the snippet",
 			"possibleText": "text outside a link",
+			"possibleUnknownType": "unknown type",
 			"remoteFileUnsupported": "The change edits a file that is not on this Mac.",
 			"rename": "Rename",
 			"renameSymbol": "Rename “{name}”",
@@ -1862,6 +1863,7 @@ nonisolated public enum Strings {
 		public static var possibleRunTime: String { L10n.string("codeActions.possibleRunTime") }
 		public static var possibleSnippet: String { L10n.string("codeActions.possibleSnippet") }
 		public static var possibleText: String { L10n.string("codeActions.possibleText") }
+		public static var possibleUnknownType: String { L10n.string("codeActions.possibleUnknownType") }
 		public static var remoteFileUnsupported: String { L10n.string("codeActions.remoteFileUnsupported") }
 		public static var rename: String { L10n.string("codeActions.rename") }
 		public static func renameSymbol(name: some CustomStringConvertible) -> String { L10n.string("codeActions.renameSymbol", ["name": .text(String(describing: name))]) }

@@ -1,6 +1,27 @@
 import Foundation
 import Synchronization
 
+/// A place that may belong to a rename. It changes only when the user says so.
+nonisolated public struct PossiblePlace: Equatable, Sendable {
+	public enum Reason: Sendable {
+		/// Something else has the same name.
+		case elsewhere
+		/// A member of a value whose class is not known.
+		case unknownType
+		/// Written outside of a link, as in an array with a menu.
+		case text
+		case address
+		/// The ID that a snippet has in the page.
+		case snippet
+		/// Made when the code runs, so there is nothing to change.
+		case runTime
+	}
+
+	public let path: String
+	public let range: Range<Int32>
+	public let reason: Reason
+}
+
 /// Renames what a name refers to, in two steps: `prepare` finds every place once, `plan`
 /// checks a new name against them. Only places that certainly mean the declaration change.
 /// Classes, members and parameters also change in the tags of doc comments, parameters in named arguments, also of NEON, and in
@@ -35,8 +56,12 @@ nonisolated public struct PHPRename: Sendable {
 	public let name: String
 	/// Places to replace, by file.
 	public let places: [String: [Range<Int32>]]
-	/// Places with the same name that may or may not mean it. They stay as they are.
-	public let uncertain: Int
+	/// Places with the same name that may or may not mean it.
+	public let possible: [PossiblePlace]
+	/// How many more there are that cannot be shown, as the same parameter of a method outside of the project.
+	public let hidden: Int
+	/// All of them.
+	public var uncertain: Int { possible.count + hidden }
 
 	/// Names that would collide, lowercase where case does not matter.
 	private let taken: Set<String>
@@ -93,7 +118,7 @@ nonisolated public struct PHPRename: Sendable {
 		let wanted: Set<String> = [Self.ignoringCase.contains(kind) ? lowered : name]
 		var parsed = finder.parsed
 		var places: [String: [Range<Int32>]] = [:]
-		var uncertain = 0
+		var possible: [PossiblePlace] = [], hidden = 0
 		var promoted: [(owner: Int, finder: PHPDefinition)] = []
 		for file in own.sorted() {
 			guard let text = file == path ? source : read(file), PHPUsages.contains(text, Array(name.utf8))
@@ -106,10 +131,13 @@ nonisolated public struct PHPRename: Sendable {
 			(other.followsTraitUsers, other.needsAllTraitUsers) = (true, true)
 			let matches = other.matches(of: targets, named: wanted, access: Self.accesses(kind))
 			// Only places written in the file count.
-			uncertain += view.original(matches.mixed.map(\.range)).count + matches.unknown
-			if kind == .method { uncertain += view.names?.calls(of: name) ?? 0 }
+			possible += view.original(matches.mixed.map(\.range)).map { PossiblePlace(path: file, range: $0, reason: .elsewhere) }
+			let unknown = view.original(matches.unknownNames)
+			possible += unknown.map { PossiblePlace(path: file, range: $0, reason: .unknownType) }
+			hidden += matches.unknown - unknown.count
+			if kind == .method { possible += (view.names?.calls(of: name) ?? []).map { PossiblePlace(path: file, range: $0, reason: .unknownType) } }
 			if kind == .type, found.contains(where: { !$0.symbol.name.contains("\\") }) {
-				uncertain += view.names?.words(matching: name) ?? 0
+				possible += (view.names?.words(matching: name) ?? []).map { PossiblePlace(path: file, range: $0, reason: .text) }
 			}
 			var ranges = (matches.sure + matches.documented).map(\.range)
 			// Declarations the resolver does not see, e.g. in anonymous classes and doc tags.
@@ -140,10 +168,11 @@ nonisolated public struct PHPRename: Sendable {
 		// Who creates the object may name the parameter of a promoted property.
 		for (owner, finder) in promoted where finder.tree.nodes[owner].kind == .method {
 			let labels = Labels(name, of: [(owner, finder)], files: files, code: code, index: index) { $0 == path ? source : read($0) }
-			uncertain += labels.uncertain
+			possible += labels.possible
+			hidden += labels.hidden
 			places.merge(labels.places) { Array(Set($0 + $1)).sorted { $0.lowerBound < $1.lowerBound } }
 		}
-		return PHPRename(kind: kind, name: name, places: places, uncertain: uncertain, taken: taken,
+		return PHPRename(kind: kind, name: name, places: places, possible: Self.arranged(possible, besides: places), hidden: hidden, taken: taken,
 		                 declared: isMember ? [] : found.map(\.symbol.name), declarations: targets, files: own, index: index)
 	}
 
@@ -151,7 +180,7 @@ nonisolated public struct PHPRename: Sendable {
 	                             files: [String], code: [String], index: PHPIndex, read: @escaping (String) -> [UInt8]?) throws -> PHPRename {
 		let name = String(local.variable.dropFirst())
 		if superglobals.contains(name) { throw Refusal.reserved }
-		var uncertain = 0, places = [finder.path: usages.map(\.range)], taken = finder.variables(in: local.owner)
+		var possible: [PossiblePlace] = [], hidden = 0, places = [finder.path: usages.map(\.range)], taken = finder.variables(in: local.owner)
 		if finder.isParameter(local.variable, of: local.owner) {
 			let family = finder.family(of: local, files: files, code: code, read: read)
 			for (owner, finder) in family.functions {
@@ -160,15 +189,22 @@ nonisolated public struct PHPRename: Sendable {
 				taken.formUnion(finder.variables(in: owner))
 			}
 			let labels = Labels(name, of: family.functions, files: files, code: code, index: index, read: read)
-			uncertain = labels.uncertain
+			(possible, hidden) = (labels.possible, labels.hidden)
 			// One outside of the project keeps its name, and so do the calls that may lead there.
-			if family.isOutside, !labels.places.isEmpty || uncertain > 0 { uncertain += 1 }
+			if family.isOutside, !labels.places.isEmpty || !possible.isEmpty || hidden > 0 { hidden += 1 }
 			places.merge(labels.places) { $0 + $1 }
 		}
 		// The edits go from the last one to the first.
 		places = places.mapValues { Array(Set($0)).sorted { $0.lowerBound < $1.lowerBound } }
-		return PHPRename(kind: .variable, name: name, places: places, uncertain: uncertain,
+		return PHPRename(kind: .variable, name: name, places: places, possible: arranged(possible, besides: places), hidden: hidden,
 		                 taken: taken, declared: [], declarations: [], files: Set(files), index: index)
+	}
+
+	/// Each place once, without those that change anyway, in the order of the files.
+	private static func arranged(_ possible: [PossiblePlace], besides places: [String: [Range<Int32>]]) -> [PossiblePlace] {
+		var seen = places.mapValues { Set($0.map(\.lowerBound)) }
+		return possible.filter { seen[$0.path, default: []].insert($0.range.lowerBound).inserted }
+			.sorted { ($0.path, $0.range.lowerBound) < ($1.path, $1.range.lowerBound) }
 	}
 
 	/// The changes for `newName`. Throws when it cannot be used.
@@ -518,7 +554,9 @@ nonisolated private extension PHPDefinition {
 nonisolated private struct Labels {
 	var places: [String: [Range<Int32>]] = [:]
 	/// Of calls that may lead to it.
-	var uncertain = 0
+	var possible: [PossiblePlace] = []
+	/// How many of them are not written as such in the file.
+	var hidden = 0
 
 	/// The first of the functions is the one asked about, each is in the file of its finder.
 	init(_ name: String, of functions: [(owner: Int, finder: PHPDefinition)], files: [String], code: [String], index: PHPIndex, read: @escaping (String) -> [UInt8]?) {
@@ -540,7 +578,7 @@ nonisolated private struct Labels {
 					if matching > 0, matching == label.called.count, !label.inParameters {
 						places[file, default: []].append(label.range)
 					} else if matching > 0 || label.called.isEmpty && label.name.lowercased() == function.lowercased() {
-						uncertain += 1
+						possible.append(PossiblePlace(path: file, range: label.range, reason: label.called.isEmpty ? .unknownType : .elsewhere))
 					}
 				}
 				continue
@@ -553,7 +591,7 @@ nonisolated private struct Labels {
 			other.parsed[file] = PHPSymbolCollector.symbols(in: tree)
 			other.bound = view.latte?.bound ?? [:]
 			(other.followsTraitUsers, other.needsAllTraitUsers) = (true, true)
-			var ranges: [Range<Int32>] = []
+			var ranges: [Range<Int32>] = [], others: [(range: Range<Int32>, isKnown: Bool)] = []
 			for (label, call) in labels {
 				other.scope = PHPNameScope()
 				other.budget = 500
@@ -571,23 +609,27 @@ nonisolated private struct Labels {
 					case .documented, .property: return false
 					}
 				}
+				let place = other.lastName(of: tree.tokens[Int(tree.nodes[label].firstToken)]).range
 				if matching > 0, matching == called.count {
-					ranges.append(other.lastName(of: tree.tokens[Int(tree.nodes[label].firstToken)]).range)
+					ranges.append(place)
 				} else if matching > 0 || !isKnown && Self.may(call, lead: function, in: tree) {
-					uncertain += 1
+					others.append((place, isKnown))
 				}
 			}
 			let original = view.original(ranges)
-			uncertain += ranges.count - original.count
+			hidden += ranges.count - original.count
+			for other in others {
+				if let range = view.original([other.range]).first { possible.append(PossiblePlace(path: file, range: range, reason: other.isKnown ? .elsewhere : .unknownType)) } else { hidden += 1 }
+			}
 			if !original.isEmpty { places[file] = original }
 			parsed = other.parsed
 		}
-		if let target = targets.first, function.lowercased() == "__construct" { uncertain += Self.factories(passing: name, to: target, files: code, index: index, read: read) }
+		if let target = targets.first, function.lowercased() == "__construct" { possible += Self.factories(passing: name, to: target, files: code, index: index, read: read) }
 	}
 
-	/// How many interfaces have a `create($name)` of the class: a generated factory of Nette gives it to the parameter of the same name.
-	private static func factories(passing name: String, to constructor: PHPUsages.Target, files: [String], index: PHPIndex, read: @escaping (String) -> [UInt8]?) -> Int {
-		var count = 0
+	/// The parameters of interfaces with a `create($name)` of the class: a generated factory of Nette gives it to the parameter of the same name.
+	private static func factories(passing name: String, to constructor: PHPUsages.Target, files: [String], index: PHPIndex, read: @escaping (String) -> [UInt8]?) -> [PossiblePlace] {
+		var result: [PossiblePlace] = []
 		for file in files {
 			guard let text = read(file), PHPUsages.contains(text, Array("interface".utf8)), PHPUsages.contains(text, Array("create".utf8)),
 			      PHPUsages.contains(text, Array(name.utf8)) else { continue }
@@ -598,10 +640,12 @@ nonisolated private struct Labels {
 				let made = finder.search("__construct", [.method], in: finder.lookup(create.type.certainClasses))
 				guard made.contains(where: { constructor == .init(path: $0.path, start: $0.symbol.nameRange.lowerBound) }) else { continue }
 				finder.locate(finder.tree.tokens.firstIndex { $0.start == create.nameRange.lowerBound } ?? 0)
-				if let method = finder.chain.last(where: { finder.tree.nodes[$0].kind == .method }), finder.isParameter("$" + name, of: method) { count += 1 }
+				if let method = finder.chain.last(where: { finder.tree.nodes[$0].kind == .method }), finder.isParameter("$" + name, of: method) {
+					result += finder.localUsages(of: .init(variable: "$" + name, owner: method)).map { PossiblePlace(path: file, range: $0.range, reason: .elsewhere) }
+				}
 			}
 		}
-		return count
+		return result
 	}
 
 	/// Whether the text has the name with `:` after it (`=` or a quote in NEON), so that the other files need not be parsed.
