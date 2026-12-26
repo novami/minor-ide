@@ -1416,6 +1416,7 @@
 		"movePath": "Nová cesta",
 		"moveTemplatesByName": "Nette hledá šablony podle umístění presenteru nebo komponenty. Po přesunu je nemusí najít.",
 		"moveToTrash": "Přesunout do koše",
+		"moveWithoutServer": "Server TypeScriptu neodpověděl. Importy, kterým rozumí jen on, tu nejsou, zkontrolujte je.",
 		"movesTo": "„{name}“ se přesune do „{path}“.",
 		"newFileName": "Název nového souboru",
 		"newFolder": "Nová složka…",

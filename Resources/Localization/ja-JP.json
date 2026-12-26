@@ -1305,6 +1305,7 @@
 		"movePath": "新しいパス",
 		"moveTemplatesByName": "Netteはプレゼンターやコントロールの場所からテンプレートを探します。移動後は見つからなくなる可能性があります。",
 		"moveToTrash": "ゴミ箱に入れる",
+		"moveWithoutServer": "TypeScriptサーバーが応答しませんでした。サーバーだけが解決できるインポートは含まれていません。確認してください。",
 		"movesTo": "“{name}”は“{path}”へ移動します。",
 		"newFileName": "新しいファイル名",
 		"newFolder": "新規フォルダ…",

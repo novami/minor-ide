@@ -34,6 +34,8 @@ nonisolated struct PathMove: Sendable {
 		/// The folder it starts from when that is not the one of the file.
 		var base: String?
 		var alias: ScriptPaths.Alias?
+		/// Whether there is something where it leads.
+		var isFound = true
 	}
 
 	/// A path from somewhere else, as `%appDir%/model` or `@/components/Row.vue`.
@@ -53,6 +55,11 @@ nonisolated struct PathMove: Sendable {
 	private var aliases: [ScriptPaths.Alias] = []
 	/// Folders that a variable part continues, which may lead here.
 	private var open: [(file: String, range: Range<Int>)] = []
+
+	/// Paths that are understood here, so they are right after the plan whether they change or not.
+	var understood: [String: [Range<Int32>]] {
+		references.reduce(into: [:]) { if $1.isFound { $0[$1.file, default: []].append(Int32($1.start)..<Int32($1.start + $1.written.utf8.count)) } }
+	}
 
 	/// The files where something may change.
 	var files: Set<String> { Set(references.map(\.file) + mentions.map(\.file) + open.map(\.file)) }
@@ -219,7 +226,12 @@ nonisolated struct PathMove: Sendable {
 				found = [Reference(file: file, start: at, written: written, above: 0, target: target, lead: "./")]
 			}
 			// More folders may have the same name.
-			if let reference = (isGlob ? nil : found.lazy.compactMap { Self.resolved($0, known) }.first) ?? found.first { references.append(reference) }
+			if let reference = isGlob ? nil : found.lazy.compactMap({ Self.resolved($0, known) }).first {
+				references.append(reference)
+			} else if var reference = found.first {
+				reference.isFound = isGlob
+				references.append(reference)
+			}
 		}
 	}
 

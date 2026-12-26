@@ -315,6 +315,14 @@ final class LanguageServices {
 		return WorkspaceSymbol.list(json).filter { $0.location.url.map(project.contains) == true }
 	}
 
+	/// What the server changes when a file or folder gets another path, nil without one that knows. Throws when it does not answer.
+	func imports(moving old: URL, to new: URL) async throws -> (edit: WorkspaceEdit, encoding: PositionEncoding)? {
+		guard kind == .typeScript, let server else { return nil }
+		guard server.isRunning else { throw LSPError.notRunning }
+		guard server.changesImports else { return nil }
+		return (try await server.imports(moving: old, to: new), server.positionEncoding)
+	}
+
 	/// FSEvents paths of the project: the server learns about files changed outside the editor
 	/// (`git checkout`, go.mod) when it asked for them.
 	func filesChanged(_ paths: [String]) {

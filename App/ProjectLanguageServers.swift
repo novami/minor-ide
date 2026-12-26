@@ -43,6 +43,27 @@ final class ProjectLanguageServers {
 		return await first + found
 	}
 
+	/// Adds to a move of a file or folder the imports that only a running server can resolve. `text` is that of a file that may change,
+	/// with the places that are right already.
+	func addImports(to edit: WorkspaceEdit, text: @escaping @Sendable (URL) -> (rope: Rope, settled: [Range<Int32>])?) async -> WorkspaceEdit {
+		guard let move = edit.moves.first, !["php", "latte", "neon", "go"].contains(move.from.pathExtension.lowercased()) else { return edit }
+		var result = edit
+		for services in all {
+			do {
+				guard let found = try await services.imports(moving: move.from, to: move.to) else { continue }
+				let before = result
+				result = await Task.detached(priority: .userInitiated) {
+					var edit = before
+					edit.add(imports: found.edit, encoding: found.encoding, text: text)
+					return edit
+				}.value
+			} catch {
+				if !Task.isCancelled { result.remarks.append(Strings.sidebar.moveWithoutServer) }
+			}
+		}
+		return result
+	}
+
 	func sync() { all.forEach { $0.sync() } }
 	func scheduleSync() { all.forEach { $0.scheduleSync() } }
 	func reload() { all.forEach { $0.reload() } }

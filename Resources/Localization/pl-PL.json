@@ -1416,6 +1416,7 @@
 		"movePath": "Nowa ścieżka",
 		"moveTemplatesByName": "Nette znajduje szablony według położenia presentera lub komponentu. Po zmianie może ich nie znaleźć.",
 		"moveToTrash": "Przenieś do Kosza",
+		"moveWithoutServer": "Serwer TypeScript nie odpowiedział. Brakuje tu importów, które rozumie tylko on. Sprawdź je.",
 		"movesTo": "„{name}” zostanie przeniesiony do „{path}”.",
 		"newFileName": "Nazwa nowego pliku",
 		"newFolder": "Nowy folder…",

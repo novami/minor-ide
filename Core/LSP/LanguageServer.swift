@@ -559,6 +559,7 @@ nonisolated public final class LanguageServer: @unchecked Sendable {
 			"configuration": true,
 			"workspaceFolders": true,
 			"workspaceEdit": ["documentChanges": true],
+			"fileOperations": ["willRename": true],
 			"didChangeWatchedFiles": ["dynamicRegistration": true, "relativePatternSupport": true],
 		],
 		"textDocument": [

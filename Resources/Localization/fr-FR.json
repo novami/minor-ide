@@ -1343,6 +1343,7 @@
 		"movePath": "Nouveau chemin",
 		"moveTemplatesByName": "Nette trouve les templates d’après l’emplacement du presenter ou du composant. Il risque de ne plus les trouver ensuite.",
 		"moveToTrash": "Mettre à la corbeille",
+		"moveWithoutServer": "Le serveur TypeScript n’a pas répondu. Les imports que lui seul comprend manquent ici. Vérifiez-les.",
 		"movesTo": "« {name} » sera déplacé vers « {path} ».",
 		"newFileName": "Nom du nouveau fichier",
 		"newFolder": "Nouveau dossier…",
