@@ -777,7 +777,7 @@ nonisolated private struct PHPQuery: Sendable {
 		var wanted = Set(rename.places.keys).union(rename.possible.map(\.path))
 		// The class may be in another file than the one asked in.
 		let file = rename.ownFiles.count == 1 ? rename.ownFiles[0] : nil, folder = file.flatMap { presenterFolder(of: $0, files + pages) }
-		let presenter = file.flatMap { presenter($0, files, pages, &texts) }
+		let presenter = file.flatMap { self.presenter($0, files, pages, &texts) }
 		if let presenter { wanted.formUnion(presenter.files) }
 		for file in wanted { _ = texts.edited(file) }
 		return Rename(found: .code(rename), presenter: presenter, folder: folder, texts: texts.kept(where: wanted.contains))
@@ -921,7 +921,7 @@ nonisolated private struct PHPQuery: Sendable {
 
 	private func edit(_ rename: PHPRename, _ texts: [String: Rope], to name: String, _ presenter: Presenter? = nil, _ folder: PresenterFolder? = nil) throws -> WorkspaceEdit {
 		let plan = try rename.plan(to: name)
-		if let folder, let edit = try edit(folder, to: plan.name) { return edit }
+		if let folder, let edit = try self.edit(folder, to: plan.name) { return edit }
 		var result = edit(plan.edits, plan.moves, texts, uncertain: rename.hidden, expected: [rename.name.lowercased()]) { _ in plan.name }
 		if plan.name != rename.name { result.possible = possible(rename.possible, texts) { _, _ in plan.name } }
 		if let presenter, let change = try presenter.change(to: plan.name, movesTemplates: true, exists: exists) {
@@ -1009,10 +1009,10 @@ nonisolated private struct PHPQuery: Sendable {
 			if !isMove, byName.ownFiles.contains(found.file) { namespaces = byName } else { named = nil }
 		}
 		var type = named != nil || code.contains(path) ? typeOfFile(named?.file ?? path, code) { texts.loaded($0)?.allBytes } : nil
-		var presenter = type == nil ? nil : presenter(named?.file ?? path, code, pages, &texts)
+		var presenter = type == nil ? nil : self.presenter(named?.file ?? path, code, pages, &texts)
 		// Templates beside its own folder would have to move too.
 		if named != nil, presenter?.templates.isEmpty != true { (named, type, presenter, namespaces) = (nil, nil, nil, byFolder) }
-		let modules = modules(namespaces.ownFiles, code, &texts)
+		let modules = self.modules(namespaces.ownFiles, code, &texts)
 		let wanted = move.files.union(namespaces.paths).union(type.map { Set($0.places.keys).union($0.possible.map(\.path)) } ?? []).union(presenter?.files ?? []).union(modules?.paths ?? [])
 		for file in wanted { _ = texts.edited(file) }
 		return (move, namespaces, type, presenter, modules, named?.file, texts.kept(where: wanted.contains), code)
