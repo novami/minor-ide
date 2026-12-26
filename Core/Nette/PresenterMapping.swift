@@ -27,6 +27,13 @@ nonisolated struct PresenterMapping: Sendable {
 	/// Those for `*`.
 	private var general: [Mask] { masks["*"].map { [$0] } ?? Self.defaults }
 
+	/// Nil when the settings are in PHP, which is not read.
+	init?(_ navigation: LatteNavigation) {
+		let own = navigation.files.sorted()
+		if own.contains(where: { $0.hasSuffix(".php") && navigation.read($0).map { PHPUsages.contains($0, Array("->setMapping(".utf8)) } == true }) { return nil }
+		self.init(neon: own.filter(PHPReading.isNEON).compactMap(navigation.read))
+	}
+
 	/// Settings of the files one after another.
 	init(neon sources: [[UInt8]]) {
 		for source in sources where PHPUsages.contains(source, Array("mapping".utf8)) {
@@ -67,6 +74,15 @@ nonisolated struct PresenterMapping: Sendable {
 			if types(of: name).contains(type) { return name }
 		}
 		return nil
+	}
+
+	/// Whether Nette finds the presenter `App\UI\Product\ProductPresenter` only while its namespace ends with its name, as `**` asks for.
+	func needsNamespace(_ type: String) -> Bool {
+		var parts = type.split(separator: "\\").map(String.init)
+		guard let name = name(of: type), let short = parts.popLast().flatMap(LattePresenter.name), parts.last == short else { return false }
+		// Any other name tells it.
+		let other = short + "X", start = parts.dropLast().map { $0 + "\\" }.joined()
+		return self.name(of: start + short + "\\" + other + "Presenter") == nil && self.name(of: start + other + "\\" + other + "Presenter") == name.dropLast(short.count) + other
 	}
 
 	/// `Admin` of `Admin:Product`, empty without a module.

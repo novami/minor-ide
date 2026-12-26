@@ -10,6 +10,8 @@ nonisolated struct LatteModules: Sendable {
 		var replaced: Set<String> = []
 		/// Whether the settings no longer lead to a presenter.
 		var isLost = false
+		/// Whether presenters move and the settings are not known.
+		var isUnread = false
 	}
 
 	private struct Place: Sendable {
@@ -27,6 +29,8 @@ nonisolated struct LatteModules: Sendable {
 	}
 
 	private let mapping: PresenterMapping
+	/// The settings are in PHP, so no module is known.
+	private let isUnread: Bool
 	/// The classes of presenters by their files, and the files by the names Nette knows.
 	private var types: [String: String] = [:]
 	private var files: [String: String] = [:]
@@ -36,14 +40,16 @@ nonisolated struct LatteModules: Sendable {
 
 	var paths: Set<String> { Set((places + modules).map(\.file)) }
 
-	/// Nil when there is no presenter among the `moved` files that Nette finds by its settings.
+	/// Nil when there is no presenter among the `moved` files that Nette finds by its settings, unless these are not known.
 	init?(moved: Set<String>, owners: LatteOwners) {
 		let navigation = owners.navigation, isPresenter = { (path: String) in path.hasSuffix("Presenter.php") }
 		guard moved.contains(where: isPresenter) else { return nil }
-		// The settings in PHP are not read.
+		guard let settings = PresenterMapping(navigation) else {
+			(mapping, isUnread) = (PresenterMapping(neon: []), true)
+			return
+		}
+		(mapping, isUnread) = (settings, false)
 		let own = navigation.files.sorted()
-		if own.contains(where: { $0.hasSuffix(".php") && navigation.read($0).map { PHPUsages.contains($0, Array("->setMapping(".utf8)) } == true }) { return nil }
-		mapping = PresenterMapping(neon: own.filter(PHPReading.isNEON).compactMap(navigation.read))
 		for path in own where isPresenter(path) {
 			guard let type = navigation.index.symbols(in: path).first(where: { $0.kind == .classType && LatteNavigation.name(path) == PHPDefinition.short($0.name) + ".php" }), !type.modifiers.contains(.abstract) else { continue }
 			types[path] = type.name
@@ -140,6 +146,7 @@ nonisolated struct LatteModules: Sendable {
 	/// `renames` are the new names of classes by the old ones in lowercase.
 	func plan(_ renames: [String: String]) -> Plan {
 		var plan = Plan(), names: [String: String] = [:]
+		plan.isUnread = isUnread && renames.contains { $0.key.hasSuffix("presenter") && $0.key != $0.value.lowercased() }
 		for (path, type) in types { names[path] = mapping.name(of: renames[type.lowercased()] ?? type) }
 		plan.isLost = files.values.contains { names[$0] == nil }
 		/// The text for a link asked from the presenter, nil when it leads nowhere.

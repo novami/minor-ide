@@ -95,11 +95,10 @@ enum WorkspaceEditor {
 			}
 			var after = rope
 			ChangeSet(list).apply(to: &after)
-			let isCarried = !edit.moves.contains { $0.from.stablePath == url.stablePath }, target = edit.moved(url)
-			change.files.append(.init(url: url, movedTo: target, edits: list.map { ($0.0, $0.1) }, before: rope, after: after, folder: isCarried && target != nil ? .inside : nil))
+			change.files.append(.init(url: url, movedTo: edit.moved(url), edits: list.map { ($0.0, $0.1) }, before: rope, after: after, folder: edit.isCarried(url) ? .inside : nil))
 		}
 		for move in edit.moves where !change.files.contains(where: { $0.url.stablePath == move.from.stablePath }) {
-			change.files.append(.init(url: move.from, movedTo: move.to, folder: move.from.isFolder ? .itself : nil))
+			change.files.append(.init(url: move.from, movedTo: move.to, folder: move.from.isFolder ? .itself : edit.isCarried(move.from) ? .inside : nil))
 		}
 		return title == nil ? perform(change.files) : apply(change)
 	}
@@ -202,15 +201,26 @@ enum WorkspaceEditor {
 
 	// MARK: Files
 
+	/// The moves one after another. A folder goes with all that is in it, then what gets another name there.
+	private static func steps(_ files: [WorkspaceChange.File]) -> [WorkspaceEdit.Move] {
+		var folders: [(from: String, to: String)] = [], steps: [WorkspaceEdit.Move] = []
+		for file in files.sorted(by: { ($0.folder == .itself ? 0 : 1, $0.url.pathComponents.count) < ($1.folder == .itself ? 0 : 1, $1.url.pathComponents.count) }) {
+			guard let target = file.movedTo else { continue }
+			var from = file.url.stablePath
+			for folder in folders { from = PathMove.moved(from, from: folder.from, to: folder.to) }
+			if from == target.stablePath { continue }
+			if file.folder == .itself { folders.append((from, target.stablePath)) }
+			steps.append(.init(from: URL(fileURLWithPath: from), to: target))
+		}
+		return steps
+	}
+
 	/// Makes the change, and when a file cannot be changed takes back what was done before it.
 	private static func perform(_ files: [WorkspaceChange.File], isRevert: Bool = false) -> String? {
-		let moves = files.filter { $0.folder != .inside }.compactMap { file in file.movedTo.map { WorkspaceEdit.Move(from: file.url, to: $0) } }
-		for move in moves where FileManager.default.fileExists(atPath: move.to.path) {
-			// A change of case finds the file itself.
-			if move.from.path.lowercased() != move.to.path.lowercased() {
-				return Strings.common.alreadyExists(name: move.to.lastPathComponent)
-			}
-		}
+		let moves = steps(files)
+		/// A change of case finds the file itself.
+		func isTaken(_ move: WorkspaceEdit.Move) -> Bool { FileManager.default.fileExists(atPath: move.to.path) && move.from.path.lowercased() != move.to.path.lowercased() }
+		if let taken = moves.first(where: isTaken) { return Strings.common.alreadyExists(name: taken.to.lastPathComponent) }
 		isBusy = true
 		defer { isBusy = false }
 		var written: [WorkspaceChange.File] = [], moved: [WorkspaceEdit.Move] = [], failed: [String] = []
@@ -233,7 +243,8 @@ enum WorkspaceEditor {
 					folder = (folder as NSString).deletingLastPathComponent
 				}
 				try? FileManager.default.createDirectory(at: move.to.deletingLastPathComponent(), withIntermediateDirectories: true)
-				guard rename(move.from.path, move.to.path) == 0 else {
+				// A folder may have brought a file of that name.
+				guard !isTaken(move), rename(move.from.path, move.to.path) == 0 else {
 					failed.append(move.from.lastPathComponent)
 					break
 				}

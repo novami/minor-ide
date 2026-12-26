@@ -85,6 +85,15 @@ final class LatteModulesTests: XCTestCase {
 		XCTAssertEqual(lost.files, [:])
 	}
 
+	/// The namespace that is a part of the name of a presenter, unlike that of a module.
+	func testNamespaceOfThePresenter() {
+		let own = PresenterMapping(neon: [Array("application:\n\tmapping: App\\UI\\*\\**Presenter\n".utf8)]), module = PresenterMapping(neon: [Array("application:\n\tmapping: App\\UI\\*\\*Presenter\n".utf8)])
+		let types = ["App\\UI\\Product\\ProductPresenter", "App\\UI\\Admin\\Product\\ProductPresenter", "App\\UI\\Product\\OrderPresenter", "App\\Presentation\\Product\\ProductPresenter", "ProductPresenter"]
+		XCTAssertEqual(types.map(own.needsNamespace), [true, true, false, false, false])
+		XCTAssertEqual(types.map(module.needsNamespace), [false, false, false, false, false])
+		XCTAssertEqual(types.map(PresenterMapping(neon: []).needsNamespace), [false, false, false, true, false])
+	}
+
 	/// The settings name the module, so another namespace is not another module.
 	func testModuleOfTheSettings() throws {
 		var files = files
@@ -93,7 +102,9 @@ final class LatteModulesTests: XCTestCase {
 		let sources = files.mapValues { Array($0.utf8) }, index = PHPIndex()
 		for (path, source) in sources where path.hasSuffix(".php") { index.update(path, source: source) }
 		let navigation = LatteNavigation(files: Set(files.keys), index: index) { sources[$0] }
-		XCTAssertNil(LatteModules(moved: ["app/UI/Admin/Product/ProductPresenter.php"], owners: LatteOwners(navigation: navigation)))
+		// Settings in PHP are not read, which is said when a presenter gets another name.
+		let unread = try XCTUnwrap(LatteModules(moved: ["app/UI/Admin/Product/ProductPresenter.php"], owners: LatteOwners(navigation: navigation)))
+		XCTAssertEqual([["app\\ui\\productpresenter": "App\\ProductPresenter"], ["app\\menu": "App\\X\\Menu"]].map { unread.plan($0).isUnread }, [true, false])
 		XCTAssertNil(LatteModules(moved: ["app/Menu.php"], owners: LatteOwners(navigation: navigation)))
 		let api = [
 			"a.neon": "application:\n\tmapping:\n\t\tApi: App\\Api\\Presenters\\*Presenter\n",

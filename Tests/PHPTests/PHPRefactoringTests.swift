@@ -151,13 +151,75 @@ final class PHPRefactoringTests: XCTestCase {
 		let folder = try await XCTUnwrap(project.pathMove(of: root.appendingPathComponent("app/UI/Admin")))(0, Rope(bytes: [])).edit("Back")
 		XCTAssertEqual(texts(folder), ["ProductPresenter.php": ["App\\UI\\Back\\Product"], "OrderPresenter.php": ["App\\UI\\Back\\Order"], "show.latte": [":Back:Order"], "HomePresenter.php": ["Back:Product"]])
 		XCTAssertEqual(folder?.remarks.contains(Strings.codeActions.presenterMapping), false)
-		// The folder is a part of the name too.
-		let lost = try await XCTUnwrap(project.pathMove(of: root.appendingPathComponent("app/UI/Admin/Product")))(0, Rope(bytes: [])).edit("Goods")
-		XCTAssertEqual(lost?.remarks.contains(Strings.codeActions.presenterMapping), true)
+		// The folder is a part of the name too, which this one cannot be.
+		let lost = try await XCTUnwrap(project.pathMove(of: root.appendingPathComponent("app/UI/Admin/Product")))(0, Rope(bytes: [])).edit("goods-old")
+		XCTAssertEqual(lost?.moves.count, 1)
 
 		let file = root.appendingPathComponent("app/UI/Admin/Product/ProductPresenter.php"), source = try XCTUnwrap(files["app/UI/Admin/Product/ProductPresenter.php"])
 		let caret = try XCTUnwrap(source.range(of: "ProductPresenter")).lowerBound.utf16Offset(in: source) + 1
 		let moved = try await XCTUnwrap(project.phpMoveClass(for: FileDocument.load(file)))(caret, Rope(bytes: Array(source.utf8))).edit("App\\UI\\Product")
 		XCTAssertEqual(texts(moved), ["ProductPresenter.php": ["App\\UI\\Product", "Admin:Order"], "HomePresenter.php": ["Product"]])
+	}
+
+	/// A presenter in a folder of its name changes with the folder, asked from any of them, also where Composer does not find classes by folders.
+	func testPresenterInItsFolder() async throws {
+		let presenter = "app/UI/Product/ProductPresenter.php", files = [
+			"config/common.neon": "application:\n\tmapping: App\\UI\\*\\**Presenter\nservices:\n\t- App\\UI\\Product\\ProductForm\n",
+			presenter: "<?php\nnamespace App\\UI\\Product;\n\nclass ProductPresenter extends \\P { function a(ProductForm $f) { $this->redirect('Product:show'); } }\n",
+			"app/UI/Product/ProductForm.php": "<?php\nnamespace App\\UI\\Product;\n\nclass ProductForm {}\n",
+			"app/UI/Product/show.latte": "{link show}{link Product:}{include '../Home/menu.latte'}",
+			"app/UI/Home/HomePresenter.php": "<?php\nnamespace App\\UI\\Home;\n\nuse App\\UI\\Product\\ProductPresenter;\n\nclass HomePresenter extends \\P { function a() { $this->redirect('Product:show'); ProductPresenter::x(); } }\n",
+			"app/UI/Home/menu.latte": "{include '../Product/show.latte'}",
+			"app/UI/Menu/MenuPresenter.php": "<?php\nnamespace App\\UI\\Menu;\n\nclass MenuPresenter extends \\P {}\n",
+			"app/UI/templates/Menu/show.latte": "",
+			"app/UI/Shop/ShopPresenter.php": "<?php\nnamespace App\\UI\\Shop;\n\nclass ShopPresenter extends \\P {}\n",
+			"app/UI/Shop/Cart/CartPresenter.php": "<?php\nnamespace App\\UI\\Shop\\Cart;\n\nclass CartPresenter extends \\P {}\n",
+		]
+		for composer in [#"{"autoload": {"psr-4": {"App\\": "app/"}}}"#, "{}"] {
+			let root = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("refactor-" + UUID().uuidString)
+			defer { try? FileManager.default.removeItem(at: root) }
+			for (path, text) in files.merging(["composer.json": composer], uniquingKeysWith: { $1 }) {
+				let url = root.appendingPathComponent(path)
+				try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+				try Data(text.utf8).write(to: url)
+			}
+			let project = Project(root: root, trust: ProjectTrust(storeURL: root.appendingPathComponent("trust.json")))
+			defer { project.close() }
+			let file = root.appendingPathComponent(presenter), source = try XCTUnwrap(files[presenter]), none = Rope(bytes: [])
+			let caret = try XCTUnwrap(source.range(of: "ProductPresenter")).lowerBound.utf16Offset(in: source) + 1
+			let inTree = try await XCTUnwrap(project.pathMove(of: file))(0, none), ofFolder = try await XCTUnwrap(project.pathMove(of: file.deletingLastPathComponent()))(0, none)
+			let inEditor = try await XCTUnwrap(project.phpRename(for: FileDocument.load(file)))(caret, Rope(bytes: Array(source.utf8)))
+			for (prepared, name) in [(inTree, "GoodsPresenter.php"), (ofFolder, "Goods"), (inEditor, "GoodsPresenter")] {
+				let found = try await prepared.edit(name), edit = try XCTUnwrap(found)
+				XCTAssertEqual(edit.moves.map { $0.to.path.dropFirst(root.path.count + 1) }, ["app/UI/Goods", "app/UI/Goods/GoodsPresenter.php"])
+				XCTAssertEqual(edit.files.reduce(into: [:]) { $0[URL(string: $1.uri)?.lastPathComponent ?? ""] = $1.edits.map(\.newText) }, [
+					"common.neon": ["App\\UI\\Goods\\ProductForm"], "ProductPresenter.php": ["App\\UI\\Goods", "GoodsPresenter", "Goods"], "ProductForm.php": ["App\\UI\\Goods"],
+					"show.latte": ["Goods"], "HomePresenter.php": ["App\\UI\\Goods\\GoodsPresenter", "Goods", "GoodsPresenter"], "menu.latte": ["../Goods/show.latte"],
+				], composer + name)
+				let remarks = [Strings.codeActions.presenterFolder(name: "Product"), Strings.codeActions.presenterMapping]
+				XCTAssertFalse(edit.remarks.contains(where: remarks.contains))
+			}
+			// The folder is also a module, so it stays.
+			let shop = try await XCTUnwrap(project.pathMove(of: root.appendingPathComponent("app/UI/Shop/ShopPresenter.php")))(0, none).edit("StorePresenter.php")
+			XCTAssertEqual(shop?.moves.count, 1)
+			XCTAssertEqual(shop?.remarks.contains(Strings.codeActions.presenterFolder(name: "Shop")), true)
+			// Its templates are elsewhere, so nothing of the folder changes the class.
+			let menu = try await XCTUnwrap(project.pathMove(of: root.appendingPathComponent("app/UI/Menu/MenuPresenter.php")))(0, none).edit("BoardPresenter.php")
+			XCTAssertEqual(menu?.files.flatMap(\.edits).map(\.newText), ["BoardPresenter"])
+			XCTAssertEqual(menu?.moves.count, 2)
+			let ofMenu = try await XCTUnwrap(project.pathMove(of: root.appendingPathComponent("app/UI/Menu")))(0, none).edit("Board")
+			XCTAssertEqual(ofMenu?.files.flatMap(\.edits).map(\.newText), composer == "{}" ? [] : ["App\\UI\\Board"])
+			// A word of PHP is not made a namespace.
+			let word = try await inEditor.edit("ListPresenter")
+			XCTAssertEqual(word?.moves.map(\.to.lastPathComponent), ["ListPresenter.php"])
+			XCTAssertEqual(word?.remarks.contains(Strings.codeActions.presenterFolder(name: "Product")), true)
+			// Another presenter has the name.
+			do {
+				_ = try await inEditor.edit("HomePresenter")
+				XCTFail("a taken name")
+			} catch let error as RPCError {
+				XCTAssertFalse(error.message.isEmpty)
+			}
+		}
 	}
 }
