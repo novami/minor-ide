@@ -1443,6 +1443,8 @@
 		"formatTheFile": "Format the file",
 		"formatting": "Formatting",
 		"general": "General",
+		"historyLimit": "Local History at most",
+		"historyLimitInfo": "Above that the oldest versions and changes are removed and new ones are still kept. Named versions always stay. The size is checked at launch and then every hour.",
 		"indentSize": "Indent size",
 		"indentWith": "Indent with",
 		"invalidSettingsFile": "settings.json is not valid JSON. Fix it in the editor. Until then these settings can’t be changed here.",

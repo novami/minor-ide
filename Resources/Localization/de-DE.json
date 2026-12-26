@@ -1289,6 +1289,8 @@
 		"formatTheFile": "Datei formatieren",
 		"formatting": "Formatierung",
 		"general": "Allgemein",
+		"historyLimit": "Lokaler Verlauf höchstens",
+		"historyLimitInfo": "Darüber werden die ältesten Versionen und Änderungen gelöscht, neue werden weiter gespeichert. Benannte Versionen bleiben immer. Die Größe wird beim Start und danach stündlich geprüft.",
 		"indentSize": "Einrückungsgröße",
 		"indentWith": "Einrücken mit",
 		"invalidSettingsFile": "settings.json ist kein gültiges JSON. Korrigieren Sie die Datei im Editor. Bis dahin können diese Einstellungen hier nicht geändert werden.",

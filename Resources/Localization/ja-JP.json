@@ -1253,6 +1253,8 @@
 		"formatTheFile": "ファイルをフォーマット",
 		"formatting": "フォーマット",
 		"general": "一般",
+		"historyLimit": "ローカル履歴の上限",
+		"historyLimitInfo": "上限を超えると最も古いバージョンと変更から削除され、新しいものは引き続き保存されます。名前を付けたバージョンは常に残ります。サイズは起動時とその後1時間ごとに確認されます。",
 		"indentSize": "インデント幅",
 		"indentWith": "インデントの種類",
 		"invalidSettingsFile": "settings.jsonは有効なJSONではありません。エディタで修正してください。修正するまで、これらの設定はここで変更できません。",

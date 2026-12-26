@@ -130,6 +130,16 @@ struct GeneralSettingsView: View {
 		return set.sorted()
 	}
 
+	/// Megabytes offered for Local History, plus a number written by hand in settings.json.
+	private var historyLimits: [Int] {
+		Set([100, 250, 500, 1024, 2048, 5120, 10_240] + [store.file.localHistoryLimit].compactMap(\.self)).sorted()
+	}
+
+	/// `1 GB`, in the language of the application.
+	private static func size(_ megabytes: Int) -> String {
+		(Int64(megabytes) << 20).formatted(.byteCount(style: .memory).locale(L10n.current.locale))
+	}
+
 	/// Open editors change at once. The file watcher would follow a moment later.
 	private func applyFont() {
 		AppDelegate.loadEditorSettings()
@@ -181,6 +191,16 @@ struct GeneralSettingsView: View {
 					get: { store.file.autoSave ?? false },
 					set: { store.set(nil, "auto_save", .bool($0)) }))
 				Text(Strings.settings.autosaveInfo)
+					.font(.callout).foregroundStyle(.secondary)
+			}
+			.disabled(store.unreadable)
+			Section {
+				Picker(Strings.settings.historyLimit, selection: Binding(
+					get: { store.file.localHistoryLimit ?? LocalHistory.defaultLimit },
+					set: { store.set(nil, "local_history_limit", $0 == LocalHistory.defaultLimit ? nil : .number(Double($0))) })) {
+					ForEach(historyLimits, id: \.self) { Text(Self.size($0)).tag($0) }
+				}
+				Text(Strings.settings.historyLimitInfo)
 					.font(.callout).foregroundStyle(.secondary)
 			}
 			.disabled(store.unreadable)
