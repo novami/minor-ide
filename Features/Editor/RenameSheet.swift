@@ -24,6 +24,8 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 
 	private enum Item {
 		case title(String, isCertain: Bool)
+		/// Space between the groups.
+		case gap
 		case row(Row)
 	}
 
@@ -230,6 +232,7 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 		items = sure.map(Item.row)
 		if !possible.isEmpty {
 			if !sure.isEmpty { items.insert(.title(Strings.codeActions.certainPlaces(count: edit?.editCount ?? sure.count), isCertain: true), at: 0) }
+			if !sure.isEmpty { items.append(.gap) }
 			items.append(.title(Strings.codeActions.possiblePlaces(count: possible.count), isCertain: false))
 			items += possible.map(Item.row)
 		}
@@ -305,19 +308,31 @@ final class RenameSheet: NSObject, NSTextFieldDelegate, NSTableViewDataSource, N
 			cell.tick.action = #selector(ticked(_:))
 			return cell
 		}()
+		if case .gap = items[row] { return nil }
 		guard case .row(let r) = items[row] else {
 			if case .title(let title, let isCertain) = items[row] { cell.show(title: title, isCertain: isCertain) }
 			return cell
 		}
 		let isChosen = r.possible.map { chosen.contains($0.key) } ?? true, line = isChosen ? r.line : r.kept ?? r.line
-		cell.show(text(line, of: r.url), note: r.possible?.note, tick: r.possible.flatMap { $0.isChangeable ? isChosen : nil }, isIndented: r.possible != nil)
+		cell.show(text(line, of: r.url), note: r.possible?.note, tick: r.possible.flatMap { $0.isChangeable ? isChosen : nil }, indent: r.possible != nil ? 48 : isGrouped ? 28 : 8)
 		return cell
 	}
 
 	func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
 		let view = ChangeRowView()
-		if case .title = items[row] { view.isTitle = true }
+		if case .title(_, let isCertain) = items[row] { view.tint = isCertain ? .systemGreen : .systemOrange }
 		return view
+	}
+
+	/// The first group starts the list.
+	private var isGrouped: Bool { if case .title? = items.first { true } else { false } }
+
+	func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
+		switch items[row] {
+		case .title: 26
+		case .gap: 12
+		case .row: isGrouped ? 22 : MinorMetrics.list.rowHeight
+		}
 	}
 
 	private func place(of item: Item) -> Place? {
