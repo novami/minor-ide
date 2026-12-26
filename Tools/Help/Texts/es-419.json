@@ -47,7 +47,7 @@
 		"theFileTree": {
 			"title": "El árbol de archivos",
 			"p1": "Haz clic en un archivo para abrirlo, o selecciónalo y pulsa Intro. Mantén Opción (⌥-clic o ⌥Intro) para abrir el archivo en la otra parte de un editor dividido. Haz clic con Control en un archivo o carpeta para <b>Nuevo archivo…</b>, <b>Nueva carpeta…</b>, <b>Renombrar…</b>, <b>Mover…</b>, <b>Mover a la Papelera</b>, <b>Mostrar en el Finder</b> y copiar su ruta.",
-			"p2": "<b>Renombrar…</b> y <b>Mover…</b> (o arrastrar en el árbol) muestran antes qué cambia con ellos: rutas en plantillas Latte, <code>__DIR__ . '/…'</code> en PHP, <code>includes</code> de NEON e importaciones de scripts y estilos. Las demás menciones de la ruta las eliges tú con una marca. Los espacios de nombres de PHP no cambian, para eso está <b>Mover clase…</b>. Todo se deshace desde <b>Refactorizar</b> o el historial local.",
+			"p2": "<b>Renombrar…</b> y <b>Mover…</b> (o arrastrar en el árbol) muestran antes qué cambia con ellos: rutas en plantillas Latte, <code>__DIR__ . '/…'</code> en PHP, <code>includes</code> de NEON e importaciones de scripts y estilos. Las demás menciones de la ruta las eliges tú con una marca. Donde Composer busca las clases por carpetas (PSR-4), cambian también los espacios de nombres de PHP y todos sus usos. En los demás casos se quedan y para eso está <b>Mover clase…</b>. Todo se deshace desde <b>Refactorizar</b> o el historial local.",
 			"p3": "Muestra u oculta el árbol con <b>Visualización › Mostrar barra lateral</b> (⌘1), el panel derecho con ⌃⌘I y el panel inferior con ⌃`."
 		},
 		"filesChangedOnDisk": {

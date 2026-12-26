@@ -68,6 +68,13 @@ nonisolated public struct PHPUsages {
 			lower(text[start]) == lower(first) && needle.indices.allSatisfy { lower(text[start + $0]) == lower(needle[$0]) }
 		}
 	}
+
+	/// Whether `text` may hold one of the names. Many of them are looked up by the words of the text, which it is read for only once.
+	static func contains(_ text: [UInt8], anyOf names: Set<String>) -> Bool {
+		if names.count < 4 { return names.contains { contains(text, Array($0.utf8)) } }
+		let lengths = Set(names.map(\.utf8.count)), wanted = Set(names.map { $0.lowercased() })
+		return text.split { !PHPCompletion.isWord($0) && $0 < 0x80 }.contains { lengths.contains($0.count) && wanted.contains(String(decoding: $0, as: UTF8.self).lowercased()) }
+	}
 }
 
 nonisolated extension PHPDefinition {
@@ -171,7 +178,7 @@ nonisolated extension PHPDefinition {
 	/// The classes and members with one of the names in the tags of a doc comment.
 	private func places(named names: Set<String>, in token: PHPToken) -> ([PHPDocComment.Place], [PHPDocComment.Reference]) {
 		let bytes = Array(tree.source[Int(token.start)..<Int(token.end)])
-		guard bytes.contains(UInt8(ascii: "@")), names.contains(where: { PHPUsages.contains(bytes, Array($0.utf8)) }) else { return ([], []) }
+		guard bytes.contains(UInt8(ascii: "@")), PHPUsages.contains(bytes, anyOf: names) else { return ([], []) }
 		let comment = PHPDocComment(tree.text(of: token), records: true)
 		return (comment.places.types.filter { names.contains(Self.short($0.name).lowercased()) },
 		        comment.references.filter { names.contains($0.name.name) || names.contains($0.name.name.lowercased()) })
