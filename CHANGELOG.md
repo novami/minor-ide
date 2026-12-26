@@ -4,6 +4,10 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Moving a file or folder in the project tree also corrects imports of scripts by names from `paths` of `tsconfig.json` (`@/api/user`), `./x.js` of `x.ts`, `./folder` of its `index.ts`, `import.meta.glob()` and the paths in `tsconfig.json` itself.
+- Where Composer finds classes by their folders (PSR-4), moving or renaming a folder, or moving a file, also changes the PHP namespaces and every place that names the types: `use`, code, doc comments, NEON and Latte. The names in strings and other comments are offered to tick.
+- Renaming the file of a PHP class in the project tree renames the class too, with all of its uses, as Rename in the editor does the other way round.
+
 ## 0.19.0 - 2026-12-26
 
 - TypeScript and JavaScript have completion with imports, problems, quick fixes, jump to definition, usages, call hierarchy, descriptions, parameters of calls, rename, formatting and symbols in Go to Symbol, by the TypeScript server. MinorIDE installs it on request with npm into its own folder, the project does not change. It needs Node.js 22.22.2 or newer.

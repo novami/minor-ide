@@ -230,10 +230,13 @@ extension Project {
 	/// that lead to it and out of it. The field of the sheet holds the name or the whole path. Nil for what is not in the project.
 	func pathMove(of url: URL, to target: String? = nil) -> LocalRename? {
 		guard let path = paths.relative(url.standardizedFileURL.path), !path.isEmpty else { return nil }
-		let name = LatteNavigation.name(path), paths = paths, index = php?.index
-		return { _, _ in
-			let query = PHPQuery(index: index ?? PHPIndex(), paths: paths, path: path, open: PHPContext.open(in: paths))
+		let name = LatteNavigation.name(path), paths = paths
+		return { [weak self] _, _ in
 			let files = await withCheckedContinuation { done in paths.whenReady { done.resume(returning: paths.trackedFiles().filter(paths.resolvesInside)) } }
+			// The types in the files must be known, also when none of them has been opened yet.
+			let indexer = files.contains(where: PHPAutoload.isPHP) ? self?.startPHPIndex() : nil
+			if let indexer { await withCheckedContinuation { done in indexer.whenIdle { done.resume() } } }
+			let query = PHPQuery(index: indexer?.index ?? PHPIndex(), paths: paths, path: path, open: PHPContext.open(in: paths))
 			let prepared = await Task.detached(priority: .userInitiated) { query.pathMove(files: files) }.value
 			let style = target.map { target in
 				RenameSheet.Style(title: Strings.refactor.moveClassTitle(name: name), label: Strings.sidebar.movePath, hint: Strings.sidebar.moveHint,
@@ -866,19 +869,40 @@ nonisolated private struct PHPQuery: Sendable {
 	}
 
 	/// The places of paths with the texts they are in, and the PHP files and templates there are.
-	typealias PathPlaces = (move: PathMove, texts: [String: Rope], code: [String])
+	typealias PathPlaces = (move: PathMove, namespaces: PHPMoveNamespaces, type: PHPRename?, texts: [String: Rope], code: [String])
 
 	func pathMove(files: [String]) -> PathPlaces {
 		let own = files.filter { !$0.split(separator: "/").contains("vendor") && !$0.split(separator: "/").contains("node_modules") }
 		let code = own.filter { PHPAutoload.isPHP($0) || $0.hasSuffix(".latte") || PHPReading.isNEON($0) }
 		let pages = own.filter { file in
 			let end = (file as NSString).pathExtension.lowercased()
-			return LattePages.extensions.contains(end) && !file.contains(".min.") || PathMove.settings.contains(LatteNavigation.name(file))
+			return LattePages.extensions.contains(end) && !file.contains(".min.") || PathMove.isSettings(file)
 		}
 		var texts = PHPTexts(self)
-		let move = PathMove(path, code: code, pages: pages, index: index) { texts.loaded($0)?.allBytes }, wanted = move.files
+		let move = PathMove(path, code: code, pages: pages, index: index) { texts.loaded($0)?.allBytes }
+		let namespaces = PHPMoveNamespaces(path, code: code, rules: PHPAutoload(root: paths.root).psr4, index: index) { texts.loaded($0)?.allBytes }
+		let type = code.contains(path) ? typeOfFile(code) { texts.loaded($0)?.allBytes } : nil
+		let wanted = move.files.union(namespaces.paths).union(type.map { Set($0.places.keys).union($0.possible.map(\.path)) } ?? [])
 		for file in wanted { _ = texts.edited(file) }
-		return (move, texts.kept(where: wanted.contains), code)
+		return (move, namespaces, type, texts.kept(where: wanted.contains), code)
+	}
+
+	/// The type that has the name of the file, which is how it is found.
+	private func typeOfFile(_ code: [String], read: @escaping (String) -> [UInt8]?) -> PHPRename? {
+		guard path.hasSuffix(".php"), let source = read(path) else { return nil }
+		let name = LatteNavigation.name(path).dropLast(".php".count)
+		guard let type = PHPSymbolCollector.symbols(in: PHPParser.parse(source)).first(where: { PHPRename.kind(of: $0.kind) == .type && PHPDefinition.short($0.name) == name }),
+		      let rename = try? PHPRename.prepare(at: Int(type.nameRange.lowerBound), source: source, path: path, index: index, files: code, read: read) else { return nil }
+		return rename.kind == .type && rename.places[path] != nil ? rename : nil
+	}
+
+	/// The new name of the type when the file only gets another name.
+	private func typePlan(_ prepared: PathPlaces, to target: String) throws -> PHPRename.Plan? {
+		let name = LatteNavigation.name(target)
+		guard let type = prepared.type, name.hasSuffix(".php"), LatteNavigation.folder(target) == LatteNavigation.folder(path), PHPRename.isIdentifier(String(name.dropLast(4))) else { return nil }
+		let plan = try type.plan(to: String(name.dropLast(4)))
+		// Declared twice, so another file would have to follow.
+		return plan.moves == [path: target] ? plan : nil
 	}
 
 	func edit(_ prepared: PathPlaces, to written: String, isMove: Bool) throws -> WorkspaceEdit {
@@ -894,18 +918,31 @@ nonisolated private struct PHPQuery: Sendable {
 		// A change of case names the same file on most disks.
 		if target.lowercased() != path.lowercased(), FileManager.default.fileExists(atPath: url(of: target).path) { throw PathMove.Refusal.taken }
 		guard paths.canCreateInside(target) else { throw PHPMoveClass.Refusal.folderOutsideProject }
-		let files = plan.edits.sorted { $0.key < $1.key }.compactMap { file, edits -> WorkspaceEdit.FileEdit? in
+		let namespaces = prepared.namespaces.plan(to: target)
+		let type = try typePlan(prepared, to: target)
+		var edits = plan.edits.mapValues { $0.map { PHPMoveClass.Edit(range: $0.range, text: $0.text) } }.merging(namespaces.edits) { $0 + $1 }
+		if let type { edits.merge(type.edits.mapValues { $0.map { .init(range: $0, text: type.name) } }) { $0 + $1 } }
+		let replaced = plan.replaced.union(namespaces.replaced).union([""]).union(type == nil ? [] : [prepared.type?.name.lowercased() ?? ""])
+		let files = edits.sorted { $0.key < $1.key }.compactMap { file, edits -> WorkspaceEdit.FileEdit? in
 			guard let text = prepared.texts[file] else { return nil }
-			let list = edits.map { TextEdit(range: text.lspRange(Int($0.range.lowerBound)..<Int($0.range.upperBound), encoding: .utf16), newText: $0.text) }
-			return .init(uri: url(of: file).absoluteString, version: nil, edits: list, expected: nil, expectedTexts: plan.replaced)
+			let list = edits.sorted { $0.range.lowerBound < $1.range.lowerBound }.map {
+				TextEdit(range: text.lspRange(Int($0.range.lowerBound)..<Int($0.range.upperBound), encoding: .utf16), newText: $0.text)
+			}
+			// A `use` replaces nothing.
+			return .init(uri: url(of: file).absoluteString, version: nil, edits: list, expected: nil, expectedTexts: replaced)
 		}
 		var remarks = [isMove ? Strings.sidebar.movesTo(name: name, path: target) : Strings.codeActions.fileRenamed(name: name, newName: LatteNavigation.name(target))]
-		let classes = PathMove.misplacedClasses(from: path, to: target, in: prepared.code, index, PHPAutoload(root: paths.root).psr4)
+		let classes = PathMove.misplacedClasses(from: path, to: target, in: prepared.code.filter { !namespaces.changed.contains($0) && (type == nil || $0 != path) }, index, PHPAutoload(root: paths.root).psr4)
 		if classes > 0 { remarks.append(Strings.sidebar.moveKeepsNamespaces(count: classes)) }
 		let navigation = LatteNavigation(files: Set(prepared.code), index: index) { source(of: $0) }
 		if prepared.move.partsConvention(LatteOwners(navigation: navigation)) { remarks.append(Strings.sidebar.moveTemplatesByName) }
 		var result = WorkspaceEdit(files: files, moves: [.init(from: url(of: path), to: url(of: target))], remarks: remarks)
-		result.possible = possible(plan.possible, prepared.texts)
+		result.possible = possible(plan.possible + namespaces.possible, prepared.texts)
+		if let type, let rename = prepared.type {
+			// The name in a path is one place for both.
+			result.possible += possible(rename.possible.filter { place in !plan.possible.contains { $0.place.path == place.path && $0.place.range.overlaps(place.range) } }, prepared.texts) { _, _ in type.name }
+			if rename.hidden > 0 { result.remarks.append(Strings.codeActions.uncertainPlaces(count: rename.hidden)) }
+		}
 		return result
 	}
 

@@ -67,13 +67,13 @@ nonisolated public struct PHPMoveClass: Sendable {
 	// MARK: Facts
 
 	/// A name written in the file, from its first byte, and whether it began with `\`.
-	private struct Written: Sendable {
+	struct Written: Sendable {
 		let range: Range<Int32>
 		let slash: Bool
 	}
 
 	/// `use Old\{Foo, Bar}`: the clause leaves the group, a statement of its own takes its place.
-	private struct GroupImport: Sendable {
+	struct GroupImport: Sendable {
 		/// The whole declaration, replaced when the clause is alone in it.
 		let declaration: Range<Int32>
 		/// The clause with its comma, nil when it is the only one.
@@ -81,7 +81,7 @@ nonisolated public struct PHPMoveClass: Sendable {
 		let alias: String?
 	}
 
-	private struct Anchor: Sendable {
+	struct Anchor: Sendable {
 		/// After the last `use`, the namespace statement, the `declare` or the open tag.
 		let offset: Int32
 		let kind: Kind
@@ -90,17 +90,17 @@ nonisolated public struct PHPMoveClass: Sendable {
 		enum Kind: Sendable { case use, namespace, declare, openTag }
 	}
 
-	private struct Need: Hashable, Sendable {
+	struct Need: Hashable, Sendable {
 		let space: PHPIndex.Space
 		let name: String
 	}
 
-	private struct Replacement: Sendable {
+	struct Replacement: Sendable {
 		let range: Range<Int32>
 		let text: String
 	}
 
-	private struct Facts: Sendable {
+	struct Facts: Sendable {
 		var source: [UInt8] = []
 		var isPHP = true
 		var namespace = ""
@@ -242,7 +242,7 @@ nonisolated public struct PHPMoveClass: Sendable {
 		return result
 	}
 
-	private static func nodeRange(_ node: Int, in tree: PHPSyntaxTree) -> Range<Int32>? {
+	static func nodeRange(_ node: Int, in tree: PHPSyntaxTree) -> Range<Int32>? {
 		let value = tree.nodes[node]
 		guard value.firstToken < value.endToken else { return nil }
 		return tree.tokens[Int(value.firstToken)].start..<tree.tokens[Int(value.endToken) - 1].end
@@ -341,7 +341,7 @@ nonisolated public struct PHPMoveClass: Sendable {
 	}
 
 	/// Where imports and a `namespace` statement go.
-	private static func layout(of tree: PHPSyntaxTree, into facts: inout Facts) {
+	static func layout(of tree: PHPSyntaxTree, into facts: inout Facts) {
 		let namespaces = tree.nodes.indices.filter { tree.nodes[$0].kind == .namespace }
 		facts.supported = namespaces.count <= 1 && !namespaces.contains { tree.text(of: $0).contains("{") }
 		guard facts.supported else { return }
@@ -370,8 +370,8 @@ nonisolated public struct PHPMoveClass: Sendable {
 	}
 
 	/// Names of the moved file that only mean something through its old namespace.
-	private static func analyzeMoved(_ finder: inout PHPDefinition, _ facts: inout Facts, oldNamespace: String,
-	                                 old: String, index: PHPIndex) {
+	static func analyzeMoved(_ finder: inout PHPDefinition, _ facts: inout Facts, oldNamespace: String,
+	                         old: String, index: PHPIndex) {
 		let tree = finder.tree
 		let scopes = tree.nodes.indices.filter { tree.nodes[$0].kind == .namespace || tree.nodes[$0].kind == .useDeclaration }
 		var applied = 0
@@ -553,7 +553,7 @@ nonisolated public struct PHPMoveClass: Sendable {
 	}
 
 	/// Statements to insert after `kind`. `separated` leaves a blank line between them.
-	private static func block(_ lines: [String], after anchor: Anchor, eol: String, separated: Bool = false) -> String {
+	static func block(_ lines: [String], after anchor: Anchor, eol: String, separated: Bool = false) -> String {
 		let body = lines.joined(separator: separated ? eol + eol : eol)
 		switch anchor.kind {
 		case .use: return eol + body

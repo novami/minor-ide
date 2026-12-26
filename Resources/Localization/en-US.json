@@ -1635,7 +1635,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "TypeScript, JavaScript and Vue are completed, checked, renamed and formatted by their language servers.\nPHP files mark variables without a value, unknown constants, values of a wrong type and calls of deprecated functions.\nRenaming a PHP parameter changes it in parent and descendant classes and in NEON configuration too.\nFiles and folders move in the project tree with the paths that lead to them.\nRun configurations can be shared with colleagues through Git, secret values stay in the Keychain.\nLatte templates know the variables from the presenter, complete forms, blocks and own filters and report missing ones.",
+		"notes": "Moving a folder changes PHP namespaces too, where Composer finds classes by their folders.\nRenaming the file of a class in the project tree renames the class and all of its uses.\nMoving TypeScript and Vue files also corrects imports that start with @/ by tsconfig.json.\nClass names in strings and comments are offered to tick when they move.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",

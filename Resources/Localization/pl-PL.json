@@ -1542,7 +1542,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "TypeScript, JavaScript i Vue mają uzupełnianie, sprawdzanie, zmianę nazw i formatowanie przez swoje serwery językowe.\nPHP oznacza zmienne bez wartości, nieznane stałe, wartości niewłaściwego typu i wywołania przestarzałych funkcji.\nZmiana nazwy parametru PHP obejmuje też klasy nadrzędne i potomne oraz konfigurację NEON.\nPliki i foldery można przenosić w drzewie razem ze ścieżkami, które do nich prowadzą.\nKonfiguracje uruchamiania można udostępniać współpracownikom przez Git, tajne wartości zostają w Pęku kluczy.\nSzablony Latte znają zmienne z presentera, uzupełniają formularze, bloki i własne filtry oraz zgłaszają brakujące.",
+		"notes": "Przeniesienie folderu zmienia też przestrzenie nazw PHP, jeśli Composer znajduje klasy według folderów.\nZmiana nazwy pliku klasy w drzewie zmienia też nazwę klasy i wszystkie jej użycia.\nPrzeniesienie plików TypeScript i Vue poprawia też importy zaczynające się od @/ według tsconfig.json.\nNazwy klas w tekstach i komentarzach można przy przenoszeniu zaznaczyć do zmiany.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",

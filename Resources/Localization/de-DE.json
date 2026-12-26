@@ -1462,7 +1462,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "TypeScript, JavaScript und Vue werden durch ihre Sprachserver vervollständigt, geprüft, umbenannt und formatiert.\nPHP-Dateien markieren Variablen ohne Wert, unbekannte Konstanten, Werte eines falschen Typs und Aufrufe veralteter Funktionen.\nDas Umbenennen eines PHP-Parameters ändert ihn auch in Eltern- und Kindklassen und in der NEON-Konfiguration.\nDateien und Ordner lassen sich im Baum verschieben, samt den Pfaden, die zu ihnen führen.\nKonfigurationen lassen sich über Git mit Kollegen teilen, geheime Werte bleiben im Schlüsselbund.\nLatte-Templates kennen die Variablen des Presenters, vervollständigen Formulare, Blöcke und eigene Filter und melden fehlende.",
+		"notes": "Beim Verschieben eines Ordners ändern sich auch die PHP-Namespaces, wenn Composer Klassen nach Ordnern findet.\nDas Umbenennen einer Klassendatei im Baum benennt auch die Klasse und alle Verwendungen um.\nBeim Verschieben von TypeScript- und Vue-Dateien werden auch Importe mit @/ nach tsconfig.json angepasst.\nKlassennamen in Texten und Kommentaren werden beim Verschieben zum Ankreuzen angeboten.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",

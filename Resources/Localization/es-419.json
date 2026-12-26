@@ -1462,7 +1462,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "TypeScript, JavaScript y Vue tienen autocompletado, comprobaciones, cambio de nombres y formato con sus servidores de lenguaje.\nPHP marca variables sin valor, constantes desconocidas, valores de un tipo incorrecto y llamadas a funciones obsoletas.\nAl cambiar el nombre de un parámetro de PHP también cambia en las clases padre e hijas y en la configuración NEON.\nLos archivos y carpetas se mueven en el árbol junto con las rutas que llevan a ellos.\nLas configuraciones de ejecución se pueden compartir con colegas por Git, los valores secretos se quedan en el llavero.\nLas plantillas Latte conocen las variables del presenter, autocompletan formularios, bloques y filtros propios y avisan de los que faltan.",
+		"notes": "Al mover una carpeta cambian también los espacios de nombres de PHP si Composer busca las clases por carpetas.\nAl cambiar en el árbol el nombre del archivo de una clase cambian también la clase y todos sus usos.\nAl mover archivos de TypeScript y Vue se corrigen también las importaciones que empiezan por @/ según tsconfig.json.\nLos nombres de clases en textos y comentarios se ofrecen para marcarlos al moverlas.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",
