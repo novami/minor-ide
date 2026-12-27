@@ -27,6 +27,18 @@ final class PairMatcherTests: XCTestCase {
 		XCTAssertEqual(marked("<p>|{if $a}{$b}{/if}</p>", .latte), "<p>«{»if $a«}»{$b}{/if}</p>")
 	}
 
+	func testTemplatesInTemplates() {
+		XCTAssertEqual(marked("a = |`x ${b ? `y ${c}` : '`'} z`", .javascript), "a = «`»x ${b ? `y ${c}` : '`'} z«`»")
+		XCTAssertEqual(marked("a = `x ${b ? |`y ${c}` : '`'} z`", .javascript), "a = `x ${b ? «`»y ${c}«`» : '`'} z`")
+		XCTAssertEqual(marked("a = `x $|{b({ c: `}` })} z`", .javascript), "a = `x $«{»b({ c: `}` })«}» z`")
+		XCTAssertEqual(marked("a = |`x ${b}\n'y' ${`c`} z\n`", .javascript), "a = «`»x ${b}\n'y' ${`c`} z\n«`»")
+		XCTAssertEqual(marked("a = `x ${b}\n'y' ${`c`} z\n`|", .javascript), "a = «`»x ${b}\n'y' ${`c`} z\n«`»")
+		// Rather nothing than the quote of another template.
+		XCTAssertEqual(marked("a = |`x ${b(`c\nd`)} y`", .javascript), "a = `x ${b(`c\nd`)} y`")
+		XCTAssertEqual(marked("a = `x ${b(`c\nd`)} y`|", .javascript), "a = `x ${b(`c\nd`)} y`")
+		XCTAssertEqual(marked("a = `x ${b(|`c\nd`)} y`", .javascript), "a = `x ${b(«`»c\nd«`»)} y`")
+	}
+
 	func testQuotes() {
 		XCTAssertEqual(marked("<?php\n$a = |'it\\'s' . 'b';", .php), "<?php\n$a = «'»it\\'s«'» . 'b';")
 		XCTAssertEqual(marked("<?php\n$a = \"x $b 'c'\"|;", .php), "<?php\n$a = «\"»x $b 'c'«\"»;")

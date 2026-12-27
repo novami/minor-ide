@@ -59,6 +59,8 @@ final class FileOutlineTests: XCTestCase {
 		interface Named { name: string; call(a: string): void
 			on?: (event: string) => void
 			all: Map<string, number> | null
+			'on:end': 'a' | 'b'
+			'on:stop': 'a'
 			[key: string]: unknown }
 		type Id = string
 			| number
@@ -69,7 +71,7 @@ final class FileOutlineTests: XCTestCase {
 		const type = 1
 		foo.function = function named() {}
 		"""), "LIMIT:c text:c load:f[inner:f deep:f] first:c other:c rest:c main:f "
-			+ "User:t[#count:p name:p run:m label:p constructor:m size:m find:m save:m quoted-name:m] Named:t[name:p call:m on:p all:p] "
+			+ "User:t[#count:p name:p run:m label:p constructor:m size:m find:m save:m quoted-name:m] Named:t[name:p call:m on:p all:p on:end:p on:stop:p] "
 			+ "Id:t Shape:t[width:p height:p] Color:t[Red:c Blue:c] App.Core:t[start:f] waiting:p type:c")
 	}
 
@@ -84,8 +86,11 @@ final class FileOutlineTests: XCTestCase {
 		for (let x = 0, y = 1; x < y; x++) {}
 		const z = 1, // last
 			end = 2
+		const html = `<p>${rows.map((row) => `<b>${row}, no</b>`).join('')}
+		${z}
+			x, y`, last = () => `${`a`}`
 		save(a, b)
-		"""), "a:p b:p c:p d:p e:c f:f[g:f] h:c j:c n:c r:c t:p u:p[w:m] z:c end:c")
+		"""), "a:p b:p c:p d:p e:c f:f[g:f] h:c j:c n:c r:c t:p u:p[w:m] z:c end:c html:c last:f")
 	}
 
 	func testObjectsVueAndTests() {

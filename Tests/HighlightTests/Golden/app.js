@@ -12,3 +12,8 @@ second line`;
 	}
 	let s = 'it\'s' + "x";
 }
+const list = `<ul>${items.map((item) => `<li class="${item.on ? 'on' : "off"}">${{ a: 1 }.a}</li>`).join('')}</ul>`;
+const long = `a \${no} ${call({
+	b: `x`, // }
+})} $5 {c}
+d ${e / 2}`, after = /`/;
