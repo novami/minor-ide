@@ -68,9 +68,24 @@ final class FileOutlineTests: XCTestCase {
 		let waiting: Map<string, number>
 		const type = 1
 		foo.function = function named() {}
-		"""), "LIMIT:c load:f[inner:f deep:f] first:c other:c rest:c main:f "
+		"""), "LIMIT:c text:c load:f[inner:f deep:f] first:c other:c rest:c main:f "
 			+ "User:t[#count:p name:p run:m label:p constructor:m size:m find:m save:m quoted-name:m] Named:t[name:p call:m on:p all:p] "
 			+ "Id:t Shape:t[width:p height:p] Color:t[Red:c Blue:c] App.Core:t[start:f] waiting:p type:c")
+	}
+
+	func testMoreVariablesInOneDeclaration() {
+		XCTAssertEqual(tree("a.ts", """
+		let a, b
+		let c = 1, d = i++
+		const e = new Map<string, number, X>(), f = (x) => { function g() {} }, { h, i: [j] } = k<L, M>(1), n: Map<string, O> = p < q, r = s as T<U, V>
+		var
+			t = [1, 2],
+			u = { v: 1, w() {} }
+		for (let x = 0, y = 1; x < y; x++) {}
+		const z = 1, // last
+			end = 2
+		save(a, b)
+		"""), "a:p b:p c:p d:p e:c f:f[g:f] h:c j:c n:c r:c t:p u:p[w:m] z:c end:c")
 	}
 
 	func testObjectsVueAndTests() {

@@ -92,6 +92,8 @@ nonisolated struct ScriptOutline {
 		while at < end {
 			let byte = code[at]
 			if isOpen(byte) { at = skipGroup(at, end); continue }
+			// Not generics after all.
+			if ";)]}".utf8.contains(byte) { return end }
 			if byte == UInt8(ascii: "<") { level += 1 }
 			if byte == UInt8(ascii: ">"), code[at - 1] != UInt8(ascii: "=") { level -= 1 }
 			at += 1
@@ -120,21 +122,36 @@ nonisolated struct ScriptOutline {
 		return nil
 	}
 
+	/// Behind the types of a call or cast in a value, as `new Map<string, number>()`, nil for a comparison.
+	private func skipArguments(_ at: Int, _ end: Int) -> Int? {
+		guard code[at] == UInt8(ascii: "<"), at > 0, isName(code[at - 1]), !self.byte(at + 1, end).isASCIISpace else { return nil }
+		let close = skipGenerics(at, end)
+		guard code[close - 1] == UInt8(ascii: ">"), close == end || code[close] == 0x0A || "()],;.".utf8.contains(code[close]) else { return nil }
+		return close
+	}
+
 	/// The end of a type or value: `;`, `,` or a line that nothing continues.
 	private func endOfValue(_ start: Int, _ end: Int, isType: Bool = false) -> Int {
-		var at = start, last = UInt8(ascii: "=")
+		var at = start, last = UInt8(ascii: "="), isDue = true
 		while at < end {
 			let byte = code[at]
 			if byte == UInt8(ascii: ";") || byte == UInt8(ascii: ",") { return at }
 			if byte == 0x0A {
 				let next = skipSpaces(at, end)
-				if next == end || !"=|&?:+-*,.<(".utf8.contains(last) && !"=|&?:+*.".utf8.contains(code[next]) { return at }
+				// `i++` is complete.
+				if next == end || !(isDue && "=|&?:+-*,.<(".utf8.contains(last)) && !"=|&?:+*.".utf8.contains(code[next]) { return at }
 				at = next
 				continue
 			}
-			if !byte.isASCIISpace { last = byte }
+			if !byte.isASCIISpace {
+				isDue = !(byte == last && "+-".utf8.contains(byte))
+				last = byte
+			}
 			if isOpen(byte) || isType && byte == UInt8(ascii: "<") {
 				at = isOpen(byte) ? skipGroup(at, end) : skipGenerics(at, end)
+				last = UInt8(ascii: ")")
+			} else if let close = skipArguments(at, end) {
+				at = close
 				last = UInt8(ascii: ")")
 			} else {
 				at += 1
@@ -328,7 +345,7 @@ nonisolated struct ScriptOutline {
 			add(Item(name: text(name), kind: .type, range: name, children: children), to: &items)
 			return endOfValue(equals + 1, end, isType: true)
 		case "const", "let", "var":
-			return variable(at, end, isConstant: keyword == "const", depth: depth, &items)
+			return variables(at, end, isConstant: keyword == "const", depth: depth, &items)
 		case "default":
 			let children = inside(value: at, end, depth: depth + 1)
 			if !children.isEmpty {
@@ -351,22 +368,36 @@ nonisolated struct ScriptOutline {
 		return words.last.map { $0.elementsEqual("default".utf8) } == true
 	}
 
+	/// All variables of `let a = 1, b, { c } = d`.
+	private func variables(_ start: Int, _ end: Int, isConstant: Bool, depth: Int, _ items: inout [Item]) -> Int? {
+		var at = start, last: Int?
+		while let next = variable(at, end, isConstant: isConstant, depth: depth, &items) {
+			last = next
+			let comma = skipSpaces(next, end)
+			guard byte(comma, end) == UInt8(ascii: ",") else { break }
+			at = skipSpaces(comma + 1, end)
+		}
+		return last
+	}
+
+	/// One variable, returns the end of its value.
 	private func variable(_ start: Int, _ end: Int, isConstant: Bool, depth: Int, _ items: inout [Item]) -> Int? {
 		let name = word(start, end), kind: FileOutline.Kind = isConstant ? .constant : .property
 		// Inside of a function only what has functions.
 		let isListed = depth == 0
 		guard !name.isEmpty else {
 			guard isOpen(byte(start, end)) else { return nil }
-			if isListed { items += pattern((start + 1)..<max(start + 1, skipGroup(start, end) - 1), kind) }
-			return skipGroup(start, end)
+			let close = skipGroup(start, end)
+			if isListed { items += pattern((start + 1)..<max(start + 1, close - 1), kind) }
+			return endOfVariable(close, end)
 		}
 		if text(name) == "enum" { return nil }
 		var at = skipSpaces(name.upperBound, end)
-		if byte(at, end) == UInt8(ascii: "!") { at += 1 }
+		if byte(at, end) == UInt8(ascii: "!") { at = skipSpaces(at + 1, end) }
 		if byte(at, end) == UInt8(ascii: ":") { at = min(skipType(at + 1, end), endOfValue(at + 1, end, isType: true)) }
 		guard byte(at, end) == UInt8(ascii: "=") else {
 			if isListed { add(Item(name: text(name), kind: kind, range: name), to: &items) }
-			return name.upperBound
+			return max(at, name.upperBound)
 		}
 		if let function = functionValue(at + 1, end) {
 			add(Item(name: text(name), kind: .function, range: name, children: function.body.map { statements($0, depth: depth + 1) } ?? []), to: &items)
@@ -374,8 +405,14 @@ nonisolated struct ScriptOutline {
 		}
 		let children = inside(value: at + 1, end, depth: depth + 1)
 		if isListed || !children.isEmpty { add(Item(name: text(name), kind: kind, range: name, children: children), to: &items) }
-		// The value is only passed over, what comes after a comma is not listed.
-		return at + 1
+		return endOfValue(at + 1, end)
+	}
+
+	/// The end of the value behind `{ a, b }`, which may have a type.
+	private func endOfVariable(_ start: Int, _ end: Int) -> Int {
+		var at = skipSpaces(start, end)
+		if byte(at, end) == UInt8(ascii: ":") { at = min(skipType(at + 1, end), endOfValue(at + 1, end, isType: true)) }
+		return byte(at, end) == UInt8(ascii: "=") ? endOfValue(at + 1, end) : at
 	}
 
 	/// The names made by `const { a, b: c, ...rest } = x`.
