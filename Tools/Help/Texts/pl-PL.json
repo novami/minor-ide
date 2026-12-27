@@ -259,7 +259,7 @@
 		"hierarchy": {
 			"title": "Hierarchia wywołań i typów",
 			"p1": "Umieść kursor w funkcji lub metodzie PHP albo Go i wybierz <b>Nawigacja › Hierarchia wywołań</b> (⌃⌥H). Sekcja <b>Hierarchia</b> w dolnym panelu pokaże <b>Wywołujący</b> i <b>Wywoływane</b>. Rozwiń wiersz, aby zejść poziom niżej, kliknij dwukrotnie, aby otworzyć miejsce. Wywołanie oznaczone <i>niepewne</i> ma tę samą nazwę, ale jego typ nie jest znany.",
-			"p2": "<b>Nawigacja › Hierarchia typów</b> (⌃H) pokazuje w tej samej sekcji przodków i potomków klasy, interfejsu lub traitu PHP. Dla typu Go pokazuje interfejsy, które spełnia, i typy, które go spełniają."
+			"p2": "<b>Nawigacja › Hierarchia typów</b> (⌃H) pokazuje w tej samej sekcji przodków i potomków klasy, interfejsu lub traitu PHP. Dla typu Go pokazuje interfejsy, które spełnia, i typy, które go spełniają. <b>Widok › Panele › Konspekt</b> (⌘F12) wyświetla deklaracje otwartego pliku: PHP, Go, TypeScript, JavaScript i Vue, testy w pliku testów, bloki i snippety szablonu Latte oraz reguły CSS i SCSS."
 		},
 		"checks": {
 			"title": "Kontrole kodu",

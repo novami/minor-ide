@@ -107,14 +107,14 @@ nonisolated enum JSTests {
 	// MARK: Text
 
 	/// Stands for the bytes of strings.
-	private static let string: UInt8 = 1
+	static let string: UInt8 = 1
 
 	private static func isName(_ byte: UInt8) -> Bool { PHPCompletion.isWord(byte) || byte == UInt8(ascii: "$") }
 
 	private static func newlines(_ source: [UInt8], upTo end: Int) -> Int { source[..<min(end, source.count)].count { $0 == 0x0A } }
 
 	/// The code with strings and comments blanked out, byte by byte.
-	private static func masked(_ source: [UInt8]) -> [UInt8] {
+	static func masked(_ source: [UInt8]) -> [UInt8] {
 		var code = source, state = LexState.start, start = 0
 		let lexer = JSLexer()
 		while start <= source.count {
@@ -130,7 +130,7 @@ nonisolated enum JSTests {
 	}
 
 	/// The text of the literal at the place. A template with values in it is dynamic.
-	private static func title(at start: Int, in source: [UInt8]) -> (text: String, isDynamic: Bool)? {
+	static func title(at start: Int, in source: [UInt8]) -> (text: String, isDynamic: Bool)? {
 		let quote = source[start]
 		guard "'\"`".utf8.contains(quote) else { return nil }
 		var bytes: [UInt8] = [], i = start + 1, isDynamic = false

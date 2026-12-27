@@ -20,7 +20,7 @@ nonisolated struct LatteBlocks {
 
 	private static let maxTemplates = 1000
 	private static let inclusions: Set<String> = ["include", "embed", "sandbox", "layout", "extends", "import"]
-	private static let makers: Set<String> = ["block", "define", "snippet"]
+	static let makers: Set<String> = ["block", "define", "snippet"]
 	/// Words with a meaning of their own where a block is named.
 	static let reserved: Set<String> = ["parent", "this", "block", "file", "local", "from", "with", "none", "auto"]
 

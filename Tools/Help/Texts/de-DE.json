@@ -259,7 +259,7 @@
 		"hierarchy": {
 			"title": "Aufruf- und Typhierarchie",
 			"p1": "Setzen Sie den Cursor in eine Funktion oder Methode in PHP oder Go und wählen Sie <b>Navigieren › Aufrufhierarchie</b> (⌃⌥H). Der Bereich <b>Hierarchie</b> unten zeigt <b>Aufrufer</b> und <b>Aufgerufene</b>. Klappen Sie eine Zeile auf, um eine Ebene tiefer zu gehen, ein Doppelklick öffnet die Stelle. Ein Aufruf mit dem Vermerk <i>unsicher</i> hat denselben Namen, aber sein Typ ist nicht bekannt.",
-			"p2": "<b>Navigieren › Typhierarchie</b> (⌃H) zeigt im selben Bereich die Eltern und Nachfahren einer PHP-Klasse, eines Interfaces oder Traits. Bei einem Go-Typ zeigt es die Interfaces, die er erfüllt, und die Typen, die ihn erfüllen."
+			"p2": "<b>Navigieren › Typhierarchie</b> (⌃H) zeigt im selben Bereich die Eltern und Nachfahren einer PHP-Klasse, eines Interfaces oder Traits. Bei einem Go-Typ zeigt es die Interfaces, die er erfüllt, und die Typen, die ihn erfüllen. <b>Darstellung › Bereiche › Gliederung</b> (⌘F12) listet die Deklarationen der geöffneten Datei auf: PHP, Go, TypeScript, JavaScript und Vue, die Tests einer Testdatei, Blöcke und Snippets eines Latte-Templates und die Regeln von CSS und SCSS."
 		},
 		"checks": {
 			"title": "Prüfungen des Codes",
