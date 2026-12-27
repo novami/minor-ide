@@ -89,26 +89,31 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 		updateWidth()
 	}
 
+	/// The width of the longest visible name.
+	private var widest: CGFloat = 0
+
 	/// The sidebar was resized.
 	override func tile() {
 		super.tile()
-		updateWidth()
+		updateWidth(measuring: false)
 	}
 
 	/// Makes the column as wide as the longest visible name, or as the sidebar when that is wider.
-	private func updateWidth() {
+	private func updateWidth(measuring: Bool = true) {
 		guard let column = outline.tableColumns.first else { return }
-		var widest: CGFloat = 0
-		for row in 0..<outline.numberOfRows {
-			guard let node = outline.item(atRow: row) as? FileNode else { continue }
-			let font = node === project.root ? TreeRow.boldFont : TreeRow.font
-			let name = ceil((node.name as NSString).size(withAttributes: [.font: font]).width)
-			// The icon, the gaps around it and the padding of the label.
-			let dot = node.isDirectory ? TreeCell.dotGap + TreeCell.dotSize : 0
-			widest = max(widest, outline.frameOfCell(atColumn: 0, row: row).minX + TreeRow.iconSize + name + dot + 17)
+		if measuring {
+			widest = 0
+			for row in 0..<outline.numberOfRows {
+				guard let node = outline.item(atRow: row) as? FileNode else { continue }
+				let font = node === project.root ? TreeRow.boldFont : TreeRow.font
+				let name = ceil((node.name as NSString).size(withAttributes: [.font: font]).width)
+				// The icon, the gaps around it and the padding of the label.
+				let dot = node.isDirectory ? TreeCell.dotGap + TreeCell.dotSize : 0
+				widest = max(widest, outline.frameOfCell(atColumn: 0, row: row).minX + TreeRow.iconSize + name + dot + 17)
+			}
 		}
 		let margin = Self.margin
-		let width = max(widest, contentSize.width - margin)
+		let width = max(widest, steadyWidth - margin)
 		if abs(column.width - width) >= 1 {
 			column.minWidth = width
 			column.width = width

@@ -7,6 +7,8 @@ nonisolated struct LatteVariable: Sendable {
 		let value: String
 		/// `ProductPresenter::renderShow()`
 		let origin: String
+		/// The name comes from a class, `compact()` or somewhere else, so it does not change alone.
+		var isFixed = false
 	}
 
 	let name: String
@@ -62,6 +64,9 @@ nonisolated final class LatteOwners {
 	private var found: [String: Found] = [:]
 	private var including: [String: [(path: String, offset: Int)]] = [:]
 	private var given: [String: [LatteVariable]] = [:]
+	private var inherited: [String: [Class]] = [:]
+	private var shownViews: [String: [String: Set<String>]] = [:]
+	private var named: [String: [TemplateMention]] = [:]
 
 	init(navigation: LatteNavigation, database: PHPDatabase? = nil, unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) {
 		self.navigation = navigation
@@ -106,7 +111,7 @@ nonisolated final class LatteOwners {
 	}
 
 	/// The places in PHP that render a template by the name of its file, by the template.
-	private lazy var renders: [String: [LatteRender]] = {
+	private(set) lazy var renders: [String: [LatteRender]] = {
 		var result: [String: [LatteRender]] = [:]
 		for path in navigation.files.sorted() where path.hasSuffix(".php") {
 			guard let source = navigation.read(path), PHPUsages.contains(source, Array(".latte".utf8)),
@@ -187,6 +192,13 @@ nonisolated final class LatteOwners {
 
 	/// The class of the file with its parents and traits, without those of Nette.
 	func classes(in path: String) -> [Class] {
+		if let known = inherited[path] { return known }
+		let result = readClasses(in: path)
+		inherited[path] = result
+		return result
+	}
+
+	private func readClasses(in path: String) -> [Class] {
 		guard let finder = finder(path) else { return [] }
 		var queue = (finder.parsed[path] ?? []).filter { $0.kind == .classType }.map { (path: path, symbol: $0) }
 		var seen: Set<String> = [], result: [Class] = [], next = 0
@@ -235,7 +247,7 @@ nonisolated final class LatteOwners {
 
 	private func readVariables(of path: String) -> [LatteVariable] {
 		let found = owners(of: path)
-		var result: [String: LatteVariable] = [:], done: Set<String> = []
+		var result: [String: LatteVariable] = [:]
 		var used: [(name: String, count: Int)] = []
 		func add(_ variable: LatteVariable) {
 			result[variable.name, default: LatteVariable(name: variable.name)].type.add(variable.type)
@@ -243,24 +255,13 @@ nonisolated final class LatteOwners {
 			result[variable.name]?.places += variable.places.filter { new in !known.contains { $0.path == new.path && $0.name == new.name } }
 		}
 		for owner in found.owners {
-			let classes = classes(in: owner.path)
-			for type in classes {
+			for type in classes(in: owner.path) {
 				if let at = used.firstIndex(where: { $0.name == type.symbol.name }) { used[at].count += 1 } else { used.append((type.symbol.name, 1)) }
-				guard var finder = finder(type.path), let body = finder.tree.child(type.node, .classBody) else { continue }
-				for method in finder.tree.children(of: body, .method) {
-					guard let name = finder.tree.child(method, .name).map(finder.tree.text(of:)) else { continue }
-					if let kind = Self.kind(ofMethod: name) {
-						if found.isShared { continue }
-						let own = found.owners.contains { $0.action.map { Self.isMethod(name, of: $0) } == true }
-						if kind != "handle", owner.action != nil, found.isWhole || found.isRendered, !own { continue }
-					}
-					guard done.insert("\(type.path):\(method)").inserted else { continue }
-					let origin = PHPDefinition.short(type.symbol.name) + "::" + name + "()"
-					for variable in finder.givenVariables(in: method, origin: origin) {
-						add(variable)
-					}
-				}
 			}
+		}
+		for method in methods(for: path) where method.isCertain {
+			guard var finder = finder(method.type.path) else { continue }
+			for variable in finder.givenVariables(in: method.node, origin: PHPDefinition.short(method.type.symbol.name) + "::" + method.name + "()") { add(variable) }
 		}
 		for render in found.renders {
 			guard var finder = finder(render.path) else { continue }
@@ -283,6 +284,79 @@ nonisolated final class LatteOwners {
 		if found.owners.isEmpty { given = given.filter { !["control", "presenter"].contains($0.key) } }
 		for (name, type) in given where result[name] == nil { result[name] = LatteVariable(name: name, type: type) }
 		return result.values.sorted { $0.name < $1.name }
+	}
+
+	/// A method of a presenter or control that may give values to a template.
+	struct Method {
+		let type: Class
+		let name: String
+		let node: Int
+		/// False for actions that may show the template, as those of all presenters do for a layout.
+		var isCertain = true
+	}
+
+	/// The methods that run before the template is shown.
+	func methods(for path: String) -> [Method] {
+		let found = owners(of: path), isLoose = found.isShared || !isFoundByName(path)
+		var result: [Method] = [], done: [String: Int] = [:]
+		for owner in found.owners {
+			let views = views(of: owner.path)
+			for type in classes(in: owner.path) {
+				for (name, node) in methods(of: type) {
+					var isCertain = true
+					if let kind = Self.kind(ofMethod: name) {
+						let own = found.owners.contains { $0.action.map { Self.isMethod(name, of: $0) || Self.action(ofMethod: name).flatMap { views[$0] }?.contains($0.lowercased()) == true } == true }
+						if found.isShared || kind != "handle" && owner.action != nil && (found.isWhole || found.isRendered) && !own { isCertain = false }
+					}
+					guard isCertain || isLoose else { continue }
+					let key = "\(type.path):\(node)"
+					if let at = done[key] {
+						if isCertain { result[at].isCertain = true }
+					} else {
+						done[key] = result.count
+						result.append(Method(type: type, name: name, node: node, isCertain: isCertain))
+					}
+				}
+			}
+		}
+		return result
+	}
+
+	func methods(of type: Class) -> [(name: String, node: Int)] {
+		guard let tree = finder(type.path)?.tree, let body = tree.child(type.node, .classBody) else { return [] }
+		return tree.children(of: body, .method).compactMap { method in tree.child(method, .name).map { (tree.text(of: $0), method) } }
+	}
+
+	/// The templates that actions choose by `$this->setView('default')`, all in lowercase.
+	func views(of path: String) -> [String: Set<String>] {
+		if let known = shownViews[path] { return known }
+		var result: [String: Set<String>] = [:]
+		for type in classes(in: path) {
+			guard let source = navigation.read(type.path), PHPUsages.contains(source, Array("setView(".utf8)) || PHPUsages.contains(source, Array("changeAction(".utf8)), let finder = finder(type.path) else { continue }
+			for (name, node) in methods(of: type) {
+				guard let action = Self.action(ofMethod: name), let body = finder.tree.child(node, .block) else { continue }
+				for call in finder.nodes(below: body) where finder.tree.nodes[call].kind == .methodCall && finder.tree.children(of: call).first.map(finder.tree.text(of:)) == "$this" {
+					guard ["setView", "changeAction"].contains(finder.memberName(of: call)?.text), let view = finder.values(of: call).first.flatMap(finder.key) else { continue }
+					result[action, default: []].insert(view.lowercased())
+				}
+			}
+		}
+		shownViews[path] = result
+		return result
+	}
+
+	/// What a method does with the variables of `$this->template`.
+	func mentions(in method: Int, of path: String) -> [TemplateMention] {
+		let key = "\(path):\(method)"
+		if let known = named[key] { return known }
+		let result = finder(path)?.templateMentions(in: method) ?? []
+		named[key] = result
+		return result
+	}
+
+	/// The action a method belongs to, in lowercase. Nil for one that runs for all of them.
+	static func action(ofMethod name: String) -> String? {
+		kind(ofMethod: name).flatMap { $0 == "handle" ? nil : name.dropFirst($0.count).lowercased() }
 	}
 
 	/// What the templates that include this one give it by `{include 'file', name: $value}`, and what all of them do.
@@ -374,12 +448,12 @@ nonisolated extension PHPDefinition {
 	}
 
 	/// A value given to a template, nil for a name that makes no variable.
-	mutating func variable(_ name: String, at place: Int, _ value: Int, isElement: Bool = false, origin: String) -> LatteVariable? {
+	mutating func variable(_ name: String, at place: Int, _ value: Int, isElement: Bool = false, origin: String, isFixed: Bool = false) -> LatteVariable? {
 		guard !name.isEmpty, name.first?.isNumber == false, name.utf8.allSatisfy(PHPCompletion.isWord), name != "this" else { return nil }
 		var type = type(at: value)
 		if isElement { type = PHPType(element: type) }
 		let written = tree.text(of: value), text = String(written.prefix(200)) + (written.count > 200 ? " …" : "")
-		return LatteVariable(name: name, type: type, places: [.init(path: path, name: self.place(of: name, at: place), value: text, origin: origin)])
+		return LatteVariable(name: name, type: type, places: [.init(path: path, name: self.place(of: name, at: place), value: text, origin: origin, isFixed: isFixed)])
 	}
 
 	/// What a method gives to `$this->template`, `$this->getTemplate()` or a variable with one of them. With a `receiver` only to that variable.
@@ -388,12 +462,9 @@ nonisolated extension PHPDefinition {
 		let words = tree.tokens[Int(tree.nodes[body].firstToken)..<Int(tree.nodes[body].endToken)]
 		guard receiver != nil || words.contains(where: { $0.kind != .variable && !$0.isTrivia && ["template", "getTemplate", "createTemplate"].contains(tree.text(of: $0)) }) else { return [] }
 		let nodes = nodes(below: body)
-		var names = Set(receiver.map { [$0] } ?? []), result: [LatteVariable] = []
+		let names = receiver.map { [$0] } ?? templateNames(nodes)
+		var result: [LatteVariable] = []
 		func isTemplate(_ node: Int) -> Bool { receiver.map { tree.text(of: node) == $0 } ?? self.isTemplate(node, names) }
-		for node in nodes where receiver == nil && tree.nodes[node].kind == .assignment {
-			let parts = tree.children(of: node)
-			if parts.count == 2, tree.nodes[parts[0]].kind == .variable, isTemplate(parts[1]) { names.insert(tree.text(of: parts[0])) }
-		}
 		func add(_ name: String, at place: Int, _ value: Int, isElement: Bool = false) {
 			if let variable = variable(name, at: place, value, isElement: isElement, origin: origin) { result.append(variable) }
 		}
@@ -430,6 +501,16 @@ nonisolated extension PHPDefinition {
 			}
 		}
 		return result
+	}
+
+	/// The variables that hold the template.
+	func templateNames(_ nodes: [Int]) -> Set<String> {
+		var names: Set<String> = []
+		for node in nodes where tree.nodes[node].kind == .assignment {
+			let parts = tree.children(of: node)
+			if parts.count == 2, tree.nodes[parts[0]].kind == .variable, isTemplate(parts[1], names) { names.insert(tree.text(of: parts[0])) }
+		}
+		return names
 	}
 
 	func isTemplate(_ node: Int, _ names: Set<String>) -> Bool {

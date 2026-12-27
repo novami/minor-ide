@@ -15,6 +15,8 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 	var collapsed: Set<String> = [GitNode.unversioned]
 	var rebuilding = false
 	let listScroll = FilledScrollView()
+	/// The width of the longest row of the list.
+	var widestRow: CGFloat = 0
 	private let messageScroll = NSTextView.scrollableTextView()
 	/// The preview of the selected change, and what stands there without one.
 	var preview: CommitDiffView?
@@ -61,6 +63,10 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 	private var running: (title: String, token: CancelToken)?
 	var refreshing = false
 	private var refreshAgain = false
+	/// Files changed while the window was covered.
+	private var missedChanges = false
+	/// Longer where Git is slow, so that it does not run all the time.
+	private var pause: TimeInterval = 0.5
 	private var refreshPending = false
 	var pending: (() -> Void)?
 	/// The message written before Amend replaced it.
@@ -115,6 +121,7 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 		list.hasHorizontalScroller = true // long names scroll instead of wrapping
 		table.columnAutoresizingStyle = .noColumnAutoresizing
 		list.contentView.postsFrameChangedNotifications = true
+		NotificationCenter.default.addObserver(self, selector: #selector(windowUncovered(_:)), name: NSWindow.didChangeOcclusionStateNotification, object: nil)
 		NotificationCenter.default.addObserver(self, selector: #selector(listResized), name: NSView.frameDidChangeNotification,
 		                                       object: list.contentView)
 		list.autohidesScrollers = true
@@ -241,12 +248,20 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 	/// Reads the status once per burst of file events, and only while the panel is on screen
 	/// (it reads again when shown).
 	func filesChanged() {
-		guard view.window != nil, !refreshPending else { return }
+		guard let window = view.window, !refreshPending else { return }
+		// Nobody looks at a covered or minimized window.
+		guard window.occlusionState.contains(.visible) else { return missedChanges = true }
 		refreshPending = true
-		DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+		DispatchQueue.main.asyncAfter(deadline: .now() + pause) { [weak self] in
 			self?.refreshPending = false
 			self?.refresh()
 		}
+	}
+
+	@objc private func windowUncovered(_ note: Notification) {
+		guard missedChanges, let window = view.window, note.object as? NSWindow === window, window.occlusionState.contains(.visible) else { return }
+		missedChanges = false
+		filesChanged()
 	}
 
 	/// True when the repository `root` is the project folder or lies inside it (links followed).
@@ -269,14 +284,16 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 		refreshing = true
 		let folder = project.url
 		Task {
-			let git = await ToolsModel.shared.gitTool()
+			let git = await ToolsModel.shared.gitTool(), started = Date()
 			let result = await Task.detached(priority: .userInitiated) { () -> (URL, Result<GitStatus, GitFailure>, GitBranches)? in
 				// A repository around the project was never trusted (its config could name programs).
 				guard let git, let root = git.repositoryRoot(of: folder), Self.isInside(root, folder) else { return nil }
 				return (root, git.status(in: root), git.branches(in: root))
 			}.value
 			refreshing = false
+			pause = min(10, max(0.5, Date().timeIntervalSince(started) * 3))
 			if project.isTrusted {
+				let shown = state.changes
 				root = result?.0
 				isRepository = result != nil
 				hasGit = git != nil
@@ -289,7 +306,8 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 				case .failure(let failure): statusFailure = failure.message
 				case nil: break
 				}
-				reloadTree(selecting: selected)
+				// The preview is read again, as the text of a file may be another one.
+				if state.changes == shown { showPreview() } else { reloadTree(selecting: selected) }
 				updateBranchMenu()
 				update()
 			}

@@ -1,9 +1,9 @@
 import Foundation
 
-/// Renames a block, snippet, filter or file of a Latte template, or an action of a presenter, with the places that use it.
+/// Renames a variable, block, snippet, filter or file of a Latte template, or an action of a presenter, with the places that use it.
 /// `plan` checks a new name.
 nonisolated struct LatteRename: Sendable {
-	enum Kind: Equatable, Sendable { case block, snippet, filter, file, action }
+	enum Kind: Equatable, Sendable { case block, snippet, filter, file, action, variable }
 
 	struct Plan: Equatable, Sendable {
 		let name: String
@@ -55,6 +55,12 @@ nonisolated struct LatteRename: Sendable {
 	func plan(to newName: String) throws -> Plan {
 		var new = newName
 		if kind == .action { return try plan(action: new) }
+		if kind == .variable {
+			if new.hasPrefix("$") { new.removeFirst() }
+			guard PHPRename.isIdentifier(new) else { throw PHPRename.Refusal.invalidName }
+			if new != name, taken.contains(new) { throw PHPRename.Refusal.taken }
+			return Plan(name: new, edits: new == name ? [:] : places, moves: [:], kind: .variable)
+		}
 		guard kind == .file, let file else {
 			let word = kind == .filter ? new : new.replacing("-", with: "_")
 			guard PHPRename.isIdentifier(word), kind != .block || !LatteBlocks.reserved.contains(new) else { throw PHPRename.Refusal.invalidName }
@@ -190,6 +196,7 @@ nonisolated final class LatteRenaming {
 
 	/// Nil when the place names nothing of a template.
 	func prepare(at offset: Int, source: [UInt8], path: String) throws -> LatteRename? {
+		if let variable = try LatteVariables(at: offset, source: source, path: path, owners: owners)?.rename() { return variable }
 		if let action = try LatteActions(owners: owners, pages: pages).rename(at: offset, source: source, path: path) { return withFiles(action) }
 		if path.hasSuffix(".latte") {
 			if let site = content(of: path).sites.first(where: { $0.range.lowerBound <= offset && offset <= $0.range.upperBound }) { return rename(site) }

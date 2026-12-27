@@ -261,6 +261,11 @@ final class DockerPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, N
 		      let docker else { return }
 		measuring = Task { [weak self] in
 			while !Task.isCancelled {
+				// Nobody looks at a window that is covered or minimized.
+				if self?.view.window?.occlusionState.contains(.visible) == false {
+					try? await Task.sleep(for: Self.usagePause)
+					continue
+				}
 				let result = await Task.detached(priority: .utility) { docker.usage() }.value
 				guard !Task.isCancelled, let self, case .success(let usage) = result else { break }
 				self.usage = usage

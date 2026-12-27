@@ -62,7 +62,8 @@ enum BrowserTree {
 			widest = max(widest, indent + TreeRow.iconSize + spacing + ceil(text.size().width) + 24)
 		}
 		let column = outline.tableColumns[0]
-		let width = max(widest, scroll.contentSize.width)
+		let width = max(widest, scroll.steadyWidth)
+		guard column.width != width else { return }
 		column.minWidth = width
 		column.width = width
 	}

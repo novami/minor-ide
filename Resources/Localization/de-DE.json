@@ -1466,7 +1466,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Das Umbenennen eines Nette-Presenters ändert auch Links, Routen und den Ordner seiner Templates.\nBeim Verschieben eines Ordners ändern sich auch die PHP-Namespaces, wenn Composer Klassen nach Ordnern findet.\nDas Umbenennen einer Klassendatei im Baum benennt auch die Klasse und alle Verwendungen um.\nBeim Verschieben von TypeScript- und Vue-Dateien werden auch Importe mit @/ nach tsconfig.json angepasst.\nKlassennamen in Texten und Kommentaren werden beim Verschieben zum Ankreuzen angeboten.\nDie Gliederung zeigt auch die Deklarationen von TypeScript-, JavaScript-, Vue-, Latte- und CSS-Dateien.",
+		"notes": "Das Umbenennen einer Variablen in einem Latte-Template ändert auch den Presenter, der sie übergibt, und eingebundene Templates.\nAuch Variablen aus foreach und var lassen sich umbenennen, immer nur in ihrem Geltungsbereich.\nVerwendungen suchen zeigt eine Template-Variable in PHP und in allen Templates, die sie lesen.\nDas Git-Panel belastet bei immer eingeblendeten Rollbalken nicht mehr den Prozessor und belegt keine Gigabytes an Speicher.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",
