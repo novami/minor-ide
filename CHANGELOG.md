@@ -7,7 +7,7 @@ All notable changes are listed here.
 - Rename and Find Usages know variables of Latte templates, from the template and from PHP: `$this->template->product`, `$this->getTemplate()->{'product'}`, `setParameters()`, values of `renderToString()`, `name:` of `{include}` and every template that reads them. Variables that only some presenters give to a layout are offered to tick.
 - Variables made in a template, by `{foreach}`, `n:foreach`, `{var}`, `{capture}` or `{define}`, are renamed as far as they reach.
 - Fixed: with scroll bars that macOS always shows, the list of changes in the Git panel could show and hide them without end, which took a whole processor and gigabytes of memory until the application was closed.
-- Trees no longer measure all of their rows when only the panel changes its size, and the use of containers is not asked for while the window is covered.
+- Trees no longer measure all of their rows when only the panel changes its size, and the Git panel and the use of containers wait while the window is covered. Where Git is slow, the panel asks it less often while files change.
 - Fixed: a template chosen by `$this->setView('default')` also knows the variables of the action that chose it.
 
 ## 0.20.0 - 2026-12-27

@@ -37,7 +37,13 @@ nonisolated struct LatteScopes {
 		/// The end of the innermost tag or element around.
 		func scopeEnd(_ at: Int, besides tag: LatteTemplate.Tag? = nil) -> Int {
 			let around = pairs.filter { $0.tag != tag }.map(\.range) + elements.compactMap(\.1)
-			return around.filter { $0.lowerBound < at && at < $0.upperBound }.map(\.upperBound).min() ?? source.count
+			guard let inner = around.filter({ $0.lowerBound < at && at < $0.upperBound }).min(by: { $0.upperBound < $1.upperBound }) else { return source.count }
+			// Another branch does not have it.
+			let branch = template.tags.first { branch in
+				Self.branches.contains(branch.name) && (branch.name != "default" || branch.arguments.isEmpty) && branch.range.lowerBound > at && inner.contains(branch.range.lowerBound)
+					&& !pairs.contains { $0.range.lowerBound > inner.lowerBound && $0.range.contains(branch.range.lowerBound) }
+			}
+			return branch?.range.lowerBound ?? inner.upperBound
 		}
 		func inside(_ range: Range<Int>) -> [Range<Int>] { all.filter { range.contains($0.lowerBound) } }
 		for tag in template.tags where !tag.closing {
@@ -82,6 +88,8 @@ nonisolated struct LatteScopes {
 	// MARK: Text
 
 	private static let enclosing: Set<String> = ["foreach", "for", "while", "if", "ifset", "ifchanged", "block", "define", "snippet", "snippetArea"]
+
+	private static let branches: Set<String> = ["else", "elseif", "elseifset", "case", "default"]
 
 	private static func bare(_ name: String) -> String {
 		["inner-", "tag-"].first { name.hasPrefix($0) }.map { String(name.dropFirst($0.count)) } ?? name

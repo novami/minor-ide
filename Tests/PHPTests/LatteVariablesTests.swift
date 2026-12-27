@@ -111,6 +111,15 @@ final class LatteVariablesTests: XCTestCase {
 		XCTAssertThrowsError(try renamed("$form", in: "a.latte", files: ["a.latte": "{form x}{$form['a']}{/form}"]))
 	}
 
+	func testOtherBranchReadsWhatWasGiven() throws {
+		let files = [
+			"app/presenters/APresenter.php": "<?php class APresenter extends \\Nette\\Application\\UI\\Presenter { function renderShow() { $this->template->x = 1; } }",
+			"app/templates/A/show.latte": "{if $a}{var $x = 1}{if $x}{else}{$x}{/if}{else}{$x}{/if}",
+		]
+		XCTAssertEqual(try renamed("$x}{/if}{/if}", in: "app/templates/A/show.latte", files: files.merging(["app/templates/A/show.latte": "{if $a}{var $x = 1}{else}{if $b}{$x}{/if}{/if}"]) { $1 }).count, 2)
+		XCTAssertEqual(try renamed("x = 1", in: "app/presenters/APresenter.php", 0, files: files)["A/show.latte"], "{if $a}{var $new = 1}{if $new}{else}{$new}{/if}{else}{$new}{/if}")
+	}
+
 	func testRenderedFiles() throws {
 		let files = [
 			"app/Mailer.php": """
