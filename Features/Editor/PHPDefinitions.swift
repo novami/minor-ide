@@ -727,6 +727,8 @@ nonisolated private struct PHPQuery: Sendable {
 
 	func usages(at offset: Int, in rope: Rope, files: [String]) -> [NavigationTarget] {
 		var texts = PHPTexts(self, rope)
+		let owners = LatteOwners(navigation: navigation(texts, files: files)) { open[$0]?.allBytes }
+		if let variable = LatteVariables(at: offset, source: rope.allBytes, path: path, owners: owners)?.usages(), !variable.isEmpty { return targets(of: variable, &texts) }
 		let found = PHPUsages.find(at: offset, source: rope.allBytes, path: path, index: index, files: files) {
 			texts.stored($0)?.allBytes
 		}

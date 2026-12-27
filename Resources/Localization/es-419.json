@@ -1466,7 +1466,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Al cambiar el nombre de un presenter de Nette cambian también sus enlaces, rutas y la carpeta de sus plantillas.\nAl mover una carpeta cambian también los espacios de nombres de PHP si Composer busca las clases por carpetas.\nAl cambiar en el árbol el nombre del archivo de una clase cambian también la clase y todos sus usos.\nAl mover archivos de TypeScript y Vue se corrigen también las importaciones que empiezan por @/ según tsconfig.json.\nLos nombres de clases en textos y comentarios se ofrecen para marcarlos al moverlas.\nEl esquema muestra también las declaraciones de archivos TypeScript, JavaScript, Vue, Latte y CSS.",
+		"notes": "Al cambiar el nombre de una variable en una plantilla Latte cambian también el presenter que la entrega y las plantillas incluidas.\nTambién se puede cambiar el nombre de las variables de foreach y var, solo donde valen.\nBuscar usos muestra una variable de plantilla en PHP y en todas las plantillas que la leen.\nEl panel Git ya no ocupa todo un procesador ni gigabytes de memoria cuando las barras de desplazamiento se muestran siempre.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",

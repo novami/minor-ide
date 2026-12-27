@@ -1639,7 +1639,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "Renaming a Nette presenter also changes links to it, routes and the folder of its templates.\nMoving a folder changes PHP namespaces too, where Composer finds classes by their folders.\nRenaming the file of a class in the project tree renames the class and all of its uses.\nMoving TypeScript and Vue files also corrects imports that start with @/ by tsconfig.json.\nClass names in strings and comments are offered to tick when they move.\nOutline shows the declarations of TypeScript, JavaScript, Vue, Latte and CSS files too.",
+		"notes": "Renaming a variable in a Latte template also changes the presenter that gives it and included templates.\nVariables of foreach and var can be renamed too, only where they apply.\nFind Usages shows a template variable in PHP and in all templates that read it.\nThe Git panel no longer takes a whole processor and gigabytes of memory when scroll bars are always shown.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",

@@ -105,19 +105,59 @@ nonisolated struct LatteTemplate {
 	}
 
 	/// From each tag of the name to its closing one.
-	func ranges(of name: String, end: Int) -> [Range<Int>] {
-		var result: [Range<Int>] = []
+	func ranges(of name: String, end: Int) -> [Range<Int>] { pairs(end: end).filter { $0.tag.name == name }.map(\.range) }
+
+	/// The tags that need a closing one, from their start to its end. Those left open reach to `end`.
+	func pairs(end: Int) -> [(tag: Tag, range: Range<Int>)] {
+		var result: [(tag: Tag, range: Range<Int>)] = []
 		var open: [Tag] = []
 		for tag in tags where tag.closing || !tag.void && Self.paired.contains(tag.name) {
 			if !tag.closing {
 				open.append(tag)
 			} else if let last = open.last, tag.name.isEmpty || tag.name == last.name {
 				open.removeLast()
-				if last.name == name { result.append(last.range.lowerBound..<tag.range.upperBound) }
+				result.append((last, last.range.lowerBound..<tag.range.upperBound))
 			}
 		}
-		return result + open.filter { $0.name == name }.map { $0.range.lowerBound..<end }
+		return result + open.map { ($0, $0.range.lowerBound..<end) }
 	}
+
+	/// The HTML element that has the attribute, nil when its end is not found.
+	func element(of attribute: Attribute, in source: [UInt8]) -> Range<Int>? {
+		let less = UInt8(ascii: "<"), slash = UInt8(ascii: "/")
+		guard let start = source[..<attribute.value.lowerBound].lastIndex(of: less) else { return nil }
+		func isName(_ at: Int) -> Bool { at < source.count && (Self.isWord(source[at]) || source[at] == UInt8(ascii: "-") || source[at] == UInt8(ascii: ":")) }
+		var end = start + 1
+		while isName(end) { end += 1 }
+		let name = source[start + 1..<end].map { $0 | 0x20 }
+		guard !name.isEmpty else { return nil }
+		let skipped = Dictionary(tags.map { ($0.range.lowerBound, $0.range.upperBound) }) { first, _ in first }
+		var i = attribute.value.upperBound, depth = 0, quote: UInt8?
+		if i < source.count, "\"'".utf8.contains(source[i]) { i += 1 }
+		while i < source.count {
+			if let next = skipped[i] {
+				i = next
+				continue
+			}
+			if depth == 0 {
+				// Still in the opening tag.
+				if quote != nil { if source[i] == quote { quote = nil } } else if "\"'".utf8.contains(source[i]) { quote = source[i] } else if source[i] == UInt8(ascii: ">") {
+					if source[i - 1] == slash || Self.voidElements.contains(String(decoding: name, as: UTF8.self)) { return start..<i + 1 }
+					depth = 1
+				}
+			} else if source[i] == less {
+				let closes = i + 1 < source.count && source[i + 1] == slash, from = i + (closes ? 2 : 1), to = from + name.count
+				if to <= source.count, !isName(to), source[from..<to].elementsEqual(name, by: { $0 | 0x20 == $1 }) {
+					depth += closes ? -1 : 1
+					if depth == 0 { return start..<to }
+				}
+			}
+			i += 1
+		}
+		return nil
+	}
+
+	private static let voidElements: Set<String> = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]
 
 	/// Reads `n:name="…"` or `n:name=…` and returns where to continue.
 	private mutating func attribute(_ source: [UInt8], at start: Int) -> Int {

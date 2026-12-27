@@ -519,6 +519,18 @@ nonisolated struct LatteCode {
 		split(arguments).dropFirst().compactMap(labeled).filter { !$0.value.isEmpty }
 	}
 
+	/// The names in `{include 'file', name: $value}`, without quotes.
+	static func labels(in arguments: Range<Int>, of source: [UInt8]) -> [Range<Int>] {
+		guard source[arguments].contains(UInt8(ascii: ",")) else { return [] }
+		return LatteCode(arguments: source).parameters(in: arguments).map(\.name)
+	}
+
+	/// Only to read the arguments of tags.
+	private init(arguments source: [UInt8]) {
+		template = source
+		asked = nil
+	}
+
 	/// The type of a value written in a tag, empty when filters change it. `finder` has to read `source`.
 	func type(of value: Range<Int>, _ finder: inout PHPDefinition) -> PHPType {
 		guard withoutFilters(value) == value, let place = offset(of: value.lowerBound) else { return PHPType() }

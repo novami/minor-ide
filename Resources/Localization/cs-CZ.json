@@ -1546,7 +1546,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Přejmenování presenteru v Nette změní i odkazy na něj, routy a složku jeho šablon.\nPřesun složky v projektu změní i jmenné prostory PHP, pokud je Composer hledá podle složek.\nPřejmenování souboru třídy ve stromu přejmenuje i třídu a všechna její použití.\nPřesun souborů TypeScriptu a Vue opraví i importy začínající @/ podle tsconfig.json.\nNázvy tříd v textech a komentářích se při přesunu nabídnou k zaškrtnutí.\nOsnova ukazuje i deklarace v souborech TypeScript, JavaScript, Vue, Latte a CSS.",
+		"notes": "Přejmenování proměnné v šabloně Latte změní i presenter, který ji předává, a vložené šablony.\nPřejmenovat jde i proměnné z foreach a var, vždy jen tam, kde platí.\nNajít použití ukáže proměnnou šablony v PHP i ve všech šablonách, které ji čtou.\nPanel Git už při stále zobrazených posuvnících nezatěžuje procesor a nezabírá gigabajty paměti.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",

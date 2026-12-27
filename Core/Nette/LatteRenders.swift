@@ -167,7 +167,7 @@ nonisolated extension PHPDefinition {
 			switch parts.first.map(tree.text(of:))?.lowercased() {
 			case "compact":
 				for value in values {
-					guard let name = key(value), let variable = variable(name, at: value, value, origin: origin) else { continue }
+					guard let name = key(value), let variable = variable(name, at: value, value, origin: origin, isFixed: true) else { continue }
 					let token = Int(tree.nodes[value].firstToken)
 					moveTo(token)
 					result.append(LatteVariable(name: name, type: type(ofVariable: name, before: token), places: variable.places))
@@ -195,7 +195,7 @@ nonisolated extension PHPDefinition {
 			guard visited.insert(symbol.name.lowercased()).inserted else { continue }
 			for member in symbol.members where member.kind == .property && member.modifiers.isDisjoint(with: [.private, .protected, .static]) {
 				guard !result.contains(where: { $0.name == member.name }) else { continue }
-				let place = LatteVariable.Place(path: file, name: member.nameRange, value: "$" + member.name, origin: Self.short(symbol.name))
+				let place = LatteVariable.Place(path: file, name: member.nameRange, value: "$" + member.name, origin: Self.short(symbol.name), isFixed: true)
 				result.append(LatteVariable(name: member.name, type: member.type.withoutTemplates, places: [place]))
 			}
 			types += lookup(symbol.traits + symbol.extends)
@@ -215,13 +215,16 @@ nonisolated extension PHPDefinition {
 			case .arrayAccess where target.count == 2 && tree.text(of: target[0]) == name:
 				if let key = key(target[1]), let variable = variable(key, at: target[1], parts[1], origin: origin) { result.append(variable) }
 			case .propertyFetch where target.first.map(tree.text(of:)) == name:
-				if let member = memberName(of: parts[0]), let variable = variable(member.text, at: member.node, parts[1], origin: origin) { result.append(variable) }
+				if let member = memberName(of: parts[0]) {
+					let isDeclared = lookup(type(at: target[0]).classes).contains { $0.symbol.members.contains { $0.kind == .property && $0.name == member.text } }
+					if let variable = variable(member.text, at: member.node, parts[1], origin: origin, isFixed: isDeclared) { result.append(variable) }
+				}
 			default: break
 			}
 		}
 		// What the code reads from it is there too.
 		for node in nodes where tree.nodes[node].kind == .propertyFetch && tree.children(of: node).first.map(tree.text(of:)) == name {
-			guard let member = memberName(of: node), !result.contains(where: { $0.name == member.text }), let variable = variable(member.text, at: member.node, node, origin: origin) else { continue }
+			guard let member = memberName(of: node), !result.contains(where: { $0.name == member.text }), let variable = variable(member.text, at: member.node, node, origin: origin, isFixed: true) else { continue }
 			result.append(variable)
 		}
 		guard let list = tree.child(function, .parameterList), let called = tree.child(function, .name).map(tree.text(of:)),
