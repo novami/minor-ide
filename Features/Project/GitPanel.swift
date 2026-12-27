@@ -15,6 +15,8 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 	var collapsed: Set<String> = [GitNode.unversioned]
 	var rebuilding = false
 	let listScroll = FilledScrollView()
+	/// The width of the longest row of the list.
+	var widestRow: CGFloat = 0
 	private let messageScroll = NSTextView.scrollableTextView()
 	/// The preview of the selected change, and what stands there without one.
 	var preview: CommitDiffView?

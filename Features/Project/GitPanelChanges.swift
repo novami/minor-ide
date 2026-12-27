@@ -117,18 +117,20 @@ extension GitPanel: NSOutlineViewDataSource, NSOutlineViewDelegate, NSMenuDelega
 		showPreview()
 	}
 
-	@objc func listResized() { fitColumn() }
+	@objc func listResized() { fitColumn(measuring: false) }
 
 	/// The column as wide as the longest row, so a long name scrolls sideways.
-	private func fitColumn() {
+	func fitColumn(measuring: Bool = true) {
 		guard let column = table.tableColumns.first else { return }
-		var widest: CGFloat = 0
-		for row in 0..<table.numberOfRows {
-			guard let node = table.item(atRow: row) as? GitNode else { continue }
-			let indent = CGFloat(table.level(forItem: node) + 1) * table.indentationPerLevel
-			widest = max(widest, indent + 8 + 16 + 2 + MinorMetrics.iconSize + 4 + Self.label(node).size().width + 12)
+		if measuring {
+			widestRow = 0
+			for row in 0..<table.numberOfRows {
+				guard let node = table.item(atRow: row) as? GitNode else { continue }
+				let indent = CGFloat(table.level(forRow: row) + 1) * table.indentationPerLevel
+				widestRow = max(widestRow, ceil(indent + 8 + 16 + 2 + MinorMetrics.iconSize + 4 + Self.label(node).size().width + 12))
+			}
 		}
-		let width = max(widest, listScroll.contentSize.width)
+		let width = max(widestRow, listScroll.steadyWidth)
 		if column.width != width { column.width = width }
 	}
 
@@ -160,11 +162,13 @@ extension GitPanel: NSOutlineViewDataSource, NSOutlineViewDelegate, NSMenuDelega
 	func outlineViewItemDidCollapse(_ notification: Notification) {
 		guard !rebuilding, let node = notification.userInfo?["NSObject"] as? GitNode else { return }
 		collapsed.insert(node.path)
+		fitColumn()
 	}
 
 	func outlineViewItemDidExpand(_ notification: Notification) {
 		guard !rebuilding, let node = notification.userInfo?["NSObject"] as? GitNode else { return }
 		collapsed.remove(node.path)
+		fitColumn()
 	}
 
 	func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {

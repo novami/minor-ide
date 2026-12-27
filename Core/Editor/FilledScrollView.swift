@@ -14,3 +14,13 @@ open class FilledScrollView: NSScrollView {
 		vertical.frame.size.height = horizontal.frame.maxY - vertical.frame.minY
 	}
 }
+
+public extension NSScrollView {
+	/// The width for a column that fills the view, the same with and without the vertical scroller. A column as wide as `contentSize`
+	/// would bring the horizontal scroller in whenever the vertical one appears, and each could then show and hide the other without end.
+	var steadyWidth: CGFloat {
+		guard scrollerStyle == .legacy, hasVerticalScroller, autohidesScrollers else { return contentSize.width }
+		return NSScrollView.contentSize(forFrameSize: frame.size, horizontalScrollerClass: nil, verticalScrollerClass: NSScroller.self,
+		                                borderType: borderType, controlSize: verticalScroller?.controlSize ?? .regular, scrollerStyle: .legacy).width
+	}
+}
