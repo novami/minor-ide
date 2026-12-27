@@ -1,9 +1,9 @@
 import Foundation
 
-/// Renames a variable, block, snippet, filter or file of a Latte template, or an action of a presenter, with the places that use it.
+/// Renames a variable, field of a form, block, snippet, filter or file of a Latte template, or an action of a presenter, with the places that use it.
 /// `plan` checks a new name.
 nonisolated struct LatteRename: Sendable {
-	enum Kind: Equatable, Sendable { case block, snippet, filter, file, action, variable }
+	enum Kind: Equatable, Sendable { case block, snippet, filter, file, action, variable, field }
 
 	struct Plan: Equatable, Sendable {
 		let name: String
@@ -37,7 +37,7 @@ nonisolated struct LatteRename: Sendable {
 	var action = ""
 	/// Whether it is an action, a signal as `delete!` or a component as `{control grid}`.
 	var role = LatteNavigation.Role.action
-	/// Its methods, the one asked about first.
+	/// Its methods, the one asked about first. The properties that hold the value of a field.
 	var methods: [PHPRename] = []
 	/// The templates Nette finds by its name.
 	var templates: [String] = []
@@ -60,6 +60,13 @@ nonisolated struct LatteRename: Sendable {
 			guard PHPRename.isIdentifier(new) else { throw PHPRename.Refusal.invalidName }
 			if new != name, taken.contains(new) { throw PHPRename.Refusal.taken }
 			return Plan(name: new, edits: new == name ? [:] : places, moves: [:], kind: .variable)
+		}
+		if kind == .field {
+			// Nette takes no other characters.
+			guard PHPRename.isIdentifier(new), new.allSatisfy(\.isASCII) else { throw PHPRename.Refusal.invalidName }
+			if new != name, taken.contains(new) { throw PHPRename.Refusal.taken }
+			for property in methods { _ = try property.plan(to: new) }
+			return Plan(name: new, edits: new == name ? [:] : places, moves: [:], kind: .field)
 		}
 		guard kind == .file, let file else {
 			let word = kind == .filter ? new : new.replacing("-", with: "_")
@@ -116,7 +123,7 @@ nonisolated struct LatteRename: Sendable {
 	/// Leaves out what changes anyway, and puts what cannot change last.
 	mutating func arrangePossible() {
 		possible = possible.filter { place in places[place.path]?.contains { $0.overlaps(place.range) || $0 == place.range } != true }
-			.sorted { ($0.reason == .runTime ? 1 : 0, $0.path, $0.range.lowerBound) < ($1.reason == .runTime ? 1 : 0, $1.path, $1.range.lowerBound) }
+			.sorted { ($0.reason.isChangeable ? 0 : 1, $0.path, $0.range.lowerBound) < ($1.reason.isChangeable ? 0 : 1, $1.path, $1.range.lowerBound) }
 	}
 }
 
@@ -198,6 +205,7 @@ nonisolated final class LatteRenaming {
 	func prepare(at offset: Int, source: [UInt8], path: String) throws -> LatteRename? {
 		if let variable = try LatteVariables(at: offset, source: source, path: path, owners: owners)?.rename() { return variable }
 		if let action = try LatteActions(owners: owners, pages: pages).rename(at: offset, source: source, path: path) { return withFiles(action) }
+		if let field = try LatteFields(at: offset, source: source, path: path, owners: owners, pages: pages)?.rename() { return field }
 		if path.hasSuffix(".latte") {
 			if let site = content(of: path).sites.first(where: { $0.range.lowerBound <= offset && offset <= $0.range.upperBound }) { return rename(site) }
 			if let tag = owners.template(path)?.template.tags.first(where: { $0.range.contains(offset) }),

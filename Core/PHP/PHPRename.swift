@@ -15,6 +15,11 @@ nonisolated public struct PossiblePlace: Equatable, Sendable {
 		case snippet, form
 		/// Made when the code runs, so there is nothing to change.
 		case runTime
+		/// All values of a form at once, as they go to a table with a column of the name.
+		case values
+
+		/// The other places are only shown.
+		var isChangeable: Bool { self != .runTime && self != .values }
 	}
 
 	public let path: String

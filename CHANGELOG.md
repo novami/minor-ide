@@ -4,6 +4,9 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Rename and Find Usages know the fields of forms, from the template and from PHP: `addText('email')`, `{input email}`, `n:name`, `$form['email']`, `setDefaults()`, `$values->email` in handlers of `onSuccess` and the others, `getValues()`, and the property of a class that Nette fills with the values. Renaming that property changes the form too. IDs as `frm-signInForm-email` and `[name=email]` in scripts and styles are offered to tick, and places that pass all values at once, as to a database, are shown.
+- Find Usages, renaming and other searches for a name go through files faster.
+
 ## 0.21.0 - 2026-12-27
 
 - Rename and Find Usages know variables of Latte templates, from the template and from PHP: `$this->template->product`, `$this->getTemplate()->{'product'}`, `setParameters()`, values of `renderToString()`, `name:` of `{include}` and every template that reads them. Variables that only some presenters give to a layout are offered to tick.

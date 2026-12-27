@@ -732,7 +732,10 @@ nonisolated private struct PHPQuery: Sendable {
 		let found = PHPUsages.find(at: offset, source: rope.allBytes, path: path, index: index, files: files) {
 			texts.stored($0)?.allBytes
 		}
-		return targets(of: found, &texts)
+		// A property may hold the value of a field.
+		let fields = LatteFields(at: offset, source: rope.allBytes, path: path, owners: owners)?.usages() ?? []
+		let more = fields.filter { field in !found.contains { $0.path == field.path && $0.range.overlaps(field.range) } }
+		return targets(of: more.isEmpty ? found : (found + more).sorted { ($0.path, $0.range.lowerBound) < ($1.path, $1.range.lowerBound) }, &texts)
 	}
 
 	func targets(of usages: [PHPUsages.Usage], _ texts: inout PHPTexts) -> [NavigationTarget] {
@@ -956,7 +959,7 @@ nonisolated private struct PHPQuery: Sendable {
 	private func possible(_ places: [PossiblePlace], _ texts: [String: Rope], _ new: (String, PossiblePlace.Reason) -> String) -> [WorkspaceEdit.Possible] {
 		possible(places.map { place in
 			let old = texts[place.path].map { $0.string(in: Int(place.range.lowerBound)..<Int(place.range.upperBound)) } ?? ""
-			return PossibleChange(place: place, text: place.reason == .runTime ? nil : new(old, place.reason))
+			return PossibleChange(place: place, text: !place.reason.isChangeable ? nil : new(old, place.reason))
 		}, texts)
 	}
 
@@ -973,6 +976,7 @@ nonisolated private struct PHPQuery: Sendable {
 			case .snippet: Strings.codeActions.possibleSnippet
 			case .form: Strings.codeActions.possibleForm
 			case .runTime: Strings.codeActions.possibleRunTime
+			case .values: Strings.codeActions.possibleValues
 			}
 			return .init(url: url(of: place.path), edit: TextEdit(range: text.lspRange(range, encoding: .utf16), newText: change.text ?? old),
 			             expected: old, note: note, isChangeable: change.text != nil)

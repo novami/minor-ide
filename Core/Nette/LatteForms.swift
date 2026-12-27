@@ -21,7 +21,7 @@ nonisolated struct LatteForm {
 /// The forms and components named in templates: `{form name}`, `{input name}`, `{control name}` and `n:name`.
 nonisolated struct LatteForms {
 	/// A name of a form, field or component in a template.
-	private struct Reference {
+	struct Reference {
 		enum Kind { case form, control, field, container }
 
 		let kind: Kind
@@ -30,7 +30,7 @@ nonisolated struct LatteForms {
 	}
 
 	/// A part of the template inside of a form or container. The name is nil when it is not written out.
-	private struct Scope {
+	struct Scope {
 		let name: String?
 		let isForm: Bool
 		let range: Range<Int>
@@ -137,7 +137,7 @@ nonisolated struct LatteForms {
 		return !name.isEmpty && name.utf8.allSatisfy(PHPCompletion.isWord) ? name : nil
 	}
 
-	private static func references(in template: LatteTemplate, _ source: [UInt8]) -> [Reference] {
+	static func references(in template: LatteTemplate, _ source: [UInt8]) -> [Reference] {
 		var result: [Reference] = []
 		func add(_ kind: Reference.Kind, _ range: Range<Int>) {
 			guard let word = LatteNavigation.words(source[range]).first, let name = name(word.text) else { return }
@@ -164,7 +164,7 @@ nonisolated struct LatteForms {
 		return (String(decoding: source[(start + 1)..<offset].prefix { PHPCompletion.isWord($0) }, as: UTF8.self).lowercased(), start)
 	}
 
-	private static func scopes(of template: LatteTemplate, _ source: [UInt8]) -> [Scope] {
+	static func scopes(of template: LatteTemplate, _ source: [UInt8]) -> [Scope] {
 		var result: [Scope] = [], open: [LatteTemplate.Tag] = []
 		func add(_ tag: LatteTemplate.Tag, _ end: Int) {
 			let written = LatteNavigation.words(source[tag.arguments]).first.flatMap { name($0.text) }
@@ -190,9 +190,9 @@ nonisolated struct LatteForms {
 		return result
 	}
 
-	private typealias Place = (isInForm: Bool, form: String?, isInContainer: Bool, container: String?)
+	typealias Place = (isInForm: Bool, form: String?, isInContainer: Bool, container: String?)
 
-	private static func place(_ offset: Int, in scopes: [Scope]) -> Place {
+	static func place(_ offset: Int, in scopes: [Scope]) -> Place {
 		let around = scopes.filter { $0.range.contains(offset) }.sorted { $0.range.lowerBound < $1.range.lowerBound }
 		let form = around.last(where: \.isForm)
 		let container = around.first { !$0.isForm && $0.range.lowerBound >= form?.range.lowerBound ?? 0 }
@@ -245,18 +245,24 @@ nonisolated struct LatteForms {
 
 	/// The form around the place. In a part of other templates those around its tags, or all of the presenter.
 	private func forms(at place: Place, path: String, found: LatteOwners.Found) -> [LatteForm] {
-		if place.isInForm { return place.form.flatMap { form($0, found.owners) }.map { [$0] } ?? [] }
+		names(at: place, path: path, found: found).names.compactMap { form($0, found.owners) }
+	}
+
+	/// The names of the forms around the place. Only guessed when nothing says which of the presenter it is.
+	func names(at place: Place, path: String, found: LatteOwners.Found) -> (names: [String], isGuess: Bool) {
+		if place.isInForm { return (place.form.map { [$0] } ?? [], false) }
 		var names: [String] = []
 		for includer in owners.includers(of: path) {
 			guard let (source, template) = owners.template(includer.path) else { continue }
 			if let name = Self.place(includer.offset, in: Self.scopes(of: template, source)).form, !names.contains(name) { names.append(name) }
 		}
-		if names.isEmpty {
+		let isGuess = names.isEmpty
+		if isGuess {
 			names = found.owners.flatMap { owners.classes(in: $0.path) }.flatMap(\.symbol.members)
 				.filter { $0.kind == .method && $0.name.hasPrefix("createComponent") && $0.type.classes.contains { $0.hasSuffix("Form") } }
 				.map { String($0.name.dropFirst("createComponent".count)) }
 		}
-		return PHPType.unique(names).compactMap { form($0, found.owners) }
+		return (PHPType.unique(names), isGuess)
 	}
 
 	/// Several presenters may make a form of the name, each its own.
@@ -314,9 +320,31 @@ nonisolated struct LatteForms {
 	}
 }
 
-/// Reads the fields from the methods that build a form.
-nonisolated private struct LatteFormReader {
-	private enum Role: Equatable { case form, container(String), control, other }
+/// What the code does with the fields of a form besides making them.
+nonisolated struct LatteFieldUses {
+	struct Mention {
+		let name: String
+		let container: String?
+		let place: LatteNavigation.Target
+		var isSure = true
+	}
+
+	/// The form as in `$this['signInForm']`.
+	let component: String
+	/// The presenter or control that has the form, with its parents.
+	let classes: [LatteOwners.Class]
+	var mentions: [Mention] = []
+	/// Where all values go somewhere at once, as to a table with columns of the same names.
+	var whole: [LatteNavigation.Target] = []
+	/// Where the name of a field is made when the code runs.
+	var unnamed: [LatteNavigation.Target] = []
+	/// The classes that Nette fills with the values.
+	var mapped: Set<String> = []
+}
+
+/// Reads the fields from the methods that build a form. With `uses` also what is done with them.
+nonisolated struct LatteFormReader {
+	private enum Role: Equatable { case form, container(String), control, values(String?), mapped, other }
 
 	/// `add…` methods that make no field.
 	private static let others: Set<String> = [
@@ -334,27 +362,55 @@ nonisolated private struct LatteFormReader {
 	private(set) var fields: [LatteForm.Field] = []
 	private(set) var texts: [String: [LatteNavigation.Target]] = [:]
 	private(set) var isComplete = true
+	private(set) var uses: LatteFieldUses?
+	/// Reading code that does not make the form. Only what is given to it or named as `$this['name']` counts, which needs no types.
+	private var isApart = false
+	/// Values whose use is known.
+	private var handled: Set<LatteNavigation.Target> = []
+	private var nodes: [Int] = []
 
-	init(owners: LatteOwners, left: Int) {
+	init(owners: LatteOwners, left: Int, uses: LatteFieldUses? = nil) {
 		self.owners = owners
 		self.left = left
+		self.uses = uses
 	}
 
-	mutating func read(_ method: PHPSymbol, in path: String) {
+	mutating func read(_ method: PHPSymbol, in path: String) { read(method, in: path) { _, _ in [:] } }
+
+	/// The other methods of the presenter or control.
+	mutating func readApart() {
+		guard let uses else { return }
+		isApart = true
+		for type in uses.classes {
+			guard let source = owners.navigation.read(type.path), PHPUsages.contains(source, Array(uses.component.utf8)) else { continue }
+			let quoted = ["'", "\""].map { Array(($0 + uses.component + $0).utf8) }
+			for method in type.symbol.members where method.kind == .method {
+				let range = Int(method.range.lowerBound)..<min(Int(method.range.upperBound), source.count), body = Array(source[range])
+				if quoted.contains(where: { PHPUsages.contains(body, $0) }) { read(method, in: type.path) }
+			}
+		}
+	}
+
+	/// `given` tells what is in the parameters.
+	private mutating func read(_ method: PHPSymbol, in path: String, _ given: (inout PHPDefinition, [Int]) -> [String: Role]) {
 		guard seen.insert("\(path):\(method.nameRange.lowerBound)").inserted else { return }
 		left -= 1
 		guard left > 0, var finder = owners.finder(path), let node = finder.node(named: method.nameRange.lowerBound),
 		      let body = finder.tree.child(node, .block) else { return isComplete = false }
-		let tree = finder.tree, nodes = finder.nodes(below: body)
+		let tree = finder.tree, nodes = finder.nodes(below: body), outer = self.nodes
+		self.nodes = nodes
+		defer { self.nodes = outer }
 		var roles: [String: Role] = [:]
 		for parameter in finder.nodes(below: node) where tree.nodes[parameter].kind == .parameter {
 			guard let name = tree.child(parameter, .variable).map(tree.text(of:)) else { continue }
 			finder.moveTo(Int(tree.nodes[parameter].firstToken))
 			let type = tree.writtenType(of: parameter).resolved(in: finder.scope, owner: nil)
-			roles[name] = type.isEmpty ? nil : isForm(type, &finder) ? .form : .other
+			roles[name] = type.isEmpty ? nil : !isApart && isForm(type, &finder) ? .form : .other
 		}
+		if uses != nil { roles.merge(given(&finder, Self.parameters(of: node, tree))) { $1 } }
 		let closures = nodes.filter { [.closure, .arrowFunction].contains(tree.nodes[$0].kind) }.map { tree.nodes[$0].firstToken..<tree.nodes[$0].endToken }
 		for node in nodes {
+			if uses != nil { note(node, &roles, &finder) }
 			switch tree.nodes[node].kind {
 			case .returnStatement where !closures.contains { $0.contains(tree.nodes[node].firstToken) }:
 				// One made by code that is not known.
@@ -396,7 +452,7 @@ nonisolated private struct LatteFormReader {
 		if tree.nodes[node].kind == .methodCall, let object = tree.children(of: node).first {
 			receiver = role(of: object, roles, &finder)
 			let name = finder.memberName(of: node)?.text ?? "", lowered = name.lowercased()
-			if lowered.hasPrefix("add"), !Self.others.contains(lowered), receiver == .form || receiver.map(isContainer) == true || receiver == nil && Self.known.contains(lowered) {
+			if lowered.hasPrefix("add"), !(isApart && receiver == nil), !Self.others.contains(lowered), receiver == .form || receiver.map(isContainer) == true || receiver == nil && Self.known.contains(lowered) {
 				var container: String?
 				if case .container(let name) = receiver { container = name }
 				let first = lowered == "addcomponent" ? values.dropFirst().first : values.first
@@ -404,10 +460,15 @@ nonisolated private struct LatteFormReader {
 					add(field, String(name.dropFirst(3)), container, at: first, &finder)
 				} else if container == nil {
 					isComplete = false
+					if let first {
+						let place = target(first, finder)
+						uses?.unnamed.append(place)
+					}
 				}
 				return
 			}
 		}
+		if uses != nil { follow(node, values, roles, &finder) }
 		// Others may add to a form they get or give.
 		let passes = values.contains { value in
 			guard tree.nodes[value].kind == .variable, let role = roles[tree.text(of: value)] else { return false }
@@ -415,7 +476,7 @@ nonisolated private struct LatteFormReader {
 		}
 		if receiver == .form || receiver.map(isContainer) == true, !passes { return }
 		if !passes {
-			guard receiver != .control, isForm(finder.type(at: node), &finder) else { return }
+			guard receiver != .control, !isApart, isForm(finder.type(at: node), &finder) else { return }
 		}
 		if tree.nodes[node].kind == .newExpression {
 			let classes = finder.type(at: node).classes
@@ -441,6 +502,7 @@ nonisolated private struct LatteFormReader {
 	private func role(of node: Int, _ roles: [String: Role], _ finder: inout PHPDefinition, depth: Int = 0) -> Role? {
 		guard depth < 40 else { return nil }
 		let tree = finder.tree, children = tree.children(of: node)
+		if let uses, let found = usedRole(of: node, uses, roles, &finder, depth: depth) { return found }
 		func inner(_ node: Int?) -> Role? { node.flatMap { role(of: $0, roles, &finder, depth: depth + 1) } }
 		switch tree.nodes[node].kind {
 		case .variable where tree.text(of: node) != "$this": return roles[tree.text(of: node)]
@@ -463,6 +525,7 @@ nonisolated private struct LatteFormReader {
 			}
 		default: break
 		}
+		if isApart { return .other }
 		let type = finder.type(at: node)
 		return type.classes.isEmpty ? nil : isForm(type, &finder) ? .form : .other
 	}
@@ -475,5 +538,253 @@ nonisolated private struct LatteFormReader {
 			names += finder.lookup([name]).flatMap(\.symbol.extends).map { $0.lowercased() }
 		}
 		return false
+	}
+	// MARK: Uses
+
+	private static func parameters(of function: Int, _ tree: PHPSyntaxTree) -> [Int] {
+		tree.child(function, .parameterList).map { tree.children(of: $0).filter { tree.nodes[$0].kind == .parameter } } ?? []
+	}
+
+	private static func container(of role: Role) -> String?? {
+		switch role {
+		case .form: .some(nil)
+		case .container(let name): .some(name)
+		default: nil
+		}
+	}
+
+	private static func isValues(_ role: Role?) -> Bool {
+		switch role {
+		case .values, .mapped: true
+		default: false
+		}
+	}
+
+	/// Without parentheses and casts.
+	private static func bare(_ node: Int, _ tree: PHPSyntaxTree) -> Int {
+		var node = node
+		while [.parenthesized, .cast].contains(tree.nodes[node].kind), let inner = tree.children(of: node).last { node = inner }
+		return node
+	}
+
+	private func target(_ node: Int, _ finder: PHPDefinition) -> LatteNavigation.Target {
+		let tree = finder.tree, token = tree.nodes[node]
+		return .init(finder.path, Int(tree.tokens[Int(token.firstToken)].start)..<Int(tree.tokens[Int(token.endToken) - 1].end))
+	}
+
+	/// The form as a component, and the values it gives.
+	private func usedRole(of node: Int, _ uses: LatteFieldUses, _ roles: [String: Role], _ finder: inout PHPDefinition, depth: Int) -> Role? {
+		let tree = finder.tree, children = tree.children(of: node)
+		guard let object = children.first else { return nil }
+		func isComponent(_ name: Int?) -> Role { name.flatMap(finder.key) == uses.component ? .form : .other }
+		switch tree.nodes[node].kind {
+		case .cast: return children.last.flatMap { role(of: $0, roles, &finder, depth: depth + 1) }.flatMap { Self.isValues($0) ? $0 : nil }
+		case .arrayAccess:
+			if tree.text(of: object) == "$this" { return isComponent(children.dropFirst().first) }
+			guard case .values(let container) = role(of: object, roles, &finder, depth: depth + 1) else { return nil }
+			return .values(container ?? children.dropFirst().first.flatMap(finder.key) ?? "")
+		case .propertyFetch:
+			guard let name = finder.memberName(of: node)?.text else { return nil }
+			let role = role(of: object, roles, &finder, depth: depth + 1)
+			if case .values(let container) = role { return .values(container ?? name) }
+			return name == "values" ? role.flatMap(Self.container).map { .values($0) } : nil
+		case .methodCall:
+			let name = finder.memberName(of: node)?.text.lowercased() ?? ""
+			if tree.text(of: object) == "$this" { return name == "getcomponent" ? isComponent(finder.values(of: node).first) : nil }
+			guard ["getvalues", "getunsafevalues", "getuntrustedvalues"].contains(name), let role = role(of: object, roles, &finder, depth: depth + 1), let container = Self.container(of: role) else { return nil }
+			return finder.values(of: node).first.map { className($0, &finder).isEmpty } == false ? .mapped : .values(container)
+		default: return nil
+		}
+	}
+
+	/// `Foo` of `Foo::class`, without those that take any name.
+	private func className(_ node: Int, _ finder: inout PHPDefinition) -> [String] {
+		let parts = finder.tree.children(of: node)
+		guard finder.tree.nodes[node].kind == .classConstFetch, parts.count > 1, finder.tree.text(of: parts[1]).lowercased() == "class" else { return [] }
+		finder.moveTo(Int(finder.tree.nodes[node].firstToken))
+		return own(PHPType(classes: [finder.tree.text(of: parts[0])]).resolved(in: finder.scope, owner: nil), &finder)
+	}
+
+	private func own(_ type: PHPType, _ finder: inout PHPDefinition) -> [String] {
+		finder.lookup(type.classes).map(\.symbol.name).filter { !["stdclass", "nette\\utils\\arrayhash"].contains($0.lowercased()) }
+	}
+
+	/// What Nette gives to `onSuccess` and the others: the form or button and the values, or only the values when the type says so.
+	private mutating func handlerRoles(_ parameters: [Int], _ finder: inout PHPDefinition) -> [String: Role] {
+		let tree = finder.tree
+		var result: [String: Role] = [:]
+		for (at, parameter) in parameters.prefix(2).enumerated() {
+			guard let name = tree.child(parameter, .variable).map(tree.text(of:)) else { continue }
+			finder.moveTo(Int(tree.nodes[parameter].firstToken))
+			let type = tree.writtenType(of: parameter).resolved(in: finder.scope, owner: nil), classes = own(type, &finder)
+			if at == 0 {
+				if type.isEmpty || isForm(type, &finder) {
+					result[name] = .form
+					continue
+				}
+				if type.classes.contains(where: { $0.lowercased().hasPrefix("nette\\forms\\") }) {
+					result[name] = .control
+					continue
+				}
+			}
+			uses?.mapped.formUnion(classes)
+			result[name] = classes.isEmpty ? .values(nil) : .mapped
+		}
+		return result
+	}
+
+	/// Whether the expression starts with something of the form, which is told without its type.
+	private func isKnown(_ node: Int, _ roles: [String: Role], _ finder: PHPDefinition) -> Bool {
+		let tree = finder.tree
+		var node = Self.bare(node, tree), last = node
+		while [.propertyFetch, .arrayAccess, .methodCall].contains(tree.nodes[node].kind), let object = tree.children(of: node).first { (last, node) = (node, Self.bare(object, tree)) }
+		guard tree.nodes[node].kind == .variable else { return false }
+		let text = tree.text(of: node)
+		if text == "$this" { return tree.nodes[last].kind == .arrayAccess || finder.memberName(of: last)?.text == "getComponent" }
+		return roles[text].map { $0 != .other } == true
+	}
+
+	private mutating func note(_ node: Int, _ roles: inout [String: Role], _ finder: inout PHPDefinition) {
+		let tree = finder.tree, parts = tree.children(of: node)
+		switch tree.nodes[node].kind {
+		case .parameter, .closureUse:
+			for part in parts where tree.nodes[part].kind == .variable { handled.insert(target(part, finder)) }
+		case .propertyFetch, .arrayAccess:
+			guard let object = parts.first, isKnown(object, roles, finder), let role = role(of: object, roles, &finder) else { break }
+			if Self.isValues(role) { handled.insert(target(Self.bare(object, tree), finder)) }
+			let isFetch = tree.nodes[node].kind == .propertyFetch
+			guard let (text, place) = isFetch ? finder.memberName(of: node).map({ ($0.text, $0.node) }) : parts.dropFirst().first.flatMap({ part in finder.key(part).map { ($0, part) } }) else { break }
+			if case .values(let container) = role {
+				mention(text, container, place, finder)
+			} else if !isFetch, let container = Self.container(of: role) {
+				mention(text, container, place, finder)
+			}
+		case .assignment where parts.count == 2:
+			if tree.nodes[parts[0]].kind == .variable { handled.formUnion(parts.map { target(Self.bare($0, tree), finder) }) }
+			if [.arrayLiteral, .listExpression].contains(tree.nodes[parts[0]].kind), case .values(let container) = role(of: parts[1], roles, &finder) {
+				handled.insert(target(Self.bare(parts[1], tree), finder))
+				for (key, _) in Self.elements(of: parts[0], tree) { if let key, let text = finder.key(key) { mention(text, container, key, finder) } }
+			}
+			if tree.nodes[parts[0]].kind == .arrayAccess { handler(parts[0], parts[1], &roles, &finder) }
+		case .methodCall:
+			guard let object = parts.first, isKnown(object, roles, finder), let method = finder.memberName(of: node), let role = role(of: object, roles, &finder), let container = Self.container(of: role), let value = finder.values(of: node).first else { break }
+			switch method.text.lowercased() {
+			case "getcomponent": if let text = finder.key(value) { mention(text, container, value, finder) }
+			case "setmappedtype", "getvalues", "getunsafevalues", "getuntrustedvalues":
+				let classes = className(value, &finder)
+				uses?.mapped.formUnion(classes)
+			case "setdefaults", "setvalues":
+				if !defaults(value, container, roles, &finder) { addWhole(method.node, finder) }
+			default: break
+			}
+		case .variable:
+			let place = target(node, finder)
+			if Self.isValues(roles[tree.text(of: node)]), !handled.contains(place) { uses?.whole.append(place) }
+		default: break
+		}
+	}
+
+	private mutating func mention(_ name: String, _ container: String?, _ node: Int, _ finder: PHPDefinition, isSure: Bool = true) {
+		let place = finder.place(of: name, at: node)
+		uses?.mentions.append(.init(name: name, container: container, place: .init(finder.path, Int(place.lowerBound)..<Int(place.upperBound)), isSure: isSure))
+	}
+
+	private mutating func addWhole(_ node: Int, _ finder: PHPDefinition) {
+		let place = target(node, finder)
+		uses?.whole.append(place)
+	}
+
+	private static func elements(of array: Int, _ tree: PHPSyntaxTree) -> [(key: Int?, value: Int)] {
+		tree.children(of: array).compactMap { element in
+			let parts = tree.nodes[element].kind == .arrayElement ? tree.children(of: element) : [element]
+			return parts.last.map { (parts.count > 1 ? parts[0] : nil, $0) }
+		}
+	}
+
+	/// What `setDefaults()` gets, false when its names are not written there.
+	private mutating func defaults(_ value: Int, _ container: String?, _ roles: [String: Role], _ finder: inout PHPDefinition, isSure: Bool = true) -> Bool {
+		let tree = finder.tree
+		if tree.nodes[value].kind == .arrayLiteral {
+			for (key, inner) in Self.elements(of: value, tree) {
+				guard let key, let text = finder.key(key) else { continue }
+				mention(text, container, key, finder, isSure: isSure)
+				if container == nil, tree.nodes[inner].kind == .arrayLiteral { _ = defaults(inner, text, roles, &finder, isSure: isSure) }
+			}
+			return true
+		}
+		guard tree.nodes[value].kind == .variable else { return false }
+		let variable = tree.text(of: value)
+		// The variable itself is shown when it is not known.
+		handled.insert(target(value, finder))
+		var isWritten = Self.isValues(roles[variable])
+		for node in nodes where tree.nodes[node].kind == .assignment {
+			let parts = tree.children(of: node)
+			guard parts.count == 2 else { continue }
+			if tree.text(of: parts[0]) == variable, tree.nodes[parts[1]].kind == .arrayLiteral {
+				isWritten = true
+				_ = defaults(parts[1], container, roles, &finder, isSure: false)
+			} else if tree.nodes[parts[0]].kind == .arrayAccess {
+				let access = tree.children(of: parts[0])
+				if access.count > 1, tree.text(of: access[0]) == variable, let text = finder.key(access[1]) { mention(text, container, access[1], finder, isSure: false) }
+			}
+		}
+		if !isWritten { addWhole(value, finder) }
+		return true
+	}
+
+	/// `$form->onSuccess[] = [$this, 'saved']`
+	private mutating func handler(_ access: Int, _ value: Int, _ roles: inout [String: Role], _ finder: inout PHPDefinition) {
+		let tree = finder.tree
+		guard let event = tree.children(of: access).first, tree.nodes[event].kind == .propertyFetch, let name = finder.memberName(of: event)?.text,
+		      ["onSuccess", "onValidate", "onSubmit", "onError", "onClick", "onInvalidClick"].contains(name), let object = tree.children(of: event).first,
+		      let role = role(of: object, roles, &finder), role == .control || Self.container(of: role) != nil else { return }
+		if [.closure, .arrowFunction].contains(tree.nodes[value].kind) {
+			roles.merge(handlerRoles(Self.parameters(of: value, tree), &finder)) { $1 }
+			return
+		}
+		var method: String?
+		if tree.nodes[value].kind == .arrayLiteral {
+			let parts = Self.elements(of: value, tree)
+			if parts.count == 2, tree.text(of: parts[0].value) == "$this" { method = finder.key(parts[1].value) }
+		} else if [.methodCall, .propertyFetch].contains(tree.nodes[value].kind), tree.children(of: value).first.map(tree.text(of:)) == "$this" {
+			method = finder.memberName(of: value)?.text
+		}
+		guard let method, let found = self.method(method, finder.path) else { return }
+		readFromForm(found, isApart: true) { reader, finder, parameters in reader.handlerRoles(parameters, &finder) }
+	}
+
+	private func method(_ name: String, _ path: String) -> (symbol: PHPSymbol, path: String)? {
+		// A factory has methods of its own.
+		let own = uses?.classes ?? []
+		for type in own.contains(where: { $0.path == path }) ? own : owners.classes(in: path) {
+			if let symbol = type.symbol.members.first(where: { $0.kind == .method && $0.name.lowercased() == name.lowercased() }) { return (symbol, type.path) }
+		}
+		return nil
+	}
+
+	/// A method that the form or its values come to, wherever it was found.
+	private mutating func readFromForm(_ method: (symbol: PHPSymbol, path: String), isApart: Bool, _ given: (inout Self, inout PHPDefinition, [Int]) -> [String: Role]) {
+		guard var finder = owners.finder(method.path), let node = finder.node(named: method.symbol.nameRange.lowerBound) else { return }
+		let roles = given(&self, &finder, Self.parameters(of: node, finder.tree)), wasApart = self.isApart
+		self.isApart = isApart
+		read(method.symbol, in: method.path) { _, _ in roles }
+		self.isApart = wasApart
+	}
+
+	/// The values given to other methods of the class.
+	private mutating func follow(_ node: Int, _ values: [Int], _ roles: [String: Role], _ finder: inout PHPDefinition) {
+		let tree = finder.tree
+		guard [.methodCall, .staticCall].contains(tree.nodes[node].kind), let object = tree.children(of: node).first, ["$this", "self", "static", "parent"].contains(tree.text(of: object)),
+		      let name = finder.memberName(of: node)?.text, let method = method(name, finder.path) else { return }
+		let given = values.map { isKnown($0, roles, finder) ? role(of: $0, roles, &finder) : nil }
+		guard given.contains(where: { $0 == .form || Self.isValues($0) }) else { return }
+		for (value, role) in zip(values, given) where Self.isValues(role) { handled.insert(target(Self.bare(value, tree), finder)) }
+		readFromForm(method, isApart: isApart) { _, finder, parameters in
+			var result: [String: Role] = [:]
+			for (parameter, role) in zip(parameters, given) where role == .form || Self.isValues(role) {
+				if let name = finder.tree.child(parameter, .variable).map(finder.tree.text(of:)) { result[name] = role }
+			}
+			return result
+		}
 	}
 }

@@ -67,6 +67,7 @@ nonisolated final class LatteOwners {
 	private var inherited: [String: [Class]] = [:]
 	private var shownViews: [String: [String: Set<String>]] = [:]
 	private var named: [String: [TemplateMention]] = [:]
+	private var forms: [LatteFields.Key: LatteFields.Form?] = [:]
 
 	init(navigation: LatteNavigation, database: PHPDatabase? = nil, unsaved: @escaping (String) -> [UInt8]? = { _ in nil }) {
 		self.navigation = navigation
@@ -125,6 +126,14 @@ nonisolated final class LatteOwners {
 	func renderers(of path: String) -> [LatteNavigation.Target] {
 		let own = renders[path] ?? []
 		return (own.isEmpty ? owners(of: path).renders : own).map { .init($0.path, $0.place) }
+	}
+
+	/// A form with all that is done with its fields.
+	func form(_ key: LatteFields.Key) -> LatteFields.Form? {
+		if let known = forms[key] { return known }
+		let result = LatteFields.read(key, self)
+		forms[key] = .some(result)
+		return result
 	}
 
 	// MARK: Owners
