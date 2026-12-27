@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+## 0.21.0 - 2026-12-27
+
 - Rename and Find Usages know variables of Latte templates, from the template and from PHP: `$this->template->product`, `$this->getTemplate()->{'product'}`, `setParameters()`, values of `renderToString()`, `name:` of `{include}` and every template that reads them. Variables that only some presenters give to a layout are offered to tick.
 - Variables made in a template, by `{foreach}`, `n:foreach`, `{var}`, `{capture}` or `{define}`, are renamed as far as they reach.
 - Fixed: with scroll bars that macOS always shows, the list of changes in the Git panel could show and hide them without end, which took a whole processor and gigabytes of memory until the application was closed.
