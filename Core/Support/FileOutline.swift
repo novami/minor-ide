@@ -1,6 +1,6 @@
 import Foundation
 
-/// The declarations of a PHP or Go file as a tree for the Outline panel.
+/// The declarations of a file as a tree for the Outline panel.
 nonisolated public struct FileOutline: Sendable {
 	public enum Kind: Sendable { case type, function, method, property, constant }
 
@@ -12,11 +12,17 @@ nonisolated public struct FileOutline: Sendable {
 		public var children: [Item] = []
 	}
 
-	/// Nil for files that are neither PHP nor Go.
+	/// Nil for files of other languages.
 	public static func items(path: String, source: [UInt8]) -> [Item]? {
-		if path.hasSuffix(".php") || path.hasSuffix(".phtml") { return php(source) }
-		if path.hasSuffix(".go") { return go(source) }
-		return nil
+		switch Languages.language(forPath: path)?.name {
+		case SyntaxLanguage.php.name: php(source)
+		case SyntaxLanguage.go.name: go(source)
+		case SyntaxLanguage.javascript.name: ScriptOutline.items(source, isTest: JSTests.isTestFile(path.split(separator: "/").last.map(String.init) ?? path))
+		case SyntaxLanguage.vue.name: ScriptOutline.vue(source)
+		case SyntaxLanguage.latte.name: latte(source)
+		case SyntaxLanguage.css.name: css(source)
+		default: nil
+		}
 	}
 
 	static func php(_ source: [UInt8]) -> [Item] {
@@ -95,5 +101,100 @@ nonisolated public struct FileOutline: Sendable {
 		guard !name.isEmpty else { return nil }
 		let start = offset + text.utf8.distance(from: text.startIndex, to: name.startIndex)
 		return (Item(name: String(name), kind: receiver == nil ? .function : .method, range: start..<start + name.utf8.count), receiver)
+	}
+
+	// MARK: Templates and styles
+
+	/// Blocks, definitions and snippets, inside of those that hold them.
+	static func latte(_ source: [UInt8]) -> [Item] {
+		let template = LatteTemplate(source: source)
+		func item(_ kind: String, _ range: Range<Int>) -> Item? {
+			var words = LatteNavigation.words(source[range])
+			if words.count > 1, !words[0].quoted, words[0].text == "local" { words.removeFirst() }
+			guard let first = words.first, let name = LatteBlocks.literal(first, before: words.dropFirst().first)?.withoutHash else { return nil }
+			return Item(name: name.text, kind: kind == "define" ? .function : kind == "block" ? .type : .property, range: name.range)
+		}
+		var found: [(item: Item, end: Int)] = [], open: [(name: String, index: Int?)] = []
+		for tag in template.tags where LatteBlocks.makers.contains(tag.name) || tag.closing && tag.name.isEmpty || LatteTemplate.paired.contains(tag.name) {
+			if tag.closing {
+				guard let at = tag.name.isEmpty ? open.indices.last : open.lastIndex(where: { $0.name == tag.name }) else { continue }
+				if let index = open[at].index { found[index].end = tag.range.lowerBound }
+				open.removeSubrange(at...)
+			} else {
+				let made = LatteBlocks.makers.contains(tag.name) ? item(tag.name, tag.arguments) : nil
+				// One that is never closed holds nothing.
+				if let made { found.append((made, made.range.upperBound)) }
+				if !tag.void { open.append((tag.name, made == nil ? nil : found.count - 1)) }
+			}
+		}
+		for attribute in template.attributes {
+			let kind = attribute.name.split(separator: "-").last.map(String.init) ?? ""
+			if LatteBlocks.makers.contains(kind), let made = item(kind, attribute.value) { found.append((made, made.range.upperBound)) }
+		}
+		return nested(found.sorted { $0.item.range.lowerBound < $1.item.range.lowerBound })
+	}
+
+	/// Rules by their selectors, with those inside of them.
+	static func css(_ source: [UInt8]) -> [Item] {
+		var found: [(item: Item, end: Int)] = [], open: [Int?] = []
+		var state = LexState.start, start = 0
+		/// Where the text before the next bracket starts, without comments.
+		var name: Range<Int>?
+		let lexer = CSSLexer()
+		while start <= source.count {
+			let end = source[start...].firstIndex(of: 0x0A) ?? source.count
+			var tokens: [Token] = []
+			lexer.lex(source[start..<end], state: &state, tokens: &tokens)
+			var skipped = tokens.lazy.filter { [.comment, .string, .escape].contains($0.kind) }.map { ($0.kind, (start + $0.start)..<(start + $0.end)) }.makeIterator()
+			var skip = skipped.next(), i = start
+			while i < end {
+				if let (kind, range) = skip, range.contains(i) {
+					if kind != .comment { name = (name?.lowerBound ?? i)..<range.upperBound }
+					i = range.upperBound
+					skip = skipped.next()
+					continue
+				}
+				switch source[i] {
+				case UInt8(ascii: "{") where i > start && source[i - 1] == UInt8(ascii: "#"):
+					// `#{$name}` of SCSS is a part of the selector.
+					i = source[i..<end].firstIndex(of: UInt8(ascii: "}")) ?? end - 1
+					name = (name?.lowerBound ?? i)..<i + 1
+					while let (_, range) = skip, range.lowerBound <= i { skip = skipped.next() }
+				case UInt8(ascii: "{"):
+					if let name {
+						let text = String(decoding: source[name], as: UTF8.self).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+						found.append((Item(name: text, kind: text.hasPrefix("@") ? .function : .type, range: name), source.count))
+					}
+					open.append(name == nil ? nil : found.count - 1)
+					name = nil
+				case UInt8(ascii: "}"):
+					if let last = open.popLast(), let index = last { found[index].end = i }
+					name = nil
+				case UInt8(ascii: ";"): name = nil
+				case let byte where !byte.isASCIISpace: name = (name?.lowerBound ?? i)..<i + 1
+				default: break
+				}
+				i += 1
+			}
+			start = end + 1
+		}
+		return nested(found)
+	}
+
+	/// Puts every item into the last one before it that has not ended yet.
+	private static func nested(_ found: [(item: Item, end: Int)]) -> [Item] {
+		var next = 0
+		func items(until end: Int) -> [Item] {
+			var result: [Item] = []
+			while next < found.count, found[next].item.range.lowerBound < end {
+				var item = found[next].item
+				let own = found[next].end
+				next += 1
+				item.children = items(until: own)
+				result.append(item)
+			}
+			return result
+		}
+		return items(until: .max)
 	}
 }

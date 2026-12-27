@@ -12,6 +12,7 @@ All notable changes are listed here.
 - When a presenter of Nette gets another namespace, by moving its folder or by Move Class…, the module in links and routes changes too (`Admin:Product:show`), as `mapping` in the configuration says. Relative links of what moves get the module they need, and a presenter that the mapping no longer leads to is pointed out.
 - A presenter in a folder of its name (`Product/ProductPresenter.php`, as Nette has it since version 3.3) is renamed together with the folder, its namespace and the classes and templates in it, whether you rename the class, the file or the folder. It works without PSR-4 too. A folder with other presenters stays, because its name is then also that of a module.
 - Modules in links stay when `mapping` is set in PHP by `setMapping()`, and the preview of a move now says so.
+- The Outline panel lists declarations of TypeScript, JavaScript and Vue files with functions inside of functions and stores, tests of `*.test.ts` and `*.spec.ts`, blocks, definitions and snippets of Latte templates and rules of CSS and SCSS. It needs no language server.
 - Fixed: templates in `templates` beside the folder of a presenter are found also when that folder is not named `Presenters`.
 
 ## 0.19.0 - 2026-12-26

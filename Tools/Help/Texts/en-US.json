@@ -258,7 +258,7 @@
 		"hierarchy": {
 			"title": "Call and type hierarchy",
 			"p1": "Put the caret in a PHP or Go function or method and choose <b>Navigate › Call Hierarchy</b> (⌃⌥H). The <b>Hierarchy</b> section of the bottom panel shows its <b>Callers</b> and <b>Callees</b>. Expand a row to go a level deeper, double-click it to open the place. A call marked <i>Uncertain</i> has the same name, but its type is not known.",
-			"p2": "<b>Navigate › Type Hierarchy</b> (⌃H) shows the parents and descendants of a PHP class, interface or trait in the same section. For a Go type it shows the interfaces it satisfies and the types that satisfy it."
+			"p2": "<b>Navigate › Type Hierarchy</b> (⌃H) shows the parents and descendants of a PHP class, interface or trait in the same section. For a Go type it shows the interfaces it satisfies and the types that satisfy it. <b>View › Panels › Outline</b> (⌘F12) lists the declarations of the open file: PHP, Go, TypeScript, JavaScript and Vue, the tests of a test file, blocks and snippets of a Latte template and the rules of CSS and SCSS."
 		},
 		"checks": {
 			"title": "Checks of the code",

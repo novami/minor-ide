@@ -259,7 +259,7 @@
 		"hierarchy": {
 			"title": "Hiérarchie des appels et des types",
 			"p1": "Placez le curseur dans une fonction ou une méthode PHP ou Go et choisissez <b>Navigation › Hiérarchie des appels</b> (⌃⌥H). La section <b>Hiérarchie</b> du panneau inférieur montre <b>Appelants</b> et <b>Appelés</b>. Dépliez une ligne pour descendre d’un niveau, double-cliquez pour ouvrir l’endroit. Un appel marqué <i>incertain</i> porte le même nom, mais son type n’est pas connu.",
-			"p2": "<b>Navigation › Hiérarchie des types</b> (⌃H) montre dans la même section les parents et les descendants d’une classe, d’une interface ou d’un trait PHP. Pour un type Go, elle montre les interfaces qu’il satisfait et les types qui le satisfont."
+			"p2": "<b>Navigation › Hiérarchie des types</b> (⌃H) montre dans la même section les parents et les descendants d’une classe, d’une interface ou d’un trait PHP. Pour un type Go, elle montre les interfaces qu’il satisfait et les types qui le satisfont. <b>Présentation › Panneaux › Structure</b> (⌘F12) liste les déclarations du fichier ouvert : PHP, Go, TypeScript, JavaScript et Vue, les tests d’un fichier de tests, les blocs et snippets d’un template Latte et les règles CSS et SCSS."
 		},
 		"checks": {
 			"title": "Contrôles du code",

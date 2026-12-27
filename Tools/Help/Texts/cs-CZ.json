@@ -259,7 +259,7 @@
 		"hierarchy": {
 			"title": "Hierarchie volání a typů",
 			"p1": "Umístěte kurzor do funkce nebo metody PHP či Go a zvolte <b>Navigace › Hierarchie volání</b> (⌃⌥H). Sekce <b>Hierarchie</b> ve spodním panelu ukáže <b>Kdo volá</b> a <b>Co volá</b>. Rozbalením řádku jdete o úroveň hlouběji, dvojklikem místo otevřete. Volání označené <i>nejisté</i> má stejný název, ale jeho typ není známý.",
-			"p2": "<b>Navigace › Hierarchie typů</b> (⌃H) ukáže ve stejné sekci předky a potomky třídy, rozhraní nebo traitu PHP. U typu v Go ukáže rozhraní, která splňuje, a typy, které splňují jeho."
+			"p2": "<b>Navigace › Hierarchie typů</b> (⌃H) ukáže ve stejné sekci předky a potomky třídy, rozhraní nebo traitu PHP. U typu v Go ukáže rozhraní, která splňuje, a typy, které splňují jeho. <b>Zobrazení › Panely › Osnova</b> (⌘F12) vypíše deklarace otevřeného souboru: PHP, Go, TypeScript, JavaScript a Vue, testy v testovacím souboru, bloky a snippety šablony Latte a pravidla CSS a SCSS."
 		},
 		"checks": {
 			"title": "Kontroly kódu",
