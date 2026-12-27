@@ -102,6 +102,8 @@ nonisolated public struct PairMatcher {
 		var closing: Int?
 		/// Opens a string that goes on below.
 		var opening: Int?
+		/// `${ }` of a template goes over the end or start of the line, so the lines next to it are in another string.
+		var crosses = false
 	}
 
 	/// The strings of a line that begins inside of `start`.
@@ -112,8 +114,25 @@ nonisolated public struct PairMatcher {
 		if start == .raw, line + 1 < rope.lineCount, stringOpen(atLine: line + 1) == .raw { return result }
 		var open: (quote: UInt8, column: Int?)?
 		if case .quoted(let quote) = start { open = (quote, nil) }
+		/// The strings around the code in `${ }` or in a tag of Latte.
+		var around: [(quote: UInt8, column: Int?)?] = []
+		let hasTemplates = language.quotes.contains(0x60)
 		highlighter.prepare(upTo: line, in: rope)
 		for token in highlighter.tokens(line: line, bytes: bytes) where token.end <= bytes.count && token.length > 0 {
+			if token.kind == .macro {
+				let text = bytes[token.start..<token.end]
+				if text.elementsEqual("${".utf8) || text.first == 0x7B && !text.starts(with: "{{".utf8) {
+					around.append(open)
+					open = nil
+				} else if text.elementsEqual("}".utf8) {
+					if let last = around.popLast() {
+						open = last
+					} else if hasTemplates {
+						open = (0x60, nil)
+						result.crosses = true
+					}
+				}
+			}
 			// The quotes of n:attributes are tokens of their own.
 			guard token.kind == .string || token.kind == .macro && token.length == 1 else { continue }
 			// A whole string in one token, also inside another one ({$x|date:"Y"} in an attribute).
@@ -124,7 +143,7 @@ nonisolated public struct PairMatcher {
 			for column in token.start..<token.end where language.quotes.contains(bytes[column]) {
 				if let current = open {
 					guard current.quote == bytes[column] else { continue }
-					if let from = current.column { result.pairs.append((from, column)) } else { result.closing = column }
+					if let from = current.column { result.pairs.append((from, column)) } else if !result.crosses, result.closing == nil { result.closing = column }
 					open = nil
 				} else {
 					open = (bytes[column], column)
@@ -132,6 +151,7 @@ nonisolated public struct PairMatcher {
 			}
 		}
 		result.opening = open?.column
+		if hasTemplates, !around.isEmpty { result.crosses = true }
 		return result
 	}
 
@@ -146,12 +166,15 @@ nonisolated public struct PairMatcher {
 		if own.opening == column {
 			for l in (line + 1)..<max(line + 1, min(rope.lineCount, line + Self.maxLines)) {
 				guard case .quoted = stringOpen(atLine: l) else { return nil }
-				if let end = quotes(line: l, start: stringOpen(atLine: l)).closing { return (base + column, rope.offset(ofLine: l) + end) }
+				let found = quotes(line: l, start: stringOpen(atLine: l))
+				if let end = found.closing { return (base + column, rope.offset(ofLine: l) + end) }
+				if found.crosses { return nil }
 			}
 		} else if own.closing == column {
 			for l in stride(from: line - 1, through: max(0, line - Self.maxLines), by: -1) {
-				if let start = quotes(line: l, start: stringOpen(atLine: l)).opening { return (rope.offset(ofLine: l) + start, base + column) }
-				guard case .quoted = stringOpen(atLine: l) else { return nil }
+				let found = quotes(line: l, start: stringOpen(atLine: l))
+				if let start = found.opening { return (rope.offset(ofLine: l) + start, base + column) }
+				guard !found.crosses, case .quoted = stringOpen(atLine: l) else { return nil }
 			}
 		}
 		return nil

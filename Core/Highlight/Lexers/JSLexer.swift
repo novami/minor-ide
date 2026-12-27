@@ -1,6 +1,7 @@
 /// JavaScript and TypeScript: comments, strings, template literals over lines, regex literals,
 /// numbers, keywords. Also embedded in Latte <script> bodies, where a line is lexed in pieces
 /// between Latte tags (`lexSegment`), so string modes carry over between the pieces.
+/// The stack of the state has the number of open braces for every `${` of a template around.
 nonisolated public struct JSLexer: Lexer {
 	enum Mode: UInt8 { case code = 0, blockComment, template, single, double }
 
@@ -43,13 +44,9 @@ nonisolated public struct JSLexer: Lexer {
 				if !s.atEnd { s.pos += 2; state.mode = Mode.code.rawValue }
 				tokens.append(Token(start, s.pos - start, .comment))
 			case .template:
-				while !s.atEnd && s.peek() != 0x60 {
-					if s.peek() == 0x5C { s.pos += 1 }
-					s.pos += 1
-				}
-				if !s.atEnd { s.pos += 1; state.mode = Mode.code.rawValue }
-				tokens.append(Token(start, min(s.pos, s.count) - start, .string))
-				s.pos = min(s.pos, s.count)
+				lexTemplate(&s, &state, &tokens, from: start)
+				last = s[s.pos - 1] == 0x7B ? 0x28 : 0x60
+				lastWasWord = false
 			case .single, .double:
 				let quote: UInt8 = state.mode == Mode.single.rawValue ? 0x27 : 0x22
 				if s.scanQuoted(quote, tokens: &tokens, from: start) { state.mode = Mode.code.rawValue }
@@ -79,15 +76,15 @@ nonisolated public struct JSLexer: Lexer {
 				} else if b == 0x60 {
 					s.pos += 1
 					state.mode = Mode.template.rawValue
-					while !s.atEnd && s.peek() != 0x60 {
-						if s.peek() == 0x5C { s.pos += 1 }
-						s.pos += 1
-					}
-					if !s.atEnd { s.pos += 1; state.mode = Mode.code.rawValue }
-					s.pos = min(s.pos, s.count)
-					tokens.append(Token(start, s.pos - start, .string))
-					last = b
+					lexTemplate(&s, &state, &tokens, from: start)
+					last = s[s.pos - 1] == 0x7B ? 0x28 : b
 					lastWasWord = false
+				} else if b == 0x7D, state.stack.last == 0 {
+					// The end of `${ }`, the text goes on.
+					s.pos += 1
+					state.stack.removeLast()
+					state.mode = Mode.template.rawValue
+					tokens.append(Token(start, 1, .macro))
 				} else if b == 0x2F && !lastWasWord && (last == 0 || "(,=:[!&|?{};+-*%<>~^".utf8.contains(last)) {
 					// Regex literal: /…/flags, classes [/] included.
 					s.pos += 1
@@ -127,11 +124,37 @@ nonisolated public struct JSLexer: Lexer {
 					lastWasWord = kind != .keyword
 					last = kind == .keyword ? 0x3D : 0x61
 				} else {
+					if let open = state.stack.last {
+						if b == 0x7B, open < .max { state.stack[state.stack.count - 1] = open + 1 }
+						if b == 0x7D { state.stack[state.stack.count - 1] = open - 1 }
+					}
 					s.pos += 1
 					last = b
 					lastWasWord = b == 0x29 || b == 0x5D
 				}
 			}
 		}
+	}
+
+	/// The text of a template up to its end, the end of the line or behind `${`, where code follows.
+	private func lexTemplate(_ s: inout LineScanner, _ state: inout LexState, _ tokens: inout [Token], from start: Int) {
+		while !s.atEnd {
+			let b = s.peek()
+			if b == 0x60 {
+				s.pos += 1
+				state.mode = Mode.code.rawValue
+				break
+			}
+			if b == 0x24, s.peek(1) == 0x7B, state.stack.count < LexState.maxDepth {
+				if s.pos > start { tokens.append(Token(start, s.pos - start, .string)) }
+				tokens.append(Token(s.pos, 2, .macro))
+				s.pos += 2
+				state.stack.append(0)
+				state.mode = Mode.code.rawValue
+				return
+			}
+			s.pos = min(s.pos + (b == 0x5C ? 2 : 1), s.count)
+		}
+		if s.pos > start { tokens.append(Token(start, s.pos - start, .string)) }
 	}
 }

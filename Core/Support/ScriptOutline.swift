@@ -138,6 +138,11 @@ nonisolated struct ScriptOutline {
 			if byte == UInt8(ascii: ";") || byte == UInt8(ascii: ",") { return at }
 			if byte == 0x0A {
 				let next = skipSpaces(at, end)
+				// A template over more lines, whose text is blanked out from the start of the line.
+				if next < end, code[next] == JSTests.string && code[next - 1] == 0x0A && !"'\"".utf8.contains(source[next]) || source[next...].starts(with: "${".utf8) {
+					at = next
+					continue
+				}
 				// `i++` is complete.
 				if next == end || !(isDue && "=|&?:+-*,.<(".utf8.contains(last)) && !"=|&?:+*.".utf8.contains(code[next]) { return at }
 				at = next
