@@ -323,7 +323,17 @@ extension AppDelegate {
 		if let file = ProcessInfo.processInfo.environment["MINORIDE_OPEN"] { open(URL(fileURLWithPath: file), from: project) }
 		doc.runTestsWithCoverage(nil)
 		let deadline = Date().addingTimeInterval(45)
-		while !project.testResults.hasCoverage && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+		var hasAnswered = false
+		while !project.testResults.hasCoverage && Date() < deadline {
+			RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+			// A package is missing. MINORIDE_ACTION=install agrees.
+			guard !hasAnswered, let sheet = doc.window.attachedSheet, let content = sheet.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { continue }
+			hasAnswered = true
+			content.cacheDisplay(in: content.bounds, to: rep)
+			try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-sheet.png")))
+			guard ProcessInfo.processInfo.environment["MINORIDE_ACTION"] == "install" else { break }
+			doc.window.endSheet(sheet, returnCode: .alertFirstButtonReturn)
+		}
 		RunLoop.main.run(until: Date().addingTimeInterval(1))
 		let shown = documents.first { $0.project === project && $0.window.delegate === $0 } ?? doc
 		print("coverage:", project.testResults.statusText, shown.document.text.coverage.sorted { $0.key < $1.key }.map { "\($0.key + 1)\($0.value ? "+" : "-")" })

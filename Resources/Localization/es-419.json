@@ -244,10 +244,14 @@
 	"coverage": {
 		"file": "{percent} % ({covered} de {total})",
 		"hide": "Ocultar cobertura",
+		"installAndRun": "Instalar y ejecutar",
 		"missing": "Sin medir. Consulta la pestaña de la ejecución en la terminal.",
 		"needsExtension": "Sin medir. PHP necesita la extensión PCOV o Xdebug, y PHPUnit las carpetas de código en su configuración.",
+		"needsPackage": "Vitest necesita el paquete {package} para medir la cobertura.",
+		"needsPackageInfo": "En la carpeta {folder} se ejecutará este comando:\n\n{command}\n\nDescarga el paquete y lo agrega a package.json.",
 		"percent": "{percent} %",
 		"run": "Ejecutar pruebas con cobertura",
+		"runWithout": "Ejecutar sin cobertura",
 		"title": "Cobertura",
 		"total": "Cobertura {percent} %."
 	},
@@ -1467,7 +1471,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Renombrar un campo de formulario cambia PHP, las plantillas Latte, los valores enviados y la propiedad de la clase de datos.\nLa búsqueda de usos muestra un campo de formulario en PHP y en todas las plantillas.\nEl diálogo de renombrar muestra dónde se pasan todos los valores de un formulario a la vez, por ejemplo a una base de datos.\nLa búsqueda de usos y el cambio de nombre recorren los archivos más rápido.",
+		"notes": "Renombrar un campo de formulario cambia PHP, las plantillas Latte, los valores enviados y la propiedad de la clase de datos.\nLa búsqueda de usos muestra un campo de formulario en PHP y en todas las plantillas.\nEl diálogo de renombrar muestra dónde se pasan todos los valores de un formulario a la vez, por ejemplo a una base de datos.\nEjecutar pruebas con cobertura marca las líneas ejecutadas también con Vitest y ofrece instalar el paquete que falta.\nLa búsqueda de usos y el cambio de nombre recorren los archivos más rápido.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",

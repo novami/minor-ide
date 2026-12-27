@@ -245,10 +245,14 @@
 	"coverage": {
 		"file": "{percent} % ({covered} sur {total})",
 		"hide": "Masquer la couverture",
+		"installAndRun": "Installer et exécuter",
 		"missing": "Non mesurée. Consultez l’onglet de l’exécution dans le terminal.",
 		"needsExtension": "Non mesurée. PHP a besoin de l’extension PCOV ou Xdebug, et PHPUnit des dossiers sources dans sa configuration.",
+		"needsPackage": "Vitest a besoin du paquet {package} pour mesurer la couverture.",
+		"needsPackageInfo": "Cette commande sera exécutée dans le dossier {folder} :\n\n{command}\n\nElle télécharge le paquet et l’ajoute à package.json.",
 		"percent": "{percent} %",
 		"run": "Exécuter les tests avec couverture",
+		"runWithout": "Exécuter sans couverture",
 		"title": "Couverture",
 		"total": "Couverture {percent} %."
 	},
@@ -1468,7 +1472,7 @@
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
-		"notes": "Renommer un champ de formulaire change le PHP, les templates Latte, les valeurs envoyées et la propriété de la classe de données.\nLa recherche d’utilisations montre un champ de formulaire en PHP et dans tous les templates.\nLe dialogue de renommage montre où toutes les valeurs d’un formulaire sont transmises à la fois, par exemple à une base de données.\nLa recherche d’utilisations et le renommage parcourent les fichiers plus vite.",
+		"notes": "Renommer un champ de formulaire change le PHP, les templates Latte, les valeurs envoyées et la propriété de la classe de données.\nLa recherche d’utilisations montre un champ de formulaire en PHP et dans tous les templates.\nLe dialogue de renommage montre où toutes les valeurs d’un formulaire sont transmises à la fois, par exemple à une base de données.\nExécuter les tests avec couverture marque aussi les lignes exécutées par Vitest et propose d’installer le paquet manquant.\nLa recherche d’utilisations et le renommage parcourent les fichiers plus vite.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
 		"readOnlyLocation": "Le dossier de l’app est en lecture seule pour vous, la mise à jour est donc installée dans ~/Applications. Le mot de passe administrateur n’est demandé que si cela échoue.",
 		"releasePage": "Ouvrir la page de la version",

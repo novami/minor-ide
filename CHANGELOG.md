@@ -5,6 +5,7 @@ All notable changes are listed here.
 ## Unreleased
 
 - Rename and Find Usages know the fields of forms, from the template and from PHP: `addText('email')`, `{input email}`, `n:name`, `$form['email']`, `setDefaults()`, `$values->email` in handlers of `onSuccess` and the others, `getValues()`, and the property of a class that Nette fills with the values. Renaming that property changes the form too. IDs as `frm-signInForm-email` and `[name=email]` in scripts and styles are offered to tick, and places that pass all values at once, as to a database, are shown.
+- Run Tests with Coverage measures Vitest too, also in a container and in Vue files, and when some tests fail. It needs `@vitest/coverage-v8` or `@vitest/coverage-istanbul` in the version of Vitest. When the project does not have it, MinorIDE offers to install it with npm, pnpm, Yarn or Bun, or to run the tests without coverage.
 - Find Usages, renaming and other searches for a name go through files faster.
 
 ## 0.21.0 - 2026-12-27

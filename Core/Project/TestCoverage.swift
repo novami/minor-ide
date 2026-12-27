@@ -16,20 +16,19 @@ nonisolated public struct FileCoverage: Equatable, Sendable {
 	public static func percent(_ covered: Int, of total: Int) -> Int { total == 0 ? 0 : covered * 100 / total }
 }
 
-/// Reads what `ProjectRun.Command.measuring(to:)` had written: a Clover report (PHPUnit, Nette Tester)
+/// Reads what `ProjectRun.Command.measuring(to:)` had written: a Clover report (PHPUnit, Nette Tester, Vitest)
 /// or a profile of `go test`. It comes from code of the project: only files inside it are kept.
 nonisolated public enum TestCoverage {
 	private static let maxSize = 64 << 20, maxLine = 10_000_000
 
 	/// By path in the project as the project names it. Nil when nothing was measured.
 	public static func files(of command: ProjectRun.Command, report: URL, root: URL) -> [String: FileCoverage]? {
-		guard let suite = command.suite, var data = BoundedRead.data(report, limit: maxSize), !data.isEmpty else { return nil }
+		guard let suite = command.suite, var data = BoundedRead.data(URL(fileURLWithPath: command.coverageFile(in: report.path)), limit: maxSize), !data.isEmpty else { return nil }
 		// A report written in a container names the files as they are there.
 		if let container = command.container { data = Data(container.hostText(String(decoding: data, as: UTF8.self)).utf8) }
 		let found = switch suite {
 		case .go: go(String(decoding: data, as: UTF8.self), module: GoModules.base(of: command.directory, root: root), root: root)
-		case .phpunit, .tester: clover(data, root: root)
-		case .vitest: [String: FileCoverage]()
+		case .phpunit, .tester, .vitest: clover(data, root: root)
 		}
 		return found.isEmpty ? nil : found
 	}
@@ -76,8 +75,9 @@ nonisolated public enum TestCoverage {
 		func parser(_ parser: XMLParser, didStartElement element: String, namespaceURI: String?,
 		            qualifiedName: String?, attributes: [String: String]) {
 			if element == "file" {
-				current = attributes["name"]
-			} else if element == "line", attributes["type"] == "stmt", let current,
+				// Vitest names a file by its last part only.
+				current = attributes["path"] ?? attributes["name"]
+			} else if element == "line", ["stmt", "cond"].contains(attributes["type"]), let current,
 			          let line = attributes["num"].flatMap({ Int($0) }), (1...TestCoverage.maxLine).contains(line) {
 				let ran = (attributes["count"].flatMap { Int($0) } ?? 0) > 0
 				files[current, default: [:]][line] = files[current]?[line] == true || ran

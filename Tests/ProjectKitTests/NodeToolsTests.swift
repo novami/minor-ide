@@ -61,7 +61,10 @@ final class NodeToolsTests: XCTestCase {
 		func command(_ request: ProjectRun.Request) throws -> ProjectRun.Command? { try ProjectRun.commands(request, root: root) { _ in nil }.get().first }
 		let all = try XCTUnwrap(command(.tests))
 		XCTAssertEqual([all.title, all.directory.lastPathComponent] + all.arguments, ["Vitest web", "web", "run"])
-		XCTAssertEqual(try command(.coverage)?.measuresCoverage, false)
+		let measuring = try XCTUnwrap(command(.coverage))
+		XCTAssertTrue(measuring.measuresCoverage)
+		XCTAssertEqual(measuring.measuring(to: URL(fileURLWithPath: "/r")).arguments, ["run", "--coverage.enabled", "--coverage.reportOnFailure", "--coverage.reporter=clover", "--coverage.reportsDirectory=/r"])
+		XCTAssertEqual(measuring.measuring(to: URL(fileURLWithPath: "/r")).variables, [])
 		XCTAssertEqual(try command(.testFile(test))?.arguments, ["run", test.path])
 		let one = try XCTUnwrap(command(.test(test, name: "^a (> )?b$")))
 		XCTAssertEqual(one.arguments, ["run", test.path, "--testNamePattern=^a (> )?b$"])
@@ -89,6 +92,33 @@ final class NodeToolsTests: XCTestCase {
 		XCTAssertEqual(found.first?.message, "AssertionError: expected 2 to be 3\n\n- 3\n+ 2")
 		XCTAssertEqual(found.first?.line, 4)
 		XCTAssertEqual(found.first?.file?.lastPathComponent, "a.test.ts")
+	}
+
+	func testVitestCoverage() throws {
+		let source = try write("web/src/a.ts"), report = root.appendingPathComponent("report")
+		try write("report/clover.xml", """
+		<?xml version="1.0" encoding="UTF-8"?><coverage clover="3.2.0"><project name="All files"><package name="src"><file name="a.ts" path="\(source.path)">
+		<line num="1" count="3" type="stmt"/><line num="2" count="0" type="cond" truecount="0" falsecount="2"/><line num="3" count="0" type="stmt"/></file></package></project></coverage>
+		""")
+		let command = ProjectRun.Command(title: "", executable: "vitest", arguments: ["run"], directory: root.appendingPathComponent("web"), suite: .vitest)
+		let found = try XCTUnwrap(TestCoverage.files(of: command, report: report, root: root)?.first)
+		XCTAssertTrue(found.key.hasSuffix("web/src/a.ts"))
+		XCTAssertEqual(found.value.lines, [1: true, 2: false, 3: false])
+		XCTAssertEqual(found.value.percent, 33)
+	}
+
+	func testMissingCoveragePackage() throws {
+		let package = NodePackage(folder: root.appendingPathComponent("web"))
+		func missing() -> [String]? { package.missingCoverage(in: root).map { [$0.package, $0.program] + $0.arguments } }
+		try write("web/node_modules/vitest/package.json", #"{"version": "5.1.2"}"#)
+		XCTAssertEqual(missing(), ["@vitest/coverage-v8", "npm", "install", "--save-dev", "@vitest/coverage-v8@5.1.2"])
+		try write("web/vitest.config.ts", "test: { coverage: { provider: 'istanbul' } }")
+		try write("web/node_modules/vitest/package.json", #"{"version": "--evil"}"#)
+		try write("pnpm-lock.yaml")
+		XCTAssertEqual(missing(), ["@vitest/coverage-istanbul", "pnpm", "add", "--save-dev", "@vitest/coverage-istanbul"])
+		// Packages of a workspace may lie above.
+		try write("node_modules/@vitest/coverage-v8/package.json")
+		XCTAssertNil(missing())
 	}
 
 	func testOxlintReport() throws {

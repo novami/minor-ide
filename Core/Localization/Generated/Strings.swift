@@ -297,10 +297,14 @@ nonisolated extension L10n {
 		"coverage": {
 			"file": "{percent}% ({covered} of {total})",
 			"hide": "Hide Coverage",
+			"installAndRun": "Install and Run",
 			"missing": "Not measured. See the tab of the run in the terminal.",
 			"needsExtension": "Not measured. PHP needs the PCOV or Xdebug extension, and PHPUnit the source folders in its configuration.",
+			"needsPackage": "Vitest needs the package {package} to measure coverage.",
+			"needsPackageInfo": "This command runs in the folder {folder}:\n\n{command}\n\nIt downloads the package and adds it to package.json.",
 			"percent": "{percent}%",
 			"run": "Run Tests with Coverage",
+			"runWithout": "Run Without Coverage",
 			"title": "Coverage",
 			"total": "Coverage {percent}%."
 		},
@@ -1644,7 +1648,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Renaming a form field changes PHP, Latte templates, the submitted values and the property of a data class.\nFind Usages shows a form field in PHP and in all templates.\nThe rename dialog shows where all values of a form are passed at once, as to a database.\nFind Usages and renaming go through files faster.",
+			"notes": "Renaming a form field changes PHP, Latte templates, the submitted values and the property of a data class.\nFind Usages shows a form field in PHP and in all templates.\nThe rename dialog shows where all values of a form are passed at once, as to a database.\nRun Tests with Coverage marks the lines that ran with Vitest too, and offers to install the package it needs.\nFind Usages and renaming go through files faster.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -2051,10 +2055,14 @@ nonisolated public enum Strings {
 	nonisolated public enum coverage {
 		public static func file(percent: some CustomStringConvertible, covered: some CustomStringConvertible, total: some CustomStringConvertible) -> String { L10n.string("coverage.file", ["percent": .text(String(describing: percent)), "covered": .text(String(describing: covered)), "total": .text(String(describing: total))]) }
 		public static var hide: String { L10n.string("coverage.hide") }
+		public static var installAndRun: String { L10n.string("coverage.installAndRun") }
 		public static var missing: String { L10n.string("coverage.missing") }
 		public static var needsExtension: String { L10n.string("coverage.needsExtension") }
+		public static func needsPackage(package: some CustomStringConvertible) -> String { L10n.string("coverage.needsPackage", ["package": .text(String(describing: package))]) }
+		public static func needsPackageInfo(folder: some CustomStringConvertible, command: some CustomStringConvertible) -> String { L10n.string("coverage.needsPackageInfo", ["folder": .text(String(describing: folder)), "command": .text(String(describing: command))]) }
 		public static func percent(percent: some CustomStringConvertible) -> String { L10n.string("coverage.percent", ["percent": .text(String(describing: percent))]) }
 		public static var run: String { L10n.string("coverage.run") }
+		public static var runWithout: String { L10n.string("coverage.runWithout") }
 		public static var title: String { L10n.string("coverage.title") }
 		public static func total(percent: some CustomStringConvertible) -> String { L10n.string("coverage.total", ["percent": .text(String(describing: percent))]) }
 	}
