@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+## 0.20.0 - 2026-12-27
+
 - Moving a file or folder in the project tree also corrects imports of scripts by names from `paths` of `tsconfig.json` (`@/api/user`), `./x.js` of `x.ts`, `./folder` of its `index.ts`, `import.meta.glob()` and the paths in `tsconfig.json` itself. Names taken over by `extends` and those from `alias` of Vite or webpack count too.
 - While the TypeScript server runs, a move also corrects imports that only it can resolve, in TypeScript, JavaScript and Vue: names from `imports` of `package.json` or from settings that `tsconfig.json` takes over from a package. Imports that are understood without it keep the way they are written.
 - Where Composer finds classes by their folders (PSR-4), moving or renaming a folder, or moving a file, also changes the PHP namespaces and every place that names the types: `use`, code, doc comments, NEON and Latte. The names in strings and other comments are offered to tick.
