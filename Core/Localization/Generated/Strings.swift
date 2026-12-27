@@ -144,6 +144,7 @@ nonisolated extension L10n {
 			"possibleSnippet": "ID of the snippet",
 			"possibleText": "written as text",
 			"possibleUnknownType": "unknown type",
+			"possibleValues": "passes all values at once",
 			"presenterFolder": "The folder “{name}” stays. If Nette finds the presenter by it, rename it too.",
 			"presenterMapping": "After this Nette will not find some presenters by “mapping” in the configuration. Change it too.",
 			"presenterMappingInCode": "Modules in links stay, because “mapping” is set in PHP. Check them.",
@@ -1643,7 +1644,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Renaming a variable in a Latte template also changes the presenter that gives it and included templates.\nVariables of foreach and var can be renamed too, only where they apply.\nFind Usages shows a template variable in PHP and in all templates that read it.\nThe Git panel no longer takes a whole processor and gigabytes of memory when scroll bars are always shown.",
+			"notes": "Renaming a form field changes PHP, Latte templates, the submitted values and the property of a data class.\nFind Usages shows a form field in PHP and in all templates.\nThe rename dialog shows where all values of a form are passed at once, as to a database.\nFind Usages and renaming go through files faster.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -1903,6 +1904,7 @@ nonisolated public enum Strings {
 		public static var possibleSnippet: String { L10n.string("codeActions.possibleSnippet") }
 		public static var possibleText: String { L10n.string("codeActions.possibleText") }
 		public static var possibleUnknownType: String { L10n.string("codeActions.possibleUnknownType") }
+		public static var possibleValues: String { L10n.string("codeActions.possibleValues") }
 		public static func presenterFolder(name: some CustomStringConvertible) -> String { L10n.string("codeActions.presenterFolder", ["name": .text(String(describing: name))]) }
 		public static var presenterMapping: String { L10n.string("codeActions.presenterMapping") }
 		public static var presenterMappingInCode: String { L10n.string("codeActions.presenterMappingInCode") }

@@ -1,3 +1,5 @@
+import Darwin
+
 /// Finds where a name is used: a local variable inside its function, anything else in the
 /// given PHP, NEON and Latte files, wherever `PHPDefinition` resolves a name to the same declaration.
 /// Members reached through unknown types, and names in strings or comments, are not found.
@@ -62,12 +64,33 @@ nonisolated public struct PHPUsages {
 
 	/// Whether `text` holds `needle`, ignoring ASCII case (as PHP does).
 	static func contains(_ text: [UInt8], _ needle: [UInt8]) -> Bool {
-		guard let first = needle.first, text.count >= needle.count else { return false }
-		func lower(_ byte: UInt8) -> UInt8 { (0x41...0x5A).contains(byte) ? byte + 32 : byte }
-		return (0...(text.count - needle.count)).contains { start in
-			lower(text[start]) == lower(first) && needle.indices.allSatisfy { lower(text[start + $0]) == lower(needle[$0]) }
+		guard !needle.isEmpty, text.count >= needle.count else { return false }
+		func lower(_ byte: UInt8) -> UInt8 { byte >= 0x41 && byte <= 0x5A ? byte | 0x20 : byte }
+		let wanted = needle.map(lower), last = text.count - wanted.count
+		// The system looks for one byte of the name, best for one that code has few of.
+		let at = wanted.firstIndex { !commonLetters.contains($0) } ?? 0, small = wanted[at]
+		let isLetter = small >= 0x61 && small <= 0x7A
+		return text.withUnsafeBufferPointer { text in
+			wanted.withUnsafeBufferPointer { wanted in
+				guard let base = text.baseAddress else { return false }
+				func next(_ byte: UInt8, _ from: Int) -> Int {
+					guard from <= last + at, let found = memchr(base + from, Int32(byte), last + at + 1 - from) else { return .max }
+					return UnsafeRawPointer(found) - UnsafeRawPointer(base)
+				}
+				var low = next(small, at), high = isLetter ? next(small & 0xDF, at) : .max
+				while min(low, high) != .max {
+					let place = min(low, high), start = place - at
+					var i = 0
+					while i < wanted.count, lower(text[start + i]) == wanted[i] { i += 1 }
+					if i == wanted.count { return true }
+					if place == low { low = next(small, place + 1) } else { high = next(small & 0xDF, place + 1) }
+				}
+				return false
+			}
 		}
 	}
+
+	private static let commonLetters = Set("etaoinsrlcdup".utf8)
 
 	/// Whether `text` may hold one of the names. Many of them are looked up by the words of the text, which it is read for only once.
 	static func contains(_ text: [UInt8], anyOf names: Set<String>) -> Bool {
