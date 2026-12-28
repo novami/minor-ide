@@ -262,10 +262,14 @@
 	"coverage": {
 		"file": "{percent}% ({covered} z {total})",
 		"hide": "Ukryj pokrycie",
+		"installAndRun": "Zainstaluj i uruchom",
 		"missing": "Nie zmierzono. Zobacz kartę uruchomienia w terminalu.",
 		"needsExtension": "Nie zmierzono. PHP potrzebuje rozszerzenia PCOV lub Xdebug, a PHPUnit folderów ze źródłami w swojej konfiguracji.",
+		"needsPackage": "Vitest potrzebuje pakietu {package} do pomiaru pokrycia.",
+		"needsPackageInfo": "W folderze {folder} zostanie uruchomione polecenie:\n\n{command}\n\nPobierze pakiet i doda go do package.json.",
 		"percent": "{percent}%",
 		"run": "Uruchom testy z pokryciem",
+		"runWithout": "Uruchom bez pokrycia",
 		"title": "Pokrycie",
 		"total": "Pokrycie {percent}%."
 	},
@@ -1547,7 +1551,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Zmiana nazwy pola formularza zmienia PHP, szablony Latte, przesłane wartości i właściwość klasy danych.\nWyszukiwanie użyć pokazuje pole formularza w PHP i we wszystkich szablonach.\nOkno zmiany nazwy pokazuje, gdzie wszystkie wartości formularza są przekazywane naraz, na przykład do bazy danych.\nWyszukiwanie użyć i zmiana nazw szybciej przeglądają pliki.",
+		"notes": "Zmiana nazwy pola formularza zmienia PHP, szablony Latte, przesłane wartości i właściwość klasy danych.\nWyszukiwanie użyć pokazuje pole formularza w PHP i we wszystkich szablonach.\nOkno zmiany nazwy pokazuje, gdzie wszystkie wartości formularza są przekazywane naraz, na przykład do bazy danych.\nUruchom testy z pokryciem oznacza wykonane wiersze także w Vitest i proponuje instalację brakującego pakietu.\nWyszukiwanie użyć i zmiana nazw szybciej przeglądają pliki.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",

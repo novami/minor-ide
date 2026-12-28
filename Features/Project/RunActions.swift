@@ -77,7 +77,7 @@ extension DocumentWindow {
 	/// `onSuccess` is called once the last command ends without an error. A `configuration` adds
 	/// its arguments, `variables` are the values of its variables.
 	func run(_ request: ProjectRun.Request, configuration: RunConfiguration? = nil, variables: [String: String] = [:],
-	         onSuccess: (@MainActor () -> Void)? = nil) {
+	         offersPackage: Bool = true, onSuccess: (@MainActor () -> Void)? = nil) {
 		guard let project, project.isTrusted, saveBeforeRun(project) else { return }
 		// Run Again repeats the program or the tests, not an installation.
 		if let configuration {
@@ -105,6 +105,7 @@ extension DocumentWindow {
 					case .failure(let failure): return showRunProblem(failure.message)
 					}
 				}
+				var missing: (at: Int, package: String, program: String, arguments: [String])?
 				for i in commands.indices where commands[i].suite == .vitest {
 					let package = NodePackage(folder: commands[i].directory), root = project.url
 					let found = await Task.detached(priority: .userInitiated) { package.isInstalledForLinux ? package.container(in: root, environment: environment) : nil }.value
@@ -113,6 +114,25 @@ extension DocumentWindow {
 					case .success(let container): commands[i].container = container
 					case .failure(let failure): return showRunProblem(failure.message)
 					case nil: break
+					}
+					if commands[i].measuresCoverage, let lacks = package.missingCoverage(in: root) {
+						commands[i].measuresCoverage = false
+						if missing == nil { missing = (i, lacks.package, lacks.program, lacks.arguments) }
+					}
+				}
+				if let missing, offersPackage {
+					let command = commands[missing.at], choice = await askForPackage(missing.package, "\(missing.program) \(missing.arguments.joined(separator: " "))", in: command.directory)
+					guard project.isTrusted, window.isVisible, choice != .alertThirdButtonReturn else { return }
+					if choice == .alertFirstButtonReturn {
+						// The container has a program of its own.
+						guard let program = command.container == nil ? login.which(missing.program) : missing.program else { return showRunProblem(Strings.run.notFound(tool: missing.program)) }
+						var install = ProjectRun.Command(title: missing.program + " " + missing.arguments[0], executable: program, arguments: missing.arguments, directory: command.directory)
+						install.container = command.container
+						guard let terminal = showTerminal() else { return }
+						terminal.run(install.contained(), environment: environment) { [weak self] status in
+							if status == 0 { self?.run(request, offersPackage: false, onSuccess: onSuccess) }
+						}
+						return terminal.focus()
 					}
 				}
 				if let configuration { commands = configuration.applied(to: commands) }
@@ -139,6 +159,16 @@ extension DocumentWindow {
 				showRunProblem(message)
 			}
 		}
+	}
+
+	private func askForPackage(_ package: String, _ command: String, in folder: URL) async -> NSApplication.ModalResponse {
+		let alert = NSAlert()
+		alert.messageText = Strings.coverage.needsPackage(package: package)
+		alert.informativeText = Strings.coverage.needsPackageInfo(folder: folder.lastPathComponent, command: command)
+		alert.addButton(withTitle: Strings.coverage.installAndRun)
+		alert.addButton(withTitle: Strings.coverage.runWithout)
+		alert.addButton(withTitle: Strings.common.cancel)
+		return await alert.beginSheetModal(for: window)
 	}
 
 	/// The tools read the files from disk. False (with a message) when one cannot be saved

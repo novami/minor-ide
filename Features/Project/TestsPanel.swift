@@ -145,7 +145,7 @@ final class TestsPanel: ResultsPanel {
 		var started = command, environment = environment
 		if command.measuresCoverage {
 			started = started.measuring(to: remoteMeasured.map { URL(fileURLWithPath: $0) } ?? measured)
-			environment[ProjectRun.Command.xdebugMode.name] = ProjectRun.Command.xdebugMode.value
+			if command.needsPHP { environment[ProjectRun.Command.xdebugMode.name] = ProjectRun.Command.xdebugMode.value }
 		}
 		started = started.reporting(to: remote.map { URL(fileURLWithPath: $0) } ?? report).contained()
 		terminal.run(started, environment: environment) { [weak self, environment] status in
@@ -165,14 +165,19 @@ final class TestsPanel: ResultsPanel {
 					defer { for file in [report, measured] { try? FileManager.default.removeItem(at: file) } }
 					if let container = command.container {
 						if let remote { container.fetch(remote, to: report, environment: environment) }
-						if let remoteMeasured { container.fetch(remoteMeasured, to: measured, environment: environment) }
+						if let remoteMeasured {
+							let file = URL(fileURLWithPath: command.coverageFile(in: measured.path))
+							try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+							container.fetch(command.coverageFile(in: remoteMeasured), to: file, environment: environment)
+							if command.suite == .vitest { container.remove(remoteMeasured, environment: environment) }
+						}
 					}
 					return (TestReport.failures(of: command, report: report, root: root),
 					        command.measuresCoverage ? TestCoverage.files(of: command, report: measured, root: root) : nil)
 				}.value
 				guard let self else { return }
 				// Not of a run that another one replaced meanwhile.
-				if command.measuresCoverage, runs.contains(where: { $0 === item }) { add(coverage, needsExtension: command.suite != .go) }
+				if command.measuresCoverage, runs.contains(where: { $0 === item }) { add(coverage, needsExtension: command.needsPHP) }
 				finish(item, failures ?? [], status: status)
 			}
 		}

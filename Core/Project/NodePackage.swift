@@ -78,6 +78,28 @@ nonisolated public struct NodePackage: Hashable, Sendable {
 		(environment["PATH"] ?? "").split(separator: ":").map { $0 + "/" + program }.first(where: FileManager.default.isExecutableFile)
 	}
 
+	// MARK: Coverage
+
+	/// The package Vitest measures with and how to add it, nil when it is there. The project may be a part of a larger one,
+	/// whose packages are above.
+	func missingCoverage(in root: URL) -> (package: String, program: String, arguments: [String])? {
+		let place = folder.appendingPathComponent("package.json")
+		let providers = ["v8", "istanbul"].map { "@vitest/coverage-" + $0 }
+		guard TypeScriptServer.nearest(providers.map { "node_modules/" + $0 + "/package.json" }, to: place, in: root) == nil else { return nil }
+		let settings = ["vitest.config", "vite.config"].flatMap { name in ["ts", "mts", "js", "mjs", "cjs", "cts"].map { name + "." + $0 } }
+		let usesIstanbul = settings.contains { BoundedRead.text(folder.appendingPathComponent($0))?.contains(#/provider:\s*['"]istanbul['"]/#) == true }
+		let package = providers[usesIstanbul ? 1 : 0]
+		// Vitest takes only the one of its own version.
+		let version = TypeScriptServer.nearest(["node_modules/vitest/package.json"], to: place, in: root).flatMap { BoundedRead.data($0, limit: 1 << 20) }
+			.flatMap { (try? JSONSerialization.jsonObject(with: $0) as? [String: Any])?["version"] as? String }
+			.flatMap { $0.wholeMatch(of: #/\d[\w.+-]*/#) == nil ? nil : $0 }
+		let named = package + (version.map { "@" + $0 } ?? "")
+		let locks = [("pnpm-lock.yaml", "pnpm", ["add", "--save-dev"]), ("yarn.lock", "yarn", ["add", "--dev"]), ("bun.lock", "bun", ["add", "--dev"]), ("bun.lockb", "bun", ["add", "--dev"])]
+		let lock = TypeScriptServer.nearest(["package-lock.json"] + locks.map(\.0), to: place, in: root)?.lastPathComponent
+		let tool = locks.first { $0.0 == lock } ?? ("", "npm", ["install", "--save-dev"])
+		return (package, tool.1, tool.2 + [named])
+	}
+
 	/// The arguments that a script of `package.json` gives to the tool, nil when none starts it plainly.
 	func arguments(ofScriptFor tool: String) -> [String]? {
 		guard let data = BoundedRead.data(folder.appendingPathComponent("package.json"), limit: 1 << 20),

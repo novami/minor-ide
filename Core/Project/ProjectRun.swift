@@ -50,17 +50,22 @@ nonisolated public enum ProjectRun {
 			case .tester:
 				// Without a folder Nette Tester takes the one its measured files share.
 				more = ["--coverage", report.path] + sources.flatMap { ["--coverage-src", $0] }
-			// Vitest needs another package for it.
-			case .vitest, nil: return self
+			case .vitest:
+				// The folder is emptied by Vitest, so nothing else may be in it.
+				more = ["--coverage.enabled", "--coverage.reportOnFailure", "--coverage.reporter=clover", "--coverage.reportsDirectory=" + report.path]
+			case nil: return self
 			}
-			// The options of PHPUnit and Nette Tester come before the tests, those of `go test` after the packages.
-			let arguments = suite == .go ? arguments + more : more + arguments
+			// The options of PHPUnit and Nette Tester come before the tests, the others after them.
+			let arguments = suite == .go || suite == .vitest ? arguments + more : more + arguments
 			command = Command(title: title, executable: executable, arguments: arguments, directory: directory, suite: suite,
 			                  container: container, variables: variables)
 			// Xdebug measures only in this mode, PCOV does not mind.
-			if suite != .go { command.variables.append(Self.xdebugMode.name) }
+			if needsPHP { command.variables.append(Self.xdebugMode.name) }
 			return command
 		}
+
+		/// Where the lines are written when measuring to `report`, in which Vitest makes a folder.
+		public func coverageFile(in report: String) -> String { suite == .vitest ? report + "/clover.xml" : report }
 
 		/// The run of the tests that failed only. All of them when a failure does not name its test.
 		public func rerunning(_ failures: [TestFailure]) -> Command {
@@ -217,7 +222,7 @@ nonisolated public enum ProjectRun {
 		case .coverage:
 			return try build(.tests, root: root, which: which).map { command in
 				var command = command
-				command.measuresCoverage = command.suite != .vitest
+				command.measuresCoverage = true
 				return command
 			}
 		case .tests:

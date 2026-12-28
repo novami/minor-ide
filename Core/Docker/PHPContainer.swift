@@ -90,10 +90,10 @@ nonisolated public struct PHPContainer: Equatable, Sendable {
 		remove(path, environment: environment)
 	}
 
-	/// Deletes a file the tools wrote in the container. Waits for Docker.
+	/// Deletes a file or folder the tools wrote in the container. Waits for Docker.
 	public func remove(_ path: String, environment: [String: String]) {
 		let tool = DockerTool(path: docker, environment: environment)
-		_ = tool.run(arguments("rm", ["-f", path], terminal: false), in: root)
+		_ = tool.run(arguments("rm", ["-rf", path], terminal: false), in: root)
 	}
 
 	/// The service the project's `.minoride/local.json` names. Read it in trusted projects only.
