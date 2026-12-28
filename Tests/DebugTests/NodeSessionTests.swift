@@ -110,6 +110,39 @@ final class NodeSessionTests: XCTestCase {
 		XCTAssertTrue(hasEnded, events.output)
 	}
 
+	/// As the TypeScript compiler makes `import { add as plus } from './lib'` and its use.
+	func testImportedNames() async throws {
+		let source = try write("src/b.ts", "import { add as plus } from './lib'\nimport * as lib from './lib'\n\nfunction run(n: number, lib_0: number) {\n\tconsole.log(plus(n, 1), lib.zero)\n}\nfor (let i = 0; i < 4; i++) run(i, 0)\n")
+		_ = try write("dist/lib.js", "exports.add = (a, b) => a + b\nexports.zero = 0\n")
+		// Line 2 of the script is line 5 of the source, `plus` is at column 13 and `lib` at 25.
+		let main = try write("dist/b.js", """
+		const lib_1 = require('./lib'), lib = require('./lib')
+		function run(n, lib_0) {
+		\tconsole.log((0, lib_1.add)(n, 1), lib_2.zero)
+		}
+		const lib_2 = lib
+		for (let i = 0; i < 4; i++) run(i, 0)
+		//# sourceMappingURL=b.js.map
+		""")
+		_ = try write("dist/b.js.map", #"{"version":3,"sources":["../src/b.ts"],"names":[],"mappings":";AAGA;CACC,gBAAY,UAAI,QAAQ;AACzB;;AACA"}"#)
+		let map = try XCTUnwrap(SourceMap(Data(contentsOf: root.appendingPathComponent("dist/b.js.map"))))
+		let names = try ImportedNames(script: String(contentsOf: main, encoding: .utf8), map: map, index: 0, source: String(contentsOf: source, encoding: .utf8))
+		XCTAssertEqual(names.names, ["plus": "lib_1.add", "lib": "lib_2"])
+		let plus = ImportedNames.finder("plus", "lib_1.add")
+		XCTAssertEqual(names.applied(to: "plus(a.plus, 'plus', ...plus) + { plus: b ? plus : c }"), "\(plus)(a.plus, 'plus', ...\(plus)) + { plus: b ? \(plus) : c }")
+		XCTAssertEqual(names.applied(to: "plus(1) + lib.a", nearer: ["x"]), "(0,lib_1.add)(1) + lib_2.a")
+		for same in ["surplus + a", "((n, plus) => plus)(1, 2)"] { XCTAssertEqual(names.applied(to: same), same) }
+		XCTAssertEqual(names.applied(to: "plus(1)", nearer: ["plus"]), "plus(1)")
+
+		let events = DebugEvents(), session = try start(main, [source: [Breakpoint(line: 5, condition: "plus(n, 1) === 3")]], events)
+		defer { session.stop() }
+		_ = await events.stop()
+		let value = try await session.evaluate("[n, plus(n, 5), lib.zero]", frame: 0).value
+		XCTAssertEqual(value, "[2, 7, 0]")
+		let nearer = try await session.evaluate("((plus) => plus)(9)", frame: 0)
+		XCTAssertEqual(nearer.value, "9")
+	}
+
 	func testStopEndsAllProcesses() async throws {
 		let main = try write("main.cjs", "const { spawn } = require('child_process')\nconst other = spawn('/bin/sleep', ['600'])\nconsole.log('pid ' + other.pid + ' ' + process.pid)\nwhile (true) {}\n")
 		let events = DebugEvents(), session = try start(main, [:], events)

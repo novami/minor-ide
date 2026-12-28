@@ -93,7 +93,8 @@ if (isMainThread && process.env.MINORIDE_DEBUG) {
 		if (typeof content === 'string' && !filename.includes('/node_modules/')) {
 			const map = content.lastIndexOf('//# sourceMappingURL=')
 			const current = ++number
-			worker.postMessage({ number: current, url: pathToFileURL(filename).href, sourceMapURL: map < 0 ? '' : content.slice(map + 21).split('\n', 1)[0].trim() })
+			// The source of one without a map is the file.
+			worker.postMessage({ number: current, source: map < 0 ? undefined : content, url: pathToFileURL(filename).href, sourceMapURL: map < 0 ? '' : content.slice(map + 21).split('\n', 1)[0].trim() })
 			until(() => Atomics.load(state, 1) >= current)
 		}
 		return compile.call(this, content, filename, ...rest)
