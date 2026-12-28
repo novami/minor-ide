@@ -106,7 +106,7 @@ extension DocumentWindow {
 					}
 				}
 				var missing: (at: Int, package: String, program: String, arguments: [String])?
-				for i in commands.indices where commands[i].suite == .vitest {
+				for i in commands.indices where commands[i].needsNode {
 					let package = NodePackage(folder: commands[i].directory), root = project.url
 					let found = await Task.detached(priority: .userInitiated) { package.isInstalledForLinux ? package.container(in: root, environment: environment) : nil }.value
 					guard project.isTrusted, window.isVisible else { return }

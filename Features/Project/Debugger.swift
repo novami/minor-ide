@@ -1,7 +1,7 @@
 import AppKit
 
 /// The debugging of a project's Go and PHP code and its scripts: its breakpoints and at most one session, Delve for Go,
-/// Xdebug for PHP and a browser for JavaScript, TypeScript and Vue.
+/// Xdebug for PHP and a browser or Node for JavaScript, TypeScript and Vue.
 @MainActor
 final class Debugger {
 	enum State: Equatable {
@@ -237,42 +237,91 @@ final class Debugger {
 		}, [])
 	}
 
-	// MARK: Browser
+	// MARK: Scripts
 
 	/// Opens the page in the browser and debugs its scripts.
 	func start(_ target: BrowserTarget, in browser: BrowserTarget.Browser, arguments: [String] = []) {
+		let profile = BrowserTarget.profile(for: project.url, browser: browser.id)
+		startScripts(Strings.debug.browserStarting) { [self] onEvent in
+			let session = await scriptSession(onEvent: onEvent)
+			return (session, { breakpoints in
+				try FileManager.default.createDirectory(at: profile, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+				try await session.start(browser: browser.program, profile: profile, address: target.address, breakpoints: breakpoints, arguments: arguments)
+			})
+		}
+	}
+
+	/// Debugs a script or the tests of a file by Node, here or in the container where the packages were installed.
+	/// A `configuration` adds its arguments, `variables` are the values of its variables.
+	func start(node request: ProjectRun.Request, configuration: RunConfiguration? = nil, variables: [String: String] = [:]) {
+		let root = project.url
+		startScripts(Strings.debug.nodeStarting) { [self] onEvent in
+			let (login, environment) = await project.toolEnvironment()
+			var command: ProjectRun.Command
+			switch ProjectRun.commands(request, root: root, which: login.which) {
+			case .success(let found):
+				guard let first = found.first, first.needsNode else { throw ScriptSession.Failure(message: Strings.run.notRunnable) }
+				command = first
+			case .failure(.notFound(let tool)): throw ScriptSession.Failure(message: Strings.run.notFound(tool: tool))
+			case .failure(.noTests): throw ScriptSession.Failure(message: Strings.run.noTests)
+			case .failure(.notRunnable): throw ScriptSession.Failure(message: Strings.run.notRunnable)
+			}
+			if let configuration { command = configuration.applied(to: [command])[0] }
+			let package = NodePackage(folder: command.directory)
+			let found = await Task.detached(priority: .userInitiated) { package.isInstalledForLinux ? package.container(in: root, environment: environment) : nil }.value
+			switch found {
+			case .success(let container): command.container = container
+			case .failure(let failure): throw ScriptSession.Failure(message: failure.message)
+			case nil: break
+			}
+			guard let node = command.container == nil ? login.which("node") : "node" else { throw ScriptSession.Failure(message: Strings.run.notFound(tool: "node")) }
+			guard let program = NodeProgram(command.debugging(), node: node, environment: environment.merging(variables) { $1 }) else {
+				throw ScriptSession.Failure(message: Strings.debug.failed)
+			}
+			let session = await scriptSession(isNode: true, mappings: program.mappings, onEvent: onEvent)
+			return (session, { try session.start(program, breakpoints: $0) })
+		}
+	}
+
+	private func scriptSession(isNode: Bool = false, mappings: [PathMapping] = [], onEvent: @escaping @Sendable (DebugEvent) -> Void) async -> ScriptSession {
+		let root = project.url
+		let files = await Task.detached(priority: .userInitiated) { FileWalker.files(in: root) }.value
+		return ScriptSession(root: root, files: files, isNode: isNode, mappings: mappings, onEvent: onEvent)
+	}
+
+	/// `prepare` makes the session for the events and says how it starts.
+	private func startScripts(_ message: String, _ prepare: @escaping (_ onEvent: @escaping @Sendable (DebugEvent) -> Void) async throws
+		-> (session: ScriptSession, start: ([URL: [Breakpoint]]) async throws -> Void)) {
 		guard project.isTrusted else { return }
 		stop()
 		generation += 1
 		let current = generation, root = project.url
 		state = .starting
-		status = Strings.debug.browserStarting
+		status = message
 		changedWhileStarting = []
 		endedWhileStarting = nil
 		onClear?()
 		onChange?()
 		Task {
-			let files = await Task.detached(priority: .userInitiated) { FileWalker.files(in: root) }.value
-			guard current == generation, project.isTrusted else { return }
-			let relay = Relay()
-			let session = BrowserSession(root: root, files: files) { [weak owner = self] event in
-				relay.add(event) { events in
-					MainActor.assumeIsolated {
-						for event in events { owner?.handle(event, from: relay) }
+			do {
+				let relay = Relay()
+				let (session, start) = try await prepare { [weak owner = self] event in
+					relay.add(event) { events in
+						MainActor.assumeIsolated {
+							for event in events { owner?.handle(event, from: relay) }
+						}
 					}
 				}
-			}
-			self.session = session
-			self.relay = relay
-			var breakpoints: [URL: [Breakpoint]] = [:]
-			for path in store.all.keys where WebSources.extensions.contains((path as NSString).pathExtension.lowercased()) && FileManager.default.fileExists(atPath: path) {
-				let url = root.appendingPathComponent(String(path.dropFirst(root.standardizedFileURL.path.count + 1)))
-				breakpoints[url] = self.breakpoints(of: url)
-			}
-			do {
-				let profile = BrowserTarget.profile(for: root, browser: browser.id)
-				try FileManager.default.createDirectory(at: profile, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-				try await session.start(browser: browser.program, profile: profile, address: target.address, breakpoints: breakpoints, arguments: arguments)
+				// Stopped, restricted or closed meanwhile.
+				guard current == generation, project.isTrusted else { return }
+				self.session = session
+				self.relay = relay
+				var breakpoints: [URL: [Breakpoint]] = [:]
+				for path in store.all.keys where WebSources.extensions.contains((path as NSString).pathExtension.lowercased()) && FileManager.default.fileExists(atPath: path) {
+					let url = root.appendingPathComponent(String(path.dropFirst(root.standardizedFileURL.path.count + 1)))
+					breakpoints[url] = self.breakpoints(of: url)
+				}
+				try await start(breakpoints)
 				guard self.session === session else { return }
 				if state == .starting {
 					state = .running
@@ -330,7 +379,7 @@ final class Debugger {
 				status = Strings.debug.paused
 			} else if session is XdebugSession {
 				status = Strings.debug.xdebugException(message: message ?? "")
-			} else if session is BrowserSession {
+			} else if session is ScriptSession {
 				status = Strings.debug.exception(message: message ?? "")
 			} else if let message, DelveSession.isConditionError(message) {
 				status = Strings.debug.conditionFailed(message: message)
@@ -427,7 +476,7 @@ final class Debugger {
 	}
 
 	private static func message(of error: Error) -> String {
-		(error as? XdebugSession.Failure)?.message ?? (error as? BrowserSession.Failure)?.message ?? error.localizedDescription
+		(error as? XdebugSession.Failure)?.message ?? (error as? ScriptSession.Failure)?.message ?? error.localizedDescription
 	}
 
 	private func report(_ rejected: [DelveSession.Rejected], in file: URL) {

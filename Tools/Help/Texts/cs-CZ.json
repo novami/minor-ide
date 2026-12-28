@@ -219,7 +219,7 @@
 		"h1": "Spouštění a ladění",
 		"running": {
 			"title": "Spuštění programu nebo testů",
-			"p1": "Vše na této stránce potřebuje důvěryhodný projekt. <b>Spustit › Spustit soubor</b> (⌃R) spustí otevřený soubor PHP nebo balíček Go v kartě terminálu. <b>Spustit testy</b> (⌘U) spustí všechny testy projektu (<code>go test</code>, PHPUnit, Nette Tester), i Go modulů v jeho složkách, <b>Testovat tento soubor</b> (⌃⇧R) testy otevřeného souboru. Neúspěšné testy vypíše sekce <b>Testy</b> ve spodním panelu. <b>Spustit znovu</b> (⌃⌥R) zopakuje poslední spuštění.",
+			"p1": "Vše na této stránce potřebuje důvěryhodný projekt. <b>Spustit › Spustit soubor</b> (⌃R) spustí otevřený soubor PHP, balíček Go nebo skript Node v kartě terminálu. <b>Spustit testy</b> (⌘U) spustí všechny testy projektu (<code>go test</code>, PHPUnit, Nette Tester), i Go modulů v jeho složkách, <b>Testovat tento soubor</b> (⌃⇧R) testy otevřeného souboru. Neúspěšné testy vypíše sekce <b>Testy</b> ve spodním panelu. <b>Spustit znovu</b> (⌃⌥R) zopakuje poslední spuštění.",
 			"p2": "<b>Spustit › Spustit testy s pokrytím</b> navíc zjistí, které řádky testy provedou. Úzký zelený pruh vedle textu označuje provedený řádek, široký červený řádek, ke kterému se žádný test nedostal. Sekce <b>Testy</b> vypíše soubory od nejméně pokrytých. PHP k tomu potřebuje rozšíření PCOV nebo Xdebug a PHPUnit složky se zdrojovým kódem ve své konfiguraci. Vitest potřebuje balíček <code>@vitest/coverage-v8</code>, a když v projektu chybí, MinorIDE nabídne jeho instalaci. <b>Skrýt pokrytí</b> značky odstraní.",
 			"p3": "Šipka vedle čísla řádku spustí nebo ladí jeden test, <b>Spustit › Spustit test u kurzoru</b> ten u kurzoru. <b>Znovu spustit neúspěšné testy</b> pustí jen ty, které selhaly. <b>Navigace › Přejít na test nebo testovaný kód</b> přejde mezi třídou a jejím testem.",
 			"p4": "<b>Spustit › Profilovat soubor</b> spustí soubor PHP s Xdebugem, nebo testy a benchmarky balíčku Go, a vypíše funkce podle času. Dvojklik otevře funkci."
@@ -231,7 +231,7 @@
 		},
 		"debuggingGo": {
 			"title": "Ladění Go",
-			"p1": "V důvěryhodném projektu sestaví <b>Spustit › Ladit soubor</b> (⌃D) balíček souboru Go pomocí Delve a spustí ho. <b>Ladit testy tohoto balíčku</b> (⌃⇧D) udělá totéž s jeho testy. Kliknutím na číslo řádku nebo volbou <b>Přepnout breakpoint</b> (⌘F8) se tam program zastaví. Sekce <b>Ladění</b> v dolním panelu program krokuje a ukazuje rámce, proměnné a výstup. Program nedostává vstup z klávesnice. Delve nainstalujete příkazem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS se poprvé může zeptat na povolení.",
+			"p1": "V důvěryhodném projektu sestaví <b>Spustit › Ladit soubor</b> (⌃D) balíček souboru Go pomocí Delve a spustí ho. <b>Ladit testy</b> (⌃⇧D) udělá totéž s jeho testy. Kliknutím na číslo řádku nebo volbou <b>Přepnout breakpoint</b> (⌘F8) se tam program zastaví. Sekce <b>Ladění</b> v dolním panelu program krokuje a ukazuje rámce, proměnné a výstup. Program nedostává vstup z klávesnice. Delve nainstalujete příkazem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS se poprvé může zeptat na povolení.",
 			"p2": "<b>Spustit › Vypsat na breakpointu…</b> místo zastavení vypíše text s hodnotami ve složených závorkách, v Go i v PHP."
 		},
 		"debuggingPHP": {
@@ -245,6 +245,11 @@
 			"p1": "<b>Spustit › Ladit v prohlížeči…</b> otevře stránku v prohlížeči s jádrem Chromium (Chrome, Edge, Brave) a zastaví na breakpointech v JavaScriptu, TypeScriptu a Vue. Prohlížeč má pro každý projekt vlastní profil, takže nevidí vaše přihlášení. Safari takové ladění neumožňuje.",
 			"p2": "Vývojový server si spusťte sami, například Vite. Soubor na disku se pozná podle konce adresy, a u přeloženého kódu podle source mapy, která je v něm nebo leží vedle něj v projektu. Sledovaný výraz se nespustí, pokud by mohl na stránce něco změnit.",
 			"title": "Ladění v prohlížeči"
+		},
+		"debuggingNode": {
+			"p1": "<b>Spustit › Ladit soubor</b> (⌃D) spustí otevřený skript v JavaScriptu nebo TypeScriptu v Node a zastaví na breakpointech. <b>Ladit testy</b> (⌃⇧D) udělá totéž s testy souboru ve Vitestu a <b>Ladit test u kurzoru</b> s jedním testem, i v souborech Vue, které testuje. Test při ladění nemá časový limit. Zastaví se i procesy Node, které program spustí.",
+			"p2": "Balíčky nainstalované v kontejneru použijí Node z jeho služby Compose, která musí běžet. TypeScript spustí <code>tsx</code>, pokud ho projekt má, jinak samotný Node (od verze 22.18). Spojení nevede přes žádný síťový port. Vlákna (<code>worker_threads</code>) se neladí.",
+			"title": "Ladění skriptů a testů v Node"
 		}
 	},
 	"code": {

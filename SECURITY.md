@@ -139,6 +139,14 @@ logins made in it until the folder is deleted. The page runs as in any browser. 
 refused, a new value of a variable and the condition of a breakpoint run in it as JavaScript. Source maps are read from the script
 or from a file beside it in the project and nothing is downloaded for them. An address with a password is not stored.
 
+### Debugging in Node
+
+Debug File and Debug Tests run a script or Vitest of a trusted project with Node on this Mac, or in the running Compose service
+where its packages were installed. Node opens no port for the debugger: two scripts that are a part of the app pass its messages
+through pipes and a Unix socket in a temporary folder that only the user can enter, removed when the program ends. They are loaded
+by `NODE_OPTIONS`, so into every process of Node that the program starts. Values of secret variables of a run configuration go through the
+environment, never the arguments. When the app quits, the program ends too.
+
 ## Run, tests and Git
 
 Run configurations are read from `.minoride/local.json`, and shared ones from `.minoride/run.json`, in a trusted

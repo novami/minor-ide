@@ -4,6 +4,10 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Run › Debug File, Debug Tests and Debug Test at Cursor work for JavaScript and TypeScript in Node: a script, the Vitest tests of a file or a single one, also from the gutter and in Vue files that they test. Breakpoints with conditions or messages to log, stepping by lines of the source, variables with new values and watches are the same as in a browser. Processes of Node that the program starts are debugged too, a test has no time limit, and Stop ends everything the program started. Packages installed in a container are debugged by its Node. No network port opens, on the Mac or in the container.
+- Run File starts scripts in JavaScript and TypeScript, the latter by `tsx` when the project has it. Run configurations of scripts and of Vitest files can be debugged.
+- Debug Tests of This Package is called Debug Tests.
+
 ## 0.22.0 - 2026-12-28
 
 - Run › Debug in Browser… debugs JavaScript, TypeScript and Vue in a browser based on Chromium: breakpoints with conditions or messages to log, also in code that runs while the page loads, stepping by lines of the source, variables with new values, watches and the output of the console. Source maps lead from the running code to the files of the project. The browser starts with a profile of its own for each project and no network port opens. Restarting a page keeps the breakpoints.

@@ -1,0 +1,112 @@
+import XCTest
+@testable import MinorIDE
+
+/// With the Node of this Mac, skipped without it.
+final class NodeSessionTests: XCTestCase {
+	private var root = URL(fileURLWithPath: "/")
+	private var node = ""
+
+	override func setUpWithError() throws {
+		guard let found = ["/opt/homebrew/bin/node", "/usr/local/bin/node"].first(where: FileManager.default.isExecutableFile) else { throw XCTSkip("no Node") }
+		node = found
+		// A name that an address writes otherwise.
+		root = TemporaryFiles.url().appendingPathComponent("můj projekt")
+		try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+	}
+
+	override func tearDownWithError() throws { try? FileManager.default.removeItem(at: root.deletingLastPathComponent()) }
+
+	private func write(_ path: String, _ text: String) throws -> URL {
+		let file = root.appendingPathComponent(path)
+		try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+		try Data(text.utf8).write(to: file)
+		return file
+	}
+
+	private func start(_ file: URL, _ breakpoints: [URL: [Breakpoint]], _ events: DebugEvents) throws -> ScriptSession {
+		let command = try ProjectRun.commands(.file(file), root: root) { [node] in $0 == "node" ? node : nil }.get()[0]
+		let program = try XCTUnwrap(NodeProgram(command.debugging(), node: node, environment: ["PATH": "/usr/bin:/bin"]))
+		let session = ScriptSession(root: root, files: [], isNode: true) { events.add($0) }
+		try session.start(program, breakpoints: breakpoints)
+		return session
+	}
+
+	private func place(_ session: ScriptSession) async throws -> String {
+		let frame = try await session.stack(thread: 0).first
+		return "\(frame?.file?.lastPathComponent ?? "") \(frame?.line ?? 0)"
+	}
+
+	/// Modules of both kinds, one made from TypeScript, and a process of its own.
+	func testDebugsAProgram() async throws {
+		let main = try write("main.mjs", """
+		import { add } from './__lib__/add.cjs'
+		import { spawnSync } from 'node:child_process'
+		const sum = add(1, 2)
+		console.log('sum', sum)
+		spawnSync(process.execPath, ['dist/a.js'], { stdio: 'inherit', cwd: import.meta.dirname })
+		process.exit(3)
+		""")
+		let add = try write("__lib__/add.cjs", "exports.add = (a, b) => {\n\tconst list = [a, b]\n\treturn a + b\n}\n")
+		let source = try write("src/a.ts", BrowserSessionTests.typescript)
+		_ = try write("dist/a.js", BrowserSessionTests.script + "//# sourceMappingURL=a.js.map")
+		_ = try write("dist/a.js.map", BrowserSessionTests.map)
+		let events = DebugEvents()
+		let session = try start(main, [main: [Breakpoint(line: 4)], source: [Breakpoint(line: 6)],
+		                               add: [Breakpoint(line: 2, condition: "a === 1"), Breakpoint(line: 3, log: "list {list}"), Breakpoint(line: 1, condition: "oops(")]], events)
+		defer { session.stop() }
+		_ = await events.stop()
+		let first = try await place(session)
+		XCTAssertEqual(first, "add.cjs 2", events.output)
+		let isHidden = try await session.stack(thread: 0).allSatisfy { !$0.function.contains("inside.cjs") }
+		XCTAssertTrue(isHidden)
+		let variables = try await session.variables(frame: 0)
+		XCTAssertEqual(variables.first { $0.name == "b" }?.value, "2")
+		try await session.setValue("40", of: XCTUnwrap(variables.first { $0.name == "b" }?.target))
+		try await session.step(.resume, thread: 0)
+		_ = await events.stop()
+		let second = try await place(session), sum = try await session.evaluate("sum", frame: 0).value
+		XCTAssertEqual([second, sum], ["main.mjs 4", "41"])
+		try await session.step(.over, thread: 0)
+		_ = await events.stop()
+		let next = try await place(session)
+		XCTAssertEqual(next, "main.mjs 5")
+		try await session.step(.resume, thread: 0)
+		let other = await events.stop()
+		let third = try await place(session)
+		XCTAssertEqual(third, "a.ts 6", events.output)
+		XCTAssertEqual(other?.thread, 1)
+		try await session.step(.resume, thread: 1)
+		let hasEnded = await events.wait { $0 == .ended(exitCode: 3) }
+		XCTAssertTrue(hasEnded, events.output)
+		XCTAssertTrue(events.output.contains("list [1,40]\nsum 41\n"), events.output)
+		XCTAssertTrue(events.output.contains("Hi Eva 1\n"), events.output)
+		XCTAssertTrue(events.output.contains("add.cjs:1"), events.output)
+		XCTAssertFalse(events.output.contains("Waiting for the debugger"), events.output)
+	}
+
+	func testStopEndsAllProcesses() async throws {
+		let main = try write("main.cjs", "const { spawn } = require('child_process')\nconst other = spawn('/bin/sleep', ['600'])\nconsole.log('pid ' + other.pid + ' ' + process.pid)\nwhile (true) {}\n")
+		let events = DebugEvents(), session = try start(main, [:], events)
+		let isRunning = await events.wait { if case .output(let text) = $0 { text.contains("pid") } else { false } }
+		XCTAssertTrue(isRunning, events.output)
+		try await session.pause(thread: 0)
+		_ = await events.stop()
+		let place = try await place(session)
+		XCTAssertEqual(place, "main.cjs 4")
+		session.stop()
+		let hasEnded = await events.wait { if case .ended = $0 { true } else { false } }
+		XCTAssertTrue(hasEnded)
+		let numbers = try XCTUnwrap(events.output.firstMatch(of: #/pid (\d+) (\d+)/#))
+		for number in [numbers.1, numbers.2].compactMap({ Int32($0) }) { XCTAssertEqual(kill(number, 0), -1) }
+	}
+
+	func testMissingProgramIsTold() async throws {
+		let events = DebugEvents()
+		let command = ProjectRun.Command(title: "", executable: "/nowhere", arguments: [], directory: root)
+		let session = ScriptSession(root: root, files: [], isNode: true) { events.add($0) }
+		try session.start(XCTUnwrap(NodeProgram(command, node: node, environment: [:])), breakpoints: [:])
+		let hasEnded = await events.wait { $0 == .ended(exitCode: 127) }
+		XCTAssertTrue(hasEnded)
+		XCTAssertTrue(events.output.contains("/nowhere"), events.output)
+	}
+}

@@ -7,7 +7,7 @@ nonisolated public enum ProjectRun {
 		/// Names the terminal tab, a command with the same title takes the tab over.
 		public let title: String
 		public let executable: String
-		public let arguments: [String]
+		public private(set) var arguments: [String]
 		public let directory: URL
 		/// Set for a test run, whose failures can be listed.
 		public var suite: Suite?
@@ -35,6 +35,18 @@ nonisolated public enum ProjectRun {
 
 		/// Whether it needs PHP: Composer, a PHP file or its tests.
 		public var needsPHP: Bool { suite == .phpunit || suite == .tester || ["php", "composer"].contains(executable) }
+
+		/// Whether it needs Node: its scripts and their tests. They run where the packages were installed.
+		public var needsNode: Bool { suite == .vitest || ["node", "tsx"].contains((executable as NSString).lastPathComponent) }
+
+		/// The same run for a debugger. A test may stand as long as it takes, and each file of tests is a process, which has
+		/// a debugger of its own, unlike a thread.
+		public func debugging() -> Command {
+			guard suite == .vitest else { return self }
+			var command = self
+			command.arguments += ["--pool=forks", "--testTimeout=0", "--hookTimeout=0", "--coverage.enabled=false"]
+			return command
+		}
 
 		/// The same run, which also writes what `TestCoverage` reads into `report`. PHP needs the PCOV
 		/// or Xdebug extension for it.
@@ -163,8 +175,17 @@ nonisolated public enum ProjectRun {
 	private static let phpunitConfigurations = ["phpunit.xml", "phpunit.xml.dist", "phpunit.dist.xml"]
 
 	public static func canRun(_ file: URL) -> Bool {
-		["go", "php", "phpt"].contains(file.pathExtension.lowercased()) && !file.lastPathComponent.hasSuffix("_test.go")
+		(["go", "php", "phpt"].contains(file.pathExtension.lowercased()) && !file.lastPathComponent.hasSuffix("_test.go")) || isScript(file)
 	}
+
+	/// Whether Node runs the file. Newer versions read TypeScript themselves.
+	public static func isScript(_ file: URL) -> Bool {
+		let name = file.lastPathComponent
+		return ["js", "mjs", "cjs", "ts", "mts", "cts"].contains(file.pathExtension.lowercased()) && !JSTests.isTestFile(name) && !name.contains(".d.")
+	}
+
+	/// Whether the tests of the file are of Vitest.
+	public static func isVitest(_ file: URL, root: URL) -> Bool { suite(of: file, root: root) == .vitest }
 
 	public static func canTest(_ root: URL) -> Bool { !suites(root).isEmpty }
 
@@ -217,6 +238,7 @@ nonisolated public enum ProjectRun {
 				return [Command(title: "go run " + folder.lastPathComponent, executable: try tool("go"),
 				                arguments: ["run", "."], directory: folder)]
 			}
+			if isScript(file) { return [try script(file, root: root, which: which)] }
 			return [Command(title: "php " + file.lastPathComponent, executable: try tool("php"),
 			                arguments: [file.path], directory: root)]
 		case .coverage:
@@ -296,6 +318,17 @@ nonisolated public enum ProjectRun {
 			return [Command(title: "composer require", executable: try tool("composer"),
 			                arguments: ["require", "--dev", package], directory: root)]
 		}
+	}
+
+	/// In the folder of its package, by `tsx` when the package has it for TypeScript.
+	private static func script(_ file: URL, root: URL, which: (String) -> String?) throws(Failure) -> Command {
+		let folder = TypeScriptServer.nearest(["package.json"], to: file, in: root)?.deletingLastPathComponent() ?? root
+		if ["ts", "mts", "cts"].contains(file.pathExtension.lowercased()), let package = NodePackage.having("tsx", near: file, in: root) {
+			return Command(title: "tsx " + file.lastPathComponent, executable: package.program("tsx").path, arguments: [file.path], directory: folder)
+		}
+		// A container has a Node of its own.
+		guard let node = NodePackage(folder: folder).isInstalledForLinux ? "node" : which("node") else { throw .notFound("node") }
+		return Command(title: "node " + file.lastPathComponent, executable: node, arguments: [file.path], directory: folder)
 	}
 
 	/// The kinds of tests the whole project has.

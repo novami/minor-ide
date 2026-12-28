@@ -1,31 +1,52 @@
 import Foundation
 
-/// Finds the file of a project behind an address that a browser runs a script from. Nothing says which folder a web server shows,
-/// so the end of the path decides: `/src/main.ts` is `frontend/src/main.ts`.
+/// Finds the file of a project behind the address of a running script. Nothing says which folder a web server shows,
+/// so the end of the path decides: `/src/main.ts` is `frontend/src/main.ts`. Node names whole paths.
 nonisolated struct WebSources: Sendable {
 	static let extensions: Set<String> = ["js", "mjs", "cjs", "jsx", "ts", "mts", "cts", "tsx", "vue"]
 	/// Scripts that run as they are written.
 	private static let plain: Set<String> = ["js", "mjs", "cjs"]
-	/// What tools add to the page, and packages.
-	static let foreign = ["/node_modules/", "/@vite/", "/@id/", "/__"]
+	/// Packages, and what tools add to a page.
+	private static let packages = ["/node_modules/"], added = ["/@vite/", "/@id/", "/__"]
 
 	private let root: URL
+	private let isNode: Bool
+	/// Of a container.
+	private let mappings: [PathMapping]
 	/// By name, the paths in the project.
 	private let files: [String: [String]]
 
-	init(root: URL, files: [String]) {
-		self.root = root
+	init(root: URL, files: [String], isNode: Bool = false, mappings: [PathMapping] = []) {
+		(self.root, self.isNode, self.mappings) = (root, isNode, mappings)
 		let own = files.filter { Self.extensions.contains(($0 as NSString).pathExtension.lowercased()) && !("/" + $0).contains("/node_modules/") }
 		self.files = Dictionary(grouping: own) { ($0 as NSString).lastPathComponent }
 	}
 
-	static func isForeign(_ address: String) -> Bool { foreign.contains(where: address.contains) || address.hasPrefix("chrome-extension:") }
+	private var foreign: [String] { isNode ? Self.packages : Self.packages + Self.added }
 
-	/// Whether a script without a source map is the file itself, not something made from it.
-	static func isPlain(_ file: URL) -> Bool { plain.contains(file.pathExtension.lowercased()) }
+	/// Patterns of scripts that steps do not go into.
+	var skipped: [String] { foreign + (isNode ? ["^node:", #"/minor-\w+/inside\.cjs$"#] : ["^chrome-extension:"]) }
+
+	/// Whether it is the script that MinorIDE put into the program.
+	func isHelper(_ address: String) -> Bool { isNode && address.contains(#/\/minor-\w+\/inside\.cjs$/#) }
+
+	func isForeign(_ address: String) -> Bool { foreign.contains(where: address.contains) || address.hasPrefix("chrome-extension:") }
+
+	/// Whether a script without a source map is the file itself, not something made from it. Node only blanks out the types.
+	func isPlain(_ file: URL) -> Bool { isNode || Self.plain.contains(file.pathExtension.lowercased()) }
+
+	/// The file with a whole path of this Mac or the container, also one that Git ignores.
+	func place(of address: String) -> URL? {
+		guard isNode, address.hasPrefix("file:///"), let path = URL(string: address)?.path(percentEncoded: false) else { return nil }
+		let local = PathMapping.local(path, mappings), base = DelveSession.realPath(root).path
+		// Node resolves symbolic links.
+		for start in [root.path, base] where local.hasPrefix(start + "/") && !local.contains("/../") { return root.appendingPathComponent(String(local.dropFirst(start.count + 1))) }
+		return nil
+	}
 
 	func file(for address: String) -> URL? {
-		guard !address.isEmpty, !Self.isForeign(address) else { return nil }
+		guard !address.isEmpty, !isForeign(address) else { return nil }
+		if let place = place(of: address) { return place }
 		var path = address.prefix { $0 != "?" && $0 != "#" }
 		if let scheme = path.range(of: "://") {
 			// `webpack://name/./src/a.ts` too.

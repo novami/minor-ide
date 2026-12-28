@@ -2,35 +2,6 @@ import XCTest
 @testable import MinorIDE
 
 final class BrowserSessionTests: XCTestCase {
-	private final class Events: @unchecked Sendable {
-		private let lock = NSLock()
-		private var list: [DebugEvent] = []
-		private var stops = 0
-		func add(_ event: DebugEvent) { lock.withLock { list.append(event) } }
-		var output: String { lock.withLock { list }.map { if case .output(let text) = $0 { text } else { "" } }.joined() }
-		/// The next stop: its thread and reason.
-		func stop() async -> (thread: Int, reason: String, message: String?)? {
-			for _ in 0..<1500 {
-				let found: (Int, String, String?)? = lock.withLock {
-					let all = list.compactMap { event -> (Int, String, String?)? in if case .stopped(let thread, let reason, let message) = event { (thread, reason, message) } else { nil } }
-					guard all.count > stops else { return nil }
-					stops += 1
-					return all[stops - 1]
-				}
-				if let found { return found }
-				try? await Task.sleep(for: .milliseconds(10))
-			}
-			return nil
-		}
-		func wait(_ match: @escaping (DebugEvent) -> Bool) async -> Bool {
-			for _ in 0..<1500 {
-				if lock.withLock({ list.contains(where: match) }) { return true }
-				try? await Task.sleep(for: .milliseconds(10))
-			}
-			return false
-		}
-	}
-
 	private var root = URL(fileURLWithPath: "/")
 
 	override func setUpWithError() throws {
@@ -41,7 +12,7 @@ final class BrowserSessionTests: XCTestCase {
 
 	override func tearDownWithError() throws { try? FileManager.default.removeItem(at: root) }
 
-	private static let typescript = """
+	static let typescript = """
 	interface User { name: string; tags: string[] }
 
 	enum Kind { A, B }
@@ -54,7 +25,7 @@ final class BrowserSessionTests: XCTestCase {
 	console.log(greet({ name: 'Eva', tags: ['x'] }), Kind.B)
 	"""
 	/// As the TypeScript compiler makes it.
-	private static let script = """
+	static let script = """
 	"use strict";
 	var Kind;
 	(function (Kind) {
@@ -68,7 +39,7 @@ final class BrowserSessionTests: XCTestCase {
 	console.log(greet({ name: 'Eva', tags: ['x'] }), Kind.B);
 
 	"""
-	private static let map = #"{"version":3,"file":"a.js","sourceRoot":"","sources":["../src/a.ts"],"names":[],"mappings":";AAEA,IAAK,IAAa;AAAlB,WAAK,IAAI;IAAG,yBAAC,CAAA;IAAE,yBAAC,CAAA;AAAC,CAAC,EAAb,IAAI,KAAJ,IAAI,QAAS;AAElB,SAAS,KAAK,CAAC,IAAU;IACxB,MAAM,IAAI,GAAW,KAAK,GAAG,IAAI,CAAC,IAAI,CAAA;IACtC,OAAO,IAAI,CAAA;AACZ,CAAC;AAED,OAAO,CAAC,GAAG,CAAC,KAAK,CAAC,EAAE,IAAI,EAAE,KAAK,EAAE,IAAI,EAAE,CAAC,GAAG,CAAC,EAAE,CAAC,EAAE,IAAI,CAAC,CAAC,CAAC,CAAA"}"#
+	static let map = #"{"version":3,"file":"a.js","sourceRoot":"","sources":["../src/a.ts"],"names":[],"mappings":";AAEA,IAAK,IAAa;AAAlB,WAAK,IAAI;IAAG,yBAAC,CAAA;IAAE,yBAAC,CAAA;AAAC,CAAC,EAAb,IAAI,KAAJ,IAAI,QAAS;AAElB,SAAS,KAAK,CAAC,IAAU;IACxB,MAAM,IAAI,GAAW,KAAK,GAAG,IAAI,CAAC,IAAI,CAAA;IACtC,OAAO,IAAI,CAAA;AACZ,CAAC;AAED,OAAO,CAAC,GAAG,CAAC,KAAK,CAAC,EAAE,IAAI,EAAE,KAAK,EAAE,IAAI,EAAE,CAAC,GAAG,CAAC,EAAE,CAAC,EAAE,IAAI,CAAC,CAAC,CAAC,CAAA"}"#
 
 	func testSourceMap() throws {
 		let map = try XCTUnwrap(SourceMap(Data(Self.map.utf8)))
@@ -99,6 +70,15 @@ final class BrowserSessionTests: XCTestCase {
 		XCTAssertEqual(file("http://localhost:5173/@fs/p/frontend/src/App.vue"), "/p/frontend/src/App.vue")
 		for other in ["http://localhost/node_modules/x/index.js", "http://localhost/other/lib/main.ts", "http://localhost/x/../src/main.ts", "chrome-extension://a/app.js", "", "http://localhost/", "node:fs"] { XCTAssertNil(file(other), other) }
 		XCTAssertEqual(WebSources.address(of: "../src/a.ts", in: "http://h/js/a.js?v=1"), "http://h/src/a.ts")
+	}
+
+	func testFilesOfNode() {
+		let web = WebSources(root: URL(fileURLWithPath: "/p"), files: ["web/src/a.ts"], isNode: true, mappings: [PathMapping(local: "/p/web", remote: "/app")])
+		func file(_ address: String) -> String? { web.file(for: address)?.path }
+		XCTAssertEqual(file("file:///app/src/__tests__/m%C5%AFj%20a.ts"), "/p/web/src/__tests__/můj a.ts")
+		XCTAssertEqual(file("file:///p/a.js"), "/p/a.js")
+		XCTAssertEqual(file("webpack://web/./src/a.ts"), "/p/web/src/a.ts")
+		for other in ["file:///app/node_modules/x/a.js", "file:///usr/lib/a.js", "file:///app/../a.js", "node:fs"] { XCTAssertNil(file(other), other) }
 	}
 
 	@MainActor
@@ -133,8 +113,8 @@ final class BrowserSessionTests: XCTestCase {
 		_ = try write("js/a.js", Self.script + "//# sourceMappingURL=a.js.map")
 		_ = try write("js/a.js.map", Self.map)
 		let plain = try write("plain.js", "function add(a, b) {\n\tconst list = [a, b]\n\tlet sum = a + b\n\treturn sum\n}\nwindow.counter = 0\nfor (let i = 0; i < 3; i++) { add(i, 1) }\nconsole.log('done')\n")
-		let events = Events()
-		let session = BrowserSession(root: root, files: ["src/a.ts", "js/a.js", "plain.js", "index.html"]) { events.add($0) }
+		let events = DebugEvents()
+		let session = ScriptSession(root: root, files: ["src/a.ts", "js/a.js", "plain.js", "index.html"]) { events.add($0) }
 		try await session.start(browser: URL(fileURLWithPath: program), profile: root.appendingPathComponent("profile"), address: page.absoluteString, breakpoints: [
 			plain: [Breakpoint(line: 4, condition: "a === 2"), Breakpoint(line: 3, log: "a={a} {list}"), Breakpoint(line: 6, condition: "oops(")],
 			source: [Breakpoint(line: 6)],
@@ -157,7 +137,7 @@ final class BrowserSessionTests: XCTestCase {
 		do {
 			_ = try await session.evaluate("window.counter++", frame: 0)
 			XCTFail("changed the page")
-		} catch { XCTAssertEqual((error as? BrowserSession.Failure)?.message, Strings.debug.sideEffect) }
+		} catch { XCTAssertEqual((error as? ScriptSession.Failure)?.message, Strings.debug.sideEffect) }
 		XCTAssertTrue(events.output.contains("a=0 [0,1]\na=1 [1,1]\n"), events.output)
 		XCTAssertTrue(events.output.contains("plain.js:6"), events.output)
 

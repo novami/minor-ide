@@ -863,7 +863,7 @@ extension AppDelegate {
 					"constant": #selector(DocumentWindow.extractConstant(_:)), "property": #selector(DocumentWindow.extractProperty(_:)),
 					"parameter": #selector(DocumentWindow.extractParameter(_:)),
 				]
-				if ["setup", "delete", "inline", "value", "templates", "markdown", "worktrees", "pulls", "sql", "rename", "browser"].contains(mode) || introduced[mode] != nil {
+				if ["setup", "delete", "inline", "value", "templates", "markdown", "worktrees", "pulls", "sql", "rename", "browser", "node"].contains(mode) || introduced[mode] != nil {
 					NSApp.appearance = NSAppearance(named: ProcessInfo.processInfo.environment["MINORIDE_DARK"] == nil ? .aqua : .darkAqua) // readable without a window behind
 					try? doc.project?.setTrusted(true)
 				}
@@ -985,15 +985,31 @@ extension AppDelegate {
 				} else if mode == "value" {
 					doc.showDebugger()
 					doc.project?.debugPanel.askValue(of: DebugValueTarget(name: "$list['name']", context: 0, frame: 0, literal: "'Ann'"), text: "'Ann'")
-				} else if mode == "browser" {
+				} else if mode == "browser" || mode == "node" {
 					// =browser is the dialog. MINORIDE_TYPE=<address> debugs that page without a window, with a breakpoint at the line of MINORIDE_CARET=<byte>.
-					let caret = ProcessInfo.processInfo.environment["MINORIDE_CARET"].flatMap(Int.init) ?? 0
-					if let address = ProcessInfo.processInfo.environment["MINORIDE_TYPE"], let browser = BrowserTarget.browsers().first, let debugger = doc.project?.debugger {
-						let text = doc.document.text, line = text.rope.line(containing: caret)
+					// =node debugs the file, or its tests with MINORIDE_ACTION=tests, or the one at the caret with =cursor.
+					let environment = ProcessInfo.processInfo.environment, address = environment["MINORIDE_TYPE"]
+					if mode == "node" || address != nil, let debugger = doc.project?.debugger {
+						let caret = environment["MINORIDE_CARET"].flatMap(Int.init) ?? 0, text = doc.document.text, line = text.rope.line(containing: caret)
 						print("breakpoints:", text.allowsBreakpoints)
 						if !text.breakpoints.contains(where: { $0.line == line }) { text.toggleBreakpoint(line: line) }
 						doc.showDebugger()
-						debugger.start(BrowserTarget(address: address, browser: browser.id), in: browser, arguments: ["--headless=new", "--use-mock-keychain"])
+						var output = ""
+						let shown = debugger.onOutput
+						debugger.onOutput = { output += $0; shown?($0) }
+						if let address, let browser = BrowserTarget.browsers().first {
+							debugger.start(BrowserTarget(address: address, browser: browser.id), in: browser, arguments: ["--headless=new", "--use-mock-keychain"])
+						} else {
+							doc.editor.reveal(caret..<caret)
+							let action = switch environment["MINORIDE_ACTION"] {
+							case "tests": #selector(DocumentWindow.debugFileTests(_:))
+							case "cursor": #selector(DocumentWindow.debugTestAtCursor(_:))
+							default: #selector(DocumentWindow.debugFile(_:))
+							}
+							for _ in 0..<50 where doc.validateDebugItem(action) != true { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+							print("applies:", doc.validateDebugItem(action) ?? false)
+							doc.perform(action, with: nil)
+						}
 						let deadline = Date().addingTimeInterval(30)
 						while debugger.variables.isEmpty, debugger.state != .idle, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
 						RunLoop.main.run(until: Date().addingTimeInterval(1))
@@ -1002,6 +1018,9 @@ extension AppDelegate {
 							content.cacheDisplay(in: content.bounds, to: rep)
 							try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-debug.png")))
 						}
+						debugger.step(.resume)
+						RunLoop.main.run(until: Date().addingTimeInterval(2))
+						print("output:", output, debugger.status, debugger.frames.first?.line ?? 0)
 						debugger.stop()
 					} else {
 						doc.debugInBrowser(nil)
