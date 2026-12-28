@@ -423,6 +423,7 @@
 		"stepOver": "Paso por encima",
 		"pause": "Pausar",
 		"resume": "Continuar",
+		"tooLong": "la evaluación tardó demasiado y se detuvo",
 		"withArguments": "Depurar con argumentos…",
 		"testAtCursor": "Depurar prueba en el cursor",
 		"file": "Depurar archivo",

@@ -158,7 +158,10 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 
 	private func request(_ method: String, _ parameters: JSONValue = [:], _ session: String) async throws -> JSONValue {
 		guard let connection = lock.withLock({ connection }) else { throw Failure(message: Strings.debug.noProgram) }
-		do { return try await connection.request(method, parameters, session: session) } catch { throw Failure(message: (error as? DevToolsConnection.Failure)?.message ?? "") }
+		do { return try await connection.request(method, parameters, session: session) } catch {
+			let message = (error as? DevToolsConnection.Failure)?.message ?? ""
+			throw Failure(message: message.contains("was terminated") ? Strings.debug.tooLong : message)
+		}
 	}
 
 	// MARK: Events
@@ -229,7 +232,7 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 	private func loading(_ parameters: JSONValue, _ session: String) {
 		guard let address = parameters["url"]?.stringValue else { return }
 		let script = Script(address: address, mapAddress: parameters["sourceMapURL"]?.stringValue ?? "", text: parameters["source"]?.stringValue)
-		let origin = origin(of: script)
+		let origin = hasBreakpoints ? origin(of: script) : Origin()
 		Task {
 			await place(origin, at: ["url": .string(address)], session) { Self.names(script.text ?? "", origin, $0) }
 			send("Module.run", ["number": parameters["number"] ?? 0], session)
@@ -369,8 +372,12 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 		return []
 	}
 
+	private var hasBreakpoints: Bool { lock.withLock { desired.values.contains { !$0.isEmpty } } }
+
 	/// Sets the breakpoints of a script.
 	private func place(in id: String, _ session: String, only: URL? = nil) async {
+		// Reading maps takes time.
+		guard hasBreakpoints else { return }
 		await place(origin(of: id, session), at: ["scriptId": .string(id)], session, only: only) { await self.names(of: id, $0, session) }
 	}
 

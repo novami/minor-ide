@@ -424,6 +424,7 @@
 		"stepOver": "Pas à pas principal",
 		"pause": "Suspendre",
 		"resume": "Continuer",
+		"tooLong": "l’évaluation a pris trop de temps et a été arrêtée",
 		"withArguments": "Déboguer avec des arguments…",
 		"testAtCursor": "Déboguer le test au curseur",
 		"file": "Déboguer le fichier",

@@ -54,7 +54,7 @@ function beside() {
 		// The module of this number has its breakpoints.
 		if (method === 'Module.run') return set(1, params.number)
 		try {
-			session.post(method, params, (error, result) => send(error ? { id, error } : { id, result }))
+			session.post(method, params, (error, result) => send(error ? { id, error: { message: error.message } } : { id, result }))
 		} catch (error) {
 			send({ id, error: { message: error.message } })
 		}
@@ -73,11 +73,12 @@ if (isMainThread && process.env.MINORIDE_DEBUG) {
 	worker.unref()
 	// The program must not wait for good when the thread fails.
 	worker.on('error', () => {})
-	const until = (isDone) => {
+	const until = (at, value) => {
 		// Short waits, between them V8 answers the thread.
-		for (const end = Date.now() + 30000; !isDone() && Date.now() < end;) Atomics.wait(state, 0, Atomics.load(state, 0), 2)
+		const end = Date.now() + 30000
+		for (let now = Atomics.load(state, at); now < value && Date.now() < end; now = Atomics.load(state, at)) Atomics.wait(state, at, now, 2)
 	}
-	until(() => Atomics.load(state, 0) === 1)
+	until(0, 1)
 
 	// Vitest gives its scripts source maps when somebody debugs them, which it finds out by the address of the debugger.
 	const inspector = require('node:inspector')
@@ -95,7 +96,7 @@ if (isMainThread && process.env.MINORIDE_DEBUG) {
 			const current = ++number
 			// The source of one without a map is the file.
 			worker.postMessage({ number: current, source: map < 0 ? undefined : content, url: pathToFileURL(filename).href, sourceMapURL: map < 0 ? '' : content.slice(map + 21).split('\n', 1)[0].trim() })
-			until(() => Atomics.load(state, 1) >= current)
+			until(1, current)
 		}
 		return compile.call(this, content, filename, ...rest)
 	}

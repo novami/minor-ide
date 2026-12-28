@@ -157,7 +157,7 @@ final class NodeSessionTests: XCTestCase {
 		do {
 			_ = try await session.evaluate("(() => { while (true); })()", frame: 0, mayChange: true)
 			XCTFail("never ends")
-		} catch { XCTAssertEqual((error as? ScriptSession.Failure)?.isRefused, false) }
+		} catch { XCTAssertEqual(error as? ScriptSession.Failure, ScriptSession.Failure(message: Strings.debug.tooLong)) }
 		let place = try await place(session), after = try await session.evaluate("reads", frame: 0).value
 		XCTAssertEqual([place, after], ["main.mjs 6", "1"])
 		try await session.step(.resume, thread: 0)

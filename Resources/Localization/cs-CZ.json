@@ -453,6 +453,7 @@
 		"stepOver": "Krok přes",
 		"pause": "Pozastavit",
 		"resume": "Pokračovat",
+		"tooLong": "výpočet trval příliš dlouho, proto byl ukončen",
 		"withArguments": "Ladit s argumenty…",
 		"testAtCursor": "Ladit test u kurzoru",
 		"file": "Ladit soubor",

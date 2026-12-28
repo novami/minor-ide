@@ -194,7 +194,7 @@ final class WelcomeWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
 		dump(content, 0)
 		print("rows", recent.count, "first responder", type(of: window.firstResponder as Any))
 		if let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
-			content.cacheDisplay(in: content.bounds, to: rep)
+			content.drawPicture(in: content.bounds, to: rep)
 			try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path))
 		}
 	}

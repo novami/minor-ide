@@ -62,6 +62,31 @@ extension NSBitmapImageRep {
 	}
 }
 
+extension NSView {
+	/// `cacheDisplay` that shows selected rows the way a window does. Their background is a material that the system mixes with what
+	/// is behind it, and drawn alone it comes out black.
+	func drawPicture(in area: NSRect, to rep: NSBitmapImageRep) {
+		let materials = all(NSTableRowView.self, in: self).filter(\.isSelected).flatMap { row in row.subviews.compactMap { $0 as? NSVisualEffectView } }.filter { !$0.isHidden }
+		let frames = materials.map { convert($0.visibleRect, from: $0) }
+		for material in materials { material.isHidden = true }
+		defer { for material in materials { material.isHidden = false } }
+		cacheDisplay(in: area, to: rep)
+		guard !materials.isEmpty, let context = NSGraphicsContext(bitmapImageRep: rep) else { return }
+		NSGraphicsContext.saveGraphicsState()
+		defer { NSGraphicsContext.restoreGraphicsState() }
+		NSGraphicsContext.current = context
+		// The text is drawn already and stays.
+		context.compositingOperation = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? .lighten : .darken
+		effectiveAppearance.performAsCurrentDrawingAppearance {
+			NSColor.unemphasizedSelectedContentBackgroundColor.setFill()
+			for var frame in frames where !frame.isEmpty {
+				frame.origin = NSPoint(x: frame.minX - area.minX, y: isFlipped ? area.maxY - frame.maxY : frame.minY - area.minY)
+				NSBezierPath(roundedRect: frame, xRadius: 8, yRadius: 8).fill()
+			}
+		}
+	}
+}
+
 extension AppDelegate {
 
 	/// Handles a utility argument and quits, false for a normal launch.
@@ -153,7 +178,7 @@ extension AppDelegate {
 		func wait(_ seconds: Double = 2) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
 		func save(_ view: NSView?, _ name: String) {
 			guard let view, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
-			view.cacheDisplay(in: view.bounds, to: rep)
+			view.drawPicture(in: view.bounds, to: rep)
 			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(name).png")))
 		}
@@ -287,7 +312,7 @@ extension AppDelegate {
 			print(name, "window", NSStringFromRect(doc.window.frame), "branch", NSStringFromRect(branch.convert(branch.bounds, to: nil)),
 			      "toolbar", doc.window.toolbar?.visibleItems?.count ?? 0)
 			guard let rep = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) else { return }
-			frame.cacheDisplay(in: frame.bounds, to: rep)
+			frame.drawPicture(in: frame.bounds, to: rep)
 			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(name).png")))
 		}
@@ -329,7 +354,7 @@ extension AppDelegate {
 			// A package is missing. MINORIDE_ACTION=install agrees.
 			guard !hasAnswered, let sheet = doc.window.attachedSheet, let content = sheet.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { continue }
 			hasAnswered = true
-			content.cacheDisplay(in: content.bounds, to: rep)
+			content.drawPicture(in: content.bounds, to: rep)
 			try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-sheet.png")))
 			guard ProcessInfo.processInfo.environment["MINORIDE_ACTION"] == "install" else { break }
 			doc.window.endSheet(sheet, returnCode: .alertFirstButtonReturn)
@@ -338,7 +363,7 @@ extension AppDelegate {
 		let shown = documents.first { $0.project === project && $0.window.delegate === $0 } ?? doc
 		print("coverage:", project.testResults.statusText, shown.document.text.coverage.sorted { $0.key < $1.key }.map { "\($0.key + 1)\($0.value ? "+" : "-")" })
 		guard let content = doc.window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
-		content.cacheDisplay(in: content.bounds, to: rep)
+		content.drawPicture(in: content.bounds, to: rep)
 		try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path))
 	}
 
@@ -370,7 +395,7 @@ extension AppDelegate {
 			}
 			RunLoop.main.run(until: Date().addingTimeInterval(1))
 			if let content = found?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
-				content.cacheDisplay(in: content.bounds, to: rep)
+				content.drawPicture(in: content.bounds, to: rep)
 				try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-page.png")))
 			}
 		} else if mode == "test" { run { shown.runTestAtCursor(nil) } } else {
@@ -379,7 +404,7 @@ extension AppDelegate {
 		}
 		RunLoop.main.run(until: Date().addingTimeInterval(1))
 		guard let content = doc.window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
-		content.cacheDisplay(in: content.bounds, to: rep)
+		content.drawPicture(in: content.bounds, to: rep)
 		try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path))
 	}
 
@@ -393,7 +418,7 @@ extension AppDelegate {
 			sheet.select(sheet.drafts.isEmpty ? nil : row)
 			RunLoop.main.run(until: Date().addingTimeInterval(0.5))
 			guard let content = sheet.panel.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
-			content.cacheDisplay(in: content.bounds, to: rep)
+			content.drawPicture(in: content.bounds, to: rep)
 			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(row).png")))
 		}
@@ -426,7 +451,7 @@ extension AppDelegate {
 		func save(_ step: Int) {
 			print("step", step, rows(), "boxes", checks().map(\.state.rawValue))
 			guard let content = doc.window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
-			content.cacheDisplay(in: content.bounds, to: rep)
+			content.drawPicture(in: content.bounds, to: rep)
 			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
 		}
@@ -436,7 +461,7 @@ extension AppDelegate {
 			guard let sheet = doc.window.attachedSheet, let content = sheet.contentView,
 			      let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return print("no pull sheet") }
 			print("sheet", all(NSTextField.self, in: content).map(\.stringValue), all(NSButton.self, in: content).map(\.title))
-			content.cacheDisplay(in: content.bounds, to: rep)
+			content.drawPicture(in: content.bounds, to: rep)
 			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-0.png")))
 			doc.window.endSheet(sheet, returnCode: answer == "merge" ? .alertFirstButtonReturn : .alertSecondButtonReturn)
@@ -457,7 +482,7 @@ extension AppDelegate {
 				guard let sheet = doc.window.attachedSheet, let content = sheet.contentView,
 				      let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return print("no sheet") }
 				print("sheet", all(NSTextField.self, in: content).map(\.stringValue), all(NSButton.self, in: content).map(\.title))
-				content.cacheDisplay(in: content.bounds, to: rep)
+				content.drawPicture(in: content.bounds, to: rep)
 				try? rep.pngOnWindowBackground?
 					.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
 				doc.window.endSheet(sheet, returnCode: step == 2 ? .alertThirdButtonReturn : .alertFirstButtonReturn)
@@ -500,7 +525,7 @@ extension AppDelegate {
 		wait()
 		print("branch field", field.stringValue, "buttons", all(NSButton.self, in: content).map(\.title))
 		if let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
-			content.cacheDisplay(in: content.bounds, to: rep)
+			content.drawPicture(in: content.bounds, to: rep)
 			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-5.png")))
 		}
@@ -510,7 +535,7 @@ extension AppDelegate {
 		wait()
 		guard let push = doc.window.attachedSheet, let content = push.contentView,
 		      let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return print("no push sheet") }
-		content.cacheDisplay(in: content.bounds, to: rep)
+		content.drawPicture(in: content.bounds, to: rep)
 		try? rep.pngOnWindowBackground?
 			.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-6.png")))
 		doc.window.endSheet(push, returnCode: .cancel)
@@ -519,7 +544,7 @@ extension AppDelegate {
 		wait()
 		guard let remotes = project.git.remotesWindow?.window.contentView,
 		      let list = remotes.bitmapImageRepForCachingDisplay(in: remotes.bounds) else { return print("no remotes") }
-		remotes.cacheDisplay(in: remotes.bounds, to: list)
+		remotes.drawPicture(in: remotes.bounds, to: list)
 		try? list.pngOnWindowBackground?
 			.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-7.png")))
 	}
@@ -548,7 +573,7 @@ extension AppDelegate {
 			print("bar", bar.map { all(NSTextField.self, in: $0).map(\.stringValue) } ?? [], "server:", onServer().debugDescription)
 			guard let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
 			content.appearance = NSAppearance(named: .aqua)
-			content.cacheDisplay(in: content.bounds, to: rep)
+			content.drawPicture(in: content.bounds, to: rep)
 			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
 		}
@@ -637,7 +662,7 @@ extension AppDelegate {
 			print("buttons", all(NSButton.self, in: content).filter { $0.isEnabled && !$0.title.isEmpty && $0.superview is NSStackView }.map(\.title))
 			content.appearance = NSAppearance(named: .aqua)
 			guard let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
-			content.cacheDisplay(in: content.bounds, to: rep)
+			content.drawPicture(in: content.bounds, to: rep)
 			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(step).png")))
 		}
@@ -721,7 +746,7 @@ extension AppDelegate {
 		for (window, name) in windows {
 			window.displayIfNeeded()
 			guard let content = window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { continue }
-			content.cacheDisplay(in: content.bounds, to: rep)
+			content.drawPicture(in: content.bounds, to: rep)
 			print(name, window.title, window.subtitle, NSStringFromSize(content.bounds.size))
 			try? rep.pngOnWindowBackground?
 				.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-\(name).png")))
@@ -786,7 +811,7 @@ extension AppDelegate {
 				}
 				for (at, panel) in NSApp.windows.filter({ $0 is NSPanel && $0.isVisible }).enumerated() {
 					guard let content = panel.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { continue }
-					content.cacheDisplay(in: content.bounds, to: rep)
+					content.drawPicture(in: content.bounds, to: rep)
 					try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path + "-hover\(at == 0 ? "" : String(at + 1)).png"))
 				}
 			}
@@ -909,7 +934,7 @@ extension AppDelegate {
 					print("possible:", sheet()?.possibleForSnapshot.joined(separator: "\n") ?? "")
 					print("rename:", sheet()?.statusText ?? "no sheet", sheet()?.rowsForSnapshot ?? [], sheet()?.remarksText ?? "")
 					if let content = doc.window.attachedSheet?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
-						content.cacheDisplay(in: content.bounds, to: rep)
+						content.drawPicture(in: content.bounds, to: rep)
 						try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-rename.png")))
 					}
 					sheet()?.confirm()
@@ -965,7 +990,7 @@ extension AppDelegate {
 					RunLoop.main.run(until: Date().addingTimeInterval(5))
 					let title = mode == "pulls" ? Strings.pullRequests.title : Strings.worktrees.title
 					if let content = NSApp.windows.first(where: { $0.title == title })?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
-						content.cacheDisplay(in: content.bounds, to: rep)
+						content.drawPicture(in: content.bounds, to: rep)
 						try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-page.png")))
 					}
 				} else if mode == "markdown" {
@@ -1026,7 +1051,7 @@ extension AppDelegate {
 							}
 						}
 						if let content = doc.window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
-							content.cacheDisplay(in: content.bounds, to: rep)
+							content.drawPicture(in: content.bounds, to: rep)
 							try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-debug.png")))
 						}
 						if environment["MINORIDE_WATCH"] != nil { debugger.removeWatch(at: debugger.watches.count - 1) }
@@ -1058,7 +1083,7 @@ extension AppDelegate {
 						content.bounds.fill()
 					}
 					NSGraphicsContext.restoreGraphicsState()
-					content.cacheDisplay(in: content.bounds, to: rep)
+					content.drawPicture(in: content.bounds, to: rep)
 					func images(_ view: NSView) -> [NSImageView] { (view as? NSImageView).map { [$0] } ?? view.subviews.flatMap(images) }
 					print("dialog", type(of: sheet), "background", sheet.backgroundColor ?? .clear, "opaque", sheet.isOpaque,
 					      "effects", sheet.contentView?.superview?.subviews.map { String(describing: type(of: $0)) } ?? [],
@@ -1090,7 +1115,7 @@ extension AppDelegate {
 				host.contentView = box
 				host.displayIfNeeded()
 				if let rep = box.bitmapImageRepForCachingDisplay(in: box.bounds) {
-					box.cacheDisplay(in: box.bounds, to: rep)
+					box.drawPicture(in: box.bounds, to: rep)
 					try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-xdebug.png")))
 				}
 			}
@@ -1116,12 +1141,12 @@ extension AppDelegate {
 				if let content = panel?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
 					if let place = ProcessInfo.processInfo.environment["MINORIDE_QUICKOPEN_DARK"] { panel?.appearance = NSAppearance(named: place == "0" ? .aqua : .darkAqua) }
 					panel?.displayIfNeeded()
-					content.cacheDisplay(in: content.bounds, to: rep)
+					content.drawPicture(in: content.bounds, to: rep)
 					try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-quickopen.png")))
 				}
 			}
 			if let content = window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
-				content.cacheDisplay(in: content.bounds, to: rep)
+				content.drawPicture(in: content.bounds, to: rep)
 				try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-window.png")))
 			}
 		}
@@ -1182,7 +1207,7 @@ extension AppDelegate {
 				window.displayIfNeeded()
 				print("history", NSStringFromSize(content.bounds.size), doc.document.versions.count)
 				if let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
-					content.cacheDisplay(in: content.bounds, to: rep)
+					content.drawPicture(in: content.bounds, to: rep)
 					try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-history.png")))
 				}
 			}
@@ -1200,7 +1225,7 @@ extension AppDelegate {
 			doc.window.displayIfNeeded()
 			let bar = doc.findBarView
 			if let rep = bar.bitmapImageRepForCachingDisplay(in: bar.bounds) {
-				bar.cacheDisplay(in: bar.bounds, to: rep)
+				bar.drawPicture(in: bar.bounds, to: rep)
 				try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-find.png")))
 			}
 		}
@@ -1218,7 +1243,7 @@ extension AppDelegate {
 			// The ruler is not clipped by the scroll view, so its visibleRect can exceed its bounds.
 			let visible = part?.visibleRect.intersection(part?.bounds ?? .zero) ?? .zero
 			guard let part, let rep = part.bitmapImageRepForCachingDisplay(in: visible) else { continue }
-			part.cacheDisplay(in: visible, to: rep)
+			part.drawPicture(in: visible, to: rep)
 			let r = part.convert(visible, to: view)
 			rep.draw(in: NSRect(x: r.minX, y: canvasY(r.maxY), width: r.width, height: r.height))
 		}

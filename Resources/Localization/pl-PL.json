@@ -453,6 +453,7 @@
 		"stepOver": "Krok ponad",
 		"pause": "Wstrzymaj",
 		"resume": "Kontynuuj",
+		"tooLong": "obliczanie trwało zbyt długo i zostało przerwane",
 		"withArguments": "Debuguj z argumentami…",
 		"testAtCursor": "Debuguj test przy kursorze",
 		"file": "Debuguj plik",

@@ -516,6 +516,7 @@ nonisolated extension L10n {
 			"testAtCursor": "Debug Test at Cursor",
 			"testFile": "Debug Tests",
 			"toggleBreakpoint": "Toggle Breakpoint",
+			"tooLong": "the evaluation took too long, so it was stopped",
 			"value": "Value",
 			"valueRefused": "PHP did not accept the value. Check the syntax and the type.",
 			"variables": "Variables",
@@ -2282,6 +2283,7 @@ nonisolated public enum Strings {
 		public static var testAtCursor: String { L10n.string("debug.testAtCursor") }
 		public static var testFile: String { L10n.string("debug.testFile") }
 		public static var toggleBreakpoint: String { L10n.string("debug.toggleBreakpoint") }
+		public static var tooLong: String { L10n.string("debug.tooLong") }
 		public static var value: String { L10n.string("debug.value") }
 		public static var valueRefused: String { L10n.string("debug.valueRefused") }
 		public static var variables: String { L10n.string("debug.variables") }
