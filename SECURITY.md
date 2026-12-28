@@ -130,6 +130,15 @@ Xdebug is refused. The protocol knows no password, so another program on this Ma
 then learns the breakpoints with the paths of their files and can show made-up values, output and positions. An
 expression the user evaluates, watches or gives a variable as its new value runs as PHP in the stopped script, calls included.
 
+### Debugging in a browser
+
+Debug in Browser starts a browser installed on this Mac, only in a trusted project, with the address the user confirms. It is
+controlled through pipes, so no port opens that other programs could use. Its profile is in the app's data folder, readable
+only by the user and separate for each project: it has none of the user's cookies, passwords or extensions, but keeps the
+logins made in it until the folder is deleted. The page runs as in any browser. Watched expressions that might change it are
+refused, a new value of a variable and the condition of a breakpoint run in it as JavaScript. Source maps are read from the script
+or from a file beside it in the project and nothing is downloaded for them. An address with a password is not stored.
+
 ## Run, tests and Git
 
 Run configurations are read from `.minoride/local.json`, and shared ones from `.minoride/run.json`, in a trusted

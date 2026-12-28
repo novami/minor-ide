@@ -27,6 +27,9 @@
 <p>Dla żądania z przeglądarki wybierz <b>Nasłuchuj połączeń Xdebug</b> i odśwież stronę. PHP potrzebuje wtedy <code>xdebug.mode=debug</code> i łączy się z portem 9003 lub z tym, który ustawisz jako <code>xdebug_port</code> w <code>settings.json</code>. <b>Sprawdź konfigurację Xdebug…</b> pokazuje, czego brakuje, i podaje ustawienia do skopiowania.</p>
 <p><b>Uruchom › Zatrzymuj na wyjątkach PHP</b> zatrzymuje także tam, gdzie powstaje wyjątek lub błąd, nawet przechwycony przez skrypt. W zatrzymanym skrypcie kliknij dwukrotnie zmienną albo wybierz <b>Zmień wartość…</b> w jej menu kontekstowym i wpisz wyrażenie PHP.</p>
 <p>Z PHP w kontenerze (<b>Plik › Toolchainy…</b>) skrypt działa w wybranej usłudze, a jego ścieżki są dopasowane do projektu. Działającego skryptu nie można wstrzymać, zatrzymuje się tylko na breakpoincie.</p>
+<h2>Debugowanie w przeglądarce</h2>
+<p><b>Uruchom › Debuguj w przeglądarce…</b> otwiera stronę w przeglądarce opartej na Chromium (Chrome, Edge, Brave) i zatrzymuje się na punktach przerwania w JavaScripcie, TypeScripcie i Vue. Przeglądarka ma osobny profil dla każdego projektu, więc nie widzi Twoich logowań. Safari nie pozwala na takie debugowanie.</p>
+<p>Serwer deweloperski, na przykład Vite, uruchom samodzielnie. Plik na dysku jest rozpoznawany po końcu adresu, a w skompilowanym kodzie po source mapie, która jest w nim lub leży obok niego w projekcie. Obserwowane wyrażenie nie zostanie uruchomione, jeśli mogłoby coś zmienić na stronie.</p>
 </main>
 </body>
 </html>

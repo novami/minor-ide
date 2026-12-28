@@ -863,7 +863,7 @@ extension AppDelegate {
 					"constant": #selector(DocumentWindow.extractConstant(_:)), "property": #selector(DocumentWindow.extractProperty(_:)),
 					"parameter": #selector(DocumentWindow.extractParameter(_:)),
 				]
-				if ["setup", "delete", "inline", "value", "templates", "markdown", "worktrees", "pulls", "sql", "rename"].contains(mode) || introduced[mode] != nil {
+				if ["setup", "delete", "inline", "value", "templates", "markdown", "worktrees", "pulls", "sql", "rename", "browser"].contains(mode) || introduced[mode] != nil {
 					NSApp.appearance = NSAppearance(named: ProcessInfo.processInfo.environment["MINORIDE_DARK"] == nil ? .aqua : .darkAqua) // readable without a window behind
 					try? doc.project?.setTrusted(true)
 				}
@@ -985,6 +985,27 @@ extension AppDelegate {
 				} else if mode == "value" {
 					doc.showDebugger()
 					doc.project?.debugPanel.askValue(of: DebugValueTarget(name: "$list['name']", context: 0, frame: 0, literal: "'Ann'"), text: "'Ann'")
+				} else if mode == "browser" {
+					// =browser is the dialog. MINORIDE_TYPE=<address> debugs that page without a window, with a breakpoint at the line of MINORIDE_CARET=<byte>.
+					let caret = ProcessInfo.processInfo.environment["MINORIDE_CARET"].flatMap(Int.init) ?? 0
+					if let address = ProcessInfo.processInfo.environment["MINORIDE_TYPE"], let browser = BrowserTarget.browsers().first, let debugger = doc.project?.debugger {
+						let text = doc.document.text, line = text.rope.line(containing: caret)
+						print("breakpoints:", text.allowsBreakpoints)
+						if !text.breakpoints.contains(where: { $0.line == line }) { text.toggleBreakpoint(line: line) }
+						doc.showDebugger()
+						debugger.start(BrowserTarget(address: address, browser: browser.id), in: browser, arguments: ["--headless=new", "--use-mock-keychain"])
+						let deadline = Date().addingTimeInterval(30)
+						while debugger.variables.isEmpty, debugger.state != .idle, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+						RunLoop.main.run(until: Date().addingTimeInterval(1))
+						print("debugger:", debugger.status, debugger.frames.map { "\($0.function) \($0.file?.lastPathComponent ?? "-"):\($0.line)" }, debugger.variables.map { "\($0.name)=\($0.value)" })
+						if let content = doc.window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+							content.cacheDisplay(in: content.bounds, to: rep)
+							try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-debug.png")))
+						}
+						debugger.stop()
+					} else {
+						doc.debugInBrowser(nil)
+					}
 				} else if mode == "delete" || mode == "inline" {
 					let caret = ProcessInfo.processInfo.environment["MINORIDE_CARET"].flatMap(Int.init) ?? 0
 					doc.editor.reveal(caret..<caret)

@@ -4,7 +4,7 @@ import Foundation
 /// to it (DBGp). The program is started here (`launch`) or by something else (a browser request, a
 /// container: listen only, and the session waits for the next connection after a script ended).
 /// Nothing but the loopback interface listens, and only one connection is taken at a time.
-nonisolated public final class XdebugSession: DebugBackend, @unchecked Sendable {
+nonisolated public final class XdebugSession: DebugValueBackend, @unchecked Sendable {
 	/// The program to start, built once the port is known.
 	public struct Launch: Sendable {
 		public let executable: String

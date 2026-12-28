@@ -35,6 +35,7 @@ A native IDE for PHP and Go on macOS, written in Swift. In active development, s
 - Docker in trusted projects: the services of the project’s Compose file with their state. Up (with a warning for privileged mode, host sharing, a provider program or paths outside the project, also in a build, asked before Up and Build), stop, restart, down (volumes stay), build, logs and a shell in terminal tabs. All containers (start, stop, restart, remove, logs, shell, processor and memory use) and images (remove), removal only after showing what goes away
 - PHP in a container: File › Toolchains… can choose a service of the Compose file as the project’s PHP, PHP files, PHPUnit, Nette Tester, Composer, PHPStan and the built-in declarations then run through `docker compose exec`, with paths mapped from the service’s mounts (the service has to run and mount the project folder)
 - Go debugger (Delve) in trusted projects: breakpoints with conditions or messages to log, stepping, variables, watches, goroutines, debugging a test at the cursor
+- JavaScript, TypeScript and Vue debugger in trusted projects: a page in Chrome, Edge, Brave or another browser based on Chromium, with a profile of its own for each project, breakpoints with conditions or messages to log, stepping, variables, watches and the console
 - Toolbar with Back and Forward, the Git branch, run, tests, pull, push and commit (customizable), a clickable path to the file, class and function at the cursor, and the language of a file changeable per file or extension
 - Quick Open, Find in Files with scopes and replace preview (without what Git ignores, `node_modules` and Composer packages, folders can be excluded and included in the project tree), moving and renaming of files and folders with the paths that lead to them, Git change gutter, terminal
 - SQLite, MySQL (5.7+), MariaDB (10.2+) and PostgreSQL (10+) databases (own clients; `mysql_native_password`, `caching_sha2_password` and `SCRAM-SHA-256`. Optional CA file): tables and columns in the right panel, a diagram of tables and their foreign keys, SQL from an editor tab (the selection or the statement at the cursor, ⌘↩) with results in the bottom panel (up to a chosen number of rows, 1 000 by default. Can be stopped), a new empty database can be created from the connection form. The chosen connection is remembered per project. Production connections are read only until writing is allowed
@@ -101,6 +102,9 @@ Design decisions:
   Xdebug has no command for it on macOS. Nothing listens in
   Restricted Mode, and the Xdebug section of the bottom panel checks PHP, the extension, the port and
   the connection from PHP.
+- Browser debugging: own client of the Chrome DevTools Protocol over pipes, so no network port opens, and own reader of
+  source maps (no library, no Node). A script waits before it runs until its breakpoints are set. The file of the project is
+  found by the end of the address, as nothing says which folder a server shows. Safari has no protocol for it.
 - PHP and Go toolchains: existing installations are detected (Homebrew, `/usr/local`, asdf, mise, `~/sdk`, PATH) and a trusted project can choose among them, MinorIDE
   downloads no PHP, a missing one is only suggested (`brew install php`). Project settings live in `.minoride/` inside the project, trust decisions outside it.
 - Project search stays the Swift implementation without an index.

@@ -39,7 +39,7 @@ enum MenuIcons {
 		// Run and Docker
 		"runFile:": "play", "runTests:": "checkmark.diamond", "runFileTests:": "checkmark.diamond", "runTestAtCursor:": "play.circle", "runFailedTests:": "arrow.clockwise.circle", "runTestsWithCoverage:": "chart.bar", "hideCoverage:": "eye.slash", "profileFile:": "gauge.with.needle",
 		"runAgain:": "arrow.counterclockwise", "runConfiguration:": "play", "debugConfiguration:": "ladybug", "debugFile:": "ladybug", "debugFileTests:": "ladybug",
-		"debugTestAtCursor:": "ladybug", "debugListen:": "antenna.radiowaves.left.and.right",
+		"debugTestAtCursor:": "ladybug", "debugInBrowser:": "globe", "debugListen:": "antenna.radiowaves.left.and.right",
 		"debugContinue:": "forward", "debugPause:": "pause", "debugStepOver:": "arrow.uturn.forward",
 		"debugStepInto:": "arrow.down.to.line", "debugStepOut:": "arrow.up.to.line", "debugStop:": "stop",
 		"toggleBreakpoint:": "record.circle", "debugExceptions:": "exclamationmark.octagon",

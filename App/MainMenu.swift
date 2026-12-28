@@ -226,6 +226,7 @@ enum MainMenu {
 			m.item(Strings.debug.testAtCursor, #selector(DocumentWindow.debugTestAtCursor(_:)))
 			m.item(Strings.debug.withArguments, #selector(DocumentWindow.debugWithArguments(_:)))
 			m.addItem(.separator())
+			m.item(Strings.debug.inBrowser, #selector(DocumentWindow.debugInBrowser(_:)))
 			m.item(Strings.debug.listen, #selector(DocumentWindow.debugListen(_:)))
 			m.item(Strings.xdebug.menu, #selector(DocumentWindow.showXdebugCheck(_:)))
 			m.addItem(.separator())

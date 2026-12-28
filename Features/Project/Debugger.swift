@@ -1,7 +1,7 @@
 import AppKit
 
-/// The debugging of a project's Go and PHP code: its breakpoints and at most one session, Delve for Go
-/// and Xdebug for PHP.
+/// The debugging of a project's Go and PHP code and its scripts: its breakpoints and at most one session, Delve for Go,
+/// Xdebug for PHP and a browser for JavaScript, TypeScript and Vue.
 @MainActor
 final class Debugger {
 	enum State: Equatable {
@@ -60,10 +60,10 @@ final class Debugger {
 		}
 	}
 
-	/// Shows the stored breakpoints in an opened Go file and takes new ones.
+	/// Shows the stored breakpoints in an opened file and takes new ones.
 	func attach(_ document: FileDocument) {
 		guard !document.text.allowsBreakpoints, let url = document.url,
-		      ["go", "php"].contains(url.pathExtension.lowercased()) else { return }
+		      ["go", "php"].contains(url.pathExtension.lowercased()) || WebSources.extensions.contains(url.pathExtension.lowercased()) else { return }
 		document.text.allowsBreakpoints = true
 		document.text.setBreakpoints(store.breakpoints(of: url))
 		document.text.onBreakpointChange = { [weak self, weak document] in
@@ -237,6 +237,57 @@ final class Debugger {
 		}, [])
 	}
 
+	// MARK: Browser
+
+	/// Opens the page in the browser and debugs its scripts.
+	func start(_ target: BrowserTarget, in browser: BrowserTarget.Browser, arguments: [String] = []) {
+		guard project.isTrusted else { return }
+		stop()
+		generation += 1
+		let current = generation, root = project.url
+		state = .starting
+		status = Strings.debug.browserStarting
+		changedWhileStarting = []
+		endedWhileStarting = nil
+		onClear?()
+		onChange?()
+		Task {
+			let files = await Task.detached(priority: .userInitiated) { FileWalker.files(in: root) }.value
+			guard current == generation, project.isTrusted else { return }
+			let relay = Relay()
+			let session = BrowserSession(root: root, files: files) { [weak owner = self] event in
+				relay.add(event) { events in
+					MainActor.assumeIsolated {
+						for event in events { owner?.handle(event, from: relay) }
+					}
+				}
+			}
+			self.session = session
+			self.relay = relay
+			var breakpoints: [URL: [Breakpoint]] = [:]
+			for path in store.all.keys where WebSources.extensions.contains((path as NSString).pathExtension.lowercased()) && FileManager.default.fileExists(atPath: path) {
+				let url = root.appendingPathComponent(String(path.dropFirst(root.standardizedFileURL.path.count + 1)))
+				breakpoints[url] = self.breakpoints(of: url)
+			}
+			do {
+				let profile = BrowserTarget.profile(for: root, browser: browser.id)
+				try FileManager.default.createDirectory(at: profile, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+				try await session.start(browser: browser.program, profile: profile, address: target.address, breakpoints: breakpoints, arguments: arguments)
+				guard self.session === session else { return }
+				if state == .starting {
+					state = .running
+					status = Strings.common.running
+				}
+				for url in changedWhileStarting { send(url) }
+				onChange?()
+				if let code = endedWhileStarting { ended(code) }
+			} catch {
+				guard current == generation else { return }
+				fail(Self.message(of: error))
+			}
+		}
+	}
+
 	/// For the end of the application.
 	func terminate() { session?.terminate() }
 
@@ -279,6 +330,8 @@ final class Debugger {
 				status = Strings.debug.paused
 			} else if session is XdebugSession {
 				status = Strings.debug.xdebugException(message: message ?? "")
+			} else if session is BrowserSession {
+				status = Strings.debug.exception(message: message ?? "")
 			} else if let message, DelveSession.isConditionError(message) {
 				status = Strings.debug.conditionFailed(message: message)
 				write(status + "\n")
@@ -374,7 +427,7 @@ final class Debugger {
 	}
 
 	private static func message(of error: Error) -> String {
-		(error as? XdebugSession.Failure)?.message ?? error.localizedDescription
+		(error as? XdebugSession.Failure)?.message ?? (error as? BrowserSession.Failure)?.message ?? error.localizedDescription
 	}
 
 	private func report(_ rejected: [DelveSession.Rejected], in file: URL) {
@@ -461,9 +514,9 @@ final class Debugger {
 		}
 	}
 
-	/// Gives a variable of the stopped program the value of a PHP expression. Answers with what went wrong.
+	/// Gives a variable of the stopped program the value of an expression. Answers with what went wrong.
 	func setValue(_ value: String, of target: DebugValueTarget) async -> String? {
-		guard case .paused = state, let session = session as? XdebugSession else { return Strings.debug.noProgram }
+		guard case .paused = state, let session = session as? DebugValueBackend else { return Strings.debug.noProgram }
 		let run = generation, index = selectedFrame
 		do { try await session.setValue(value, of: target) } catch { return Self.message(of: error) }
 		guard run == generation, selectedFrame == index, frames.indices.contains(index) else { return nil }
@@ -505,8 +558,8 @@ final class Debugger {
 				do {
 					values.append(try await session.evaluate(expression, frame: frame))
 				} catch {
-					let message = DelveSession.isCall(expression) ? Strings.debug.noCalls
-						: (error as? DAPError)?.message ?? error.localizedDescription
+					let message = session is DelveSession && DelveSession.isCall(expression) ? Strings.debug.noCalls
+						: (error as? DAPError)?.message ?? Self.message(of: error)
 					values.append(DelveSession.Variable(name: expression, value: message, reference: 0))
 				}
 			}

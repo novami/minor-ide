@@ -453,33 +453,44 @@ nonisolated extension L10n {
 			"argumentsTitle": "Arguments of the program in {folder}",
 			"argumentsUnclosed": "A quote or a backslash is left open.",
 			"breakpointRejected": "Breakpoint at {file}:{line} was not set: {message}",
+			"browser": "Browser",
+			"browserAddress": "Address of the page",
+			"browserDetail": "The browser opens with a profile of its own for this project, without your logins and extensions. Breakpoints work in JavaScript, TypeScript and Vue.",
+			"browserFailed": "The browser did not answer. It is probably running with the same profile already. Close it and try again.",
+			"browserMissing": "Debugging needs a browser based on Chromium, such as Chrome, Edge or Brave. Safari does not let other applications debug.",
+			"browserStarting": "Starting the browser…",
 			"cannotPause": "Xdebug cannot interrupt a running script.",
 			"changeValue": "Change Value…",
 			"changeValueButton": "Change",
-			"changeValueDetail": "A PHP expression, e.g. 5, 'text' or [1, 2].\nIt runs in the stopped script.",
+			"changeValueDetail": "An expression in the language of the program, e.g. 5, 'text' or [1, 2].\nIt runs in the stopped program.",
 			"changeValueTitle": "New value of {name}",
 			"condition": "Breakpoint Condition…",
 			"conditionFailed": "Breakpoint condition failed: {message}",
-			"conditionHint": "Go expression, e.g. i > 10. Empty for none",
+			"conditionHint": "Expression, e.g. i > 10. Empty for none",
 			"conditionTitle": "Stop at line {line} when",
 			"connectionClosed": "Xdebug closed the connection.",
 			"ended": "The program ended.",
+			"exception": "Exception: {message}",
 			"exceptionsRejected": "Stopping on exceptions was not set: {message}",
 			"exited": "The program exited with status {status}.",
 			"failed": "Debugging did not start.",
 			"file": "Debug File",
 			"frames": "Frames",
 			"goroutine": "Goroutine",
+			"inBrowser": "Debug in Browser…",
+			"invalidAddress": "Enter an address that starts with http:// or https://.",
 			"listen": "Listen for Xdebug Connections",
 			"log": "Log at Breakpoint…",
 			"logHint": "E.g. {example}. Empty to stop",
 			"logTitle": "Log instead of stopping",
 			"noCalls": "Calling functions of the program is not supported.",
+			"noCode": "there is no code on this line or below",
 			"noProgram": "No program is connected.",
 			"notFound": "dlv not found. Install it with: go install github.com/go-delve/delve/cmd/dlv@latest",
 			"output": "Program Output",
+			"pageFailed": "The page {address} could not be opened: {message}",
 			"panel": "Debug",
-			"panelEmpty": "Debug a Go or PHP file from the Run menu, or listen for Xdebug. Click a line number to set a breakpoint.",
+			"panelEmpty": "Debug a Go or PHP file or scripts in a browser from the Run menu, or listen for Xdebug. Click a line number to set a breakpoint.",
 			"panicked": "Panic: {message}",
 			"pause": "Pause",
 			"paused": "Paused.",
@@ -488,6 +499,7 @@ nonisolated extension L10n {
 			"rememberArguments": "Remember and show in the Debug panel",
 			"removeWatch": "Remove Watch",
 			"resume": "Continue",
+			"sideEffect": "the expression might change something, so it did not run",
 			"start": "Debug",
 			"startedWith": "Arguments: {arguments}",
 			"starting": "Building…",
@@ -1648,7 +1660,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Renaming a form field changes PHP, Latte templates, the submitted values and the property of a data class.\nFind Usages shows a form field in PHP and in all templates.\nThe rename dialog shows where all values of a form are passed at once, as to a database.\nRun Tests with Coverage marks the lines that ran with Vitest too, and offers to install the package it needs.\nFind Usages and renaming go through files faster.",
+			"notes": "JavaScript, TypeScript and Vue can be debugged in a browser: Run › Debug in Browser…\nRenaming a form field changes PHP, Latte templates, the submitted values and the property of a data class.\nFind Usages shows a form field in PHP and in all templates.\nThe rename dialog shows where all values of a form are passed at once, as to a database.\nRun Tests with Coverage marks the lines that ran with Vitest too, and offers to install the package it needs.\nFind Usages and renaming go through files faster.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -2205,6 +2217,12 @@ nonisolated public enum Strings {
 		public static func argumentsTitle(folder: some CustomStringConvertible) -> String { L10n.string("debug.argumentsTitle", ["folder": .text(String(describing: folder))]) }
 		public static var argumentsUnclosed: String { L10n.string("debug.argumentsUnclosed") }
 		public static func breakpointRejected(file: some CustomStringConvertible, line: some CustomStringConvertible, message: some CustomStringConvertible) -> String { L10n.string("debug.breakpointRejected", ["file": .text(String(describing: file)), "line": .text(String(describing: line)), "message": .text(String(describing: message))]) }
+		public static var browser: String { L10n.string("debug.browser") }
+		public static var browserAddress: String { L10n.string("debug.browserAddress") }
+		public static var browserDetail: String { L10n.string("debug.browserDetail") }
+		public static var browserFailed: String { L10n.string("debug.browserFailed") }
+		public static var browserMissing: String { L10n.string("debug.browserMissing") }
+		public static var browserStarting: String { L10n.string("debug.browserStarting") }
 		public static var cannotPause: String { L10n.string("debug.cannotPause") }
 		public static var changeValue: String { L10n.string("debug.changeValue") }
 		public static var changeValueButton: String { L10n.string("debug.changeValueButton") }
@@ -2216,20 +2234,25 @@ nonisolated public enum Strings {
 		public static func conditionTitle(line: some CustomStringConvertible) -> String { L10n.string("debug.conditionTitle", ["line": .text(String(describing: line))]) }
 		public static var connectionClosed: String { L10n.string("debug.connectionClosed") }
 		public static var ended: String { L10n.string("debug.ended") }
+		public static func exception(message: some CustomStringConvertible) -> String { L10n.string("debug.exception", ["message": .text(String(describing: message))]) }
 		public static func exceptionsRejected(message: some CustomStringConvertible) -> String { L10n.string("debug.exceptionsRejected", ["message": .text(String(describing: message))]) }
 		public static func exited(status: some CustomStringConvertible) -> String { L10n.string("debug.exited", ["status": .text(String(describing: status))]) }
 		public static var failed: String { L10n.string("debug.failed") }
 		public static var file: String { L10n.string("debug.file") }
 		public static var frames: String { L10n.string("debug.frames") }
 		public static var goroutine: String { L10n.string("debug.goroutine") }
+		public static var inBrowser: String { L10n.string("debug.inBrowser") }
+		public static var invalidAddress: String { L10n.string("debug.invalidAddress") }
 		public static var listen: String { L10n.string("debug.listen") }
 		public static var log: String { L10n.string("debug.log") }
 		public static func logHint(example: some CustomStringConvertible) -> String { L10n.string("debug.logHint", ["example": .text(String(describing: example))]) }
 		public static var logTitle: String { L10n.string("debug.logTitle") }
 		public static var noCalls: String { L10n.string("debug.noCalls") }
+		public static var noCode: String { L10n.string("debug.noCode") }
 		public static var noProgram: String { L10n.string("debug.noProgram") }
 		public static var notFound: String { L10n.string("debug.notFound") }
 		public static var output: String { L10n.string("debug.output") }
+		public static func pageFailed(address: some CustomStringConvertible, message: some CustomStringConvertible) -> String { L10n.string("debug.pageFailed", ["address": .text(String(describing: address)), "message": .text(String(describing: message))]) }
 		public static var panel: String { L10n.string("debug.panel") }
 		public static var panelEmpty: String { L10n.string("debug.panelEmpty") }
 		public static func panicked(message: some CustomStringConvertible) -> String { L10n.string("debug.panicked", ["message": .text(String(describing: message))]) }
@@ -2240,6 +2263,7 @@ nonisolated public enum Strings {
 		public static var rememberArguments: String { L10n.string("debug.rememberArguments") }
 		public static var removeWatch: String { L10n.string("debug.removeWatch") }
 		public static var resume: String { L10n.string("debug.resume") }
+		public static var sideEffect: String { L10n.string("debug.sideEffect") }
 		public static var start: String { L10n.string("debug.start") }
 		public static func startedWith(arguments: some CustomStringConvertible) -> String { L10n.string("debug.startedWith", ["arguments": .text(String(describing: arguments))]) }
 		public static var starting: String { L10n.string("debug.starting") }
