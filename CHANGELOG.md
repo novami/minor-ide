@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+## 0.22.0 - 2026-12-28
+
 - Run › Debug in Browser… debugs JavaScript, TypeScript and Vue in a browser based on Chromium: breakpoints with conditions or messages to log, also in code that runs while the page loads, stepping by lines of the source, variables with new values, watches and the output of the console. Source maps lead from the running code to the files of the project. The browser starts with a profile of its own for each project and no network port opens. Restarting a page keeps the breakpoints.
 - Rename and Find Usages know the fields of forms, from the template and from PHP: `addText('email')`, `{input email}`, `n:name`, `$form['email']`, `setDefaults()`, `$values->email` in handlers of `onSuccess` and the others, `getValues()`, and the property of a class that Nette fills with the values. Renaming that property changes the form too. IDs as `frm-signInForm-email` and `[name=email]` in scripts and styles are offered to tick, and places that pass all values at once, as to a database, are shown.
 - Run Tests with Coverage measures Vitest too, also in a container and in Vue files, and when some tests fail. It needs `@vitest/coverage-v8` or `@vitest/coverage-istanbul` in the version of Vitest. When the project does not have it, MinorIDE offers to install it with npm, pnpm, Yarn or Bun, or to run the tests without coverage.
