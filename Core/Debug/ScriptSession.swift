@@ -138,7 +138,7 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 
 	/// The helper beside Node ends the program itself when nobody writes to it any more.
 	public func terminate() {
-		let connection = lock.withLock { connection }
+		let connection = lock.withLock { self.connection }
 		if isNode { connection?.closeInput() } else { connection?.terminate() }
 	}
 
