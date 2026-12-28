@@ -239,6 +239,11 @@
 			"p2": "For a request from a browser choose <b>Listen for Xdebug Connections</b> and reload the page. PHP then needs <code>xdebug.mode=debug</code> and connects to port 9003, or the one set as <code>xdebug_port</code> in <code>settings.json</code>. <b>Check Xdebug Setup…</b> shows what is missing and offers the settings to copy.",
 			"p3": "With PHP in a container (<b>File › Toolchains…</b>) the script runs in the chosen service and its paths are matched to the project. A script that is running cannot be paused, only stopped at a breakpoint.",
 			"p4": "<b>Run › Stop on PHP Exceptions</b> also stops where an exception or an error is thrown, even one that the script catches. In a stopped script, double-click a variable or choose <b>Change Value…</b> in its context menu to give it the value of a PHP expression."
+		},
+		"debuggingWeb": {
+			"p1": "<b>Run › Debug in Browser…</b> opens a page in a browser based on Chromium (Chrome, Edge, Brave) and stops at breakpoints in JavaScript, TypeScript and Vue. The browser has a profile of its own for each project, so it does not see your logins. Safari does not allow such debugging.",
+			"p2": "Start the development server yourself, for example Vite. The file on the disk is recognized by the end of the address, and for compiled code by the source map inside of it or beside it in the project. A watched expression does not run when it might change something in the page.",
+			"title": "Debugging in a browser"
 		}
 	},
 	"code": {

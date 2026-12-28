@@ -27,6 +27,57 @@ extension DocumentWindow {
 		project.debugger.start(php: .listen)
 	}
 
+	/// Run › Debug in Browser…: asks for the page and starts it in a browser of its own profile.
+	@objc func debugInBrowser(_ sender: Any?) {
+		guard let project, project.isTrusted else { return }
+		let browsers = BrowserTarget.browsers()
+		guard !browsers.isEmpty else { return showRunProblem(Strings.debug.browserMissing) }
+		askPage(BrowserTarget.last(for: project.url), browsers)
+	}
+
+	private func askPage(_ target: BrowserTarget, _ browsers: [BrowserTarget.Browser], problem: String? = nil) {
+		let alert = NSAlert()
+		alert.messageText = Strings.debug.inBrowser.trimmingCharacters(in: ["…"])
+		alert.setWideText(problem ?? Strings.debug.browserDetail)
+		let field = NSTextField(string: target.address), popup = NSPopUpButton()
+		field.keepOnOneLine()
+		field.setAccessibilityLabel(Strings.debug.browserAddress)
+		popup.addItems(withTitles: browsers.map(\.name))
+		popup.selectItem(at: browsers.firstIndex { $0.id == target.browser } ?? 0)
+		popup.setAccessibilityLabel(Strings.debug.browser)
+		let grid = NSGridView(views: [[NSTextField(labelWithString: Strings.debug.browserAddress), field], [NSTextField(labelWithString: Strings.debug.browser), popup]])
+		grid.column(at: 0).xPlacement = .trailing
+		grid.rowAlignment = .firstBaseline
+		grid.rowSpacing = 8
+		popup.setContentHuggingPriority(.defaultLow, for: .horizontal)
+		if let area = alert.accessoryView {
+			let height = grid.fittingSize.height, width = max(area.frame.width, 440)
+			for view in area.subviews { view.setFrameOrigin(NSPoint(x: view.frame.minX, y: height + 12)) }
+			area.setFrameSize(NSSize(width: width, height: area.frame.height + height + 12))
+			grid.frame = NSRect(x: 4, y: 0, width: width - 4, height: height)
+			area.addSubview(grid)
+		}
+		alert.addButton(withTitle: Strings.debug.start)
+		alert.addButton(withTitle: Strings.common.cancel)
+		alert.window.initialFirstResponder = field
+		alert.beginSheetModal(for: window) { [weak self] response in
+			MainActor.assumeIsolated {
+				guard response == .alertFirstButtonReturn, let self, let project = self.project, project.isTrusted else { return }
+				let browser = browsers[max(0, popup.indexOfSelectedItem)]
+				var target = BrowserTarget(address: field.stringValue, browser: browser.id)
+				guard let page = BrowserTarget.page(field.stringValue) else {
+					// After this sheet is gone.
+					return DispatchQueue.main.async { self.askPage(target, browsers, problem: Strings.debug.invalidAddress) }
+				}
+				target.address = page
+				target.save(for: project.url)
+				guard self.saveBeforeRun(project) else { return }
+				self.showDebugger()
+				project.debugger.start(target, in: browser)
+			}
+		}
+	}
+
 	/// Run › Stop on PHP Exceptions, remembered for the project.
 	@objc func debugExceptions(_ sender: Any?) { project?.debugger.stopsOnExceptions.toggle() }
 
@@ -43,7 +94,7 @@ extension DocumentWindow {
 		let isPaused = if case .paused = state { true } else { false }
 		switch action {
 		case #selector(debugFile(_:)): return debugTarget(tests: false) != nil || phpFile != nil
-		case #selector(showXdebugCheck(_:)): return project?.isTrusted == true
+		case #selector(showXdebugCheck(_:)), #selector(debugInBrowser(_:)): return project?.isTrusted == true
 		case #selector(debugListen(_:)):
 			item?.state = project?.debugger.isListening == true ? .on : .off
 			return project?.isTrusted == true && (state == .idle || project?.debugger.isListening == true)

@@ -27,6 +27,9 @@
 <p>Pour une requête du navigateur, choisissez <b>Écouter les connexions Xdebug</b> et rechargez la page. PHP a alors besoin de <code>xdebug.mode=debug</code> et se connecte au port 9003, ou à celui défini par <code>xdebug_port</code> dans <code>settings.json</code>. <b>Vérifier la configuration de Xdebug…</b> montre ce qui manque et propose les réglages à copier.</p>
 <p><b>Exécuter › S’arrêter sur les exceptions PHP</b> s’arrête aussi là où une exception ou une erreur est levée, même si le script l’intercepte. Dans un script arrêté, double-cliquez sur une variable ou choisissez <b>Modifier la valeur…</b> dans son menu contextuel, puis saisissez une expression PHP.</p>
 <p>Avec PHP dans un conteneur (<b>Fichier › Toolchains…</b>), le script s’exécute dans le service choisi et ses chemins sont associés au projet. Un script en cours ne peut pas être mis en pause, il s’arrête seulement à un point d’arrêt.</p>
+<h2>Débogage dans un navigateur</h2>
+<p><b>Exécuter › Déboguer dans le navigateur…</b> ouvre une page dans un navigateur basé sur Chromium (Chrome, Edge, Brave) et s’arrête aux points d’arrêt en JavaScript, TypeScript et Vue. Le navigateur a un profil propre à chaque projet et ne voit donc pas vos connexions. Safari ne permet pas ce débogage.</p>
+<p>Démarrez vous-même le serveur de développement, par exemple Vite. Le fichier sur le disque est reconnu à la fin de l’adresse et, pour du code compilé, à la source map qu’il contient ou qui se trouve à côté dans le projet. Une expression surveillée n’est pas exécutée si elle pourrait modifier la page.</p>
 </main>
 </body>
 </html>

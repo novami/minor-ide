@@ -27,6 +27,9 @@
 <p>Pro požadavek z prohlížeče zvolte <b>Naslouchat připojením Xdebugu</b> a načtěte stránku znovu. PHP pak potřebuje <code>xdebug.mode=debug</code> a připojuje se na port 9003, nebo na ten, který nastavíte jako <code>xdebug_port</code> v <code>settings.json</code>. <b>Zkontrolovat nastavení Xdebugu…</b> ukáže, co chybí, a nabídne nastavení ke zkopírování.</p>
 <p><b>Spustit › Zastavit na výjimkách PHP</b> zastaví i tam, kde vznikne výjimka nebo chyba, i když ji skript zachytí. V zastaveném skriptu dvakrát klikněte na proměnnou nebo v její kontextové nabídce zvolte <b>Změnit hodnotu…</b> a zadejte výraz v PHP.</p>
 <p>S PHP v kontejneru (<b>Soubor › Toolchainy…</b>) se skript spustí ve vybrané službě a jeho cesty se přiřadí k projektu. Běžící skript nejde pozastavit, zastaví se jen na breakpointu.</p>
+<h2>Ladění v prohlížeči</h2>
+<p><b>Spustit › Ladit v prohlížeči…</b> otevře stránku v prohlížeči s jádrem Chromium (Chrome, Edge, Brave) a zastaví na breakpointech v JavaScriptu, TypeScriptu a Vue. Prohlížeč má pro každý projekt vlastní profil, takže nevidí vaše přihlášení. Safari takové ladění neumožňuje.</p>
+<p>Vývojový server si spusťte sami, například Vite. Soubor na disku se pozná podle konce adresy, a u přeloženého kódu podle source mapy, která je v něm nebo leží vedle něj v projektu. Sledovaný výraz se nespustí, pokud by mohl na stránce něco změnit.</p>
 </main>
 </body>
 </html>
