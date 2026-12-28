@@ -243,7 +243,7 @@
 		},
 		"debuggingWeb": {
 			"p1": "<b>Ausführen › Im Browser debuggen…</b> öffnet eine Seite in einem Browser auf Chromium-Basis (Chrome, Edge, Brave) und hält an Haltepunkten in JavaScript, TypeScript und Vue. Der Browser hat für jedes Projekt ein eigenes Profil und sieht Ihre Anmeldungen nicht. Safari lässt solches Debuggen nicht zu.",
-			"p2": "Den Entwicklungsserver, zum Beispiel Vite, starten Sie selbst. Die Datei auf der Festplatte wird am Ende der Adresse erkannt, bei übersetztem Code an der Source Map, die darin steht oder im Projekt daneben liegt. Ein überwachter Ausdruck wird nicht ausgeführt, wenn er auf der Seite etwas ändern könnte.",
+			"p2": "Den Entwicklungsserver, zum Beispiel Vite, starten Sie selbst. Die Datei auf der Festplatte wird am Ende der Adresse erkannt, bei übersetztem Code an der Source Map, die darin steht oder im Projekt daneben liegt. Einen überwachten Ausdruck, der etwas ändern könnte, führen Sie mit einem Doppelklick oder <b>Trotzdem auswerten</b> im Kontextmenü aus.",
 			"title": "Debuggen im Browser"
 		},
 		"debuggingNode": {

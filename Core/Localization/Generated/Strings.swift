@@ -470,6 +470,7 @@ nonisolated extension L10n {
 			"conditionTitle": "Stop at line {line} when",
 			"connectionClosed": "Xdebug closed the connection.",
 			"ended": "The program ended.",
+			"evaluateAnyway": "Evaluate Anyway",
 			"exception": "Exception: {message}",
 			"exceptionsRejected": "Stopping on exceptions was not set: {message}",
 			"exited": "The program exited with status {status}.",
@@ -500,7 +501,7 @@ nonisolated extension L10n {
 			"rememberArguments": "Remember and show in the Debug panel",
 			"removeWatch": "Remove Watch",
 			"resume": "Continue",
-			"sideEffect": "the expression might change something, so it did not run",
+			"sideEffect": "the expression might change something, double-click runs it",
 			"start": "Debug",
 			"startedWith": "Arguments: {arguments}",
 			"starting": "Building…",
@@ -1661,7 +1662,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Node scripts and Vitest tests can be debugged: Run › Debug File, Debug Tests and Debug Test at Cursor.\nDebugging in Node works with packages installed in a container too and opens no port.\nRun File starts scripts in JavaScript and TypeScript too.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.",
+			"notes": "Node scripts and Vitest tests can be debugged: Run › Debug File, Debug Tests and Debug Test at Cursor.\nDebugging in Node works with packages installed in a container too and opens no port.\nRun File starts scripts in JavaScript and TypeScript too.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nA watched expression that might change something runs when you double-click it.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -2235,6 +2236,7 @@ nonisolated public enum Strings {
 		public static func conditionTitle(line: some CustomStringConvertible) -> String { L10n.string("debug.conditionTitle", ["line": .text(String(describing: line))]) }
 		public static var connectionClosed: String { L10n.string("debug.connectionClosed") }
 		public static var ended: String { L10n.string("debug.ended") }
+		public static var evaluateAnyway: String { L10n.string("debug.evaluateAnyway") }
 		public static func exception(message: some CustomStringConvertible) -> String { L10n.string("debug.exception", ["message": .text(String(describing: message))]) }
 		public static func exceptionsRejected(message: some CustomStringConvertible) -> String { L10n.string("debug.exceptionsRejected", ["message": .text(String(describing: message))]) }
 		public static func exited(status: some CustomStringConvertible) -> String { L10n.string("debug.exited", ["status": .text(String(describing: status))]) }

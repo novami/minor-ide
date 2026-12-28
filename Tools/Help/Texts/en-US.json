@@ -242,7 +242,7 @@
 		},
 		"debuggingWeb": {
 			"p1": "<b>Run › Debug in Browser…</b> opens a page in a browser based on Chromium (Chrome, Edge, Brave) and stops at breakpoints in JavaScript, TypeScript and Vue. The browser has a profile of its own for each project, so it does not see your logins. Safari does not allow such debugging.",
-			"p2": "Start the development server yourself, for example Vite. The file on the disk is recognized by the end of the address, and for compiled code by the source map inside of it or beside it in the project. A watched expression does not run when it might change something in the page.",
+			"p2": "Start the development server yourself, for example Vite. The file on the disk is recognized by the end of the address, and for compiled code by the source map inside of it or beside it in the project. A watched expression that might change something runs when you double-click it or choose <b>Evaluate Anyway</b> in its context menu.",
 			"title": "Debugging in a browser"
 		},
 		"debuggingNode": {

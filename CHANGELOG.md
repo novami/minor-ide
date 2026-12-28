@@ -8,6 +8,7 @@ All notable changes are listed here.
 - Run File starts scripts in JavaScript and TypeScript, the latter by `tsx` when the project has it. Run configurations of scripts and of Vitest files can be debugged.
 - Run › Stop on Exceptions, until now for PHP only, applies to JavaScript, TypeScript and Vue in Node and in a browser. The program stops at every exception that goes through the code of the project, also a caught one and one thrown in a package, so a failed test stops at its line with `expect`. Switching it takes effect in a running program.
 - Watched expressions, new values and conditions and messages of breakpoints know the imported names of a file, as `expect` or `import { add as plus }`, also where Vite, webpack or the TypeScript compiler gives them other names.
+- A watched expression of a script that might change something, as reading some reactive values of Vue, runs when you double-click it or choose Evaluate Anyway in its context menu, never by itself. An expression that does not end is stopped after five seconds.
 - Debug Tests of This Package is called Debug Tests.
 
 ## 0.22.0 - 2026-12-28

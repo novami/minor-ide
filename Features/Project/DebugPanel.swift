@@ -104,9 +104,10 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		}
 		variables.onDelete = { [weak self] in self?.removeWatch(nil) }
 		variables.target = self
-		variables.doubleAction = #selector(changeValue(_:))
+		variables.doubleAction = #selector(valueDoubleClicked(_:))
 		let menu = NSMenu()
 		menu.addItem(withTitle: Strings.debug.changeValue, action: #selector(changeValue(_:)), keyEquivalent: "").target = self
+		menu.addItem(withTitle: Strings.debug.evaluateAnyway, action: #selector(evaluateAnyway(_:)), keyEquivalent: "").target = self
 		menu.addItem(withTitle: Strings.debug.removeWatch, action: #selector(removeWatch(_:)), keyEquivalent: "").target = self
 		variables.menu = menu
 		watchField.keepOnOneLine()
@@ -260,7 +261,19 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	}
 
 	func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-		menuItem.action == #selector(changeValue(_:)) ? targetVariable != nil : targetWatch != nil
+		switch menuItem.action {
+		case #selector(changeValue(_:)): targetVariable != nil
+		case #selector(evaluateAnyway(_:)): targetWatch.map(debugger.canEvaluateAnyway) == true
+		default: targetWatch != nil
+		}
+	}
+
+	@objc private func evaluateAnyway(_ sender: Any?) {
+		if let targetWatch { debugger.evaluateAnyway(at: targetWatch) }
+	}
+
+	@objc private func valueDoubleClicked(_ sender: Any?) {
+		if let targetWatch, debugger.canEvaluateAnyway(at: targetWatch) { debugger.evaluateAnyway(at: targetWatch) } else { changeValue(sender) }
 	}
 
 	/// The variable whose value can be changed, under the mouse or selected.

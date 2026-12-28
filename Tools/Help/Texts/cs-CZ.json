@@ -243,7 +243,7 @@
 		},
 		"debuggingWeb": {
 			"p1": "<b>Spustit › Ladit v prohlížeči…</b> otevře stránku v prohlížeči s jádrem Chromium (Chrome, Edge, Brave) a zastaví na breakpointech v JavaScriptu, TypeScriptu a Vue. Prohlížeč má pro každý projekt vlastní profil, takže nevidí vaše přihlášení. Safari takové ladění neumožňuje.",
-			"p2": "Vývojový server si spusťte sami, například Vite. Soubor na disku se pozná podle konce adresy, a u přeloženého kódu podle source mapy, která je v něm nebo leží vedle něj v projektu. Sledovaný výraz se nespustí, pokud by mohl na stránce něco změnit.",
+			"p2": "Vývojový server si spusťte sami, například Vite. Soubor na disku se pozná podle konce adresy, a u přeloženého kódu podle source mapy, která je v něm nebo leží vedle něj v projektu. Sledovaný výraz, který by mohl něco změnit, spustíte dvojitým kliknutím nebo volbou <b>Přesto vyhodnotit</b> v kontextové nabídce.",
 			"title": "Ladění v prohlížeči"
 		},
 		"debuggingNode": {

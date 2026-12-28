@@ -20,6 +20,8 @@ final class Debugger {
 	/// Expressions evaluated at every stop, and their values in the selected frame.
 	private(set) var watches: [String]
 	private(set) var watchValues: [DelveSession.Variable]
+	/// Expressions that did not run, as they might change something.
+	private var refusedWatches: Set<String> = []
 	private let watchStore: WatchStore
 	/// What the status line says about the last stop or end.
 	private(set) var status = ""
@@ -502,6 +504,7 @@ final class Debugger {
 	private func clearValues() {
 		variables = []
 		watchValues = watches.map { DelveSession.Variable(name: $0, value: "", reference: 0) }
+		refusedWatches = []
 	}
 
 	/// Shows the stack of another goroutine. Stepping then follows it.
@@ -601,15 +604,45 @@ final class Debugger {
 		evaluateWatches()
 	}
 
-	private func evaluateWatches() {
+	func canEvaluateAnyway(at index: Int) -> Bool {
+		guard case .paused = state else { return false }
+		return watches.indices.contains(index) && refusedWatches.contains(watches[index])
+	}
+
+	/// Runs a watch that was refused, this once. What it changed shows in the variables and the other watches.
+	func evaluateAnyway(at index: Int) {
+		guard canEvaluateAnyway(at: index), let session = session as? ScriptSession, frames.indices.contains(selectedFrame) else { return }
+		let expression = watches[index], frame = frames[selectedFrame].id, run = generation, selected = selectedFrame
+		Task {
+			let value: DelveSession.Variable
+			do { value = try await session.evaluate(expression, frame: frame, mayChange: true) } catch {
+				value = DelveSession.Variable(name: expression, value: Self.message(of: error), reference: 0)
+			}
+			let found = (try? await session.variables(frame: frame)) ?? []
+			guard run == generation, selectedFrame == selected else { return }
+			variables = found
+			onChange?()
+			evaluateWatches(keeping: value)
+		}
+	}
+
+	/// `keeping` is a value that is already known.
+	private func evaluateWatches(keeping known: DelveSession.Variable? = nil) {
 		guard case .paused = state, let session, frames.indices.contains(selectedFrame), !watches.isEmpty else { return }
 		let frame = frames[selectedFrame].id, run = generation, index = selectedFrame, expressions = watches
 		Task {
-			var values: [DelveSession.Variable] = []
+			var values: [DelveSession.Variable] = [], refused: Set<String> = []
 			for expression in expressions {
+				if let known, known.name == expression {
+					values.append(known)
+					// It can run again.
+					refused.insert(expression)
+					continue
+				}
 				do {
 					values.append(try await session.evaluate(expression, frame: frame))
 				} catch {
+					if (error as? ScriptSession.Failure)?.isRefused == true { refused.insert(expression) }
 					let message = session is DelveSession && DelveSession.isCall(expression) ? Strings.debug.noCalls
 						: (error as? DAPError)?.message ?? Self.message(of: error)
 					values.append(DelveSession.Variable(name: expression, value: message, reference: 0))
@@ -618,6 +651,7 @@ final class Debugger {
 			// The list may have changed meanwhile. That change evaluates it again.
 			guard run == generation, selectedFrame == index, watches == expressions else { return }
 			watchValues = values
+			refusedWatches = refused
 			onChange?()
 		}
 	}

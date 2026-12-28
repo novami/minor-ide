@@ -243,7 +243,7 @@
 		},
 		"debuggingWeb": {
 			"p1": "<b>Ejecutar › Depurar en el navegador…</b> abre una página en un navegador basado en Chromium (Chrome, Edge, Brave) y se detiene en los puntos de interrupción de JavaScript, TypeScript y Vue. El navegador tiene un perfil propio para cada proyecto, por lo que no ve sus inicios de sesión. Safari no permite esta depuración.",
-			"p2": "Inicie usted el servidor de desarrollo, por ejemplo Vite. El archivo en el disco se reconoce por el final de la dirección y, en código compilado, por el source map que contiene o que está junto a él en el proyecto. Una expresión observada no se ejecuta si podría cambiar algo en la página.",
+			"p2": "Inicie usted el servidor de desarrollo, por ejemplo Vite. El archivo en el disco se reconoce por el final de la dirección y, en código compilado, por el source map que contiene o que está junto a él en el proyecto. Una expresión observada que podría cambiar algo se ejecuta con doble clic o con <b>Evaluar de todos modos</b> en su menú contextual.",
 			"title": "Depuración en un navegador"
 		},
 		"debuggingNode": {

@@ -1014,10 +1014,22 @@ extension AppDelegate {
 						while debugger.variables.isEmpty, debugger.state != .idle, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
 						RunLoop.main.run(until: Date().addingTimeInterval(1))
 						print("debugger:", debugger.status, debugger.frames.map { "\($0.function) \($0.file?.lastPathComponent ?? "-"):\($0.line)" }, debugger.variables.map { "\($0.name)=\($0.value)" })
+						// MINORIDE_WATCH=<expression> watches it, and runs it anyway when it was refused.
+						if let watch = environment["MINORIDE_WATCH"] {
+							debugger.addWatch(watch)
+							RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+							print("watch:", debugger.watchValues.map { "\($0.name)=\($0.value)" })
+							if let index = debugger.watches.firstIndex(of: watch), debugger.canEvaluateAnyway(at: index) {
+								debugger.evaluateAnyway(at: index)
+								RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+								print("anyway:", debugger.watchValues.map { "\($0.name)=\($0.value)" })
+							}
+						}
 						if let content = doc.window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
 							content.cacheDisplay(in: content.bounds, to: rep)
 							try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-debug.png")))
 						}
+						if environment["MINORIDE_WATCH"] != nil { debugger.removeWatch(at: debugger.watches.count - 1) }
 						debugger.step(.resume)
 						RunLoop.main.run(until: Date().addingTimeInterval(2))
 						print("output:", output, debugger.status, debugger.frames.first?.line ?? 0)
