@@ -423,6 +423,7 @@
 		"stepOver": "Überspringen",
 		"pause": "Anhalten",
 		"resume": "Fortsetzen",
+		"tooLong": "die Auswertung dauerte zu lange und wurde beendet",
 		"withArguments": "Mit Argumenten debuggen…",
 		"testAtCursor": "Test am Cursor debuggen",
 		"file": "Datei debuggen",

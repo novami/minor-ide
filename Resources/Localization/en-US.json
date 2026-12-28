@@ -512,6 +512,7 @@
 		"testAtCursor": "Debug Test at Cursor",
 		"testFile": "Debug Tests",
 		"toggleBreakpoint": "Toggle Breakpoint",
+		"tooLong": "the evaluation took too long, so it was stopped",
 		"value": "Value",
 		"valueRefused": "PHP did not accept the value. Check the syntax and the type.",
 		"variables": "Variables",
