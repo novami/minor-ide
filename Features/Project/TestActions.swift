@@ -63,6 +63,8 @@ extension DocumentWindow {
 			debug.target = self
 			debug.representedObject = target
 			items.append(debug)
+		} else if point.pattern != nil {
+			items.append(item(Strings.runConfiguration.debugNamed(name: point.name), #selector(debugTestOfItem(_:)), point.request(in: url)))
 		}
 		return items + [.separator()]
 	}
@@ -80,6 +82,7 @@ extension DocumentWindow {
 
 	@objc func debugTestOfItem(_ sender: NSMenuItem) {
 		if let target = sender.representedObject as? DebugTarget { debug(target) }
+		if let request = sender.representedObject as? ProjectRun.Request { debug(node: request) }
 	}
 
 	/// The test around the caret of the focused pane: the last one that starts above it.

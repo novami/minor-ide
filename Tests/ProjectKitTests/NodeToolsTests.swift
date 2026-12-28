@@ -73,6 +73,23 @@ final class NodeToolsTests: XCTestCase {
 		XCTAssertEqual(all.rerunning([failure]).arguments, ["run", test.path, #"--testNamePattern=^a \(x\) (> )?b$"#])
 	}
 
+	func testScriptCommands() throws {
+		let script = try write("web/tools/a.js"), typed = try write("web/tools/b.ts")
+		try write("web/package.json", "{}")
+		func command(_ file: URL, node: String? = "/n/node") -> [String]? {
+			(try? ProjectRun.commands(.file(file), root: root, which: { $0 == "node" ? node : nil }).get().first).map { [$0.executable, $0.arguments[0], $0.directory.lastPathComponent] }
+		}
+		XCTAssertEqual(command(script), ["/n/node", script.path, "web"])
+		XCTAssertEqual(command(typed), ["/n/node", typed.path, "web"])
+		XCTAssertNil(command(script, node: nil))
+		// The Node of a container is not at the place of this Mac's.
+		try write("web/node_modules/@esbuild/linux-arm64/package.json")
+		XCTAssertEqual(command(script), ["node", script.path, "web"])
+		try write("web/node_modules/.bin/tsx")
+		XCTAssertEqual(command(typed), [root.appendingPathComponent("web/node_modules/.bin/tsx").path, typed.path, "web"])
+		for name in ["a.d.ts", "a.test.ts", "a.vue"] { XCTAssertFalse(ProjectRun.canRun(root.appendingPathComponent(name)), name) }
+	}
+
 	func testVitestReport() throws {
 		try write("src/a.test.ts")
 		let report = """

@@ -82,9 +82,10 @@ enum RunConfigurations {
 	}
 
 	static func canDebug(_ configuration: RunConfiguration) -> Bool {
-		guard configuration.kind == .file else { return false }
 		let name = configuration.target.lowercased()
-		return name.hasSuffix(".php") || (name.hasSuffix(".go") && !name.hasSuffix("_test.go"))
+		if configuration.kind == .tests { return JSTests.isTestFile((name as NSString).lastPathComponent) }
+		guard configuration.kind == .file else { return false }
+		return name.hasSuffix(".php") || ProjectRun.isScript(URL(fileURLWithPath: name)) || (name.hasSuffix(".go") && !name.hasSuffix("_test.go"))
 	}
 
 	static func explanation(_ problem: RunConfiguration.Problem) -> String {
@@ -149,7 +150,9 @@ extension DocumentWindow {
 				guard saveBeforeRun(project) else { return }
 				let arguments = DebugArguments.split(configuration.arguments) ?? []
 				showDebugger()
-				if let target = DebugTarget(file: file, tests: false) {
+				if configuration.kind == .tests || ProjectRun.isScript(file) {
+					project.debugger.start(node: request, configuration: configuration, variables: variables)
+				} else if let target = DebugTarget(file: file, tests: false) {
 					project.debugger.start(target.with(arguments: arguments), variables: variables)
 				} else {
 					project.debugger.start(php: .file(file, arguments: arguments), variables: variables)

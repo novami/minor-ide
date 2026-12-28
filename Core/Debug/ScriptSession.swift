@@ -1,8 +1,9 @@
 import Foundation
 
-/// Debugs the scripts of a web project in a browser that speaks the Chrome DevTools Protocol. The browser starts with a profile of
-/// its own, so it has no access to the cookies and passwords of the user. Every script waits before it runs until its breakpoints are set.
-nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sendable {
+/// Debugs scripts in a program that speaks the Chrome DevTools Protocol: a page in a browser, or a program of Node with all of its
+/// processes. The browser starts with a profile of its own, so it has no access to the cookies and passwords of the user.
+/// Every script waits before it runs until its breakpoints are set.
+nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Sendable {
 	public struct Failure: Error, Equatable, Sendable { public let message: String }
 
 	/// What a script was made from, as far as the project has it.
@@ -39,16 +40,18 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 		let path: String
 	}
 
-	private static let debugged: Set<String> = ["page", "iframe", "worker"]
+	private static let debugged: Set<String> = ["page", "iframe", "worker", "node"]
 	/// A line may take many steps in the code made from it.
 	private static let maxSteps = 100, maxChildren = 1000
 
 	private let sources: WebSources
+	private let isNode: Bool
 	private let onEvent: @Sendable (DebugEvent) -> Void
 	private let lock = NSLock()
-	private var connection: BrowserConnection?
-	/// The debugged pages, frames and workers. A thread is the position of one.
+	private var connection: DevToolsConnection?
+	/// The debugged pages, frames, workers and processes. A thread is the position of one.
 	private var sessions: [String] = []
+	/// Those that a user sees, also processes of Node.
 	private var pages: Set<String> = []
 	private var scripts: [String: [String: Script]] = [:]
 	private var desired: [URL: [Breakpoint]] = [:]
@@ -61,15 +64,15 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 	/// Another tab may stop meanwhile.
 	private var waiting: [Stop] = []
 	private var stepping: Stepping?
-	private var isEnding = false
+	private var isEnding = false, hasEnded = false
 	private var references: [Int: Reference] = [:]
 	private var nextReference = 1
 	private var address: String?
 
-	/// `files` are the paths of the project's files.
-	public init(root: URL, files: [String], onEvent: @escaping @Sendable (DebugEvent) -> Void) {
-		sources = WebSources(root: root, files: files)
-		self.onEvent = onEvent
+	/// `files` are the paths of the project's files, `mappings` where a container has them.
+	public init(root: URL, files: [String], isNode: Bool = false, mappings: [PathMapping] = [], onEvent: @escaping @Sendable (DebugEvent) -> Void) {
+		sources = WebSources(root: root, files: files, isNode: isNode, mappings: mappings)
+		(self.isNode, self.onEvent) = (isNode, onEvent)
 	}
 
 	// MARK: Start and end
@@ -79,21 +82,48 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 			desired = breakpoints
 			self.address = address
 		}
-		let connection: BrowserConnection
+		let connection: DevToolsConnection
 		do {
-			connection = try BrowserConnection(browser: browser, arguments: ["--user-data-dir=" + profile.path, "--no-first-run", "--no-default-browser-check"] + arguments + ["about:blank"]) { [weak self] in
+			connection = try DevToolsConnection(browser: browser, arguments: ["--user-data-dir=" + profile.path, "--no-first-run", "--no-default-browser-check"] + arguments + ["about:blank"]) { [weak self] in
 				self?.received($0, $1, $2)
-			} onClose: { [weak self] in self?.onEvent(.ended(exitCode: nil)) }
-		} catch { throw Failure(message: (error as? BrowserConnection.Failure)?.message ?? error.localizedDescription) }
-		let isStopped = lock.withLock {
-			self.connection = connection
-			return isEnding
-		}
-		if isStopped { return connection.terminate() }
+			} onClose: { [weak self] in self?.end(nil) }
+		} catch { throw Failure(message: (error as? DevToolsConnection.Failure)?.message ?? error.localizedDescription) }
+		guard take(connection) else { return connection.terminate() }
 		do {
 			// Tabs opened later come by themselves, stopped until they are told to go on.
 			try await connection.request("Target.setAutoAttach", ["autoAttach": true, "waitForDebuggerOnStart": true, "flatten": true])
 		} catch { throw Failure(message: Strings.debug.browserFailed) }
+	}
+
+	public func start(_ program: NodeProgram, breakpoints: [URL: [Breakpoint]]) throws {
+		lock.withLock { desired = breakpoints }
+		do {
+			// Docker says there why it did not start the program.
+			let connection = try DevToolsConnection(
+				program: program.executable, arguments: program.arguments, directory: program.directory, environment: program.environment,
+				onError: { [onEvent] in onEvent(.output($0)) },
+				onEvent: { [weak self] in self?.received($0, $1, $2) },
+				onClose: { [weak self] in self?.end(nil) }
+			)
+			if !take(connection) { connection.closeInput() }
+		} catch { throw Failure(message: (error as? DevToolsConnection.Failure)?.message ?? error.localizedDescription) }
+	}
+
+	/// False when the session was stopped meanwhile.
+	private func take(_ connection: DevToolsConnection) -> Bool {
+		defer { connection.listen() }
+		return lock.withLock {
+			self.connection = connection
+			return !isEnding
+		}
+	}
+
+	private func end(_ code: Int?) {
+		let isFirst = lock.withLock {
+			defer { hasEnded = true }
+			return !hasEnded
+		}
+		if isFirst { onEvent(.ended(exitCode: code)) }
 	}
 
 	public func stop() {
@@ -102,17 +132,21 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 			return self.connection
 		}
 		guard let connection else { return }
-		connection.send("Browser.close")
+		if isNode { connection.closeInput() } else { connection.send("Browser.close") }
 		DispatchQueue.global().asyncAfter(deadline: .now() + 3) { connection.terminate() }
 	}
 
-	public func terminate() { lock.withLock { connection }?.terminate() }
+	/// The helper beside Node ends the program itself when nobody writes to it any more.
+	public func terminate() {
+		let connection = lock.withLock { self.connection }
+		if isNode { connection?.closeInput() } else { connection?.terminate() }
+	}
 
 	private func send(_ method: String, _ parameters: JSONValue = [:], _ session: String) { lock.withLock { connection }?.send(method, parameters, session: session) }
 
 	private func request(_ method: String, _ parameters: JSONValue = [:], _ session: String) async throws -> JSONValue {
 		guard let connection = lock.withLock({ connection }) else { throw Failure(message: Strings.debug.noProgram) }
-		do { return try await connection.request(method, parameters, session: session) } catch { throw Failure(message: (error as? BrowserConnection.Failure)?.message ?? "") }
+		do { return try await connection.request(method, parameters, session: session) } catch { throw Failure(message: (error as? DevToolsConnection.Failure)?.message ?? "") }
 	}
 
 	// MARK: Events
@@ -127,6 +161,11 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 			lock.withLock { scripts[session, default: [:]][id] = Script(address: address, mapAddress: parameters["sourceMapURL"]?.stringValue ?? "") }
 		case "Debugger.paused": paused(parameters, session)
 		case "Debugger.resumed": resumed(session)
+		case "Module.loading": loading(parameters, session)
+		case "Program.output": if let text = parameters["text"]?.stringValue, !text.isEmpty { onEvent(.output(text)) }
+		case "Program.ended": end(parameters["code"]?.intValue)
+		// Node writes both to its output.
+		case "Runtime.consoleAPICalled" where isNode, "Runtime.exceptionThrown" where isNode: break
 		case "Runtime.consoleAPICalled":
 			let values = (parameters["args"]?.arrayValue ?? []).map { $0["type"]?.stringValue == "string" ? $0["value"]?.stringValue ?? "" : Self.text($0) }
 			if !["clear", "endGroup"].contains(parameters["type"]?.stringValue) { onEvent(.output(values.joined(separator: " ") + "\n")) }
@@ -140,17 +179,24 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 		if Self.debugged.contains(type) {
 			let first: String? = lock.withLock {
 				sessions.append(session)
-				guard type == "page" else { return nil }
+				guard type == "page" || type == "node" else { return nil }
 				pages.insert(session)
 				defer { address = nil }
 				return address
 			}
-			send("Target.setAutoAttach", ["autoAttach": true, "waitForDebuggerOnStart": true, "flatten": true], session)
+			if !isNode { send("Target.setAutoAttach", ["autoAttach": true, "waitForDebuggerOnStart": true, "flatten": true], session) }
 			send("Runtime.enable", [:], session)
 			send("Debugger.enable", [:], session)
 			// Steps do not go into packages.
-			send("Debugger.setBlackboxPatterns", ["patterns": .array((WebSources.foreign + ["^chrome-extension:"]).map { .string($0) })], session)
+			send("Debugger.setBlackboxPatterns", ["patterns": .array(sources.skipped.map { .string($0) })], session)
 			send("Debugger.setInstrumentationBreakpoint", ["instrumentation": "beforeScriptExecution"], session)
+			if isNode {
+				Task {
+					await check(lock.withLock { desired.values.flatMap { $0 } }, session)
+					send("Runtime.runIfWaitingForDebugger", [:], session)
+				}
+				return
+			}
 			send("Runtime.runIfWaitingForDebugger", [:], session)
 			if let first { open(first, session) }
 		} else {
@@ -166,6 +212,16 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 		}
 	}
 
+	/// A module of CommonJS waits until its breakpoints are set. V8 has not read it yet, so its address stands for it.
+	private func loading(_ parameters: JSONValue, _ session: String) {
+		guard let address = parameters["url"]?.stringValue else { return }
+		let origin = origin(of: Script(address: address, mapAddress: parameters["sourceMapURL"]?.stringValue ?? ""))
+		Task {
+			await place(origin, at: ["url": .string(address)], session)
+			send("Module.run", ["number": parameters["number"] ?? 0], session)
+		}
+	}
+
 	private func detached(_ session: String) {
 		let (wasStopped, isLast) = lock.withLock {
 			forget(session)
@@ -175,7 +231,7 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 			return (halt?.session == session, wasPage && pages.isEmpty)
 		}
 		// On a Mac a browser without windows would stay.
-		if isLast { return stop() }
+		if isLast, !isNode { return stop() }
 		if wasStopped { goneOn() }
 	}
 
@@ -219,17 +275,22 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 	private func origin(of id: String, _ session: String) -> Origin {
 		guard let script = lock.withLock({ scripts[session]?[id] }) else { return Origin() }
 		if let known = script.origin { return known }
+		let result = origin(of: script)
+		lock.withLock { scripts[session]?[id]?.origin = result }
+		return result
+	}
+
+	private func origin(of script: Script) -> Origin {
 		var result = Origin()
-		if !WebSources.isForeign(script.address) {
+		if !sources.isForeign(script.address) {
 			let own = sources.file(for: script.address)
 			if let map = map(of: script, own) {
 				for (at, source) in map.sources.enumerated() { result.files[at] = sources.file(for: WebSources.address(of: source, in: script.address)) }
 				if !result.files.isEmpty { result.map = map }
-			} else if let own, WebSources.isPlain(own) {
+			} else if let own, sources.isPlain(own) {
 				result.files = [0: own]
 			}
 		}
-		lock.withLock { scripts[session]?[id]?.origin = result }
 		return result
 	}
 
@@ -238,6 +299,10 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 		// Beside the script in the project. One that only the server has is not asked for.
 		guard !script.mapAddress.isEmpty, let file, let name = script.mapAddress.split(separator: "/").last?.prefix(while: { $0 != "?" }), !name.isEmpty else { return nil }
 		return BoundedRead.data(file.deletingLastPathComponent().appendingPathComponent(String(name)), limit: 64 << 20).flatMap(SourceMap.init(_:))
+	}
+
+	private func address(of frame: JSONValue, _ session: String) -> String {
+		frame["location"]?["scriptId"]?.stringValue.flatMap { id in lock.withLock { scripts[session]?[id]?.address } } ?? frame["url"]?.stringValue ?? ""
 	}
 
 	private func location(_ frame: JSONValue, _ session: String) -> (file: URL?, line: Int, isOwn: Bool) {
@@ -264,7 +329,11 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 
 	/// Sets the breakpoints of a script.
 	private func place(in id: String, _ session: String, only: URL? = nil) async {
-		let origin = origin(of: id, session)
+		await place(origin(of: id, session), at: ["scriptId": .string(id)], session, only: only)
+	}
+
+	/// `script` names it by its number, or by its address when it is not read yet.
+	private func place(_ origin: Origin, at script: [String: JSONValue], _ session: String, only: URL? = nil) async {
 		for (source, file) in origin.files where only == nil || only == file {
 			for breakpoint in lock.withLock({ desired[file] }) ?? [] {
 				let condition = Self.condition(of: breakpoint)
@@ -276,9 +345,11 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 					complain(file, breakpoint.line, Strings.debug.noCode)
 					continue
 				}
-				let location: JSONValue = ["scriptId": .string(id), "lineNumber": .number(Double(place.line)), "columnNumber": .number(Double(place.column))]
+				let isRead = script["scriptId"] != nil
+				let location = script.merging(["lineNumber": .number(Double(place.line)), "columnNumber": .number(Double(place.column))]) { $1 }
+				let parameters = (isRead ? ["location": .object(location)] : location).merging(["condition": .string(condition)]) { $1 }
 				// Fails when another one is there, or when the page is gone.
-				guard let answer = try? await request("Debugger.setBreakpoint", ["location": location, "condition": .string(condition)], session),
+				guard let answer = try? await request(isRead ? "Debugger.setBreakpoint" : "Debugger.setBreakpointByUrl", .object(parameters), session),
 				      let id = answer["breakpointId"]?.stringValue else { continue }
 				lock.withLock { placed[file, default: []].append((session, id)) }
 			}
@@ -334,14 +405,13 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 			}
 			return
 		}
-		let frames = parameters["callFrames"]?.arrayValue ?? []
+		let frames = (parameters["callFrames"]?.arrayValue ?? []).filter { !sources.isHelper(address(of: $0, session)) }
 		var isOwn = false
 		let shown = frames.enumerated().map { at, frame in
 			let place = location(frame, session)
 			if at == 0 { isOwn = place.isOwn }
 			let name = frame["functionName"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 } ?? "(anonymous)"
-			let script = frame["location"]?["scriptId"]?.stringValue.flatMap { id in lock.withLock { scripts[session]?[id]?.address } } ?? ""
-			let end = script.prefix { $0 != "?" }.split(separator: "/").last.map { " (\($0))" } ?? ""
+			let end = address(of: frame, session).prefix { $0 != "?" }.split(separator: "/").last.map { " (\($0))" } ?? ""
 			return DebugFrame(id: at, function: place.file == nil ? name + end : name, file: place.file, line: place.line)
 		}
 		let hasHit = parameters["hitBreakpoints"]?.arrayValue?.isEmpty == false
@@ -417,7 +487,11 @@ nonisolated public final class BrowserSession: DebugValueBackend, @unchecked Sen
 		}
 		for scope in call["scopeChain"]?.arrayValue ?? [] where scope["type"]?.stringValue != "global" {
 			guard let object = scope["object"]?["objectId"]?.stringValue else { continue }
-			let found = try await properties(of: object, session).filter { $0["value"] != nil && seen.insert($0["name"]?.stringValue ?? "").inserted }
+			let found = try await properties(of: object, session).filter { item in
+				// Vite makes the first out of imports.
+				guard let name = item["name"]?.stringValue, !name.hasPrefix("__vite_ssr_"), !name.hasPrefix("__vi_") else { return false }
+				return item["value"] != nil && seen.insert(name).inserted
+			}
 			// A module has many functions, its values come first.
 			func isFunction(_ item: JSONValue) -> Bool { item["value"]?["type"]?.stringValue == "function" }
 			for item in found.filter({ !isFunction($0) }) + found.filter(isFunction) {

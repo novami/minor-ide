@@ -219,7 +219,7 @@
 		"h1": "Exécution et débogage",
 		"running": {
 			"title": "Exécuter un programme ou des tests",
-			"p1": "Tout ce qui figure sur cette page demande un projet approuvé. <b>Exécuter › Exécuter le fichier</b> (⌃R) lance le fichier PHP ou le paquet Go ouvert dans un onglet du terminal. <b>Exécuter les tests</b> (⌘U) lance tous les tests du projet (<code>go test</code>, PHPUnit, Nette Tester), y compris ceux des modules Go dans ses dossiers, <b>Tester ce fichier</b> (⌃⇧R) ceux du fichier ouvert. Les tests échoués figurent dans la section <b>Tests</b> du panneau inférieur. <b>Exécuter à nouveau</b> (⌃⌥R) répète la dernière exécution.",
+			"p1": "Tout ce qui figure sur cette page demande un projet approuvé. <b>Exécuter › Exécuter le fichier</b> (⌃R) lance le fichier PHP, le paquet Go ou le script Node ouvert dans un onglet du terminal. <b>Exécuter les tests</b> (⌘U) lance tous les tests du projet (<code>go test</code>, PHPUnit, Nette Tester), y compris ceux des modules Go dans ses dossiers, <b>Tester ce fichier</b> (⌃⇧R) ceux du fichier ouvert. Les tests échoués figurent dans la section <b>Tests</b> du panneau inférieur. <b>Exécuter à nouveau</b> (⌃⌥R) répète la dernière exécution.",
 			"p2": "<b>Exécuter › Exécuter les tests avec couverture</b> détermine aussi quelles lignes les tests exécutent. Une fine barre verte à côté du texte marque une ligne exécutée, une large barre rouge une ligne qu’aucun test n’a atteinte. La section <b>Tests</b> liste les fichiers, les moins couverts en premier. PHP a besoin de l’extension PCOV ou Xdebug, et PHPUnit des dossiers sources dans sa configuration. Vitest a besoin du paquet <code>@vitest/coverage-v8</code>. S’il manque dans le projet, MinorIDE propose de l’installer. <b>Masquer la couverture</b> retire les marques.",
 			"p3": "La flèche à côté du numéro de ligne exécute ou débogue un test, <b>Exécuter › Exécuter le test au curseur</b> celui au curseur. <b>Réexécuter les tests échoués</b> ne lance que ceux qui ont échoué. <b>Navigation › Aller au test ou au code testé</b> passe d’une classe à son test et inversement.",
 			"p4": "<b>Exécuter › Profiler le fichier</b> exécute un fichier PHP avec Xdebug, ou les tests et benchmarks d’un paquet Go, et liste les fonctions par temps. Un double clic ouvre la fonction."
@@ -231,7 +231,7 @@
 		},
 		"debuggingGo": {
 			"title": "Déboguer Go",
-			"p1": "Dans un projet de confiance, <b>Exécuter › Déboguer le fichier</b> (⌃D) compile avec Delve le paquet d’un fichier Go et le lance. <b>Déboguer les tests de ce paquet</b> (⌃⇧D) fait de même avec ses tests. Cliquez sur un numéro de ligne ou choisissez <b>Activer/désactiver le point d’arrêt</b> (⌘F8) pour vous y arrêter. La section <b>Débogage</b> du panneau du bas permet d’avancer pas à pas dans le programme et affiche les cadres, les variables et la sortie. Le programme ne reçoit aucune saisie au clavier. Delve s’installe avec <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, et macOS peut demander une autorisation la première fois.",
+			"p1": "Dans un projet de confiance, <b>Exécuter › Déboguer le fichier</b> (⌃D) compile avec Delve le paquet d’un fichier Go et le lance. <b>Déboguer les tests</b> (⌃⇧D) fait de même avec ses tests. Cliquez sur un numéro de ligne ou choisissez <b>Activer/désactiver le point d’arrêt</b> (⌘F8) pour vous y arrêter. La section <b>Débogage</b> du panneau du bas permet d’avancer pas à pas dans le programme et affiche les cadres, les variables et la sortie. Le programme ne reçoit aucune saisie au clavier. Delve s’installe avec <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, et macOS peut demander une autorisation la première fois.",
 			"p2": "<b>Exécuter › Journaliser au point d’arrêt…</b> écrit un texte avec les valeurs entre accolades au lieu de s’arrêter, en Go et en PHP."
 		},
 		"debuggingPHP": {
@@ -245,6 +245,11 @@
 			"p1": "<b>Exécuter › Déboguer dans le navigateur…</b> ouvre une page dans un navigateur basé sur Chromium (Chrome, Edge, Brave) et s’arrête aux points d’arrêt en JavaScript, TypeScript et Vue. Le navigateur a un profil propre à chaque projet et ne voit donc pas vos connexions. Safari ne permet pas ce débogage.",
 			"p2": "Démarrez vous-même le serveur de développement, par exemple Vite. Le fichier sur le disque est reconnu à la fin de l’adresse et, pour du code compilé, à la source map qu’il contient ou qui se trouve à côté dans le projet. Une expression surveillée n’est pas exécutée si elle pourrait modifier la page.",
 			"title": "Débogage dans un navigateur"
+		},
+		"debuggingNode": {
+			"p1": "<b>Exécuter › Déboguer le fichier</b> (⌃D) lance avec Node le script ouvert en JavaScript ou TypeScript et s’arrête aux points d’arrêt. <b>Déboguer les tests</b> (⌃⇧D) fait de même avec les tests Vitest du fichier et <b>Déboguer le test au curseur</b> avec un seul test, y compris dans les fichiers Vue testés. Un test débogué n’a pas de limite de temps. Les processus Node lancés par le programme s’arrêtent aussi.",
+			"p2": "Les paquets installés dans un conteneur utilisent le Node de son service Compose, qui doit être lancé. TypeScript est lancé par <code>tsx</code> si le projet le contient, sinon par Node lui-même (depuis la version 22.18). La connexion n’a besoin d’aucun port réseau. Les threads (<code>worker_threads</code>) ne sont pas débogués.",
+			"title": "Débogage des scripts et des tests dans Node"
 		}
 	},
 	"code": {

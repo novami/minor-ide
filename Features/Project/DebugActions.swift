@@ -5,7 +5,8 @@ extension DocumentWindow {
 	@objc func debugFile(_ sender: Any?) { debug(tests: false) }
 	@objc func debugFileTests(_ sender: Any?) { debug(tests: true) }
 	@objc func debugTestAtCursor(_ sender: Any?) {
-		if let target = testAtCursor() { debug(target) }
+		if let target = testAtCursor() { return debug(target) }
+		if hasVitest, let request = testRequestAtCursor() { debug(node: request) }
 	}
 
 	/// Asks for the arguments of the file's program, or of its tests in a test file, and
@@ -93,7 +94,7 @@ extension DocumentWindow {
 		let state = project?.debugger.state ?? .idle
 		let isPaused = if case .paused = state { true } else { false }
 		switch action {
-		case #selector(debugFile(_:)): return debugTarget(tests: false) != nil || phpFile != nil
+		case #selector(debugFile(_:)): return debugTarget(tests: false) != nil || phpFile != nil || script != nil
 		case #selector(showXdebugCheck(_:)), #selector(debugInBrowser(_:)): return project?.isTrusted == true
 		case #selector(debugListen(_:)):
 			item?.state = project?.debugger.isListening == true ? .on : .off
@@ -101,8 +102,8 @@ extension DocumentWindow {
 		case #selector(debugExceptions(_:)):
 			item?.state = project?.debugger.stopsOnExceptions == true ? .on : .off
 			return project?.isTrusted == true
-		case #selector(debugFileTests(_:)): return debugTarget(tests: true) != nil
-		case #selector(debugTestAtCursor(_:)): return testAtCursor() != nil
+		case #selector(debugFileTests(_:)): return debugTarget(tests: true) != nil || hasVitest
+		case #selector(debugTestAtCursor(_:)): return testAtCursor() != nil || hasVitest && testRequestAtCursor() != nil
 		case #selector(debugWithArguments(_:)): return argumentsTarget() != nil
 		case #selector(debugContinue(_:)), #selector(debugStepOver(_:)), #selector(debugStepInto(_:)),
 		     #selector(debugStepOut(_:)):
@@ -118,6 +119,17 @@ extension DocumentWindow {
 		guard let project, project.isTrusted, let url = document.url, project.contains(url),
 		      url.pathExtension.lowercased() == "php" else { return nil }
 		return url
+	}
+
+	/// The file of the editor, when Node runs it.
+	private var script: URL? {
+		guard let project, project.isTrusted, let url = document.url, project.contains(url), ProjectRun.isScript(url) else { return nil }
+		return url
+	}
+
+	private var hasVitest: Bool {
+		guard let project, project.isTrusted, let url = document.url, project.contains(url) else { return false }
+		return ProjectRun.isVitest(url, root: project.url)
 	}
 
 	private func debugTarget(tests: Bool) -> DebugTarget? {
@@ -146,6 +158,8 @@ extension DocumentWindow {
 			showDebugger()
 			return project.debugger.start(php: .file(file, arguments: []))
 		}
+		if !tests, let script { return debug(node: .file(script)) }
+		if tests, hasVitest, let url = document.url { return debug(node: .testFile(url)) }
 		guard let target = debugTarget(tests: tests) else { return }
 		if tests { return debug(target) }
 		let store = DebugArguments()
@@ -158,6 +172,12 @@ extension DocumentWindow {
 		guard let project, project.isTrusted, saveBeforeRun(project) else { return }
 		showDebugger()
 		project.debugger.start(target)
+	}
+
+	func debug(node request: ProjectRun.Request) {
+		guard let project, project.isTrusted, saveBeforeRun(project) else { return }
+		showDebugger()
+		project.debugger.start(node: request)
 	}
 
 	private func askArguments(for target: DebugTarget, text: String, remember: Bool, problem: String? = nil) {
