@@ -286,7 +286,7 @@ final class Debugger {
 	private func scriptSession(isNode: Bool = false, mappings: [PathMapping] = [], onEvent: @escaping @Sendable (DebugEvent) -> Void) async -> ScriptSession {
 		let root = project.url
 		let files = await Task.detached(priority: .userInitiated) { FileWalker.files(in: root) }.value
-		return ScriptSession(root: root, files: files, isNode: isNode, mappings: mappings, onEvent: onEvent)
+		return ScriptSession(root: root, files: files, isNode: isNode, mappings: mappings, stopsOnExceptions: store.stopsOnExceptions, onEvent: onEvent)
 	}
 
 	/// `prepare` makes the session for the events and says how it starts.
@@ -321,8 +321,11 @@ final class Debugger {
 					let url = root.appendingPathComponent(String(path.dropFirst(root.standardizedFileURL.path.count + 1)))
 					breakpoints[url] = self.breakpoints(of: url)
 				}
+				let exceptions = store.stopsOnExceptions
 				try await start(breakpoints)
 				guard self.session === session else { return }
+				// Switched while the session was starting.
+				if exceptions != store.stopsOnExceptions { sendExceptions() }
 				if state == .starting {
 					state = .running
 					status = Strings.common.running
@@ -453,7 +456,7 @@ final class Debugger {
 		}
 	}
 
-	/// Whether PHP stops where an exception is thrown. A running script learns it at its next stop.
+	/// Whether PHP and scripts stop where an exception is thrown. A running PHP learns it at its next stop.
 	var stopsOnExceptions: Bool {
 		get { store.stopsOnExceptions }
 		set {
@@ -463,7 +466,7 @@ final class Debugger {
 	}
 
 	private func sendExceptions() {
-		guard let session = session as? XdebugSession else { return }
+		guard let session = session as? DebugValueBackend else { return }
 		let stops = store.stopsOnExceptions, previous = sending
 		sending = Task {
 			await previous?.value

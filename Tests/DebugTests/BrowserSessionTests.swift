@@ -112,7 +112,7 @@ final class BrowserSessionTests: XCTestCase {
 		let source = try write("src/a.ts", Self.typescript), page = try write("index.html", "<script src=\"plain.js?v=1\"></script><script src=\"js/a.js\"></script><script>throw new Error('late')</script>")
 		_ = try write("js/a.js", Self.script + "//# sourceMappingURL=a.js.map")
 		_ = try write("js/a.js.map", Self.map)
-		let plain = try write("plain.js", "function add(a, b) {\n\tconst list = [a, b]\n\tlet sum = a + b\n\treturn sum\n}\nwindow.counter = 0\nfor (let i = 0; i < 3; i++) { add(i, 1) }\nconsole.log('done')\n")
+		let plain = try write("plain.js", "function add(a, b) {\n\tconst list = [a, b]\n\tlet sum = a + b\n\treturn sum\n}\nwindow.counter = 0\nfor (let i = 0; i < 3; i++) { add(i, 1) }\nconsole.log('done')\nfunction bad() { try { null.x } catch {} }\n")
 		let events = DebugEvents()
 		let session = ScriptSession(root: root, files: ["src/a.ts", "js/a.js", "plain.js", "index.html"]) { events.add($0) }
 		try await session.start(browser: URL(fileURLWithPath: program), profile: root.appendingPathComponent("profile"), address: page.absoluteString, breakpoints: [
@@ -171,6 +171,11 @@ final class BrowserSessionTests: XCTestCase {
 		_ = await events.stop()
 		let after = try await session.stack(thread: 0).first
 		XCTAssertEqual("\(after?.file?.lastPathComponent ?? "") \(after?.line ?? 0)", "a.ts 7")
+		try await session.setStopsOnExceptions(true)
+		try await session.setValue("setTimeout(bad, 300)", of: DebugValueTarget(name: "window.later", context: 0, frame: 0, literal: ""))
+		try await session.step(.resume, thread: 0)
+		let exception = await events.stop(), thrown = try await session.stack(thread: 0).first
+		XCTAssertEqual("\(exception?.reason ?? "") \(thrown?.function ?? "") \(thrown?.line ?? 0)", "exception bad 9")
 		session.stop()
 		let hasEnded = await events.wait { $0 == .ended(exitCode: nil) }
 		XCTAssertTrue(hasEnded)

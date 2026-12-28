@@ -25,7 +25,7 @@
 <h2>Ladění PHP s Xdebugem</h2>
 <p><b>Spustit › Ladit soubor</b> (⌃D) spustí otevřený soubor PHP s Xdebugem 3 a zastaví na vašich breakpointech. V <code>php.ini</code> stačí mít načtené rozšíření, další nastavení není potřeba.</p>
 <p>Pro požadavek z prohlížeče zvolte <b>Naslouchat připojením Xdebugu</b> a načtěte stránku znovu. PHP pak potřebuje <code>xdebug.mode=debug</code> a připojuje se na port 9003, nebo na ten, který nastavíte jako <code>xdebug_port</code> v <code>settings.json</code>. <b>Zkontrolovat nastavení Xdebugu…</b> ukáže, co chybí, a nabídne nastavení ke zkopírování.</p>
-<p><b>Spustit › Zastavit na výjimkách PHP</b> zastaví i tam, kde vznikne výjimka nebo chyba, i když ji skript zachytí. V zastaveném skriptu dvakrát klikněte na proměnnou nebo v její kontextové nabídce zvolte <b>Změnit hodnotu…</b> a zadejte výraz v PHP.</p>
+<p><b>Spustit › Zastavit na výjimkách</b> zastaví i tam, kde vznikne výjimka nebo chyba, i když ji skript zachytí. V zastaveném skriptu dvakrát klikněte na proměnnou nebo v její kontextové nabídce zvolte <b>Změnit hodnotu…</b> a zadejte výraz v PHP.</p>
 <p>S PHP v kontejneru (<b>Soubor › Toolchainy…</b>) se skript spustí ve vybrané službě a jeho cesty se přiřadí k projektu. Běžící skript nejde pozastavit, zastaví se jen na breakpointu.</p>
 <h2>Ladění v prohlížeči</h2>
 <p><b>Spustit › Ladit v prohlížeči…</b> otevře stránku v prohlížeči s jádrem Chromium (Chrome, Edge, Brave) a zastaví na breakpointech v JavaScriptu, TypeScriptu a Vue. Prohlížeč má pro každý projekt vlastní profil, takže nevidí vaše přihlášení. Safari takové ladění neumožňuje.</p>
@@ -33,6 +33,7 @@
 <h2>Ladění skriptů a testů v Node</h2>
 <p><b>Spustit › Ladit soubor</b> (⌃D) spustí otevřený skript v JavaScriptu nebo TypeScriptu v Node a zastaví na breakpointech. <b>Ladit testy</b> (⌃⇧D) udělá totéž s testy souboru ve Vitestu a <b>Ladit test u kurzoru</b> s jedním testem, i v souborech Vue, které testuje. Test při ladění nemá časový limit. Zastaví se i procesy Node, které program spustí.</p>
 <p>Balíčky nainstalované v kontejneru použijí Node z jeho služby Compose, která musí běžet. TypeScript spustí <code>tsx</code>, pokud ho projekt má, jinak samotný Node (od verze 22.18). Spojení nevede přes žádný síťový port. Vlákna (<code>worker_threads</code>) se neladí.</p>
+<p><b>Spustit › Zastavit na výjimkách</b> platí i tady a v prohlížeči. Program se zastaví u každé výjimky, která prochází kódem projektu, i zachycené a i když vznikla v balíčku. U neúspěšného testu tak uvidíte řádek s <code>expect</code>. Výjimky, které vzniknou až po <code>await</code> mimo kód projektu, nezastaví.</p>
 </main>
 </body>
 </html>

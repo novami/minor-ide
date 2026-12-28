@@ -23,10 +23,10 @@ final class NodeSessionTests: XCTestCase {
 		return file
 	}
 
-	private func start(_ file: URL, _ breakpoints: [URL: [Breakpoint]], _ events: DebugEvents) throws -> ScriptSession {
+	private func start(_ file: URL, _ breakpoints: [URL: [Breakpoint]], _ events: DebugEvents, stopsOnExceptions: Bool = false) throws -> ScriptSession {
 		let command = try ProjectRun.commands(.file(file), root: root) { [node] in $0 == "node" ? node : nil }.get()[0]
 		let program = try XCTUnwrap(NodeProgram(command.debugging(), node: node, environment: ["PATH": "/usr/bin:/bin"]))
-		let session = ScriptSession(root: root, files: [], isNode: true) { events.add($0) }
+		let session = ScriptSession(root: root, files: [], isNode: true, stopsOnExceptions: stopsOnExceptions) { events.add($0) }
 		try session.start(program, breakpoints: breakpoints)
 		return session
 	}
@@ -82,6 +82,32 @@ final class NodeSessionTests: XCTestCase {
 		XCTAssertTrue(events.output.contains("Hi Eva 1\n"), events.output)
 		XCTAssertTrue(events.output.contains("add.cjs:1"), events.output)
 		XCTAssertFalse(events.output.contains("Waiting for the debugger"), events.output)
+	}
+
+	func testStopsOnExceptions() async throws {
+		_ = try write("node_modules/lib/index.js", "exports.own = () => { try { null.x } catch { return 1 } }\nexports.later = () => setTimeout(() => { try { null.x } catch {} }, 1)\nexports.fail = () => { throw new Error('from lib') }\n")
+		let main = try write("main.mjs", """
+		import lib from 'lib'
+		lib.later()
+		try { lib.fail() } catch {}
+		try { throw 'text' } catch {}
+		await Promise.reject(new TypeError('late')).catch(() => {})
+		debugger
+		try { null.x } catch {}
+		console.log('done')
+		""")
+		let events = DebugEvents(), session = try start(main, [:], events, stopsOnExceptions: true)
+		defer { session.stop() }
+		var found: [String] = []
+		for _ in 0..<4 {
+			let stop = await events.stop(), line = try await session.stack(thread: 0).first { $0.file != nil }?.line
+			found.append("\(line ?? 0) \(stop?.reason ?? "") \(stop?.message ?? "")")
+			if found.count == 4 { try await session.setStopsOnExceptions(false) }
+			try await session.step(.resume, thread: 0)
+		}
+		XCTAssertEqual(found, ["3 exception Error: from lib", "4 exception \"text\"", "5 exception TypeError: late", "6 breakpoint "])
+		let hasEnded = await events.wait { $0 == .ended(exitCode: 0) }
+		XCTAssertTrue(hasEnded, events.output)
 	}
 
 	func testStopEndsAllProcesses() async throws {

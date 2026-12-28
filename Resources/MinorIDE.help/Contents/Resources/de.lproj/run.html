@@ -25,7 +25,7 @@
 <h2>PHP mit Xdebug debuggen</h2>
 <p><b>Ausführen › Datei debuggen</b> (⌃D) startet die geöffnete PHP-Datei mit Xdebug 3 und hält an Ihren Breakpoints. In <code>php.ini</code> muss nur die Erweiterung geladen sein.</p>
 <p>Für eine Anfrage aus dem Browser wählen Sie <b>Auf Xdebug-Verbindungen warten</b> und laden die Seite neu. PHP braucht dann <code>xdebug.mode=debug</code> und verbindet sich mit Port 9003 oder dem, der als <code>xdebug_port</code> in <code>settings.json</code> steht. <b>Xdebug-Einrichtung prüfen …</b> zeigt, was fehlt, und bietet die Einstellungen zum Kopieren an.</p>
-<p><b>Ausführen › Bei PHP-Exceptions anhalten</b> hält auch dort an, wo eine Exception oder ein Fehler ausgelöst wird, selbst wenn das Skript sie abfängt. Doppelklicken Sie im angehaltenen Skript auf eine Variable oder wählen Sie im Kontextmenü <b>Wert ändern…</b> und geben Sie einen PHP-Ausdruck ein.</p>
+<p><b>Ausführen › Bei Exceptions anhalten</b> hält auch dort an, wo eine Exception oder ein Fehler ausgelöst wird, selbst wenn das Skript sie abfängt. Doppelklicken Sie im angehaltenen Skript auf eine Variable oder wählen Sie im Kontextmenü <b>Wert ändern…</b> und geben Sie einen PHP-Ausdruck ein.</p>
 <p>Mit PHP in einem Container (<b>Ablage › Toolchains…</b>) läuft das Skript im gewählten Dienst und seine Pfade werden dem Projekt zugeordnet. Ein laufendes Skript lässt sich nicht pausieren, es hält nur an einem Breakpoint.</p>
 <h2>Debuggen im Browser</h2>
 <p><b>Ausführen › Im Browser debuggen…</b> öffnet eine Seite in einem Browser auf Chromium-Basis (Chrome, Edge, Brave) und hält an Haltepunkten in JavaScript, TypeScript und Vue. Der Browser hat für jedes Projekt ein eigenes Profil und sieht Ihre Anmeldungen nicht. Safari lässt solches Debuggen nicht zu.</p>
@@ -33,6 +33,7 @@
 <h2>Skripte und Tests in Node debuggen</h2>
 <p><b>Ausführen › Datei debuggen</b> (⌃D) startet das geöffnete Skript in JavaScript oder TypeScript mit Node und hält an Haltepunkten. <b>Tests debuggen</b> (⌃⇧D) tut dasselbe mit den Vitest-Tests der Datei und <b>Test am Cursor debuggen</b> mit einem einzelnen Test, auch in den getesteten Vue-Dateien. Beim Debuggen hat ein Test kein Zeitlimit. Auch Node-Prozesse, die das Programm startet, halten an.</p>
 <p>Pakete, die in einem Container installiert wurden, nutzen das Node seines Compose-Dienstes, der laufen muss. TypeScript startet mit <code>tsx</code>, wenn das Projekt es hat, sonst mit Node selbst (ab Version 22.18). Die Verbindung braucht keinen Netzwerkport. Threads (<code>worker_threads</code>) werden nicht debuggt.</p>
+<p><b>Ausführen › Bei Exceptions anhalten</b> gilt auch hier und im Browser. Das Programm hält bei jeder Exception an, die durch den Code des Projekts läuft, auch bei abgefangenen und bei solchen aus einem Paket. Bei einem fehlgeschlagenen Test sehen Sie so die Zeile mit <code>expect</code>. Exceptions, die erst nach <code>await</code> außerhalb des Projektcodes entstehen, halten nicht an.</p>
 </main>
 </body>
 </html>

@@ -78,7 +78,8 @@ nonisolated public protocol DebugBackend: AnyObject, Sendable {
 	func terminate()
 }
 
-/// A session whose stopped program takes new values of its variables.
+/// A session whose stopped program takes new values of its variables, and which stops where an exception is thrown.
 nonisolated public protocol DebugValueBackend: DebugBackend {
 	func setValue(_ value: String, of target: DebugValueTarget) async throws
+	func setStopsOnExceptions(_ stops: Bool) async throws
 }
