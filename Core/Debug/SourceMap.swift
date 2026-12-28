@@ -9,6 +9,7 @@ nonisolated struct SourceMap: Sendable {
 		/// Of `sources`, -1 for code that comes from none.
 		let source: Int32
 		let sourceLine: Int32
+		let sourceColumn: Int32
 	}
 
 	private static let maxSize = 64 << 20
@@ -60,7 +61,7 @@ nonisolated struct SourceMap: Sendable {
 			let hasSource = fields.count >= 4
 			if hasSource { for i in 1...3 { now[i] = now[i] &+ fields[i] } }
 			let isValid = hasSource && now[1] >= 0 && Int(now[1]) < names.count && now[2] >= 0
-			segments.append(Segment(line: at, column: base &+ now[0], source: isValid ? first + now[1] : -1, sourceLine: isValid ? now[2] : 0))
+			segments.append(Segment(line: at, column: base &+ now[0], source: isValid ? first + now[1] : -1, sourceLine: isValid ? now[2] : 0, sourceColumn: isValid ? max(0, now[3]) : 0))
 		}
 		for byte in mappings.utf8 {
 			switch byte {
@@ -98,7 +99,10 @@ nonisolated struct SourceMap: Sendable {
 	}
 
 	/// The line of a source that the place in the script comes from.
-	func original(line: Int, column: Int) -> (source: Int, line: Int)? {
+	func original(line: Int, column: Int) -> (source: Int, line: Int)? { place(line: line, column: column).map { ($0.source, $0.line) } }
+
+	/// With the column where its part of the line starts.
+	func place(line: Int, column: Int) -> (source: Int, line: Int, column: Int)? {
 		var low = 0, high = segments.count
 		while low < high {
 			let middle = (low + high) / 2, segment = segments[middle]
@@ -106,7 +110,7 @@ nonisolated struct SourceMap: Sendable {
 		}
 		// Before the first segment of its line the first one tells.
 		let found = low > 0 && Int(segments[low - 1].line) == line ? segments[low - 1] : low < segments.count && Int(segments[low].line) == line ? segments[low] : nil
-		return found.flatMap { $0.source >= 0 ? (Int($0.source), Int($0.sourceLine)) : nil }
+		return found.flatMap { $0.source >= 0 ? (Int($0.source), Int($0.sourceLine), Int($0.sourceColumn)) : nil }
 	}
 
 	/// Where the script has the line of the source, or the next one that has code.

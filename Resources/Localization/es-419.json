@@ -1484,7 +1484,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Los scripts de Node y las pruebas de Vitest se pueden depurar: Ejecutar › Depurar archivo, Depurar pruebas y Depurar prueba en el cursor.\nLa depuración en Node también funciona con paquetes instalados en un contenedor y no abre ningún puerto.\nEjecutar archivo también inicia scripts en JavaScript y TypeScript.\nDetener en excepciones también funciona con JavaScript: en una prueba fallida muestra la línea del fallo.",
+		"notes": "Los scripts de Node y las pruebas de Vitest se pueden depurar: Ejecutar › Depurar archivo, Depurar pruebas y Depurar prueba en el cursor.\nLa depuración en Node también funciona con paquetes instalados en un contenedor y no abre ningún puerto.\nEjecutar archivo también inicia scripts en JavaScript y TypeScript.\nDetener en excepciones también funciona con JavaScript: en una prueba fallida muestra la línea del fallo.\nLas expresiones observadas y las condiciones de los puntos de interrupción conocen los nombres importados, por ejemplo expect.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",

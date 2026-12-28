@@ -10,8 +10,12 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 	private struct Script {
 		let address: String
 		let mapAddress: String
+		/// Of one that is not read yet.
+		var text: String?
 		/// Nil until it is needed.
 		var origin: Origin?
+		/// By source of the map.
+		var names: [Int: ImportedNames] = [:]
 	}
 
 	private struct Origin {
@@ -218,9 +222,10 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 	/// A module of CommonJS waits until its breakpoints are set. V8 has not read it yet, so its address stands for it.
 	private func loading(_ parameters: JSONValue, _ session: String) {
 		guard let address = parameters["url"]?.stringValue else { return }
-		let origin = origin(of: Script(address: address, mapAddress: parameters["sourceMapURL"]?.stringValue ?? ""))
+		let script = Script(address: address, mapAddress: parameters["sourceMapURL"]?.stringValue ?? "", text: parameters["source"]?.stringValue)
+		let origin = origin(of: script)
 		Task {
-			await place(origin, at: ["url": .string(address)], session)
+			await place(origin, at: ["url": .string(address)], session) { Self.names(script.text ?? "", origin, $0) }
 			send("Module.run", ["number": parameters["number"] ?? 0], session)
 		}
 	}
@@ -297,6 +302,34 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 		return result
 	}
 
+	/// The imported names of a file behind a script.
+	private func names(of id: String, _ source: Int, _ session: String) async -> ImportedNames? {
+		if let known = lock.withLock({ scripts[session]?[id]?.names[source] }) { return known }
+		let origin = origin(of: id, session)
+		guard origin.map != nil, let text = try? await request("Debugger.getScriptSource", ["scriptId": .string(id)], session)["scriptSource"]?.stringValue,
+		      let found = Self.names(text, origin, source) else { return nil }
+		lock.withLock { scripts[session]?[id]?.names[source] = found }
+		return found
+	}
+
+	private static func names(_ script: String, _ origin: Origin, _ source: Int) -> ImportedNames? {
+		guard let map = origin.map, let file = origin.files[source], let text = BoundedRead.text(file) else { return nil }
+		return ImportedNames(script: script, map: map, index: source, source: text)
+	}
+
+	/// The expression as the script of a frame has it.
+	private func translated(_ expression: String, _ call: JSONValue, _ session: String) async -> String {
+		guard let place = call["location"], let id = place["scriptId"]?.stringValue, let line = place["lineNumber"]?.intValue,
+		      let source = origin(of: id, session).map?.original(line: line, column: place["columnNumber"]?.intValue ?? 0)?.source,
+		      let names = await self.names(of: id, source, session), names.applied(to: expression) != expression else { return expression }
+		var nearer: Set<String> = []
+		for scope in call["scopeChain"]?.arrayValue ?? [] where scope["type"]?.stringValue != "global" {
+			guard let object = scope["object"]?["objectId"]?.stringValue else { continue }
+			nearer.formUnion(((try? await properties(of: object, session)) ?? []).compactMap { $0["name"]?.stringValue })
+		}
+		return names.applied(to: expression, nearer: nearer)
+	}
+
 	private func map(of script: Script, _ file: URL?) -> SourceMap? {
 		if script.mapAddress.hasPrefix("data:") { return SourceMap(dataURL: script.mapAddress) }
 		// Beside the script in the project. One that only the server has is not asked for.
@@ -332,11 +365,12 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 
 	/// Sets the breakpoints of a script.
 	private func place(in id: String, _ session: String, only: URL? = nil) async {
-		await place(origin(of: id, session), at: ["scriptId": .string(id)], session, only: only)
+		await place(origin(of: id, session), at: ["scriptId": .string(id)], session, only: only) { await self.names(of: id, $0, session) }
 	}
 
 	/// `script` names it by its number, or by its address when it is not read yet.
-	private func place(_ origin: Origin, at script: [String: JSONValue], _ session: String, only: URL? = nil) async {
+	private func place(_ origin: Origin, at script: [String: JSONValue], _ session: String, only: URL? = nil,
+	                   names: (Int) async -> ImportedNames?) async {
 		for (source, file) in origin.files where only == nil || only == file {
 			for breakpoint in lock.withLock({ desired[file] }) ?? [] {
 				let condition = Self.condition(of: breakpoint)
@@ -348,9 +382,10 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 					complain(file, breakpoint.line, Strings.debug.noCode)
 					continue
 				}
+				let running = condition.isEmpty ? "" : await names(source)?.applied(to: condition) ?? condition
 				let isRead = script["scriptId"] != nil
 				let location = script.merging(["lineNumber": .number(Double(place.line)), "columnNumber": .number(Double(place.column))]) { $1 }
-				let parameters = (isRead ? ["location": .object(location)] : location).merging(["condition": .string(condition)]) { $1 }
+				let parameters = (isRead ? ["location": .object(location)] : location).merging(["condition": .string(running)]) { $1 }
 				// Fails when another one is there, or when the page is gone.
 				guard let answer = try? await request(isRead ? "Debugger.setBreakpoint" : "Debugger.setBreakpointByUrl", .object(parameters), session),
 				      let id = answer["breakpointId"]?.stringValue else { continue }
@@ -555,8 +590,8 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 
 	/// Only what changes nothing: the page may not notice that it is watched.
 	public func evaluate(_ expression: String, frame: Int) async throws -> DebugVariable {
-		let (session, call) = try current(frame)
-		let answer = try await request("Debugger.evaluateOnCallFrame", ["callFrameId": call["callFrameId"] ?? "", "expression": .string("(\(expression)\n)"),
+		let (session, call) = try current(frame), running = await translated(expression, call, session)
+		let answer = try await request("Debugger.evaluateOnCallFrame", ["callFrameId": call["callFrameId"] ?? "", "expression": .string("(\(running)\n)"),
 		                                                                "throwOnSideEffect": true, "generatePreview": true, "silent": true], session)
 		if let problem = answer["exceptionDetails"] {
 			let message = Self.message(of: problem)
@@ -567,7 +602,7 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 	}
 
 	public func setValue(_ value: String, of target: DebugValueTarget) async throws {
-		let (session, call) = try current(target.frame)
+		let (session, call) = try current(target.frame), value = await translated(value, call, session)
 		let answer = try await request("Debugger.evaluateOnCallFrame", ["callFrameId": call["callFrameId"] ?? "", "expression": .string("\(target.name) = (\(value)\n)"), "silent": true], session)
 		if let problem = answer["exceptionDetails"] { throw Failure(message: Self.message(of: problem)) }
 	}

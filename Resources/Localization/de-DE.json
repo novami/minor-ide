@@ -1484,7 +1484,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Node-Skripte und Vitest-Tests lassen sich debuggen: Ausführen › Datei debuggen, Tests debuggen und Test am Cursor debuggen.\nDas Debuggen in Node funktioniert auch mit Paketen aus einem Container und öffnet keinen Port.\nDatei ausführen startet auch Skripte in JavaScript und TypeScript.\nBei Exceptions anhalten gilt auch für JavaScript: Bei einem fehlgeschlagenen Test zeigt es die Zeile des Fehlers.",
+		"notes": "Node-Skripte und Vitest-Tests lassen sich debuggen: Ausführen › Datei debuggen, Tests debuggen und Test am Cursor debuggen.\nDas Debuggen in Node funktioniert auch mit Paketen aus einem Container und öffnet keinen Port.\nDatei ausführen startet auch Skripte in JavaScript und TypeScript.\nBei Exceptions anhalten gilt auch für JavaScript: Bei einem fehlgeschlagenen Test zeigt es die Zeile des Fehlers.\nÜberwachte Ausdrücke und Bedingungen von Haltepunkten kennen importierte Namen, zum Beispiel expect.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",
