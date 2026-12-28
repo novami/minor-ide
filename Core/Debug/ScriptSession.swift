@@ -4,7 +4,11 @@ import Foundation
 /// processes. The browser starts with a profile of its own, so it has no access to the cookies and passwords of the user.
 /// Every script waits before it runs until its breakpoints are set.
 nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Sendable {
-	public struct Failure: Error, Equatable, Sendable { public let message: String }
+	public struct Failure: Error, Equatable, Sendable {
+		public let message: String
+		/// The expression did not run, as it might change something.
+		public var isRefused = false
+	}
 
 	/// What a script was made from, as far as the project has it.
 	private struct Script {
@@ -47,6 +51,8 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 	private static let debugged: Set<String> = ["page", "iframe", "worker", "node"]
 	/// A line may take many steps in the code made from it.
 	private static let maxSteps = 100, maxChildren = 1000
+	/// In milliseconds. An expression that never ends would hold the program for good.
+	private static let maxEvaluation = 5000.0
 
 	private let sources: WebSources
 	private let isNode: Bool
@@ -589,13 +595,17 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 	}
 
 	/// Only what changes nothing: the page may not notice that it is watched.
-	public func evaluate(_ expression: String, frame: Int) async throws -> DebugVariable {
+	public func evaluate(_ expression: String, frame: Int) async throws -> DebugVariable { try await evaluate(expression, frame: frame, mayChange: false) }
+
+	/// `mayChange` runs also what V8 cannot vouch for, as reading reactive values of Vue. The user has to ask for it.
+	public func evaluate(_ expression: String, frame: Int, mayChange: Bool) async throws -> DebugVariable {
 		let (session, call) = try current(frame), running = await translated(expression, call, session)
 		let answer = try await request("Debugger.evaluateOnCallFrame", ["callFrameId": call["callFrameId"] ?? "", "expression": .string("(\(running)\n)"),
-		                                                                "throwOnSideEffect": true, "generatePreview": true, "silent": true], session)
+		                                                                "throwOnSideEffect": .bool(!mayChange), "generatePreview": true, "silent": true, "timeout": .number(Self.maxEvaluation)], session)
 		if let problem = answer["exceptionDetails"] {
 			let message = Self.message(of: problem)
-			throw Failure(message: message.contains("Possible side-effect") ? Strings.debug.sideEffect : message)
+			let isRefused = message.contains("Possible side-effect")
+			throw Failure(message: isRefused ? Strings.debug.sideEffect : message, isRefused: isRefused)
 		}
 		let found = variable(expression, answer["result"] ?? .null, path: "")
 		return DebugVariable(name: expression, value: found.value, reference: found.reference)
@@ -603,7 +613,7 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 
 	public func setValue(_ value: String, of target: DebugValueTarget) async throws {
 		let (session, call) = try current(target.frame), value = await translated(value, call, session)
-		let answer = try await request("Debugger.evaluateOnCallFrame", ["callFrameId": call["callFrameId"] ?? "", "expression": .string("\(target.name) = (\(value)\n)"), "silent": true], session)
+		let answer = try await request("Debugger.evaluateOnCallFrame", ["callFrameId": call["callFrameId"] ?? "", "expression": .string("\(target.name) = (\(value)\n)"), "silent": true, "timeout": .number(Self.maxEvaluation)], session)
 		if let problem = answer["exceptionDetails"] { throw Failure(message: Self.message(of: problem)) }
 	}
 

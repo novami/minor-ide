@@ -136,7 +136,7 @@ Debug in Browser starts a browser installed on this Mac, only in a trusted proje
 controlled through pipes, so no port opens that other programs could use. Its profile is in the app's data folder, readable
 only by the user and separate for each project: it has none of the user's cookies, passwords or extensions, but keeps the
 logins made in it until the folder is deleted. The page runs as in any browser. Watched expressions that might change it are
-refused, a new value of a variable and the condition of a breakpoint run in it as JavaScript. Source maps are read from the script
+refused until the user runs one by hand, a new value of a variable and the condition of a breakpoint run in it as JavaScript. Source maps are read from the script
 or from a file beside it in the project and nothing is downloaded for them. An address with a password is not stored.
 
 ### Debugging in Node

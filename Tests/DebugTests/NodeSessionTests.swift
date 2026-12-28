@@ -143,6 +143,28 @@ final class NodeSessionTests: XCTestCase {
 		XCTAssertEqual(nearer.value, "9")
 	}
 
+	func testEvaluatesAnywayWhenAsked() async throws {
+		let main = try write("main.mjs", "let reads = 0\nconst box = { get value() {\n\treads++\n\treturn 7\n} }\nconsole.log(box)\n")
+		let events = DebugEvents(), session = try start(main, [main: [Breakpoint(line: 6), Breakpoint(line: 3)]], events, stopsOnExceptions: true)
+		defer { session.stop() }
+		_ = await events.stop()
+		do {
+			_ = try await session.evaluate("box.value", frame: 0)
+			XCTFail("changed the program")
+		} catch { XCTAssertEqual((error as? ScriptSession.Failure)?.isRefused, true) }
+		let value = try await session.evaluate("box.value", frame: 0, mayChange: true).value, reads = try await session.evaluate("reads", frame: 0).value
+		XCTAssertEqual([value, reads], ["7", "1"])
+		do {
+			_ = try await session.evaluate("(() => { while (true); })()", frame: 0, mayChange: true)
+			XCTFail("never ends")
+		} catch { XCTAssertEqual((error as? ScriptSession.Failure)?.isRefused, false) }
+		let place = try await place(session), after = try await session.evaluate("reads", frame: 0).value
+		XCTAssertEqual([place, after], ["main.mjs 6", "1"])
+		try await session.step(.resume, thread: 0)
+		let hasEnded = await events.wait { $0 == .ended(exitCode: 0) }
+		XCTAssertTrue(hasEnded, events.output)
+	}
+
 	func testStopEndsAllProcesses() async throws {
 		let main = try write("main.cjs", "const { spawn } = require('child_process')\nconst other = spawn('/bin/sleep', ['600'])\nconsole.log('pid ' + other.pid + ' ' + process.pid)\nwhile (true) {}\n")
 		let events = DebugEvents(), session = try start(main, [:], events)

@@ -243,7 +243,7 @@
 		},
 		"debuggingWeb": {
 			"p1": "<b>Exécuter › Déboguer dans le navigateur…</b> ouvre une page dans un navigateur basé sur Chromium (Chrome, Edge, Brave) et s’arrête aux points d’arrêt en JavaScript, TypeScript et Vue. Le navigateur a un profil propre à chaque projet et ne voit donc pas vos connexions. Safari ne permet pas ce débogage.",
-			"p2": "Démarrez vous-même le serveur de développement, par exemple Vite. Le fichier sur le disque est reconnu à la fin de l’adresse et, pour du code compilé, à la source map qu’il contient ou qui se trouve à côté dans le projet. Une expression surveillée n’est pas exécutée si elle pourrait modifier la page.",
+			"p2": "Démarrez vous-même le serveur de développement, par exemple Vite. Le fichier sur le disque est reconnu à la fin de l’adresse et, pour du code compilé, à la source map qu’il contient ou qui se trouve à côté dans le projet. Une expression surveillée qui pourrait modifier quelque chose s’exécute par un double-clic ou avec <b>Évaluer quand même</b> dans son menu contextuel.",
 			"title": "Débogage dans un navigateur"
 		},
 		"debuggingNode": {

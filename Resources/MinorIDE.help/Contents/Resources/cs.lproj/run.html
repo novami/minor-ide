@@ -29,7 +29,7 @@
 <p>S PHP v kontejneru (<b>Soubor › Toolchainy…</b>) se skript spustí ve vybrané službě a jeho cesty se přiřadí k projektu. Běžící skript nejde pozastavit, zastaví se jen na breakpointu.</p>
 <h2>Ladění v prohlížeči</h2>
 <p><b>Spustit › Ladit v prohlížeči…</b> otevře stránku v prohlížeči s jádrem Chromium (Chrome, Edge, Brave) a zastaví na breakpointech v JavaScriptu, TypeScriptu a Vue. Prohlížeč má pro každý projekt vlastní profil, takže nevidí vaše přihlášení. Safari takové ladění neumožňuje.</p>
-<p>Vývojový server si spusťte sami, například Vite. Soubor na disku se pozná podle konce adresy, a u přeloženého kódu podle source mapy, která je v něm nebo leží vedle něj v projektu. Sledovaný výraz se nespustí, pokud by mohl na stránce něco změnit.</p>
+<p>Vývojový server si spusťte sami, například Vite. Soubor na disku se pozná podle konce adresy, a u přeloženého kódu podle source mapy, která je v něm nebo leží vedle něj v projektu. Sledovaný výraz, který by mohl něco změnit, spustíte dvojitým kliknutím nebo volbou <b>Přesto vyhodnotit</b> v kontextové nabídce.</p>
 <h2>Ladění skriptů a testů v Node</h2>
 <p><b>Spustit › Ladit soubor</b> (⌃D) spustí otevřený skript v JavaScriptu nebo TypeScriptu v Node a zastaví na breakpointech. <b>Ladit testy</b> (⌃⇧D) udělá totéž s testy souboru ve Vitestu a <b>Ladit test u kurzoru</b> s jedním testem, i v souborech Vue, které testuje. Test při ladění nemá časový limit. Zastaví se i procesy Node, které program spustí.</p>
 <p>Balíčky nainstalované v kontejneru použijí Node z jeho služby Compose, která musí běžet. TypeScript spustí <code>tsx</code>, pokud ho projekt má, jinak samotný Node (od verze 22.18). Spojení nevede přes žádný síťový port. Vlákna (<code>worker_threads</code>) se neladí.</p>

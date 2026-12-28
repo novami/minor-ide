@@ -243,7 +243,7 @@
 		},
 		"debuggingWeb": {
 			"p1": "<b>Uruchom › Debuguj w przeglądarce…</b> otwiera stronę w przeglądarce opartej na Chromium (Chrome, Edge, Brave) i zatrzymuje się na punktach przerwania w JavaScripcie, TypeScripcie i Vue. Przeglądarka ma osobny profil dla każdego projektu, więc nie widzi Twoich logowań. Safari nie pozwala na takie debugowanie.",
-			"p2": "Serwer deweloperski, na przykład Vite, uruchom samodzielnie. Plik na dysku jest rozpoznawany po końcu adresu, a w skompilowanym kodzie po source mapie, która jest w nim lub leży obok niego w projekcie. Obserwowane wyrażenie nie zostanie uruchomione, jeśli mogłoby coś zmienić na stronie.",
+			"p2": "Serwer deweloperski, na przykład Vite, uruchom samodzielnie. Plik na dysku jest rozpoznawany po końcu adresu, a w skompilowanym kodzie po source mapie, która jest w nim lub leży obok niego w projekcie. Obserwowane wyrażenie, które mogłoby coś zmienić, uruchomisz dwukrotnym kliknięciem lub poleceniem <b>Oblicz mimo to</b> w menu kontekstowym.",
 			"title": "Debugowanie w przeglądarce"
 		},
 		"debuggingNode": {
