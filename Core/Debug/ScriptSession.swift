@@ -55,6 +55,7 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 	private var pages: Set<String> = []
 	private var scripts: [String: [String: Script]] = [:]
 	private var desired: [URL: [Breakpoint]] = [:]
+	private var stopsOnExceptions: Bool
 	private var placed: [URL: [(session: String, id: String)]] = [:]
 	/// By condition.
 	private var mistakes: [String: String] = [:]
@@ -70,9 +71,10 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 	private var address: String?
 
 	/// `files` are the paths of the project's files, `mappings` where a container has them.
-	public init(root: URL, files: [String], isNode: Bool = false, mappings: [PathMapping] = [], onEvent: @escaping @Sendable (DebugEvent) -> Void) {
+	public init(root: URL, files: [String], isNode: Bool = false, mappings: [PathMapping] = [], stopsOnExceptions: Bool = false,
+	            onEvent: @escaping @Sendable (DebugEvent) -> Void) {
 		sources = WebSources(root: root, files: files, isNode: isNode, mappings: mappings)
-		(self.isNode, self.onEvent) = (isNode, onEvent)
+		(self.isNode, self.stopsOnExceptions, self.onEvent) = (isNode, stopsOnExceptions, onEvent)
 	}
 
 	// MARK: Start and end
@@ -189,6 +191,7 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 			send("Debugger.enable", [:], session)
 			// Steps do not go into packages.
 			send("Debugger.setBlackboxPatterns", ["patterns": .array(sources.skipped.map { .string($0) })], session)
+			if lock.withLock({ stopsOnExceptions }) { send("Debugger.setPauseOnExceptions", ["state": "all"], session) }
 			send("Debugger.setInstrumentationBreakpoint", ["instrumentation": "beforeScriptExecution"], session)
 			if isNode {
 				Task {
@@ -356,6 +359,16 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 		}
 	}
 
+	/// Every one that goes through the code of the project, wherever it was thrown: runners of tests catch them all.
+	public func setStopsOnExceptions(_ stops: Bool) async throws {
+		let current = lock.withLock {
+			stopsOnExceptions = stops
+			return sessions
+		}
+		// Fails where the page or process is gone.
+		for session in current { _ = try? await request("Debugger.setPauseOnExceptions", ["state": stops ? "all" : "none"], session) }
+	}
+
 	private func complain(_ file: URL, _ line: Int, _ message: String) {
 		let isNew = lock.withLock { complaints.insert("\(file.path):\(line):\(message)").inserted }
 		if isNew { onEvent(.output(Strings.debug.breakpointRejected(file: file.lastPathComponent, line: line, message: message) + "\n")) }
@@ -415,7 +428,13 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 			return DebugFrame(id: at, function: place.file == nil ? name + end : name, file: place.file, line: place.line)
 		}
 		let hasHit = parameters["hitBreakpoints"]?.arrayValue?.isEmpty == false
-		if !hasHit, let next = nextStep(shown, isOwn: isOwn) { return send(next, [:], session) }
+		let isException = reason == "exception" || reason == "promiseRejection"
+		if isException, !hasHit {
+			// Packages catch many of their own.
+			if !shown.contains(where: { $0.file != nil }) { return send(nextStep(shown, isOwn: isOwn) ?? "Debugger.resume", [:], session) }
+		} else if !hasHit, let next = nextStep(shown, isOwn: isOwn) {
+			return send(next, [:], session)
+		}
 		let stop = Stop(session: session, frames: frames, shown: shown)
 		let isShown: Bool = lock.withLock {
 			stepping = nil
@@ -428,9 +447,8 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 			return true
 		}
 		guard isShown else { return }
-		let isException = reason == "exception" || reason == "promiseRejection"
 		onEvent(.stopped(thread: thread(of: session), reason: isException ? "exception" : "breakpoint",
-		                 message: isException ? parameters["data"]?["description"]?.stringValue?.split(separator: "\n").first.map(String.init) : nil))
+		                 message: isException ? parameters["data"].map { Self.message(of: ["exception": $0]) } : nil))
 	}
 
 	/// Goes on where a step ended on the same line of the source, or in code that is not the project's.

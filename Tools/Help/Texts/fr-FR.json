@@ -239,7 +239,7 @@
 			"p1": "<b>Exécuter › Déboguer le fichier</b> (⌃D) lance le fichier PHP ouvert avec Xdebug 3 et s’arrête à vos points d’arrêt. Dans <code>php.ini</code>, il suffit que l’extension soit chargée.",
 			"p2": "Pour une requête du navigateur, choisissez <b>Écouter les connexions Xdebug</b> et rechargez la page. PHP a alors besoin de <code>xdebug.mode=debug</code> et se connecte au port 9003, ou à celui défini par <code>xdebug_port</code> dans <code>settings.json</code>. <b>Vérifier la configuration de Xdebug…</b> montre ce qui manque et propose les réglages à copier.",
 			"p3": "Avec PHP dans un conteneur (<b>Fichier › Toolchains…</b>), le script s’exécute dans le service choisi et ses chemins sont associés au projet. Un script en cours ne peut pas être mis en pause, il s’arrête seulement à un point d’arrêt.",
-			"p4": "<b>Exécuter › S’arrêter sur les exceptions PHP</b> s’arrête aussi là où une exception ou une erreur est levée, même si le script l’intercepte. Dans un script arrêté, double-cliquez sur une variable ou choisissez <b>Modifier la valeur…</b> dans son menu contextuel, puis saisissez une expression PHP."
+			"p4": "<b>Exécuter › S’arrêter sur les exceptions</b> s’arrête aussi là où une exception ou une erreur est levée, même si le script l’intercepte. Dans un script arrêté, double-cliquez sur une variable ou choisissez <b>Modifier la valeur…</b> dans son menu contextuel, puis saisissez une expression PHP."
 		},
 		"debuggingWeb": {
 			"p1": "<b>Exécuter › Déboguer dans le navigateur…</b> ouvre une page dans un navigateur basé sur Chromium (Chrome, Edge, Brave) et s’arrête aux points d’arrêt en JavaScript, TypeScript et Vue. Le navigateur a un profil propre à chaque projet et ne voit donc pas vos connexions. Safari ne permet pas ce débogage.",
@@ -249,6 +249,7 @@
 		"debuggingNode": {
 			"p1": "<b>Exécuter › Déboguer le fichier</b> (⌃D) lance avec Node le script ouvert en JavaScript ou TypeScript et s’arrête aux points d’arrêt. <b>Déboguer les tests</b> (⌃⇧D) fait de même avec les tests Vitest du fichier et <b>Déboguer le test au curseur</b> avec un seul test, y compris dans les fichiers Vue testés. Un test débogué n’a pas de limite de temps. Les processus Node lancés par le programme s’arrêtent aussi.",
 			"p2": "Les paquets installés dans un conteneur utilisent le Node de son service Compose, qui doit être lancé. TypeScript est lancé par <code>tsx</code> si le projet le contient, sinon par Node lui-même (depuis la version 22.18). La connexion n’a besoin d’aucun port réseau. Les threads (<code>worker_threads</code>) ne sont pas débogués.",
+			"p3": "<b>Exécuter › S’arrêter sur les exceptions</b> s’applique aussi ici et dans le navigateur. Le programme s’arrête à chaque exception qui traverse le code du projet, même interceptée ou levée dans un paquet. Pour un test en échec, vous voyez la ligne avec <code>expect</code>. Les exceptions levées après <code>await</code> hors du code du projet ne l’arrêtent pas.",
 			"title": "Débogage des scripts et des tests dans Node"
 		}
 	},

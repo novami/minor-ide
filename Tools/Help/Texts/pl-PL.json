@@ -239,7 +239,7 @@
 			"p1": "<b>Uruchom › Debuguj plik</b> (⌃D) uruchamia otwarty plik PHP z Xdebugiem 3 i zatrzymuje się na Twoich breakpointach. W <code>php.ini</code> wystarczy załadowane rozszerzenie.",
 			"p2": "Dla żądania z przeglądarki wybierz <b>Nasłuchuj połączeń Xdebug</b> i odśwież stronę. PHP potrzebuje wtedy <code>xdebug.mode=debug</code> i łączy się z portem 9003 lub z tym, który ustawisz jako <code>xdebug_port</code> w <code>settings.json</code>. <b>Sprawdź konfigurację Xdebug…</b> pokazuje, czego brakuje, i podaje ustawienia do skopiowania.",
 			"p3": "Z PHP w kontenerze (<b>Plik › Toolchainy…</b>) skrypt działa w wybranej usłudze, a jego ścieżki są dopasowane do projektu. Działającego skryptu nie można wstrzymać, zatrzymuje się tylko na breakpoincie.",
-			"p4": "<b>Uruchom › Zatrzymuj na wyjątkach PHP</b> zatrzymuje także tam, gdzie powstaje wyjątek lub błąd, nawet przechwycony przez skrypt. W zatrzymanym skrypcie kliknij dwukrotnie zmienną albo wybierz <b>Zmień wartość…</b> w jej menu kontekstowym i wpisz wyrażenie PHP."
+			"p4": "<b>Uruchom › Zatrzymuj na wyjątkach</b> zatrzymuje także tam, gdzie powstaje wyjątek lub błąd, nawet przechwycony przez skrypt. W zatrzymanym skrypcie kliknij dwukrotnie zmienną albo wybierz <b>Zmień wartość…</b> w jej menu kontekstowym i wpisz wyrażenie PHP."
 		},
 		"debuggingWeb": {
 			"p1": "<b>Uruchom › Debuguj w przeglądarce…</b> otwiera stronę w przeglądarce opartej na Chromium (Chrome, Edge, Brave) i zatrzymuje się na punktach przerwania w JavaScripcie, TypeScripcie i Vue. Przeglądarka ma osobny profil dla każdego projektu, więc nie widzi Twoich logowań. Safari nie pozwala na takie debugowanie.",
@@ -249,6 +249,7 @@
 		"debuggingNode": {
 			"p1": "<b>Uruchom › Debuguj plik</b> (⌃D) uruchamia w Node otwarty skrypt w JavaScripcie lub TypeScripcie i zatrzymuje się w punktach przerwania. <b>Debuguj testy</b> (⌃⇧D) robi to samo z testami Vitest z pliku, a <b>Debuguj test przy kursorze</b> z jednym testem, także w testowanych plikach Vue. Debugowany test nie ma limitu czasu. Zatrzymują się też procesy Node, które uruchamia program.",
 			"p2": "Pakiety zainstalowane w kontenerze korzystają z Node jego usługi Compose, która musi działać. TypeScript uruchamia <code>tsx</code>, jeśli projekt go ma, w przeciwnym razie sam Node (od wersji 22.18). Połączenie nie wymaga portu sieciowego. Wątki (<code>worker_threads</code>) nie są debugowane.",
+			"p3": "<b>Uruchom › Zatrzymuj na wyjątkach</b> działa także tutaj i w przeglądarce. Program zatrzymuje się na każdym wyjątku, który przechodzi przez kod projektu, także przechwyconym i zgłoszonym w pakiecie. Przy nieudanym teście widać wiersz z <code>expect</code>. Wyjątki zgłoszone po <code>await</code> poza kodem projektu go nie zatrzymują.",
 			"title": "Debugowanie skryptów i testów w Node"
 		}
 	},
