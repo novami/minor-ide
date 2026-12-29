@@ -17,6 +17,7 @@ final class TerminalView: NSView {
 	private var process: TerminalProcess?
 	private(set) var hasEnded = false
 	var shellPid: pid_t { process?.pid ?? 0 }
+	var foregroundProgram: String? { process?.foregroundProgram }
 
 	private let scroller = NSScroller(frame: NSRect(x: 0, y: 0, width: 15, height: 100))
 	private var theme = Theme()

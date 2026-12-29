@@ -1711,21 +1711,30 @@ nonisolated extension L10n {
 			"checkFailed": "The last check failed.",
 			"checkNow": "Check and update now",
 			"currentVersion": "Current version",
+			"databaseQuery": "A running SQL query",
+			"debugging": "Debugging",
 			"downloading": "Downloading the update…",
 			"failedText": "Version {version} could not be installed. {reason}",
 			"failedTitle": "The update failed",
-			"installedText": "MinorIDE was updated from version {old} to {new} and restarted.",
+			"installedText": "MinorIDE was updated from version {old} to {new}.",
 			"installedTitle": "The app was updated",
-			"installing": "Downloaded. Installing and restarting the app…",
+			"installing": "Installing and restarting the app…",
+			"installsOnQuit": "It will be installed when you quit the app",
 			"lastCheck": "Last check",
 			"never": "Never",
-			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Node scripts and Vitest tests can be debugged, also with packages in a container: Run › Debug File, Debug Tests and Debug Test at Cursor.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Rename changes it in styles, templates and scripts.\nTables and columns are completed and checked also without a connection, by the SQL migrations of the project, and Database › Show Query Plan tells which tables a statement reads whole.\nGit › GitHub Actions shows the runs of your workflows, the errors of failed ones with links into your files, and the status bar follows them after a push.",
-			"postponed": "The update will be installed as soon as the app can restart.",
+			"notStarted": "Version {version} was not installed, the previous one still runs.",
+			"notes": "Node scripts and Vitest tests can be debugged, also with packages in a container: Run › Debug File, Debug Tests and Debug Test at Cursor.\nStop on Exceptions works for JavaScript too, and watched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Rename changes it in styles, templates and scripts.\nTables and columns are completed and checked also without a connection, by the SQL migrations of the project, and Database › Show Query Plan tells which tables a statement reads whole.\nGit › GitHub Actions shows the runs of your workflows, the errors of failed ones with links into your files, and the status bar follows them after a push.\nThe app no longer restarts by itself for an update: it is installed when you quit, or at once with the button in the toolbar.",
+			"offer": "MinorIDE {version} is ready",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
+			"ready": "Version {version} is ready. It will be installed when you quit the app.",
 			"releasePage": "Open Release Page",
+			"remindTomorrow": "Remind Me Tomorrow",
+			"reminder": "MinorIDE {version} is waiting to be installed. You have been putting the update off for {days} days.",
 			"removeQuarantine": "Remove quarantine and restart",
+			"restartAndUpdate": "Restart and Update",
+			"restartEnds": "The restart will end:",
 			"restartNeeded": "The update is installed. Quit the app to finish, it will reopen by itself.",
+			"restartQuestion": "Restart MinorIDE to update it?",
 			"title": "Updates",
 			"translocated": "The app runs from a temporary read-only copy and cannot update itself. Removing the quarantine mark of the app fixes it.",
 			"unsignedBuild": "Updates are disabled for unsigned builds.",
@@ -3506,21 +3515,30 @@ nonisolated public enum Strings {
 		public static var checkFailed: String { L10n.string("updates.checkFailed") }
 		public static var checkNow: String { L10n.string("updates.checkNow") }
 		public static var currentVersion: String { L10n.string("updates.currentVersion") }
+		public static var databaseQuery: String { L10n.string("updates.databaseQuery") }
+		public static var debugging: String { L10n.string("updates.debugging") }
 		public static var downloading: String { L10n.string("updates.downloading") }
 		public static func failedText(version: some CustomStringConvertible, reason: some CustomStringConvertible) -> String { L10n.string("updates.failedText", ["version": .text(String(describing: version)), "reason": .text(String(describing: reason))]) }
 		public static var failedTitle: String { L10n.string("updates.failedTitle") }
 		public static func installedText(old: some CustomStringConvertible, new: some CustomStringConvertible) -> String { L10n.string("updates.installedText", ["old": .text(String(describing: old)), "new": .text(String(describing: new))]) }
 		public static var installedTitle: String { L10n.string("updates.installedTitle") }
 		public static var installing: String { L10n.string("updates.installing") }
+		public static var installsOnQuit: String { L10n.string("updates.installsOnQuit") }
 		public static var lastCheck: String { L10n.string("updates.lastCheck") }
 		public static var never: String { L10n.string("updates.never") }
 		public static func notStarted(version: some CustomStringConvertible) -> String { L10n.string("updates.notStarted", ["version": .text(String(describing: version))]) }
 		public static var notes: String { L10n.string("updates.notes") }
-		public static var postponed: String { L10n.string("updates.postponed") }
+		public static func offer(version: some CustomStringConvertible) -> String { L10n.string("updates.offer", ["version": .text(String(describing: version))]) }
 		public static var readOnlyLocation: String { L10n.string("updates.readOnlyLocation") }
+		public static func ready(version: some CustomStringConvertible) -> String { L10n.string("updates.ready", ["version": .text(String(describing: version))]) }
 		public static var releasePage: String { L10n.string("updates.releasePage") }
+		public static var remindTomorrow: String { L10n.string("updates.remindTomorrow") }
+		public static func reminder(version: some CustomStringConvertible, days: some CustomStringConvertible) -> String { L10n.string("updates.reminder", ["version": .text(String(describing: version)), "days": .text(String(describing: days))]) }
 		public static var removeQuarantine: String { L10n.string("updates.removeQuarantine") }
+		public static var restartAndUpdate: String { L10n.string("updates.restartAndUpdate") }
+		public static var restartEnds: String { L10n.string("updates.restartEnds") }
 		public static var restartNeeded: String { L10n.string("updates.restartNeeded") }
+		public static var restartQuestion: String { L10n.string("updates.restartQuestion") }
 		public static var title: String { L10n.string("updates.title") }
 		public static var translocated: String { L10n.string("updates.translocated") }
 		public static var unsignedBuild: String { L10n.string("updates.unsignedBuild") }

@@ -75,6 +75,15 @@ nonisolated final class TerminalProcess: @unchecked Sendable {
 		watcher.resume()
 	}
 
+	/// The program the shell runs now, nil at its prompt.
+	var foregroundProgram: String? {
+		let group: pid_t = lock.withLock { closed ? 0 : tcgetpgrp(ptyFD) }
+		guard group > 0, group != pid else { return nil }
+		var name = [CChar](repeating: 0, count: 256)
+		guard proc_name(group, &name, UInt32(name.count)) > 0 else { return nil }
+		return String(cString: name)
+	}
+
 	private static func cStrings(_ strings: [String]) -> [UnsafeMutablePointer<CChar>?] {
 		strings.map { strdup($0) }
 	}

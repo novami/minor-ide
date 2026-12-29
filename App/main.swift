@@ -62,7 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		NSWindow.allowsAutomaticWindowTabbing = false // the tabs are the window's own (FileTabStrip)
 		Self.loadEditorSettings()
 		if !utilityMode { installSearchEverywhereGesture() }
-		if !utilityMode { AppUpdates.updater.startAutomaticChecks() }
+		if !utilityMode { AppUpdates.start() }
 		// The automatic font follows the displays being connected or removed.
 		NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in
 			MainActor.assumeIsolated { Self.loadEditorSettings() }
@@ -205,6 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 	}
 
 	private var projects: [Project] = []
+	var runningWork: [String] { projects.flatMap(\.runningWork) }
 
 	/// The other projects need not ask for a language server that is there now.
 	func installed(_ kind: LanguageServerKind) {
@@ -501,8 +502,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		let front = current.flatMap { $0.url?.path ?? $0.project?.url.path }
 		// Closing the last window quits the application, its project is still the one to come back to.
 		let reopened = windows.isEmpty ? lastClosed.map { [$0] } ?? [] : windows
-		try? Session(windows: reopened, front: front, restore: restarting || keepWindowsSetting != invertKeepWindows).save()
+		try? Session(windows: reopened, front: front, restore: restarting || AppUpdates.updater.isRestarting || keepWindowsSetting != invertKeepWindows).save()
 		if restarting {
+			AppUpdates.updater.installOnQuit() // the new instance must not start while the app is replaced
 			let open = Process()
 			open.executableURL = URL(fileURLWithPath: "/usr/bin/open")
 			open.arguments = ["-n", Bundle.main.bundlePath]
@@ -687,8 +689,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		// which AppKit reads as two files that do not exist.
 		urls.filter { $0.isFileURL && FileManager.default.fileExists(atPath: $0.path) }.forEach(open)
 	}
-
-	var hasUnsavedDocuments: Bool { documents.contains { $0.documents.contains(where: \.isEdited) } }
 
 	/// Asks about unsaved documents one by one, each as a sheet on its window.
 	func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

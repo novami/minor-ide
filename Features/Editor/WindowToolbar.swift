@@ -119,6 +119,9 @@ extension WorkspaceWindow: NSToolbarDelegate {
 		// The project's name and Rename, Back, Forward, the actions and the icon and edges of the button itself.
 		let added = (window.toolbar?.items.count ?? 0) - toolbarDefaultItemIdentifiers(NSToolbar()).count
 		var taken: CGFloat = 474 + 38 * CGFloat(max(0, added)) + min(titleLabel.intrinsicContentSize.width + 12, Self.maxTitleWidth)
+		if window.toolbar?.items.contains(where: { $0.itemIdentifier == Self.updateItem }) == true {
+			taken += updateButton.intrinsicContentSize.width - 26 // counted above as an ordinary button
+		}
 		if isSidebarCollapsed { taken += Self.toolbarWidthBesideSpace } // its button stands over the editor
 		return min(max(editorWidth - taken, 120), 640)
 	}
@@ -263,6 +266,7 @@ extension WorkspaceWindow {
 			return item
 		}
 		if id == Self.branchItem { return branchToolbarItem() }
+		if id == Self.updateItem { return updateToolbarItem() }
 		guard id == Self.findItem else { return actionItem(id) }
 		let item = NSToolbarItem(itemIdentifier: id)
 		item.label = Strings.common.find

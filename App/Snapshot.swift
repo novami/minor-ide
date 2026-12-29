@@ -790,6 +790,9 @@ extension AppDelegate {
 				print("find in project:", project.findInFiles.statusText)
 				for row in project.findInFiles.rowsForSnapshot.prefix(12) { print("  ", row) }
 			}
+			// MINORIDE_UPDATE=<days> offers a newer version that has waited so long, saved as <png>-update.png, and prints its
+			// menu. The question before a restart is saved as <png>-restart.png.
+			if let days = ProcessInfo.processInfo.environment["MINORIDE_UPDATE"].flatMap(Int.init) { snapshotUpdate(days: days, to: path) }
 			// MINORIDE_NOTICE=1 shows the window about an installed update as at a launch, saved as <png>-notice.png.
 			if ProcessInfo.processInfo.environment["MINORIDE_NOTICE"] != nil {
 				let old = SemanticVersion(major: 0, minor: 1, patch: 0), new = SemanticVersion(major: 0, minor: 2, patch: 0)
@@ -1321,5 +1324,31 @@ extension AppDelegate {
 @MainActor
 private func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
 	(view as? V).map { [$0] } ?? view.subviews.flatMap { all(type, in: $0) }
+}
+
+extension AppDelegate {
+	private func snapshotUpdate(days: Int, to path: String) {
+		func save(_ window: NSWindow, _ name: String) {
+			RunLoop.main.run(until: Date().addingTimeInterval(1))
+			guard let view = window.contentView?.superview, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+			view.drawPicture(in: view.bounds, to: rep)
+			try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path + name))
+		}
+		guard let shell = documents.last?.shell else { return }
+		let updater = AppUpdates.updater
+		AppUpdates.observe()
+		updater.simulateWaiting(SemanticVersion(major: 1, minor: 2, patch: 3), days: days)
+		save(shell.window, "-update.png")
+		print("reminder:", updater.showsReminder, "button:", shell.updateButton.window != nil, "menu:", shell.updateMenu().items.map(\.title))
+		if updater.showsReminder {
+			updater.closeReminder()
+			save(shell.window, "-update-closed.png")
+			print("closed, reminder:", !shell.updateBanner.isHidden, "button:", shell.updateButton.window != nil)
+		}
+		print("running:", runningWork)
+		let alert = Self.restartQuestion(["npm run dev", Strings.updates.debugging])
+		alert.layout()
+		save(alert.window, "-restart.png")
+	}
 }
 #endif
