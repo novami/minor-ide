@@ -4,6 +4,9 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- The app never restarts by itself for an update. A new version is downloaded and verified in the background and installed when you quit. The toolbar offers it as "MinorIDE X.Y.Z" with Restart and Update, which reopens your windows and first asks when it would end programs in the terminal, debugging or a running SQL query. After 7 days without the update a bar over the editor reminds you, once a day at most.
+- Fixed: sentences in dialogs flow and wrap by the width of the window instead of each starting on a line of its own.
+
 ## 0.23.0 - 2026-12-29
 
 - Run › Debug File, Debug Tests and Debug Test at Cursor work for JavaScript and TypeScript in Node: a script, the Vitest tests of a file or a single one, also from the gutter and in Vue files that they test. Breakpoints with conditions or messages to log, stepping by lines of the source, variables with new values and watches are the same as in a browser. Processes of Node that the program starts are debugged too, a test has no time limit, and Stop ends everything the program started. Packages installed in a container are debugged by its Node. No network port opens, on the Mac or in the container.

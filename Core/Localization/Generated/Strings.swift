@@ -285,14 +285,14 @@ nonisolated extension L10n {
 			"commitBlocked": "Resolve the conflict first.",
 			"commitBlockedDetail": "These files are still in conflict and cannot be committed:\n{files}",
 			"abortHint": "“{command}” gives the whole change up, the files return to their state before it.",
-			"markersLeft": "These files are staged with conflict markers (<<<<<<<, =======, >>>>>>>).\nRemove the markers and stage the files again:\n{files}",
+			"markersLeft": "These files are staged with conflict markers (<<<<<<<, =======, >>>>>>>). Remove the markers and stage the files again:\n{files}",
 			"mergeOpen": "The merge is not finished.",
 			"rebaseOpen": "The rebase is not finished.",
 			"cherryPickOpen": "The cherry-pick is not finished.",
 			"fileCount": "Files in conflict: {count}",
 			"diverged": "The branches have diverged.",
 			"divergedCounts": "Commits only here: {ahead}\nCommits only in “{upstream}”: {behind}",
-			"divergedDetail": "Merge joins both with a new commit.\nRebase puts your commits on top of the others as new ones.\nA conflict can be resolved or the whole change given up in the Git section.",
+			"divergedDetail": "Merge joins both with a new commit. Rebase puts your commits on top of the others as new ones. A conflict can be resolved or the whole change given up in the Git section.",
 			"finishWithCommit": "Finish it with a commit.",
 			"allResolved": "All conflicts are resolved.",
 			"cannotSplit": "This conflict cannot be resolved side by side.",
@@ -387,7 +387,7 @@ nonisolated extension L10n {
 			"fileExists": "“{name}” or its journal already exists. Enter another name, or use Choose for an existing database.",
 			"fileLabel": "File",
 			"fillValues": "Values for the Statement",
-			"fillValuesInfo": "Numbers and NULL are used as they are, other values as text.\nParts from the code go in exactly as written.",
+			"fillValuesInfo": "Numbers and NULL are used as they are, other values as text. Parts from the code go in exactly as written.",
 			"firstRows": {
 				"one": "First {count} row",
 				"other": "First {count} rows"
@@ -492,7 +492,7 @@ nonisolated extension L10n {
 			"cannotPause": "Xdebug cannot interrupt a running script.",
 			"changeValue": "Change Value…",
 			"changeValueButton": "Change",
-			"changeValueDetail": "An expression in the language of the program, e.g. 5, 'text' or [1, 2].\nIt runs in the stopped program.",
+			"changeValueDetail": "An expression in the language of the program, e.g. 5, 'text' or [1, 2]. It runs in the stopped program.",
 			"changeValueTitle": "New value of {name}",
 			"condition": "Breakpoint Condition…",
 			"conditionFailed": "Breakpoint condition failed: {message}",
@@ -1711,21 +1711,30 @@ nonisolated extension L10n {
 			"checkFailed": "The last check failed.",
 			"checkNow": "Check and update now",
 			"currentVersion": "Current version",
+			"databaseQuery": "a SQL query",
+			"debugging": "debugging",
 			"downloading": "Downloading the update…",
 			"failedText": "Version {version} could not be installed. {reason}",
 			"failedTitle": "The update failed",
-			"installedText": "MinorIDE was updated from version {old} to {new} and restarted.",
+			"installedText": "MinorIDE was updated from version {old} to {new}.",
 			"installedTitle": "The app was updated",
-			"installing": "Downloaded. Installing and restarting the app…",
+			"installing": "Installing and restarting the app…",
+			"installsOnQuit": "It will be installed when you quit the app",
 			"lastCheck": "Last check",
 			"never": "Never",
-			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Node scripts and Vitest tests can be debugged, also with packages in a container: Run › Debug File, Debug Tests and Debug Test at Cursor.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Rename changes it in styles, templates and scripts.\nTables and columns are completed and checked also without a connection, by the SQL migrations of the project, and Database › Show Query Plan tells which tables a statement reads whole.\nGit › GitHub Actions shows the runs of your workflows, the errors of failed ones with links into your files, and the status bar follows them after a push.",
-			"postponed": "The update will be installed as soon as the app can restart.",
+			"notStarted": "Version {version} was not installed, the previous one still runs.",
+			"notes": "The app no longer restarts by itself for an update: it is installed when you quit, or at once with the button in the toolbar.\nRestart and Update opens your windows again and asks first when it would end a program in the terminal, debugging or a SQL query.\nWhen you put an update off for more than a week, a bar over the editor reminds you, once a day at most.",
+			"offer": "MinorIDE {version} is ready",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
+			"ready": "Version {version} is ready. It will be installed when you quit the app.",
 			"releasePage": "Open Release Page",
+			"remindTomorrow": "Remind Me Tomorrow",
+			"reminder": "MinorIDE {version} is waiting to be installed. You have been putting the update off for {days} days.",
 			"removeQuarantine": "Remove quarantine and restart",
+			"restartAndUpdate": "Restart and Update",
+			"restartEnds": "The restart will end what is running now: {work}",
 			"restartNeeded": "The update is installed. Quit the app to finish, it will reopen by itself.",
+			"restartQuestion": "Restart MinorIDE to update it?",
 			"title": "Updates",
 			"translocated": "The app runs from a temporary read-only copy and cannot update itself. Removing the quarantine mark of the app fixes it.",
 			"unsignedBuild": "Updates are disabled for unsigned builds.",
@@ -1834,7 +1843,7 @@ nonisolated extension L10n {
 			"checksPassed": "checks passed",
 			"checksRunning": "checks running",
 			"draft": "draft",
-			"forkDetail": "The project is trusted, so tests, PHPStan, golangci-lint and other tools will run what this branch contains.\nLook through its changes first.",
+			"forkDetail": "The project is trusted, so tests, PHPStan, golangci-lint and other tools will run what this branch contains. Look through its changes first.",
 			"forkQuestion": "Check out code from the fork of {author}?",
 			"loading": "Loading pull requests…",
 			"new": "New Pull Request",
@@ -1846,14 +1855,14 @@ nonisolated extension L10n {
 		},
 		"worktrees": {
 			"add": "New Worktree",
-			"addDetail": "A branch that does not exist is created from the current commit.\nWithout a folder, one beside the project named after the branch is used.",
+			"addDetail": "A branch that does not exist is created from the current commit. Without a folder, one beside the project named after the branch is used.",
 			"branch": "Branch:",
 			"clean": "Everything is committed.",
 			"current": "this project",
 			"folder": "Folder:",
 			"missing": "folder missing",
 			"remove": "Remove",
-			"removeDetail": "Its folder is deleted, the branch and commits stay.\nGit refuses to remove one with changes that are not committed.",
+			"removeDetail": "Its folder is deleted, the branch and commits stay. Git refuses to remove one with changes that are not committed.",
 			"removeQuestion": "Remove the worktree “{name}”?",
 			"title": "Worktrees"
 		},
@@ -3506,21 +3515,30 @@ nonisolated public enum Strings {
 		public static var checkFailed: String { L10n.string("updates.checkFailed") }
 		public static var checkNow: String { L10n.string("updates.checkNow") }
 		public static var currentVersion: String { L10n.string("updates.currentVersion") }
+		public static var databaseQuery: String { L10n.string("updates.databaseQuery") }
+		public static var debugging: String { L10n.string("updates.debugging") }
 		public static var downloading: String { L10n.string("updates.downloading") }
 		public static func failedText(version: some CustomStringConvertible, reason: some CustomStringConvertible) -> String { L10n.string("updates.failedText", ["version": .text(String(describing: version)), "reason": .text(String(describing: reason))]) }
 		public static var failedTitle: String { L10n.string("updates.failedTitle") }
 		public static func installedText(old: some CustomStringConvertible, new: some CustomStringConvertible) -> String { L10n.string("updates.installedText", ["old": .text(String(describing: old)), "new": .text(String(describing: new))]) }
 		public static var installedTitle: String { L10n.string("updates.installedTitle") }
 		public static var installing: String { L10n.string("updates.installing") }
+		public static var installsOnQuit: String { L10n.string("updates.installsOnQuit") }
 		public static var lastCheck: String { L10n.string("updates.lastCheck") }
 		public static var never: String { L10n.string("updates.never") }
 		public static func notStarted(version: some CustomStringConvertible) -> String { L10n.string("updates.notStarted", ["version": .text(String(describing: version))]) }
 		public static var notes: String { L10n.string("updates.notes") }
-		public static var postponed: String { L10n.string("updates.postponed") }
+		public static func offer(version: some CustomStringConvertible) -> String { L10n.string("updates.offer", ["version": .text(String(describing: version))]) }
 		public static var readOnlyLocation: String { L10n.string("updates.readOnlyLocation") }
+		public static func ready(version: some CustomStringConvertible) -> String { L10n.string("updates.ready", ["version": .text(String(describing: version))]) }
 		public static var releasePage: String { L10n.string("updates.releasePage") }
+		public static var remindTomorrow: String { L10n.string("updates.remindTomorrow") }
+		public static func reminder(version: some CustomStringConvertible, days: some CustomStringConvertible) -> String { L10n.string("updates.reminder", ["version": .text(String(describing: version)), "days": .text(String(describing: days))]) }
 		public static var removeQuarantine: String { L10n.string("updates.removeQuarantine") }
+		public static var restartAndUpdate: String { L10n.string("updates.restartAndUpdate") }
+		public static func restartEnds(work: some CustomStringConvertible) -> String { L10n.string("updates.restartEnds", ["work": .text(String(describing: work))]) }
 		public static var restartNeeded: String { L10n.string("updates.restartNeeded") }
+		public static var restartQuestion: String { L10n.string("updates.restartQuestion") }
 		public static var title: String { L10n.string("updates.title") }
 		public static var translocated: String { L10n.string("updates.translocated") }
 		public static var unsignedBuild: String { L10n.string("updates.unsignedBuild") }

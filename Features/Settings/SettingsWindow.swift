@@ -244,7 +244,7 @@ struct UpdatesSettingsView: View {
 				checkNow: Strings.updates.checkNow,
 				available: { Strings.updates.available(version: $0) },
 				readOnlyLocation: Strings.updates.readOnlyLocation,
-				postponed: Strings.updates.postponed,
+				ready: { Strings.updates.ready(version: $0) },
 				downloading: Strings.updates.downloading,
 				installing: Strings.updates.installing,
 				restartNeeded: Strings.updates.restartNeeded,

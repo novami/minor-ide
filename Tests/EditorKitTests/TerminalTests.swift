@@ -68,6 +68,23 @@ final class TerminalTests: XCTestCase {
 		XCTAssertEqual(String(decoding: box.lock.withLock { box.bytes }, as: UTF8.self), "closed")
 	}
 
+	/// A restart for an update asks when it would end such a program.
+	func testKnowsTheProgramRunningInAShell() throws {
+		let shell = try XCTUnwrap(TerminalProcess(executable: "/bin/sh", arguments: ["sh", "-i"], environment: ["TERM=xterm", "PATH=/usr/bin:/bin"],
+		                                          directory: "/", size: (80, 24), onOutput: { _ in }, onExit: { _ in }))
+		defer { shell.hangUp() }
+		func wait(for program: String?) -> Bool {
+			let end = Date().addingTimeInterval(10)
+			while shell.foregroundProgram != program, Date() < end { usleep(20_000) }
+			return shell.foregroundProgram == program
+		}
+		XCTAssertTrue(wait(for: nil))
+		shell.send(Array("sleep 60\n".utf8))
+		XCTAssertTrue(wait(for: "sleep"))
+		shell.send([3]) // ⌃C
+		XCTAssertTrue(wait(for: nil))
+	}
+
 	func testAlternateScreenKeepsTheMainOne() {
 		let s = screen("main\u{1B}[?1049h\u{1B}[2Jalt\u{1B}[?1049l")
 		XCTAssertEqual(row(s, 0), "main")

@@ -44,6 +44,8 @@ final class DiskBanner: NSView {
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("not supported") }
 
+	var message: String { label.stringValue }
+
 	/// Shows the message with buttons (title, action, hides the bar). The first is the default.
 	func show(_ message: String, _ choices: [(String, () -> Void, Bool)]) {
 		label.stringValue = message

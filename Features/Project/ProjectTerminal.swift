@@ -71,6 +71,14 @@ final class ProjectTerminal: NSObject {
 
 	var isRunning: Bool { !sessions.isEmpty }
 
+	/// Commands of the Run menu that have not ended and programs started in the shells.
+	var runningPrograms: [String] {
+		sessions.compactMap { session in
+			guard let command = session.command else { return session.view.foregroundProgram }
+			return session.status == nil ? command.title : nil
+		}
+	}
+
 	/// Puts the keyboard focus into the terminal (blinking cursor, ready to type).
 	func focus() {
 		guard sessions.indices.contains(current), let window = view.window else { return }

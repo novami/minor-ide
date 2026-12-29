@@ -1,12 +1,12 @@
 import AppKit
 import MinorUpdater
+import Observation
 
 /// The one updater of the app (checks GitHub Releases, see MinorUpdater).
 enum AppUpdates {
 	static let updater: Updater = {
 		let updater = Updater()
-		// A restart for an update must not interrupt unsaved work.
-		updater.canInstallNow = { (NSApp.delegate as? AppDelegate)?.hasUnsavedDocuments != true }
+		updater.confirmRestart = { await (NSApp.delegate as? AppDelegate)?.confirmRestart() ?? true }
 		updater.presentNotices(labels: UpdateNoticeLabels(
 			installedTitle: Strings.updates.installedTitle,
 			installedText: { old, new in Strings.updates.installedText(old: old, new: new) },
@@ -21,4 +21,27 @@ enum AppUpdates {
 		))
 		return updater
 	}()
+
+	/// The offered version or its reminder changed.
+	static let didChange = Notification.Name("AppUpdatesDidChange")
+
+	static func start() {
+		observe()
+		updater.startAutomaticChecks()
+	}
+
+	/// The user's click on the offer.
+	static func restart() { Task { await updater.restartAndUpdate() } }
+
+	static func observe() {
+		withObservationTracking {
+			_ = (updater.waiting, updater.showsReminder)
+		} onChange: {
+			// Called before the change.
+			Task { @MainActor in
+				NotificationCenter.default.post(name: didChange, object: nil)
+				observe()
+			}
+		}
+	}
 }

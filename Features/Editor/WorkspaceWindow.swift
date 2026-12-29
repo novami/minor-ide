@@ -22,7 +22,7 @@ final class WorkspaceWindow: NSObject {
 	private(set) weak var projectSplit: ProjectSplitController?
 	var animatingPanels = 0
 
-	/// The tabs, the trust banner, the tab in front and the status bar.
+	/// The tabs, the update and trust banners, the tab in front and the status bar.
 	let content: NSStackView
 	private let editorPlace = NSView()
 	let tabStrip = FileTabStrip()
@@ -48,6 +48,9 @@ final class WorkspaceWindow: NSObject {
 	/// Bar in the window of a project that is not trusted. Hiding it lasts as long as the window.
 	private let trustBanner = DiskBanner(symbol: "shield.lefthalf.filled", tint: .secondaryLabelColor, returnKey: false)
 	private var trustBannerDismissed = false
+	/// The offer of a newer version, see WindowUpdate.swift.
+	let updateButton = NSButton()
+	let updateBanner = DiskBanner(symbol: "arrow.down.circle.fill", tint: .systemOrange, returnKey: false)
 
 	init(project: Project?) {
 		self.project = project
@@ -60,8 +63,9 @@ final class WorkspaceWindow: NSObject {
 		bottomPanel = project == nil ? nil : .bottom()
 		rightPanel = project == nil ? nil : .inspector()
 		trustBanner.setContentHuggingPriority(.required, for: .vertical)
+		updateBanner.setContentHuggingPriority(.required, for: .vertical)
 		editorPlace.setContentHuggingPriority(.defaultLow, for: .vertical)
-		content = NSStackView(views: [tabStrip, trustBanner, editorPlace, statusBar])
+		content = NSStackView(views: [tabStrip, updateBanner, trustBanner, editorPlace, statusBar])
 		content.orientation = .vertical
 		content.spacing = 0
 		content.alignment = .width
@@ -80,6 +84,7 @@ final class WorkspaceWindow: NSObject {
 		attachPanels()
 		observeProject()
 		updateTrustBanner()
+		observeUpdate()
 	}
 
 	/// Sidebar, editor over the bottom panel, right panel, in split view controllers.
