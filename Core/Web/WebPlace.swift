@@ -148,6 +148,10 @@ nonisolated enum WebPlace: Equatable {
 			case UInt8(ascii: "\""), UInt8(ascii: "'"):
 				guard let end = text[(i + 1)...].firstIndex(where: { $0 == text[i] || $0 == 0x0A }) else { return nil }
 				i = end
+			case UInt8(ascii: "#") where i + 1 < text.count && text[i + 1] == UInt8(ascii: "{"):
+				// `#{$name}` of SCSS is a part of a value or a name.
+				guard let end = text[i...].firstIndex(of: UInt8(ascii: "}")) else { return nil }
+				i = end
 			case UInt8(ascii: "("): brackets.append(i)
 			case UInt8(ascii: ")"): _ = brackets.popLast()
 			case UInt8(ascii: "{"), UInt8(ascii: "}"), UInt8(ascii: ";"):
@@ -188,10 +192,10 @@ nonisolated enum WebPlace: Equatable {
 		String(decoding: text[segment..<colon].filter { !$0.isASCIISpace }, as: UTF8.self).lowercased()
 	}
 
-	/// Not for the text before the colon of `a:hover`.
+	/// Not for the text before the colon of `a:hover`. A name with a dash first is a variable or a property of one browser.
 	private static func isValue(_ text: [UInt8], _ segment: Int, _ colon: Int) -> Bool {
 		let name = property(text, segment, colon)
-		return name.hasPrefix("--") || name.hasPrefix("$") || WebNames.shared.properties[name] != nil
+		return name.hasPrefix("-") || name.hasPrefix("$") || WebNames.shared.properties[name] != nil
 	}
 
 	/// Nil for a number and for the name of a color or variable.
@@ -226,12 +230,30 @@ nonisolated enum WebPlace: Equatable {
 			at = max(end, start + 2)
 			var colon = end
 			while colon < text.count, text[colon].isASCIISpace { colon += 1 }
-			let before = text[..<start].last { !$0.isASCIISpace }
-			guard end > start + 2, colon < text.count, text[colon] == UInt8(ascii: ":"), before == nil || "{;/}".utf8.contains(before ?? 0) else { continue }
+			guard end > start + 2, colon < text.count, text[colon] == UInt8(ascii: ":"), startsDeclaration(text, at: start) else { continue }
 			let last = text[colon...].firstIndex { ";}\n".utf8.contains($0) } ?? text.count
 			found.append((String(decoding: text[start..<end], as: UTF8.self),
 			              String(decoding: text[(colon + 1)..<last].prefix(60), as: UTF8.self).trimmingCharacters(in: .whitespaces)))
 		}
 		return found
+	}
+
+	/// Whether only spaces and comments are between the place and the end of what is before it.
+	private static func startsDeclaration(_ text: [UInt8], at place: Int) -> Bool {
+		var end = place
+		while let last = text[..<end].lastIndex(where: { !$0.isASCIISpace }) {
+			// A style made for production is one very long line.
+			let near = max(0, last - 400), line = text[near..<last].lastIndex(of: 0x0A).map { $0 + 1 } ?? near
+			// `// note`, not the address `https://`.
+			if let comment = (line..<max(line, last)).first(where: { text[$0] == UInt8(ascii: "/") && text[$0 + 1] == text[$0] && ($0 == 0 || text[$0 - 1] != UInt8(ascii: ":")) }) {
+				if text[comment..<place].contains(0x0A) {
+					end = comment
+					continue
+				}
+				return false
+			}
+			return "{;}".utf8.contains(text[last]) || text[last] == UInt8(ascii: "/") && last > 0 && text[last - 1] == UInt8(ascii: "*")
+		}
+		return true
 	}
 }

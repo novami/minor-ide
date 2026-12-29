@@ -7,6 +7,8 @@ nonisolated struct PackageStyles {
 	private let read: (String) -> [UInt8]?
 	private(set) var found: [(path: String, source: [UInt8])] = []
 	private var seen: Set<String> = []
+	/// Names already looked up in a folder. Many components name the same package.
+	private var asked: Set<String> = []
 	/// A package may be split into very many files.
 	private static let limit = 300
 
@@ -52,6 +54,7 @@ nonisolated struct PackageStyles {
 		if let range = name.range(of: "node_modules/", options: .backwards) { name = String(name[range.upperBound...]) }
 		guard let first = name.first, first.isLetter || first == "@" && !name.hasPrefix("@/"), !name.contains("://"), !name.contains(":") else { return }
 		for folder in folders where folder.isEmpty || path.hasPrefix(folder + "/") {
+			guard asked.insert(folder + "\n" + name).inserted else { return }
 			let parts = name.split(separator: "/"), count = first == "@" ? 2 : 1
 			guard parts.count >= count, let base = LatteNavigation.join(folder, "node_modules/" + parts.prefix(count).joined(separator: "/")) else { return }
 			let inside = parts.dropFirst(count).joined(separator: "/")

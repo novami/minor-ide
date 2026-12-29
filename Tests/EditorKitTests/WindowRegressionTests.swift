@@ -50,6 +50,21 @@ final class WindowRegressionTests: XCTestCase {
 		XCTAssertEqual(cell.label?.attributedStringValue.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor, .systemGreen)
 	}
 
+	/// Letters typed in the tree select the file whose name starts with them.
+	func testTreeSelectsTypedName() throws {
+		let root = FileManager.default.temporaryDirectory.appendingPathComponent("TreeTyping-\(UUID().uuidString)")
+		try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+		defer { try? FileManager.default.removeItem(at: root) }
+		for name in ["a.php", "b.php", "c.php"] { try Data().write(to: root.appendingPathComponent(name)) }
+		let sidebar = ProjectSidebar(project: Project(root: root))
+		sidebar.frame = NSRect(x: 0, y: 0, width: 200, height: 300)
+		sidebar.layoutSubtreeIfNeeded()
+		let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+		                                           windowNumber: 0, context: nil, characters: "c", charactersIgnoringModifiers: "c", isARepeat: false, keyCode: 8))
+		sidebar.outline.keyDown(with: event)
+		XCTAssertEqual(sidebar.outline.selectedRow, 3)
+	}
+
 	/// The start of the lines slid under the line numbers when the editor was split or jumped to a place.
 	func testLinesStartBesideTheGutter() throws {
 		let text = "<?php\n" + (0..<200).map { "\t$value\($0) = " + String(repeating: "x", count: 90) + ";\n" }.joined()

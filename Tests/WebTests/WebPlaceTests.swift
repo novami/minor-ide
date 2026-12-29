@@ -57,6 +57,10 @@ final class WebPlaceTests: XCTestCase {
 		XCTAssertEqual(style("a::be"), "pseudo ::be")
 		XCTAssertEqual(style("/* x */ .a .b"), "class b")
 		XCTAssertEqual(style("@med"), "rule @med")
+		XCTAssertEqual(style(".a { margin: #{$x} au"), "value margin au")
+		XCTAssertEqual(style(".a { width: calc(#{$x} + 1px); col"), "property col")
+		XCTAssertEqual(style(".a-#{$x} { col"), "property col")
+		XCTAssertEqual(style(".a { -webkit-unknown: 0."), "none")
 		XCTAssertEqual(style("@media (min-w"), "none")
 		XCTAssertEqual(style(".a { } sec"), "selector sec")
 	}
@@ -71,5 +75,6 @@ final class WebPlaceTests: XCTestCase {
 		let found = WebPlace.variables(in: Array(":root { --accent: #fff; --gap:4px } a { color: var(--accent) } .b--c:hover { }".utf8))
 		XCTAssertEqual(found.map(\.name), ["--accent", "--gap"])
 		XCTAssertEqual(found.map(\.value), ["#fff", "4px"])
+		XCTAssertEqual(WebPlace.variables(in: Array("a {\n\t// The color\n\t--x: url(https://a.b/c); // note\n\t--y: 1;\n\t// --old: 2;\n}".utf8)).map(\.name), ["--x", "--y"])
 	}
 }
