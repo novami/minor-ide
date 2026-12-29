@@ -351,7 +351,8 @@
 		},
 		"running": {
 			"title": "Ejecutar SQL",
-			"p1": "<b>Base de datos › Nueva consulta SQL</b> abre una pestaña para SQL. ⌘↩ ejecuta la selección o la sentencia en el cursor, y las filas aparecen en la sección SQL del panel inferior. Haz clic derecho en el resultado para copiarlo o exportarlo como CSV o JSON. <b>Base de datos › Historial de SQL…</b> recupera sentencias anteriores."
+			"p1": "<b>Base de datos › Nueva consulta SQL</b> abre una pestaña para SQL. ⌘↩ ejecuta la selección o la sentencia en el cursor, y las filas aparecen en la sección SQL del panel inferior. Haz clic derecho en el resultado para copiarlo o exportarlo como CSV o JSON. <b>Base de datos › Historial de SQL…</b> recupera sentencias anteriores.",
+			"p2": "<b>Base de datos › Mostrar plan de consulta</b>, también en el menú contextual, muestra cómo ejecutaría la base de datos la sentencia del cursor, sin ejecutarla: las tablas en su orden, los índices y el número estimado de filas. Se resalta una tabla de unas mil filas o más que se leería completa. SQLite no da estimaciones, por eso allí se resalta toda tabla leída completa."
 		},
 		"diagram": {
 			"title": "Diagrama de tablas",

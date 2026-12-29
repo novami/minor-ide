@@ -16,6 +16,7 @@
 <p>Połączenie oznaczone jako <b>Baza produkcyjna</b> jest czerwone i tylko do odczytu, dopóki w sekcji SQL nie zaznaczysz <b>Zezwól na zapis</b>. Chroni to przed pomyłką, a rzeczywistą granicą są uprawnienia użytkownika bazy.</p>
 <h2>Uruchamianie SQL</h2>
 <p><b>Baza danych › Nowe zapytanie SQL</b> otwiera kartę na SQL. ⌘↩ uruchamia zaznaczenie lub polecenie przy kursorze, a wiersze pojawiają się w sekcji SQL dolnego panelu. Prawym przyciskiem skopiujesz wynik albo wyeksportujesz go do CSV lub JSON. Do wcześniejszych poleceń wrócisz przez <b>Baza danych › Historia SQL…</b>.</p>
+<p><b>Baza danych › Pokaż plan zapytania</b>, także w menu kontekstowym, pokazuje, jak baza danych wykonałaby polecenie przy kursorze, bez uruchamiania go: tabele w ich kolejności, indeksy i szacowaną liczbę wierszy. Wyróżniana jest tabela mająca około tysiąca wierszy lub więcej, która byłaby czytana w całości. SQLite nie podaje szacunków, dlatego tam wyróżniana jest każda taka tabela.</p>
 <h2>Diagram tabel</h2>
 <p><b>Baza danych › Diagram tabel</b> lub przycisk w prawym panelu rysuje tabele połączenia z liniami od kluczy obcych do tego, do czego się odwołują. Kliknięcie wyróżnia linie tabeli, przeciągnięcie ją przesuwa, a dwukrotne kliknięcie pokazuje jej dane. Powiększenie zmienia się gestem szczypania. <b>Tylko klucze</b> ukrywa pozostałe kolumny, a diagram można zapisać jako PDF. Bez wybranego połączenia pokazuje tabele z migracji, a dwukrotne kliknięcie otwiera plik, który tworzy tabelę.</p>
 <h2>Migracje</h2>

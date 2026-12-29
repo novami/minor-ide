@@ -66,7 +66,12 @@ extension DocumentWindow {
 	}
 
 	/// Database › Run SQL Statement: the selection, else the statement at the cursor.
-	@objc func runSQLStatement(_ sender: Any?) {
+	@objc func runSQLStatement(_ sender: Any?) { withSQLStatement { $0.run($1) } }
+
+	/// Database › Show Query Plan: how the server would run the same statement.
+	@objc func explainSQLStatement(_ sender: Any?) { withSQLStatement { $0.explain($1) } }
+
+	private func withSQLStatement(_ use: @escaping (QueryPanel, String) -> Void) {
 		guard let project else { return }
 		let editor = find.editor
 		let selection = editor.selections.primary
@@ -75,7 +80,7 @@ extension DocumentWindow {
 			let source = editor.rope.bytes(in: 0..<editor.rope.byteCount)
 			SQLValuesAlert.ask(for: statement, source: source, dialect: project.query.dialect, in: window) { [weak self] sql in
 				self?.showQueryPanel()
-				project.query.run(sql)
+				use(project.query, sql)
 			}
 			return
 		}
@@ -84,7 +89,7 @@ extension DocumentWindow {
 			: editor.rope.string(in: selection.range)
 		guard let sql else { return NSSound.beep() }
 		showQueryPanel()
-		project.query.run(sql)
+		use(project.query, sql)
 	}
 
 	@objc func stopSQLQuery(_ sender: Any?) { project?.madeQuery?.stop(sender) }

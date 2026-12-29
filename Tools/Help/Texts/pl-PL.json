@@ -351,7 +351,8 @@
 		},
 		"running": {
 			"title": "Uruchamianie SQL",
-			"p1": "<b>Baza danych › Nowe zapytanie SQL</b> otwiera kartę na SQL. ⌘↩ uruchamia zaznaczenie lub polecenie przy kursorze, a wiersze pojawiają się w sekcji SQL dolnego panelu. Prawym przyciskiem skopiujesz wynik albo wyeksportujesz go do CSV lub JSON. Do wcześniejszych poleceń wrócisz przez <b>Baza danych › Historia SQL…</b>."
+			"p1": "<b>Baza danych › Nowe zapytanie SQL</b> otwiera kartę na SQL. ⌘↩ uruchamia zaznaczenie lub polecenie przy kursorze, a wiersze pojawiają się w sekcji SQL dolnego panelu. Prawym przyciskiem skopiujesz wynik albo wyeksportujesz go do CSV lub JSON. Do wcześniejszych poleceń wrócisz przez <b>Baza danych › Historia SQL…</b>.",
+			"p2": "<b>Baza danych › Pokaż plan zapytania</b>, także w menu kontekstowym, pokazuje, jak baza danych wykonałaby polecenie przy kursorze, bez uruchamiania go: tabele w ich kolejności, indeksy i szacowaną liczbę wierszy. Wyróżniana jest tabela mająca około tysiąca wierszy lub więcej, która byłaby czytana w całości. SQLite nie podaje szacunków, dlatego tam wyróżniana jest każda taka tabela."
 		},
 		"diagram": {
 			"title": "Diagram tabel",

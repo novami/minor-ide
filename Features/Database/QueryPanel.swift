@@ -32,6 +32,8 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	private var targets: [DatabaseTarget] = []
 	private var selected: DatabaseTarget?
 	private var result = QueryResult()
+	/// Rows of a plan that read a large table whole.
+	private var costly: IndexSet = []
 	/// The table the result was read from, when its rows can be written back, and the changes
 	/// made in the grid that are not applied yet.
 	private var editing: (table: SchemaTable, columns: [SchemaColumn], sql: String)?
@@ -307,6 +309,21 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 	/// `on`: the connection the statement was made for. It does not run against another one.
 	/// `table`: the rows of the result are those of this table and can be edited.
 	func run(_ sql: String, on expected: DatabaseTarget? = nil, editing table: SchemaTable? = nil) {
+		run(sql, on: expected, editing: table, explained: nil)
+	}
+
+	/// Shows how the server would run a statement. The statement itself does not run.
+	func explain(_ sql: String) {
+		guard let target = selected else { return run(sql) } // tells what is missing
+		guard let question = QueryPlan.question(for: sql, dialect: target.dialect) else {
+			NSSound.beep()
+			return report(Strings.plan.unsupported, isError: true)
+		}
+		run(question, on: target, editing: nil, explained: sql)
+	}
+
+	/// `explained` is the statement whose plan `sql` asks for.
+	private func run(_ sql: String, on expected: DatabaseTarget?, editing table: SchemaTable?, explained: String?) {
 		guard running == nil, expected == nil || expected == selected else { return NSSound.beep() }
 		guard changes.isEmpty else {
 			NSSound.beep()
@@ -318,7 +335,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			return report(text)
 		}
 		// The rows read to edit a table are not statements of the user.
-		if table == nil { workspace.record(sql, on: target) }
+		if table == nil, explained == nil { workspace.record(sql, on: target) }
 		show(QueryResult())
 		report(Strings.common.running)
 		outcome = .running
@@ -332,6 +349,12 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 				let result = try await session.run(sql, limit: maxRows)
 				finish()
 				transaction = result.inTransaction ? target : nil
+				if let explained {
+					let summary = show(QueryPlan(result, of: explained, dialect: target.dialect))
+					report(summary)
+					outcome = .done(summary)
+					return
+				}
 				show(result)
 				var summary = Self.summary(result, seconds: (ContinuousClock.now - started) / .seconds(1))
 				if let table, !result.columns.isEmpty,
@@ -396,8 +419,29 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 
 	// MARK: Result
 
+	/// Fills the grid with a plan and returns what it means in a sentence.
+	private func show(_ plan: QueryPlan) -> String {
+		show(QueryResult(columns: [Strings.plan.step, Strings.plan.table, Strings.plan.index, Strings.plan.rows, Strings.plan.details], rows: plan.steps.map { step in
+			let name = switch step.access {
+			case .wholeTable: Strings.plan.wholeTable
+			case .wholeIndex: Strings.plan.wholeIndex
+			case .range: Strings.plan.range
+			case .lookup: Strings.plan.lookup
+			case .single: Strings.plan.single
+			case .other(let name): name
+			}
+			let start = String(repeating: "    ", count: step.depth) + (step.isCostly ? "⚠︎ " : "")
+			return [.text(start + name), .text(step.table + (step.alias.isEmpty ? "" : " " + step.alias)), .text(step.index), step.rows.map { .integer(Int64($0)) } ?? .text(""), .text(step.note)]
+		}))
+		costly = IndexSet(plan.steps.indices.filter { plan.steps[$0].isCostly })
+		table.reloadData()
+		let tables = plan.costlyTables
+		return tables.isEmpty ? Strings.plan.good : Strings.plan.readsWhole(tables: tables.joined(separator: ", "))
+	}
+
 	private func show(_ result: QueryResult) {
 		editing = nil
+		costly = []
 		changes = TableChanges()
 		review.isHidden = true
 		self.result = QueryResult()
@@ -415,7 +459,10 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		}
 		self.result = result
 		table.reloadData()
-		table.scroll(.zero)
+		// The header covers the start of the document.
+		let clip = resultScroll.contentView
+		clip.scroll(to: NSPoint(x: -clip.contentInsets.left, y: -clip.contentInsets.top))
+		resultScroll.reflectScrolledClipView(clip)
 		updateEmptyState()
 	}
 
@@ -451,6 +498,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		case nil, .null?, .blob?: field.textColor = .tertiaryLabelColor
 		default: field.textColor = .labelColor
 		}
+		if costly.contains(row) { field.textColor = .systemOrange }
 		if row >= result.rows.count || changes.updates[row]?[column] != nil { field.textColor = .systemGreen }
 		if changes.deletes.contains(row) { field.textColor = .systemRed }
 		switch value {

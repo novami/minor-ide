@@ -1097,6 +1097,22 @@ nonisolated extension L10n {
 			"notFound": "PHPStan not found. Add it with Composer or install it so that it is on your PATH.",
 			"stopAnalysis": "Stop PHPStan Analysis"
 		},
+		"plan": {
+			"details": "Details",
+			"good": "No large table is read whole.",
+			"index": "Index",
+			"lookup": "Finds rows by the index",
+			"range": "Reads a part of the index",
+			"readsWhole": "Read whole: {tables}. An index on the columns of the condition might help.",
+			"rows": "Rows (estimate)",
+			"single": "Finds one row by the key",
+			"step": "Step",
+			"table": "Table",
+			"title": "Show query plan",
+			"unsupported": "The plan can be shown for a single SELECT, INSERT, UPDATE or DELETE statement.",
+			"wholeIndex": "Reads the whole index",
+			"wholeTable": "Reads the whole table"
+		},
 		"problems": {
 			"errorCount": {
 				"one": "{count} error",
@@ -1670,7 +1686,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Node scripts and Vitest tests can be debugged: Run › Debug File, Debug Tests and Debug Test at Cursor.\nDebugging in Node works with packages installed in a container too, and Run File starts scripts in JavaScript and TypeScript.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Rename changes it in styles, templates and scripts.\nTables and columns are completed and checked also without a connection, by the SQL migrations of the project.",
+			"notes": "Node scripts and Vitest tests can be debugged: Run › Debug File, Debug Tests and Debug Test at Cursor.\nDebugging in Node works with packages installed in a container too, and Run File starts scripts in JavaScript and TypeScript.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Rename changes it in styles, templates and scripts.\nTables and columns are completed and checked also without a connection, by the SQL migrations of the project, and Database › Show Query Plan tells which tables a statement reads whole.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -2856,6 +2872,22 @@ nonisolated public enum Strings {
 		public static var noResult: String { L10n.string("phpstan.noResult") }
 		public static var notFound: String { L10n.string("phpstan.notFound") }
 		public static var stopAnalysis: String { L10n.string("phpstan.stopAnalysis") }
+	}
+	nonisolated public enum plan {
+		public static var details: String { L10n.string("plan.details") }
+		public static var good: String { L10n.string("plan.good") }
+		public static var index: String { L10n.string("plan.index") }
+		public static var lookup: String { L10n.string("plan.lookup") }
+		public static var range: String { L10n.string("plan.range") }
+		public static func readsWhole(tables: some CustomStringConvertible) -> String { L10n.string("plan.readsWhole", ["tables": .text(String(describing: tables))]) }
+		public static var rows: String { L10n.string("plan.rows") }
+		public static var single: String { L10n.string("plan.single") }
+		public static var step: String { L10n.string("plan.step") }
+		public static var table: String { L10n.string("plan.table") }
+		public static var title: String { L10n.string("plan.title") }
+		public static var unsupported: String { L10n.string("plan.unsupported") }
+		public static var wholeIndex: String { L10n.string("plan.wholeIndex") }
+		public static var wholeTable: String { L10n.string("plan.wholeTable") }
 	}
 	nonisolated public enum problems {
 		public static func errorCount(count: Int) -> String { L10n.string("problems.errorCount", count: count) }

@@ -251,6 +251,7 @@ enum MainMenu {
 		main.add(submenu: Strings.common.database) { m in
 			m.item(Strings.database.newQuery, #selector(DocumentWindow.newSQLQuery(_:)))
 			m.item(Strings.database.runStatement, #selector(DocumentWindow.runSQLStatement(_:)), "\r", .command)
+			m.item(Strings.plan.title.titleCased, #selector(DocumentWindow.explainSQLStatement(_:)))
 			m.item(Strings.database.stopQuery, #selector(DocumentWindow.stopSQLQuery(_:)))
 			m.addItem(.separator())
 			m.item(Strings.diagram.title.titleCased, #selector(DocumentWindow.showTableDiagram(_:)))

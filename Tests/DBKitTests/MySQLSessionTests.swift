@@ -90,6 +90,18 @@ final class MySQLSessionTests: XCTestCase {
 		XCTAssertEqual(big.rows.count, 1)
 	}
 
+	func testExplainsWithoutRunning() async throws {
+		let session = try await MySQLSession.open(options(), writable: true)
+		defer { session.close() }
+		_ = try await session.run("DROP TABLE IF EXISTS p; CREATE TABLE p (id INT PRIMARY KEY, a INT, KEY by_a (a)); INSERT INTO p VALUES (1, 1), (2, 2), (3, 3);", limit: 1)
+		let question = try XCTUnwrap(QueryPlan.question(for: "DELETE FROM p WHERE id = 1;", dialect: .mysql))
+		let result = try await session.run(question, limit: 10)
+		XCTAssertEqual(QueryPlan(result, dialect: .mysql).steps.map(\.table), ["p"])
+		XCTAssertFalse(result.wrote)
+		let count = try await session.run("SELECT COUNT(*) FROM p", limit: 1).rows
+		XCTAssertEqual(count, [[.integer(3)]])
+	}
+
 	func testReadsTheDiagram() async throws {
 		let session = try await MySQLSession.open(options(), writable: true)
 		defer { session.close() }

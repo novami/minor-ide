@@ -351,7 +351,8 @@
 		},
 		"running": {
 			"title": "SQL ausführen",
-			"p1": "<b>Datenbank › Neue SQL-Abfrage</b> öffnet einen Tab für SQL. ⌘↩ führt die Auswahl oder die Anweisung am Cursor aus, die Zeilen erscheinen im SQL-Bereich unten. Per Rechtsklick kopieren Sie das Ergebnis oder exportieren es als CSV oder JSON. <b>Datenbank › SQL-Verlauf…</b> holt frühere Anweisungen zurück."
+			"p1": "<b>Datenbank › Neue SQL-Abfrage</b> öffnet einen Tab für SQL. ⌘↩ führt die Auswahl oder die Anweisung am Cursor aus, die Zeilen erscheinen im SQL-Bereich unten. Per Rechtsklick kopieren Sie das Ergebnis oder exportieren es als CSV oder JSON. <b>Datenbank › SQL-Verlauf…</b> holt frühere Anweisungen zurück.",
+			"p2": "<b>Datenbank › Abfrageplan anzeigen</b>, auch im Kontextmenü, zeigt, wie die Datenbank die Anweisung an der Einfügemarke ausführen würde, ohne sie auszuführen: die Tabellen in ihrer Reihenfolge, die Indizes und die geschätzte Zahl der Zeilen. Eine Tabelle ab etwa tausend Zeilen, die ganz gelesen würde, wird hervorgehoben. SQLite liefert keine Schätzung, dort gilt das für jede ganz gelesene Tabelle."
 		},
 		"diagram": {
 			"title": "Tabellendiagramm",

@@ -963,6 +963,22 @@
 		"xdebug": "Xdebug",
 		"xdebugEmpty": "Choisissez Exécuter › Vérifier la configuration de Xdebug… pour voir comment Xdebug est configuré pour ce projet."
 	},
+	"plan": {
+		"details": "Détails",
+		"good": "Aucune grande table n’est lue en entier.",
+		"index": "Index",
+		"lookup": "Trouve les lignes par l’index",
+		"range": "Lit une partie de l’index",
+		"readsWhole": "Lues en entier : {tables}. Un index sur les colonnes de la condition pourrait aider.",
+		"rows": "Lignes (estimation)",
+		"single": "Trouve une ligne par la clé",
+		"step": "Étape",
+		"table": "Table",
+		"title": "Afficher le plan de requête",
+		"unsupported": "Le plan ne peut être affiché que pour une seule instruction SELECT, INSERT, UPDATE ou DELETE.",
+		"wholeIndex": "Lit tout l’index",
+		"wholeTable": "Lit toute la table"
+	},
 	"problems": {
 		"errorCount": {
 			"one": "{count} erreur",
@@ -1506,7 +1522,7 @@
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
-		"notes": "Les scripts Node et les tests Vitest peuvent être débogués : Exécuter › Déboguer le fichier, Déboguer les tests et Déboguer le test au curseur.\nLe débogage dans Node fonctionne aussi avec les paquets installés dans un conteneur, et Exécuter le fichier lance les scripts en JavaScript et TypeScript.\nS’arrêter sur les exceptions fonctionne aussi pour JavaScript : pour un test en échec, la ligne fautive s’affiche.\nLes expressions surveillées et les conditions des points d’arrêt connaissent les noms importés, par exemple expect.\nHTML, CSS et les classes de vos styles sont complétés, ⌘-clic sur une classe ouvre sa règle et « Renommer » la modifie dans les styles, les modèles et les scripts.\nLes tables et les colonnes sont complétées et vérifiées même sans connexion, d’après les migrations SQL du projet.",
+		"notes": "Les scripts Node et les tests Vitest peuvent être débogués : Exécuter › Déboguer le fichier, Déboguer les tests et Déboguer le test au curseur.\nLe débogage dans Node fonctionne aussi avec les paquets installés dans un conteneur, et Exécuter le fichier lance les scripts en JavaScript et TypeScript.\nS’arrêter sur les exceptions fonctionne aussi pour JavaScript : pour un test en échec, la ligne fautive s’affiche.\nLes expressions surveillées et les conditions des points d’arrêt connaissent les noms importés, par exemple expect.\nHTML, CSS et les classes de vos styles sont complétés, ⌘-clic sur une classe ouvre sa règle et « Renommer » la modifie dans les styles, les modèles et les scripts.\nLes tables et les colonnes sont complétées et vérifiées même sans connexion, d’après les migrations SQL du projet, et Base de données › Afficher le plan de requête indique les tables lues en entier.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
 		"readOnlyLocation": "Le dossier de l’app est en lecture seule pour vous, la mise à jour est donc installée dans ~/Applications. Le mot de passe administrateur n’est demandé que si cela échoue.",
 		"releasePage": "Ouvrir la page de la version",

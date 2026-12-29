@@ -350,7 +350,8 @@
 		},
 		"running": {
 			"title": "Run SQL",
-			"p1": "<b>Database › New SQL Query</b> opens a tab for SQL. ⌘↩ runs the selection, or the statement at the cursor, and the rows appear in the SQL section of the bottom panel. Right-click the result to copy it or export it as CSV or JSON. <b>Database › SQL History…</b> brings back earlier statements."
+			"p1": "<b>Database › New SQL Query</b> opens a tab for SQL. ⌘↩ runs the selection, or the statement at the cursor, and the rows appear in the SQL section of the bottom panel. Right-click the result to copy it or export it as CSV or JSON. <b>Database › SQL History…</b> brings back earlier statements.",
+			"p2": "<b>Database › Show Query Plan</b>, also in the context menu, shows how the database would run the statement at the cursor, without running it: the tables in their order, the indexes and the estimated number of rows. A table of about a thousand rows or more that would be read whole is highlighted. SQLite gives no estimate, so there every table read whole is."
 		},
 		"diagram": {
 			"title": "Table diagram",

@@ -1016,6 +1016,22 @@
 		"xdebug": "Xdebug",
 		"xdebugEmpty": "Wybierz Uruchom › Sprawdź konfigurację Xdebug…, aby zobaczyć, jak Xdebug jest skonfigurowany w tym projekcie."
 	},
+	"plan": {
+		"details": "Szczegóły",
+		"good": "Żadna duża tabela nie jest czytana w całości.",
+		"index": "Indeks",
+		"lookup": "Znajduje wiersze według indeksu",
+		"range": "Czyta część indeksu",
+		"readsWhole": "Czytane w całości: {tables}. Może pomóc indeks na kolumnach warunku.",
+		"rows": "Wiersze (szacunek)",
+		"single": "Znajduje jeden wiersz według klucza",
+		"step": "Krok",
+		"table": "Tabela",
+		"title": "Pokaż plan zapytania",
+		"unsupported": "Plan można pokazać tylko dla jednego polecenia SELECT, INSERT, UPDATE lub DELETE.",
+		"wholeIndex": "Czyta cały indeks",
+		"wholeTable": "Czyta całą tabelę"
+	},
 	"problems": {
 		"errorCount": {
 			"one": "{count} błąd",
@@ -1585,7 +1601,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Skrypty Node i testy Vitest można debugować: Uruchom › Debuguj plik, Debuguj testy i Debuguj test przy kursorze.\nDebugowanie w Node działa też z pakietami zainstalowanymi w kontenerze, a Uruchom plik uruchamia skrypty w JavaScripcie i TypeScripcie.\nZatrzymuj na wyjątkach działa też dla JavaScriptu: przy nieudanym teście pokazuje wiersz błędu.\nObserwowane wyrażenia i warunki punktów przerwania znają importowane nazwy, na przykład expect.\nHTML, CSS i klasy z Twoich stylów są uzupełniane, ⌘-klik na klasie otwiera jej regułę, a Zmień nazwę zmienia ją w stylach, szablonach i skryptach.\nTabele i kolumny są uzupełniane i sprawdzane także bez połączenia, według migracji SQL projektu.",
+		"notes": "Skrypty Node i testy Vitest można debugować: Uruchom › Debuguj plik, Debuguj testy i Debuguj test przy kursorze.\nDebugowanie w Node działa też z pakietami zainstalowanymi w kontenerze, a Uruchom plik uruchamia skrypty w JavaScripcie i TypeScripcie.\nZatrzymuj na wyjątkach działa też dla JavaScriptu: przy nieudanym teście pokazuje wiersz błędu.\nObserwowane wyrażenia i warunki punktów przerwania znają importowane nazwy, na przykład expect.\nHTML, CSS i klasy z Twoich stylów są uzupełniane, ⌘-klik na klasie otwiera jej regułę, a Zmień nazwę zmienia ją w stylach, szablonach i skryptach.\nTabele i kolumny są uzupełniane i sprawdzane także bez połączenia, według migracji SQL projektu, a Baza danych › Pokaż plan zapytania wskazuje tabele czytane w całości.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
