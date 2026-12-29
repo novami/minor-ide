@@ -12,6 +12,7 @@ All notable changes are listed here.
 - CSS classes are completed in Latte, Vue, HTML, PHP and scripts from the styles of the project: in `class`, `n:class`, `:class`, `classList.add()`, `querySelector()`, `setAttribute('class', …)` and others. ⌘-click and Jump to Definition go to the rule, from a rule to the places that use the class, and Find Usages lists both, with names put together as `btn-{$type}`. SCSS nesting with `&__title` is known, and scoped styles of a Vue component count only in it. Styles of installed npm packages count when the project imports them.
 - HTML, Latte and CSS files complete elements, attributes, properties, their values, pseudo-classes and rules, `</` offers the element to close, and Latte its `n:` attributes. After `var(` the variables of all styles of the project are offered with their values, also in Vue.
 - Debug Tests of This Package is called Debug Tests.
+- Fixed: after an update MinorIDE opens the last project and works at once. What is new shows in a window of its own that nothing waits for.
 
 ## 0.22.0 - 2026-12-28
 

@@ -526,7 +526,12 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 		case .into: "Debugger.stepInto"
 		case .out: "Debugger.stepOut"
 		}
-		_ = try await request(method, [:], current.session)
+		do {
+			_ = try await request(method, [:], current.session)
+		} catch let failure as Failure where failure.message.isEmpty {
+			// The program ran to its end before it could answer.
+			return
+		}
 		if step == .resume { showNext() }
 	}
 
