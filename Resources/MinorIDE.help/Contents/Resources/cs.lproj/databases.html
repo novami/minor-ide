@@ -16,6 +16,7 @@
 <p>Spojení označené <b>Produkční databáze</b> je červené a jen pro čtení, dokud v sekci SQL nezaškrtnete <b>Povolit zápis</b>. Chrání to před omylem, skutečnou hranicí jsou práva databázového uživatele.</p>
 <h2>Spuštění SQL</h2>
 <p><b>Databáze › Nový SQL dotaz</b> otevře záložku pro SQL. ⌘↩ spustí výběr nebo příkaz u kurzoru a řádky se ukážou v sekci SQL ve spodním panelu. Pravým tlačítkem výsledek zkopírujete nebo exportujete do CSV či JSON. K dřívějším příkazům se vrátíte přes <b>Databáze › Historie SQL…</b>.</p>
+<p><b>Databáze › Zobrazit plán dotazu</b>, také v kontextové nabídce, ukáže, jak by databáze provedla příkaz u kurzoru, a sám příkaz přitom nespustí: tabulky v pořadí čtení, indexy a odhad počtu řádků. Zvýrazní se tabulka asi od tisíce řádků, která by se četla celá. SQLite odhad nedává, proto se u něj zvýrazní každá.</p>
 <h2>Diagram tabulek</h2>
 <p><b>Databáze › Diagram tabulek</b> nebo tlačítko v pravém panelu nakreslí tabulky připojení s čarami od cizích klíčů k tomu, na co odkazují. Klik na tabulku zvýrazní její čáry, tažením ji přesunete, dvojklik ukáže její data. Zvětšení se mění sevřením prstů. <b>Jen klíče</b> skryje ostatní sloupce a diagram jde uložit jako PDF. Bez vybraného připojení ukáže tabulky z migrací a dvojklik otevře soubor, který tabulku vytváří.</p>
 <h2>Migrace</h2>

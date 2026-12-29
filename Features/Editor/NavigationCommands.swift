@@ -278,6 +278,8 @@ extension DocumentWindow {
 		case #selector(detectMigrations(_:)), #selector(chooseMigrations(_:)), #selector(ignoreMigrations(_:)): return validateMigrations(item)
 		case #selector(runSQLStatement(_:)):
 			return canRunSQL
+		case #selector(explainSQLStatement(_:)):
+			return project?.query.chosen?.connection.kind != .redis && canRunSQL
 		case #selector(stopSQLQuery(_:)): return project?.madeQuery?.isRunning == true
 		case #selector(toggleProjectTrust(_:)):
 			guard let project else { return false }

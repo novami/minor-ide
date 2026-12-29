@@ -1010,7 +1010,7 @@ extension AppDelegate {
 						}
 						project.diagramWindow?.window.close()
 					} else {
-						doc.runSQLStatement(nil)
+						if ProcessInfo.processInfo.environment["MINORIDE_ACTION"] == "plan" { doc.explainSQLStatement(nil) } else { doc.runSQLStatement(nil) }
 					}
 				} else if mode == "classes" {
 					// The rules and usages of the CSS class at each MINORIDE_CARET, the last ones in the panel.

@@ -35,10 +35,15 @@ nonisolated struct MigrationSchema: Sendable, Equatable {
 		uncertain.contains(table.displayName.lowercased()) ? [] : columns(of: table)
 	}
 
+	/// Tables in which tools note the migrations that ran.
+	private static let records: Set<String> = [
+		"_migrations", "doctrine_migration_versions", "flyway_schema_history", "goose_db_version", "gorp_migrations", "migrations", "phinxlog", "schema_migrations",
+	]
+
 	/// Names in statements that the migrations rule out.
 	func problems(inAll statements: [(start: Int, sql: [UInt8])]) async -> [SQLCheck.Problem] {
 		await SQLCheck.problems(inAll: statements, tables: tables, dialect: dialect) { certainColumns(of: $0) }.compactMap { problem in
-			guard isComplete || problem.kind != .unknownTable else { return nil }
+			if problem.kind == .unknownTable, !isComplete || Self.records.contains(problem.name.lowercased()) { return nil }
 			var problem = problem
 			problem.isByMigrations = true
 			return problem
@@ -126,7 +131,7 @@ nonisolated extension MigrationSchema {
 		self.dialect = dialect
 		isComplete = reader.isComplete && !reader.isUnclear && isWhole
 		for (key, table) in reader.tables.sorted(by: { $0.key < $1.key }) {
-			structures.append(TableStructure(table: table.table, columns: table.columns.map(\.column), keys: table.keys.map(\.key)))
+			structures.append(TableStructure(table: table.table, columns: table.columns.map(\.column), keys: table.keys.map(\.key).filter { reader.tables[$0.target.lowercased()] != nil }))
 			if table.isUncertain || reader.isUnclear || !isWhole { uncertain.insert(key) }
 			places[key] = table.place
 			for column in table.columns { columnPlaces[key + "\n" + column.column.name.lowercased()] = column.place }

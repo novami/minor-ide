@@ -962,6 +962,22 @@
 		"xdebug": "Xdebug",
 		"xdebugEmpty": "Elige Ejecutar › Comprobar configuración de Xdebug… para ver cómo está configurado Xdebug en este proyecto."
 	},
+	"plan": {
+		"details": "Detalles",
+		"good": "Ninguna tabla grande se lee completa.",
+		"index": "Índice",
+		"lookup": "Busca filas por el índice",
+		"range": "Lee una parte del índice",
+		"readsWhole": "Se leen completas: {tables}. Podría ayudar un índice en las columnas de la condición.",
+		"rows": "Filas (estimación)",
+		"single": "Busca una fila por la clave",
+		"step": "Paso",
+		"table": "Tabla",
+		"title": "Mostrar plan de consulta",
+		"unsupported": "El plan solo se puede mostrar para una única sentencia SELECT, INSERT, UPDATE o DELETE.",
+		"wholeIndex": "Lee todo el índice",
+		"wholeTable": "Lee toda la tabla"
+	},
 	"problems": {
 		"errorCount": {
 			"one": "{count} error",
@@ -1505,7 +1521,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Los scripts de Node y las pruebas de Vitest se pueden depurar: Ejecutar › Depurar archivo, Depurar pruebas y Depurar prueba en el cursor.\nLa depuración en Node también funciona con paquetes instalados en un contenedor, y Ejecutar archivo inicia scripts en JavaScript y TypeScript.\nDetener en excepciones también funciona con JavaScript: en una prueba fallida muestra la línea del fallo.\nLas expresiones observadas y las condiciones de los puntos de interrupción conocen los nombres importados, por ejemplo expect.\nSe completan HTML, CSS y las clases de tus estilos, ⌘-clic en una clase abre su regla y Renombrar la cambia en estilos, plantillas y scripts.\nLas tablas y columnas se completan y comprueban también sin conexión, según las migraciones SQL del proyecto.",
+		"notes": "Los scripts de Node y las pruebas de Vitest se pueden depurar: Ejecutar › Depurar archivo, Depurar pruebas y Depurar prueba en el cursor.\nLa depuración en Node también funciona con paquetes instalados en un contenedor, y Ejecutar archivo inicia scripts en JavaScript y TypeScript.\nDetener en excepciones también funciona con JavaScript: en una prueba fallida muestra la línea del fallo.\nLas expresiones observadas y las condiciones de los puntos de interrupción conocen los nombres importados, por ejemplo expect.\nSe completan HTML, CSS y las clases de tus estilos, ⌘-clic en una clase abre su regla y Renombrar la cambia en estilos, plantillas y scripts.\nLas tablas y columnas se completan y comprueban también sin conexión, según las migraciones SQL del proyecto, y Base de datos › Mostrar plan de consulta indica qué tablas lee completas una sentencia.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",

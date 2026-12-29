@@ -167,8 +167,8 @@ nonisolated struct MigrationReader {
 			guard let name = name(&item)?.displayName.lowercased() else { continue }
 			if temporary.remove(name) != nil { continue }
 			if isView { views[name] = nil; continue }
+			// Keys to it stay, another table may get its name.
 			tables[name] = nil
-			for key in tables.keys { tables[key]?.keys.removeAll { $0.key.target.lowercased() == name } }
 		}
 	}
 
@@ -457,7 +457,8 @@ nonisolated struct MigrationReader {
 	}
 
 	private func place(_ token: Token) -> MigrationSchema.Place {
-		let quote = token.kind == .quoted ? 1 : 0
+		// A quote that is just being written has no end.
+		let quote = token.kind == .quoted && token.range.count > 1 ? 1 : 0
 		return .init(path: path, range: start + token.range.lowerBound + quote..<start + token.range.upperBound - quote)
 	}
 }

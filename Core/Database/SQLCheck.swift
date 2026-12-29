@@ -25,6 +25,8 @@ nonisolated struct SQLCheck {
 	private static let checked: Set<String> = ["select", "insert", "update", "delete", "replace", "with", "explain"]
 	/// Names every table has or that stand for other rows.
 	private static let builtIn: Set<String> = ["ctid", "dual", "oid", "rowid", "_rowid_", "tableoid", "xmax", "xmin"]
+	/// Tables of the server itself, which are not listed.
+	private static func isSystem(_ table: String) -> Bool { table.hasPrefix("pg_") || table.hasPrefix("sqlite_") }
 	private static let comparing: Set<String> = ["between", "in", "is", "like", "ilike", "regexp", "rlike"]
 
 	private let sql: [UInt8]
@@ -82,7 +84,7 @@ nonisolated struct SQLCheck {
 		for (reference, place) in references {
 			let name = reference.name.lowercased(), token = tokens[place]
 			var names: Set<String>?
-			if touchesHole(token) || reference.schema != nil || derived.contains(name) || created.contains(name) || Self.builtIn.contains(name) || isNumber(token) {
+			if touchesHole(token) || reference.schema != nil || derived.contains(name) || created.contains(name) || Self.builtIn.contains(name) || Self.isSystem(name) || isNumber(token) {
 				isClosed = false
 			} else if let table = tables.first(where: { $0.name.lowercased() == name }) {
 				let list = await columns(table)

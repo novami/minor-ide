@@ -92,11 +92,27 @@ final class MigrationSchemaTests: XCTestCase {
 		let base = "CREATE TABLE a (id int); CREATE TABLE b (id int); CREATE VIEW v AS SELECT 1 AS x;"
 		var found = await reported(schema(base), "SELECT a.id, a.x FROM a JOIN c ON c.id = a.id")
 		XCTAssertEqual(found.sorted(), ["c", "x"])
-		found = await reported(schema(base), "SELECT v.y FROM v")
+		found = await reported(schema(base), "SELECT v.y FROM v JOIN sqlite_master JOIN schema_migrations")
 		XCTAssertEqual(found, [])
 		// `c` may be from before the migrations, `a` has columns that they do not create.
 		found = await reported(schema(base, "ALTER TABLE z ADD x int; CREATE INDEX i ON a (id, other);"), "SELECT a.x, b.x FROM a JOIN b JOIN c")
 		XCTAssertEqual(found, ["x"])
+	}
+
+	/// The way SQLite changes a table: a new one takes the place of the old.
+	func testKeepsKeysOfARebuiltTable() {
+		let found = schema("CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT); CREATE TABLE posts (user_id int REFERENCES users (id)); CREATE TABLE tags (post int REFERENCES gone (id));",
+		                   "CREATE TABLE users_new (id INTEGER PRIMARY KEY, name text); DROP TABLE users; ALTER TABLE users_new RENAME TO users;")
+		XCTAssertEqual(found.dialect, .sqlite)
+		XCTAssertEqual(found.structures.map(\.table.name), ["posts", "tags", "users"])
+		XCTAssertEqual(found.structures.map(\.keys.count), [1, 0, 0])
+	}
+
+	/// Unfinished statements are read too.
+	func testReadsAnyPartOfAFile() {
+		let text = "CREATE TABLE `a` (id int(10) NOT NULL, b enum('x','y'), KEY k (id), FOREIGN KEY f (id) REFERENCES b (id)) ENGINE=x; /*!50001 CREATE VIEW v AS SELECT 1 */; ALTER TABLE a ADD (c int), CHANGE b d int AFTER id, RENAME TO z; DROP TABLE a, z;"
+		for end in 0...text.utf8.count { _ = schema(String(decoding: text.utf8.prefix(end), as: UTF8.self)) }
+		for start in 0...text.utf8.count { _ = schema(String(decoding: text.utf8.dropFirst(start), as: UTF8.self)) }
 	}
 
 	func testFindsFiles() {

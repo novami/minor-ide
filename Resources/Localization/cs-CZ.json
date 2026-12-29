@@ -1016,6 +1016,22 @@
 		"xdebug": "Xdebug",
 		"xdebugEmpty": "Zvolte Spustit › Zkontrolovat nastavení Xdebugu…, abyste viděli, jak je Xdebug v tomto projektu nastavený."
 	},
+	"plan": {
+		"details": "Podrobnosti",
+		"good": "Žádná velká tabulka se nečte celá.",
+		"index": "Index",
+		"lookup": "Hledá řádky podle indexu",
+		"range": "Čte část indexu",
+		"readsWhole": "Celé se čtou: {tables}. Mohl by pomoci index na sloupcích podmínky.",
+		"rows": "Řádků (odhad)",
+		"single": "Najde jeden řádek podle klíče",
+		"step": "Krok",
+		"table": "Tabulka",
+		"title": "Zobrazit plán dotazu",
+		"unsupported": "Plán jde zobrazit jen pro jeden příkaz SELECT, INSERT, UPDATE nebo DELETE.",
+		"wholeIndex": "Čte celý index",
+		"wholeTable": "Čte celou tabulku"
+	},
 	"problems": {
 		"errorCount": {
 			"few": "{count} chyby",
@@ -1585,7 +1601,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Skripty Node a testy Vitest jdou ladit: Spustit › Ladit soubor, Ladit testy a Ladit test u kurzoru.\nLadění v Node funguje i s balíčky nainstalovanými v kontejneru a Spustit soubor spouští i skripty v JavaScriptu a TypeScriptu.\nZastavit na výjimkách platí i pro JavaScript: u neúspěšného testu ukáže řádek, na kterém selhal.\nSledované výrazy a podmínky breakpointů znají importovaná jména, například expect.\nDoplňuje se HTML, CSS i třídy z vašich stylů, ⌘+klik na třídu otevře její pravidlo a Přejmenovat ji změní ve stylech, šablonách i skriptech.\nTabulky a sloupce se doplňují a kontrolují i bez připojení k databázi, podle SQL migrací projektu.",
+		"notes": "Skripty Node a testy Vitest jdou ladit: Spustit › Ladit soubor, Ladit testy a Ladit test u kurzoru.\nLadění v Node funguje i s balíčky nainstalovanými v kontejneru a Spustit soubor spouští i skripty v JavaScriptu a TypeScriptu.\nZastavit na výjimkách platí i pro JavaScript: u neúspěšného testu ukáže řádek, na kterém selhal.\nSledované výrazy a podmínky breakpointů znají importovaná jména, například expect.\nDoplňuje se HTML, CSS i třídy z vašich stylů, ⌘+klik na třídu otevře její pravidlo a Přejmenovat ji změní ve stylech, šablonách i skriptech.\nTabulky a sloupce se doplňují a kontrolují i bez připojení k databázi, podle SQL migrací projektu, a Databáze › Zobrazit plán dotazu ukáže, které tabulky příkaz čte celé.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",
