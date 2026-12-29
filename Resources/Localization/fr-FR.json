@@ -666,7 +666,13 @@
 		"renameBranch": "Renommer la branche",
 		"renameBranchDetail": "Seule la branche locale prend le nouveau nom. La branche du serveur garde le sien, « Push vers » publie la nouvelle.",
 		"copyBranchName": "Copier le nom de la branche",
-		"createBranch": "Créer la branche"
+		"createBranch": "Créer la branche",
+		"modified": "Modifié",
+		"added": "Ajouté",
+		"deleted": "Supprimé",
+		"renamed": "Renommé",
+		"untracked": "Non suivi par Git",
+		"conflicted": "En conflit"
 	},
 	"gitGutter": {
 		"addedLines": "Lignes ajoutées",

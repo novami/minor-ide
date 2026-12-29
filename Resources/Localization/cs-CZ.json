@@ -715,7 +715,13 @@
 		"renameBranch": "Přejmenovat větev",
 		"renameBranchDetail": "Nový název dostane jen místní větev. Větev na serveru si nechá svůj, nový publikuje Push do.",
 		"copyBranchName": "Kopírovat název větve",
-		"createBranch": "Vytvořit větev"
+		"createBranch": "Vytvořit větev",
+		"modified": "Změněno",
+		"added": "Přidáno",
+		"deleted": "Smazáno",
+		"renamed": "Přejmenováno",
+		"untracked": "Git nesleduje",
+		"conflicted": "V konfliktu"
 	},
 	"gitGutter": {
 		"addedLines": "Přidané řádky",

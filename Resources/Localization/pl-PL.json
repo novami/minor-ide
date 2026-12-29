@@ -715,7 +715,13 @@
 		"renameBranch": "Zmień nazwę gałęzi",
 		"renameBranchDetail": "Nową nazwę dostaje tylko lokalna gałąź. Gałąź na serwerze zachowuje swoją, nową opublikuje „Push do”.",
 		"copyBranchName": "Kopiuj nazwę gałęzi",
-		"createBranch": "Utwórz gałąź"
+		"createBranch": "Utwórz gałąź",
+		"modified": "Zmieniono",
+		"added": "Dodano",
+		"deleted": "Usunięto",
+		"renamed": "Zmieniono nazwę",
+		"untracked": "Nieśledzone przez Git",
+		"conflicted": "W konflikcie"
 	},
 	"gitGutter": {
 		"addedLines": "Dodane wiersze",

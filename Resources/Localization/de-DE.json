@@ -665,7 +665,13 @@
 		"renameBranch": "Branch umbenennen",
 		"renameBranchDetail": "Nur der lokale Branch erhält den neuen Namen. Der Branch auf dem Server behält seinen, „Push nach“ veröffentlicht den neuen.",
 		"copyBranchName": "Branch-Namen kopieren",
-		"createBranch": "Branch erstellen"
+		"createBranch": "Branch erstellen",
+		"modified": "Geändert",
+		"added": "Hinzugefügt",
+		"deleted": "Gelöscht",
+		"renamed": "Umbenannt",
+		"untracked": "Nicht von Git verfolgt",
+		"conflicted": "In Konflikt"
 	},
 	"gitGutter": {
 		"addedLines": "Hinzugefügte Zeilen",

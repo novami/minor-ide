@@ -665,7 +665,13 @@
 		"renameBranch": "Cambiar nombre de la rama",
 		"renameBranchDetail": "Solo la rama local recibe el nombre nuevo. La rama del servidor conserva el suyo, “Push a” publica la nueva.",
 		"copyBranchName": "Copiar nombre de la rama",
-		"createBranch": "Crear rama"
+		"createBranch": "Crear rama",
+		"modified": "Modificado",
+		"added": "Agregado",
+		"deleted": "Eliminado",
+		"renamed": "Renombrado",
+		"untracked": "Sin seguimiento de Git",
+		"conflicted": "En conflicto"
 	},
 	"gitGutter": {
 		"addedLines": "Líneas añadidas",

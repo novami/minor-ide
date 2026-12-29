@@ -640,7 +640,13 @@
 		"renameBranch": "ブランチ名を変更",
 		"renameBranchDetail": "新しい名前になるのはローカルブランチだけです。サーバ上のブランチの名前は変わりません。「プッシュ先を指定」で新しい名前を公開できます。",
 		"copyBranchName": "ブランチ名をコピー",
-		"createBranch": "ブランチを作成"
+		"createBranch": "ブランチを作成",
+		"modified": "変更済み",
+		"added": "追加済み",
+		"deleted": "削除済み",
+		"renamed": "名前変更済み",
+		"untracked": "Git の追跡対象外",
+		"conflicted": "競合あり"
 	},
 	"gitGutter": {
 		"addedLines": "追加された行",

@@ -57,10 +57,9 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 	/// The files changed since the last commit have the colours of the Git section, their folders a dot.
 	/// Names ignored by Git or left out of the search are dimmed.
 	@objc private func updateColors() {
-		let rows = outline.rows(in: outline.visibleRect)
-		for row in rows.lowerBound..<rows.upperBound {
-			guard let cell = outline.view(atColumn: 0, row: row, makeIfNecessary: false) as? TreeCell,
-			      let node = outline.item(atRow: row) as? FileNode else { continue }
+		// Also the rows prepared out of sight, which show later without being asked for again.
+		outline.enumerateAvailableRowViews { [self] view, row in
+			guard let cell = view.view(atColumn: 0) as? TreeCell, let node = outline.item(atRow: row) as? FileNode else { return }
 			showChanges(of: node, in: cell)
 		}
 	}
@@ -188,7 +187,7 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 				c.addSubview(v)
 			}
 			c.imageView = image
-			c.textField = text
+			c.label = text
 			NSLayoutConstraint.activate([
 				image.leadingAnchor.constraint(equalTo: c.leadingAnchor, constant: 4),
 				image.centerYAnchor.constraint(equalTo: c.centerYAnchor),
@@ -200,9 +199,9 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 			])
 			return c
 		}()
-		cell.textField?.stringValue = node.name
+		cell.label?.stringValue = node.name
 		if let image = cell.imageView { FileIcon.show(node.name, isDirectory: node.isDirectory, in: image, pointSize: TreeRow.symbolSize) }
-		cell.textField?.font = node === project.root ? TreeRow.boldFont : TreeRow.font
+		cell.label?.font = node === project.root ? TreeRow.boldFont : TreeRow.font
 		showChanges(of: node, in: cell)
 		return cell
 	}
@@ -217,17 +216,21 @@ final class TreeCell: NSTableCellView {
 
 	private static let dotImage = NSImage.symbol("circle.fill", nil)
 
+	/// The name. Not the `textField` of the cell: the system makes that one half transparent in a window behind others, and sometimes
+	/// leaves it so in front. The name then looks like one that Git ignores.
+	var label: NSTextField?
+
 	/// After the name of a folder with changes. Few rows have it, so it is made for the first change shown.
 	private(set) var dot: NSImageView?
 
 	private func addDot() {
-		guard dot == nil, let textField else { return }
+		guard dot == nil, let label else { return }
 		let view = NSImageView(image: Self.dotImage)
 		view.imageScaling = .scaleProportionallyUpOrDown
 		view.translatesAutoresizingMaskIntoConstraints = false
 		addSubview(view)
 		NSLayoutConstraint.activate([
-			view.leadingAnchor.constraint(equalTo: textField.trailingAnchor, constant: Self.dotGap),
+			view.leadingAnchor.constraint(equalTo: label.trailingAnchor, constant: Self.dotGap),
 			view.centerYAnchor.constraint(equalTo: centerYAnchor),
 			view.widthAnchor.constraint(equalToConstant: Self.dotSize),
 			view.heightAnchor.constraint(equalToConstant: Self.dotSize),
@@ -255,7 +258,7 @@ final class TreeCell: NSTableCellView {
 	private func updateColor() {
 		let isChosen = backgroundStyle == .emphasized
 		let color = isChosen ? .labelColor : gitColor ?? .labelColor
-		if let field = textField, field.textColor != color {
+		if let field = label, field.textColor != color {
 			field.textColor = color
 			// A source list keeps drawing the old colour until the text itself changes.
 			let name = field.stringValue
