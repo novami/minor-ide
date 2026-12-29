@@ -94,6 +94,7 @@ extension NSView {
 /// Notes a menu that opens and closes it again.
 private final class MenuWatch: NSObject {
 	var last: (menu: NSMenu, at: Date)?
+	var count = 0
 
 	/// Where a picture of the next menu goes.
 	var picture: String?
@@ -101,6 +102,7 @@ private final class MenuWatch: NSObject {
 	@objc func opened(_ note: Notification) {
 		guard let menu = note.object as? NSMenu else { return }
 		last = (menu, Date())
+		count += 1
 		if picture != nil { perform(#selector(draw), with: nil, afterDelay: 0.2, inModes: [.common, .eventTracking]) }
 		menu.perform(#selector(NSMenu.cancelTrackingWithoutAnimation), with: nil, afterDelay: 0.5, inModes: [.common, .eventTracking])
 	}
@@ -371,6 +373,10 @@ extension AppDelegate {
 		watch.picture = path
 		click(branch, "branch, panel hidden")
 		click(branch, "branch, panel shown")
+		watch.count = 0
+		for _ in 0..<2 { branch.performClick(nil) }
+		wait(3)
+		print("click: twice at once opened", watch.count, "menu")
 		doc.shell.toggleBottomPanel()
 		wait(1)
 		click(branch, "branch, panel hidden again")

@@ -118,17 +118,19 @@ extension GitPanel {
 	/// The branch menu at another place, with the branches read anew. It always opens: when Git does not answer
 	/// soon with what is known, and without branches it says why there are none.
 	func popUpBranches(from anchor: NSView) {
-		var isOpen = false
+		// Only the last click opens it, and once.
+		branchClicks += 1
+		let click = branchClicks
 		let open = { [weak self, weak anchor] in
-			guard !isOpen, let self, let anchor, anchor.window != nil else { return }
-			isOpen = true
+			guard let self, click == branchClicks, let anchor, anchor.window != nil else { return }
+			branchClicks += 1
 			// Under the button, not over it.
 			branchesOrReason().popUp(positioning: nil, at: NSPoint(x: 0, y: anchor.isFlipped ? anchor.bounds.maxY + 4 : -4), in: anchor)
 		}
 		// From the run loop: the main queue would stand still as long as the menu is open.
 		afterRefresh = { RunLoop.main.perform { MainActor.assumeIsolated(open) } }
 		RunLoop.main.add(Timer(timeInterval: 0.7, repeats: false) { _ in MainActor.assumeIsolated(open) }, forMode: .default)
-		refresh()
+		if !refreshing { refresh() } // a panel that has just appeared reads already
 	}
 
 	private func branchesOrReason() -> NSMenu {

@@ -46,13 +46,13 @@ final class ProgressSheet {
 	/// A command that is done sooner shows nothing.
 	func show(after delay: TimeInterval) {
 		isWanted = true
+		bar.percent = nil
 		guard delay > 0 else { return begin() }
 		DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [self] in begin() }
 	}
 
 	private func begin() {
 		guard isWanted, panel.sheetParent == nil, let window else { return }
-		bar.percent = nil
 		window.beginSheet(panel)
 	}
 

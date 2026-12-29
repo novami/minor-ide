@@ -37,6 +37,7 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 	var unsaved: [FileDocument] = []
 	/// Runs once the next refresh has finished.
 	var afterRefresh: (() -> Void)?
+	var branchClicks = 0
 	var diffToken = 0
 	private lazy var message = messageScroll.documentView as? NSTextView ?? NSTextView()
 	private let amend = NSButton(checkboxWithTitle: Strings.git.amend, target: nil, action: nil)
