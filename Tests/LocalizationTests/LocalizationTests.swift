@@ -114,6 +114,19 @@ final class ToolingTests: XCTestCase {
 		XCTAssertTrue(report.errors.isEmpty, report.errors.joined(separator: "\n"))
 	}
 
+	/// Sentences flow and wrap by the width of the window. A line of its own is for a list, a command or a new paragraph.
+	func testSentencesAreNotBrokenByHand() throws {
+		func check(_ value: Any, _ key: String) {
+			if let group = value as? [String: Any] { return group.forEach { check($1, key + "." + $0) } }
+			guard let text = value as? String, !key.hasSuffix(".updates.notes") else { return } // a list
+			XCTAssertNil(text.range(of: "[.。!?！？]\n[^\n{]", options: .regularExpression), key)
+		}
+		let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+		let folder = root.appendingPathComponent("Resources/Localization")
+		let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).filter { $0.pathExtension == "json" }
+		XCTAssertGreaterThan(files.count, 1)
+		for file in files { check(try JSONSerialization.jsonObject(with: Data(contentsOf: file)), file.lastPathComponent) }
+	}
 
 	/// The Help book: sources valid in every language and the generated files up to date (CI gate).
 	func testShippedHelpIsValidAndUpToDate() throws {

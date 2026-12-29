@@ -22,6 +22,7 @@ All notable changes are listed here.
 - Fixed: names in the project tree no longer turn gray by mistake, as if Git ignored them, when the window was behind another one.
 - The states of files in Git, as shown by tooltips in the project tree, on tabs and in the Git panel, are in the language of the application.
 - Fixed: after an update MinorIDE opens the last project and works at once. What is new shows in a window of its own that nothing waits for.
+- Fixed: sentences in dialogs flow and wrap by the width of the window instead of each starting on a line of its own.
 
 ## 0.22.0 - 2026-12-28
 
