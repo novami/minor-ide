@@ -197,6 +197,7 @@ final class Project {
 		if !trusted {
 			for analysis in analyses { analysis.reset() }
 			debugger.stop()
+			runWatch.stop()
 		}
 		languageServers.sync()
 	}
@@ -489,8 +490,12 @@ final class Project {
 	/// Their section of the bottom panel, shared by the project's tabs.
 	private(set) lazy var languageServersPanel = LanguageServersPanel(servers: languageServers)
 
+	/// The runs of GitHub Actions that the last push started.
+	private(set) lazy var runWatch = RunWatch { [weak self] in self?.isTrusted == true }
+
 	func close() {
 		languageServers.close()
+		runWatch.stop()
 		for analysis in analyses { analysis.reset() }
 		debugger.stop()
 		madeGit?.stop()

@@ -902,7 +902,7 @@ extension AppDelegate {
 					"constant": #selector(DocumentWindow.extractConstant(_:)), "property": #selector(DocumentWindow.extractProperty(_:)),
 					"parameter": #selector(DocumentWindow.extractParameter(_:)),
 				]
-				if ["setup", "delete", "inline", "value", "templates", "markdown", "worktrees", "pulls", "sql", "rename", "browser", "node"].contains(mode) || introduced[mode] != nil {
+				if ["setup", "delete", "inline", "value", "templates", "markdown", "worktrees", "pulls", "actions", "sql", "rename", "browser", "node"].contains(mode) || introduced[mode] != nil {
 					NSApp.appearance = NSAppearance(named: ProcessInfo.processInfo.environment["MINORIDE_DARK"] == nil ? .aqua : .darkAqua) // readable without a window behind
 					try? doc.project?.setTrusted(true)
 				}
@@ -1030,6 +1030,20 @@ extension AppDelegate {
 							done = true
 						}
 						while !done { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+					}
+				} else if mode == "actions" {
+					// The runs of GitHub Actions, MINORIDE_TYPE=<commit> selects one. The status bar shows that run as if it were pushed.
+					RunLoop.main.run(until: Date().addingTimeInterval(2))
+					let commit = ProcessInfo.processInfo.environment["MINORIDE_TYPE"]
+					doc.gitShowActions(nil)
+					RunLoop.main.run(until: Date().addingTimeInterval(1))
+					doc.project?.git.actionsWindow?.select(commit: commit)
+					RunLoop.main.run(until: Date().addingTimeInterval(10))
+					doc.project?.runWatch.show(.failed, commit: commit, names: ["CI"])
+					doc.project?.git.actionsWindow?.printForSnapshot()
+					if let content = doc.project?.git.actionsWindow?.window.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+						content.drawPicture(in: content.bounds, to: rep)
+						try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-page.png")))
 					}
 				} else if mode == "worktrees" || mode == "pulls" {
 					RunLoop.main.run(until: Date().addingTimeInterval(2))

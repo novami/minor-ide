@@ -287,7 +287,7 @@ extension DocumentWindow {
 		case #selector(toggleRightPanel(_:)):
 			guard let right = shell.panels?.inspector else { return false }
 			item.title = right.isCollapsed ? Strings.panel.showRightPanel : Strings.panel.hideRightPanel
-		case #selector(gitFetch(_:)), #selector(gitPull(_:)), #selector(gitPush(_:)), #selector(gitPushTo(_:)), #selector(gitShowRemotes(_:)), #selector(gitShowPullRequests(_:)), #selector(gitShowWorktrees(_:)), #selector(gitUploadChanges(_:)), #selector(gitNewBranch(_:)), #selector(gitStash(_:)), #selector(gitShowStashes(_:)), #selector(gitCherryPick(_:)), #selector(gitInteractiveRebase(_:)):
+		case #selector(gitFetch(_:)), #selector(gitPull(_:)), #selector(gitPush(_:)), #selector(gitPushTo(_:)), #selector(gitShowRemotes(_:)), #selector(gitShowPullRequests(_:)), #selector(gitShowActions(_:)), #selector(gitShowWorktrees(_:)), #selector(gitUploadChanges(_:)), #selector(gitNewBranch(_:)), #selector(gitStash(_:)), #selector(gitShowStashes(_:)), #selector(gitCherryPick(_:)), #selector(gitInteractiveRebase(_:)):
 			return project?.gitHead != nil // set only in a trusted repository
 		case #selector(showDeletedFiles(_:)):
 			return project != nil && FileDocument.history != nil

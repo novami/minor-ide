@@ -317,7 +317,8 @@
 		},
 		"github": {
 			"title": "GitHub a pracovní kopie",
-			"p1": "<b>Git › Pull requesty…</b> vypíše otevřené pull requesty s popisem, změnami a kontrolami a přepne na jejich větev. Potřebuje nástroj <code>gh</code>, přihlášený příkazem <code>gh auth login</code>. <b>Git › Pracovní kopie…</b> spravuje další pracovní kopie repozitáře, každou s jinou větví."
+			"p1": "<b>Git › Pull requesty…</b> vypíše otevřené pull requesty s popisem, změnami a kontrolami a přepne na jejich větev. Potřebuje nástroj <code>gh</code>, přihlášený příkazem <code>gh auth login</code>. <b>Git › Pracovní kopie…</b> spravuje další pracovní kopie repozitáře, každou s jinou větví.",
+			"p2": "<b>Git › GitHub Actions…</b> vypíše běhy vašich workflow s úlohami a kroky. U neúspěšného běhu jsou nejdřív chyby a pod nimi záznam, místa v souborech projektu se otevřou v editoru. <b>Spustit znovu…</b> a <b>Zrušit běh…</b> se nejdřív zeptají, protože workflow může nasazovat. Po pushi z MinorIDE ukazuje stavový řádek, jak běhy daného commitu pokračují, kliknutí je otevře."
 		}
 	},
 	"servers": {

@@ -317,7 +317,8 @@
 		},
 		"github": {
 			"title": "GitHub und Arbeitskopien",
-			"p1": "<b>Git › Pull-Requests…</b> listet offene Pull-Requests mit Beschreibung, Änderungen und Prüfungen auf und wechselt zu ihrem Branch. Dafür wird das Werkzeug <code>gh</code> gebraucht, angemeldet mit <code>gh auth login</code>. <b>Git › Arbeitskopien…</b> verwaltet weitere Arbeitskopien des Repositorys, jede mit einem anderen Branch."
+			"p1": "<b>Git › Pull-Requests…</b> listet offene Pull-Requests mit Beschreibung, Änderungen und Prüfungen auf und wechselt zu ihrem Branch. Dafür wird das Werkzeug <code>gh</code> gebraucht, angemeldet mit <code>gh auth login</code>. <b>Git › Arbeitskopien…</b> verwaltet weitere Arbeitskopien des Repositorys, jede mit einem anderen Branch.",
+			"p2": "<b>Git › GitHub Actions…</b> listet die Läufe Ihrer Workflows mit Jobs und Schritten auf. Ein fehlgeschlagener Lauf zeigt zuerst die Fehler und dann das Protokoll, Stellen in Dateien des Projekts öffnen sich im Editor. <b>Erneut ausführen…</b> und <b>Lauf abbrechen…</b> fragen vorher, weil ein Workflow bereitstellen kann. Nach einem Push aus MinorIDE zeigt die Statusleiste, wie die Läufe dieses Commits stehen, ein Klick öffnet sie."
 		}
 	},
 	"servers": {

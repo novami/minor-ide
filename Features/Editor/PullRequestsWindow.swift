@@ -23,17 +23,12 @@ final class PullRequestsWindow: ListDetailWindow {
 		show()
 	}
 
-	private func tool() async -> Result<GitHubTool, GitHubTool.Failure> {
-		guard let git = await ToolsModel.shared.gitTool(), let path = await ToolsModel.shared.processEnvironment().0.which("gh") else { return .failure(.notInstalled) }
-		return .success(GitHubTool(path: path, git: git))
-	}
-
 	private func reload() {
 		let root = root
 		isLoading = true
 		Task {
 			let found: Result<[PullRequest], GitHubTool.Failure>
-			switch await tool() {
+			switch await ToolsModel.shared.gitHubTool() {
 			case .success(let tool): found = await Task.detached(priority: .userInitiated) { tool.pullRequests(in: root) }.value
 			case .failure(let failure): found = .failure(failure)
 			}
@@ -62,7 +57,7 @@ final class PullRequestsWindow: ListDetailWindow {
 		guard let selected else { return clearDetail() }
 		let root = root
 		Task {
-			guard case .success(let tool) = await tool(), self.selected == selected else { return }
+			guard case .success(let tool) = await ToolsModel.shared.gitHubTool(), self.selected == selected else { return }
 			showPatch { _ in
 				// Indented, so that a list in the text does not look like a change.
 				let description = selected.body.split(separator: "\n", omittingEmptySubsequences: false).map { "  " + $0 }.joined(separator: "\n")
@@ -102,7 +97,7 @@ final class PullRequestsWindow: ListDetailWindow {
 				guard await RemoteFiles.ask(Strings.pullRequests.forkQuestion(author: selected.author), detail: Strings.pullRequests.forkDetail,
 				                            button: Strings.pullRequests.checkOut, over: window) else { return }
 			}
-			guard prepare?() ?? true, case .success(let tool) = await tool() else { return }
+			guard prepare?() ?? true, case .success(let tool) = await ToolsModel.shared.gitHubTool() else { return }
 			let result = await Task.detached(priority: .userInitiated) { tool.checkOut(selected.number, in: root) }.value
 			if case .failure(let failure) = result { show(Self.message(failure)) }
 			onChange?()
