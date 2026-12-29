@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+## 0.24.0 - 2026-12-29
+
 - The app never restarts by itself for an update. A new version is downloaded and verified in the background and installed when you quit. The toolbar offers it as "MinorIDE X.Y.Z" with Restart and Update, which reopens your windows and first asks when it would end programs in the terminal, debugging or a running SQL query. After 7 days without the update a bar over the editor reminds you, once a day at most.
 - Fixed: sentences in dialogs flow and wrap by the width of the window instead of each starting on a line of its own.
 
