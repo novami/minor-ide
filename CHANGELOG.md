@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+## 0.23.0 - 2026-12-29
+
 - Run › Debug File, Debug Tests and Debug Test at Cursor work for JavaScript and TypeScript in Node: a script, the Vitest tests of a file or a single one, also from the gutter and in Vue files that they test. Breakpoints with conditions or messages to log, stepping by lines of the source, variables with new values and watches are the same as in a browser. Processes of Node that the program starts are debugged too, a test has no time limit, and Stop ends everything the program started. Packages installed in a container are debugged by its Node. No network port opens, on the Mac or in the container.
 - Run File starts scripts in JavaScript and TypeScript, the latter by `tsx` when the project has it. Run configurations of scripts and of Vitest files can be debugged.
 - Run › Stop on Exceptions, until now for PHP only, applies to JavaScript, TypeScript and Vue in Node and in a browser. The program stops at every exception that goes through the code of the project, also a caught one and one thrown in a package, so a failed test stops at its line with `expect`. Switching it takes effect in a running program.
