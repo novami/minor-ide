@@ -55,7 +55,7 @@ enum MenuIcons {
 		"upload:": "arrow.up.doc", "uploadToServer:": "arrow.up.doc", "uploadItems:": "arrow.up.doc", "gitUploadChanges:": "arrow.up.doc", "editOnServer:": "square.and.pencil", "copyPath:": "doc.on.clipboard", "copyRelativePath:": "doc.on.clipboard",
 		// Git
 		"showGitChanges:": "checklist", "addToGit:": "plus.circle", "gitFetch:": fetch, "fetch:": fetch, "gitPull:": "arrow.down.to.line",
-		"gitPush:": "arrow.up.to.line", "gitPushTo:": "arrow.up.forward", "gitShowRemotes:": "network", "gitShowPullRequests:": "arrow.triangle.pull", "gitShowWorktrees:": "square.stack.3d.up",
+		"gitPush:": "arrow.up.to.line", "gitPushTo:": "arrow.up.forward", "gitShowRemotes:": "network", "gitShowPullRequests:": "arrow.triangle.pull", "gitShowActions:": "gearshape.2", "gitShowWorktrees:": "square.stack.3d.up",
 		"gitNewBranch:": "arrow.triangle.branch", "newBranch:": "arrow.triangle.branch",
 		"gitCherryPick:": "arrow.turn.down.right", "gitInteractiveRebase:": "list.number",
 		"gitStash:": "tray.and.arrow.down", "gitShowStashes:": "tray.full",

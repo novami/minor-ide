@@ -316,7 +316,8 @@
 		},
 		"github": {
 			"title": "GitHub and worktrees",
-			"p1": "<b>Git › Pull Requests…</b> lists the open pull requests with their description, changes and checks and switches to their branch. It needs the <code>gh</code> tool signed in with <code>gh auth login</code>. <b>Git › Worktrees…</b> manages more working copies of the repository, each with another branch."
+			"p1": "<b>Git › Pull Requests…</b> lists the open pull requests with their description, changes and checks and switches to their branch. It needs the <code>gh</code> tool signed in with <code>gh auth login</code>. <b>Git › Worktrees…</b> manages more working copies of the repository, each with another branch.",
+			"p2": "<b>Git › GitHub Actions…</b> lists the runs of your workflows, with their jobs and steps. A failed run shows its errors first and then the log, places in files of the project open in the editor. <b>Run Again…</b> and <b>Cancel Run…</b> ask first, because a workflow may deploy. After a push from MinorIDE the status bar tells how the runs of that commit go, a click opens them."
 		}
 	},
 	"servers": {

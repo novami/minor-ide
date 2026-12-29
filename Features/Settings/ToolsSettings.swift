@@ -62,6 +62,12 @@ final class ToolsModel {
 		return GitTool(path: path, environment: environment)
 	}
 
+	/// The user's `gh`, looked for each time, as it may get installed.
+	func gitHubTool() async -> Result<GitHubTool, GitHubTool.Failure> {
+		guard let git = await gitTool(), let path = await processEnvironment().0.which("gh") else { return .failure(.notInstalled) }
+		return .success(GitHubTool(path: path, git: git))
+	}
+
 	/// The login shell environment and the environment for started tools (the app's own with
 	/// the shell's values on top).
 	func processEnvironment() async -> (LoginEnvironment, [String: String]) {

@@ -17,6 +17,8 @@ final class StatusBar: NSView {
 	private let restricted = StatusBar.button()
 	/// Language server progress, start, crash or a missing install (hidden while it runs idle).
 	private let languageServer = NSButton()
+	/// The runs of GitHub Actions that the last push started, hidden without any.
+	private let runs = StatusBar.button()
 	/// Shows or hides the bottom panel (project windows only).
 	private let bottomPanel = NSButton()
 	private let path = PathBar()
@@ -74,6 +76,10 @@ final class StatusBar: NSView {
 		languageServer.action = #selector(languageServerClicked(_:))
 		languageServer.isHidden = true
 
+		runs.target = self
+		runs.action = #selector(runsClicked(_:))
+		runs.isHidden = true
+
 		// Takes the free width, so what holds for the file stays at the right edge.
 		let space = NSView()
 		space.setContentHuggingPriority(.init(1), for: .horizontal)
@@ -82,7 +88,7 @@ final class StatusBar: NSView {
 		let format = NSStackView(views: [indentation, lineEnding, encoding])
 		format.spacing = 10
 		format.setHuggingPriority(.required, for: .horizontal)
-		let row = NSStackView(views: [bottomPanel, restricted, pathDivider, path, space, languageServer, readOnly,
+		let row = NSStackView(views: [bottomPanel, restricted, pathDivider, path, space, languageServer, runs, readOnly,
 		                              problems, problemsDivider, position, Self.divider(), language, Self.divider(), format])
 		row.distribution = .fill
 		row.spacing = 12
@@ -113,7 +119,7 @@ final class StatusBar: NSView {
 	/// What the bar shows, for snapshot runs.
 	var summary: String {
 		[restricted.isHidden ? "" : restricted.title, path.summary, position.title,
-		 languageServer.isHidden ? "" : languageServer.title, readOnly.isHidden ? "" : readOnly.stringValue, language.itemTitle(at: 0),
+		 languageServer.isHidden ? "" : languageServer.title, runs.isHidden ? "" : runs.title, readOnly.isHidden ? "" : readOnly.stringValue, language.itemTitle(at: 0),
 		 lineEnding.titleOfSelectedItem ?? lineEnding.itemTitle(at: 0), indentation.itemTitle(at: 0), encoding.itemTitle(at: 0)]
 			.filter { !$0.isEmpty }.joined(separator: " | ")
 	}
@@ -350,6 +356,22 @@ final class StatusBar: NSView {
 			owner.project?.languageServersPanel.show(services)
 			owner.showLanguageServers()
 		}
+	}
+
+	func updateRuns() {
+		guard let watch = owner?.project?.runWatch, let state = watch.state else { return runs.isHidden = true }
+		runs.isHidden = false
+		runs.title = Strings.actions.title + ": " + ActionsWindow.name(state)
+		runs.image = ActionsWindow.icon(state)
+		runs.contentTintColor = state.isFinished ? ActionsWindow.color(state) : .secondaryLabelColor
+		runs.toolTip = watch.names.joined(separator: "\n")
+	}
+
+	@objc private func runsClicked(_ sender: Any?) {
+		guard let owner, let watch = owner.project?.runWatch else { return }
+		let commit = watch.commit
+		watch.seen()
+		owner.withGitPanel { $0.showActions(commit: commit) }
 	}
 
 	@objc private func trustProject(_ sender: Any?) { owner?.toggleProjectTrust(sender) }

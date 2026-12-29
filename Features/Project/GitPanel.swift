@@ -75,6 +75,7 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 	var conflictWindows: [ConflictWindow] = []
 	var stashWindow: StashWindow?
 	var pullRequestsWindow: PullRequestsWindow?
+	var actionsWindow: ActionsWindow?
 	var worktreesWindow: WorktreesWindow?
 	var remotesWindow: RemotesWindow?
 	var cherryPickWindow: CherryPickWindow?
@@ -239,6 +240,7 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 	/// Stops a running command when the project closes.
 	func stop() {
 		running?.token.cancel()
+		actionsWindow?.window.close()
 		previewWindow?.close()
 		closePreview(note: "")
 	}

@@ -36,7 +36,7 @@ nonisolated public struct GitHubTool: Sendable {
 		environment = git.environment.merging(["GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1", "NO_COLOR": "1"]) { $1 }
 	}
 
-	private func run(_ arguments: [String], in root: URL, timeout: TimeInterval = 60) -> Result<Data, Failure> {
+	func run(_ arguments: [String], in root: URL, timeout: TimeInterval = 60) -> Result<Data, Failure> {
 		guard let output = ToolProcess.run(path, arguments, environment: environment, directory: root, timeout: timeout, limit: 32 << 20) else { return .failure(.message("")) }
 		guard output.status == 0 else {
 			return .failure(.message(String(String(decoding: output.stderr, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines).prefix(1000))))

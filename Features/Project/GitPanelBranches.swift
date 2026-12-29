@@ -55,7 +55,7 @@ extension GitPanel {
 		// Without a remote or a branch Git says what is missing.
 		if state.upstream == nil, let remote = publishRemote, let branch = state.branch { publish = (remote, branch) }
 		let target = publish
-		perform(Strings.git.pushing, reachesRemote: true) { $0.push(publish: target, in: $1, cancel: $2) }
+		perform(Strings.git.pushing, reachesRemote: true) { $0.push(publish: target, in: $1, cancel: $2) } success: { [weak self] _ in self?.watchRuns(of: "HEAD") }
 	}
 
 	/// Git › Push To…: the remote and branch are chosen, the upstream changes only when asked.
@@ -102,7 +102,9 @@ extension GitPanel {
 			let name = GitBranchName.chosen(field.stringValue, suggested: suggested)
 			guard response == .alertFirstButtonReturn, !name.isEmpty, let remote = remotes.titleOfSelectedItem, let self else { return }
 			let setUpstream = upstream.state == .on && name == branch
-			perform(Strings.git.pushing, reachesRemote: true) { $0.push(branch, to: remote, branch: name, setUpstream: setUpstream, in: $1, cancel: $2) }
+			perform(Strings.git.pushing, reachesRemote: true) { $0.push(branch, to: remote, branch: name, setUpstream: setUpstream, in: $1, cancel: $2) } success: { [weak self] _ in
+				self?.watchRuns(of: "refs/heads/" + branch)
+			}
 		}
 	}
 
@@ -367,7 +369,7 @@ extension GitPanel {
 
 	/// Windows that run Git close when the project goes back to Restricted Mode.
 	func closeCommandWindows() {
-		let windows = [stashWindow?.window, remotesWindow?.window, pullRequestsWindow?.window, worktreesWindow?.window, cherryPickWindow?.window, rebaseWindow?.window, previewWindow]
+		let windows = [stashWindow?.window, remotesWindow?.window, pullRequestsWindow?.window, actionsWindow?.window, worktreesWindow?.window, cherryPickWindow?.window, rebaseWindow?.window, previewWindow]
 		for window in windows { window?.close() }
 	}
 
@@ -465,6 +467,24 @@ extension GitPanel {
 		requests.onChange = { [weak self] in self?.refresh() }
 		requests.onClose = { [weak self] in self?.pullRequestsWindow = nil }
 		pullRequestsWindow = requests
+	}
+
+	/// Git › GitHub Actions…, with a run of `commit` selected when given.
+	func showActions(commit: String? = nil) {
+		guard project.isTrusted, isRepository, let root else { return }
+		if let actionsWindow {
+			actionsWindow.select(commit: commit)
+			return actionsWindow.window.makeKeyAndOrderFront(nil)
+		}
+		let actions = ActionsWindow(root: root, project: project)
+		actions.select(commit: commit)
+		actions.onClose = { [weak self] in self?.actionsWindow = nil }
+		actionsWindow = actions
+	}
+
+	/// The status bar follows the runs that a push started.
+	private func watchRuns(of revision: String) {
+		root.map { project.runWatch.follow(revision, in: $0) }
 	}
 
 	/// Git › Worktrees…

@@ -317,7 +317,8 @@
 		},
 		"github": {
 			"title": "GitHub y árboles de trabajo",
-			"p1": "<b>Git › Pull requests…</b> muestra las pull requests abiertas con su descripción, cambios y comprobaciones y cambia a su rama. Necesita la herramienta <code>gh</code> con la sesión iniciada mediante <code>gh auth login</code>. <b>Git › Árboles de trabajo…</b> administra más copias de trabajo del repositorio, cada una con otra rama."
+			"p1": "<b>Git › Pull requests…</b> muestra las pull requests abiertas con su descripción, cambios y comprobaciones y cambia a su rama. Necesita la herramienta <code>gh</code> con la sesión iniciada mediante <code>gh auth login</code>. <b>Git › Árboles de trabajo…</b> administra más copias de trabajo del repositorio, cada una con otra rama.",
+			"p2": "<b>Git › GitHub Actions…</b> muestra las ejecuciones de tus workflows con sus trabajos y pasos. Una ejecución fallida muestra primero los errores y después el registro, los lugares en archivos del proyecto se abren en el editor. <b>Ejecutar de nuevo…</b> y <b>Cancelar ejecución…</b> preguntan antes, porque un workflow puede desplegar. Después de un push desde MinorIDE, la barra de estado indica cómo van las ejecuciones de ese commit y un clic las abre."
 		}
 	},
 	"servers": {

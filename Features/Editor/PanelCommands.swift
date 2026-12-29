@@ -139,6 +139,7 @@ extension DocumentWindow {
 	@objc func gitInteractiveRebase(_ sender: Any?) { withGitPanel { $0.showInteractiveRebase(sender) } }
 	@objc func gitStash(_ sender: Any?) { withGitPanel { $0.stashChanges(sender) } }
 	@objc func gitShowPullRequests(_ sender: Any?) { withGitPanel { $0.showPullRequests() } }
+	@objc func gitShowActions(_ sender: Any?) { withGitPanel { $0.showActions() } }
 	@objc func gitShowWorktrees(_ sender: Any?) { withGitPanel { $0.showWorktrees() } }
 	@objc func gitShowStashes(_ sender: Any?) { withGitPanel { $0.showStashes(sender) } }
 
@@ -175,7 +176,7 @@ extension DocumentWindow {
 		gitBlameWindow = blame
 	}
 
-	private func withGitPanel(_ command: @escaping (GitPanel) -> Void) {
+	func withGitPanel(_ command: @escaping (GitPanel) -> Void) {
 		guard let git = project?.git else { return }
 		showGitChanges(nil)
 		git.whenRead { [weak git] in git.map(command) }

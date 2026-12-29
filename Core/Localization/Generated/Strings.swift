@@ -65,6 +65,40 @@ nonisolated extension L10n {
 			"thanksProjects": "To the open source projects MinorIDE is built with: Swift, Go and SQLite.",
 			"thanksTesters": "To everyone who tests MinorIDE: please report bugs and ideas as "
 		},
+		"actions": {
+			"allJobs": "All Jobs",
+			"attempt": "attempt {number}",
+			"cancelDetail": "Jobs that already run stop, a deployment may stay half done.",
+			"cancelQuestion": "Cancel the run of {workflow}?",
+			"cancelRun": "Cancel Run",
+			"cancelled": "cancelled",
+			"errors": "Errors in {job}",
+			"failed": "GitHub Actions could not be read.",
+			"failedJobs": "Failed Jobs",
+			"failedState": "failed",
+			"jobs": "Jobs",
+			"loading": "Loading runs…",
+			"loadingLog": "Loading the log…",
+			"log": "Log of {job}",
+			"moreJobs": "Other failed jobs, shown in the browser: {count}",
+			"noJobs": "The run has no jobs. The workflow file may be invalid, the page of the run in the browser says why.",
+			"noLog": "GitHub no longer has the log.",
+			"none": "There are no runs of GitHub Actions.",
+			"notInstalled": "GitHub Actions are read by the gh tool. Install it with brew install gh and sign in with gh auth login.",
+			"omitted": "Lines left out at the start: {count}",
+			"onlyBranch": "Only the current branch",
+			"onlyBranchNamed": "Only branch {branch}",
+			"passed": "passed",
+			"run": "Workflow run",
+			"runAgain": "Run Again",
+			"runAgainDetail": "GitHub runs the same commit with the same workflow. A workflow that deploys will deploy it again.",
+			"runAgainQuestion": "Run {workflow} again?",
+			"running": "running",
+			"showInLog": "Show in the log",
+			"skipped": "skipped",
+			"title": "GitHub Actions",
+			"waiting": "waiting"
+		},
 		"app": {
 			"notTextFile": "“{name}” is not a text file.",
 			"notTextFileInfo": "MinorIDE edits text files only. You can view its bytes or preview it in the Finder with Quick Look.",
@@ -1686,7 +1720,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Node scripts and Vitest tests can be debugged: Run › Debug File, Debug Tests and Debug Test at Cursor.\nDebugging in Node works with packages installed in a container too, and Run File starts scripts in JavaScript and TypeScript.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Rename changes it in styles, templates and scripts.\nTables and columns are completed and checked also without a connection, by the SQL migrations of the project, and Database › Show Query Plan tells which tables a statement reads whole.",
+			"notes": "Node scripts and Vitest tests can be debugged, also with packages in a container: Run › Debug File, Debug Tests and Debug Test at Cursor.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Rename changes it in styles, templates and scripts.\nTables and columns are completed and checked also without a connection, by the SQL migrations of the project, and Database › Show Query Plan tells which tables a statement reads whole.\nGit › GitHub Actions shows the runs of your workflows, the errors of failed ones with links into your files, and the status bar follows them after a push.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -1878,6 +1912,40 @@ nonisolated public enum Strings {
 		public static var thanksDevelopers: String { L10n.string("about.thanksDevelopers") }
 		public static var thanksProjects: String { L10n.string("about.thanksProjects") }
 		public static var thanksTesters: String { L10n.string("about.thanksTesters") }
+	}
+	nonisolated public enum actions {
+		public static var allJobs: String { L10n.string("actions.allJobs") }
+		public static func attempt(number: some CustomStringConvertible) -> String { L10n.string("actions.attempt", ["number": .text(String(describing: number))]) }
+		public static var cancelDetail: String { L10n.string("actions.cancelDetail") }
+		public static func cancelQuestion(workflow: some CustomStringConvertible) -> String { L10n.string("actions.cancelQuestion", ["workflow": .text(String(describing: workflow))]) }
+		public static var cancelRun: String { L10n.string("actions.cancelRun") }
+		public static var cancelled: String { L10n.string("actions.cancelled") }
+		public static func errors(job: some CustomStringConvertible) -> String { L10n.string("actions.errors", ["job": .text(String(describing: job))]) }
+		public static var failed: String { L10n.string("actions.failed") }
+		public static var failedJobs: String { L10n.string("actions.failedJobs") }
+		public static var failedState: String { L10n.string("actions.failedState") }
+		public static var jobs: String { L10n.string("actions.jobs") }
+		public static var loading: String { L10n.string("actions.loading") }
+		public static var loadingLog: String { L10n.string("actions.loadingLog") }
+		public static func log(job: some CustomStringConvertible) -> String { L10n.string("actions.log", ["job": .text(String(describing: job))]) }
+		public static func moreJobs(count: some CustomStringConvertible) -> String { L10n.string("actions.moreJobs", ["count": .text(String(describing: count))]) }
+		public static var noJobs: String { L10n.string("actions.noJobs") }
+		public static var noLog: String { L10n.string("actions.noLog") }
+		public static var none: String { L10n.string("actions.none") }
+		public static var notInstalled: String { L10n.string("actions.notInstalled") }
+		public static func omitted(count: some CustomStringConvertible) -> String { L10n.string("actions.omitted", ["count": .text(String(describing: count))]) }
+		public static var onlyBranch: String { L10n.string("actions.onlyBranch") }
+		public static func onlyBranchNamed(branch: some CustomStringConvertible) -> String { L10n.string("actions.onlyBranchNamed", ["branch": .text(String(describing: branch))]) }
+		public static var passed: String { L10n.string("actions.passed") }
+		public static var run: String { L10n.string("actions.run") }
+		public static var runAgain: String { L10n.string("actions.runAgain") }
+		public static var runAgainDetail: String { L10n.string("actions.runAgainDetail") }
+		public static func runAgainQuestion(workflow: some CustomStringConvertible) -> String { L10n.string("actions.runAgainQuestion", ["workflow": .text(String(describing: workflow))]) }
+		public static var running: String { L10n.string("actions.running") }
+		public static var showInLog: String { L10n.string("actions.showInLog") }
+		public static var skipped: String { L10n.string("actions.skipped") }
+		public static var title: String { L10n.string("actions.title") }
+		public static var waiting: String { L10n.string("actions.waiting") }
 	}
 	nonisolated public enum app {
 		public static func notTextFile(name: some CustomStringConvertible) -> String { L10n.string("app.notTextFile", ["name": .text(String(describing: name))]) }
