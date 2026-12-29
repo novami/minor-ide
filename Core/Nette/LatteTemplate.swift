@@ -1,3 +1,5 @@
+import Foundation
+
 /// The tags and `n:` attributes of a Latte 3 template, without parsing the PHP inside them
 /// or the HTML around them.
 nonisolated struct LatteTemplate {
@@ -181,12 +183,12 @@ nonisolated struct LatteTemplate {
 		return quoted ? end + 1 : end
 	}
 
-	private static func opensTag(_ source: [UInt8], at i: Int) -> Bool {
+	static func opensTag(_ source: [UInt8], at i: Int) -> Bool {
 		i + 1 < source.count && !isSpace(source[i + 1]) && !"'\"{}".utf8.contains(source[i + 1])
 	}
 
 	/// The tag opened at `start`, nil when it is not closed.
-	private static func tag(_ source: [UInt8], at start: Int) -> Tag? {
+	static func tag(_ source: [UInt8], at start: Int) -> Tag? {
 		var i = start + 1
 		let closing = source[i] == UInt8(ascii: "/")
 		if closing { i += 1 }
@@ -240,8 +242,11 @@ nonisolated struct LatteTemplate {
 
 	static func find(_ needle: String, in source: [UInt8], from start: Int) -> Int? {
 		let bytes = Array(needle.utf8)
-		guard start <= source.count - bytes.count else { return nil }
-		return (start...(source.count - bytes.count)).first { source[$0..<$0 + bytes.count].elementsEqual(bytes) }
+		guard !bytes.isEmpty, start <= source.count - bytes.count else { return nil }
+		return source.withUnsafeBytes { text in
+			guard let base = text.baseAddress, let found = memmem(base + start, text.count - start, bytes, bytes.count) else { return nil }
+			return UnsafeRawPointer(found) - base
+		}
 	}
 
 	private static func lineEnd(_ source: [UInt8], from start: Int) -> Int {

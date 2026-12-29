@@ -267,6 +267,10 @@
 			"li3": "<b>Změnit signaturu…</b> upraví parametry funkce nebo metody i její volání. <b>Přesunout třídu…</b> přesune třídu do jiného jmenného prostoru, i se souborem a importy. Oba příkazy změny nejdřív ukážou.",
 			"li4": "<b>Bezpečně smazat…</b> před smazáním deklarace vyhledá místa, která ji používají. Názvy složené až za běhu programu najít nejde."
 		},
+		"classes": {
+			"title": "Třídy CSS",
+			"p1": "V Latte, Vue, HTML, PHP a skriptech MinorIDE doplňuje třídy ze stylů projektu, také v <code>n:class</code>, <code>:class</code> a <code>classList.add()</code>. ⌘+klik vede na pravidlo, z pravidla na místa, která třídu používají. <b>Navigace › Najít použití</b> vypíše pravidla i použití společně, i se složenými názvy jako <code>btn-&#123;$type&#125;</code>. Styly komponenty Vue označené <code>scoped</code> platí jen v ní. Třídy z balíčků v <code>node_modules</code> nezná."
+		},
 		"hierarchy": {
 			"title": "Hierarchie volání a typů",
 			"p1": "Umístěte kurzor do funkce nebo metody PHP či Go a zvolte <b>Navigace › Hierarchie volání</b> (⌃⌥H). Sekce <b>Hierarchie</b> ve spodním panelu ukáže <b>Kdo volá</b> a <b>Co volá</b>. Rozbalením řádku jdete o úroveň hlouběji, dvojklikem místo otevřete. Volání označené <i>nejisté</i> má stejný název, ale jeho typ není známý.",

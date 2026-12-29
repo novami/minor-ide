@@ -23,12 +23,20 @@ extension EditorView {
 
 	/// Whether names of a database, keys of an array or templates may go to the string at the place.
 	func isInNamedString(_ offset: Int) -> Bool {
+		if isInClassName(offset) { return true }
 		guard let highlighter, let name = language?.name, [SyntaxLanguage.php.name, SyntaxLanguage.go.name, SyntaxLanguage.latte.name].contains(name) else { return false }
 		let line = rope.line(containing: offset), start = rope.offset(ofLine: line)
 		let before = rope.bytes(in: start..<offset)
 		if name == SyntaxLanguage.latte.name { return LatteBlocks.isInFileName(before) }
 		if name == SyntaxLanguage.go.name { return GoLexer.isInSQL(before[...], from: highlighter.state(atLine: line, in: rope)) }
 		return PHPLexer.isInSQL(before[...], from: highlighter.state(atLine: line, in: rope)) || PHPStringContext.isPossible(at: offset, before: before[...])
+	}
+
+	/// Whether the name of a CSS class is written before the offset.
+	func isInClassName(_ offset: Int) -> Bool {
+		guard let kind = language.flatMap(ClassNames.Kind.init(language:)) else { return false }
+		let before = rope.bytes(in: max(0, offset - 4096)..<offset)
+		return ClassNames.written(at: before.count, in: before, kind: kind) != nil
 	}
 
 	/// Kind of the token holding the byte before `offset`.

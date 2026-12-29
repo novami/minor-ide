@@ -267,6 +267,10 @@
 			"li3": "<b>Cambiar firma…</b> edita los parámetros de una función o un método y sus llamadas. <b>Mover clase…</b> mueve una clase a otro espacio de nombres, con su archivo y sus importaciones. Ambos muestran antes los cambios.",
 			"li4": "<b>Eliminar de forma segura…</b> busca los lugares que usan una declaración antes de eliminarla. Los nombres que se forman durante la ejecución no se pueden encontrar."
 		},
+		"classes": {
+			"title": "Clases CSS",
+			"p1": "En Latte, Vue, HTML, PHP y scripts, MinorIDE completa las clases de los estilos del proyecto, también en <code>n:class</code>, <code>:class</code> y <code>classList.add()</code>. ⌘-clic lleva a la regla, y desde una regla a los lugares que usan la clase. <b>Navegar › Buscar usos</b> muestra juntas las reglas y los usos, también con nombres compuestos como <code>btn-&#123;$type&#125;</code>. Los estilos <code>scoped</code> de un componente de Vue solo valen en él. No se conocen las clases de los paquetes en <code>node_modules</code>."
+		},
 		"hierarchy": {
 			"title": "Jerarquía de llamadas y de tipos",
 			"p1": "Coloca el cursor en una función o un método de PHP o Go y elige <b>Navegar › Jerarquía de llamadas</b> (⌃⌥H). La sección <b>Jerarquía</b> del panel inferior muestra <b>Quién llama</b> y <b>A quién llama</b>. Expande una fila para bajar un nivel, haz doble clic para abrir el lugar. Una llamada marcada como <i>incierto</i> tiene el mismo nombre, pero su tipo no se conoce.",

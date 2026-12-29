@@ -1566,7 +1566,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Aplikacja uruchomiła się ponownie, ale wersja {version} nie została zainstalowana.",
-		"notes": "Skrypty Node i testy Vitest można debugować: Uruchom › Debuguj plik, Debuguj testy i Debuguj test przy kursorze.\nDebugowanie w Node działa też z pakietami zainstalowanymi w kontenerze i nie otwiera żadnego portu.\nUruchom plik uruchamia także skrypty w JavaScripcie i TypeScripcie.\nZatrzymuj na wyjątkach działa też dla JavaScriptu: przy nieudanym teście pokazuje wiersz błędu.\nObserwowane wyrażenia i warunki punktów przerwania znają importowane nazwy, na przykład expect.\nObserwowane wyrażenie, które mogłoby coś zmienić, uruchomisz dwukrotnym kliknięciem.",
+		"notes": "Skrypty Node i testy Vitest można debugować: Uruchom › Debuguj plik, Debuguj testy i Debuguj test przy kursorze.\nDebugowanie w Node działa też z pakietami zainstalowanymi w kontenerze i nie otwiera żadnego portu.\nUruchom plik uruchamia także skrypty w JavaScripcie i TypeScripcie.\nZatrzymuj na wyjątkach działa też dla JavaScriptu: przy nieudanym teście pokazuje wiersz błędu.\nObserwowane wyrażenia i warunki punktów przerwania znają importowane nazwy, na przykład expect.\nKlasy CSS są uzupełniane w szablonach, komponentach i skryptach, ⌘-klik otwiera ich regułę, a polecenie Znajdź użycia działa także dla nich.",
 		"postponed": "Aktualizacja zostanie zainstalowana, gdy tylko aplikacja będzie mogła się uruchomić ponownie.",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"releasePage": "Otwórz stronę wydania",
