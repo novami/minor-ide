@@ -1719,7 +1719,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "Version {version} was not installed, the previous one still runs.",
-		"notes": "Node scripts and Vitest tests can be debugged, also with packages in a container: Run › Debug File, Debug Tests and Debug Test at Cursor.\nStop on Exceptions works for JavaScript too, and watched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Rename changes it in styles, templates and scripts.\nTables and columns are completed and checked also without a connection, by the SQL migrations of the project, and Database › Show Query Plan tells which tables a statement reads whole.\nGit › GitHub Actions shows the runs of your workflows, the errors of failed ones with links into your files, and the status bar follows them after a push.\nThe app no longer restarts by itself for an update: it is installed when you quit, or at once with the button in the toolbar.",
+		"notes": "The app no longer restarts by itself for an update: it is installed when you quit, or at once with the button in the toolbar.\nRestart and Update opens your windows again and asks first when it would end a program in the terminal, debugging or a SQL query.\nWhen you put an update off for more than a week, a bar over the editor reminds you, once a day at most.",
 		"offer": "MinorIDE {version} is ready",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"ready": "Version {version} is ready. It will be installed when you quit the app.",

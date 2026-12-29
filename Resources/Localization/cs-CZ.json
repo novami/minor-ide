@@ -1638,7 +1638,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Verze {version} se nenainstalovala, dál běží předchozí.",
-		"notes": "Skripty Node a testy Vitest jdou ladit, i s balíčky v kontejneru: Spustit › Ladit soubor, Ladit testy a Ladit test u kurzoru.\nZastavit na výjimkách platí i pro JavaScript a sledované výrazy a podmínky breakpointů znají importovaná jména, například expect.\nDoplňuje se HTML, CSS i třídy z vašich stylů, ⌘+klik na třídu otevře její pravidlo a Přejmenovat ji změní ve stylech, šablonách i skriptech.\nTabulky a sloupce se doplňují a kontrolují i bez připojení k databázi, podle SQL migrací projektu, a Databáze › Zobrazit plán dotazu ukáže, které tabulky příkaz čte celé.\nGit › GitHub Actions ukáže běhy vašich workflow a u neúspěšných chyby s odkazy do vašich souborů, po pushi je sleduje i stavový řádek.\nAplikace se kvůli aktualizaci už sama nerestartuje: nainstaluje se při ukončení, nebo hned tlačítkem v horní liště.",
+		"notes": "Aplikace se kvůli aktualizaci už sama nerestartuje: nainstaluje se při ukončení, nebo hned tlačítkem v horní liště.\nTlačítko Restartovat a aktualizovat po restartu otevře vaše okna a předem se zeptá, když by ukončilo program v terminálu, ladění nebo SQL dotaz.\nKdyž aktualizaci odkládáte déle než týden, připomene ji pruh nad editorem, nejvýš jednou denně.",
 		"offer": "MinorIDE {version} je připravená",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"ready": "Verze {version} je připravená. Nainstaluje se při ukončení aplikace.",
