@@ -15,8 +15,8 @@ extension AppDelegate {
 	static func restartQuestion(_ work: [String]) -> NSAlert {
 		let alert = NSAlert()
 		alert.messageText = Strings.updates.restartQuestion
-		alert.informativeText = Strings.updates.restartEnds + "\n" + work.prefix(8).map { "• " + $0 }.joined(separator: "\n")
-			+ (work.count > 8 ? "\n…" : "")
+		let names = work.prefix(8).joined(separator: ", ") + (work.count > 8 ? "…" : "")
+		alert.setWideText(Strings.updates.restartEnds(work: names))
 		alert.addButton(withTitle: Strings.settings.restartNow)
 		alert.addButton(withTitle: Strings.common.cancel)
 		return alert

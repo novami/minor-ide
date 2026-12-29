@@ -1346,7 +1346,7 @@ extension AppDelegate {
 			print("closed, reminder:", !shell.updateBanner.isHidden, "button:", shell.updateButton.window != nil)
 		}
 		print("running:", runningWork)
-		let alert = Self.restartQuestion(["npm run dev", Strings.updates.debugging])
+		let alert = Self.restartQuestion(["npm run dev", "htop", "go test ./...", Strings.updates.debugging, Strings.updates.databaseQuery])
 		alert.layout()
 		save(alert.window, "-restart.png")
 	}

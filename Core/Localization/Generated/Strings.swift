@@ -1711,8 +1711,8 @@ nonisolated extension L10n {
 			"checkFailed": "The last check failed.",
 			"checkNow": "Check and update now",
 			"currentVersion": "Current version",
-			"databaseQuery": "A running SQL query",
-			"debugging": "Debugging",
+			"databaseQuery": "a SQL query",
+			"debugging": "debugging",
 			"downloading": "Downloading the update…",
 			"failedText": "Version {version} could not be installed. {reason}",
 			"failedTitle": "The update failed",
@@ -1732,7 +1732,7 @@ nonisolated extension L10n {
 			"reminder": "MinorIDE {version} is waiting to be installed. You have been putting the update off for {days} days.",
 			"removeQuarantine": "Remove quarantine and restart",
 			"restartAndUpdate": "Restart and Update",
-			"restartEnds": "The restart will end:",
+			"restartEnds": "The restart will end what is running now: {work}",
 			"restartNeeded": "The update is installed. Quit the app to finish, it will reopen by itself.",
 			"restartQuestion": "Restart MinorIDE to update it?",
 			"title": "Updates",
@@ -3536,7 +3536,7 @@ nonisolated public enum Strings {
 		public static func reminder(version: some CustomStringConvertible, days: some CustomStringConvertible) -> String { L10n.string("updates.reminder", ["version": .text(String(describing: version)), "days": .text(String(describing: days))]) }
 		public static var removeQuarantine: String { L10n.string("updates.removeQuarantine") }
 		public static var restartAndUpdate: String { L10n.string("updates.restartAndUpdate") }
-		public static var restartEnds: String { L10n.string("updates.restartEnds") }
+		public static func restartEnds(work: some CustomStringConvertible) -> String { L10n.string("updates.restartEnds", ["work": .text(String(describing: work))]) }
 		public static var restartNeeded: String { L10n.string("updates.restartNeeded") }
 		public static var restartQuestion: String { L10n.string("updates.restartQuestion") }
 		public static var title: String { L10n.string("updates.title") }
