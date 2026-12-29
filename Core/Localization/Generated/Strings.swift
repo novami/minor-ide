@@ -900,19 +900,23 @@ nonisolated extension L10n {
 		"menu": {
 			"aboutMinoride": "About MinorIDE",
 			"back": "Back",
+			"breakpoints": "Breakpoints",
 			"bringAllToFront": "Bring All to Front",
 			"changeSignature": "Change Signature…",
+			"checkProject": "Check Project",
 			"clearMenu": "Clear Menu",
 			"close": "Close",
 			"closeEditorSplit": "Close Editor Split",
 			"code": "Code",
 			"codeFolding": "Code Folding",
 			"commentSelection": "Comment Selection",
+			"commits": "Rewrite Commits",
 			"customizeToolbar": "Customize Toolbar",
 			"duplicateLine": "Duplicate Line",
 			"edit": "Edit",
 			"enterFullScreen": "Enter Full Screen",
 			"extendSelection": "Extend Selection",
+			"extract": "Extract",
 			"extractConstant": "Extract Constant…",
 			"extractMethod": "Extract Method…",
 			"extractParameter": "Extract Parameter…",
@@ -928,16 +932,19 @@ nonisolated extension L10n {
 			"fourSpaces": "4 Spaces",
 			"goToCounterpart": "Go to Template or Presenter",
 			"goToLine": "Go to Line",
+			"goToRelated": "Go to Related",
 			"goToTest": "Go to Test or Tested Code",
 			"help": "Help",
 			"hideMinoride": "Hide MinorIDE",
 			"hideOthers": "Hide Others",
+			"historyAndComparison": "History and Comparison",
 			"inline": "Inline Variable or Method",
 			"installServer": "Install {name}…",
 			"jumpToDefinition": "Jump to Definition",
 			"jumpToImplementation": "Jump to Implementation",
 			"jumpToSelection": "Jump to Selection",
 			"jumpToTypeDefinition": "Jump to Type Definition",
+			"lines": "Lines",
 			"localHistory": "Local History",
 			"markdownPreview": "Markdown Preview",
 			"minimize": "Minimize",
@@ -964,6 +971,7 @@ nonisolated extension L10n {
 			"refactor": "Refactor",
 			"reopenClosedTab": "Reopen Closed Tab",
 			"reportIssue": "Report an Issue…",
+			"repositoryManagement": "Manage Repository",
 			"safeDelete": "Safe Delete…",
 			"saveAs": "Save As…",
 			"scratchFiles": "Scratch Files",
@@ -990,6 +998,8 @@ nonisolated extension L10n {
 			"shrinkSelection": "Shrink Selection",
 			"splitSideBySide": "Split Editor Side by Side",
 			"splitTopBottom": "Split Editor Top and Bottom",
+			"startDebugging": "Start Debugging",
+			"stepping": "Stepping",
 			"surround": "Surround With",
 			"toggleBookmark": "Toggle Bookmark",
 			"trustProject": "Trust Project…",
@@ -1038,7 +1048,7 @@ nonisolated extension L10n {
 			"bookmarksEmpty": "Lines marked with Toggle Bookmark will appear here.",
 			"bottomPanel": "Bottom Panel",
 			"callHierarchy": "Call Hierarchy",
-			"callHierarchyEmpty": "Put the caret in a PHP or Go function or method and choose Navigate › Call Hierarchy.",
+			"callHierarchyEmpty": "Put the caret in a PHP or Go function or method and choose Navigate › Hierarchy › Call Hierarchy.",
 			"callees": "Callees",
 			"callers": "Callers",
 			"databasesEmpty": "Connections to MySQL, MariaDB, PostgreSQL and SQLite databases will appear here.",
@@ -1047,7 +1057,7 @@ nonisolated extension L10n {
 			"hideSidebar": "Hide Sidebar",
 			"hierarchy": "Type Hierarchy",
 			"hierarchyTab": "Hierarchy",
-			"hierarchyEmpty": "Put the caret in a PHP or Go type and choose Navigate › Type Hierarchy.",
+			"hierarchyEmpty": "Put the caret in a PHP or Go type and choose Navigate › Hierarchy › Type Hierarchy.",
 			"languageServers": "Language Servers",
 			"languageServersEmpty": "The state and log of language servers will appear here.",
 			"noBookmarks": "No Bookmarks",
@@ -1085,7 +1095,7 @@ nonisolated extension L10n {
 			"usages": "Usages",
 			"usagesEmpty": "Usages of a symbol found with Navigate › Find Usages will appear here.",
 			"xdebug": "Xdebug",
-			"xdebugEmpty": "Choose Run › Check Xdebug Setup… to see how Xdebug is set up for this project."
+			"xdebugEmpty": "Choose Run › Start Debugging › Check Xdebug Setup… to see how Xdebug is set up for this project."
 		},
 		"phpSyntax": {
 			"ambiguousService": "Several services have the type “{name}”: {services}.",
@@ -1729,7 +1739,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "Version {version} was not installed, the previous one still runs.",
-			"notes": "Fetch, Pull, Push, switching branches, merge and other longer Git commands show a window with the progress in percent, which closes by itself.\nCommands of the menu bar have the same icons as elsewhere in the app.\nA click on the branch in the toolbar always opens a menu, and when Git does not answer, it says why.",
+			"notes": "Fetch, Pull, Push, switching branches, merge and other longer Git commands show a window with the progress in percent, which closes by itself.\nMenus of the menu bar are shorter: less frequent commands are in submenus, and all have icons. Shortcuts stay the same.\nA click on the branch in the toolbar always opens a menu, and when Git does not answer, it says why.",
 			"offer": "MinorIDE {version} is ready",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"ready": "Version {version} is ready. It will be installed when you quit the app.",
@@ -2720,19 +2730,23 @@ nonisolated public enum Strings {
 	nonisolated public enum menu {
 		public static var aboutMinoride: String { L10n.string("menu.aboutMinoride") }
 		public static var back: String { L10n.string("menu.back") }
+		public static var breakpoints: String { L10n.string("menu.breakpoints") }
 		public static var bringAllToFront: String { L10n.string("menu.bringAllToFront") }
 		public static var changeSignature: String { L10n.string("menu.changeSignature") }
+		public static var checkProject: String { L10n.string("menu.checkProject") }
 		public static var clearMenu: String { L10n.string("menu.clearMenu") }
 		public static var close: String { L10n.string("menu.close") }
 		public static var closeEditorSplit: String { L10n.string("menu.closeEditorSplit") }
 		public static var code: String { L10n.string("menu.code") }
 		public static var codeFolding: String { L10n.string("menu.codeFolding") }
 		public static var commentSelection: String { L10n.string("menu.commentSelection") }
+		public static var commits: String { L10n.string("menu.commits") }
 		public static var customizeToolbar: String { L10n.string("menu.customizeToolbar") }
 		public static var duplicateLine: String { L10n.string("menu.duplicateLine") }
 		public static var edit: String { L10n.string("menu.edit") }
 		public static var enterFullScreen: String { L10n.string("menu.enterFullScreen") }
 		public static var extendSelection: String { L10n.string("menu.extendSelection") }
+		public static var extract: String { L10n.string("menu.extract") }
 		public static var extractConstant: String { L10n.string("menu.extractConstant") }
 		public static var extractMethod: String { L10n.string("menu.extractMethod") }
 		public static var extractParameter: String { L10n.string("menu.extractParameter") }
@@ -2748,16 +2762,19 @@ nonisolated public enum Strings {
 		public static var fourSpaces: String { L10n.string("menu.fourSpaces") }
 		public static var goToCounterpart: String { L10n.string("menu.goToCounterpart") }
 		public static var goToLine: String { L10n.string("menu.goToLine") }
+		public static var goToRelated: String { L10n.string("menu.goToRelated") }
 		public static var goToTest: String { L10n.string("menu.goToTest") }
 		public static var help: String { L10n.string("menu.help") }
 		public static var hideMinoride: String { L10n.string("menu.hideMinoride") }
 		public static var hideOthers: String { L10n.string("menu.hideOthers") }
+		public static var historyAndComparison: String { L10n.string("menu.historyAndComparison") }
 		public static var inline: String { L10n.string("menu.inline") }
 		public static func installServer(name: some CustomStringConvertible) -> String { L10n.string("menu.installServer", ["name": .text(String(describing: name))]) }
 		public static var jumpToDefinition: String { L10n.string("menu.jumpToDefinition") }
 		public static var jumpToImplementation: String { L10n.string("menu.jumpToImplementation") }
 		public static var jumpToSelection: String { L10n.string("menu.jumpToSelection") }
 		public static var jumpToTypeDefinition: String { L10n.string("menu.jumpToTypeDefinition") }
+		public static var lines: String { L10n.string("menu.lines") }
 		public static var localHistory: String { L10n.string("menu.localHistory") }
 		public static var markdownPreview: String { L10n.string("menu.markdownPreview") }
 		public static var minimize: String { L10n.string("menu.minimize") }
@@ -2784,6 +2801,7 @@ nonisolated public enum Strings {
 		public static var refactor: String { L10n.string("menu.refactor") }
 		public static var reopenClosedTab: String { L10n.string("menu.reopenClosedTab") }
 		public static var reportIssue: String { L10n.string("menu.reportIssue") }
+		public static var repositoryManagement: String { L10n.string("menu.repositoryManagement") }
 		public static var safeDelete: String { L10n.string("menu.safeDelete") }
 		public static var saveAs: String { L10n.string("menu.saveAs") }
 		public static var scratchFiles: String { L10n.string("menu.scratchFiles") }
@@ -2810,6 +2828,8 @@ nonisolated public enum Strings {
 		public static var shrinkSelection: String { L10n.string("menu.shrinkSelection") }
 		public static var splitSideBySide: String { L10n.string("menu.splitSideBySide") }
 		public static var splitTopBottom: String { L10n.string("menu.splitTopBottom") }
+		public static var startDebugging: String { L10n.string("menu.startDebugging") }
+		public static var stepping: String { L10n.string("menu.stepping") }
 		public static var surround: String { L10n.string("menu.surround") }
 		public static var toggleBookmark: String { L10n.string("menu.toggleBookmark") }
 		public static var trustProject: String { L10n.string("menu.trustProject") }

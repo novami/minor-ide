@@ -15,18 +15,18 @@
 <p>V důvěryhodném repozitáři otevře <b>Git › Zobrazit změny</b> (⌘K) sekci Git ve spodním panelu. Zaškrtněte soubory pro commit. V porovnání vedle nich přidáte nebo vynecháte i jednotlivé změny nebo řádky a jeho pravou stranu můžete upravovat. Nové soubory mají vlastní skupinu, přidáte je i volbou <b>Add to Git</b> v kontextové nabídce stromu projektu.</p>
 <p><b>Pull</b> (⌘T) větev posune vpřed, a když mají nové commity obě strany, zeptá se na merge nebo rebase. <b>Push</b> (⇧⌘K) nikdy nepřepisuje silou. Fetch, nová větev a příkazy jednotlivých větví (přepnout, merge, rebase, přejmenovat, smazat) jsou v nabídce větve v horní liště.</p>
 <h2>Odložení změn (stash)</h2>
-<p><b>Git › Odložit změny…</b> odloží necommitnuté změny, volitelně i s nesledovanými soubory, a vrátí soubory do stavu posledního commitu. <b>Git › Stashe…</b> ukáže, co jste odložili: <b>Použít</b> změny vrátí a stash ponechá, <b>Použít a smazat</b> ho i smaže, <b>Smazat</b> ho jen smaže.</p>
+<p><b>Git › Stashe › Odložit změny…</b> odloží necommitnuté změny, volitelně i s nesledovanými soubory, a vrátí soubory do stavu posledního commitu. <b>Git › Stashe › Stashe…</b> ukáže, co jste odložili: <b>Použít</b> změny vrátí a stash ponechá, <b>Použít a smazat</b> ho i smaže, <b>Smazat</b> ho jen smaže.</p>
 <h2>Rebase</h2>
-<p>Podnabídka větve v nabídce větví přehraje vaši aktuální větev na její konec. <b>Git › Interaktivní rebase…</b> přepíše poslední commity: změníte jejich pořadí, upravíte zprávu, spojíte commit s předchozím nebo ho vynecháte.</p>
+<p>Podnabídka větve v nabídce větví přehraje vaši aktuální větev na její konec. <b>Git › Úpravy commitů › Interaktivní rebase…</b> přepíše poslední commity: změníte jejich pořadí, upravíte zprávu, spojíte commit s předchozím nebo ho vynecháte.</p>
 <p>Když se rebase zastaví na konfliktu, vyřešte ho a v nabídce větve zvolte <b>Pokračovat v rebase</b>. <b>Zrušit rebase</b> vrátí větev do předchozího stavu. Po přepsání commitů, které už jsou na vzdáleném serveru, se push odmítne, MinorIDE na to předem upozorní.</p>
 <h2>Konflikty</h2>
 <p>Klikněte s Controlem na soubor s konfliktem v sekci Git a zvolte <b>Vyřešit konflikt…</b>. Obě strany jsou vedle sebe i s výsledkem, u každého místa převezmete jednu, druhou nebo obě, nebo výsledek upravíte. <b>Vyřešit a přidat</b> soubor dokončí.</p>
 <p>Do té doby nejde nic commitnout. Lišta v sekci Git ukazuje nedokončené sloučení, rebase nebo cherry-pick. Když konflikt řešit nechcete, zvolte v ní <b>Abort Merge…</b> (nebo <b>Zrušit rebase…</b>, <b>Zrušit cherry-pick…</b>), soubory se vrátí do stavu předtím.</p>
 <h2>Historie a blame</h2>
-<p><b>Git › Historie…</b> vypíše commity otevřeného souboru, <b>Blame</b> v tomto okně ukáže soubor podle vybraného z nich. <b>Git › Blame…</b> ukáže, kdo který řádek naposledy změnil. Co na řádku bylo dřív, zjistíte pravým tlačítkem a volbou <b>Blame před tímto commitem</b>, <b>Zpět</b> vás vrátí.</p>
+<p><b>Git › Historie a porovnání › Historie…</b> vypíše commity otevřeného souboru, <b>Blame</b> v tomto okně ukáže soubor podle vybraného z nich. <b>Git › Historie a porovnání › Blame…</b> ukáže, kdo který řádek naposledy změnil. Co na řádku bylo dřív, zjistíte pravým tlačítkem a volbou <b>Blame před tímto commitem</b>, <b>Zpět</b> vás vrátí.</p>
 <h2>GitHub a pracovní kopie</h2>
-<p><b>Git › Pull requesty…</b> vypíše otevřené pull requesty s popisem, změnami a kontrolami a přepne na jejich větev. Potřebuje nástroj <code>gh</code>, přihlášený příkazem <code>gh auth login</code>. <b>Git › Pracovní kopie…</b> spravuje další pracovní kopie repozitáře, každou s jinou větví.</p>
-<p><b>Git › GitHub Actions…</b> vypíše běhy vašich workflow s úlohami a kroky. U neúspěšného běhu jsou nejdřív chyby a pod nimi záznam, místa v souborech projektu se otevřou v editoru. <b>Spustit znovu…</b> a <b>Zrušit běh…</b> se nejdřív zeptají, protože workflow může nasazovat. Po pushi z MinorIDE ukazuje stavový řádek, jak běhy daného commitu pokračují, kliknutí je otevře.</p>
+<p><b>Git › GitHub › Pull requesty…</b> vypíše otevřené pull requesty s popisem, změnami a kontrolami a přepne na jejich větev. Potřebuje nástroj <code>gh</code>, přihlášený příkazem <code>gh auth login</code>. <b>Git › Správa repozitáře › Pracovní kopie…</b> spravuje další pracovní kopie repozitáře, každou s jinou větví.</p>
+<p><b>Git › GitHub › GitHub Actions…</b> vypíše běhy vašich workflow s úlohami a kroky. U neúspěšného běhu jsou nejdřív chyby a pod nimi záznam, místa v souborech projektu se otevřou v editoru. <b>Spustit znovu…</b> a <b>Zrušit běh…</b> se nejdřív zeptají, protože workflow může nasazovat. Po pushi z MinorIDE ukazuje stavový řádek, jak běhy daného commitu pokračují, kliknutí je otevře.</p>
 </main>
 </body>
 </html>

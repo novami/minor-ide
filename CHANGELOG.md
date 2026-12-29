@@ -6,6 +6,7 @@ All notable changes are listed here.
 
 - Fetch, Pull, Push, switching branches, merge, rebase and other longer Git commands show a window with a progress bar in percent, which closes by itself. Clone and the upload of more files show percent too.
 - Every command of the menu bar has an icon, the same as elsewhere in the app.
+- Menus of the menu bar are about half as long: less frequent commands of File, Code, Navigate, Refactor, Run and Git are grouped into submenus. Shortcuts and Find Action stay the same.
 - Fixed: icons of menus were not visible on macOS 27.
 - Fixed: a click on the branch in the toolbar always opens a menu. While Git was busy, failed or did not answer, nothing happened, now the menu says why.
 
