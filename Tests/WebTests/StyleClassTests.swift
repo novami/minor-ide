@@ -114,4 +114,17 @@ final class StyleClassTests: XCTestCase {
 		XCTAssertEqual(index.definitions(of: ClassName(text: "part", range: 0..<0), from: "web/page.html").map(\.path), ["web/node_modules/@org/ui/dist/t.css"])
 		XCTAssertEqual(StyleIndex(files: own) { files[$0] }.classes(from: "web/page.html").map(\.name), ["own"])
 	}
+
+	func testLooksForAPackageOnce() {
+		var reads = 0, styles = PackageStyles(folders: [""]) { path in
+			reads += 1
+			return path == "node_modules/a/x.scss" ? Array(".a { }".utf8) : nil
+		}
+		for number in 0..<5 { styles.add(from: "\(number).vue", Array("@use 'a/x'; @use 'missing/y';".utf8)) }
+		let once = reads
+		styles.add(from: "last.vue", Array("@use 'a/x'; @use 'missing/y';".utf8))
+		XCTAssertEqual(styles.found.map(\.path), ["node_modules/a/x.scss"])
+		XCTAssertEqual(reads, once)
+		XCTAssertLessThan(reads, 15)
+	}
 }

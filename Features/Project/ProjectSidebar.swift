@@ -59,7 +59,7 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 	@objc private func updateColors() {
 		// Also the rows prepared out of sight, which show later without being asked for again.
 		outline.enumerateAvailableRowViews { [self] view, row in
-			guard let cell = view.view(atColumn: 0) as? TreeCell, let node = outline.item(atRow: row) as? FileNode else { return }
+			guard let node = outline.item(atRow: row) as? FileNode, let cell = view.view(atColumn: 0) as? TreeCell else { return }
 			showChanges(of: node, in: cell)
 		}
 	}
@@ -171,6 +171,11 @@ final class ProjectSidebar: FilledScrollView, NSOutlineViewDataSource, NSOutline
 
 	func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
 		(item as? FileNode)?.isDirectory ?? false
+	}
+
+	/// Letters typed in the tree select a file. The system would ask the `textField` of its cell, which there is not.
+	func outlineView(_ outlineView: NSOutlineView, typeSelectStringFor tableColumn: NSTableColumn?, item: Any) -> String? {
+		(item as? FileNode)?.name
 	}
 
 	func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
