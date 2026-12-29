@@ -74,7 +74,7 @@
 		},
 		"localHistory": {
 			"title": "Místní historie",
-			"p1": "Při každém uložení souboru si MinorIDE ponechá jeho kopii (první uložení uchová i verzi, která byla na disku předtím). Verze zobrazíte přes <b>Soubor › Místní historie…</b>, každá je porovnaná s textem v editoru. <b>Obnovit tuto verzi</b> ji vloží do editoru. Vrátíte to přes ⌘Z a na disk se zapíše až uložením. Kopie jsou ve vaší složce Knihovna a číst je můžete jen vy. Soubory nad 5 MB se nekopírují. Podle stáří se nic nemaže, celá historie ale zabere nejvýš 1 GB, pak se mažou nejstarší záznamy. Kolik zabírá teď, uvidíte a velikost změníte v <b>MinorIDE › Nastavení…</b> (⌘,). Nahoře jsou i <b>Změny ve více souborech</b>: přejmenování, přesuny a nahrazení. Uprostřed ukážou strom změněných souborů a pravým tlačítkem vrátíte celou změnu, složku nebo jeden soubor. Pro složku historii otevřete pravým tlačítkem ve stromu projektu, pro celý projekt přes <b>Soubor › Místní historie projektu…</b>."
+			"p1": "Při každém uložení souboru si MinorIDE ponechá jeho kopii (první uložení uchová i verzi, která byla na disku předtím). Verze zobrazíte přes <b>Soubor › Místní historie › Místní historie…</b>, každá je porovnaná s textem v editoru. <b>Obnovit tuto verzi</b> ji vloží do editoru. Vrátíte to přes ⌘Z a na disk se zapíše až uložením. Kopie jsou ve vaší složce Knihovna a číst je můžete jen vy. Soubory nad 5 MB se nekopírují. Podle stáří se nic nemaže, celá historie ale zabere nejvýš 1 GB, pak se mažou nejstarší záznamy. Kolik zabírá teď, uvidíte a velikost změníte v <b>MinorIDE › Nastavení…</b> (⌘,). Nahoře jsou i <b>Změny ve více souborech</b>: přejmenování, přesuny a nahrazení. Uprostřed ukážou strom změněných souborů a pravým tlačítkem vrátíte celou změnu, složku nebo jeden soubor. Pro složku historii otevřete pravým tlačítkem ve stromu projektu, pro celý projekt přes <b>Soubor › Místní historie › Místní historie projektu…</b>."
 		},
 		"binaryAndLargeFiles": {
 			"title": "Binární a velké soubory",
@@ -87,8 +87,8 @@
 			"p2": "<b>Napovídání:</b> při psaní slova nebo po tečce se pod kurzorem otevře seznam návrhů z gopls, který se psaním zužuje. Vybírá se šipkami ↑ ↓, vkládá Returnem nebo Tabem, zavírá Esc. <b>Kód › Zobrazit doplnění</b> (⌃mezerník, také ⌥Esc) ho otevře kdekoli. Když ⌃mezerník přepíná vstupní zdroj (Nastavení systému › Klávesnice › Klávesové zkratky › Vstupní zdroje), použijte ⌥Esc. S více kurzory se položka vloží ke každému. U vybrané položky se ukáže její dokumentace. Vložené volání může mít zástupná místa: Tab skočí na další, ⇧Tab zpět, Esc je opustí. Chybějící import se přidá spolu s položkou, v jednom kroku Zpět.",
 			"p3": "<b>Dokumentace a parametry:</b> když ukazatel chvíli spočine na symbolu, pod ním se ukáže jeho dokumentace z gopls. Ukazatelem do ní můžete najet, posouvat ji a klikat na odkazy, psaní nebo Esc ji zavře. <b>Kód › Zobrazit dokumentaci</b> (⌃J) ji ukáže pro symbol u kurzoru. Po napsání otevírací závorky nebo čárky ve volání se nad kurzorem ukáže hlavička funkce s tučně zvýrazněným parametrem, který právě píšete, a jeho dokumentací. Sleduje kurzor a zavře se, když volání opustíte, nebo Esc. <b>Kód › Zobrazit informace o parametrech</b> (⌘P) ji ukáže u kurzoru.",
 			"p4": "<b>Proklik:</b> se stisknutým ⌘ se symbol pod ukazatelem, který někam vede, podtrhne. ⌘+klik nebo klik kolečkem myši skočí na jeho definici (i do jiného souboru). Klik na samotnou deklaraci ukáže její použití. Když cílů je víc, vyberete ho z nabídky. Menu <b>Navigace</b>: Přejít na definici (⌘B), na implementaci (⌥⌘B), na definici typu (⇧⌘B) pro symbol u kurzoru a <b>Najít použití</b> (⌥F7), které vypíše všechna použití do sekce <b>Použití</b> ve spodním panelu. Výběr řádku ho ukáže v editoru, Return do něj přesune fokus.",
-			"p5": "<b>Problémy:</b> chyby a varování od jazykového serveru se podtrhnou vlnovkou (chyby červeně, varování oranžově, poznámky modře, tipy tečkovaně. Nepoužitý kód je vybledlý), u čísla řádku je tečka (její popisek ukáže zprávu) a značka u pravého okraje editoru (klik na ni tam skočí). Zprávu ukáže i ukazatel podržený na podtrženém slově. <b>Navigace › Další problém</b> (F2) a <b>Předchozí problém</b> (⇧F2) posunou kurzor a ukážou zprávu. <b>Zobrazení › Panely › Problémy</b> otevře sekci <b>Problémy</b> ve spodním panelu s problémy celého projektu po souborech.",
-			"p6": "<b>PHPStan:</b> v důvěryhodném projektu se souborem <code>phpstan.neon</code>, <code>phpstan.neon.dist</code> nebo <code>phpstan.dist.neon</code> se každý uložený PHP soubor analyzuje pomocí <code>vendor/bin/phpstan</code>, jinak programem <code>phpstan</code> z PATH. <b>Kód › Analyzovat projekt PHPStanem</b> analyzuje vše, co uvádí konfigurace. Stejná položka menu běžící analýzu zastaví.",
+			"p5": "<b>Problémy:</b> chyby a varování od jazykového serveru se podtrhnou vlnovkou (chyby červeně, varování oranžově, poznámky modře, tipy tečkovaně. Nepoužitý kód je vybledlý), u čísla řádku je tečka (její popisek ukáže zprávu) a značka u pravého okraje editoru (klik na ni tam skočí). Zprávu ukáže i ukazatel podržený na podtrženém slově. <b>Navigace › Problémy › Další problém</b> (F2) a <b>Předchozí problém</b> (⇧F2) posunou kurzor a ukážou zprávu. <b>Zobrazení › Panely › Problémy</b> otevře sekci <b>Problémy</b> ve spodním panelu s problémy celého projektu po souborech.",
+			"p6": "<b>PHPStan:</b> v důvěryhodném projektu se souborem <code>phpstan.neon</code>, <code>phpstan.neon.dist</code> nebo <code>phpstan.dist.neon</code> se každý uložený PHP soubor analyzuje pomocí <code>vendor/bin/phpstan</code>, jinak programem <code>phpstan</code> z PATH. <b>Kód › Kontrola projektu › Analyzovat projekt PHPStanem</b> analyzuje vše, co uvádí konfigurace. Stejná položka menu běžící analýzu zastaví.",
 			"p7": "<b>Rychlé akce a přejmenování:</b> <b>Refaktorovat › Rychlé akce…</b> (⌥↩) ukáže u kurzoru menu s opravami problémů na tom místě (doporučená nahoře) a s refaktoringy výběru. Šedé položky v popisku řeknou proč. V PHP souboru naimportuje neznámou třídu, odstraní nepoužitý import a uvnitř třídy vygeneruje konstruktor, gettery a settery nebo metody, které vyžadují její rozhraní a abstraktní předci. <b>Refaktorovat › Přejmenovat…</b> (⇧F6) přejmenuje symbol u kurzoru všude: napište nový název a sheet ukáže každý změněný řádek tak, jak bude vypadat. Parametr v PHP se změní i ve stejné metodě předků a potomků. Otevřené soubory se změní v editoru a jde to vrátit. Ostatní se hned uloží a jejich předchozí verze zůstanou v Místní historii.",
 			"p8": "<b>Barvy z gopls:</b> jakmile gopls soubor načte, dostanou názvy barvu podle toho, co jsou: typy, funkce a metody, pole, konstanty. Do té doby a chvíli po psaní na řádku barví jen editor sám.",
 			"p9": "<b>Zpět a vpřed:</b> každý skok (na definici, na použití, přes Otevřít rychle nebo z výsledků hledání) si zapamatuje, odkud vedl. <b>Navigace › Zpět</b> (⌘[, také boční tlačítko myši) vás vrátí, <b>Vpřed</b> (⌘]) zase dopředu, i mezi taby. Místa se posouvají s úpravami textu. <b>Navigace › Nedávné soubory…</b> (⌘E) nabídne naposledy otevřené soubory projektu. Psaním je zúžíte. <b>Navigace › Přejít na symbol…</b> (⌥⌘O) najde třídy, funkce a členy podle názvu, <code>Třída::metoda</code> hledá jen v jedné třídě. <b>Nápověda › Najít akci…</b> (⇧⌘A) spustí kterýkoli příkaz z menu podle názvu."
@@ -96,7 +96,7 @@
 		"typeScript": {
 			"title": "TypeScript, JavaScript a Vue",
 			"p1": "Když v důvěryhodném projektu otevřete soubor TypeScriptu, MinorIDE spustí jeho jazykový server. Ten doplňuje názvy i s importem, hlásí problémy, přechází na definice, hledá použití, přejmenovává a formátuje stejně jako gopls v Go. Soubory JavaScriptu ho mají také, pokud je ve složce nebo nad ní <code>tsconfig.json</code> nebo <code>jsconfig.json</code>. Potřebuje Node.js 22.22.2 nebo novější. Poprvé klikněte ve stavovém řádku na <b>Nainstalovat TypeScript…</b>: npm stáhne server do složky MinorIDE a projekt se nezmění. Použije se TypeScript projektu, když ho má. Od verze 7 má jiný server, místo něj proto běží verze 6.0.3. V souborech <code>.vue</code> pomáhá i server pro Vue: s komponentami, jejich vlastnostmi a událostmi, direktivami a styly, od Vue 3. Formátování v nich mění skript a styly, šablonu nechá být. Servery zaberou od stovek MB po víc než 1 GB paměti, proto se minutu po zavření posledního takového souboru ukončí. Když server běží, přesun souboru nebo složky ve stromu projektu opraví i importy, kterým rozumí jen on, třeba názvy z <code>imports</code> v <code>package.json</code>.",
-			"p2": "Když je v projektu nainstalovaný <code>oxlint</code>, kontroluje uložené soubory. <b>Kód › Analyzovat projekt pomocí oxlint</b> zkontroluje všechny tak, jak to dělá skript v <code>package.json</code>. Testy Vitestu mají u čísla řádku šipku, která spustí jeden test nebo celý <code>describe</code>, a spouští je i <b>Spustit testy</b> a <b>Znovu spustit neúspěšné testy</b>. Když se balíčky instalovaly v kontejneru, běží obojí ve službě Docker Compose, která jejich složku připojuje."
+			"p2": "Když je v projektu nainstalovaný <code>oxlint</code>, kontroluje uložené soubory. <b>Kód › Kontrola projektu › Analyzovat projekt pomocí oxlint</b> zkontroluje všechny tak, jak to dělá skript v <code>package.json</code>. Testy Vitestu mají u čísla řádku šipku, která spustí jeden test nebo celý <code>describe</code>, a spouští je i <b>Spustit testy</b> a <b>Znovu spustit neúspěšné testy</b>. Když se balíčky instalovaly v kontejneru, běží obojí ve službě Docker Compose, která jejich složku připojuje."
 		}
 	},
 	"editing": {
@@ -220,8 +220,8 @@
 		"running": {
 			"title": "Spuštění programu nebo testů",
 			"p1": "Vše na této stránce potřebuje důvěryhodný projekt. <b>Spustit › Spustit soubor</b> (⌃R) spustí otevřený soubor PHP, balíček Go nebo skript Node v kartě terminálu. <b>Spustit testy</b> (⌘U) spustí všechny testy projektu (<code>go test</code>, PHPUnit, Nette Tester), i Go modulů v jeho složkách, <b>Testovat tento soubor</b> (⌃⇧R) testy otevřeného souboru. Neúspěšné testy vypíše sekce <b>Testy</b> ve spodním panelu. <b>Spustit znovu</b> (⌃⌥R) zopakuje poslední spuštění.",
-			"p2": "<b>Spustit › Spustit testy s pokrytím</b> navíc zjistí, které řádky testy provedou. Úzký zelený pruh vedle textu označuje provedený řádek, široký červený řádek, ke kterému se žádný test nedostal. Sekce <b>Testy</b> vypíše soubory od nejméně pokrytých. PHP k tomu potřebuje rozšíření PCOV nebo Xdebug a PHPUnit složky se zdrojovým kódem ve své konfiguraci. Vitest potřebuje balíček <code>@vitest/coverage-v8</code>, a když v projektu chybí, MinorIDE nabídne jeho instalaci. <b>Skrýt pokrytí</b> značky odstraní.",
-			"p3": "Šipka vedle čísla řádku spustí nebo ladí jeden test, <b>Spustit › Spustit test u kurzoru</b> ten u kurzoru. <b>Znovu spustit neúspěšné testy</b> pustí jen ty, které selhaly. <b>Navigace › Přejít na test nebo testovaný kód</b> přejde mezi třídou a jejím testem.",
+			"p2": "<b>Spustit › Testy › Spustit testy s pokrytím</b> navíc zjistí, které řádky testy provedou. Úzký zelený pruh vedle textu označuje provedený řádek, široký červený řádek, ke kterému se žádný test nedostal. Sekce <b>Testy</b> vypíše soubory od nejméně pokrytých. PHP k tomu potřebuje rozšíření PCOV nebo Xdebug a PHPUnit složky se zdrojovým kódem ve své konfiguraci. Vitest potřebuje balíček <code>@vitest/coverage-v8</code>, a když v projektu chybí, MinorIDE nabídne jeho instalaci. <b>Skrýt pokrytí</b> značky odstraní.",
+			"p3": "Šipka vedle čísla řádku spustí nebo ladí jeden test, <b>Spustit › Testy › Spustit test u kurzoru</b> ten u kurzoru. <b>Znovu spustit neúspěšné testy</b> pustí jen ty, které selhaly. <b>Navigace › Přejít na související › Přejít na test nebo testovaný kód</b> přejde mezi třídou a jejím testem.",
 			"p4": "<b>Spustit › Profilovat soubor</b> spustí soubor PHP s Xdebugem, nebo testy a benchmarky balíčku Go, a vypíše funkce podle času. Dvojklik otevře funkci."
 		},
 		"configurations": {
@@ -232,24 +232,24 @@
 		"debuggingGo": {
 			"title": "Ladění Go",
 			"p1": "V důvěryhodném projektu sestaví <b>Spustit › Ladit soubor</b> (⌃D) balíček souboru Go pomocí Delve a spustí ho. <b>Ladit testy</b> (⌃⇧D) udělá totéž s jeho testy. Kliknutím na číslo řádku nebo volbou <b>Přepnout breakpoint</b> (⌘F8) se tam program zastaví. Sekce <b>Ladění</b> v dolním panelu program krokuje a ukazuje rámce, proměnné a výstup. Program nedostává vstup z klávesnice. Delve nainstalujete příkazem <code>go install github.com/go-delve/delve/cmd/dlv@latest</code>, macOS se poprvé může zeptat na povolení.",
-			"p2": "<b>Spustit › Vypsat na breakpointu…</b> místo zastavení vypíše text s hodnotami ve složených závorkách, v Go i v PHP."
+			"p2": "<b>Spustit › Breakpointy › Vypsat na breakpointu…</b> místo zastavení vypíše text s hodnotami ve složených závorkách, v Go i v PHP."
 		},
 		"debuggingPHP": {
 			"title": "Ladění PHP s Xdebugem",
 			"p1": "<b>Spustit › Ladit soubor</b> (⌃D) spustí otevřený soubor PHP s Xdebugem 3 a zastaví na vašich breakpointech. V <code>php.ini</code> stačí mít načtené rozšíření, další nastavení není potřeba.",
 			"p2": "Pro požadavek z prohlížeče zvolte <b>Naslouchat připojením Xdebugu</b> a načtěte stránku znovu. PHP pak potřebuje <code>xdebug.mode=debug</code> a připojuje se na port 9003, nebo na ten, který nastavíte jako <code>xdebug_port</code> v <code>settings.json</code>. <b>Zkontrolovat nastavení Xdebugu…</b> ukáže, co chybí, a nabídne nastavení ke zkopírování.",
 			"p3": "S PHP v kontejneru (<b>Soubor › Toolchainy…</b>) se skript spustí ve vybrané službě a jeho cesty se přiřadí k projektu. Běžící skript nejde pozastavit, zastaví se jen na breakpointu.",
-			"p4": "<b>Spustit › Zastavit na výjimkách</b> zastaví i tam, kde vznikne výjimka nebo chyba, i když ji skript zachytí. V zastaveném skriptu dvakrát klikněte na proměnnou nebo v její kontextové nabídce zvolte <b>Změnit hodnotu…</b> a zadejte výraz v PHP."
+			"p4": "<b>Spustit › Breakpointy › Zastavit na výjimkách</b> zastaví i tam, kde vznikne výjimka nebo chyba, i když ji skript zachytí. V zastaveném skriptu dvakrát klikněte na proměnnou nebo v její kontextové nabídce zvolte <b>Změnit hodnotu…</b> a zadejte výraz v PHP."
 		},
 		"debuggingWeb": {
-			"p1": "<b>Spustit › Ladit v prohlížeči…</b> otevře stránku v prohlížeči s jádrem Chromium (Chrome, Edge, Brave) a zastaví na breakpointech v JavaScriptu, TypeScriptu a Vue. Prohlížeč má pro každý projekt vlastní profil, takže nevidí vaše přihlášení. Safari takové ladění neumožňuje.",
+			"p1": "<b>Spustit › Spustit ladění › Ladit v prohlížeči…</b> otevře stránku v prohlížeči s jádrem Chromium (Chrome, Edge, Brave) a zastaví na breakpointech v JavaScriptu, TypeScriptu a Vue. Prohlížeč má pro každý projekt vlastní profil, takže nevidí vaše přihlášení. Safari takové ladění neumožňuje.",
 			"p2": "Vývojový server si spusťte sami, například Vite. Soubor na disku se pozná podle konce adresy, a u přeloženého kódu podle source mapy, která je v něm nebo leží vedle něj v projektu. Sledovaný výraz, který by mohl něco změnit, spustíte dvojitým kliknutím nebo volbou <b>Přesto vyhodnotit</b> v kontextové nabídce.",
 			"title": "Ladění v prohlížeči"
 		},
 		"debuggingNode": {
 			"p1": "<b>Spustit › Ladit soubor</b> (⌃D) spustí otevřený skript v JavaScriptu nebo TypeScriptu v Node a zastaví na breakpointech. <b>Ladit testy</b> (⌃⇧D) udělá totéž s testy souboru ve Vitestu a <b>Ladit test u kurzoru</b> s jedním testem, i v souborech Vue, které testuje. Test při ladění nemá časový limit. Zastaví se i procesy Node, které program spustí.",
 			"p2": "Balíčky nainstalované v kontejneru použijí Node z jeho služby Compose, která musí běžet. TypeScript spustí <code>tsx</code>, pokud ho projekt má, jinak samotný Node (od verze 22.18). Spojení nevede přes žádný síťový port. Vlákna (<code>worker_threads</code>) se neladí.",
-			"p3": "<b>Spustit › Zastavit na výjimkách</b> platí i tady a v prohlížeči. Program se zastaví u každé výjimky, která prochází kódem projektu, i zachycené a i když vznikla v balíčku. U neúspěšného testu tak uvidíte řádek s <code>expect</code>. Výjimky, které vzniknou až po <code>await</code> mimo kód projektu, nezastaví.",
+			"p3": "<b>Spustit › Breakpointy › Zastavit na výjimkách</b> platí i tady a v prohlížeči. Program se zastaví u každé výjimky, která prochází kódem projektu, i zachycené a i když vznikla v balíčku. U neúspěšného testu tak uvidíte řádek s <code>expect</code>. Výjimky, které vzniknou až po <code>await</code> mimo kód projektu, nezastaví.",
 			"title": "Ladění skriptů a testů v Node"
 		}
 	},
@@ -275,12 +275,12 @@
 		},
 		"hierarchy": {
 			"title": "Hierarchie volání a typů",
-			"p1": "Umístěte kurzor do funkce nebo metody PHP či Go a zvolte <b>Navigace › Hierarchie volání</b> (⌃⌥H). Sekce <b>Hierarchie</b> ve spodním panelu ukáže <b>Kdo volá</b> a <b>Co volá</b>. Rozbalením řádku jdete o úroveň hlouběji, dvojklikem místo otevřete. Volání označené <i>nejisté</i> má stejný název, ale jeho typ není známý.",
-			"p2": "<b>Navigace › Hierarchie typů</b> (⌃H) ukáže ve stejné sekci předky a potomky třídy, rozhraní nebo traitu PHP. U typu v Go ukáže rozhraní, která splňuje, a typy, které splňují jeho. <b>Zobrazení › Panely › Osnova</b> (⌘F12) vypíše deklarace otevřeného souboru: PHP, Go, TypeScript, JavaScript a Vue, testy v testovacím souboru, bloky a snippety šablony Latte a pravidla CSS a SCSS."
+			"p1": "Umístěte kurzor do funkce nebo metody PHP či Go a zvolte <b>Navigace › Hierarchie › Hierarchie volání</b> (⌃⌥H). Sekce <b>Hierarchie</b> ve spodním panelu ukáže <b>Kdo volá</b> a <b>Co volá</b>. Rozbalením řádku jdete o úroveň hlouběji, dvojklikem místo otevřete. Volání označené <i>nejisté</i> má stejný název, ale jeho typ není známý.",
+			"p2": "<b>Navigace › Hierarchie › Hierarchie typů</b> (⌃H) ukáže ve stejné sekci předky a potomky třídy, rozhraní nebo traitu PHP. U typu v Go ukáže rozhraní, která splňuje, a typy, které splňují jeho. <b>Zobrazení › Panely › Osnova</b> (⌘F12) vypíše deklarace otevřeného souboru: PHP, Go, TypeScript, JavaScript a Vue, testy v testovacím souboru, bloky a snippety šablony Latte a pravidla CSS a SCSS."
 		},
 		"checks": {
 			"title": "Kontroly kódu",
-			"p1": "V PHP se hlásí neznámé třídy, funkce, metody a vlastnosti, špatný počet argumentů, proměnné, které nikdo nečte, a nepoužité privátní členy. Dále proměnné bez hodnoty, neznámé konstanty, hodnoty špatného typu a zastaralý kód. Co není jisté, zůstane bez hlášení. V Go hlásí problémy gopls, v projektu s konfigurací i golangci-lint, celý projekt zkontroluje <b>Kód › Analyzovat projekt pomocí golangci-lint</b>. U YAML a JSON se kontroluje zápis, u souborů Compose, GitHub Actions a composer.json i klíče a hodnoty. <b>Spustit › Composer › Zkontrolovat balíčky</b> ukáže, které balíčky v composer.json mají známou bezpečnostní chybu, novější verzi nebo už je nikdo neudržuje."
+			"p1": "V PHP se hlásí neznámé třídy, funkce, metody a vlastnosti, špatný počet argumentů, proměnné, které nikdo nečte, a nepoužité privátní členy. Dále proměnné bez hodnoty, neznámé konstanty, hodnoty špatného typu a zastaralý kód. Co není jisté, zůstane bez hlášení. V Go hlásí problémy gopls, v projektu s konfigurací i golangci-lint, celý projekt zkontroluje <b>Kód › Kontrola projektu › Analyzovat projekt pomocí golangci-lint</b>. U YAML a JSON se kontroluje zápis, u souborů Compose, GitHub Actions a composer.json i klíče a hodnoty. <b>Spustit › Composer › Zkontrolovat balíčky</b> ukáže, které balíčky v composer.json mají známou bezpečnostní chybu, novější verzi nebo už je nikdo neudržuje."
 		},
 		"types": {
 			"title": "Typy a služby v PHP",
@@ -299,11 +299,11 @@
 		},
 		"stash": {
 			"title": "Odložení změn (stash)",
-			"p1": "<b>Git › Odložit změny…</b> odloží necommitnuté změny, volitelně i s nesledovanými soubory, a vrátí soubory do stavu posledního commitu. <b>Git › Stashe…</b> ukáže, co jste odložili: <b>Použít</b> změny vrátí a stash ponechá, <b>Použít a smazat</b> ho i smaže, <b>Smazat</b> ho jen smaže."
+			"p1": "<b>Git › Stashe › Odložit změny…</b> odloží necommitnuté změny, volitelně i s nesledovanými soubory, a vrátí soubory do stavu posledního commitu. <b>Git › Stashe › Stashe…</b> ukáže, co jste odložili: <b>Použít</b> změny vrátí a stash ponechá, <b>Použít a smazat</b> ho i smaže, <b>Smazat</b> ho jen smaže."
 		},
 		"rebase": {
 			"title": "Rebase",
-			"p1": "Podnabídka větve v nabídce větví přehraje vaši aktuální větev na její konec. <b>Git › Interaktivní rebase…</b> přepíše poslední commity: změníte jejich pořadí, upravíte zprávu, spojíte commit s předchozím nebo ho vynecháte.",
+			"p1": "Podnabídka větve v nabídce větví přehraje vaši aktuální větev na její konec. <b>Git › Úpravy commitů › Interaktivní rebase…</b> přepíše poslední commity: změníte jejich pořadí, upravíte zprávu, spojíte commit s předchozím nebo ho vynecháte.",
 			"p2": "Když se rebase zastaví na konfliktu, vyřešte ho a v nabídce větve zvolte <b>Pokračovat v rebase</b>. <b>Zrušit rebase</b> vrátí větev do předchozího stavu. Po přepsání commitů, které už jsou na vzdáleném serveru, se push odmítne, MinorIDE na to předem upozorní."
 		},
 		"conflicts": {
@@ -313,12 +313,12 @@
 		},
 		"blame": {
 			"title": "Historie a blame",
-			"p1": "<b>Git › Historie…</b> vypíše commity otevřeného souboru, <b>Blame</b> v tomto okně ukáže soubor podle vybraného z nich. <b>Git › Blame…</b> ukáže, kdo který řádek naposledy změnil. Co na řádku bylo dřív, zjistíte pravým tlačítkem a volbou <b>Blame před tímto commitem</b>, <b>Zpět</b> vás vrátí."
+			"p1": "<b>Git › Historie a porovnání › Historie…</b> vypíše commity otevřeného souboru, <b>Blame</b> v tomto okně ukáže soubor podle vybraného z nich. <b>Git › Historie a porovnání › Blame…</b> ukáže, kdo který řádek naposledy změnil. Co na řádku bylo dřív, zjistíte pravým tlačítkem a volbou <b>Blame před tímto commitem</b>, <b>Zpět</b> vás vrátí."
 		},
 		"github": {
 			"title": "GitHub a pracovní kopie",
-			"p1": "<b>Git › Pull requesty…</b> vypíše otevřené pull requesty s popisem, změnami a kontrolami a přepne na jejich větev. Potřebuje nástroj <code>gh</code>, přihlášený příkazem <code>gh auth login</code>. <b>Git › Pracovní kopie…</b> spravuje další pracovní kopie repozitáře, každou s jinou větví.",
-			"p2": "<b>Git › GitHub Actions…</b> vypíše běhy vašich workflow s úlohami a kroky. U neúspěšného běhu jsou nejdřív chyby a pod nimi záznam, místa v souborech projektu se otevřou v editoru. <b>Spustit znovu…</b> a <b>Zrušit běh…</b> se nejdřív zeptají, protože workflow může nasazovat. Po pushi z MinorIDE ukazuje stavový řádek, jak běhy daného commitu pokračují, kliknutí je otevře."
+			"p1": "<b>Git › GitHub › Pull requesty…</b> vypíše otevřené pull requesty s popisem, změnami a kontrolami a přepne na jejich větev. Potřebuje nástroj <code>gh</code>, přihlášený příkazem <code>gh auth login</code>. <b>Git › Správa repozitáře › Pracovní kopie…</b> spravuje další pracovní kopie repozitáře, každou s jinou větví.",
+			"p2": "<b>Git › GitHub › GitHub Actions…</b> vypíše běhy vašich workflow s úlohami a kroky. U neúspěšného běhu jsou nejdřív chyby a pod nimi záznam, místa v souborech projektu se otevřou v editoru. <b>Spustit znovu…</b> a <b>Zrušit běh…</b> se nejdřív zeptají, protože workflow může nasazovat. Po pushi z MinorIDE ukazuje stavový řádek, jak běhy daného commitu pokračují, kliknutí je otevře."
 		}
 	},
 	"servers": {
@@ -336,7 +336,7 @@
 		},
 		"uploading": {
 			"title": "Nahrání souborů projektu",
-			"p1": "Nejdřív server otevřete. <b>Soubor › Nahrát na server…</b> pošle otevřený soubor po porovnání na jeho místo na serveru. <b>Git › Nahrát změněné soubory…</b> pošle všechny změněné soubory, okno <b>Historie</b> soubory jednoho commitu. Soubory, jejichž verze na serveru není v Gitu, jsou označené a nejdřív se porovnají. Na serveru se přitom nikdy nic nemaže.",
+			"p1": "Nejdřív server otevřete. <b>Soubor › Nahrát na server…</b> pošle otevřený soubor po porovnání na jeho místo na serveru. <b>Git › Správa repozitáře › Nahrát změněné soubory…</b> pošle všechny změněné soubory, okno <b>Historie</b> soubory jednoho commitu. Soubory, jejichž verze na serveru není v Gitu, jsou označené a nejdřív se porovnají. Na serveru se přitom nikdy nic nemaže.",
 			"p2": "<b>Synchronizovat přes rsync…</b> v kontextové nabídce složky zkopíruje celou složku jedním nebo druhým směrem. Volba <b>Náhled</b> nejdřív ukáže, co by se změnilo. Jen tady se mohou v cíli mazat soubory, a to když tu možnost zaškrtnete."
 		}
 	},

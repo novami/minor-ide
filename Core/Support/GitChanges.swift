@@ -334,12 +334,12 @@ nonisolated extension GitTool {
 
 	/// Git refuses when local changes would be overwritten.
 	public func switchBranch(_ name: String, in root: URL) -> Result<Data, GitFailure> {
-		checked(["switch", "-q", "--no-guess", name], in: root, timeout: 600)
+		checked(["switch", loudness, "--no-guess", name], in: root, timeout: 600)
 	}
 
 	/// A local branch following a branch of a remote ("remote/name").
 	public func trackBranch(_ remoteBranch: String, in root: URL) -> Result<Data, GitFailure> {
-		checked(["switch", "-q", "--track", remoteBranch], in: root, timeout: 600)
+		checked(["switch", loudness, "--track", remoteBranch], in: root, timeout: 600)
 	}
 
 	/// A new branch from the current commit. Local changes come along.
@@ -383,7 +383,7 @@ nonisolated extension GitTool {
 		let upstream = lines(["for-each-ref", "--format=%(upstream:remotename)%1f%(upstream:remoteref)", "refs/heads/" + name], in: root)
 			.first?.split(separator: "\u{1f}").map(String.init) ?? []
 		guard upstream.count == 2 else { return .failure(GitFailure(message: "")) }
-		return checked(["fetch", "-q", "--", upstream[0], upstream[1] + ":refs/heads/" + name], in: root, timeout: 600, cancel: cancel)
+		return checked(["fetch", loudness, "--", upstream[0], upstream[1] + ":refs/heads/" + name], in: root, timeout: 600, cancel: cancel, isTransfer: true)
 	}
 
 	/// Merges a local branch into the current one. Conflicts stay in the files and the merge
@@ -454,7 +454,7 @@ nonisolated extension GitTool {
 	}
 
 	public func fetch(in root: URL, cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
-		checked(["fetch", "-q", "--all", "--prune"], in: root, timeout: 600, cancel: cancel)
+		checked(["fetch", loudness, "--all", "--prune"], in: root, timeout: 600, cancel: cancel, isTransfer: true)
 	}
 
 	/// The commits only one side has, when neither can just move forward to the other.
@@ -466,7 +466,7 @@ nonisolated extension GitTool {
 	/// Only moves the branch forward: it never merges or rebases on its own. When both sides have
 	/// commits of their own, they are the result and the branch stays.
 	public func pull(in root: URL, cancel: CancelToken? = nil) -> Result<Divergence?, GitFailure> {
-		let result = checked(["-c", "pull.rebase=false", "pull", "-q", "--ff-only"], in: root, timeout: 600, cancel: cancel)
+		let result = checked(["-c", "pull.rebase=false", "pull", loudness, "--ff-only"], in: root, timeout: 600, cancel: cancel, isTransfer: true)
 		// The words of Git may be translated, but 128 is no failed fetch (1): what was fetched can be counted.
 		if case .failure(let failure) = result, failure.status == 128, let counts = syncCounts(in: root), counts.ahead > 0, counts.behind > 0 {
 			return .success(Divergence(ahead: counts.ahead, behind: counts.behind))
@@ -487,15 +487,15 @@ nonisolated extension GitTool {
 	public func push(publish: (remote: String, branch: String)? = nil, in root: URL,
 	                 cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
 		let target = publish.map { ["-u", $0.remote, "refs/heads/" + $0.branch] } ?? []
-		return checked(["push", "-q"] + target, in: root, timeout: 600, cancel: cancel)
+		return checked(["push", loudness] + target, in: root, timeout: 600, cancel: cancel, isTransfer: true)
 	}
 
 	/// Pushes the local branch to a chosen branch of a remote, never by force: full ref names
 	/// leave no way to a forced update or a deletion.
 	public func push(_ branch: String, to remote: String, branch target: String, setUpstream: Bool, in root: URL,
 	                 cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
-		checked(["push", "-q"] + (setUpstream ? ["-u"] : []) + ["--", remote, "refs/heads/" + branch + ":refs/heads/" + target],
-		        in: root, timeout: 600, cancel: cancel)
+		checked(["push", loudness] + (setUpstream ? ["-u"] : []) + ["--", remote, "refs/heads/" + branch + ":refs/heads/" + target],
+		        in: root, timeout: 600, cancel: cancel, isTransfer: true)
 	}
 
 	/// Every address the remotes are fetched from or pushed to, each once.
@@ -572,14 +572,22 @@ nonisolated extension GitTool {
 			.flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
 	}
 
+	/// Quiet, or with the progress somebody waits for: `-q` would leave most of it out.
+	private var loudness: String { onProgress == nil ? "-q" : "--progress" }
+
 	func checked(_ arguments: [String], in directory: URL, timeout: TimeInterval = 30, input: Data? = nil,
-	             cancel: CancelToken? = nil) -> Result<Data, GitFailure> {
-		guard let output = run(arguments, in: directory, timeout: timeout, input: input, cancel: cancel) else {
+	             cancel: CancelToken? = nil, isTransfer: Bool = false) -> Result<Data, GitFailure> {
+		var read: (@Sendable (Data) -> Void)?
+		if let onProgress {
+			let progress = GitProgress(isTransfer: isTransfer, report: onProgress)
+			read = { progress.read($0) }
+		}
+		guard let output = run(arguments, in: directory, timeout: timeout, onStderr: read, input: input, cancel: cancel) else {
 			return .failure(GitFailure(message: ""))
 		}
 		guard output.status == 0 else {
 			// Hooks often report on the standard output.
-			let text = [output.stderr, output.stdout].map { String(decoding: $0, as: UTF8.self) }
+			let text = [GitProgress.withoutProgress(String(decoding: output.stderr, as: UTF8.self)), String(decoding: output.stdout, as: UTF8.self)]
 				.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
 			return .failure(GitFailure(message: text, status: output.status))
 		}

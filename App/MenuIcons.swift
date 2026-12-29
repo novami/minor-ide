@@ -68,6 +68,30 @@ enum MenuIcons {
 		"continueRebase:": "forward", "skipRebase:": "forward.end",
 		"showDiffItem:": "plus.forwardslash.minus", "openFileItem:": "doc", "stageItem:": "plus.square",
 		"unstageItem:": "minus.square", "discard:": "arrow.uturn.backward", "resolveConflictItem:": "arrow.triangle.merge",
+		// Commands of the menu bar only
+		"toggleSecureKeyboardEntry:": "lock", "hide:": "eye.slash", "hideOtherApplications:": "eye.slash", "unhideAllApplications:": "eye",
+		"terminate:": "power", "quitTogglingKeepWindows:": "power", "openQuickly:": "doc.text.magnifyingglass", "clearRecentDocuments:": "xmark.circle",
+		"pasteFromHistory:": "list.clipboard", "extendSelection:": "arrow.up.left.and.arrow.down.right", "shrinkSelection:": "arrow.down.right.and.arrow.up.left",
+		"selectNextOccurrence:": "text.cursor", "selectAllOccurrences:": "text.cursor", "showFindAndReplace:": "arrow.left.arrow.right",
+		"findNextMatch:": "chevron.down", "findPreviousMatch:": "chevron.up", "useSelectionForFind:": "text.magnifyingglass",
+		"useSelectionForReplace:": "text.magnifyingglass", "centerSelectionInVisibleArea:": "scope",
+		"showCompletions:": "text.append", "surroundWith:": "curlybraces", "showParameterInfo:": "function", "setUpPHPFormatter:": "gearshape",
+		"convertIndentation:": "arrow.left.arrow.right", "analyzeScripts:": "stethoscope",
+		"closeEditorSplit:": "rectangle", "showMarkdownPreview:": "doc.richtext", "toggleWrapLines:": "text.justify.left", "toggleInlayHints:": "info.bubble",
+		"fold:": "chevron.right", "unfold:": "chevron.down", "foldAll:": "chevron.right.2", "unfoldAll:": "chevron.down.2",
+		"runToolbarCustomizationPalette:": "slider.horizontal.3", "toggleFullScreen:": "arrow.up.left.and.arrow.down.right",
+		"jumpToTypeDefinition:": "t.square", "jumpToCounterpart:": "arrow.left.arrow.right", "jumpToTest:": "checkmark.diamond",
+		"nextProblem:": "chevron.down", "previousProblem:": "chevron.up", "nextBookmark:": "chevron.down", "previousBookmark:": "chevron.up",
+		"showTypeHierarchy:": "point.3.connected.trianglepath.dotted",
+		"moveClass:": "folder", "changeSignature:": "function", "extractMethod:": "arrow.up.right.square", "extractVariable:": "arrow.up.right.square",
+		"extractConstant:": "arrow.up.right.square", "extractProperty:": "arrow.up.right.square", "extractParameter:": "arrow.up.right.square",
+		"inlineSymbol:": "arrow.down.left.square", "safeDelete:": "trash",
+		"debugWithArguments:": "ladybug", "showXdebugCheck:": "stethoscope", "editBreakpointCondition:": "questionmark.circle", "editBreakpointLog:": "text.bubble",
+		"detectMigrations:": "magnifyingglass", "chooseMigrations:": "folder", "ignoreMigrations:": "nosign",
+		"toggleBlameColumn:": "person.text.rectangle",
+		"performMiniaturize:": "minus", "performZoom:": "plus", "showNextTab:": "chevron.right", "showPreviousTab:": "chevron.left",
+		"showWelcome:": "hand.wave", "arrangeInFront:": "square.2.layers.3d.top.filled",
+		"showHelp:": "questionmark.circle", "findAction:": "command", "reportIssue:": "exclamationmark.bubble", "showSupport:": "heart",
 		// Project tree and file tabs
 		"openInSplit:": "rectangle.split.2x1", "rename:": "pencil", "move:": "folder", "moveToTrash:": "trash",
 		"findInFolder:": "magnifyingglass", "excludeFromSearch:": "eye.slash", "includeInSearch:": "eye", "showInFinder:": "folder",
@@ -81,16 +105,23 @@ enum MenuIcons {
 
 	/// Icons of the menu bar take 4 MB, so they are made when it is used for the first time.
 	static func applyWhenOpened(_ menu: NSMenu) {
-		NotificationCenter.default.addObserver(Opening.shared, selector: #selector(Opening.began(_:)),
-		                                       name: NSMenu.didBeginTrackingNotification, object: menu)
+		Opening.shared.menu = menu
+		// Whichever of them the system reports.
+		for opened in [menu] + menu.items.compactMap(\.submenu) {
+			NotificationCenter.default.addObserver(Opening.shared, selector: #selector(Opening.began(_:)),
+			                                       name: NSMenu.didBeginTrackingNotification, object: opened)
+		}
 	}
 
 	private final class Opening: NSObject {
 		static let shared = Opening()
+		weak var menu: NSMenu?
 
 		@objc func began(_ notification: Notification) {
-			guard let menu = notification.object as? NSMenu else { return }
-			NotificationCenter.default.removeObserver(self, name: NSMenu.didBeginTrackingNotification, object: menu)
+			guard let menu else { return }
+			for opened in [menu] + menu.items.compactMap(\.submenu) {
+				NotificationCenter.default.removeObserver(self, name: NSMenu.didBeginTrackingNotification, object: opened)
+			}
 			apply(to: menu)
 		}
 	}
@@ -100,16 +131,23 @@ enum MenuIcons {
 	static func apply(to menu: NSMenu) {
 		for item in menu.items {
 			if let submenu = item.submenu {
+				if let own = (item.representedObject as? Symbol)?.name { show(image(own), on: item) }
 				let actions = Set(submenu.items.compactMap(\.action))
 				if actions.count == 1, let symbol = symbol(for: actions.first) {
-					item.image = image(symbol)
+					show(image(symbol), on: item)
 					continue
 				}
 				apply(to: submenu)
 			} else if let symbol = symbol(for: item.action) ?? (item.representedObject as? Symbol)?.name {
-				item.image = image(symbol)
+				show(image(symbol), on: item)
 			}
 		}
+	}
+
+	/// macOS 27 hides the images of menu items unless told otherwise. The SDK of the released build does not know the property.
+	static func show(_ image: NSImage?, on item: NSMenuItem) {
+		item.image = image
+		if item.responds(to: Selector(("setPreferredImageVisibility:"))) { item.setValue(1, forKey: "preferredImageVisibility") }
 	}
 
 	/// The image of an entry of `symbols`.

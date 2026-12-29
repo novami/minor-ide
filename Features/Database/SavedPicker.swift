@@ -190,7 +190,7 @@ final class SavedPicker: NSView {
 		for row in rows {
 			let title = row.production ? row.name + " · " + Strings.savedList.production : row.name
 			let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-			item.image = NSImage.symbol(row.symbol, nil)
+			MenuIcons.show(NSImage.symbol(row.symbol, nil), on: item)
 			if row.production {
 				item.image = item.image?.withSymbolConfiguration(.init(paletteColors: [.systemRed]))
 			}

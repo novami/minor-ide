@@ -17,6 +17,21 @@ final class MenuIconsTests: XCTestCase {
 		XCTAssertNotNil(tagged.image)
 	}
 
+	/// Without an icon a title would start elsewhere than the others.
+	func testEveryCommandOfTheMenuBarHasAnIcon() {
+		let menu = MainMenu.build(target: AppDelegate())
+		MenuIcons.apply(to: menu)
+		func missing(_ menu: NSMenu) -> [String] {
+			menu.items.flatMap { item -> [String] in
+				guard !item.isSeparatorItem else { return [] }
+				// Choices with a checkmark, and what the system adds.
+				let isChoice = ["setLineEnding:", "setIndent:", "setTabWidth:"].contains(item.action.map(NSStringFromSelector) ?? "")
+				return (item.image == nil && !isChoice ? [item.title] : []) + (item.submenu.map(missing) ?? [])
+			}
+		}
+		XCTAssertEqual(menu.items.compactMap(\.submenu).flatMap(missing), [])
+	}
+
 	func testSymbolsExist() {
 		for symbol in MenuIcons.symbols.values where symbol != MenuIcons.fetch {
 			XCTAssertNotNil(NSImage(systemSymbolName: symbol, accessibilityDescription: nil), symbol)

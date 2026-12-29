@@ -46,7 +46,7 @@ extension GitPanel {
 			default: return
 			}
 			guard let self, saveProject() else { return }
-			perform { $0.integrateUpstream(way, in: $1) }
+			perform(title: way == .merge ? Strings.git.merging : Strings.git.rebasing) { $0.integrateUpstream(way, in: $1) }
 		}
 	}
 
@@ -115,16 +115,35 @@ extension GitPanel {
 		return false
 	}
 
-	/// The branch menu at another place, with the branches read anew.
+	/// The branch menu at another place, with the branches read anew. It always opens: when Git does not answer
+	/// soon with what is known, and without branches it says why there are none.
 	func popUpBranches(from anchor: NSView) {
-		afterRefresh = { [weak self, weak anchor] in
-			guard let self, let anchor, anchor.window != nil, branchButton.isEnabled,
-			      let menu = branchButton.menu?.copy() as? NSMenu else { return }
-			menu.removeItem(at: 0) // the title of the pull-down
+		// Only the last click opens it, and once.
+		branchClicks += 1
+		let click = branchClicks
+		let open = { [weak self, weak anchor] in
+			guard let self, click == branchClicks, let anchor, anchor.window != nil else { return }
+			branchClicks += 1
 			// Under the button, not over it.
-			menu.popUp(positioning: nil, at: NSPoint(x: 0, y: anchor.isFlipped ? anchor.bounds.maxY + 4 : -4), in: anchor)
+			branchesOrReason().popUp(positioning: nil, at: NSPoint(x: 0, y: anchor.isFlipped ? anchor.bounds.maxY + 4 : -4), in: anchor)
 		}
-		refresh()
+		// From the run loop: the main queue would stand still as long as the menu is open.
+		afterRefresh = { RunLoop.main.perform { MainActor.assumeIsolated(open) } }
+		RunLoop.main.add(Timer(timeInterval: 0.7, repeats: false) { _ in MainActor.assumeIsolated(open) }, forMode: .default)
+		if !refreshing { refresh() } // a panel that has just appeared reads already
+	}
+
+	private func branchesOrReason() -> NSMenu {
+		if branchButton.isEnabled, let menu = branchButton.menu?.copy() as? NSMenu {
+			menu.removeItem(at: 0) // the title of the pull-down
+			return menu
+		}
+		let isFirstRead = refreshing && !isRepository
+		let reason = isFirstRead ? Strings.git.reading : statusFailure.map { Strings.git.failed + " " + $0 } ?? running?.title ?? status.stringValue
+		let menu = NSMenu()
+		menu.autoenablesItems = false
+		menu.addItem(withTitle: reason, action: nil, keyEquivalent: "").isEnabled = false
+		return menu
 	}
 
 	/// The pull-down's first item is its title, then the branches, the current one checked.
@@ -276,7 +295,7 @@ extension GitPanel {
 		confirm(Strings.git.mergeQuestion(name: name, current: current), detail: Strings.git.mergeDetail,
 		        button: Strings.git.merge) { [weak self] in
 			guard let self, saveProject() else { return }
-			perform { $0.merge(name, in: $1) }
+			perform(title: Strings.git.merging) { $0.merge(name, in: $1) }
 		}
 	}
 
@@ -324,14 +343,14 @@ extension GitPanel {
 			alert.addButton(withTitle: Strings.common.cancel)
 			alert.beginSheetModal(for: window) { [weak self] response in
 				guard response == .alertFirstButtonReturn, let self, saveProject() else { return }
-				perform { $0.rebase(onto: name, in: $1) }
+				perform(title: Strings.git.rebasing) { $0.rebase(onto: name, in: $1) }
 			}
 		}
 	}
 
 	@objc func continueRebase(_ sender: Any?) {
 		guard saveProject() else { return }
-		perform({ git, root in git.withoutConflicts(in: root) { git.rebase(.continue, in: root) } },
+		perform(title: Strings.git.rebasing, { git, root in git.withoutConflicts(in: root) { git.rebase(.continue, in: root) } },
 		        success: { [weak self] in self?.refuseMarkers(in: $0) })
 	}
 
@@ -348,7 +367,7 @@ extension GitPanel {
 	@objc private func skipRebase(_ sender: Any?) {
 		confirm(Strings.rebase.skipQuestion, detail: Strings.rebase.skipDetail, button: Strings.rebase.skip, destructive: true) { [weak self] in
 			guard let self, saveProject() else { return }
-			perform { $0.rebase(.skip, in: $1) }
+			perform(title: Strings.git.rebasing) { $0.rebase(.skip, in: $1) }
 		}
 	}
 
@@ -383,7 +402,7 @@ extension GitPanel {
 		let picker = CherryPickWindow(root: root, current: current, branches: others)
 		picker.onPick = { [weak self] hashes in
 			guard let self, saveProject() else { return }
-			perform { $0.cherryPick(hashes, in: $1) }
+			perform(title: Strings.git.cherryPicking) { $0.cherryPick(hashes, in: $1) }
 		}
 		picker.onClose = { [weak self] in self?.cherryPickWindow = nil }
 		cherryPickWindow = picker
@@ -397,7 +416,7 @@ extension GitPanel {
 		let editor = RebaseWindow(root: root, branch: current, upstream: state.upstream, count: state.ahead > 0 ? state.ahead : 5)
 		editor.onStart = { [weak self] base, plan in
 			guard let self, saveProject() else { return }
-			perform { $0.rebase(since: base, plan: plan, in: $1) }
+			perform(title: Strings.git.rebasing) { $0.rebase(since: base, plan: plan, in: $1) }
 		}
 		editor.onClose = { [weak self] in self?.rebaseWindow = nil }
 		rebaseWindow = editor
@@ -405,12 +424,12 @@ extension GitPanel {
 
 	@objc private func pickLocal(_ sender: NSMenuItem) {
 		guard let name = sender.representedObject as? String, name != state.branch, saveProject() else { return }
-		perform { $0.switchBranch(name, in: $1) }
+		perform(title: Strings.git.switching) { $0.switchBranch(name, in: $1) }
 	}
 
 	@objc private func pickRemote(_ sender: NSMenuItem) {
 		guard let name = sender.representedObject as? String, saveProject() else { return }
-		perform { $0.trackBranch(name, in: $1) }
+		perform(title: Strings.git.switching) { $0.trackBranch(name, in: $1) }
 	}
 
 	@objc func newBranch(_ sender: Any?) {
@@ -443,7 +462,7 @@ extension GitPanel {
 		alert.beginSheetModal(for: window) { [weak self] response in
 			guard response == .alertFirstButtonReturn, let self, saveProject() else { return }
 			let message = field.stringValue.trimmingCharacters(in: .whitespaces), all = untracked.state == .on
-			perform { $0.stashPush(message: message, includeUntracked: all, in: $1) }
+			perform(title: Strings.git.stashing) { $0.stashPush(message: message, includeUntracked: all, in: $1) }
 		}
 	}
 

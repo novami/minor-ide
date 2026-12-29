@@ -6,6 +6,8 @@ import Foundation
 nonisolated public struct GitTool: Sendable {
 	public let path: String
 	public let environment: [String: String]
+	/// Gets the progress of the commands that tell it.
+	public var onProgress: (@Sendable (GitProgress.Step) -> Void)?
 
 	public init(path: String, environment: [String: String]) {
 		self.path = path

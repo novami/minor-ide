@@ -40,6 +40,9 @@ import MinorUpdater
 //        =failed runs all tests, then the failed ones, =test the test at MINORIDE_CARET=<byte> of MINORIDE_OPEN
 //        MINORIDE_SIDEBAR=1 with --snapshot <png> <folder> hides and shows the sidebar and prints where the toolbar
 //        items are meanwhile
+//        MINORIDE_CLICKS=1 with --snapshot <png> <repository> clicks the buttons that open a menu with the mouse and prints
+//        which menu came and when, for the branch also with the panel hidden, while
+//        files change and when Git fails, and saves the sheet with the progress of a command
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
 
 extension NSBitmapImageRep {
@@ -85,6 +88,40 @@ extension NSView {
 				NSBezierPath(roundedRect: frame, xRadius: 8, yRadius: 8).fill()
 			}
 		}
+	}
+}
+
+/// Notes a menu that opens and closes it again.
+private final class MenuWatch: NSObject {
+	var last: (menu: NSMenu, at: Date)?
+	var count = 0
+
+	/// Where a picture of the next menu goes.
+	var picture: String?
+
+	@objc func opened(_ note: Notification) {
+		guard let menu = note.object as? NSMenu else { return }
+		last = (menu, Date())
+		count += 1
+		if picture != nil { perform(#selector(draw), with: nil, afterDelay: 0.2, inModes: [.common, .eventTracking]) }
+		menu.perform(#selector(NSMenu.cancelTrackingWithoutAnimation), with: nil, afterDelay: 0.5, inModes: [.common, .eventTracking])
+	}
+
+	/// Only the system draws an open menu. A program may read its own windows without a permission.
+	@objc private func draw() {
+		defer { picture = nil }
+		let mine = (CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? [])
+			.filter { $0[kCGWindowOwnerPID as String] as? Int32 == getpid() && ($0[kCGWindowLayer as String] as? Int ?? 0) >= 100 }
+		guard let picture, let id = mine.first?[kCGWindowNumber as String] as? UInt32 else { return print("no picture of the menu") }
+		Self.save(id, to: picture)
+	}
+
+	/// What the system shows of a window of this program.
+	static func save(_ window: UInt32, to path: String) {
+		typealias Create = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+		guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage"),
+		      let image = unsafeBitCast(symbol, to: Create.self)(.null, 8, window, 1)?.takeRetainedValue() else { return print("no picture of the window") }
+		try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
 	}
 }
 
@@ -152,6 +189,8 @@ extension AppDelegate {
 				snapshotTests(mode, to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_RUN"] != nil {
 				snapshotRunConfigurations(to: args[args.startIndex + 1])
+			} else if ProcessInfo.processInfo.environment["MINORIDE_CLICKS"] != nil {
+				snapshotClicks(to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_SIDEBAR"] != nil {
 				documents.last?.shell.checkSidebarButtons(to: args[args.startIndex + 1])
 			} else if let section = ProcessInfo.processInfo.environment["MINORIDE_INSPECTOR"].flatMap(Int.init) {
@@ -294,6 +333,95 @@ extension AppDelegate {
 		wait()
 		save(doc.window.contentView?.superview, "hidden")
 		doc.toggleRightPanel(nil)
+	}
+
+	/// Clicks buttons that open a menu. The click goes through the view under that point, as one with the mouse does.
+	private func snapshotClicks(to path: String) {
+		guard let doc = documents.last, let project = doc.project, (try? project.setTrusted(true)) != nil else { return }
+		defer { try? project.setTrusted(false) }
+		func wait(_ seconds: Double) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+		let watch = MenuWatch()
+		NotificationCenter.default.addObserver(watch, selector: #selector(MenuWatch.opened(_:)), name: NSMenu.didBeginTrackingNotification, object: nil)
+		func click(_ button: NSView, _ name: String) {
+			watch.last = nil
+			guard let window = button.window, let frame = window.contentView?.superview else { return print("click:", name, "is not in a window") }
+			let point = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
+			let hit = frame.hitTest(frame.convert(point, from: nil))
+			guard let hit, hit === button || hit.isDescendant(of: button) else { return print("click:", name, "is covered by", hit.map { String(describing: type(of: $0)) } ?? "nothing") }
+			func event(_ type: NSEvent.EventType) -> NSEvent? {
+				NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+				                   windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
+			}
+			guard let down = event(.leftMouseDown), let up = event(.leftMouseUp) else { return }
+			let start = Date()
+			NSApp.postEvent(down, atStart: false)
+			NSApp.postEvent(up, atStart: false)
+			let deadline = Date().addingTimeInterval(3)
+			while watch.last == nil, Date() < deadline {
+				if let event = NSApp.nextEvent(matching: .any, until: Date().addingTimeInterval(0.02), inMode: .default, dequeue: true) { NSApp.sendEvent(event) }
+			}
+			if let opened = watch.last {
+				print("click:", name, "opened a menu of", opened.menu.numberOfItems, "(" + (opened.menu.items.first?.title ?? "") + ") in", Int(opened.at.timeIntervalSince(start) * 1000), "ms")
+			} else {
+				print("click:", name, "opened NOTHING")
+			}
+			wait(0.6)
+		}
+		wait(3)
+		let branch = doc.shell.branchButton
+		MenuWatch.save(UInt32(doc.window.windowNumber), to: path.replacingOccurrences(of: ".png", with: "-toolbar.png"))
+		watch.picture = path
+		click(branch, "branch, panel hidden")
+		click(branch, "branch, panel shown")
+		watch.count = 0
+		for _ in 0..<2 { branch.performClick(nil) }
+		wait(3)
+		print("click: twice at once opened", watch.count, "menu")
+		doc.shell.toggleBottomPanel()
+		wait(1)
+		click(branch, "branch, panel hidden again")
+		doc.shell.show(section: PanelView.problemsSection)
+		wait(1)
+		click(branch, "branch, another section")
+		// A build or a server that writes all the time.
+		let file = project.url.appendingPathComponent("minoride-clicks.txt")
+		let writes = Timer(timeInterval: 0.05, repeats: true) { _ in try? Data(UUID().uuidString.utf8).write(to: file) }
+		RunLoop.main.add(writes, forMode: .common)
+		wait(2)
+		click(branch, "branch, files change")
+		click(branch, "branch, files change")
+		writes.invalidate()
+		try? FileManager.default.removeItem(at: file)
+		wait(2)
+		// While a command runs, with its sheet, and when the status cannot be read.
+		func save(_ name: String) {
+			guard let sheet = doc.window.attachedSheet, let content = sheet.contentView else { return print("sheet:", name, "is not shown") }
+			MenuWatch.save(UInt32(sheet.windowNumber), to: path.replacingOccurrences(of: ".png", with: "-\(name).png"))
+			print("sheet:", name, all(NSTextField.self, in: content).map(\.stringValue))
+		}
+		project.git.perform(title: Strings.git.fetching, { git, _ -> Result<Void, GitFailure> in
+			Thread.sleep(forTimeInterval: 1.5)
+			git.onProgress?(.init(text: "Receiving objects: (420/1000), 1.20 MiB | 3.00 MiB/s", percent: 44))
+			Thread.sleep(forTimeInterval: 4)
+			return .success(())
+		}, remote: CancelToken())
+		wait(1)
+		save("connecting")
+		wait(1)
+		save("progress")
+		wait(5)
+		print("sheet closed:", doc.window.attachedSheet == nil)
+		let index = project.url.appendingPathComponent(".git/index"), aside = project.url.appendingPathComponent(".git/index.aside")
+		try? FileManager.default.moveItem(at: index, to: aside)
+		try? Data("broken".utf8).write(to: index)
+		click(branch, "branch, the status fails")
+		_ = try? FileManager.default.replaceItemAt(index, withItemAt: aside)
+		wait(1)
+		if let content = doc.window.contentView?.superview {
+			for button in all(NSPopUpButton.self, in: content) where !button.isHiddenOrHasHiddenAncestor && button.isEnabled && button.window != nil && !button.visibleRect.isEmpty {
+				click(button, "pop-up “\(button.title)” " + (button.accessibilityLabel() ?? ""))
+			}
+		}
 	}
 
 	/// Drives the Git section as a user would. The repository is trusted only for this run.

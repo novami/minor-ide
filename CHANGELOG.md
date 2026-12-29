@@ -4,6 +4,12 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- Fetch, Pull, Push, switching branches, merge, rebase and other longer Git commands show a window with a progress bar in percent, which closes by itself. Clone and the upload of more files show percent too.
+- Every command of the menu bar has an icon, the same as elsewhere in the app.
+- Menus of the menu bar are about half as long: less frequent commands of File, Code, Navigate, Refactor, Run and Git are grouped into submenus. Shortcuts and Find Action stay the same.
+- Fixed: icons of menus were not visible on macOS 27.
+- Fixed: a click on the branch in the toolbar always opens a menu. While Git was busy, failed or did not answer, nothing happened, now the menu says why.
+
 ## 0.24.0 - 2026-12-29
 
 - The app never restarts by itself for an update. A new version is downloaded and verified in the background and installed when you quit. The toolbar offers it as "MinorIDE X.Y.Z" with Restart and Update, which reopens your windows and first asks when it would end programs in the terminal, debugging or a running SQL query. After 7 days without the update a bar over the editor reminds you, once a day at most.
