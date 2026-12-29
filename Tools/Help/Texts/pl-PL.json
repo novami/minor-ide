@@ -268,8 +268,9 @@
 			"li4": "<b>Usuń bezpiecznie…</b> przed usunięciem deklaracji szuka miejsc, które jej używają. Nazw składanych w trakcie działania programu nie da się znaleźć."
 		},
 		"classes": {
-			"title": "Klasy CSS",
-			"p1": "W Latte, Vue, HTML, PHP i skryptach MinorIDE uzupełnia klasy ze stylów projektu, także w <code>n:class</code>, <code>:class</code> i <code>classList.add()</code>. ⌘-klik prowadzi do reguły, a z reguły do miejsc, które używają klasy. <b>Nawigacja › Znajdź użycia</b> pokazuje razem reguły i użycia, także z nazwami składanymi jak <code>btn-&#123;$type&#125;</code>. Style <code>scoped</code> komponentu Vue działają tylko w nim. Klasy z pakietów w <code>node_modules</code> nie są znane."
+			"title": "HTML i CSS",
+			"p1": "W Latte, Vue, HTML, PHP i skryptach MinorIDE uzupełnia klasy ze stylów projektu, także w <code>n:class</code>, <code>:class</code> i <code>classList.add()</code>. ⌘-klik prowadzi do reguły, a z reguły do miejsc, które używają klasy. <b>Nawigacja › Znajdź użycia</b> pokazuje razem reguły i użycia, także z nazwami składanymi jak <code>btn-&#123;$type&#125;</code>. Style <code>scoped</code> komponentu Vue działają tylko w nim. Style z pakietów npm liczą się, gdy są zainstalowane, a projekt je importuje.",
+			"p2": "W plikach HTML, Latte i CSS podczas pisania uzupełniane są elementy, ich atrybuty z wartościami, właściwości z wartościami, pseudoklasy i reguły, w Latte także atrybuty <code>n:</code>. Po <code>var(</code> MinorIDE podpowiada zmienne ze wszystkich stylów projektu wraz z wartościami, także w Vue."
 		},
 		"hierarchy": {
 			"title": "Hierarchia wywołań i typów",

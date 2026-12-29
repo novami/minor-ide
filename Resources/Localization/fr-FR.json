@@ -666,7 +666,13 @@
 		"renameBranch": "Renommer la branche",
 		"renameBranchDetail": "Seule la branche locale prend le nouveau nom. La branche du serveur garde le sien, « Push vers » publie la nouvelle.",
 		"copyBranchName": "Copier le nom de la branche",
-		"createBranch": "Créer la branche"
+		"createBranch": "Créer la branche",
+		"modified": "Modifié",
+		"added": "Ajouté",
+		"deleted": "Supprimé",
+		"renamed": "Renommé",
+		"untracked": "Non suivi par Git",
+		"conflicted": "En conflit"
 	},
 	"gitGutter": {
 		"addedLines": "Lignes ajoutées",
@@ -1487,7 +1493,7 @@
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"notStarted": "L’application a redémarré, mais la version {version} n’a pas été installée.",
-		"notes": "Les scripts Node et les tests Vitest peuvent être débogués : Exécuter › Déboguer le fichier, Déboguer les tests et Déboguer le test au curseur.\nLe débogage dans Node fonctionne aussi avec les paquets installés dans un conteneur et n’ouvre aucun port.\nExécuter le fichier lance aussi les scripts en JavaScript et TypeScript.\nS’arrêter sur les exceptions fonctionne aussi pour JavaScript : pour un test en échec, la ligne fautive s’affiche.\nLes expressions surveillées et les conditions des points d’arrêt connaissent les noms importés, par exemple expect.\nLes classes CSS sont complétées dans les modèles, composants et scripts, ⌘-clic ouvre leur règle et « Rechercher les utilisations » fonctionne aussi pour elles.",
+		"notes": "Les scripts Node et les tests Vitest peuvent être débogués : Exécuter › Déboguer le fichier, Déboguer les tests et Déboguer le test au curseur.\nLe débogage dans Node fonctionne aussi avec les paquets installés dans un conteneur et n’ouvre aucun port.\nExécuter le fichier lance aussi les scripts en JavaScript et TypeScript.\nS’arrêter sur les exceptions fonctionne aussi pour JavaScript : pour un test en échec, la ligne fautive s’affiche.\nLes expressions surveillées et les conditions des points d’arrêt connaissent les noms importés, par exemple expect.\nHTML, CSS et les classes de vos styles sont complétés, ⌘-clic sur une classe ouvre sa règle et « Rechercher les utilisations » fonctionne aussi pour elle.",
 		"postponed": "La mise à jour sera installée dès que l’app pourra redémarrer.",
 		"readOnlyLocation": "Le dossier de l’app est en lecture seule pour vous, la mise à jour est donc installée dans ~/Applications. Le mot de passe administrateur n’est demandé que si cela échoue.",
 		"releasePage": "Ouvrir la page de la version",

@@ -203,7 +203,7 @@ extension DocumentWindow {
 			completion.local = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
 				let other = project?.phpCompletion(for: doc) ?? project?.sqlCompletion(for: doc) ?? project?.goSQLCompletion(for: doc) ?? project?.serviceCompletion(for: doc)
-				return project.map { $0.classCompletion(for: doc, else: other) } ?? other
+				return project.map { $0.classCompletion(for: doc, else: $0.webCompletion(for: doc, else: other)) } ?? other
 			}
 			completion.localDotTriggers = { [weak editor, weak doc = pane.document] in
 				doc?.text.language?.name == SyntaxLanguage.sql.name || editor.map { $0.isInNamedString($0.caret) } == true

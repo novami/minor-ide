@@ -1,5 +1,6 @@
 #if DEBUG
 import AppKit
+import MinorUpdater
 
 // Debug builds only, for checking the UI from a script:
 //        MinorIDE --dump-menu   prints the menu bar (add -AppleLanguages "(cs)" to check Czech)
@@ -788,6 +789,19 @@ extension AppDelegate {
 				RunLoop.main.run(until: Date().addingTimeInterval(0.1))
 				print("find in project:", project.findInFiles.statusText)
 				for row in project.findInFiles.rowsForSnapshot.prefix(12) { print("  ", row) }
+			}
+			// MINORIDE_NOTICE=1 shows the window about an installed update as at a launch, saved as <png>-notice.png.
+			if ProcessInfo.processInfo.environment["MINORIDE_NOTICE"] != nil {
+				let old = SemanticVersion(major: 0, minor: 1, patch: 0), new = SemanticVersion(major: 0, minor: 2, patch: 0)
+				AppUpdates.updater.onNotice?(.installed(from: old, to: new, page: URL(string: "https://github.com")))
+				RunLoop.main.run(until: Date().addingTimeInterval(1))
+				let window = NSApp.windows.first { $0.isVisible && $0.title == Strings.updates.installedTitle }
+				print("notice shown:", window != nil, "blocks:", NSApp.modalWindow != nil || documents.contains { $0.window.attachedSheet != nil }, "takes the keyboard:", window?.isKeyWindow == true)
+				if let content = window?.contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
+					content.drawPicture(in: content.bounds, to: rep)
+					try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: path + "-notice.png"))
+				}
+				window?.close()
 			}
 			// MINORIDE_HOVER=<byte> shows the description there, saved as <png>-hover.png. With MINORIDE_TYPE it types that text there
 			// and saves the popups with completions and parameters as <png>-hover.png and <png>-hover2.png.

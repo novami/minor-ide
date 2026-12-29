@@ -268,8 +268,9 @@
 			"li4": "<b>Supprimer en toute sécurité…</b> cherche les endroits qui utilisent une déclaration avant de la supprimer. Les noms composés pendant l’exécution sont introuvables."
 		},
 		"classes": {
-			"title": "Classes CSS",
-			"p1": "Dans Latte, Vue, HTML, PHP et les scripts, MinorIDE complète les classes des styles du projet, aussi dans <code>n:class</code>, <code>:class</code> et <code>classList.add()</code>. ⌘-clic mène à la règle, et d’une règle aux endroits qui utilisent la classe. <b>Navigation › Rechercher les utilisations</b> affiche ensemble les règles et les utilisations, aussi avec des noms composés comme <code>btn-&#123;$type&#125;</code>. Les styles <code>scoped</code> d’un composant Vue ne valent que pour lui. Les classes des paquets de <code>node_modules</code> ne sont pas connues."
+			"title": "HTML et CSS",
+			"p1": "Dans Latte, Vue, HTML, PHP et les scripts, MinorIDE complète les classes des styles du projet, aussi dans <code>n:class</code>, <code>:class</code> et <code>classList.add()</code>. ⌘-clic mène à la règle, et d’une règle aux endroits qui utilisent la classe. <b>Navigation › Rechercher les utilisations</b> affiche ensemble les règles et les utilisations, aussi avec des noms composés comme <code>btn-&#123;$type&#125;</code>. Les styles <code>scoped</code> d’un composant Vue ne valent que pour lui. Les styles des paquets npm comptent lorsqu’ils sont installés et que le projet les importe.",
+			"p2": "Dans les fichiers HTML, Latte et CSS, les éléments, leurs attributs avec valeurs, les propriétés avec valeurs, les pseudo-classes et les règles sont complétés pendant la saisie, dans Latte aussi les attributs <code>n:</code>. Après <code>var(</code>, MinorIDE propose les variables de tous les styles du projet avec leurs valeurs, aussi dans Vue."
 		},
 		"hierarchy": {
 			"title": "Hiérarchie des appels et des types",

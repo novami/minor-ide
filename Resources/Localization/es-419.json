@@ -665,7 +665,13 @@
 		"renameBranch": "Cambiar nombre de la rama",
 		"renameBranchDetail": "Solo la rama local recibe el nombre nuevo. La rama del servidor conserva el suyo, “Push a” publica la nueva.",
 		"copyBranchName": "Copiar nombre de la rama",
-		"createBranch": "Crear rama"
+		"createBranch": "Crear rama",
+		"modified": "Modificado",
+		"added": "Agregado",
+		"deleted": "Eliminado",
+		"renamed": "Renombrado",
+		"untracked": "Sin seguimiento de Git",
+		"conflicted": "En conflicto"
 	},
 	"gitGutter": {
 		"addedLines": "Líneas añadidas",
@@ -1486,7 +1492,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Los scripts de Node y las pruebas de Vitest se pueden depurar: Ejecutar › Depurar archivo, Depurar pruebas y Depurar prueba en el cursor.\nLa depuración en Node también funciona con paquetes instalados en un contenedor y no abre ningún puerto.\nEjecutar archivo también inicia scripts en JavaScript y TypeScript.\nDetener en excepciones también funciona con JavaScript: en una prueba fallida muestra la línea del fallo.\nLas expresiones observadas y las condiciones de los puntos de interrupción conocen los nombres importados, por ejemplo expect.\nLas clases CSS se completan en plantillas, componentes y scripts, ⌘-clic abre su regla y Buscar usos también funciona con ellas.",
+		"notes": "Los scripts de Node y las pruebas de Vitest se pueden depurar: Ejecutar › Depurar archivo, Depurar pruebas y Depurar prueba en el cursor.\nLa depuración en Node también funciona con paquetes instalados en un contenedor y no abre ningún puerto.\nEjecutar archivo también inicia scripts en JavaScript y TypeScript.\nDetener en excepciones también funciona con JavaScript: en una prueba fallida muestra la línea del fallo.\nLas expresiones observadas y las condiciones de los puntos de interrupción conocen los nombres importados, por ejemplo expect.\nSe completan HTML, CSS y las clases de tus estilos, ⌘-clic en una clase abre su regla y Buscar usos también funciona con ella.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",

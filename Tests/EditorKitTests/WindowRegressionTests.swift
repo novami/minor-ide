@@ -42,10 +42,12 @@ final class WindowRegressionTests: XCTestCase {
 		sidebar.frame = NSRect(x: 0, y: 0, width: 200, height: 300)
 		sidebar.layoutSubtreeIfNeeded()
 		let cell = try XCTUnwrap(sidebar.outline.view(atColumn: 0, row: 1, makeIfNecessary: true) as? TreeCell)
-		_ = cell.textField?.attributedStringValue
+		// The system dims this one in a window behind others.
+		XCTAssertNil(cell.textField)
+		_ = cell.label?.attributedStringValue
 		cell.gitColor = .systemGreen
-		XCTAssertEqual(cell.textField?.stringValue, "a.php")
-		XCTAssertEqual(cell.textField?.attributedStringValue.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor, .systemGreen)
+		XCTAssertEqual(cell.label?.stringValue, "a.php")
+		XCTAssertEqual(cell.label?.attributedStringValue.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor, .systemGreen)
 	}
 
 	/// The start of the lines slid under the line numbers when the editor was split or jumped to a place.

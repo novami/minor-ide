@@ -27,7 +27,8 @@ A native IDE for PHP and Go on macOS, written in Swift. In active development, s
 - SQL in strings of PHP: colored, completed and checked by the open connection, run from the code with values asked for. Tables, columns and related rows of `Nette\Database` are completed and described too
 - Services of a Nette application from its configuration and compiled container: a list, jump from names, missing and ambiguous ones reported at constructors
 - NEON: class names with jump, usages and rename. Latte: tag pairing, warnings for links to unknown presenters, actions and signals, navigation between templates and presenters, typed completion of the variables a presenter gives, forms and their fields, blocks, included files and own filters, hover, usages and rename, also of variables and form fields shared with PHP, presenters, actions, signals and components with their templates and links, undone as a whole
-- CSS classes in Latte, Vue, HTML, PHP and scripts: completion from the styles of the project, jump to the rule and back, usages, scoped styles of Vue only in their component
+- HTML and CSS: completion of elements, attributes, properties and values, variables of all styles of the project
+- CSS classes in Latte, Vue, HTML, PHP and scripts: completion from the styles of the project and of the npm packages it imports, jump to the rule and back, usages, scoped styles of Vue only in their component
 - Run menu in trusted projects: the open PHP file, Go package or Node script, `go test`, PHPUnit, Nette Tester and Vitest (all or the open file), Composer install, update and scripts, in terminal tabs. Configurations with arguments and environment variables, shared with colleagues in `.minoride/run.json` on request. Failed tests listed in the bottom panel with a jump to the line, tests with coverage mark the lines they ran (PHP, Go and Vitest). Single tests run from the gutter, failed ones again. Profiles of a PHP file (Xdebug) or of the tests of a Go package
 - PHPStan, golangci-lint and oxlint in trusted projects with their configuration: saved files and, on request, the whole project
 - Composer packages checked on request: known vulnerabilities, newer versions and abandoned packages at their lines of `composer.json`
@@ -134,4 +135,4 @@ A tag `X.Y.Z` runs `release.yml`: a check that the tests of the commit passed on
 
 ## License
 
-MIT, see [LICENSE](LICENSE). `Resources/PHPManual` holds descriptions from the PHP Manual, © the PHP Documentation Group, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md).
+MIT, see [LICENSE](LICENSE). `Resources/PHPManual` holds descriptions from the PHP Manual, © the PHP Documentation Group, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). `Resources/WebData` holds names of HTML and CSS from Microsoft's [vscode-css-languageservice](https://github.com/microsoft/vscode-css-languageservice) and [vscode-html-languageservice](https://github.com/microsoft/vscode-html-languageservice), under MIT. Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md).

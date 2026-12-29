@@ -13,6 +13,7 @@ nonisolated struct StyleIndex {
 		let names: [StyleSheet.Name]
 		/// The components that a scoped style belongs to, nil when it is for all pages.
 		var scope: Set<String>?
+		var isPackage = false
 	}
 
 	private struct Block {
@@ -35,15 +36,18 @@ nonisolated struct StyleIndex {
 	/// Not in packages.
 	static func isOwn(_ path: String) -> Bool { !path.split(separator: "/").contains { $0 == "vendor" || $0 == "node_modules" } }
 
-	/// With a `name`, only the styles that may define it are read.
-	init(files: [String], of name: String? = nil, read: @escaping (String) -> [UInt8]?) {
+	/// With a `name`, only the styles that may define it are read. `packages`: folders with a `node_modules`.
+	init(files: [String], of name: String? = nil, packages: [String] = [], read: @escaping (String) -> [UInt8]?) {
 		self.files = files
 		self.read = read
 		let known = Set(files), wanted = name.map { Array($0.utf8) }
 		var sheets: [Sheet] = [], scopes: [String: Set<String>] = [:], aliases: [ScriptPaths.Alias]?
-		let pages = files.filter { !Self.isStyle($0) && !["js", "mjs", "cjs", "ts", "mts", "jsx", "tsx"].contains(($0 as NSString).pathExtension.lowercased()) }
-		for path in pages {
-			guard let source = read(path) else { continue }
+		var imported = PackageStyles(folders: packages, read: read)
+		for path in files where !Self.isStyle(path) {
+			let isScript = if case .script? = ClassNames.Kind(path: path) { true } else { false }
+			guard !isScript || !packages.isEmpty, let source = read(path) else { continue }
+			imported.add(from: path, source)
+			if isScript { continue }
 			for block in Self.blocks(in: source) {
 				if let file = block.file {
 					if block.isScoped {
@@ -59,10 +63,16 @@ nonisolated struct StyleIndex {
 		}
 		for path in files where Self.isStyle(path) {
 			guard let source = read(path) else { continue }
+			imported.add(from: path, source)
 			let isPlain = path.lowercased().hasSuffix(".css")
 			// `&__title` and `md\:flex` are not written as the whole name.
 			if let wanted, isPlain, wanted.allSatisfy(StyleSheet.isName), !PHPUsages.contains(source, wanted) { continue }
 			sheets.append(Sheet(path: path, names: StyleSheet(source, lineComments: !isPlain).names, scope: scopes[path]))
+		}
+		for (path, source) in imported.found {
+			let isPlain = path.hasSuffix(".css")
+			if let wanted, isPlain, wanted.allSatisfy(StyleSheet.isName), !PHPUsages.contains(source, wanted) { continue }
+			sheets.append(Sheet(path: path, names: StyleSheet(source, lineComments: !isPlain).names, isPackage: true))
 		}
 		self.sheets = sheets
 	}
@@ -108,15 +118,15 @@ nonisolated struct StyleIndex {
 		return ClassNames(source, kind: kind).names.first { holds($0.range) }.map { ($0, false) }
 	}
 
-	/// The names of classes a file can use, its own first, with the file of each.
+	/// The names of classes a file can use, its own first and those of packages last, with the file of each.
 	func classes(from path: String) -> [(name: String, path: String)] {
-		var seen: Set<String> = [], own: [(name: String, path: String)] = [], others: [(name: String, path: String)] = []
+		var seen: Set<String> = [], own: [(name: String, path: String)] = [], others = own, packages = own
 		for (sheet, names) in visible(from: path) {
 			for name in names where name.role != .extended && seen.insert(name.name).inserted {
-				if sheet.path == path || sheet.scope != nil { own.append((name.name, sheet.path)) } else { others.append((name.name, sheet.path)) }
+				if sheet.path == path || sheet.scope != nil { own.append((name.name, sheet.path)) } else if sheet.isPackage { packages.append((name.name, sheet.path)) } else { others.append((name.name, sheet.path)) }
 			}
 		}
-		return own + others.sorted { $0.name < $1.name }
+		return own + others.sorted { $0.name < $1.name } + packages.sorted { $0.name < $1.name }
 	}
 
 	/// The best rules of every style that has the class.
@@ -137,7 +147,9 @@ nonisolated struct StyleIndex {
 	func usages(of name: String, from path: String) -> [Place] {
 		var places: [Place] = [], scope: Set<String>?
 		for (sheet, names) in visible(from: path) {
-			let names = names.filter { $0.name == name }
+			var names = names.filter { $0.name == name }
+			// Of a package only its main rules.
+			if sheet.isPackage { names = names.filter { $0.role == .own } }
 			places += names.map { Place(path: sheet.path, range: $0.range) }
 			if let own = sheet.scope, names.contains(where: { !$0.leavesScope }) { scope = (scope ?? []).union(own) }
 		}

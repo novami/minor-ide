@@ -1,0 +1,835 @@
+property	additive-symbols
+property	align-content	center|flex-end|flex-start|space-around|space-between|stretch|start|end|normal|baseline|space-evenly|safe|unsafe
+property	align-items	baseline|center|flex-end|flex-start|stretch|normal|start|end|self-start|self-end|safe|unsafe
+property	justify-items	auto|normal|end|start|flex-end|flex-start|self-end|self-start|center|left|right|baseline|stretch|safe|unsafe|legacy
+property	justify-self	auto|normal|end|start|flex-end|flex-start|self-end|self-start|center|left|right|baseline|stretch|save|unsave
+property	align-self	auto|normal|self-end|self-start|baseline|center|flex-end|flex-start|stretch|safe|unsafe
+property	all
+property	alt
+property	animation	alternate|alternate-reverse|backwards|both|forwards|infinite|none|normal|reverse
+property	animation-delay
+property	animation-direction	alternate|alternate-reverse|normal|reverse
+property	animation-duration
+property	animation-fill-mode	backwards|both|forwards|none
+property	animation-iteration-count	infinite
+property	animation-name	none
+property	animation-play-state	paused|running
+property	animation-timing-function
+property	backface-visibility	hidden|visible
+property	background	fixed|local|none|scroll	color
+property	background-attachment	fixed|local|scroll
+property	background-blend-mode	normal|multiply|screen|overlay|darken|lighten|color-dodge|color-burn|hard-light|soft-light|difference|exclusion|hue|saturation|color|luminosity
+property	background-clip
+property	background-color		color
+property	background-image	none
+property	background-origin
+property	background-position
+property	background-position-x	center|left|right
+property	background-position-y	bottom|center|top
+property	background-repeat
+property	background-size	auto|contain|cover
+property	behavior
+property	block-size	auto
+property	border		color
+property	border-block-end		color
+property	border-block-start		color
+property	border-block-end-color		color
+property	border-block-start-color		color
+property	border-block-end-style
+property	border-block-start-style
+property	border-block-end-width
+property	border-block-start-width
+property	border-bottom		color
+property	border-bottom-color		color
+property	border-bottom-left-radius
+property	border-bottom-right-radius
+property	border-bottom-style
+property	border-bottom-width
+property	border-collapse	collapse|separate
+property	border-color		color
+property	border-image	auto|fill|none|repeat|round|space|stretch|url()
+property	border-image-outset
+property	border-image-repeat	repeat|round|space|stretch
+property	border-image-slice	fill
+property	border-image-source	none
+property	border-image-width	auto
+property	border-inline-end		color
+property	border-inline-start		color
+property	border-inline-end-color		color
+property	border-inline-start-color		color
+property	border-inline-end-style
+property	border-inline-start-style
+property	border-inline-end-width
+property	border-inline-start-width
+property	border-left		color
+property	border-left-color		color
+property	border-left-style
+property	border-left-width
+property	border-radius
+property	border-right		color
+property	border-right-color		color
+property	border-right-style
+property	border-right-width
+property	border-spacing
+property	border-style
+property	border-top		color
+property	border-top-color		color
+property	border-top-left-radius
+property	border-top-right-radius
+property	border-top-style
+property	border-top-width
+property	border-width
+property	bottom	auto
+property	box-decoration-break	clone|slice
+property	box-shadow	inset|none	color
+property	box-sizing	border-box|content-box
+property	break-after	always|auto|avoid|avoid-column|avoid-page|column|left|page|right
+property	break-before	always|auto|avoid|avoid-column|avoid-page|column|left|page|right
+property	break-inside	auto|avoid|avoid-column|avoid-page
+property	caption-side	bottom|top
+property	caret-color	auto	color
+property	clear	both|left|none|right
+property	clip-path	none|url()
+property	clip-rule	evenodd|nonzero
+property	color		color
+property	color-interpolation-filters	auto|linearRGB|sRGB
+property	column-count	auto
+property	column-fill	auto|balance
+property	column-gap	normal
+property	column-rule		color
+property	column-rule-color		color
+property	column-rule-style
+property	column-rule-width
+property	columns	auto
+property	column-span	all|none
+property	column-width	auto
+property	contain	none|strict|content|size|layout|style|paint
+property	content	attr()|icon|none|normal|url()
+property	counter-increment	none
+property	counter-reset	none
+property	cursor	alias|all-scroll|auto|cell|col-resize|context-menu|copy|crosshair|default|e-resize|ew-resize|grab|grabbing|help|move|ne-resize|nesw-resize|no-drop|none|not-allowed|n-resize|ns-resize|nw-resize|nwse-resize|pointer|progress|row-resize|se-resize|s-resize|sw-resize|text|vertical-text|wait|w-resize|zoom-in|zoom-out
+property	direction	ltr|rtl
+property	display	block|contents|flex|flow-root|grid|inline|inline-block|inline-flex|inline-table|list-item|none|ruby|ruby-base|ruby-base-container|ruby-text|ruby-text-container|run-in|table|table-caption|table-cell|table-column|table-column-group|table-footer-group|table-header-group|table-row|table-row-group|inline-grid
+property	empty-cells	hide|show
+property	enable-background	accumulate|new
+property	fallback
+property	fill	url()|none	color
+property	fill-opacity
+property	fill-rule	evenodd|nonzero
+property	filter	none|blur()|brightness()|contrast()|drop-shadow()|grayscale()|hue-rotate()|invert()|opacity()|saturate()|sepia()|url()
+property	flex	auto|content|none
+property	flex-basis	auto|content
+property	flex-direction	column|column-reverse|row|row-reverse
+property	flex-flow	column|column-reverse|nowrap|row|row-reverse|wrap|wrap-reverse
+property	flex-grow
+property	flex-shrink
+property	flex-wrap	nowrap|wrap|wrap-reverse
+property	float	inline-end|inline-start|left|none|right
+property	flood-color		color
+property	flood-opacity
+property	font	100|200|300|400|500|600|700|800|900|bold|bolder|caption|icon|italic|large|larger|lighter|medium|menu|message-box|normal|oblique|small|small-caps|small-caption|smaller|status-bar|x-large|x-small|xx-large|xx-small
+property	font-family	cursive|fantasy|monospace|sans-serif|serif
+property	font-feature-settings	normal|off|on
+property	font-kerning	auto|none|normal
+property	font-language-override	normal
+property	font-size	large|larger|medium|small|smaller|x-large|x-small|xx-large|xx-small
+property	font-size-adjust	none
+property	font-style	italic|normal|oblique
+property	font-synthesis	none|style|weight
+property	font-variant	normal|small-caps
+property	font-variant-alternates	annotation()|character-variant()|historical-forms|normal|ornaments()|styleset()|stylistic()|swash()
+property	font-variant-caps	all-petite-caps|all-small-caps|normal|petite-caps|small-caps|titling-caps|unicase
+property	font-variant-east-asian	full-width|jis04|jis78|jis83|jis90|normal|proportional-width|ruby|simplified|traditional
+property	font-variant-ligatures	additional-ligatures|common-ligatures|contextual|discretionary-ligatures|historical-ligatures|no-additional-ligatures|no-common-ligatures|no-contextual|no-discretionary-ligatures|no-historical-ligatures|none|normal
+property	font-variant-numeric	diagonal-fractions|lining-nums|normal|oldstyle-nums|ordinal|proportional-nums|slashed-zero|stacked-fractions|tabular-nums
+property	font-variant-position	normal|sub|super
+property	font-weight	100|200|300|400|500|600|700|800|900|bold|bolder|lighter|normal
+property	glyph-orientation-horizontal
+property	glyph-orientation-vertical	auto
+property	grid-area	auto|span
+property	grid
+property	grid-auto-columns	min-content|max-content|auto|minmax()
+property	grid-auto-flow	row|column|dense
+property	grid-auto-rows	min-content|max-content|auto|minmax()
+property	grid-column	auto|span
+property	grid-column-end	auto|span
+property	grid-column-start	auto|span
+property	grid-row	auto|span
+property	grid-row-end	auto|span
+property	grid-row-start	auto|span
+property	grid-template	none|min-content|max-content|auto|subgrid|minmax()|repeat()
+property	grid-template-areas	none
+property	grid-template-columns	none|min-content|max-content|auto|subgrid|minmax()|repeat()
+property	grid-template-rows	none|min-content|max-content|auto|subgrid|minmax()|repeat()
+property	height	auto|fit-content|max-content|min-content
+property	hyphens	auto|manual|none
+property	image-orientation	flip|from-image
+property	image-rendering	auto|crisp-edges|optimizeQuality|optimizeSpeed|pixelated
+property	inline-size	auto
+property	isolation	auto|isolate
+property	justify-content	center|start|end|left|right|safe|unsafe|stretch|space-evenly|flex-end|flex-start|space-around|space-between|baseline
+property	kerning	auto
+property	left	auto
+property	letter-spacing	normal
+property	lighting-color		color
+property	line-break	auto|loose|normal|strict|anywhere
+property	line-height	normal
+property	list-style	armenian|circle|decimal|decimal-leading-zero|disc|georgian|inside|lower-alpha|lower-greek|lower-latin|lower-roman|none|outside|square|symbols()|upper-alpha|upper-latin|upper-roman|url()
+property	list-style-image	none
+property	list-style-position	inside|outside
+property	list-style-type	armenian|circle|decimal|decimal-leading-zero|disc|georgian|lower-alpha|lower-greek|lower-latin|lower-roman|none|square|symbols()|upper-alpha|upper-latin|upper-roman
+property	margin	auto
+property	margin-block-end	auto
+property	margin-block-start	auto
+property	margin-bottom	auto
+property	margin-inline-end	auto
+property	margin-inline-start	auto
+property	margin-left	auto
+property	margin-right	auto
+property	margin-top	auto
+property	marker	none|url()
+property	marker-end	none|url()
+property	marker-mid	none|url()
+property	marker-start	none|url()
+property	mask-image	none|url()
+property	mask-mode	alpha|auto|luminance
+property	mask-origin
+property	mask-position
+property	mask-repeat
+property	mask-size	auto|contain|cover
+property	mask-type	alpha|luminance
+property	max-block-size	none
+property	max-height	none|fit-content|max-content|min-content
+property	max-inline-size	none
+property	max-width	none|fit-content|max-content|min-content
+property	min-block-size
+property	min-height	auto|fit-content|max-content|min-content
+property	min-inline-size
+property	min-width	auto|fit-content|max-content|min-content
+property	mix-blend-mode	normal|multiply|screen|overlay|darken|lighten|color-dodge|color-burn|hard-light|soft-light|difference|exclusion|hue|saturation|color|luminosity
+property	motion	none|path()|auto|reverse
+property	motion-offset
+property	motion-path	none|path()
+property	motion-rotation	auto|reverse
+property	nav-down	auto|current|root
+property	nav-index	auto
+property	nav-left	auto|current|root
+property	nav-right	auto|current|root
+property	nav-up	auto|current|root
+property	negative
+property	object-fit	contain|cover|fill|none|scale-down
+property	object-position
+property	opacity
+property	order
+property	orphans
+property	offset-block-end	auto
+property	offset-block-start	auto
+property	offset-inline-end	auto
+property	offset-inline-start	auto
+property	outline	auto|invert	color
+property	outline-color	invert	color
+property	outline-offset
+property	outline-style	auto
+property	outline-width
+property	overflow	auto|hidden|scroll|visible
+property	overflow-wrap	break-word|normal|anywhere
+property	overflow-x	auto|hidden|scroll|visible
+property	overflow-y	auto|hidden|scroll|visible
+property	pad
+property	padding
+property	padding-bottom
+property	padding-block-end
+property	padding-block-start
+property	padding-inline-end
+property	padding-inline-start
+property	padding-left
+property	padding-right
+property	padding-top
+property	paint-order	fill|markers|normal|stroke
+property	perspective	none
+property	perspective-origin
+property	pointer-events	all|fill|none|painted|stroke|visible|visibleFill|visiblePainted|visibleStroke
+property	position	absolute|fixed|relative|static|sticky
+property	prefix
+property	quotes	none
+property	range	auto|infinite
+property	resize	both|horizontal|none|vertical
+property	right	auto
+property	ruby-align	auto|center|distribute-letter|distribute-space|left|line-edge|right|start|space-between|space-around
+property	ruby-overhang	auto|end|none|start
+property	ruby-position	after|before|inline|right
+property	ruby-span	none
+property	scrollbar-3dlight-color		color
+property	scrollbar-arrow-color		color
+property	scrollbar-base-color		color
+property	scrollbar-darkshadow-color		color
+property	scrollbar-face-color		color
+property	scrollbar-highlight-color		color
+property	scrollbar-shadow-color		color
+property	scrollbar-track-color		color
+property	scroll-behavior	auto|smooth
+property	scroll-snap-type	none|mandatory|proximity
+property	shape-image-threshold
+property	shape-margin
+property	shape-outside	margin-box|none
+property	shape-rendering	auto|crispEdges|geometricPrecision|optimizeSpeed
+property	size
+property	src	url()|format()|local()
+property	stop-color		color
+property	stop-opacity
+property	stroke	url()|none	color
+property	stroke-dasharray	none
+property	stroke-dashoffset
+property	stroke-linecap	butt|round|square
+property	stroke-linejoin	bevel|miter|round
+property	stroke-miterlimit
+property	stroke-opacity
+property	stroke-width
+property	suffix
+property	system	additive|alphabetic|cyclic|extends|fixed|numeric|symbolic
+property	symbols
+property	table-layout	auto|fixed
+property	tab-size
+property	text-align	center|end|justify|left|right|start
+property	text-align-last	auto|center|justify|left|right
+property	text-anchor	end|middle|start
+property	text-decoration	dashed|dotted|double|line-through|none|overline|solid|underline|wavy	color
+property	text-decoration-color		color
+property	text-decoration-line	line-through|none|overline|underline
+property	text-decoration-style	dashed|dotted|double|none|solid|wavy
+property	text-indent
+property	text-justify	auto|distribute|distribute-all-lines|inter-cluster|inter-ideograph|inter-word|kashida|newspaper
+property	text-orientation	sideways|sideways-right|upright
+property	text-overflow	clip|ellipsis
+property	text-rendering	auto|geometricPrecision|optimizeLegibility|optimizeSpeed
+property	text-shadow	none	color
+property	text-transform	capitalize|lowercase|none|uppercase
+property	text-underline-position	above|auto|below
+property	top	auto
+property	touch-action	auto|cross-slide-x|cross-slide-y|double-tap-zoom|manipulation|none|pan-x|pan-y|pinch-zoom
+property	transform	matrix()|matrix3d()|none|perspective()|rotate()|rotate3d()|scale()|scale3d()|scaleX()|scaleY()|scaleZ()|skew()|skewX()|skewY()|translate()|translate3d()|translateX()|translateY()|translateZ()
+property	transform-origin
+property	transform-style	flat|preserve-3d
+property	transition	all|none
+property	transition-delay
+property	transition-duration
+property	transition-property	all|none
+property	transition-timing-function
+property	unicode-bidi	bidi-override|embed|isolate|isolate-override|normal|plaintext
+property	unicode-range
+property	user-select	all|auto|contain|none|text
+property	vertical-align	auto|baseline|bottom|middle|sub|super|text-bottom|text-top|top
+property	visibility	collapse|hidden|visible
+property	widows
+property	width	auto|fit-content|max-content|min-content
+property	will-change	auto|contents|scroll-position
+property	word-break	break-all|keep-all|normal
+property	word-spacing	normal
+property	word-wrap	break-word|normal
+property	writing-mode	horizontal-tb|sideways-lr|sideways-rl|vertical-lr|vertical-rl
+property	z-index	auto
+property	zoom	normal
+property	accent-color
+property	alignment-baseline	baseline|alphabetic|ideographic|middle|central|mathematical|text-before-edge|text-after-edge
+property	anchor-name
+property	anchor-scope
+property	animation-composition
+property	animation-range
+property	animation-range-end
+property	animation-range-start
+property	animation-timeline
+property	animation-trigger
+property	appearance
+property	aspect-ratio
+property	backdrop-filter
+property	baseline-shift
+property	baseline-source	auto|first|last
+property	border-block
+property	border-block-color
+property	border-block-style
+property	border-block-width
+property	border-end-end-radius
+property	border-end-start-radius
+property	border-inline
+property	border-inline-color
+property	border-inline-style
+property	border-inline-width
+property	border-start-end-radius
+property	border-start-start-radius
+property	caret
+property	caret-animation	auto|manual
+property	caret-shape	auto|bar|block|underscore
+property	color-scheme
+property	column-height
+property	column-wrap	auto|nowrap|wrap
+property	contain-intrinsic-block-size
+property	contain-intrinsic-height
+property	contain-intrinsic-inline-size
+property	contain-intrinsic-size
+property	contain-intrinsic-width
+property	container
+property	container-name
+property	container-type
+property	content-visibility	visible|auto|hidden
+property	corner-block-end-shape
+property	corner-block-start-shape
+property	corner-bottom-shape
+property	corner-bottom-left-shape
+property	corner-bottom-right-shape
+property	corner-end-end-shape
+property	corner-end-start-shape
+property	corner-inline-end-shape
+property	corner-inline-start-shape
+property	corner-left-shape
+property	corner-right-shape
+property	corner-shape
+property	corner-start-start-shape
+property	corner-start-end-shape
+property	corner-top-shape
+property	corner-top-left-shape
+property	corner-top-right-shape
+property	counter-set
+property	cx
+property	cy
+property	d
+property	dominant-baseline	auto|text-bottom|alphabetic|ideographic|middle|central|mathematical|hanging|text-top
+property	dynamic-range-limit
+property	field-sizing	content|fixed
+property	font-optical-sizing	auto|none
+property	font-palette
+property	font-synthesis-position	auto|none
+property	font-synthesis-small-caps	auto|none
+property	font-synthesis-style	auto|none
+property	font-synthesis-weight	auto|none
+property	font-variant-emoji	normal|text|emoji|unicode
+property	font-variation-settings
+property	font-width
+property	forced-color-adjust	auto|none|preserve-parent-color
+property	gap
+property	hanging-punctuation
+property	hyphenate-character
+property	hyphenate-limit-chars
+property	image-resolution
+property	initial-letter
+property	initial-letter-align
+property	inset
+property	inset-block
+property	inset-block-end
+property	inset-block-start
+property	inset-inline
+property	inset-inline-end
+property	inset-inline-start
+property	interpolate-size	numeric-only|allow-keywords
+property	interactivity	auto|inert
+property	interest-delay
+property	interest-delay-end
+property	interest-delay-start
+property	line-clamp
+property	line-height-step
+property	margin-block
+property	margin-inline
+property	margin-trim	none|in-flow|all
+property	mask
+property	mask-border
+property	mask-border-mode	luminance|alpha
+property	mask-border-outset
+property	mask-border-repeat
+property	mask-border-slice
+property	mask-border-source
+property	mask-border-width
+property	mask-clip
+property	mask-composite
+property	math-depth
+property	math-shift	normal|compact
+property	math-style	normal|compact
+property	max-lines
+property	object-view-box
+property	offset
+property	offset-anchor
+property	offset-distance
+property	offset-path
+property	offset-position
+property	offset-rotate
+property	overflow-anchor	auto|none
+property	overflow-block	visible|hidden|clip|scroll|auto
+property	overflow-clip-margin
+property	overflow-inline	visible|hidden|clip|scroll|auto
+property	overlay	none|auto
+property	overscroll-behavior
+property	overscroll-behavior-block	contain|none|auto
+property	overscroll-behavior-inline	contain|none|auto
+property	overscroll-behavior-x	contain|none|auto
+property	overscroll-behavior-y	contain|none|auto
+property	padding-block
+property	padding-inline
+property	page
+property	place-content
+property	place-items
+property	place-self
+property	position-anchor
+property	position-area
+property	position-try
+property	position-try-fallbacks
+property	position-try-order
+property	position-visibility
+property	print-color-adjust	economy|exact
+property	r
+property	reading-flow	normal|source-order|flex-visual|flex-flow|grid-rows|grid-columns|grid-order
+property	reading-order
+property	rotate
+property	row-gap
+property	ruby-merge	separate|collapse|auto
+property	rx
+property	ry
+property	scale
+property	scroll-initial-target	none|nearest
+property	scroll-margin
+property	scroll-margin-block
+property	scroll-margin-block-end
+property	scroll-margin-block-start
+property	scroll-margin-bottom
+property	scroll-margin-inline
+property	scroll-margin-inline-end
+property	scroll-margin-inline-start
+property	scroll-margin-left
+property	scroll-margin-right
+property	scroll-margin-top
+property	scroll-marker-group	none|before|after
+property	scroll-padding
+property	scroll-padding-block
+property	scroll-padding-block-end
+property	scroll-padding-block-start
+property	scroll-padding-bottom
+property	scroll-padding-inline
+property	scroll-padding-inline-end
+property	scroll-padding-inline-start
+property	scroll-padding-left
+property	scroll-padding-right
+property	scroll-padding-top
+property	scroll-snap-align
+property	scroll-snap-stop	normal|always
+property	scroll-target-group	none|auto
+property	scroll-timeline
+property	scroll-timeline-axis
+property	scroll-timeline-name
+property	scrollbar-color
+property	scrollbar-gutter
+property	scrollbar-width	auto|thin|none
+property	speak-as
+property	stroke-color
+property	text-autospace
+property	text-box
+property	text-box-edge
+property	text-box-trim	none|trim-start|trim-end|trim-both
+property	text-combine-upright
+property	text-decoration-inset
+property	text-decoration-skip
+property	text-decoration-skip-ink	auto|all|none
+property	text-decoration-thickness
+property	text-emphasis
+property	text-emphasis-color
+property	text-emphasis-position
+property	text-emphasis-style
+property	text-size-adjust
+property	text-spacing-trim	space-all|normal|space-first|trim-start
+property	text-underline-offset
+property	text-wrap
+property	text-wrap-mode	wrap|nowrap
+property	text-wrap-style	auto|balance|stable|pretty
+property	timeline-scope
+property	timeline-trigger
+property	timeline-trigger-name
+property	timeline-trigger-exit-range
+property	timeline-trigger-exit-range-end
+property	timeline-trigger-exit-range-start
+property	timeline-trigger-range
+property	timeline-trigger-range-end
+property	timeline-trigger-range-start
+property	timeline-trigger-source
+property	transform-box	content-box|border-box|fill-box|stroke-box|view-box
+property	transition-behavior
+property	translate
+property	trigger-scope
+property	vector-effect	none|non-scaling-stroke|non-scaling-size|non-rotation|fixed-position
+property	view-timeline
+property	view-timeline-axis
+property	view-timeline-inset
+property	view-timeline-name
+property	view-transition-class
+property	view-transition-name
+property	white-space
+property	white-space-collapse	collapse|preserve|preserve-breaks|preserve-spaces|break-spaces
+property	x
+property	y
+property	ascent-override
+property	descent-override
+property	font-display	auto|block|swap|fallback|optional
+property	line-gap-override
+property	size-adjust
+property	base-palette
+property	override-colors
+property	bleed
+property	marks
+property	page-orientation	upright|rotate-left|rotate-right
+property	inherits	true|false
+property	initial-value
+property	syntax
+property	navigation	auto|none
+property	types
+colors		aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgrey|darkgreen|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|grey|green|greenyellow|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgrey|lightgreen|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|red|rebeccapurple|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen
+rule	@charset
+rule	@counter-style
+rule	@font-face
+rule	@font-feature-values
+rule	@import
+rule	@keyframes
+rule	@layer
+rule	@media
+rule	@namespace
+rule	@page
+rule	@property
+rule	@supports
+rule	@container
+rule	@document
+rule	@font-palette-values
+rule	@position-try
+rule	@scope
+rule	@starting-style
+rule	@view-transition
+pseudo	:active
+pseudo	:any-link
+pseudo	:checked
+pseudo	:corner-present
+pseudo	:decrement
+pseudo	:default
+pseudo	:disabled
+pseudo	:double-button
+pseudo	:empty
+pseudo	:enabled
+pseudo	:end
+pseudo	:first
+pseudo	:first-child
+pseudo	:first-of-type
+pseudo	:focus
+pseudo	:fullscreen
+pseudo	:future
+pseudo	:horizontal
+pseudo	:host
+pseudo	:host
+pseudo	:host-context
+pseudo	:hover
+pseudo	:increment
+pseudo	:indeterminate
+pseudo	:in-range
+pseudo	:invalid
+pseudo	:lang
+pseudo	:last-child
+pseudo	:last-of-type
+pseudo	:left
+pseudo	:link
+pseudo	:matches
+pseudo	:no-button
+pseudo	:not
+pseudo	:nth-child
+pseudo	:nth-last-child
+pseudo	:nth-last-of-type
+pseudo	:nth-of-type
+pseudo	:only-child
+pseudo	:only-of-type
+pseudo	:optional
+pseudo	:out-of-range
+pseudo	:past
+pseudo	:read-only
+pseudo	:read-write
+pseudo	:required
+pseudo	:right
+pseudo	:root
+pseudo	:scope
+pseudo	:single-button
+pseudo	:start
+pseudo	:target
+pseudo	:valid
+pseudo	:vertical
+pseudo	:visited
+pseudo	:window-inactive
+pseudo	:active-view-transition
+pseudo	:active-view-transition-type
+pseudo	:autofill
+pseudo	:blank
+pseudo	:buffering
+pseudo	:current
+pseudo	:defined
+pseudo	:dir
+pseudo	:focus-visible
+pseudo	:focus-within
+pseudo	:has
+pseudo	:has-slotted
+pseudo	:is
+pseudo	:local-link
+pseudo	:modal
+pseudo	:muted
+pseudo	:open
+pseudo	:paused
+pseudo	:picture-in-picture
+pseudo	:placeholder-shown
+pseudo	:playing
+pseudo	:popover-open
+pseudo	:seeking
+pseudo	:stalled
+pseudo	:state
+pseudo	:target-current
+pseudo	:target-within
+pseudo	:user-invalid
+pseudo	:user-valid
+pseudo	:volume-locked
+pseudo	:where
+pseudo	:xr-overlay
+pseudo	::after
+pseudo	::backdrop
+pseudo	::before
+pseudo	::content
+pseudo	::cue
+pseudo	::cue
+pseudo	::cue-region
+pseudo	::cue-region
+pseudo	::first-letter
+pseudo	::first-line
+pseudo	::selection
+pseudo	::shadow
+pseudo	::checkmark
+pseudo	::details-content
+pseudo	::file-selector-button
+pseudo	::grammar-error
+pseudo	::highlight
+pseudo	::marker
+pseudo	::part
+pseudo	::picker-icon
+pseudo	::picker
+pseudo	::placeholder
+pseudo	::scroll-marker
+pseudo	::scroll-marker-group
+pseudo	::slotted
+pseudo	::spelling-error
+pseudo	::target-text
+pseudo	::view-transition
+pseudo	::view-transition-group
+pseudo	::view-transition-image-pair
+pseudo	::view-transition-new
+pseudo	::view-transition-old
+tag	html	manifest|version|xmlns
+tag	head	profile
+tag	title
+tag	base	href|target=_self,_blank,_parent,_top	void
+tag	link	href|crossorigin=anonymous,use-credentials|rel|media|hreflang|type|sizes|as|importance|importance|integrity|referrerpolicy|title	void
+tag	meta	name|http-equiv|content|charset|scheme	void
+tag	style	media|nonce|type|scoped=|title
+tag	body	onafterprint|onbeforeprint|onbeforeunload|onhashchange|onlanguagechange|onmessage|onoffline|ononline|onpagehide|onpageshow|onpopstate|onstorage|onunload|alink|background|bgcolor|bottommargin|leftmargin|link|onblur|onerror|onfocus|onload|onredo|onresize|onundo|rightmargin|text|topmargin|vlink
+tag	article
+tag	section
+tag	nav
+tag	aside
+tag	h1
+tag	h2
+tag	h3
+tag	h4
+tag	h5
+tag	h6
+tag	header
+tag	footer
+tag	address
+tag	p
+tag	hr	align|color|noshade|size|width	void
+tag	pre	cols|width|wrap
+tag	blockquote	cite
+tag	ol	reversed=|start|type=1,a,A,i,I|compact
+tag	ul	compact
+tag	li	value|type
+tag	dl
+tag	dt
+tag	dd	nowrap
+tag	figure
+tag	figcaption
+tag	main
+tag	div
+tag	a	href|target=_self,_blank,_parent,_top|download|ping|rel|hreflang|type|referrerpolicy
+tag	em
+tag	strong
+tag	small
+tag	s
+tag	cite
+tag	q	cite
+tag	dfn
+tag	abbr
+tag	ruby
+tag	rb
+tag	rt
+tag	rp
+tag	time	datetime
+tag	code
+tag	var
+tag	samp
+tag	kbd
+tag	sub
+tag	sup
+tag	i
+tag	b
+tag	u
+tag	mark
+tag	bdi
+tag	bdo	dir
+tag	span
+tag	br	clear	void
+tag	wbr		void
+tag	ins	cite|datetime
+tag	del	cite|datetime
+tag	picture
+tag	img	alt|src|srcset|crossorigin=anonymous,use-credentials|usemap|ismap=|width|height|decoding=sync,async,auto|loading=eager,lazy|fetchpriority=high,low,auto|referrerpolicy=no-referrer,no-referrer-when-downgrade,origin,origin-when-cross-origin,same-origin,strict-origin,strict-origin-when-cross-origin,unsafe-url|sizes|importance|importance|intrinsicsize	void
+tag	iframe	src|srcdoc|name|sandbox=allow-forms,allow-modals,allow-pointer-lock,allow-popups,allow-popups-to-escape-sandbox,allow-same-origin,allow-scripts,allow-top-navigation|seamless=|allowfullscreen=|width|height|allow|allowpaymentrequest|allowpaymentrequest|csp|importance|referrerpolicy
+tag	embed	src|type|width|height	void
+tag	object	data|type|typemustmatch=|name|usemap|form|width|height|archive|border|classid|codebase|codetype|declare|standby|tabindex
+tag	param	name|value|type|valuetype	void
+tag	video	src|crossorigin=anonymous,use-credentials|poster|preload=none,metadata,auto|autoplay=|mediagroup|loop=|muted=|controls=|width|height
+tag	audio	src|crossorigin=anonymous,use-credentials|preload=none,metadata,auto|autoplay=|mediagroup|loop=|muted=|controls=
+tag	source	src|type|sizes|srcset|media	void
+tag	track	default=|kind=subtitles,captions,descriptions,chapters,metadata|label|src|srclang	void
+tag	map	name
+tag	area	alt|coords|shape=circle,default,poly,rect|href|target=_self,_blank,_parent,_top|download|ping|rel|hreflang|type|accesskey	void
+tag	table	border|align
+tag	caption	align
+tag	colgroup	span|align
+tag	col	span|align	void
+tag	tbody	align
+tag	thead	align
+tag	tfoot	align
+tag	tr	align
+tag	td	colspan|rowspan|headers|abbr|align|axis|bgcolor
+tag	th	colspan|rowspan|headers|scope=row,col,rowgroup,colgroup|sorted|abbr|align|axis|bgcolor
+tag	form	accept-charset|action|autocomplete=on,off|enctype=application/x-www-form-urlencoded,multipart/form-data,text/plain|method=get,post,dialog|name|novalidate=|target=_self,_blank,_parent,_top|accept|autocapitalize
+tag	label	form|for
+tag	input	accept|alt|autocomplete=additional-name,address-level1,address-level2,address-level3,address-level4,address-line1,address-line2,address-line3,bday,bday-year,bday-day,bday-month,billing,cc-additional-name,cc-csc,cc-exp,cc-exp-month,cc-exp-year,cc-family-name,cc-given-name,cc-name,cc-number,cc-type,country,country-name,current-password,email,family-name,fax,given-name,home,honorific-prefix,honorific-suffix,impp,language,mobile,name,new-password,nickname,off,on,organization,organization-title,pager,photo,postal-code,sex,shipping,street-address,tel-area-code,tel,tel-country-code,tel-extension,tel-local,tel-local-prefix,tel-local-suffix,tel-national,transaction-amount,transaction-currency,url,username,work|autofocus=|checked=|dirname|disabled=|form|formaction|formenctype=application/x-www-form-urlencoded,multipart/form-data,text/plain|formmethod=get,post|formnovalidate=|formtarget|height|inputmode=verbatim,latin,latin-name,latin-prose,full-width-latin,kana,kana-name,katakana,numeric,tel,email,url|list|max|maxlength|min|minlength|multiple=|name|pattern|placeholder|popovertarget|popovertargetaction|readonly=|required=|size|src|step|type=hidden,text,search,tel,url,email,password,datetime,date,month,week,time,datetime-local,number,range,color,checkbox,radio,file,submit,image,reset,button|value|width	void
+tag	button	autofocus=|disabled=|form|formaction|formenctype=application/x-www-form-urlencoded,multipart/form-data,text/plain|formmethod=get,post|formnovalidate=|formtarget|name|popovertarget|popovertargetaction|type=button,submit,reset|value|autocomplete
+tag	select	autocomplete=additional-name,address-level1,address-level2,address-level3,address-level4,address-line1,address-line2,address-line3,bday,bday-year,bday-day,bday-month,billing,cc-additional-name,cc-csc,cc-exp,cc-exp-month,cc-exp-year,cc-family-name,cc-given-name,cc-name,cc-number,cc-type,country,country-name,current-password,email,family-name,fax,given-name,home,honorific-prefix,honorific-suffix,impp,language,mobile,name,new-password,nickname,off,on,organization,organization-title,pager,photo,postal-code,sex,shipping,street-address,tel-area-code,tel,tel-country-code,tel-extension,tel-local,tel-local-prefix,tel-local-suffix,tel-national,transaction-amount,transaction-currency,url,username,work|autofocus=|disabled=|form|multiple=|name|required=|size
+tag	datalist
+tag	optgroup	disabled=|label
+tag	option	disabled=|label|selected=|value
+tag	textarea	autocomplete=additional-name,address-level1,address-level2,address-level3,address-level4,address-line1,address-line2,address-line3,bday,bday-year,bday-day,bday-month,billing,cc-additional-name,cc-csc,cc-exp,cc-exp-month,cc-exp-year,cc-family-name,cc-given-name,cc-name,cc-number,cc-type,country,country-name,current-password,email,family-name,fax,given-name,home,honorific-prefix,honorific-suffix,impp,language,mobile,name,new-password,nickname,off,on,organization,organization-title,pager,photo,postal-code,sex,shipping,street-address,tel-area-code,tel,tel-country-code,tel-extension,tel-local,tel-local-prefix,tel-local-suffix,tel-national,transaction-amount,transaction-currency,url,username,work|autofocus=|cols|dirname|disabled=|form|inputmode=verbatim,latin,latin-name,latin-prose,full-width-latin,kana,kana-name,katakana,numeric,tel,email,url|maxlength|minlength|name|placeholder|readonly=|required=|rows|wrap=soft,hard|autocapitalize|spellcheck
+tag	output	for|form|name
+tag	progress	value|max
+tag	meter	value|min|max|low|high|optimum|form
+tag	fieldset	disabled=|form|name
+tag	legend
+tag	details	open=|name
+tag	summary
+tag	dialog	open
+tag	script	src|type|charset|async=|defer=|crossorigin=anonymous,use-credentials|nonce|integrity|nomodule|referrerpolicy|text
+tag	noscript
+tag	template
+tag	canvas	width|height|moz-opaque
+tag	slot	name
+tag	data	value
+tag	hgroup
+tag	menu
+tag	search
+tag	fencedframe	allow|height|width
+tag	selectedcontent
+global		accesskey|autocapitalize|autocorrect=on,off|autofocus|class|contenteditable|contextmenu|dir=ltr,rtl,auto|draggable=true,false|dropzone|enterkeyhint=enter,done,go,next,previous,search,send|exportparts|hidden=|id|inert|inputmode|is|itemid|itemprop|itemref|itemscope=|itemtype|lang|nonce|part|popover=auto,hint,manual|role=alert,alertdialog,button,checkbox,dialog,gridcell,link,log,marquee,menuitem,menuitemcheckbox,menuitemradio,option,progressbar,radio,scrollbar,searchbox,slider,spinbutton,status,switch,tab,tabpanel,textbox,timer,tooltip,treeitem,combobox,grid,listbox,menu,menubar,radiogroup,tablist,tree,treegrid,application,article,cell,columnheader,definition,directory,document,feed,figure,group,heading,img,list,listitem,math,none,note,presentation,region,row,rowgroup,rowheader,separator,table,term,text,toolbar,banner,complementary,contentinfo,form,main,navigation,search,doc-abstract,doc-acknowledgments,doc-afterword,doc-appendix,doc-backlink,doc-biblioentry,doc-bibliography,doc-biblioref,doc-chapter,doc-colophon,doc-conclusion,doc-cover,doc-credit,doc-credits,doc-dedication,doc-endnote,doc-endnotes,doc-epigraph,doc-epilogue,doc-errata,doc-example,doc-footnote,doc-foreword,doc-glossary,doc-glossref,doc-index,doc-introduction,doc-noteref,doc-notice,doc-pagebreak,doc-pagelist,doc-part,doc-preface,doc-prologue,doc-pullquote,doc-qna,doc-subtitle,doc-tip,doc-toc|slot|spellcheck=true,false|style|tabindex|title|translate=yes,no|virtualkeyboardpolicy=true,false|onabort|onblur|oncanplay|oncanplaythrough|onchange|onclick|oncontextmenu|ondblclick|ondrag|ondragend|ondragenter|ondragleave|ondragover|ondragstart|ondrop|ondurationchange|onemptied|onended|onerror|onfocus|onformchange|onforminput|oninput|oninvalid|onkeydown|onkeypress|onkeyup|onload|onloadeddata|onloadedmetadata|onloadstart|onmousedown|onmousemove|onmouseout|onmouseover|onmouseup|onmousewheel|onmouseenter|onmouseleave|onpause|onplay|onplaying|onprogress|onratechange|onreset|onresize|onreadystatechange|onscroll|onseeked|onseeking|onselect|onshow|onstalled|onsubmit|onsuspend|ontimeupdate|onvolumechange|onwaiting|onpointercancel|onpointerdown|onpointerenter|onpointerleave|onpointerlockchange|onpointerlockerror|onpointermove|onpointerout|onpointerover|onpointerup|aria-activedescendant|aria-atomic=true,false|aria-autocomplete=inline,list,both,none|aria-busy=true,false|aria-checked=true,false,mixed,undefined|aria-colcount|aria-colindex|aria-colspan|aria-controls|aria-current=page,step,location,date,time,true,false|aria-describedby|aria-disabled=true,false|aria-dropeffect=copy,move,link,execute,popup,none|aria-errormessage|aria-expanded=true,false,undefined|aria-flowto|aria-grabbed=true,false,undefined|aria-haspopup=false,true,menu,listbox,tree,grid,dialog|aria-hidden=true,false|aria-invalid=grammar,false,spelling,true|aria-label|aria-labelledby|aria-level|aria-live=off,polite,assertive|aria-modal=true,false|aria-multiline=true,false|aria-multiselectable=true,false|aria-orientation=vertical,horizontal,undefined|aria-owns|aria-placeholder|aria-posinset|aria-pressed=true,false,mixed,undefined|aria-readonly=true,false|aria-relevant=additions,removals,text,all,additions text|aria-required=true,false|aria-roledescription|aria-rowcount|aria-rowindex|aria-rowspan|aria-selected=true,false,undefined|aria-setsize|aria-sort=ascending,descending,none,other|aria-valuemax|aria-valuemin|aria-valuenow|aria-valuetext|aria-details|aria-keyshortcuts

@@ -23,13 +23,21 @@ extension EditorView {
 
 	/// Whether names of a database, keys of an array or templates may go to the string at the place.
 	func isInNamedString(_ offset: Int) -> Bool {
-		if isInClassName(offset) { return true }
+		if isInClassName(offset) || isInWebName(offset) { return true }
 		guard let highlighter, let name = language?.name, [SyntaxLanguage.php.name, SyntaxLanguage.go.name, SyntaxLanguage.latte.name].contains(name) else { return false }
 		let line = rope.line(containing: offset), start = rope.offset(ofLine: line)
 		let before = rope.bytes(in: start..<offset)
 		if name == SyntaxLanguage.latte.name { return LatteBlocks.isInFileName(before) }
 		if name == SyntaxLanguage.go.name { return GoLexer.isInSQL(before[...], from: highlighter.state(atLine: line, in: rope)) }
 		return PHPLexer.isInSQL(before[...], from: highlighter.state(atLine: line, in: rope)) || PHPStringContext.isPossible(at: offset, before: before[...])
+	}
+
+	/// Whether a value of an HTML attribute or a variable of CSS is written before the offset.
+	private func isInWebName(_ offset: Int) -> Bool {
+		guard let name = language?.name, [SyntaxLanguage.html.name, SyntaxLanguage.latte.name, SyntaxLanguage.vue.name, SyntaxLanguage.css.name].contains(name) else { return false }
+		let before = rope.bytes(in: max(0, offset - 4096)..<offset)
+		if WebPlace.isInVariable(before) { return true }
+		return name != SyntaxLanguage.vue.name && name != SyntaxLanguage.css.name && WebPlace.isInKnownValue(before, isLatte: name == SyntaxLanguage.latte.name)
 	}
 
 	/// Whether the name of a CSS class is written before the offset.
