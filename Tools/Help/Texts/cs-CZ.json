@@ -355,7 +355,7 @@
 		},
 		"diagram": {
 			"title": "Diagram tabulek",
-			"p1": "<b>Databáze › Diagram tabulek</b> nebo tlačítko v pravém panelu nakreslí tabulky připojení s čarami od cizích klíčů k tomu, na co odkazují. Klik na tabulku zvýrazní její čáry, tažením ji přesunete, dvojklik ukáže její data. Zvětšení se mění sevřením prstů. <b>Jen klíče</b> skryje ostatní sloupce a diagram jde uložit jako PDF."
+			"p1": "<b>Databáze › Diagram tabulek</b> nebo tlačítko v pravém panelu nakreslí tabulky připojení s čarami od cizích klíčů k tomu, na co odkazují. Klik na tabulku zvýrazní její čáry, tažením ji přesunete, dvojklik ukáže její data. Zvětšení se mění sevřením prstů. <b>Jen klíče</b> skryje ostatní sloupce a diagram jde uložit jako PDF. Bez vybraného připojení ukáže tabulky z migrací a dvojklik otevře soubor, který tabulku vytváří."
 		},
 		"redis": {
 			"title": "Redis a Valkey",
@@ -364,6 +364,10 @@
 		"rows": {
 			"title": "Úprava řádků",
 			"p1": "Dvojklik na tabulku v pravém panelu ukáže její data. Tabulku s primárním klíčem můžete upravovat přímo v mřížce. Změny čekají na <b>Použít změny</b>: nejdřív se ukáže SQL a pak se provede v jedné transakci."
+		},
+		"migrations": {
+			"title": "Migrace",
+			"p1": "Bez otevřeného připojení čte MinorIDE tabulky ze SQL migrací projektu: z číslovaných souborů, jako je <code>001_users.sql</code>, v jedné složce a v pořadí jejich čísel. Jen je čte a nic nespouští. Doplňování, kontroly i popisy fungují stejně a ⌘+klik na tabulku nebo sloupec otevře migraci, která je vytvořila nebo naposledy změnila. Otevřené připojení má vždy přednost. Tabulka změněná způsobem, kterému MinorIDE nerozumí, se nekontroluje. <b>Databáze › Migrace</b> vybere jinou složku nebo čtení vypne. Migrace psané v PHP se nečtou."
 		},
 		"php": {
 			"title": "SQL v kódu PHP",

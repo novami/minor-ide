@@ -59,6 +59,15 @@ final class SQLSchemaCache {
 	}
 }
 
+/// What the editor knows about tables: from the open connection or from the migrations, never from both.
+struct ProjectSchema {
+	var tables: [SchemaTable]
+	var columns: @MainActor @Sendable (SchemaTable) async -> [SchemaColumn]
+	var dialect: SQLStatements.Dialect
+	/// Set when the tables are from there.
+	var migrations: MigrationSchema?
+}
+
 extension DatabaseTarget {
 	var dialect: SQLStatements.Dialect {
 		switch connection.kind {
@@ -79,18 +88,27 @@ extension Project {
 		return targets.count == 1 ? targets.first : nil
 	}
 
-	/// The tables of the chosen connection and what reads their columns, nil unless it is open.
-	func openSchema() async -> (tables: [SchemaTable], columns: @MainActor @Sendable (SchemaTable) async -> [SchemaColumn])? {
+	/// The chosen connection of tables while it is open.
+	var openDatabase: (target: DatabaseTarget, session: any DatabaseSession)? {
 		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis, let session = databases.openSession(for: target) else { return nil }
-		let schema = sqlSchema
-		return (await schema.tables(of: target, in: session), { [schema] table in await schema.columns(of: table, in: session) })
+		return (target, session)
 	}
 
-	/// The tables of the chosen connection when it is open and the code uses `Nette\Database`.
+	/// The tables of the chosen connection while it is open, else those of the migrations, nil without both.
+	func openSchema() async -> ProjectSchema? {
+		guard let (target, session) = openDatabase else {
+			guard let found = await migrations.read() else { return nil }
+			return ProjectSchema(tables: found.tables, columns: { found.columns(of: $0) }, dialect: found.dialect, migrations: found)
+		}
+		let schema = sqlSchema
+		return ProjectSchema(tables: await schema.tables(of: target, in: session), columns: { [schema] table in await schema.columns(of: table, in: session) },
+		                     dialect: target.dialect)
+	}
+
+	/// The same tables when the code uses `Nette\Database`.
 	var phpDatabase: PHPDatabase? {
-		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis, let session = databases.openSession(for: target),
-		      php?.index.declarations(of: "Nette\\Database\\Row", in: .type).isEmpty == false else { return nil }
-		return sqlSchema.database(of: target, in: session)
+		guard php?.index.declarations(of: "Nette\\Database\\Row", in: .type).isEmpty == false else { return nil }
+		return openDatabase.map { sqlSchema.database(of: $0.target, in: $0.session) } ?? migrations.database
 	}
 
 	/// Names of the chosen connection and keywords in an SQL file.
@@ -132,9 +150,8 @@ extension Project {
 
 	/// `quote` is that of the PHP string the statement is in.
 	private func proposals(for sql: String, caret: Int, escaping quote: UInt8?) async -> CompletionList {
-		let dialect = chosenDatabase?.dialect ?? .sqlite
+		let schema = await openSchema(), dialect = schema?.dialect ?? chosenDatabase?.dialect ?? .sqlite
 		guard let analysis = SQLCompletion.analyze(sql, caret: caret, dialect: dialect) else { return CompletionList(.null) }
-		let schema = await openSchema()
 		let columns: @MainActor @Sendable (SchemaTable) async -> [SchemaColumn] = { await schema?.columns($0) ?? [] }
 		let found = await SQLCompletion.proposals(for: analysis, tables: schema?.tables ?? [], dialect: dialect, columns: columns)
 		return list(found, escaping: quote)
@@ -187,32 +204,38 @@ extension Project {
 		return result
 	}
 
-	/// The names in the statements of a PHP file that the open connection does not know.
+	/// The names in the statements of a PHP file that the open connection or the migrations do not know.
 	func unknownNames(in statements: [EmbeddedSQL]) async -> [SQLCheck.Problem] {
 		await unknownNames(in: statements.map { ($0.range.lowerBound, $0.sql) })
 	}
 
-	/// Has the names in an SQL or Go file of the project or in a new query checked against the open connection.
+	/// Has the names in an SQL or Go file of the project or in a new query checked against the open connection or the migrations.
 	func inspectSQL(_ doc: FileDocument) {
 		guard doc.url.map(contains) ?? true else { return }
 		let isGo = doc.text.language?.name == SyntaxLanguage.go.name
-		doc.text.sqlFileInspection = { [weak self] rope in
+		doc.text.sqlFileInspection = { [weak self, weak doc] rope in
 			if isGo {
 				// Nothing to compare with, so the file is not read.
-				guard self?.databases.hasOpenSession == true else { return [] }
+				guard await self?.openSchema() != nil else { return [] }
 				let found = await Task.detached(priority: .utility) { EmbeddedSQL.all(inGo: rope.bytes(in: 0..<rope.byteCount)) }.value
 				return await self?.unknownNames(in: found) ?? []
 			}
-			guard let dialect = self?.chosenDatabase?.dialect, rope.byteCount <= SQLCheck.maxFile else { return [] }
+			guard rope.byteCount <= SQLCheck.maxFile, let self, let schema = await openSchema() else { return [] }
+			// A migration works with the tables of its time.
+			if schema.migrations != nil, let url = doc?.url, migrations.isMigration(url) { return [] }
+			let dialect = schema.dialect
 			let statements = await Task.detached(priority: .utility) { SQLCheck.statements(inFile: rope.string, dialect: dialect) }.value
-			return await self?.unknownNames(in: statements) ?? []
+			return await unknownNames(in: statements)
 		}
 		doc.text.scheduleSyntaxCheck()
 	}
 
 	private func unknownNames(in statements: [(start: Int, sql: [UInt8])]) async -> [SQLCheck.Problem] {
-		guard !statements.isEmpty, let schema = await openSchema(), let target = chosenDatabase else { return [] }
-		return await SQLCheck.problems(inAll: statements, tables: schema.tables, dialect: target.dialect, columns: schema.columns)
+		guard !statements.isEmpty, let schema = await openSchema() else { return [] }
+		guard let migrations = schema.migrations else {
+			return await SQLCheck.problems(inAll: statements, tables: schema.tables, dialect: schema.dialect, columns: schema.columns)
+		}
+		return await migrations.problems(inAll: statements)
 	}
 
 	/// Checks the statements of open files again after the connection or its schema changed.

@@ -966,6 +966,17 @@ nonisolated extension L10n {
 			"window": "Window",
 			"zoom": "Zoom"
 		},
+		"migrations": {
+			"choose": "Choose folder",
+			"detect": "Detect automatically",
+			"ignore": "Do not use",
+			"none": "No tables were found in the migrations.",
+			"showDiagram": "Show from migrations",
+			"title": "Migrations",
+			"unknownColumn": "By the migrations, the table “{table}” has no column “{name}”.",
+			"unknownColumnAnywhere": "By the migrations, no table of the statement has the column “{name}”.",
+			"unknownTable": "The migrations create no table “{name}”."
+		},
 		"navigation": {
 			"showAllUsages": {
 				"one": "Show {count} Usage",
@@ -1659,7 +1670,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Node scripts and Vitest tests can be debugged: Run › Debug File, Debug Tests and Debug Test at Cursor.\nDebugging in Node works with packages installed in a container too and opens no port.\nRun File starts scripts in JavaScript and TypeScript too.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Rename changes it in styles, templates and scripts.",
+			"notes": "Node scripts and Vitest tests can be debugged: Run › Debug File, Debug Tests and Debug Test at Cursor.\nDebugging in Node works with packages installed in a container too, and Run File starts scripts in JavaScript and TypeScript.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Rename changes it in styles, templates and scripts.\nTables and columns are completed and checked also without a connection, by the SQL migrations of the project.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -2709,6 +2720,17 @@ nonisolated public enum Strings {
 		public static var welcomeMinoride: String { L10n.string("menu.welcomeMinoride") }
 		public static var window: String { L10n.string("menu.window") }
 		public static var zoom: String { L10n.string("menu.zoom") }
+	}
+	nonisolated public enum migrations {
+		public static var choose: String { L10n.string("migrations.choose") }
+		public static var detect: String { L10n.string("migrations.detect") }
+		public static var ignore: String { L10n.string("migrations.ignore") }
+		public static var none: String { L10n.string("migrations.none") }
+		public static var showDiagram: String { L10n.string("migrations.showDiagram") }
+		public static var title: String { L10n.string("migrations.title") }
+		public static func unknownColumn(table: some CustomStringConvertible, name: some CustomStringConvertible) -> String { L10n.string("migrations.unknownColumn", ["table": .text(String(describing: table)), "name": .text(String(describing: name))]) }
+		public static func unknownColumnAnywhere(name: some CustomStringConvertible) -> String { L10n.string("migrations.unknownColumnAnywhere", ["name": .text(String(describing: name))]) }
+		public static func unknownTable(name: some CustomStringConvertible) -> String { L10n.string("migrations.unknownTable", ["name": .text(String(describing: name))]) }
 	}
 	nonisolated public enum navigation {
 		public static func showAllUsages(count: Int) -> String { L10n.string("navigation.showAllUsages", count: count) }

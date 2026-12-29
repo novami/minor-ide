@@ -292,6 +292,7 @@ final class Project {
 		languageServers.filesChanged(paths)
 		self.paths.update(changed: paths)
 		php?.changed(paths)
+		madeMigrations?.filesChanged(paths)
 		for analysis in analyses { analysis.filesChanged(paths) }
 		refreshNewFiles(paths)
 		// What Git ignores does not change its state.
@@ -453,6 +454,9 @@ final class Project {
 	var diagramWindow: TableDiagramWindow?
 	/// What the SQL editors complete from.
 	let sqlSchema = SQLSchemaCache()
+	/// What they complete from while no connection is open.
+	var migrations: ProjectMigrations { made(&madeMigrations) { ProjectMigrations(project: self) } }
+	private(set) var madeMigrations: ProjectMigrations?
 	let netteServiceCache = NetteServiceCache()
 	var query: QueryPanel {
 		made(&madeQuery) {
