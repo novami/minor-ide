@@ -202,7 +202,8 @@ extension DocumentWindow {
 			}
 			completion.local = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
-				return project?.phpCompletion(for: doc) ?? project?.sqlCompletion(for: doc) ?? project?.goSQLCompletion(for: doc) ?? project?.serviceCompletion(for: doc)
+				let other = project?.phpCompletion(for: doc) ?? project?.sqlCompletion(for: doc) ?? project?.goSQLCompletion(for: doc) ?? project?.serviceCompletion(for: doc)
+				return project.map { $0.classCompletion(for: doc, else: other) } ?? other
 			}
 			completion.localDotTriggers = { [weak editor, weak doc = pane.document] in
 				doc?.text.language?.name == SyntaxLanguage.sql.name || editor.map { $0.isInNamedString($0.caret) } == true
@@ -250,6 +251,9 @@ extension DocumentWindow {
 			navigation.local = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
 				return project?.phpDefinitions(for: doc)
+			}
+			navigation.cssClass = { [weak self, weak doc = pane.document] offset in
+				doc.flatMap { self?.project?.cssClass(at: offset, of: $0) }
 			}
 			navigation.schema = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }

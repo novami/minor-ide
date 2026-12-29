@@ -984,6 +984,25 @@ extension AppDelegate {
 						while !done { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
 					}
 					doc.runSQLStatement(nil)
+				} else if mode == "classes" {
+					// The rules and usages of the CSS class at each MINORIDE_CARET, the last ones in the panel.
+					RunLoop.main.run(until: Date().addingTimeInterval(2))
+					let rope = doc.editor.rope
+					for caret in (ProcessInfo.processInfo.environment["MINORIDE_CARET"] ?? "").split(separator: ",").compactMap({ Int($0) }) {
+						doc.editor.reveal(caret..<caret)
+						var done = false
+						Task {
+							let found = doc.project?.cssClass(at: caret, of: doc.document)
+							let targets = await found?.definitions(caret, rope) ?? []
+							print("class at", caret, found?.name ?? "none", "rules:", targets.map { NavigationController.place($0, root: doc.project?.url) })
+							doc.findUsages(nil)
+							try? await Task.sleep(for: .milliseconds(200))
+							while doc.project?.usages.isSearching == true { try? await Task.sleep(for: .milliseconds(100)) }
+							print("used at", doc.project?.usages.rowsForSnapshot ?? [])
+							done = true
+						}
+						while !done { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+					}
 				} else if mode == "worktrees" || mode == "pulls" {
 					RunLoop.main.run(until: Date().addingTimeInterval(2))
 					if mode == "pulls" { doc.gitShowPullRequests(nil) } else { doc.gitShowWorktrees(nil) }

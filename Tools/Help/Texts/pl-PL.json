@@ -267,6 +267,10 @@
 			"li3": "<b>Zmień sygnaturę…</b> zmienia parametry funkcji lub metody i jej wywołania. <b>Przenieś klasę…</b> przenosi klasę do innej przestrzeni nazw, razem z plikiem i importami. Oba polecenia najpierw pokazują zmiany.",
 			"li4": "<b>Usuń bezpiecznie…</b> przed usunięciem deklaracji szuka miejsc, które jej używają. Nazw składanych w trakcie działania programu nie da się znaleźć."
 		},
+		"classes": {
+			"title": "Klasy CSS",
+			"p1": "W Latte, Vue, HTML, PHP i skryptach MinorIDE uzupełnia klasy ze stylów projektu, także w <code>n:class</code>, <code>:class</code> i <code>classList.add()</code>. ⌘-klik prowadzi do reguły, a z reguły do miejsc, które używają klasy. <b>Nawigacja › Znajdź użycia</b> pokazuje razem reguły i użycia, także z nazwami składanymi jak <code>btn-&#123;$type&#125;</code>. Style <code>scoped</code> komponentu Vue działają tylko w nim. Klasy z pakietów w <code>node_modules</code> nie są znane."
+		},
 		"hierarchy": {
 			"title": "Hierarchia wywołań i typów",
 			"p1": "Umieść kursor w funkcji lub metodzie PHP albo Go i wybierz <b>Nawigacja › Hierarchia wywołań</b> (⌃⌥H). Sekcja <b>Hierarchia</b> w dolnym panelu pokaże <b>Wywołujący</b> i <b>Wywoływane</b>. Rozwiń wiersz, aby zejść poziom niżej, kliknij dwukrotnie, aby otworzyć miejsce. Wywołanie oznaczone <i>niepewne</i> ma tę samą nazwę, ale jego typ nie jest znany.",

@@ -182,6 +182,8 @@ final class CompletionController {
 		if c == UInt8(ascii: "@") { return editor.language?.name == SyntaxLanguage.neon.name }
 		if c == UInt8(ascii: "'") || c == UInt8(ascii: "\"") { return editor.isInNamedString(editor.caret) }
 		if c == UInt8(ascii: ".") { return localDotTriggers?() == true }
+		// The next part of `nav-item` or `md:flex`.
+		if c == UInt8(ascii: "-") || c == UInt8(ascii: ":") && editor.caret > 1 && editor.rope.byte(at: editor.caret - 2) != c, editor.isInClassName(editor.caret) { return true }
 		// Only the last character of `->` and `::`.
 		guard editor.caret > 1 else { return false }
 		let before = editor.rope.byte(at: editor.caret - 2)

@@ -67,6 +67,8 @@ final class NavigationController {
 	var showUsages: ((String, @escaping @MainActor () async -> [NavigationTarget]?) -> Void)?
 	/// Definitions of a file no server handles (PHP), nil for other files.
 	var local: (() -> LocalDefinitions?)?
+	/// The class at a place, which goes before the server and the rest.
+	var cssClass: ((Int) -> LocalClass?)?
 	/// The table or column of the open database, asked when the name has no definition.
 	var schema: (() -> LocalSchema?)?
 	/// Usages in such a file.
@@ -90,12 +92,13 @@ final class NavigationController {
 
 	func supports(_ kind: NavigationKind) -> Bool {
 		if kind == .definition, let editor, definitions(at: editor.caret) != nil { return true }
-		if kind == .references, localUsages?() != nil { return true }
+		if kind == .references, localUsages?() != nil || editor.flatMap({ cssClass?($0.caret) })?.usages != nil { return true }
 		return endpoint()?.server.supports(kind) ?? false
 	}
 
 	/// In an SQL file and in a statement of a Go file only tables and columns can be found.
 	private func definitions(at offset: Int) -> LocalDefinitions? {
+		if let found = cssClass?(offset) { return found.definitions }
 		if let local = local?() { return local }
 		guard let editor, endpoint() == nil || editor.isInNamedString(offset), schema?() != nil else { return nil }
 		return { @MainActor _, _ in [] }
@@ -131,7 +134,7 @@ final class NavigationController {
 			var isKnown = await !local(word.lowerBound, rope).isEmpty
 			if !isKnown, !Task.isCancelled { isKnown = await self?.schema?()?(word.lowerBound, rope) != nil }
 			guard !Task.isCancelled, let editor = self?.editor, editor.document.version == version else { return }
-			if isKnown, editor.hoveredWord == word { editor.linkRange = word }
+			if isKnown, editor.hoveredWord == word { editor.linkRange = self?.cssClass?(word.lowerBound)?.range ?? word }
 		}
 	}
 
@@ -150,13 +153,18 @@ final class NavigationController {
 				FileDocument.document(for: target.url)?.text === editor.document
 					&& target.range.lowerBound <= offset && offset <= target.range.upperBound
 			}
-			guard orUsages, !found.isEmpty, found.allSatisfy(isHere), let search = localUsages?() else {
+			guard orUsages, !found.isEmpty, found.allSatisfy(isHere), let search = usages(at: offset) else {
 				return show(found, at: offset)
 			}
 			let usages = await search(offset, rope).filter { !isHere($0) }
 			guard gen == generation, editor.document.version == version else { return }
 			show(usages, at: offset, usagesOf: name(at: offset, in: rope))
 		}
+	}
+
+	private func usages(at offset: Int) -> LocalUsages? {
+		if let found = cssClass?(offset) { return found.usages }
+		return localUsages?()
 	}
 
 	/// False without a server that knows definitions: the click places the caret as usual.
@@ -220,7 +228,7 @@ final class NavigationController {
 
 	/// Navigate › Find Usages (⌥F7): the usages of the symbol at the caret in the Usages panel.
 	func findUsages() {
-		if let editor, let search = localUsages?() {
+		if let editor, let search = usages(at: editor.caret) {
 			let rope = editor.rope, caret = editor.caret
 			showUsages?(name(at: caret, in: rope)) { await search(caret, rope) }
 			return
@@ -237,6 +245,7 @@ final class NavigationController {
 	// MARK: Targets
 
 	private func name(at offset: Int, in rope: Rope) -> String {
+		if let found = cssClass?(offset) { return found.name }
 		var range = rope.wordRange(at: offset)
 		if range.count > 200 { range = range.lowerBound..<range.lowerBound }
 		return rope.string(in: range)

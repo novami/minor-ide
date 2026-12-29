@@ -267,6 +267,10 @@
 			"li3": "<b>Modifier la signature…</b> modifie les paramètres d’une fonction ou d’une méthode et ses appels. <b>Déplacer la classe…</b> déplace une classe vers un autre espace de noms, avec son fichier et ses imports. Les deux montrent d’abord les changements.",
 			"li4": "<b>Supprimer en toute sécurité…</b> cherche les endroits qui utilisent une déclaration avant de la supprimer. Les noms composés pendant l’exécution sont introuvables."
 		},
+		"classes": {
+			"title": "Classes CSS",
+			"p1": "Dans Latte, Vue, HTML, PHP et les scripts, MinorIDE complète les classes des styles du projet, aussi dans <code>n:class</code>, <code>:class</code> et <code>classList.add()</code>. ⌘-clic mène à la règle, et d’une règle aux endroits qui utilisent la classe. <b>Navigation › Rechercher les utilisations</b> affiche ensemble les règles et les utilisations, aussi avec des noms composés comme <code>btn-&#123;$type&#125;</code>. Les styles <code>scoped</code> d’un composant Vue ne valent que pour lui. Les classes des paquets de <code>node_modules</code> ne sont pas connues."
+		},
 		"hierarchy": {
 			"title": "Hiérarchie des appels et des types",
 			"p1": "Placez le curseur dans une fonction ou une méthode PHP ou Go et choisissez <b>Navigation › Hiérarchie des appels</b> (⌃⌥H). La section <b>Hiérarchie</b> du panneau inférieur montre <b>Appelants</b> et <b>Appelés</b>. Dépliez une ligne pour descendre d’un niveau, double-cliquez pour ouvrir l’endroit. Un appel marqué <i>incertain</i> porte le même nom, mais son type n’est pas connu.",

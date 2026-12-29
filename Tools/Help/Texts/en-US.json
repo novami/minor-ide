@@ -266,6 +266,10 @@
 			"li3": "<b>Change Signature…</b> edits the parameters of a function or method and the calls that use it. <b>Move Class…</b> moves a class to another namespace, with its file and imports. Both show the changes first.",
 			"li4": "<b>Safe Delete…</b> looks for places that use a declaration before it removes it. Names put together while the program runs cannot be found."
 		},
+		"classes": {
+			"title": "CSS classes",
+			"p1": "In Latte, Vue, HTML, PHP and scripts MinorIDE completes the classes of the project’s styles, also in <code>n:class</code>, <code>:class</code> and <code>classList.add()</code>. ⌘-click goes to the rule, from a rule to the places that use the class. <b>Navigate › Find Usages</b> lists rules and usages together, with names put together as <code>btn-&#123;$type&#125;</code>. Styles of a Vue component marked <code>scoped</code> count only in that component. Classes from packages in <code>node_modules</code> are not known."
+		},
 		"hierarchy": {
 			"title": "Call and type hierarchy",
 			"p1": "Put the caret in a PHP or Go function or method and choose <b>Navigate › Call Hierarchy</b> (⌃⌥H). The <b>Hierarchy</b> section of the bottom panel shows its <b>Callers</b> and <b>Callees</b>. Expand a row to go a level deeper, double-click it to open the place. A call marked <i>Uncertain</i> has the same name, but its type is not known.",

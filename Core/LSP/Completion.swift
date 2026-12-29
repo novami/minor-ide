@@ -94,6 +94,8 @@ nonisolated public struct CompletionList: Sendable {
 	public var items: [CompletionItem]
 	/// Typed words (lowercase) at which the list hides.
 	public var silentWords: Set<String> = []
+	/// Items with a range match only all of the text in it, not just the word at the caret: `btn-o` is not `over`.
+	public var matchesRanges = false
 
 	/// Accepts a `CompletionList` or a bare array of items (and null).
 	public init(_ json: JSONValue) {
@@ -136,6 +138,7 @@ nonisolated public struct CompletionList: Sendable {
 					scored.append((i, score))
 					continue
 				}
+				if matchesRanges, case .some(.some) = starts[range.start] { continue }
 			}
 			if query.isEmpty { scored.append((i, 0)); continue }
 			if let s = query.score(FuzzyPath(item.filterText), &scratch) { scored.append((i, s)) }
