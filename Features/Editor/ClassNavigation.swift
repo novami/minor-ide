@@ -36,17 +36,12 @@ extension Project {
 				return await other?(offset, rope) ?? CompletionList(.null)
 			}
 			let place = LSPRange(start: rope.position(ofByte: start + range.lowerBound, encoding: .utf16), end: rope.position(ofByte: offset, encoding: .utf16))
-			var list = await searchClasses(nil) { index, _ in
-				CompletionList(["isIncomplete": .bool(false), "items": .array(index.classes(from: path).enumerated().map { number, found in
+			let list = await searchClasses(nil) { index, _ in
+				Self.webList(index.classes(from: path).map { found in
 					let isPlain = found.name.utf8.allSatisfy { kind == .vue ? PHPCompletion.isWord($0) : StyleSheet.isName($0) }
-					return [
-						"label": .string(found.name), "filterText": .string(found.name), "sortText": .string(String(100_000 + number)), "kind": .number(7),
-						"detail": .string(LatteNavigation.name(found.path)),
-						"textEdit": ["range": place.json, "newText": .string(isBare && !isPlain ? "'" + found.name + "'" : found.name)],
-					]
-				})])
+					return WebItem(name: found.name, text: isBare && !isPlain ? "'" + found.name + "'" : nil, detail: LatteNavigation.name(found.path), kind: 7)
+				}, at: place)
 			}
-			list.matchesRanges = true
 			return list.items.isEmpty ? await other?(offset, rope) ?? list : list
 		}
 	}
@@ -68,8 +63,12 @@ extension Project {
 		}
 	}
 
-	/// Unsaved files count as they are in the editor.
-	private func searchClasses<Result: Sendable>(_ name: String?, _ find: @escaping @Sendable (StyleIndex, (String) -> [UInt8]?) -> Result) async -> Result {
+	func searchClasses<Result: Sendable>(_ name: String?, _ find: @escaping @Sendable (StyleIndex, (String) -> [UInt8]?) -> Result) async -> Result {
+		await searchWebFiles { files, packages, read in find(StyleIndex(files: files, of: name, packages: packages, read: read), read) }
+	}
+
+	/// Styles, pages and scripts of the project and the folders with installed packages. Unsaved files count as they are in the editor.
+	func searchWebFiles<Result: Sendable>(_ find: @escaping @Sendable (_ files: [String], _ packages: [String], _ read: @escaping (String) -> [UInt8]?) -> Result) async -> Result {
 		var open: [String: Rope] = [:]
 		for other in FileDocument.all where other.isEdited {
 			if let path = classPath(of: other) { open[path] = other.text.rope }
@@ -77,12 +76,20 @@ extension Project {
 		let paths = paths, root = url, unsaved = open
 		await withCheckedContinuation { done in paths.whenReady { done.resume() } }
 		return await Task.detached(priority: .userInitiated) {
-			let files = paths.trackedFiles().filter { (StyleIndex.isWanted($0) || ScriptPaths.isConfig($0)) && StyleIndex.isOwn($0) && paths.resolvesInside($0) }.sorted()
+			let tracked = paths.trackedFiles()
+			// Styles of packages count when they are installed.
+			let packages = tracked.filter { LatteNavigation.name($0) == "package.json" && StyleIndex.isOwn($0) }.map(LatteNavigation.folder).filter { folder in
+				var isFolder: ObjCBool = false
+				return FileManager.default.fileExists(atPath: root.appendingPathComponent(folder + "/node_modules").path, isDirectory: &isFolder) && isFolder.boolValue
+			}
+			let files = tracked.filter { (StyleIndex.isWanted($0) || ScriptPaths.isConfig($0)) && StyleIndex.isOwn($0) && paths.resolvesInside($0) }.sorted()
 			let read: (String) -> [UInt8]? = { path in
 				if let rope = unsaved[path] { return rope.bytes(in: 0..<rope.byteCount) }
+				// Other files were checked above.
+				guard StyleIndex.isOwn(path) || paths.resolvesInside(path) else { return nil }
 				return BoundedRead.data(root.appendingPathComponent(path), limit: PHPIndexer.maxFileSize).map { [UInt8]($0) }
 			}
-			return find(StyleIndex(files: files, of: name, read: read), read)
+			return find(files, packages, read)
 		}.value
 	}
 }

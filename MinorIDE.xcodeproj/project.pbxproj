@@ -12,6 +12,7 @@
 		AA0000000000000000000104 /* MinorUI in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000204 /* MinorUI */; };
 		AA0000000000000000011521 /* Localization in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000521 /* Localization */; };
 		AA0000000000000000011525 /* PHPManual in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000525 /* PHPManual */; };
+		AA0000000000000000011530 /* WebData in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000530 /* WebData */; };
 		AA0000000000000000011526 /* LanguageServers in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000526 /* LanguageServers */; };
 		AA0000000000000000011527 /* NodeDebug in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000527 /* NodeDebug */; };
 		AA0000000000000000011522 /* MinorIDE.help in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000522 /* MinorIDE.help */; };
@@ -42,6 +43,7 @@
 		AA0000000000000000000519 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		AA0000000000000000000521 /* Localization */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Localization; path = Resources/Localization; sourceTree = "<group>"; };
 		AA0000000000000000000525 /* PHPManual */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PHPManual; path = Resources/PHPManual; sourceTree = "<group>"; };
+		AA0000000000000000000530 /* WebData */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WebData; path = Resources/WebData; sourceTree = "<group>"; };
 		AA0000000000000000000526 /* LanguageServers */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LanguageServers; path = Resources/LanguageServers; sourceTree = "<group>"; };
 		AA0000000000000000000527 /* NodeDebug */ = {isa = PBXFileReference; lastKnownFileType = folder; name = NodeDebug; path = Resources/NodeDebug; sourceTree = "<group>"; };
 		AA0000000000000000000522 /* MinorIDE.help */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MinorIDE.help; path = Resources/MinorIDE.help; sourceTree = "<group>"; };
@@ -135,6 +137,7 @@
 			children = (
 				AA0000000000000000000521 /* Localization */,
 				AA0000000000000000000525 /* PHPManual */,
+				AA0000000000000000000530 /* WebData */,
 				AA0000000000000000000526 /* LanguageServers */,
 				AA0000000000000000000527 /* NodeDebug */,
 				AA0000000000000000000522 /* MinorIDE.help */,
@@ -244,6 +247,7 @@
 			files = (
 				AA0000000000000000011521 /* Localization in Resources */,
 				AA0000000000000000011525 /* PHPManual in Resources */,
+				AA0000000000000000011530 /* WebData in Resources */,
 				AA0000000000000000011526 /* LanguageServers in Resources */,
 				AA0000000000000000011527 /* NodeDebug in Resources */,
 				AA0000000000000000011522 /* MinorIDE.help in Resources */,

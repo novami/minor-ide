@@ -181,6 +181,9 @@ final class CompletionController {
 		if c == UInt8(ascii: "$") { return true }
 		if c == UInt8(ascii: "@") { return editor.language?.name == SyntaxLanguage.neon.name }
 		if c == UInt8(ascii: "'") || c == UInt8(ascii: "\"") { return editor.isInNamedString(editor.caret) }
+		// Classes, pseudo-classes, rules and names with a dash in a style.
+		if editor.language?.name == SyntaxLanguage.css.name { return ".:@-".utf8.contains(c) }
+		if c == UInt8(ascii: "-"), WebPlace.isInVariable(editor.rope.bytes(in: max(0, editor.caret - 200)..<editor.caret)) { return true }
 		if c == UInt8(ascii: ".") { return localDotTriggers?() == true }
 		// The next part of `nav-item` or `md:flex`.
 		if c == UInt8(ascii: "-") || c == UInt8(ascii: ":") && editor.caret > 1 && editor.rope.byte(at: editor.caret - 2) != c, editor.isInClassName(editor.caret) { return true }

@@ -1659,7 +1659,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "The app restarted, but version {version} was not installed.",
-		"notes": "Node scripts and Vitest tests can be debugged: Run › Debug File, Debug Tests and Debug Test at Cursor.\nDebugging in Node works with packages installed in a container too and opens no port.\nRun File starts scripts in JavaScript and TypeScript too.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nCSS classes are completed in templates, components and scripts, ⌘-click opens their rule and Find Usages works for them.",
+		"notes": "Node scripts and Vitest tests can be debugged: Run › Debug File, Debug Tests and Debug Test at Cursor.\nDebugging in Node works with packages installed in a container too and opens no port.\nRun File starts scripts in JavaScript and TypeScript too.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Find Usages works for it.",
 		"postponed": "The update will be installed as soon as the app can restart.",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"releasePage": "Open Release Page",

@@ -98,4 +98,20 @@ final class StyleClassTests: XCTestCase {
 		list.matchesRanges = true
 		XCTAssertEqual(list.filtered(by: "o") { _ in "btn-" }, [0])
 	}
+
+	func testFindsStylesOfPackagesThatAreImported() {
+		let files = [
+			"web/main.ts": "import 'plain/dist/a.css'\nimport '@org/ui/theme.css'\nimport x from './local.css'", "web/own.scss": "@import \"boot/scss/boot\";\n.own { }",
+			"web/page.html": "<p class=\"part\">",
+			"web/node_modules/plain/dist/a.css": "@import './b.css'; .a { } .x .a { }", "web/node_modules/plain/dist/b.css": ".b { }", "web/node_modules/plain/c.css": ".unused { }",
+			"web/node_modules/@org/ui/package.json": "{\"exports\": {\"./theme.css\": {\"default\": \"./dist/t.css\"}}}", "web/node_modules/@org/ui/dist/t.css": ".part { }",
+			"web/node_modules/boot/package.json": "{\"style\": \"dist/boot.css\"}", "web/node_modules/boot/dist/boot.css": ".btn-primary { }",
+		].mapValues { Array($0.utf8) }
+		let own = files.keys.filter(StyleIndex.isOwn).sorted()
+		let index = StyleIndex(files: own, packages: ["web"]) { files[$0] }
+		XCTAssertEqual(index.classes(from: "web/page.html").map(\.name), ["own", "a", "b", "btn-primary", "part", "x"])
+		XCTAssertEqual(index.usages(of: "a", from: "web/page.html").count, 1)
+		XCTAssertEqual(index.definitions(of: ClassName(text: "part", range: 0..<0), from: "web/page.html").map(\.path), ["web/node_modules/@org/ui/dist/t.css"])
+		XCTAssertEqual(StyleIndex(files: own) { files[$0] }.classes(from: "web/page.html").map(\.name), ["own"])
+	}
 }
