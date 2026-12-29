@@ -269,7 +269,8 @@
 		"classes": {
 			"title": "HTML and CSS",
 			"p1": "In Latte, Vue, HTML, PHP and scripts MinorIDE completes the classes of the project’s styles, also in <code>n:class</code>, <code>:class</code> and <code>classList.add()</code>. ⌘-click goes to the rule, from a rule to the places that use the class. <b>Navigate › Find Usages</b> lists rules and usages together, with names put together as <code>btn-&#123;$type&#125;</code>. Styles of a Vue component marked <code>scoped</code> count only in that component. Styles of npm packages count when they are installed and the project imports them.",
-			"p2": "In HTML, Latte and CSS files elements, their attributes with values, properties with values, pseudo-classes and rules are completed as you type, in Latte also <code>n:</code> attributes. After <code>var(</code> MinorIDE offers the variables of all styles of the project with their values, in Vue too."
+			"p2": "In HTML, Latte and CSS files elements, their attributes with values, properties with values, pseudo-classes and rules are completed as you type, in Latte also <code>n:</code> attributes. After <code>var(</code> MinorIDE offers the variables of all styles of the project with their values, in Vue too.",
+			"p3": "<b>Refactor › Rename…</b> (⇧F6) on a class changes it in styles, templates, components and scripts, with names that nesting makes of it, as <code>&amp;__title</code>. The sheet shows every change first and lists apart the places that only may mean the class. Files of packages stay."
 		},
 		"hierarchy": {
 			"title": "Call and type hierarchy",

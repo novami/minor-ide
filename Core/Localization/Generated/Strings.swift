@@ -108,6 +108,7 @@ nonisolated extension L10n {
 			"actionAddress": "With a usual route the address of the page changes too, and old links to it stop working.",
 			"cannotRename": "This element cannot be renamed.",
 			"certainPlaces": "Will change ({count})",
+			"classUnchanged": "These files have the class too and do not change: {files}",
 			"changeCount": {
 				"one": "{count} change",
 				"other": "{count} changes"
@@ -127,6 +128,7 @@ nonisolated extension L10n {
 			"invalidName": "This is not a valid name.",
 			"lookingForChanges": "Looking for changes…",
 			"nameTaken": "The name is already in use.",
+			"nestedClass": "The rule is nested in “{name}”, so the new name must start with it.",
 			"newName": "New name",
 			"noActionsAvailable": "No Actions Available",
 			"nothingToChange": "Nothing to change.",
@@ -1657,7 +1659,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "The app restarted, but version {version} was not installed.",
-			"notes": "Node scripts and Vitest tests can be debugged: Run › Debug File, Debug Tests and Debug Test at Cursor.\nDebugging in Node works with packages installed in a container too and opens no port.\nRun File starts scripts in JavaScript and TypeScript too.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Find Usages works for it.",
+			"notes": "Node scripts and Vitest tests can be debugged: Run › Debug File, Debug Tests and Debug Test at Cursor.\nDebugging in Node works with packages installed in a container too and opens no port.\nRun File starts scripts in JavaScript and TypeScript too.\nStop on Exceptions works for JavaScript too: for a failed test it shows the line where it failed.\nWatched expressions and conditions of breakpoints know imported names, for example expect.\nHTML, CSS and the classes of your styles are completed, ⌘-click on a class opens its rule and Rename changes it in styles, templates and scripts.",
 			"postponed": "The update will be installed as soon as the app can restart.",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"releasePage": "Open Release Page",
@@ -1891,6 +1893,7 @@ nonisolated public enum Strings {
 		public static var cannotRename: String { L10n.string("codeActions.cannotRename") }
 		public static func certainPlaces(count: some CustomStringConvertible) -> String { L10n.string("codeActions.certainPlaces", ["count": .text(String(describing: count))]) }
 		public static func changeCount(count: Int) -> String { L10n.string("codeActions.changeCount", count: count) }
+		public static func classUnchanged(files: some CustomStringConvertible) -> String { L10n.string("codeActions.classUnchanged", ["files": .text(String(describing: files))]) }
 		public static func createConfiguration(name: some CustomStringConvertible) -> String { L10n.string("codeActions.createConfiguration", ["name": .text(String(describing: name))]) }
 		public static var declaredOutsideProject: String { L10n.string("codeActions.declaredOutsideProject") }
 		public static var fileChanged: String { L10n.string("codeActions.fileChanged") }
@@ -1906,6 +1909,7 @@ nonisolated public enum Strings {
 		public static var invalidName: String { L10n.string("codeActions.invalidName") }
 		public static var lookingForChanges: String { L10n.string("codeActions.lookingForChanges") }
 		public static var nameTaken: String { L10n.string("codeActions.nameTaken") }
+		public static func nestedClass(name: some CustomStringConvertible) -> String { L10n.string("codeActions.nestedClass", ["name": .text(String(describing: name))]) }
 		public static var newName: String { L10n.string("codeActions.newName") }
 		public static var noActionsAvailable: String { L10n.string("codeActions.noActionsAvailable") }
 		public static var nothingToChange: String { L10n.string("codeActions.nothingToChange") }

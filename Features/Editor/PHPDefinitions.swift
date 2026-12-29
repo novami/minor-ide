@@ -861,7 +861,7 @@ nonisolated private struct PHPQuery: Sendable {
 
 	private func exists(_ path: String) -> Bool { FileManager.default.fileExists(atPath: url(of: path).path) }
 
-	private func fileEdits(_ edits: [String: [PHPMoveClass.Edit]], _ texts: [String: Rope], _ replaced: Set<String>) -> [WorkspaceEdit.FileEdit] {
+	func fileEdits(_ edits: [String: [PHPMoveClass.Edit]], _ texts: [String: Rope], _ replaced: Set<String>) -> [WorkspaceEdit.FileEdit] {
 		edits.sorted { $0.key < $1.key }.compactMap { file, edits in
 			guard let text = texts[file], !edits.isEmpty else { return nil }
 			let list = edits.sorted { $0.range.lowerBound < $1.range.lowerBound }.map {
@@ -963,7 +963,7 @@ nonisolated private struct PHPQuery: Sendable {
 		}, texts)
 	}
 
-	private func possible(_ changes: [PossibleChange], _ texts: [String: Rope]) -> [WorkspaceEdit.Possible] {
+	func possible(_ changes: [PossibleChange], _ texts: [String: Rope]) -> [WorkspaceEdit.Possible] {
 		changes.compactMap { change in
 			let place = change.place
 			guard let text = texts[place.path], Int(place.range.upperBound) <= text.byteCount else { return nil }
@@ -1388,6 +1388,49 @@ nonisolated extension PHPMoveClass.Refusal: PHPRefusal {
 		case .folderOutsideProject: Strings.refactor.moveClassFolderOutside
 		case .targetExists: Strings.refactor.moveClassTargetExists
 		}
+	}
+}
+
+nonisolated extension ClassRename.Nested: PHPRefusal {
+	nonisolated var message: String { Strings.codeActions.nestedClass(name: parent) }
+}
+
+extension Project {
+	/// Rename of the CSS class at a byte offset of a file's current text, nil when there is something else.
+	func classRename(at offset: Int, of doc: FileDocument) -> LocalRename? {
+		guard let path = classPath(of: doc), let found = cssClass(at: offset, of: doc), found.usages != nil else { return nil }
+		let paths = paths
+		return { [weak self] _, _ in
+			guard let self else { throw CancellationError() }
+			let (rename, texts) = try await searchWebFiles(asEdited: true) { files, packages, read in
+				Swift.Result { () throws -> (ClassRename, [String: Rope]) in
+					let rename = try PHPQuery.explaining { try StyleIndex(files: files, packages: packages, read: read).rename(found.name, from: path) }
+					let texts = rename.files.compactMap { file in read(file).map { (file, Rope(bytes: $0)) } }
+					return (rename, Dictionary(uniqueKeysWithValues: texts))
+				}
+			}.get()
+			let query = PHPQuery(index: PHPIndex(), paths: paths, path: path, open: [:])
+			return PreparedRename(name: rename.name) { name in
+				try await Task.detached(priority: .userInitiated) { try PHPQuery.explaining { try query.edit(rename, texts, to: name) } }.value
+			}
+		}
+	}
+}
+
+nonisolated private extension PHPQuery {
+	func edit(_ rename: ClassRename, _ texts: [String: Rope], to name: String) throws -> WorkspaceEdit {
+		let plan = try rename.plan(to: name)
+		let edits = plan.edits.mapValues { $0.map { PHPMoveClass.Edit(range: Int32($0.range.lowerBound)..<Int32($0.range.upperBound), text: $0.text) } }
+		let replaced = Set(plan.edits.flatMap { file, edits in edits.compactMap { edit in texts[file]?.string(in: edit.range).lowercased() } })
+		var result = WorkspaceEdit(files: fileEdits(edits, texts, replaced))
+		guard !result.files.isEmpty else { return result }
+		result.possible = possible(zip(rename.possible, plan.possible).map { PossibleChange(place: $0, text: $1) }, texts)
+		if !rename.unchanged.isEmpty {
+			let names = rename.unchanged.prefix(3).joined(separator: ", ") + (rename.unchanged.count > 3 ? ", …" : "")
+			result.remarks.append(Strings.codeActions.classUnchanged(files: names))
+		}
+		if rename.hidden > 0 { result.remarks.append(Strings.codeActions.uncertainPlaces(count: rename.hidden)) }
+		return result
 	}
 }
 

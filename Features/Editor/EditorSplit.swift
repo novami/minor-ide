@@ -281,6 +281,10 @@ extension DocumentWindow {
 				guard let self, let doc else { return nil }
 				return project?.phpRename(for: doc)
 			}
+			codeActions.cssClass = { [weak self, weak doc = pane.document] in
+				guard let doc, let project = self?.project, project.classPath(of: doc) != nil else { return nil }
+				return { [weak project, weak doc] offset in doc.flatMap { project?.classRename(at: offset, of: $0) } }
+			}
 			codeActions.localMove = { [weak self, weak doc = pane.document] in
 				guard let self, let doc else { return nil }
 				return project?.phpMoveClass(for: doc)

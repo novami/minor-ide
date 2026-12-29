@@ -46,7 +46,7 @@ extension Project {
 		}
 	}
 
-	private func classPath(of doc: FileDocument) -> String? {
+	func classPath(of doc: FileDocument) -> String? {
 		doc.url.flatMap { paths.relative($0.standardizedFileURL.path) }.flatMap { StyleIndex.isWanted($0) ? $0 : nil }
 	}
 
@@ -68,7 +68,8 @@ extension Project {
 	}
 
 	/// Styles, pages and scripts of the project and the folders with installed packages. Unsaved files count as they are in the editor.
-	func searchWebFiles<Result: Sendable>(_ find: @escaping @Sendable (_ files: [String], _ packages: [String], _ read: @escaping (String) -> [UInt8]?) -> Result) async -> Result {
+	/// `asEdited`: the texts are as an editor would load them, so places in them can be changed.
+	func searchWebFiles<Result: Sendable>(asEdited: Bool = false, _ find: @escaping @Sendable (_ files: [String], _ packages: [String], _ read: @escaping (String) -> [UInt8]?) -> Result) async -> Result {
 		var open: [String: Rope] = [:]
 		for other in FileDocument.all where other.isEdited {
 			if let path = classPath(of: other) { open[path] = other.text.rope }
@@ -87,7 +88,7 @@ extension Project {
 				if let rope = unsaved[path] { return rope.bytes(in: 0..<rope.byteCount) }
 				// Other files were checked above.
 				guard StyleIndex.isOwn(path) || paths.resolvesInside(path) else { return nil }
-				return BoundedRead.data(root.appendingPathComponent(path), limit: PHPIndexer.maxFileSize).map { [UInt8]($0) }
+				return BoundedRead.data(root.appendingPathComponent(path), limit: PHPIndexer.maxFileSize).map { asEdited ? Array(TextFile.load($0).text.utf8) : [UInt8]($0) }
 			}
 			return find(files, packages, read)
 		}.value

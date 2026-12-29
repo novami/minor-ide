@@ -10,6 +10,8 @@ nonisolated struct StyleSheet: Sendable {
 		let role: Role
 		/// In `:global()` or `:deep()`, so a scoped style of a component means it for others too.
 		var leavesScope = false
+		/// What `&` stands for in `&__title`.
+		var parent: String?
 	}
 
 	/// How much the rule is about the class, the first is the best place to jump to.
@@ -37,6 +39,8 @@ nonisolated struct StyleSheet: Sendable {
 	}
 
 	private(set) var names: [Name] = []
+	/// What is known of `.icon-#{$name}` and `&-#{$size}`.
+	private(set) var starts: [Name] = []
 	private let source: [UInt8]
 
 	/// `lineComments`: `//` starts a comment, as in SCSS.
@@ -109,7 +113,7 @@ nonisolated struct StyleSheet: Sendable {
 					let isAlone = part.count == 1 && text == partRange(name.range)
 					let isSubject = index >= compound && (found.depth == 0 || name.leavesScope)
 					name = Name(name: name.name, range: name.range, role: isAlone && !outer.isNested ? (outer.isConditional ? .conditional : .own)
-						: isAlone && source[name.range.lowerBound] == UInt8(ascii: "&") ? .own : isSubject ? .styled : .mentioned, leavesScope: name.leavesScope)
+						: isAlone && source[name.range.lowerBound] == UInt8(ascii: "&") ? .own : isSubject ? .styled : .mentioned, leavesScope: name.leavesScope, parent: name.parent)
 				}
 				names.append(name)
 			}
@@ -151,15 +155,19 @@ nonisolated struct StyleSheet: Sendable {
 				let isSuffix = byte == UInt8(ascii: "&"), from = i + 1
 				let end = Self.nameEnd(source, from: from, to: range.upperBound)
 				let first = from < end ? source[from] : 0
+				let isStart = end + 1 < range.upperBound && source[end] == UInt8(ascii: "#") && source[end + 1] == UInt8(ascii: "{")
+				if isStart, end > from {
+					let text = Self.unescaped(source[from..<end])
+					starts += isSuffix ? outer.parents.map { Name(name: $0 + text, range: i..<end, role: .styled, parent: $0) } : [Name(name: text, range: from..<end, role: .styled)]
+				}
 				// Not `.5` of a keyframe, nor `.#{$name}` whose name is not known.
-				guard end > from, isSuffix || !(0x30...0x39).contains(first),
-				      end >= range.upperBound || source[end] != UInt8(ascii: "#") || end + 1 >= source.count || source[end + 1] != UInt8(ascii: "{") else {
+				guard end > from, isSuffix || !(0x30...0x39).contains(first), !isStart else {
 					i = max(end, i + 1)
 					continue
 				}
 				let text = Self.unescaped(source[from..<end])
-				for name in isSuffix ? outer.parents.map({ $0 + text }) : [text] {
-					part.append((Name(name: name, range: isSuffix ? i..<end : from..<end, role: role ?? .styled, leavesScope: !leaving.isEmpty), depth))
+				for parent in isSuffix ? outer.parents.map(Optional.some) : [nil] {
+					part.append((Name(name: (parent ?? "") + text, range: isSuffix ? i..<end : from..<end, role: role ?? .styled, leavesScope: !leaving.isEmpty, parent: parent), depth))
 				}
 				i = end
 				continue
