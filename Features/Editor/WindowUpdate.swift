@@ -28,13 +28,15 @@ extension WorkspaceWindow {
 		}
 	}
 
-	/// The item is there only with an update. It is not among the allowed ones, so the user's own arrangement
-	/// of the toolbar never holds it.
+	/// The item is there only with an update.
 	private func showUpdateButton(_ waiting: WaitingUpdate?) {
 		guard let toolbar = window.toolbar else { return }
 		let index = toolbar.items.firstIndex { $0.itemIdentifier == Self.updateItem }
 		guard let waiting else {
-			if let index { toolbar.removeItem(at: index) }
+			if let index {
+				withoutSaving(toolbar) { $0.removeItem(at: index) }
+				updateBranchButton() // has the space back
+			}
 			return
 		}
 		updateButton.title = "MinorIDE \(waiting.version)"
@@ -45,9 +47,17 @@ extension WorkspaceWindow {
 		if index == nil {
 			// Before the buttons on the right of the editor.
 			let place = toolbar.items.firstIndex { $0.itemIdentifier == .flexibleSpace }.map { $0 + 1 }
-			toolbar.insertItem(withItemIdentifier: Self.updateItem, at: place ?? toolbar.items.count)
+			withoutSaving(toolbar) { $0.insertItem(withItemIdentifier: Self.updateItem, at: place ?? $0.items.count) }
 		}
 		updateBranchButton() // has less space now
+	}
+
+	/// A saved arrangement would hide buttons that later versions add to the default one.
+	private func withoutSaving(_ toolbar: NSToolbar, _ change: (NSToolbar) -> Void) {
+		let saves = toolbar.autosavesConfiguration
+		toolbar.autosavesConfiguration = false
+		change(toolbar)
+		toolbar.autosavesConfiguration = saves
 	}
 
 	func updateToolbarItem() -> NSToolbarItem {
