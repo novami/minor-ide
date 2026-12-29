@@ -355,7 +355,7 @@
 		},
 		"diagram": {
 			"title": "Tabellendiagramm",
-			"p1": "<b>Datenbank › Tabellendiagramm</b> oder die Taste in der rechten Leiste zeichnet die Tabellen der Verbindung mit Linien von Fremdschlüsseln zu ihrem Ziel. Ein Klick hebt die Linien einer Tabelle hervor, Ziehen verschiebt sie, ein Doppelklick zeigt ihre Daten. Zum Zoomen zwei Finger zusammen- oder auseinanderziehen. <b>Nur Schlüssel</b> blendet die übrigen Spalten aus, und das Diagramm lässt sich als PDF sichern."
+			"p1": "<b>Datenbank › Tabellendiagramm</b> oder die Taste in der rechten Leiste zeichnet die Tabellen der Verbindung mit Linien von Fremdschlüsseln zu ihrem Ziel. Ein Klick hebt die Linien einer Tabelle hervor, Ziehen verschiebt sie, ein Doppelklick zeigt ihre Daten. Zum Zoomen zwei Finger zusammen- oder auseinanderziehen. <b>Nur Schlüssel</b> blendet die übrigen Spalten aus, und das Diagramm lässt sich als PDF sichern. Ohne gewählte Verbindung zeigt es die Tabellen der Migrationen, und ein Doppelklick öffnet die Datei, die die Tabelle anlegt."
 		},
 		"redis": {
 			"title": "Redis und Valkey",
@@ -364,6 +364,10 @@
 		"rows": {
 			"title": "Zeilen bearbeiten",
 			"p1": "Ein Doppelklick auf eine Tabelle rechts zeigt ihre Daten. Eine Tabelle mit Primärschlüssel lässt sich direkt im Raster bearbeiten. Änderungen warten auf <b>Änderungen anwenden</b>: Zuerst wird das SQL angezeigt, dann läuft es in einer Transaktion."
+		},
+		"migrations": {
+			"title": "Migrationen",
+			"p1": "Ohne offene Verbindung liest MinorIDE die Tabellen aus den SQL-Migrationen des Projekts: nummerierte Dateien wie <code>001_users.sql</code> in einem Ordner, in der Reihenfolge ihrer Nummern. Sie werden nur gelesen, nichts wird ausgeführt. Vervollständigung, Prüfung und Beschreibungen funktionieren genauso, und ⌘+Klick auf eine Tabelle oder Spalte öffnet die Migration, die sie angelegt oder zuletzt geändert hat. Eine offene Verbindung hat immer Vorrang. Eine Tabelle, deren Änderung MinorIDE nicht versteht, wird nicht geprüft. <b>Datenbank › Migrationen</b> wählt einen anderen Ordner oder schaltet dies aus. In PHP geschriebene Migrationen werden nicht gelesen."
 		},
 		"php": {
 			"title": "SQL im PHP-Code",

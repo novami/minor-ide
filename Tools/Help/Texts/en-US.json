@@ -354,7 +354,7 @@
 		},
 		"diagram": {
 			"title": "Table diagram",
-			"p1": "<b>Database › Table Diagram</b>, or its button in the right panel, draws the tables of the connection with lines from foreign keys to what they refer to. Click a table to highlight its lines, drag it to move it, double-click it to show its data. Pinch to zoom. <b>Only keys</b> hides the other columns, and the diagram can be saved as PDF."
+			"p1": "<b>Database › Table Diagram</b>, or its button in the right panel, draws the tables of the connection with lines from foreign keys to what they refer to. Click a table to highlight its lines, drag it to move it, double-click it to show its data. Pinch to zoom. <b>Only keys</b> hides the other columns, and the diagram can be saved as PDF. Without a chosen connection it shows the tables of the migrations, and a double-click opens the file that creates the table."
 		},
 		"redis": {
 			"title": "Redis and Valkey",
@@ -363,6 +363,10 @@
 		"rows": {
 			"title": "Edit rows",
 			"p1": "Double-click a table in the right panel to show its data. A table with a primary key can be edited in the grid. Changes wait until <b>Apply Changes</b>, which first shows the SQL and then runs it in one transaction."
+		},
+		"migrations": {
+			"title": "Migrations",
+			"p1": "Without an open connection MinorIDE reads the tables from the SQL migrations of the project: numbered files such as <code>001_users.sql</code> in one folder, in the order of their numbers. It only reads them and runs nothing. Completion, checks and descriptions work the same way, and ⌘+click on a table or column opens the migration that made or last changed it. An open connection always comes first. A table changed in a way MinorIDE does not understand is not checked. <b>Database › Migrations</b> chooses another folder or turns this off. Migrations written in PHP are not read."
 		},
 		"php": {
 			"title": "SQL in PHP code",

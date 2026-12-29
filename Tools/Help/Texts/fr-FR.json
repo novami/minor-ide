@@ -355,7 +355,7 @@
 		},
 		"diagram": {
 			"title": "Diagramme des tables",
-			"p1": "<b>Base de données › Diagramme des tables</b>, ou son bouton dans le panneau droit, dessine les tables de la connexion avec des lignes des clés étrangères vers ce qu’elles référencent. Un clic met en évidence les lignes d’une table, glisser la déplace, un double-clic affiche ses données. Pincez pour zoomer. <b>Clés seulement</b> masque les autres colonnes, et le diagramme peut être enregistré en PDF."
+			"p1": "<b>Base de données › Diagramme des tables</b>, ou son bouton dans le panneau droit, dessine les tables de la connexion avec des lignes des clés étrangères vers ce qu’elles référencent. Un clic met en évidence les lignes d’une table, glisser la déplace, un double-clic affiche ses données. Pincez pour zoomer. <b>Clés seulement</b> masque les autres colonnes, et le diagramme peut être enregistré en PDF. Sans connexion choisie, il montre les tables des migrations, et un double-clic ouvre le fichier qui crée la table."
 		},
 		"redis": {
 			"title": "Redis et Valkey",
@@ -364,6 +364,10 @@
 		"rows": {
 			"title": "Modifier des lignes",
 			"p1": "Double-cliquez sur une table du panneau droit pour afficher ses données. Une table avec une clé primaire se modifie directement dans la grille. Les changements attendent <b>Appliquer les modifications</b>, qui montre d’abord le SQL puis l’exécute dans une seule transaction."
+		},
+		"migrations": {
+			"title": "Migrations",
+			"p1": "Sans connexion ouverte, MinorIDE lit les tables dans les migrations SQL du projet : des fichiers numérotés comme <code>001_users.sql</code> dans un dossier, dans l’ordre de leurs numéros. Il ne fait que les lire et n’exécute rien. La complétion, les vérifications et les descriptions fonctionnent de la même façon, et ⌘+clic sur une table ou une colonne ouvre la migration qui l’a créée ou modifiée en dernier. Une connexion ouverte est toujours prioritaire. Une table modifiée d’une façon que MinorIDE ne comprend pas n’est pas vérifiée. <b>Base de données › Migrations</b> choisit un autre dossier ou désactive cette lecture. Les migrations écrites en PHP ne sont pas lues."
 		},
 		"php": {
 			"title": "SQL dans le code PHP",

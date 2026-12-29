@@ -13,6 +13,8 @@ nonisolated struct SQLCheck {
 		var name: String
 		/// Bytes in the statement.
 		var range: Range<Int>
+		/// The names are compared with the migrations of the project, not with a database.
+		var isByMigrations = false
 	}
 
 	/// Who reports the problems of an SQL file. Also the language's name.

@@ -890,6 +890,17 @@
 		"window": "Fenster",
 		"zoom": "Zoomen"
 	},
+	"migrations": {
+		"choose": "Ordner wählen",
+		"detect": "Automatisch erkennen",
+		"ignore": "Nicht verwenden",
+		"none": "In den Migrationen wurden keine Tabellen gefunden.",
+		"showDiagram": "Aus Migrationen anzeigen",
+		"title": "Migrationen",
+		"unknownColumn": "Laut den Migrationen hat die Tabelle „{table}“ keine Spalte „{name}“.",
+		"unknownColumnAnywhere": "Laut den Migrationen hat keine Tabelle der Anweisung die Spalte „{name}“.",
+		"unknownTable": "Die Migrationen erstellen keine Tabelle „{name}“."
+	},
 	"navigation": {
 		"showAllUsages": {
 			"one": "{count} Verwendung anzeigen",
@@ -1494,7 +1505,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Node-Skripte und Vitest-Tests lassen sich debuggen: Ausführen › Datei debuggen, Tests debuggen und Test am Cursor debuggen.\nDas Debuggen in Node funktioniert auch mit Paketen aus einem Container und öffnet keinen Port.\nDatei ausführen startet auch Skripte in JavaScript und TypeScript.\nBei Exceptions anhalten gilt auch für JavaScript: Bei einem fehlgeschlagenen Test zeigt es die Zeile des Fehlers.\nÜberwachte Ausdrücke und Bedingungen von Haltepunkten kennen importierte Namen, zum Beispiel expect.\nHTML, CSS und die Klassen Ihrer Stile werden vervollständigt, ⌘-Klick auf eine Klasse öffnet ihre Regel und „Umbenennen“ ändert sie in Stilen, Vorlagen und Skripten.",
+		"notes": "Node-Skripte und Vitest-Tests lassen sich debuggen: Ausführen › Datei debuggen, Tests debuggen und Test am Cursor debuggen.\nDas Debuggen in Node funktioniert auch mit Paketen aus einem Container, und „Datei ausführen“ startet auch Skripte in JavaScript und TypeScript.\nBei Exceptions anhalten gilt auch für JavaScript: Bei einem fehlgeschlagenen Test zeigt es die Zeile des Fehlers.\nÜberwachte Ausdrücke und Bedingungen von Haltepunkten kennen importierte Namen, zum Beispiel expect.\nHTML, CSS und die Klassen Ihrer Stile werden vervollständigt, ⌘-Klick auf eine Klasse öffnet ihre Regel und „Umbenennen“ ändert sie in Stilen, Vorlagen und Skripten.\nTabellen und Spalten werden auch ohne Verbindung vervollständigt und geprüft, anhand der SQL-Migrationen des Projekts.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",

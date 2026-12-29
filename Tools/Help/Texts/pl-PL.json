@@ -355,7 +355,7 @@
 		},
 		"diagram": {
 			"title": "Diagram tabel",
-			"p1": "<b>Baza danych › Diagram tabel</b> lub przycisk w prawym panelu rysuje tabele połączenia z liniami od kluczy obcych do tego, do czego się odwołują. Kliknięcie wyróżnia linie tabeli, przeciągnięcie ją przesuwa, a dwukrotne kliknięcie pokazuje jej dane. Powiększenie zmienia się gestem szczypania. <b>Tylko klucze</b> ukrywa pozostałe kolumny, a diagram można zapisać jako PDF."
+			"p1": "<b>Baza danych › Diagram tabel</b> lub przycisk w prawym panelu rysuje tabele połączenia z liniami od kluczy obcych do tego, do czego się odwołują. Kliknięcie wyróżnia linie tabeli, przeciągnięcie ją przesuwa, a dwukrotne kliknięcie pokazuje jej dane. Powiększenie zmienia się gestem szczypania. <b>Tylko klucze</b> ukrywa pozostałe kolumny, a diagram można zapisać jako PDF. Bez wybranego połączenia pokazuje tabele z migracji, a dwukrotne kliknięcie otwiera plik, który tworzy tabelę."
 		},
 		"redis": {
 			"title": "Redis i Valkey",
@@ -364,6 +364,10 @@
 		"rows": {
 			"title": "Edycja wierszy",
 			"p1": "Dwukrotne kliknięcie tabeli w prawym panelu pokaże jej dane. Tabelę z kluczem głównym można edytować wprost w siatce. Zmiany czekają na <b>Zastosuj zmiany</b>: najpierw zobaczysz SQL, a potem wykona się on w jednej transakcji."
+		},
+		"migrations": {
+			"title": "Migracje",
+			"p1": "Bez otwartego połączenia MinorIDE czyta tabele z migracji SQL projektu: z numerowanych plików, takich jak <code>001_users.sql</code>, w jednym folderze i w kolejności ich numerów. Tylko je czyta i niczego nie uruchamia. Uzupełnianie, sprawdzanie i opisy działają tak samo, a ⌘+kliknięcie tabeli lub kolumny otwiera migrację, która ją utworzyła lub ostatnio zmieniła. Otwarte połączenie ma zawsze pierwszeństwo. Tabela zmieniona w sposób, którego MinorIDE nie rozumie, nie jest sprawdzana. <b>Baza danych › Migracje</b> wybiera inny folder albo wyłącza tę funkcję. Migracje napisane w PHP nie są czytane."
 		},
 		"php": {
 			"title": "SQL w kodzie PHP",

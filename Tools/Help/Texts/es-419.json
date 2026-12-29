@@ -355,7 +355,7 @@
 		},
 		"diagram": {
 			"title": "Diagrama de tablas",
-			"p1": "<b>Base de datos › Diagrama de tablas</b>, o su botón en el panel derecho, dibuja las tablas de la conexión con líneas de las claves foráneas a lo que refieren. Haz clic en una tabla para resaltar sus líneas, arrástrala para moverla y haz doble clic para ver sus datos. Pellizca para cambiar el zoom. <b>Solo claves</b> oculta las demás columnas, y el diagrama se puede guardar como PDF."
+			"p1": "<b>Base de datos › Diagrama de tablas</b>, o su botón en el panel derecho, dibuja las tablas de la conexión con líneas de las claves foráneas a lo que refieren. Haz clic en una tabla para resaltar sus líneas, arrástrala para moverla y haz doble clic para ver sus datos. Pellizca para cambiar el zoom. <b>Solo claves</b> oculta las demás columnas, y el diagrama se puede guardar como PDF. Sin una conexión elegida muestra las tablas de las migraciones, y un doble clic abre el archivo que crea la tabla."
 		},
 		"redis": {
 			"title": "Redis y Valkey",
@@ -364,6 +364,10 @@
 		"rows": {
 			"title": "Editar filas",
 			"p1": "Haz doble clic en una tabla del panel derecho para ver sus datos. Una tabla con clave primaria se puede editar en la cuadrícula. Los cambios esperan a <b>Aplicar cambios</b>, que primero muestra el SQL y luego lo ejecuta en una sola transacción."
+		},
+		"migrations": {
+			"title": "Migraciones",
+			"p1": "Sin una conexión abierta, MinorIDE lee las tablas de las migraciones SQL del proyecto: archivos numerados como <code>001_users.sql</code> en una carpeta, en el orden de sus números. Solo los lee y no ejecuta nada. El completado, las comprobaciones y las descripciones funcionan igual, y ⌘+clic en una tabla o columna abre la migración que la creó o la cambió por última vez. Una conexión abierta siempre tiene prioridad. Una tabla cambiada de un modo que MinorIDE no entiende no se comprueba. <b>Base de datos › Migraciones</b> elige otra carpeta o lo desactiva. Las migraciones escritas en PHP no se leen."
 		},
 		"php": {
 			"title": "SQL en el código PHP",

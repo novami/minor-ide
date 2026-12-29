@@ -942,6 +942,17 @@
 		"window": "Okno",
 		"zoom": "Zvětšit"
 	},
+	"migrations": {
+		"choose": "Vybrat složku",
+		"detect": "Najít automaticky",
+		"ignore": "Nepoužívat",
+		"none": "V migracích nejsou žádné tabulky.",
+		"showDiagram": "Zobrazit z migrací",
+		"title": "Migrace",
+		"unknownColumn": "Podle migrací nemá tabulka „{table}“ sloupec „{name}“.",
+		"unknownColumnAnywhere": "Podle migrací nemá sloupec „{name}“ žádná tabulka příkazu.",
+		"unknownTable": "Migrace nevytvářejí tabulku „{name}“."
+	},
 	"navigation": {
 		"showAllUsages": {
 			"few": "Zobrazit všechna {count} použití",
@@ -1574,7 +1585,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Aplikace se znovu spustila, ale verze {version} se nenainstalovala.",
-		"notes": "Skripty Node a testy Vitest jdou ladit: Spustit › Ladit soubor, Ladit testy a Ladit test u kurzoru.\nLadění v Node funguje i s balíčky nainstalovanými v kontejneru a neotevírá žádný port.\nSpustit soubor spouští i skripty v JavaScriptu a TypeScriptu.\nZastavit na výjimkách platí i pro JavaScript: u neúspěšného testu ukáže řádek, na kterém selhal.\nSledované výrazy a podmínky breakpointů znají importovaná jména, například expect.\nDoplňuje se HTML, CSS i třídy z vašich stylů, ⌘+klik na třídu otevře její pravidlo a Přejmenovat ji změní ve stylech, šablonách i skriptech.",
+		"notes": "Skripty Node a testy Vitest jdou ladit: Spustit › Ladit soubor, Ladit testy a Ladit test u kurzoru.\nLadění v Node funguje i s balíčky nainstalovanými v kontejneru a Spustit soubor spouští i skripty v JavaScriptu a TypeScriptu.\nZastavit na výjimkách platí i pro JavaScript: u neúspěšného testu ukáže řádek, na kterém selhal.\nSledované výrazy a podmínky breakpointů znají importovaná jména, například expect.\nDoplňuje se HTML, CSS i třídy z vašich stylů, ⌘+klik na třídu otevře její pravidlo a Přejmenovat ji změní ve stylech, šablonách i skriptech.\nTabulky a sloupce se doplňují a kontrolují i bez připojení k databázi, podle SQL migrací projektu.",
 		"postponed": "Aktualizace se nainstaluje, jakmile se aplikace bude moci restartovat.",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"releasePage": "Otevřít stránku vydání",

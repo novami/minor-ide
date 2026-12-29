@@ -88,12 +88,16 @@ extension Project {
 		}
 	}
 
-	/// What shows the table or column named at a place of an SQL or PHP file or a template, once its connection is open.
+	/// What shows the table or column named at a place of an SQL or PHP file or a template: in the tree of its open connection, else in the migrations.
 	func schemaNavigation(for doc: FileDocument) -> LocalSchema? {
-		guard let target = chosenDatabase, let search = schemaSearch(for: doc) else { return nil }
+		guard let search = schemaSearch(for: doc) else { return nil }
 		return { [weak self] offset, rope in
 			guard let found = await search(offset, rope) else { return nil }
 			return { [weak self] window in
+				guard let target = self?.openDatabase?.target else {
+					self?.migrations.show(found.table, column: found.column?.name, from: window)
+					return
+				}
 				window.shell.show(rightSection: 0)
 				self?.databaseBrowser.reveal(found.table, column: found.column?.name, in: target)
 			}
@@ -102,28 +106,30 @@ extension Project {
 
 	/// The description of the table or column at such a place.
 	private func schemaHover(for doc: FileDocument) -> LocalHover? {
-		guard let target = chosenDatabase, let search = schemaSearch(for: doc) else { return nil }
+		guard let search = schemaSearch(for: doc) else { return nil }
 		return { [weak self] offset, rope in
 			guard let (table, column) = await search(offset, rope), let self else { return nil }
+			guard let schema = await openSchema() else { return nil }
+			// The migration that made it, without a connection.
+			let origin = schema.migrations?.place(of: table, column: column?.name).map { [MarkupBlock.plain($0.path)] } ?? []
 			guard let column else {
-				guard let schema = await openSchema() else { return nil }
-				return await Markup(blocks: SchemaDescription.table(table.displayName, schema.columns(table)))
+				return await Markup(blocks: SchemaDescription.table(table.displayName, schema.columns(table)) + origin)
 			}
 			// The keys may still be read.
-			let keys = databases.openSession(for: target).flatMap { self.sqlSchema.database(of: target, in: $0) }
+			let keys = openDatabase.map { self.sqlSchema.database(of: $0.target, in: $0.session) } ?? migrations.database
 			let referred = keys?.target(of: column.name, in: table.displayName)
-			return Markup(blocks: SchemaDescription.column(column, of: table.displayName, target: referred))
+			return Markup(blocks: SchemaDescription.column(column, of: table.displayName, target: referred) + origin)
 		}
 	}
 
 	private func schemaSearch(for doc: FileDocument) -> (@MainActor (Int, Rope) async -> (table: SchemaTable, column: SchemaColumn?)?)? {
-		guard databases.hasOpenSession, let target = chosenDatabase, target.connection.kind != .redis else { return nil }
+		guard openDatabase != nil || migrations.mayExist else { return nil }
 		let language = doc.text.language?.name, isSQL = language == SyntaxLanguage.sql.name, isGo = language == SyntaxLanguage.go.name
 		let php = isSQL || isGo ? nil : phpContext(for: doc, includingLatte: true)
 		guard isSQL || isGo || php != nil else { return nil }
 		return { [weak self] offset, rope in
 			guard let self, rope.byteCount <= 1 << 19 || !isSQL, let schema = await openSchema() else { return nil }
-			let query = php?.query(phpDatabase), dialect = target.dialect
+			let query = php?.query(phpDatabase), dialect = schema.dialect
 			let name = await Task.detached(priority: .userInitiated) { () -> SQLCompletion.SchemaName? in
 				if let query { return query.schemaName(at: offset, in: rope, dialect: dialect) }
 				if isGo {

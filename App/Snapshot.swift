@@ -981,8 +981,11 @@ extension AppDelegate {
 								show(doc)
 								try? await Task.sleep(for: .seconds(1))
 								let outline = doc.shell.rightPanel.flatMap { all(NSOutlineView.self, in: $0).first }
-								let row = outline.flatMap { $0.view(atColumn: 0, row: max($0.selectedRow, 0), makeIfNecessary: true) as? NSTableCellView }
+								let row = outline.flatMap { $0.numberOfRows == 0 ? nil : $0.view(atColumn: 0, row: max($0.selectedRow, 0), makeIfNecessary: true) as? NSTableCellView }
 								print("leads to", caret, outline?.selectedRow ?? -1, row?.textField?.stringValue ?? "")
+								if let front = doc.shell.window.delegate as? DocumentWindow, front !== doc {
+									print("opened", front.url?.lastPathComponent ?? "", front.editor.rope.string(in: front.editor.caret..<min(front.editor.caret + 30, front.editor.rope.byteCount)))
+								}
 								if ProcessInfo.processInfo.environment["MINORIDE_USAGES"] != nil, let menu = outline?.menu {
 									menu.delegate?.menuNeedsUpdate?(menu)
 									if let item = menu.items.first(where: { $0.title == Strings.menu.findUsages }), let action = item.action {
@@ -997,7 +1000,18 @@ extension AppDelegate {
 						}
 						while !done { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
 					}
-					doc.runSQLStatement(nil)
+					if let project = doc.project, project.openDatabase == nil {
+						// Without a connection the diagram is that of the migrations.
+						project.showDiagram(of: nil)
+						RunLoop.main.run(until: Date().addingTimeInterval(2))
+						if let view = project.diagramWindow?.window.contentView?.superview, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+							view.drawPicture(in: view.bounds, to: rep)
+							try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-diagram.png")))
+						}
+						project.diagramWindow?.window.close()
+					} else {
+						doc.runSQLStatement(nil)
+					}
 				} else if mode == "classes" {
 					// The rules and usages of the CSS class at each MINORIDE_CARET, the last ones in the panel.
 					RunLoop.main.run(until: Date().addingTimeInterval(2))

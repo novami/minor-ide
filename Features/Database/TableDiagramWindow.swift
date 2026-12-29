@@ -1,7 +1,7 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// Database › Table Diagram: the tables of a connection and how they refer to each other.
+/// Database › Table Diagram: the tables of a connection, or of the migrations without one, and how they refer to each other.
 @MainActor
 final class TableDiagramWindow: NSObject, NSWindowDelegate, NSSearchFieldDelegate {
 	/// Tables with more columns altogether start with keys only.
@@ -9,27 +9,30 @@ final class TableDiagramWindow: NSObject, NSWindowDelegate, NSSearchFieldDelegat
 	private static let zooms: ClosedRange<CGFloat> = 0.05...2
 
 	let window: NSWindow
-	let target: DatabaseTarget
+	/// Nil for the migrations.
+	let target: DatabaseTarget?
 	let diagram = TableDiagramView()
 	private weak var project: Project?
 	private let scroll = NSScrollView()
 	private let search = NSSearchField()
 	private let keysOnly = NSButton(checkboxWithTitle: Strings.diagram.keysOnly, target: nil, action: nil)
 	private let message = NSTextField(wrappingLabelWithString: "")
+	/// Offered when the database does not answer.
+	private let useMigrations = NSButton(title: Strings.migrations.showDiagram.titleCased, target: nil, action: nil)
 	private var structures: [TableStructure] = []
 	private var hasShown = false
 	/// Raised by every load, so a slow earlier one is dropped.
 	private var loads = 0
 	private var observer: (any NSObjectProtocol)?
 
-	init(_ target: DatabaseTarget, project: Project) {
+	init(_ target: DatabaseTarget?, project: Project) {
 		self.target = target
 		self.project = project
 		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 720), styleMask: [.titled, .closable, .resizable, .miniaturizable],
 		                  backing: .buffered, defer: false)
 		super.init()
 		window.title = Strings.diagram.title.titleCased
-		window.subtitle = target.connection.name
+		window.subtitle = target?.connection.name ?? Strings.migrations.title
 		window.isReleasedWhenClosed = false
 		window.contentMinSize = NSSize(width: 520, height: 300)
 		window.delegate = self
@@ -46,6 +49,11 @@ final class TableDiagramWindow: NSObject, NSWindowDelegate, NSSearchFieldDelegat
 
 	isolated deinit {
 		if let observer { NotificationCenter.default.removeObserver(observer) }
+	}
+
+	/// The files of the migrations were read again.
+	func migrationsChanged() {
+		if target == nil { load() }
 	}
 
 	private func build() {
@@ -80,7 +88,10 @@ final class TableDiagramWindow: NSObject, NSWindowDelegate, NSSearchFieldDelegat
 		scroll.backgroundColor = .underPageBackgroundColor
 		message.alignment = .center
 		let content = NSView()
-		for view in [bar, scroll, message] {
+		useMigrations.target = self
+		useMigrations.action = #selector(showMigrations(_:))
+		useMigrations.isHidden = true
+		for view in [bar, scroll, message, useMigrations] {
 			view.translatesAutoresizingMaskIntoConstraints = false
 			content.addSubview(view)
 		}
@@ -95,6 +106,8 @@ final class TableDiagramWindow: NSObject, NSWindowDelegate, NSSearchFieldDelegat
 			scroll.bottomAnchor.constraint(equalTo: content.bottomAnchor),
 			message.centerXAnchor.constraint(equalTo: scroll.centerXAnchor),
 			message.centerYAnchor.constraint(equalTo: scroll.centerYAnchor),
+			useMigrations.topAnchor.constraint(equalTo: message.bottomAnchor, constant: 12),
+			useMigrations.centerXAnchor.constraint(equalTo: scroll.centerXAnchor),
 			message.widthAnchor.constraint(lessThanOrEqualTo: scroll.widthAnchor, constant: -40),
 		])
 		window.contentView = content
@@ -109,13 +122,13 @@ final class TableDiagramWindow: NSObject, NSWindowDelegate, NSSearchFieldDelegat
 		guard let project else { return }
 		loads += 1
 		let load = loads
-		if structures.isEmpty { say(Strings.common.connecting) }
+		if structures.isEmpty { say(target == nil ? "" : Strings.common.connecting) }
 		Task {
 			do {
-				let found = try await project.databases.session(for: target).structures()
+				let found = if let target { try await project.databases.session(for: target).structures() } else { await project.migrations.read()?.structures ?? [] }
 				guard load == loads else { return }
 				structures = found
-				say(found.isEmpty ? Strings.database.noTables : "")
+				say(found.isEmpty ? (target == nil ? Strings.migrations.none : Strings.database.noTables) : "")
 				if !hasShown, !found.isEmpty {
 					keysOnly.state = found.reduce(0) { $0 + $1.columns.count } > Self.manyColumns ? .on : .off
 				}
@@ -123,13 +136,17 @@ final class TableDiagramWindow: NSObject, NSWindowDelegate, NSSearchFieldDelegat
 			} catch is CancellationError {
 				if load == loads { say("") }
 			} catch {
-				if load == loads { say(error.localizedDescription, isError: true) }
+				guard load == loads else { return }
+				say(error.localizedDescription, isError: true)
+				guard structures.isEmpty, await project.migrations.read() != nil, load == loads else { return }
+				useMigrations.isHidden = false
 			}
 		}
 	}
 
 	private func say(_ text: String, isError: Bool = false) {
 		message.stringValue = text
+		useMigrations.isHidden = true
 		message.textColor = isError ? .systemRed : .secondaryLabelColor
 	}
 
@@ -144,6 +161,7 @@ final class TableDiagramWindow: NSObject, NSWindowDelegate, NSSearchFieldDelegat
 
 	private func showData(of table: SchemaTable) {
 		guard let project, let document = (NSApp.delegate as? AppDelegate)?.documents.last(where: { $0.project === project }) else { return }
+		guard let target else { return project.migrations.show(table, from: document) }
 		Task {
 			do {
 				try await document.showData(of: table, in: target)
@@ -165,6 +183,8 @@ final class TableDiagramWindow: NSObject, NSWindowDelegate, NSSearchFieldDelegat
 	@objc private func findNext(_ sender: Any?) { diagram.find(search.stringValue, next: true) }
 
 	@objc private func keysOnlyChanged(_ sender: Any?) { show() }
+
+	@objc private func showMigrations(_ sender: Any?) { project?.showDiagram(of: nil) }
 
 	@objc private func refresh(_ sender: Any?) { load() }
 
@@ -188,7 +208,7 @@ final class TableDiagramWindow: NSObject, NSWindowDelegate, NSSearchFieldDelegat
 	@objc private func exportPDF(_ sender: Any?) {
 		let panel = NSSavePanel()
 		panel.allowedContentTypes = [.pdf]
-		panel.nameFieldStringValue = target.connection.name.replacingOccurrences(of: "/", with: "-") + ".pdf"
+		panel.nameFieldStringValue = (target?.connection.name ?? Strings.migrations.title).replacingOccurrences(of: "/", with: "-") + ".pdf"
 		panel.beginSheetModal(for: window) { [weak self] response in
 			guard let self, response == .OK, let url = panel.url else { return }
 			do { try diagram.pdf().write(to: url, options: .atomic) } catch { report(error) }
@@ -197,8 +217,11 @@ final class TableDiagramWindow: NSObject, NSWindowDelegate, NSSearchFieldDelegat
 }
 
 extension Project {
-	/// The diagram of a connection, the one shown already comes to the front.
-	func showDiagram(of target: DatabaseTarget) {
+	/// A connection with tables is chosen, open or not.
+	var hasTableDatabase: Bool { chosenDatabase.map { $0.connection.kind != .redis } ?? false }
+
+	/// The diagram of a connection or of the migrations, the one shown already comes to the front.
+	func showDiagram(of target: DatabaseTarget?) {
 		if let diagramWindow, diagramWindow.target == target { return diagramWindow.window.makeKeyAndOrderFront(nil) }
 		diagramWindow?.window.close()
 		diagramWindow = TableDiagramWindow(target, project: self)
@@ -206,10 +229,10 @@ extension Project {
 }
 
 extension DocumentWindow {
-	/// Database › Table Diagram: of the chosen connection.
+	/// Database › Table Diagram: of the chosen connection, without one of the migrations.
 	@objc func showTableDiagram(_ sender: Any?) {
-		guard let project, let target = project.chosenDatabase, target.connection.kind != .redis else { return }
-		project.showDiagram(of: target)
+		guard let project else { return }
+		project.showDiagram(of: project.hasTableDatabase ? project.chosenDatabase : nil)
 	}
 
 	/// The rows of a table in the SQL section.

@@ -234,10 +234,13 @@ enum LatteSyntaxCheck {
 
 private extension SQLCheck.Problem {
 	@MainActor func diagnostic(source: String) -> EditorDiagnostic {
-		let message = switch kind {
-		case .unknownTable: Strings.phpSyntax.unknownTable(name: name)
-		case .unknownColumn(let table?): Strings.phpSyntax.unknownColumn(table: table, name: name)
-		case .unknownColumn(nil): Strings.phpSyntax.unknownColumnAnywhere(name: name)
+		let message = switch (kind, isByMigrations) {
+		case (.unknownTable, false): Strings.phpSyntax.unknownTable(name: name)
+		case (.unknownTable, true): Strings.migrations.unknownTable(name: name)
+		case (.unknownColumn(let table?), false): Strings.phpSyntax.unknownColumn(table: table, name: name)
+		case (.unknownColumn(let table?), true): Strings.migrations.unknownColumn(table: table, name: name)
+		case (.unknownColumn(nil), false): Strings.phpSyntax.unknownColumnAnywhere(name: name)
+		case (.unknownColumn(nil), true): Strings.migrations.unknownColumnAnywhere(name: name)
 		}
 		return EditorDiagnostic(range: range, severity: .warning, message: message, source: source)
 	}

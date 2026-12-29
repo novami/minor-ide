@@ -890,6 +890,17 @@
 		"window": "Ventana",
 		"zoom": "Zoom"
 	},
+	"migrations": {
+		"choose": "Elegir carpeta",
+		"detect": "Detectar automáticamente",
+		"ignore": "No usar",
+		"none": "No se encontraron tablas en las migraciones.",
+		"showDiagram": "Mostrar desde las migraciones",
+		"title": "Migraciones",
+		"unknownColumn": "Según las migraciones, la tabla «{table}» no tiene la columna «{name}».",
+		"unknownColumnAnywhere": "Según las migraciones, ninguna tabla de la sentencia tiene la columna «{name}».",
+		"unknownTable": "Las migraciones no crean la tabla «{name}»."
+	},
 	"navigation": {
 		"showAllUsages": {
 			"one": "Mostrar {count} uso",
@@ -1494,7 +1505,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La app se reinició, pero la versión {version} no se instaló.",
-		"notes": "Los scripts de Node y las pruebas de Vitest se pueden depurar: Ejecutar › Depurar archivo, Depurar pruebas y Depurar prueba en el cursor.\nLa depuración en Node también funciona con paquetes instalados en un contenedor y no abre ningún puerto.\nEjecutar archivo también inicia scripts en JavaScript y TypeScript.\nDetener en excepciones también funciona con JavaScript: en una prueba fallida muestra la línea del fallo.\nLas expresiones observadas y las condiciones de los puntos de interrupción conocen los nombres importados, por ejemplo expect.\nSe completan HTML, CSS y las clases de tus estilos, ⌘-clic en una clase abre su regla y Renombrar la cambia en estilos, plantillas y scripts.",
+		"notes": "Los scripts de Node y las pruebas de Vitest se pueden depurar: Ejecutar › Depurar archivo, Depurar pruebas y Depurar prueba en el cursor.\nLa depuración en Node también funciona con paquetes instalados en un contenedor, y Ejecutar archivo inicia scripts en JavaScript y TypeScript.\nDetener en excepciones también funciona con JavaScript: en una prueba fallida muestra la línea del fallo.\nLas expresiones observadas y las condiciones de los puntos de interrupción conocen los nombres importados, por ejemplo expect.\nSe completan HTML, CSS y las clases de tus estilos, ⌘-clic en una clase abre su regla y Renombrar la cambia en estilos, plantillas y scripts.\nLas tablas y columnas se completan y comprueban también sin conexión, según las migraciones SQL del proyecto.",
 		"postponed": "La actualización se instalará en cuanto la app pueda reiniciarse.",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"releasePage": "Abrir la página de la versión",
