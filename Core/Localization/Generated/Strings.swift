@@ -698,9 +698,15 @@ nonisolated extension L10n {
 			"blameText": "Code",
 			"branch": "Branch",
 			"branchName": "Branch name",
+			"cherryPicking": "Cherry-picking…",
 			"clean": "no changes",
 			"commit": "Commit",
 			"committed": "Last commit",
+			"merging": "Merging…",
+			"reading": "Reading the repository…",
+			"rebasing": "Rebasing…",
+			"stashing": "Stashing the changes…",
+			"switching": "Switching the branch…",
 			"working": "Current working file",
 			"previousChange": "Previous Change",
 			"nextChange": "Next Change",
@@ -1723,7 +1729,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "Version {version} was not installed, the previous one still runs.",
-			"notes": "The app no longer restarts by itself for an update: it is installed when you quit, or at once with the button in the toolbar.\nRestart and Update opens your windows again and asks first when it would end a program in the terminal, debugging or a SQL query.\nWhen you put an update off for more than a week, a bar over the editor reminds you, once a day at most.",
+			"notes": "Fetch, Pull, Push, switching branches, merge and other longer Git commands show a window with the progress in percent, which closes by itself.\nCommands of the menu bar have the same icons as elsewhere in the app.\nA click on the branch in the toolbar always opens a menu, and when Git does not answer, it says why.",
 			"offer": "MinorIDE {version} is ready",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"ready": "Version {version} is ready. It will be installed when you quit the app.",
@@ -2511,6 +2517,7 @@ nonisolated public enum Strings {
 		public static var blameText: String { L10n.string("git.blameText") }
 		public static var branch: String { L10n.string("git.branch") }
 		public static var branchName: String { L10n.string("git.branchName") }
+		public static var cherryPicking: String { L10n.string("git.cherryPicking") }
 		public static var clean: String { L10n.string("git.clean") }
 		public static var commit: String { L10n.string("git.commit") }
 		public static var committed: String { L10n.string("git.committed") }
@@ -2539,6 +2546,7 @@ nonisolated public enum Strings {
 		public static var mergeDetail: String { L10n.string("git.mergeDetail") }
 		public static func mergeInto(current: some CustomStringConvertible) -> String { L10n.string("git.mergeInto", ["current": .text(String(describing: current))]) }
 		public static func mergeQuestion(name: some CustomStringConvertible, current: some CustomStringConvertible) -> String { L10n.string("git.mergeQuestion", ["name": .text(String(describing: name)), "current": .text(String(describing: current))]) }
+		public static var merging: String { L10n.string("git.merging") }
 		public static var message: String { L10n.string("git.message") }
 		public static var modified: String { L10n.string("git.modified") }
 		public static var newBranch: String { L10n.string("git.newBranch") }
@@ -2563,7 +2571,9 @@ nonisolated public enum Strings {
 		public static var pushTo: String { L10n.string("git.pushTo") }
 		public static func pushToDetail(name: some CustomStringConvertible) -> String { L10n.string("git.pushToDetail", ["name": .text(String(describing: name))]) }
 		public static var pushing: String { L10n.string("git.pushing") }
+		public static var reading: String { L10n.string("git.reading") }
 		public static func rebaseCurrentOnto(name: some CustomStringConvertible) -> String { L10n.string("git.rebaseCurrentOnto", ["name": .text(String(describing: name))]) }
+		public static var rebasing: String { L10n.string("git.rebasing") }
 		public static var remote: String { L10n.string("git.remote") }
 		public static var renameBranch: String { L10n.string("git.renameBranch") }
 		public static var renameBranchDetail: String { L10n.string("git.renameBranchDetail") }
@@ -2577,7 +2587,9 @@ nonisolated public enum Strings {
 		public static var stage: String { L10n.string("git.stage") }
 		public static var stageAll: String { L10n.string("git.stageAll") }
 		public static func stagedCount(staged: some CustomStringConvertible, count: some CustomStringConvertible) -> String { L10n.string("git.stagedCount", ["staged": .text(String(describing: staged)), "count": .text(String(describing: count))]) }
+		public static var stashing: String { L10n.string("git.stashing") }
 		public static var switchTo: String { L10n.string("git.switchTo") }
+		public static var switching: String { L10n.string("git.switching") }
 		public static func unmergedDetail(count: some CustomStringConvertible) -> String { L10n.string("git.unmergedDetail", ["count": .text(String(describing: count))]) }
 		public static var unmergedElsewhere: String { L10n.string("git.unmergedElsewhere") }
 		public static func unmergedQuestion(name: some CustomStringConvertible) -> String { L10n.string("git.unmergedQuestion", ["name": .text(String(describing: name))]) }

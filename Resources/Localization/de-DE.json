@@ -631,6 +631,7 @@
 		"reformat": "Neu formatieren"
 	},
 	"git": {
+		"cherryPicking": "Cherry-Pick läuft…",
 		"history": "Verlauf",
 		"abortMergeDetail": "Die Dateien kehren in den Zustand vor der Zusammenführung zurück.",
 		"abortMergeQuestion": "Zusammenführung abbrechen?",
@@ -640,6 +641,11 @@
 		"blameLine": "Zeile",
 		"blameText": "Code",
 		"deleteAnyway": "Trotzdem löschen",
+		"merging": "Merge läuft…",
+		"reading": "Repository wird gelesen…",
+		"rebasing": "Rebase läuft…",
+		"stashing": "Änderungen werden zurückgelegt…",
+		"switching": "Branch wird gewechselt…",
 		"unmergedQuestion": "„{name}“ ist nicht zusammengeführt. Trotzdem löschen?",
 		"unmergedDetail": "Commits, die in keinem anderen Branch sind: {count}. Nach einem Squash-Merge können ihre Änderungen schon im Ziel-Branch sein, Git erkennt es nur nicht.",
 		"unmergedElsewhere": "Seine Commits sind auch in einem anderen Branch oder im Remote-Repository.",
@@ -1558,7 +1564,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Version {version} wurde nicht installiert, die vorherige läuft weiter.",
-		"notes": "Die App startet für ein Update nicht mehr von selbst neu: Es wird beim Beenden installiert oder sofort mit der Taste in der Symbolleiste.\nNeu starten und aktualisieren öffnet Ihre Fenster wieder und fragt vorher, wenn ein Programm im Terminal, das Debugging oder eine SQL-Abfrage beendet würde.\nWenn Sie ein Update länger als eine Woche verschieben, erinnert Sie eine Leiste über dem Editor, höchstens einmal am Tag.",
+		"notes": "Fetch, Pull, Push, Branchwechsel, Merge und andere längere Git-Befehle zeigen ein Fenster mit dem Fortschritt in Prozent, das sich selbst schließt.\nBefehle der Menüleiste haben dieselben Symbole wie sonst in der App.\nEin Klick auf den Branch in der Symbolleiste öffnet immer ein Menü, und wenn Git nicht antwortet, nennt es den Grund.",
 		"offer": "MinorIDE {version} ist bereit",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"ready": "Version {version} ist bereit. Sie wird beim Beenden der App installiert.",

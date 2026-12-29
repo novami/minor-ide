@@ -631,6 +631,7 @@
 		"reformat": "Reformatear"
 	},
 	"git": {
+		"cherryPicking": "Ejecutando cherry-pick…",
 		"history": "Historial",
 		"abortMergeDetail": "Los archivos vuelven a su estado anterior a la fusión.",
 		"abortMergeQuestion": "¿Cancelar la fusión?",
@@ -640,6 +641,11 @@
 		"blameLine": "Línea",
 		"blameText": "Código",
 		"deleteAnyway": "Eliminar de todos modos",
+		"merging": "Ejecutando merge…",
+		"reading": "Leyendo el repositorio…",
+		"rebasing": "Ejecutando rebase…",
+		"stashing": "Guardando los cambios en stash…",
+		"switching": "Cambiando de rama…",
 		"unmergedQuestion": "“{name}” no está fusionada. ¿Eliminarla de todos modos?",
 		"unmergedDetail": "Commits que no están en ninguna otra rama: {count}. Después de un squash merge sus cambios pueden estar ya en la rama de destino, pero Git no lo reconoce.",
 		"unmergedElsewhere": "Sus commits también están en otra rama o en el repositorio remoto.",
@@ -1558,7 +1564,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La versión {version} no se instaló, sigue en uso la anterior.",
-		"notes": "La app ya no se reinicia sola para actualizarse: la actualización se instala al salir, o de inmediato con el botón de la barra de herramientas.\nReiniciar y actualizar vuelve a abrir tus ventanas y pregunta antes si terminaría un programa de la terminal, la depuración o una consulta SQL.\nSi pospones una actualización más de una semana, una barra sobre el editor te lo recuerda, como máximo una vez al día.",
+		"notes": "Fetch, pull, push, el cambio de rama, merge y otros comandos largos de Git muestran una ventana con el progreso en porcentaje, que se cierra sola.\nLos comandos de la barra de menús tienen los mismos íconos que en el resto de la app.\nUn clic en la rama en la barra de herramientas siempre abre un menú y, si Git no responde, dice por qué.",
 		"offer": "MinorIDE {version} está lista",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"ready": "La versión {version} está lista. Se instalará al salir de la app.",

@@ -8,7 +8,7 @@ import MinorUI
 final class GitPanel: NSObject, NSTextViewDelegate {
 	let view = PanelContentView()
 	let project: Project
-	private let status = NSTextField(labelWithString: "")
+	let status = NSTextField(labelWithString: "")
 	let table = ActionOutline()
 	/// The changes as folders and files, and the folders the user closed.
 	var tree: [GitNode] = []
@@ -56,11 +56,11 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 	var isRepository = false
 	private var hasGit = true
 	/// What Git said when the status could not be read.
-	private var statusFailure: String?
+	private(set) var statusFailure: String?
 	/// A command that changes the repository is running.
 	var busy = false
 	/// The command that can be cancelled and what the status says meanwhile.
-	private var running: (title: String, token: CancelToken)?
+	private(set) var running: (title: String, token: CancelToken?)?
 	var refreshing = false
 	private var refreshAgain = false
 	/// Files changed while the window was covered.
@@ -239,7 +239,7 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 
 	/// Stops a running command when the project closes.
 	func stop() {
-		running?.token.cancel()
+		running?.token?.cancel()
 		actionsWindow?.window.close()
 		previewWindow?.close()
 		closePreview(note: "")
@@ -350,7 +350,7 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 		amend.isEnabled = ready
 		stageAllButton.isEnabled = ready && state.changes.contains(where: Self.stagesWithAll)
 		unstageAllButton.isEnabled = ready && state.changes.contains { $0.staging != .none }
-		cancelButton.isHidden = running == nil
+		cancelButton.isHidden = running?.token == nil
 		branchButton.isEnabled = ready
 		fetchButton.isEnabled = ready && !branches.remotes.isEmpty
 		pullButton.isEnabled = ready && state.upstream != nil
@@ -382,27 +382,38 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 	// MARK: Commands
 
 	/// Runs a command that changes the repository, shows its failure and reads the status again.
-	func perform<T: Sendable>(_ command: @escaping @Sendable (GitTool, URL) -> Result<T, GitFailure>,
+	/// With a title its progress is shown over the window, at once when it reaches a server.
+	func perform<T: Sendable>(title: String? = nil, _ command: @escaping @Sendable (GitTool, URL) -> Result<T, GitFailure>,
 	                          success: ((T) -> Void)? = nil, remote: CancelToken? = nil) {
 		guard project.isTrusted, !busy, let root else { return }
 		busy = true
+		if let title { running = (title, nil) }
 		update()
+		let progress = running.flatMap { running in view.window.map { ProgressSheet(running.title, over: $0, cancel: running.token) } }
+		progress?.show(after: remote == nil ? 0.4 : 0)
 		Task {
-			let git = await ToolsModel.shared.gitTool()
+			let git = await ToolsModel.shared.gitTool().map { git in
+				var git = git
+				if let progress { git.onProgress = { step in Task { @MainActor in progress.update(step.text, percent: step.percent) } } }
+				return git
+			}
 			var result: Result<T, GitFailure>?
 			if let git, project.isTrusted {
 				let run: @Sendable () -> Result<T, GitFailure> = { command(git, root) }
 				result = await Task.detached(priority: .userInitiated, operation: run).value
 				// An SSH server not known yet: ask about its key and try once more.
 				if let remote, case .failure(let failure) = result, failure.message.contains(SSHPromptAlert.unknownHostKey) {
+					progress?.close() // the question about the key comes over the same window
 					let addresses = await Task.detached { git.remoteAddresses(in: root) }.value
 					if await SSHPromptAlert.trustHosts(of: addresses, environment: git.environment, cancel: remote, over: view.window),
 					   project.isTrusted {
+						progress?.show(after: 0)
 						result = await Task.detached(priority: .userInitiated, operation: run).value
 					}
 				}
 			}
-			let cancelled = running?.token.isCancelled == true
+			if case .success = result { progress?.finish() } else { progress?.close() }
+			let cancelled = running?.token?.isCancelled == true
 			busy = false
 			running = nil
 			switch result {
@@ -427,7 +438,7 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 		perform({ command($0, $1, token) }, success: success, remote: reachesRemote ? token : nil)
 	}
 
-	@objc private func cancelCommand(_ sender: Any?) { running?.token.cancel() }
+	@objc private func cancelCommand(_ sender: Any?) { running?.token?.cancel() }
 
 	/// Git reads the files from disk. False (with a message) when one cannot be saved
 	/// without asking.

@@ -679,6 +679,7 @@
 		"reformat": "Přeformátovat"
 	},
 	"git": {
+		"cherryPicking": "Probíhá cherry-pick…",
 		"history": "Historie",
 		"abortMergeDetail": "Soubory se vrátí do stavu před sloučením.",
 		"abortMergeQuestion": "Přerušit sloučení?",
@@ -688,6 +689,11 @@
 		"blameLine": "Řádek",
 		"blameText": "Kód",
 		"deleteAnyway": "Přesto smazat",
+		"merging": "Probíhá merge…",
+		"reading": "Načítá se repozitář…",
+		"rebasing": "Probíhá rebase…",
+		"stashing": "Odkládají se změny…",
+		"switching": "Přepíná se větev…",
 		"unmergedQuestion": "Větev „{name}“ není sloučená. Přesto ji smazat?",
 		"unmergedDetail": "Commity, které nejsou v žádné jiné větvi: {count}. Po squash merge už jejich změny v cílové větvi být můžou, Git to jen nepozná.",
 		"unmergedElsewhere": "Její commity jsou i v jiné větvi nebo na vzdáleném repozitáři.",
@@ -1638,7 +1644,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Verze {version} se nenainstalovala, dál běží předchozí.",
-		"notes": "Aplikace se kvůli aktualizaci už sama nerestartuje: nainstaluje se při ukončení, nebo hned tlačítkem v horní liště.\nTlačítko Restartovat a aktualizovat po restartu otevře vaše okna a předem se zeptá, když by ukončilo program v terminálu, ladění nebo SQL dotaz.\nKdyž aktualizaci odkládáte déle než týden, připomene ji pruh nad editorem, nejvýš jednou denně.",
+		"notes": "Fetch, pull, push, přepnutí větve, merge a další delší příkazy Gitu ukazují okno s průběhem v procentech, které se samo zavře.\nPříkazy v horní nabídce mají stejné ikonky jako jinde v aplikaci.\nKliknutí na název větve v horní liště vždy otevře nabídku, a když Git neodpovídá, řekne proč.",
 		"offer": "MinorIDE {version} je připravená",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"ready": "Verze {version} je připravená. Nainstaluje se při ukončení aplikace.",

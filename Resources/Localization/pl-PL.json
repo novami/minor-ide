@@ -679,6 +679,7 @@
 		"reformat": "Sformatuj"
 	},
 	"git": {
+		"cherryPicking": "Wykonywanie cherry-pick…",
 		"history": "Historia",
 		"abortMergeDetail": "Pliki wrócą do stanu sprzed scalania.",
 		"abortMergeQuestion": "Przerwać scalanie?",
@@ -688,6 +689,11 @@
 		"blameLine": "Wiersz",
 		"blameText": "Kod",
 		"deleteAnyway": "Usuń mimo to",
+		"merging": "Wykonywanie merge…",
+		"reading": "Odczytywanie repozytorium…",
+		"rebasing": "Wykonywanie rebase…",
+		"stashing": "Odkładanie zmian…",
+		"switching": "Przełączanie gałęzi…",
 		"unmergedQuestion": "Gałąź „{name}” nie jest scalona. Usunąć ją mimo to?",
 		"unmergedDetail": "Commity, których nie ma w żadnej innej gałęzi: {count}. Po squash merge ich zmiany mogą już być w gałęzi docelowej, Git tylko tego nie rozpozna.",
 		"unmergedElsewhere": "Jej commity są też w innej gałęzi lub na zdalnym repozytorium.",
@@ -1638,7 +1644,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Wersja {version} nie została zainstalowana, nadal działa poprzednia.",
-		"notes": "Aplikacja nie uruchamia się już sama ponownie z powodu aktualizacji: instaluje się ona przy zamykaniu albo od razu przyciskiem na pasku narzędzi.\nUruchom ponownie i zaktualizuj otwiera ponownie Twoje okna i najpierw pyta, jeśli zakończyłoby program w terminalu, debugowanie lub zapytanie SQL.\nGdy odkładasz aktualizację dłużej niż tydzień, przypomina o niej pasek nad edytorem, najwyżej raz dziennie.",
+		"notes": "Fetch, pull, push, przełączanie gałęzi, merge i inne dłuższe polecenia Gita pokazują okno z postępem w procentach, które samo się zamyka.\nPolecenia na pasku menu mają te same ikony co w reszcie aplikacji.\nKliknięcie gałęzi na pasku narzędzi zawsze otwiera menu, a gdy Git nie odpowiada, podaje powód.",
 		"offer": "MinorIDE {version} jest gotowa",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"ready": "Wersja {version} jest gotowa. Zostanie zainstalowana przy zamykaniu aplikacji.",

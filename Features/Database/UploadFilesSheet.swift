@@ -51,6 +51,7 @@ final class UploadFilesSheet: NSObject, NSTableViewDataSource, NSTableViewDelega
 	private let picker = NSPopUpButton()
 	private let status = NSTextField(wrappingLabelWithString: "")
 	private let spinner = NSProgressIndicator()
+	private let bar = NSProgressIndicator()
 	private let table = NSTableView()
 	private lazy var refresh = button(Strings.common.checkAgain, #selector(checkAgain))
 	private lazy var compare = button(Strings.compare.compare, #selector(compareSelected))
@@ -102,6 +103,9 @@ final class UploadFilesSheet: NSObject, NSTableViewDataSource, NSTableViewDelega
 		picker.target = self
 		picker.action = #selector(serverPicked)
 		picker.setAccessibilityLabel(Strings.panel.server)
+		bar.style = .bar
+		bar.isIndeterminate = false
+		bar.isHidden = true
 		spinner.style = .spinning
 		spinner.controlSize = .small
 		spinner.isDisplayedWhenStopped = false
@@ -133,12 +137,12 @@ final class UploadFilesSheet: NSObject, NSTableViewDataSource, NSTableViewDelega
 		let spacer = NSView()
 		spacer.setContentHuggingPriority(.init(1), for: .horizontal)
 		let bottom = NSStackView(views: [compare, spacer, close, upload])
-		let stack = NSStackView(views: [title, top, scroll, status, bottom])
+		let stack = NSStackView(views: [title, top, scroll, bar, status, bottom])
 		stack.orientation = .vertical
 		stack.alignment = .leading
 		stack.spacing = 10
 		stack.edgeInsets = NSEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
-		for row in [scroll, status, bottom] { row.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -32).isActive = true }
+		for row in [scroll, bar, status, bottom] { row.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -32).isActive = true }
 		window.contentView = stack
 	}
 
@@ -255,8 +259,13 @@ final class UploadFilesSheet: NSObject, NSTableViewDataSource, NSTableViewDelega
 		stops = false
 		say("")
 		update()
-		for row in rows where !stops {
+		bar.isHidden = rows.count < 2
+		defer { bar.isHidden = true }
+		for (done, row) in rows.enumerated() where !stops {
 			guard let remote = items[row].remote else { continue }
+			let share = Double(done) / Double(rows.count)
+			bar.doubleValue = share * 100
+			if rows.count > 1 { say(share.formatted(.percent.precision(.fractionLength(0))) + " · " + items[row].file.path) }
 			table.scrollRowToVisible(row)
 			var base: Data?, review = reviewFirst
 			switch items[row].state {
@@ -278,6 +287,7 @@ final class UploadFilesSheet: NSObject, NSTableViewDataSource, NSTableViewDelega
 			update()
 		}
 		isUploading = false
+		if !stops { say("") }
 		update()
 	}
 

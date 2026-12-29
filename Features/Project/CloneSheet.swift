@@ -9,7 +9,7 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 	private let address = NSTextField()
 	private let location = NSPathControl()
 	private let name = NSTextField()
-	private let progress = NSProgressIndicator()
+	private let progress = ProgressBar()
 	private let status = NSTextField(wrappingLabelWithString: "")
 	private let cloneButton = NSButton()
 	private var cancel: CancelToken?
@@ -31,11 +31,8 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 		location.allowedTypes = ["public.folder"]
 		location.url = Self.defaultParent
 		location.setAccessibilityLabel(Strings.clone.cloneInto)
-		progress.style = .bar
-		progress.isIndeterminate = true
+		progress.name = Strings.clone.title
 		progress.isHidden = true
-		progress.minValue = 0
-		progress.maxValue = 100
 		status.textColor = .secondaryLabelColor
 		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		status.preferredMaxLayoutWidth = 480
@@ -158,8 +155,7 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 		location.isEnabled = false
 		validate()
 		progress.isHidden = false
-		progress.isIndeterminate = true
-		progress.startAnimation(nil)
+		progress.percent = nil
 		status.textColor = .secondaryLabelColor
 		status.stringValue = Strings.common.connecting
 		let url = address.stringValue.trimmingCharacters(in: .whitespaces)
@@ -169,12 +165,10 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 				return finish(nil, error: Strings.clone.gitNotInstalled, destination: destination)
 			}
 			let clone: @Sendable () -> ToolProcess.Output? = {
+				let reader = GitProgress(isTransfer: true) { step in Task { @MainActor in sink.owner?.showProgress(step) } }
 				// No hooks or transports that run commands; "--" so the address is never an option.
-				git.run(["-c", "protocol.ext.allow=never", "-c", "core.hooksPath=/dev/null", "clone", "--progress", "--", url, destination.path],
-				        in: parent, timeout: 3600, onStderr: { data in
-				        	let text = String(decoding: data, as: UTF8.self)
-				        	Task { @MainActor in sink.owner?.showProgress(text) }
-				        }, cancel: token)
+				return git.run(["-c", "protocol.ext.allow=never", "-c", "core.hooksPath=/dev/null", "clone", "--progress", "--", url, destination.path],
+				        in: parent, timeout: 3600, onStderr: { reader.read($0) }, cancel: token)
 			}
 			var result = await Task.detached(priority: .userInitiated, operation: clone).value
 			// An SSH server not known yet: ask about its key and try once more.
@@ -199,19 +193,15 @@ final class CloneSheet: NSObject, NSTextFieldDelegate {
 			?? lines.last.map(String.init) ?? Strings.clone.cloneFailed
 	}
 
-	/// Git writes progress as "Receiving objects:  42% (…)\r".
-	fileprivate func showProgress(_ text: String) {
-		guard let line = text.split(whereSeparator: { $0 == "\r" || $0 == "\n" }).last else { return }
-		status.stringValue = String(line)
-		if let percent = line.firstRange(of: "%").map({ line[..<$0.lowerBound].split(separator: " ").last }).flatMap({ $0.flatMap { Double($0) } }) {
-			progress.isIndeterminate = false
-			progress.doubleValue = percent
-		}
+	fileprivate func showProgress(_ step: GitProgress.Step) {
+		guard cancel != nil else { return } // finished meanwhile
+		progress.percent = step.percent
+		status.stringValue = (step.percent / 100).formatted(.percent.precision(.fractionLength(0))) + " · " + step.text
 	}
 
 	private func finish(_ cloned: URL?, error: String?, destination: URL) {
 		cancel = nil
-		progress.stopAnimation(nil)
+		progress.stop()
 		progress.isHidden = true
 		if let cloned {
 			close()

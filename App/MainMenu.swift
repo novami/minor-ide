@@ -16,6 +16,7 @@ enum MainMenu {
 			m.item(Strings.menu.secureKeyboardEntry, #selector(AppDelegate.toggleSecureKeyboardEntry(_:)), target: target)
 			m.addItem(.separator())
 			let services = m.item(Strings.menu.services, nil)
+			services.representedObject = MenuIcons.Symbol(name: "gearshape.2")
 			services.submenu = NSMenu()
 			NSApp.servicesMenu = services.submenu
 			m.addItem(.separator())
@@ -31,6 +32,7 @@ enum MainMenu {
 		main.add(submenu: Strings.menu.file) { m in
 			m.item(Strings.menu.new, #selector(AppDelegate.newDocument(_:)), "n", target: target)
 			let scratches = m.item(Strings.menu.scratchFiles, nil)
+			scratches.representedObject = MenuIcons.Symbol(name: "note.text")
 			let scratchMenu = ScratchMenu(target: target)
 			scratchMenu.delegate = scratchMenu
 			scratches.submenu = scratchMenu
@@ -38,6 +40,7 @@ enum MainMenu {
 			m.item(Strings.quickOpen.openQuickly.withEllipsis, #selector(DocumentWindow.openQuickly(_:)), "o", [.command, .shift])
 			m.item(Strings.clone.title.withEllipsis, #selector(AppDelegate.cloneRepository(_:)), target: target)
 			let recent = m.item(Strings.menu.openRecent, nil)
+			recent.representedObject = MenuIcons.Symbol(name: "clock")
 			let recentMenu = RecentMenu(target: target)
 			recentMenu.delegate = recentMenu
 			recent.submenu = recentMenu
@@ -76,6 +79,7 @@ enum MainMenu {
 			m.item(Strings.menu.selectAllOccurrences, #selector(EditorView.selectAllOccurrences(_:)), "g", [.control, .command])
 			m.addItem(.separator())
 			let find = m.item(Strings.common.find, nil)
+			find.representedObject = MenuIcons.Symbol(name: "magnifyingglass")
 			find.submenu = NSMenu(title: Strings.common.find)
 			find.menuOrEmpty.item(Strings.common.find.withEllipsis, #selector(DocumentWindow.showFind(_:)), "f")
 			find.menuOrEmpty.item(Strings.menu.findAndReplace, #selector(DocumentWindow.showFindAndReplace(_:)), "r")
@@ -104,16 +108,19 @@ enum MainMenu {
 			m.item(Strings.menu.setUpFormatter.withEllipsis, #selector(DocumentWindow.setUpPHPFormatter(_:)))
 			m.addItem(.separator())
 			let eol = m.item(Strings.settings.lineEndings.titleCased, nil)
+			eol.representedObject = MenuIcons.Symbol(name: "return")
 			eol.submenu = NSMenu()
 			for (title, value) in [(Strings.format.lineEndingLF, "lf"), (Strings.format.lineEndingCRLF, "crlf"), (Strings.format.lineEndingCR, "cr")] {
 				eol.menuOrEmpty.item(title, #selector(AppDelegate.setLineEnding(_:)), target: target).representedObject = value
 			}
 			let indent = m.item(Strings.format.indentation, nil)
+			indent.representedObject = MenuIcons.Symbol(name: "increase.indent")
 			indent.submenu = NSMenu()
 			for (title, tag) in [(Strings.format.tabs, 0), (Strings.menu.twoSpaces, 2), (Strings.menu.fourSpaces, 4)] {
 				indent.menuOrEmpty.item(title, #selector(AppDelegate.setIndent(_:)), target: target).tag = tag
 			}
 			let width = indent.menuOrEmpty.item(Strings.settings.tabWidth.titleCased, nil)
+			width.representedObject = MenuIcons.Symbol(name: "arrow.left.and.right")
 			width.submenu = NSMenu()
 			for w in [2, 4, 8] {
 				width.menuOrEmpty.item("\(w)", #selector(AppDelegate.setTabWidth(_:)), target: target).tag = w
@@ -132,6 +139,7 @@ enum MainMenu {
 			KeyboardLayout.bind(m.item(Strings.panel.showBottomPanel, #selector(DocumentWindow.toggleBottomPanel(_:)), "`", .control), keyCode: UInt16(kVK_ANSI_Grave))
 			m.item(Strings.menu.newTerminalTab, #selector(DocumentWindow.newTerminalTab(_:)), functionKeyString(NSF12FunctionKey), .option)
 			let panels = m.item(Strings.panel.panels, nil)
+			panels.representedObject = MenuIcons.Symbol(name: "rectangle.bottomthird.inset.filled")
 			panels.submenu = NSMenu(title: Strings.panel.panels)
 			addPanels(to: panels.menuOrEmpty)
 			m.addItem(.separator())
@@ -144,6 +152,7 @@ enum MainMenu {
 			m.item(Strings.settings.wrapLines.titleCased, #selector(AppDelegate.toggleWrapLines(_:)), target: target)
 			m.item(Strings.menu.showHints, #selector(AppDelegate.toggleInlayHints(_:)), target: target)
 			let folding = m.item(Strings.menu.codeFolding, nil)
+			folding.representedObject = MenuIcons.Symbol(name: "chevron.up.chevron.down")
 			folding.submenu = NSMenu(title: Strings.menu.codeFolding)
 			let left = functionKeyString(NSLeftArrowFunctionKey), right = functionKeyString(NSRightArrowFunctionKey)
 			KeyboardLayout.bind(folding.menuOrEmpty.item(Strings.menu.fold, #selector(EditorView.fold(_:)), "-"), keyCode: UInt16(kVK_ANSI_Minus))
@@ -217,6 +226,7 @@ enum MainMenu {
 			m.item(Strings.run.runFailed, #selector(DocumentWindow.runFailedTests(_:)))
 			m.item(Strings.run.runAgain, #selector(DocumentWindow.runAgain(_:)), "r", [.control, .option])
 			let configurations = m.item(Strings.runConfiguration.menu, nil)
+			configurations.representedObject = MenuIcons.Symbol(name: "slider.horizontal.3")
 			let configurationsMenu = RunConfigurationsMenu()
 			configurationsMenu.delegate = configurationsMenu
 			configurations.submenu = configurationsMenu
@@ -243,6 +253,7 @@ enum MainMenu {
 			m.item(Strings.debug.stopOnExceptions, #selector(DocumentWindow.debugExceptions(_:)))
 			m.addItem(.separator())
 			let composer = m.item("Composer", nil)
+			composer.representedObject = MenuIcons.Symbol(name: "shippingbox")
 			let composerMenu = ComposerMenu()
 			composerMenu.delegate = composerMenu
 			composer.submenu = composerMenu
@@ -262,6 +273,7 @@ enum MainMenu {
 				m.item(Strings.migrations.choose.titleCased.withEllipsis, #selector(DocumentWindow.chooseMigrations(_:)))
 				m.item(Strings.migrations.ignore.titleCased, #selector(DocumentWindow.ignoreMigrations(_:)))
 			}
+			m.items.last?.representedObject = MenuIcons.Symbol(name: "square.stack.3d.up")
 		}
 
 		main.add(submenu: "Git") { m in
@@ -371,8 +383,9 @@ final class RecentMenu: NSMenu, NSMenuDelegate {
 		for url in NSDocumentController.shared.recentDocumentURLs {
 			let item = item(url.lastPathComponent, #selector(AppDelegate.openRecent(_:)), target: target)
 			item.representedObject = url
-			item.image = NSWorkspace.shared.icon(forFile: url.path)
-			item.image?.size = NSSize(width: 16, height: 16)
+			let icon = NSWorkspace.shared.icon(forFile: url.path)
+			icon.size = NSSize(width: 16, height: 16)
+			MenuIcons.show(icon, on: item)
 		}
 		if !items.isEmpty { addItem(.separator()) }
 		item(Strings.menu.clearMenu, #selector(NSDocumentController.clearRecentDocuments(_:)))
