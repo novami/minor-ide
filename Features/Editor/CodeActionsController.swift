@@ -11,6 +11,8 @@ final class CodeActionController {
 	private(set) var renameSheet: RenameSheet?
 	/// Rename answered without a language server (PHP).
 	var local: (() -> LocalRename?)?
+	/// Rename of the CSS class at an offset, nil when there is something else. Not set for files without classes.
+	var cssClass: (() -> ((Int) -> LocalRename?)?)?
 	/// Whether the file is PHP (Extract Variable needs no server).
 	var isPHP: (() -> Bool)?
 	/// Formatting done without a language server (PHP).
@@ -32,7 +34,7 @@ final class CodeActionController {
 	/// Lists places in the Usages panel.
 	var showUsages: ((String, @escaping @MainActor () async -> [NavigationTarget]?) -> Void)?
 	var canShowActions: Bool { endpoint()?.server.supportsCodeActions == true || localActions?() != nil }
-	var canRename: Bool { local?() != nil || endpoint()?.server.supportsRename == true }
+	var canRename: Bool { local?() != nil || cssClass?() != nil || endpoint()?.server.supportsRename == true }
 	/// Move Class of a PHP type, answered without a language server.
 	var localMove: (() -> LocalRename?)?
 	var canMoveClass: Bool { isPHP?() == true && localMove?() != nil }
@@ -269,7 +271,10 @@ final class CodeActionController {
 	}
 
 	func rename() {
+		let classes = cssClass?()
+		if let editor, let local = classes?(editor.caret) { return rename(with: local) }
 		if let local = local?() { return rename(with: local) }
+		if classes != nil, endpoint()?.server.supportsRename != true { return WorkspaceEditor.report(Strings.codeActions.cannotRename, in: editor?.window) }
 		guard let editor, let end = endpoint(), end.server.supportsRename, renameSheet == nil else { return NSSound.beep() }
 		let rope = editor.rope, caret = editor.caret, version = editor.document.version
 		generation += 1

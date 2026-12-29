@@ -10,6 +10,10 @@ nonisolated struct ClassName: Sendable, Equatable {
 	var part = Part.whole
 	/// Written without quotes in an expression.
 	var isBare = false
+	/// `{ open }`, which is a variable too.
+	var isShorthand = false
+	/// A string such as `'.btn'` that nothing says is a selector.
+	var isGuess = false
 
 	func matches(_ name: String) -> Bool {
 		switch part {
@@ -362,9 +366,16 @@ nonisolated struct ClassNames {
 			if i >= line, !"=<>".utf8.contains(source[i]) { names += ClassWords.names(source, in: range) }
 		} else if let call, method.hasSuffix("ttribute"), source[call..<range.lowerBound - 1].containsText("class") {
 			names += ClassWords.names(source, in: range)
-		} else if Self.asking.contains(method) || source[range].first == UInt8(ascii: ".") {
-			selector(range, isCertain: Self.asking.contains(method))
+		} else if Self.asks(method) || source[range].first == UInt8(ascii: ".") {
+			selector(range, isCertain: Self.asks(method))
 		}
+	}
+
+	/// Projects have short names of their own, as `qsa('.x')`.
+	private static func asks(_ method: String) -> Bool {
+		if asking.contains(method) { return true }
+		let name = method.lowercased()
+		return name.hasPrefix("qs") || name.contains("query") || name.contains("selector")
 	}
 
 	/// The bracket of the call that the place is in, on the same line.
@@ -407,7 +418,7 @@ nonisolated struct ClassNames {
 			let end = StyleSheet.nameEnd(source, from: i + 1, to: range.upperBound)
 			if source[i] == UInt8(ascii: "."), depth == 0, end > i + 1 {
 				let isStart = end + 1 < range.upperBound && source[end] == UInt8(ascii: "$") && source[end + 1] == UInt8(ascii: "{")
-				names.append(ClassName(text: String(decoding: source[(i + 1)..<end], as: UTF8.self), range: i + 1..<end, part: isStart ? .start : .whole))
+				names.append(ClassName(text: String(decoding: source[(i + 1)..<end], as: UTF8.self), range: i + 1..<end, part: isStart ? .start : .whole, isGuess: !isCertain))
 				i = end
 			} else {
 				i += 1

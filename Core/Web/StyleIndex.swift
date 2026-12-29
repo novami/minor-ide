@@ -8,9 +8,10 @@ nonisolated struct StyleIndex {
 		let range: Range<Int>
 	}
 
-	private struct Sheet {
+	struct Sheet {
 		let path: String
 		let names: [StyleSheet.Name]
+		var starts: [StyleSheet.Name] = []
 		/// The components that a scoped style belongs to, nil when it is for all pages.
 		var scope: Set<String>?
 		var isPackage = false
@@ -24,9 +25,9 @@ nonisolated struct StyleIndex {
 		let file: String?
 	}
 
-	private let files: [String]
-	private let read: (String) -> [UInt8]?
-	private let sheets: [Sheet]
+	let files: [String]
+	let read: (String) -> [UInt8]?
+	let sheets: [Sheet]
 
 	static func isStyle(_ path: String) -> Bool { ["css", "scss", "less"].contains((path as NSString).pathExtension.lowercased()) }
 
@@ -57,8 +58,8 @@ nonisolated struct StyleIndex {
 					continue
 				}
 				if let wanted, !block.lineComments, wanted.allSatisfy(StyleSheet.isName), !PHPUsages.contains(source, wanted) { continue }
-				let names = StyleSheet(source, in: block.content, lineComments: block.lineComments).names
-				sheets.append(Sheet(path: path, names: names, scope: block.isScoped ? [path] : nil))
+				let style = StyleSheet(source, in: block.content, lineComments: block.lineComments)
+				sheets.append(Sheet(path: path, names: style.names, starts: style.starts, scope: block.isScoped ? [path] : nil))
 			}
 		}
 		for path in files where Self.isStyle(path) {
@@ -67,7 +68,8 @@ nonisolated struct StyleIndex {
 			let isPlain = path.lowercased().hasSuffix(".css")
 			// `&__title` and `md\:flex` are not written as the whole name.
 			if let wanted, isPlain, wanted.allSatisfy(StyleSheet.isName), !PHPUsages.contains(source, wanted) { continue }
-			sheets.append(Sheet(path: path, names: StyleSheet(source, lineComments: !isPlain).names, scope: scopes[path]))
+			let style = StyleSheet(source, lineComments: !isPlain)
+			sheets.append(Sheet(path: path, names: style.names, starts: style.starts, scope: scopes[path]))
 		}
 		for (path, source) in imported.found {
 			let isPlain = path.hasSuffix(".css")

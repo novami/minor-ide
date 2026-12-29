@@ -270,7 +270,8 @@
 		"classes": {
 			"title": "HTML y CSS",
 			"p1": "En Latte, Vue, HTML, PHP y scripts, MinorIDE completa las clases de los estilos del proyecto, también en <code>n:class</code>, <code>:class</code> y <code>classList.add()</code>. ⌘-clic lleva a la regla, y desde una regla a los lugares que usan la clase. <b>Navegar › Buscar usos</b> muestra juntas las reglas y los usos, también con nombres compuestos como <code>btn-&#123;$type&#125;</code>. Los estilos <code>scoped</code> de un componente de Vue solo valen en él. Los estilos de paquetes npm cuentan cuando están instalados y el proyecto los importa.",
-			"p2": "En archivos HTML, Latte y CSS se completan al escribir los elementos, sus atributos con valores, las propiedades con valores, las pseudoclases y las reglas, en Latte también los atributos <code>n:</code>. Después de <code>var(</code>, MinorIDE ofrece las variables de todos los estilos del proyecto con sus valores, también en Vue."
+			"p2": "En archivos HTML, Latte y CSS se completan al escribir los elementos, sus atributos con valores, las propiedades con valores, las pseudoclases y las reglas, en Latte también los atributos <code>n:</code>. Después de <code>var(</code>, MinorIDE ofrece las variables de todos los estilos del proyecto con sus valores, también en Vue.",
+			"p3": "<b>Refactorizar › Renombrar…</b> (⇧F6) sobre una clase la cambia en estilos, plantillas, componentes y scripts, también con los nombres que forma el anidamiento, como <code>&amp;__title</code>. El diálogo muestra antes cada cambio y separa los lugares que solo quizá se refieren a la clase. Los archivos de paquetes no cambian."
 		},
 		"hierarchy": {
 			"title": "Jerarquía de llamadas y de tipos",

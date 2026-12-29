@@ -270,7 +270,8 @@
 		"classes": {
 			"title": "HTML und CSS",
 			"p1": "In Latte, Vue, HTML, PHP und Skripten vervollständigt MinorIDE die Klassen aus den Stilen des Projekts, auch in <code>n:class</code>, <code>:class</code> und <code>classList.add()</code>. ⌘-Klick führt zur Regel, von einer Regel zu den Stellen, die die Klasse verwenden. <b>Navigieren › Verwendungen suchen</b> zeigt Regeln und Verwendungen zusammen, auch mit zusammengesetzten Namen wie <code>btn-&#123;$type&#125;</code>. Stile einer Vue-Komponente mit <code>scoped</code> gelten nur in ihr. Stile aus npm-Paketen zählen, wenn sie installiert sind und das Projekt sie importiert.",
-			"p2": "In HTML-, Latte- und CSS-Dateien werden beim Tippen Elemente, ihre Attribute mit Werten, Eigenschaften mit Werten, Pseudoklassen und Regeln vervollständigt, in Latte auch <code>n:</code>-Attribute. Nach <code>var(</code> bietet MinorIDE die Variablen aller Stile des Projekts mit ihren Werten an, auch in Vue."
+			"p2": "In HTML-, Latte- und CSS-Dateien werden beim Tippen Elemente, ihre Attribute mit Werten, Eigenschaften mit Werten, Pseudoklassen und Regeln vervollständigt, in Latte auch <code>n:</code>-Attribute. Nach <code>var(</code> bietet MinorIDE die Variablen aller Stile des Projekts mit ihren Werten an, auch in Vue.",
+			"p3": "<b>Refactoring › Umbenennen…</b> (⇧F6) auf einer Klasse ändert sie in Stilen, Vorlagen, Komponenten und Skripten, auch mit Namen, die durch Verschachtelung entstehen, wie <code>&amp;__title</code>. Der Dialog zeigt zuerst jede Änderung und führt Stellen getrennt auf, die die Klasse nur vielleicht meinen. Dateien aus Paketen bleiben."
 		},
 		"hierarchy": {
 			"title": "Aufruf- und Typhierarchie",

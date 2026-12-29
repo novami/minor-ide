@@ -270,7 +270,8 @@
 		"classes": {
 			"title": "HTML a CSS",
 			"p1": "V Latte, Vue, HTML, PHP a skriptech MinorIDE doplňuje třídy ze stylů projektu, také v <code>n:class</code>, <code>:class</code> a <code>classList.add()</code>. ⌘+klik vede na pravidlo, z pravidla na místa, která třídu používají. <b>Navigace › Najít použití</b> vypíše pravidla i použití společně, i se složenými názvy jako <code>btn-&#123;$type&#125;</code>. Styly komponenty Vue označené <code>scoped</code> platí jen v ní. Styly z balíčků npm se započítají, když jsou nainstalované a projekt je importuje.",
-			"p2": "V souborech HTML, Latte a CSS se při psaní doplňují značky, jejich atributy s hodnotami, vlastnosti s hodnotami, pseudotřídy a pravidla, v Latte i atributy <code>n:</code>. Za <code>var(</code> MinorIDE nabídne proměnné ze všech stylů projektu i s hodnotami, také ve Vue."
+			"p2": "V souborech HTML, Latte a CSS se při psaní doplňují značky, jejich atributy s hodnotami, vlastnosti s hodnotami, pseudotřídy a pravidla, v Latte i atributy <code>n:</code>. Za <code>var(</code> MinorIDE nabídne proměnné ze všech stylů projektu i s hodnotami, také ve Vue.",
+			"p3": "<b>Refaktorovat › Přejmenovat…</b> (⇧F6) na třídě ji změní ve stylech, šablonách, komponentách i skriptech, i s názvy, které z ní dělá vnoření, jako <code>&amp;__title</code>. Dialog nejdřív ukáže každou změnu a zvlášť vypíše místa, která třídu jen možná znamenají. Soubory balíčků zůstanou."
 		},
 		"hierarchy": {
 			"title": "Hierarchie volání a typů",

@@ -70,6 +70,7 @@
 		"actionAddress": "Bei einer üblichen Route ändert sich auch die Adresse der Seite, und alte Links darauf funktionieren nicht mehr.",
 		"cannotRename": "Dieses Element kann nicht umbenannt werden.",
 		"certainPlaces": "Wird geändert ({count})",
+		"classUnchanged": "Diese Dateien haben die Klasse auch und ändern sich nicht: {files}",
 		"changeCount": {
 			"one": "{count} Änderung",
 			"other": "{count} Änderungen"
@@ -89,6 +90,7 @@
 		"invalidName": "Das ist kein gültiger Name.",
 		"lookingForChanges": "Änderungen werden gesucht…",
 		"nameTaken": "Der Name wird bereits verwendet.",
+		"nestedClass": "Die Regel ist in „{name}“ verschachtelt, der neue Name muss daher ebenso beginnen.",
 		"newName": "Neuer Name",
 		"noActionsAvailable": "Keine Aktionen verfügbar",
 		"nothingToChange": "Nichts zu ändern.",
@@ -1492,7 +1494,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Die App wurde neu gestartet, aber Version {version} wurde nicht installiert.",
-		"notes": "Node-Skripte und Vitest-Tests lassen sich debuggen: Ausführen › Datei debuggen, Tests debuggen und Test am Cursor debuggen.\nDas Debuggen in Node funktioniert auch mit Paketen aus einem Container und öffnet keinen Port.\nDatei ausführen startet auch Skripte in JavaScript und TypeScript.\nBei Exceptions anhalten gilt auch für JavaScript: Bei einem fehlgeschlagenen Test zeigt es die Zeile des Fehlers.\nÜberwachte Ausdrücke und Bedingungen von Haltepunkten kennen importierte Namen, zum Beispiel expect.\nHTML, CSS und die Klassen Ihrer Stile werden vervollständigt, ⌘-Klick auf eine Klasse öffnet ihre Regel und „Verwendungen suchen“ funktioniert auch für sie.",
+		"notes": "Node-Skripte und Vitest-Tests lassen sich debuggen: Ausführen › Datei debuggen, Tests debuggen und Test am Cursor debuggen.\nDas Debuggen in Node funktioniert auch mit Paketen aus einem Container und öffnet keinen Port.\nDatei ausführen startet auch Skripte in JavaScript und TypeScript.\nBei Exceptions anhalten gilt auch für JavaScript: Bei einem fehlgeschlagenen Test zeigt es die Zeile des Fehlers.\nÜberwachte Ausdrücke und Bedingungen von Haltepunkten kennen importierte Namen, zum Beispiel expect.\nHTML, CSS und die Klassen Ihrer Stile werden vervollständigt, ⌘-Klick auf eine Klasse öffnet ihre Regel und „Umbenennen“ ändert sie in Stilen, Vorlagen und Skripten.",
 		"postponed": "Das Update wird installiert, sobald die App neu starten kann.",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"releasePage": "Release-Seite öffnen",

@@ -26,7 +26,7 @@ nonisolated struct ClassExpression {
 	/// A name may follow these, and stand before those.
 	private static let before: Set<String> = ["?", ":", "?:", "??", "||", "&&", ",", "[", "(", "{"]
 	private static let after: Set<String> = [":", ",", "]", ")", "}", "|", "??", "||", "?:"]
-	private static let constants: Set<String> = ["true", "false", "null", "undefined", "and", "or", "not", "xor"]
+	static let constants: Set<String> = ["true", "false", "null", "undefined", "and", "or", "not", "xor"]
 
 	private let source: [UInt8]
 	private let language: Language
@@ -113,7 +113,7 @@ nonisolated struct ClassExpression {
 						continue
 					}
 				}
-				if piece.kind == .string { add(piece) } else { names.append(ClassName(text: piece.text, range: piece.range, isBare: true)) }
+				if piece.kind == .string { add(piece) } else { names.append(ClassName(text: piece.text, range: piece.range, isBare: true, isShorthand: frame.kind == .object && after != ":")) }
 			case .value: break
 			}
 		}
