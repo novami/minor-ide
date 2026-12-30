@@ -119,6 +119,7 @@ final class ProjectMigrations: NSObject {
 			guard await self?.start().value != old, let self else { return }
 			project?.checkSQL()
 			project?.diagramWindow?.migrationsChanged()
+			project?.comparisonWindow?.compare()
 		}
 	}
 

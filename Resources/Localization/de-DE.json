@@ -941,15 +941,40 @@
 		"zoom": "Zoomen"
 	},
 	"migrations": {
+		"byMigrations": "Laut Migrationen",
 		"choose": "Ordner wählen",
+		"chooseConnection": "Wählen Sie eine Verbindung.",
+		"column": "Spalte",
+		"compare": "Mit Datenbank vergleichen",
+		"comparison": "Migrationen und Datenbank",
 		"detect": "Automatisch erkennen",
+		"differences": {
+			"one": "{count} Unterschied",
+			"other": "{count} Unterschiede"
+		},
+		"extraWhy": "Die Migrationen kennen nicht alle Tabellen des Projekts, daher muss diese nicht überzählig sein.",
 		"ignore": "Nicht verwenden",
+		"inDatabase": "In der Datenbank",
+		"kindDiffers": "Unterschiedlich",
+		"kindExtra": "Nur in der Datenbank",
+		"kindMissing": "Fehlt in der Datenbank",
+		"kindUnsure": "Nicht feststellbar",
+		"no": "nein",
+		"noDatabase": "Die Verbindung nennt keine Datenbank. Geben Sie sie in den Einstellungen der Verbindung ein.",
 		"none": "In den Migrationen wurden keine Tabellen gefunden.",
+		"onlyRead": "Die Datenbank wird nur gelesen. Indizes, Standardwerte, Ansichten, Trigger und Prozeduren werden nicht verglichen.",
+		"openMigration": "Migration öffnen",
+		"same": "Die Datenbank entspricht den Migrationen.",
 		"showDiagram": "Aus Migrationen anzeigen",
+		"showInDatabase": "In der Datenbank zeigen",
+		"table": "Tabelle",
 		"title": "Migrationen",
+		"type": "Typ",
 		"unknownColumn": "Laut den Migrationen hat die Tabelle „{table}“ keine Spalte „{name}“.",
 		"unknownColumnAnywhere": "Laut den Migrationen hat keine Tabelle der Anweisung die Spalte „{name}“.",
-		"unknownTable": "Die Migrationen erstellen keine Tabelle „{name}“."
+		"unknownTable": "Die Migrationen erstellen keine Tabelle „{name}“.",
+		"unsureWhy": "Die Migrationen legen die Tabelle nicht vollständig an oder ändern sie auf eine Weise, die MinorIDE nicht versteht, daher wird sie nicht verglichen.",
+		"yes": "ja"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -1574,7 +1599,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Version {version} wurde nicht installiert, die vorherige läuft weiter.",
-		"notes": "Fetch, Pull, Push, Branchwechsel, Merge und andere längere Git-Befehle zeigen ein Fenster mit dem Fortschritt in Prozent, das sich selbst schließt.\nDie Menüs der Menüleiste sind kürzer: Seltenere Befehle stehen in Untermenüs, und alle haben Symbole. Die Kurzbefehle bleiben gleich.\nEin Klick auf den Branch in der Symbolleiste öffnet immer ein Menü, und wenn Git nicht antwortet, nennt es den Grund.",
+		"notes": "Datenbank › Migrationen › Mit Datenbank vergleichen zeigt, welche Tabellen, Spalten und Fremdschlüssel einer Datenbank gegenüber den SQL-Migrationen des Projekts fehlen, abweichen oder überzählig sind.\nDie Datenbank wird nur gelesen.\nTabellen, deren Änderung MinorIDE nicht versteht, stehen gesondert und nicht als Fehler.",
 		"offer": "MinorIDE {version} ist bereit",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"ready": "Version {version} ist bereit. Sie wird beim Beenden der App installiert.",

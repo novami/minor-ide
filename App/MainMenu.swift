@@ -294,6 +294,8 @@ enum MainMenu {
 			m.item(Strings.history.menu.withEllipsis, #selector(DocumentWindow.showSQLHistory(_:)))
 			m.addItem(.separator())
 			m.add(submenu: Strings.migrations.title.titleCased, symbol: "square.stack.3d.up") { m in
+				m.item(Strings.migrations.compare.titleCased, #selector(DocumentWindow.compareMigrations(_:)))
+				m.addItem(.separator())
 				m.item(Strings.migrations.detect.titleCased, #selector(DocumentWindow.detectMigrations(_:)))
 				m.item(Strings.migrations.choose.titleCased.withEllipsis, #selector(DocumentWindow.chooseMigrations(_:)))
 				m.item(Strings.migrations.ignore.titleCased, #selector(DocumentWindow.ignoreMigrations(_:)))

@@ -993,15 +993,42 @@
 		"zoom": "Zvětšit"
 	},
 	"migrations": {
+		"byMigrations": "Podle migrací",
 		"choose": "Vybrat složku",
+		"chooseConnection": "Vyberte připojení.",
+		"column": "sloupec",
+		"compare": "Porovnat s databází",
+		"comparison": "Migrace a databáze",
 		"detect": "Najít automaticky",
+		"differences": {
+			"few": "{count} rozdíly",
+			"many": "{count} rozdílu",
+			"one": "{count} rozdíl",
+			"other": "{count} rozdílů"
+		},
+		"extraWhy": "Migrace neznají všechny tabulky projektu, proto tahle nemusí být navíc.",
 		"ignore": "Nepoužívat",
+		"inDatabase": "V databázi",
+		"kindDiffers": "Liší se",
+		"kindExtra": "Jen v databázi",
+		"kindMissing": "Chybí v databázi",
+		"kindUnsure": "Nelze určit",
+		"no": "ne",
+		"noDatabase": "Připojení nemá určenou databázi. Zadejte ji v nastavení připojení.",
 		"none": "V migracích nejsou žádné tabulky.",
+		"onlyRead": "Databáze se jen čte. Indexy, výchozí hodnoty, pohledy, triggery a procedury se neporovnávají.",
+		"openMigration": "Otevřít migraci",
+		"same": "Databáze odpovídá migracím.",
 		"showDiagram": "Zobrazit z migrací",
+		"showInDatabase": "Ukázat v databázi",
+		"table": "tabulka",
 		"title": "Migrace",
+		"type": "Typ",
 		"unknownColumn": "Podle migrací nemá tabulka „{table}“ sloupec „{name}“.",
 		"unknownColumnAnywhere": "Podle migrací nemá sloupec „{name}“ žádná tabulka příkazu.",
-		"unknownTable": "Migrace nevytvářejí tabulku „{name}“."
+		"unknownTable": "Migrace nevytvářejí tabulku „{name}“.",
+		"unsureWhy": "Migrace nevytvářejí celou tabulku nebo ji mění způsobem, kterému MinorIDE nerozumí, proto se neporovnává.",
+		"yes": "ano"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -1654,7 +1681,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Verze {version} se nenainstalovala, dál běží předchozí.",
-		"notes": "Fetch, pull, push, přepnutí větve, merge a další delší příkazy Gitu ukazují okno s průběhem v procentech, které se samo zavře.\nHorní nabídky jsou kratší: méně časté příkazy jsou v podnabídkách a všechny mají ikonky. Zkratky se nemění.\nKliknutí na název větve v horní liště vždy otevře nabídku, a když Git neodpovídá, řekne proč.",
+		"notes": "Databáze › Migrace › Porovnat s databází ukáže, které tabulky, sloupce a cizí klíče v databázi proti SQL migracím projektu chybí, liší se nebo jsou navíc.\nDatabáze se jen čte.\nTabulky, které migrace mění způsobem, kterému MinorIDE nerozumí, vypíše zvlášť, ne jako chybu.",
 		"offer": "MinorIDE {version} je připravená",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"ready": "Verze {version} je připravená. Nainstaluje se při ukončení aplikace.",

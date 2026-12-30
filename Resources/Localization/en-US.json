@@ -1013,15 +1013,40 @@
 		"zoom": "Zoom"
 	},
 	"migrations": {
+		"byMigrations": "By migrations",
 		"choose": "Choose folder",
+		"chooseConnection": "Choose a connection.",
+		"column": "column",
+		"compare": "Compare with database",
+		"comparison": "Migrations and database",
 		"detect": "Detect automatically",
+		"differences": {
+			"one": "{count} difference",
+			"other": "{count} differences"
+		},
+		"extraWhy": "The migrations do not know every table of the project, so this one need not be extra.",
 		"ignore": "Do not use",
+		"inDatabase": "In database",
+		"kindDiffers": "Different",
+		"kindExtra": "Only in database",
+		"kindMissing": "Missing in database",
+		"kindUnsure": "Cannot tell",
+		"no": "no",
+		"noDatabase": "The connection does not name a database. Enter it in the settings of the connection.",
 		"none": "No tables were found in the migrations.",
+		"onlyRead": "The database is only read. Indexes, default values, views, triggers and procedures are not compared.",
+		"openMigration": "Open migration",
+		"same": "The database matches the migrations.",
 		"showDiagram": "Show from migrations",
+		"showInDatabase": "Show in Database",
+		"table": "table",
 		"title": "Migrations",
+		"type": "Type",
 		"unknownColumn": "By the migrations, the table “{table}” has no column “{name}”.",
 		"unknownColumnAnywhere": "By the migrations, no table of the statement has the column “{name}”.",
-		"unknownTable": "The migrations create no table “{name}”."
+		"unknownTable": "The migrations create no table “{name}”.",
+		"unsureWhy": "The migrations do not create the whole table or change it in a way that MinorIDE does not understand, so it is not compared.",
+		"yes": "yes"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -1735,7 +1760,7 @@
 		"lastCheck": "Last check",
 		"never": "Never",
 		"notStarted": "Version {version} was not installed, the previous one still runs.",
-		"notes": "Fetch, Pull, Push, switching branches, merge and other longer Git commands show a window with the progress in percent, which closes by itself.\nMenus of the menu bar are shorter: less frequent commands are in submenus, and all have icons. Shortcuts stay the same.\nA click on the branch in the toolbar always opens a menu, and when Git does not answer, it says why.",
+		"notes": "Database › Migrations › Compare with Database shows which tables, columns and foreign keys of a database are missing, different or extra against the SQL migrations of the project.\nThe database is only read.\nTables that the migrations change in a way MinorIDE does not understand are listed apart, not as an error.",
 		"offer": "MinorIDE {version} is ready",
 		"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 		"ready": "Version {version} is ready. It will be installed when you quit the app.",

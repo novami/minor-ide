@@ -16,6 +16,8 @@ import MinorUpdater
 //        MINORIDE_SETTINGS=<tab> with --snapshot saves that Settings tab (0 General, 1 Formatting)
 //        MINORIDE_INSPECTOR=<0|1> with --snapshot <png> <folder> saves the right panel with a saved
 //        database or server opened and its settings sheet, for a database also its diagram, with MINORIDE_FIND=<name> searched
+//        MINORIDE_COMPARE=1 with MINORIDE_INSPECTOR=0 compares it with the migrations of the folder, prints the differences
+//        and saves the window with one of each kind selected
 //        MINORIDE_OPEN=<file>:<file> and MINORIDE_TABS=1 with MINORIDE_INSPECTOR open tabs, switch and
 //        close the saved ones
 //        MINORIDE_OPEN_CHECK=<file> with --snapshot <png> <folder> saves the window before, right after and a
@@ -316,6 +318,20 @@ extension AppDelegate {
 			save(content, "tested")
 		}
 		if let sheet = doc.window.attachedSheet { doc.window.endSheet(sheet) }
+		if section == 0, ProcessInfo.processInfo.environment["MINORIDE_COMPARE"] != nil {
+			doc.compareMigrations(nil)
+			wait()
+			if let comparison = project.comparisonWindow {
+				for (at, row) in comparison.rowsForSnapshot.enumerated() {
+					print("  ", row.text)
+					guard row.isFirst else { continue }
+					comparison.table.selectRowIndexes([at], byExtendingSelection: false)
+					wait(0.3)
+					save(comparison.window.contentView?.superview, "compare\(at)")
+				}
+			}
+			return
+		}
 		if section == 0, redis == nil {
 			doc.showTableDiagram(nil)
 			wait()

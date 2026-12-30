@@ -87,7 +87,7 @@ enum MenuIcons {
 		"extractConstant:": "arrow.up.right.square", "extractProperty:": "arrow.up.right.square", "extractParameter:": "arrow.up.right.square",
 		"inlineSymbol:": "arrow.down.left.square", "safeDelete:": "trash",
 		"debugWithArguments:": "ladybug", "showXdebugCheck:": "stethoscope", "editBreakpointCondition:": "questionmark.circle", "editBreakpointLog:": "text.bubble",
-		"detectMigrations:": "magnifyingglass", "chooseMigrations:": "folder", "ignoreMigrations:": "nosign",
+		"compareMigrations:": "arrow.left.arrow.right", "detectMigrations:": "magnifyingglass", "chooseMigrations:": "folder", "ignoreMigrations:": "nosign",
 		"toggleBlameColumn:": "person.text.rectangle",
 		"performMiniaturize:": "minus", "performZoom:": "plus", "showNextTab:": "chevron.right", "showPreviousTab:": "chevron.left",
 		"showWelcome:": "hand.wave", "arrangeInFront:": "square.2.layers.3d.top.filled",

@@ -21,6 +21,8 @@ nonisolated struct MigrationSchema: Sendable, Equatable {
 	private(set) var isComplete = true
 	/// Tables, in lowercase, that may have other columns than those listed.
 	private var uncertain: Set<String> = []
+	/// Tables, in lowercase, that may have other foreign keys than those listed.
+	private var uncertainKeys: Set<String> = []
 	private var places: [String: Place] = [:]
 	private var columnPlaces: [String: Place] = [:]
 
@@ -32,11 +34,15 @@ nonisolated struct MigrationSchema: Sendable, Equatable {
 
 	/// The columns when there are no others, else none.
 	func certainColumns(of table: SchemaTable) -> [SchemaColumn] {
-		uncertain.contains(table.displayName.lowercased()) ? [] : columns(of: table)
+		isCertain(table) ? columns(of: table) : []
 	}
 
+	func isCertain(_ table: SchemaTable) -> Bool { !uncertain.contains(table.displayName.lowercased()) }
+
+	func hasCertainKeys(_ table: SchemaTable) -> Bool { !uncertainKeys.contains(table.displayName.lowercased()) }
+
 	/// Tables in which tools note the migrations that ran.
-	private static let records: Set<String> = [
+	static let records: Set<String> = [
 		"_migrations", "doctrine_migration_versions", "flyway_schema_history", "goose_db_version", "gorp_migrations", "migrations", "phinxlog", "schema_migrations",
 	]
 
@@ -133,6 +139,8 @@ nonisolated extension MigrationSchema {
 		for (key, table) in reader.tables.sorted(by: { $0.key < $1.key }) {
 			structures.append(TableStructure(table: table.table, columns: table.columns.map(\.column), keys: table.keys.map(\.key).filter { reader.tables[$0.target.lowercased()] != nil }))
 			if table.isUncertain || reader.isUnclear || !isWhole { uncertain.insert(key) }
+			let isWholeKeys = table.keys.allSatisfy { reader.tables[$0.key.target.lowercased()] != nil }
+			if table.hasUncertainKeys || !isWholeKeys { uncertainKeys.insert(key) }
 			places[key] = table.place
 			for column in table.columns { columnPlaces[key + "\n" + column.column.name.lowercased()] = column.place }
 		}

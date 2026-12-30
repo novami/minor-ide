@@ -21,6 +21,8 @@ nonisolated struct MigrationReader {
 		var keys: [Key] = []
 		/// It may have other columns.
 		var isUncertain = false
+		/// A foreign key was dropped by a name that is not known, so some of `keys` may be gone.
+		var hasUncertainKeys = false
 
 		/// A key of columns that are not listed.
 		var hasUnknownKey: Bool { keys.contains { $0.key.columns.contains { index(of: $0) == nil } } }
@@ -282,7 +284,9 @@ nonisolated struct MigrationReader {
 			if isForeign || words.skip("constraint") {
 				_ = words.skip("if", "exists")
 				guard let name = words.first?.name else { return }
+				let count = table.keys.count
 				table.keys.removeAll { $0.name?.caseInsensitiveCompare(name) == .orderedSame }
+				if count == table.keys.count { table.hasUncertainKeys = true }
 				return
 			}
 			if words.count > 1, words.first?.isWord(["index", "key", "check", "partition", "period", "system"]) == true { return }
