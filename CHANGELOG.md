@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+## 0.25.0 - 2026-12-30
+
 - Fetch, Pull, Push, switching branches, merge, rebase and other longer Git commands show a window with a progress bar in percent, which closes by itself. Clone and the upload of more files show percent too.
 - Every command of the menu bar has an icon, the same as elsewhere in the app.
 - Menus of the menu bar are about half as long: less frequent commands of File, Code, Navigate, Refactor, Run and Git are grouped into submenus. Shortcuts and Find Action stay the same.
