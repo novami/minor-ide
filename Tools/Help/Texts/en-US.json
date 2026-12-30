@@ -368,7 +368,7 @@
 		},
 		"migrations": {
 			"title": "Migrations",
-			"p1": "Without an open connection MinorIDE reads the tables from the SQL migrations of the project: numbered files such as <code>001_users.sql</code> in one folder, in the order of their numbers. It only reads them and runs nothing. Completion, checks and descriptions work the same way, and ⌘+click on a table or column opens the migration that made or last changed it. An open connection always comes first. A table changed in a way MinorIDE does not understand is not checked. <b>Database › Migrations</b> chooses another folder or turns this off. Migrations written in PHP are not read."
+			"p1": "Without an open connection MinorIDE reads the tables from the SQL migrations of the project: numbered files such as <code>001_users.sql</code> in one folder, in the order of their numbers. It only reads them and runs nothing. Completion, checks and descriptions work the same way, and ⌘+click on a table or column opens the migration that made or last changed it. An open connection always comes first. A table changed in a way MinorIDE does not understand is not checked. <b>Database › Migrations</b> chooses another folder or turns this off. Migrations written in PHP are not read. <b>Database › Migrations › Compare with Database</b> shows in a window what a database is missing, has different or has extra: tables, columns with their types and <code>NOT NULL</code>, primary and foreign keys. The database is only read. A table that the migrations change in a way MinorIDE does not understand is listed under Cannot Tell. Indexes, default values, views, triggers and procedures are not compared."
 		},
 		"php": {
 			"title": "SQL in PHP code",

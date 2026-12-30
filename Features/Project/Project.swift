@@ -453,6 +453,7 @@ final class Project {
 	private(set) lazy var remoteFiles = RemoteFiles(project: self)
 	var historyWindow: SQLHistoryWindow?
 	var diagramWindow: TableDiagramWindow?
+	var comparisonWindow: SchemaComparisonWindow?
 	/// What the SQL editors complete from.
 	let sqlSchema = SQLSchemaCache()
 	/// What they complete from while no connection is open.
@@ -502,6 +503,7 @@ final class Project {
 		madeDocker?.stop()
 		madeQuery?.stop(nil)
 		diagramWindow?.window.close()
+		comparisonWindow?.window.close()
 		databases.close()
 		php?.stop()
 		php = nil

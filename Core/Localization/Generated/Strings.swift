@@ -1017,15 +1017,40 @@ nonisolated extension L10n {
 			"zoom": "Zoom"
 		},
 		"migrations": {
+			"byMigrations": "By migrations",
 			"choose": "Choose folder",
+			"chooseConnection": "Choose a connection.",
+			"column": "column",
+			"compare": "Compare with database",
+			"comparison": "Migrations and database",
 			"detect": "Detect automatically",
+			"differences": {
+				"one": "{count} difference",
+				"other": "{count} differences"
+			},
+			"extraWhy": "The migrations do not know every table of the project, so this one need not be extra.",
 			"ignore": "Do not use",
+			"inDatabase": "In database",
+			"kindDiffers": "Different",
+			"kindExtra": "Only in database",
+			"kindMissing": "Missing in database",
+			"kindUnsure": "Cannot tell",
+			"no": "no",
+			"noDatabase": "The connection does not name a database. Enter it in the settings of the connection.",
 			"none": "No tables were found in the migrations.",
+			"onlyRead": "The database is only read. Indexes, default values, views, triggers and procedures are not compared.",
+			"openMigration": "Open migration",
+			"same": "The database matches the migrations.",
 			"showDiagram": "Show from migrations",
+			"showInDatabase": "Show in Database",
+			"table": "table",
 			"title": "Migrations",
+			"type": "Type",
 			"unknownColumn": "By the migrations, the table “{table}” has no column “{name}”.",
 			"unknownColumnAnywhere": "By the migrations, no table of the statement has the column “{name}”.",
-			"unknownTable": "The migrations create no table “{name}”."
+			"unknownTable": "The migrations create no table “{name}”.",
+			"unsureWhy": "The migrations do not create the whole table or change it in a way that MinorIDE does not understand, so it is not compared.",
+			"yes": "yes"
 		},
 		"navigation": {
 			"showAllUsages": {
@@ -1739,7 +1764,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "Version {version} was not installed, the previous one still runs.",
-			"notes": "Fetch, Pull, Push, switching branches, merge and other longer Git commands show a window with the progress in percent, which closes by itself.\nMenus of the menu bar are shorter: less frequent commands are in submenus, and all have icons. Shortcuts stay the same.\nA click on the branch in the toolbar always opens a menu, and when Git does not answer, it says why.",
+			"notes": "Database › Migrations › Compare with Database shows which tables, columns and foreign keys of a database are missing, different or extra against the SQL migrations of the project.\nThe database is only read.\nTables that the migrations change in a way MinorIDE does not understand are listed apart, not as an error.",
 			"offer": "MinorIDE {version} is ready",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"ready": "Version {version} is ready. It will be installed when you quit the app.",
@@ -2847,15 +2872,37 @@ nonisolated public enum Strings {
 		public static var zoom: String { L10n.string("menu.zoom") }
 	}
 	nonisolated public enum migrations {
+		public static var byMigrations: String { L10n.string("migrations.byMigrations") }
 		public static var choose: String { L10n.string("migrations.choose") }
+		public static var chooseConnection: String { L10n.string("migrations.chooseConnection") }
+		public static var column: String { L10n.string("migrations.column") }
+		public static var compare: String { L10n.string("migrations.compare") }
+		public static var comparison: String { L10n.string("migrations.comparison") }
 		public static var detect: String { L10n.string("migrations.detect") }
+		public static func differences(count: Int) -> String { L10n.string("migrations.differences", count: count) }
+		public static var extraWhy: String { L10n.string("migrations.extraWhy") }
 		public static var ignore: String { L10n.string("migrations.ignore") }
+		public static var inDatabase: String { L10n.string("migrations.inDatabase") }
+		public static var kindDiffers: String { L10n.string("migrations.kindDiffers") }
+		public static var kindExtra: String { L10n.string("migrations.kindExtra") }
+		public static var kindMissing: String { L10n.string("migrations.kindMissing") }
+		public static var kindUnsure: String { L10n.string("migrations.kindUnsure") }
+		public static var no: String { L10n.string("migrations.no") }
+		public static var noDatabase: String { L10n.string("migrations.noDatabase") }
 		public static var none: String { L10n.string("migrations.none") }
+		public static var onlyRead: String { L10n.string("migrations.onlyRead") }
+		public static var openMigration: String { L10n.string("migrations.openMigration") }
+		public static var same: String { L10n.string("migrations.same") }
 		public static var showDiagram: String { L10n.string("migrations.showDiagram") }
+		public static var showInDatabase: String { L10n.string("migrations.showInDatabase") }
+		public static var table: String { L10n.string("migrations.table") }
 		public static var title: String { L10n.string("migrations.title") }
+		public static var type: String { L10n.string("migrations.type") }
 		public static func unknownColumn(table: some CustomStringConvertible, name: some CustomStringConvertible) -> String { L10n.string("migrations.unknownColumn", ["table": .text(String(describing: table)), "name": .text(String(describing: name))]) }
 		public static func unknownColumnAnywhere(name: some CustomStringConvertible) -> String { L10n.string("migrations.unknownColumnAnywhere", ["name": .text(String(describing: name))]) }
 		public static func unknownTable(name: some CustomStringConvertible) -> String { L10n.string("migrations.unknownTable", ["name": .text(String(describing: name))]) }
+		public static var unsureWhy: String { L10n.string("migrations.unsureWhy") }
+		public static var yes: String { L10n.string("migrations.yes") }
 	}
 	nonisolated public enum navigation {
 		public static func showAllUsages(count: Int) -> String { L10n.string("navigation.showAllUsages", count: count) }

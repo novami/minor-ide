@@ -993,15 +993,42 @@
 		"zoom": "Powiększ"
 	},
 	"migrations": {
+		"byMigrations": "Według migracji",
 		"choose": "Wybierz folder",
+		"chooseConnection": "Wybierz połączenie.",
+		"column": "kolumna",
+		"compare": "Porównaj z bazą danych",
+		"comparison": "Migracje i baza danych",
 		"detect": "Wykryj automatycznie",
+		"differences": {
+			"one": "{count} różnica",
+			"few": "{count} różnice",
+			"many": "{count} różnic",
+			"other": "{count} różnicy"
+		},
+		"extraWhy": "Migracje nie znają wszystkich tabel projektu, więc ta nie musi być nadmiarowa.",
 		"ignore": "Nie używaj",
+		"inDatabase": "W bazie danych",
+		"kindDiffers": "Różni się",
+		"kindExtra": "Tylko w bazie danych",
+		"kindMissing": "Brak w bazie danych",
+		"kindUnsure": "Nie można ustalić",
+		"no": "nie",
+		"noDatabase": "Połączenie nie wskazuje bazy danych. Wpisz ją w ustawieniach połączenia.",
 		"none": "W migracjach nie znaleziono żadnych tabel.",
+		"onlyRead": "Baza danych jest tylko odczytywana. Indeksy, wartości domyślne, widoki, wyzwalacze i procedury nie są porównywane.",
+		"openMigration": "Otwórz migrację",
+		"same": "Baza danych odpowiada migracjom.",
 		"showDiagram": "Pokaż z migracji",
+		"showInDatabase": "Pokaż w bazie danych",
+		"table": "tabela",
 		"title": "Migracje",
+		"type": "Typ",
 		"unknownColumn": "Według migracji tabela „{table}” nie ma kolumny „{name}”.",
 		"unknownColumnAnywhere": "Według migracji żadna tabela instrukcji nie ma kolumny „{name}”.",
-		"unknownTable": "Migracje nie tworzą tabeli „{name}”."
+		"unknownTable": "Migracje nie tworzą tabeli „{name}”.",
+		"unsureWhy": "Migracje nie tworzą całej tabeli lub zmieniają ją w sposób, którego MinorIDE nie rozumie, dlatego nie jest porównywana.",
+		"yes": "tak"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -1654,7 +1681,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Wersja {version} nie została zainstalowana, nadal działa poprzednia.",
-		"notes": "Fetch, pull, push, przełączanie gałęzi, merge i inne dłuższe polecenia Gita pokazują okno z postępem w procentach, które samo się zamyka.\nMenu na pasku menu są krótsze: rzadsze polecenia są w podmenu, a wszystkie mają ikony. Skróty się nie zmieniają.\nKliknięcie gałęzi na pasku narzędzi zawsze otwiera menu, a gdy Git nie odpowiada, podaje powód.",
+		"notes": "Baza danych › Migracje › Porównaj z bazą danych pokazuje, których tabel, kolumn i kluczy obcych brakuje w bazie, które się różnią lub są nadmiarowe względem migracji SQL projektu.\nBaza danych jest tylko odczytywana.\nTabele, które migracje zmieniają w sposób niezrozumiały dla MinorIDE, są wymienione osobno, nie jako błąd.",
 		"offer": "MinorIDE {version} jest gotowa",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"ready": "Wersja {version} jest gotowa. Zostanie zainstalowana przy zamykaniu aplikacji.",

@@ -941,15 +941,40 @@
 		"zoom": "Zoom"
 	},
 	"migrations": {
+		"byMigrations": "Según las migraciones",
 		"choose": "Elegir carpeta",
+		"chooseConnection": "Elige una conexión.",
+		"column": "columna",
+		"compare": "Comparar con la base de datos",
+		"comparison": "Migraciones y base de datos",
 		"detect": "Detectar automáticamente",
+		"differences": {
+			"one": "{count} diferencia",
+			"other": "{count} diferencias"
+		},
+		"extraWhy": "Las migraciones no conocen todas las tablas del proyecto, por eso esta no necesariamente sobra.",
 		"ignore": "No usar",
+		"inDatabase": "En la base de datos",
+		"kindDiffers": "Diferente",
+		"kindExtra": "Solo en la base de datos",
+		"kindMissing": "Falta en la base de datos",
+		"kindUnsure": "No se puede determinar",
+		"no": "no",
+		"noDatabase": "La conexión no indica una base de datos. Escríbela en los ajustes de la conexión.",
 		"none": "No se encontraron tablas en las migraciones.",
+		"onlyRead": "La base de datos solo se lee. No se comparan índices, valores predeterminados, vistas, triggers ni procedimientos.",
+		"openMigration": "Abrir migración",
+		"same": "La base de datos coincide con las migraciones.",
 		"showDiagram": "Mostrar desde las migraciones",
+		"showInDatabase": "Mostrar en la base de datos",
+		"table": "tabla",
 		"title": "Migraciones",
+		"type": "Tipo",
 		"unknownColumn": "Según las migraciones, la tabla «{table}» no tiene la columna «{name}».",
 		"unknownColumnAnywhere": "Según las migraciones, ninguna tabla de la sentencia tiene la columna «{name}».",
-		"unknownTable": "Las migraciones no crean la tabla «{name}»."
+		"unknownTable": "Las migraciones no crean la tabla «{name}».",
+		"unsureWhy": "Las migraciones no crean la tabla completa o la cambian de un modo que MinorIDE no entiende, por eso no se compara.",
+		"yes": "sí"
 	},
 	"navigation": {
 		"showAllUsages": {
@@ -1574,7 +1599,7 @@
 		"lastCheck": "Última comprobación",
 		"never": "Nunca",
 		"notStarted": "La versión {version} no se instaló, sigue en uso la anterior.",
-		"notes": "Fetch, pull, push, el cambio de rama, merge y otros comandos largos de Git muestran una ventana con el progreso en porcentaje, que se cierra sola.\nLos menús de la barra de menús son más cortos: los comandos menos frecuentes están en submenús y todos tienen íconos. Los atajos no cambian.\nUn clic en la rama en la barra de herramientas siempre abre un menú y, si Git no responde, dice por qué.",
+		"notes": "Base de datos › Migraciones › Comparar con la base de datos muestra qué tablas, columnas y claves foráneas de una base de datos faltan, son diferentes o sobran respecto a las migraciones SQL del proyecto.\nLa base de datos solo se lee.\nLas tablas que las migraciones cambian de un modo que MinorIDE no entiende aparecen aparte, no como error.",
 		"offer": "MinorIDE {version} está lista",
 		"readOnlyLocation": "La carpeta de la app es de solo lectura para ti, así que la actualización se instala en ~/Applications. Solo si eso falla, se pide la contraseña de administrador.",
 		"ready": "La versión {version} está lista. Se instalará al salir de la app.",

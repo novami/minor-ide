@@ -275,6 +275,7 @@ extension DocumentWindow {
 		case #selector(showToolchains(_:)): return project?.isTrusted == true
 		case #selector(newSQLQuery(_:)), #selector(showSQLHistory(_:)): return project != nil
 		case #selector(showTableDiagram(_:)): return project.map { $0.hasTableDatabase || $0.migrations.mayExist } ?? false
+		case #selector(compareMigrations(_:)): return project.map { $0.migrations.mayExist && $0.databases.targets.contains { $0.connection.kind != .redis } } ?? false
 		case #selector(detectMigrations(_:)), #selector(chooseMigrations(_:)), #selector(ignoreMigrations(_:)): return validateMigrations(item)
 		case #selector(runSQLStatement(_:)):
 			return canRunSQL

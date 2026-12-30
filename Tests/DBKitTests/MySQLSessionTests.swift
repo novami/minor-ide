@@ -106,6 +106,7 @@ final class MySQLSessionTests: XCTestCase {
 		let session = try await MySQLSession.open(options(), writable: true)
 		defer { session.close() }
 		try await TableDiagramTests.check(session)
+		try await SchemaComparisonTests.check(session, .mysql)
 		try await PHPDatabaseRowsTests.check(session, .mysql, moment: "DATETIME")
 	}
 
