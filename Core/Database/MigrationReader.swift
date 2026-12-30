@@ -7,11 +7,22 @@ nonisolated struct MigrationReader {
 	struct Column {
 		var column: SchemaColumn
 		var place: MigrationSchema.Place
+		/// The default value in SQL.
+		var value: String?
 	}
 
 	struct Key {
 		var name: String?
 		var key: TableStructure.ForeignKey
+		/// Of the index that MySQL makes for the key when no other is enough. Nil when it was dropped.
+		var indexName: String?
+	}
+
+	struct Index {
+		var index: TableStructure.Index
+		var place: MigrationSchema.Place
+		/// Names in it in lowercase, also those in expressions and conditions.
+		var mentioned: Set<String> = []
 	}
 
 	struct Table {
@@ -19,15 +30,28 @@ nonisolated struct MigrationReader {
 		var place: MigrationSchema.Place
 		var columns: [Column] = []
 		var keys: [Key] = []
+		var indexes: [Index] = []
+		/// Columns of the primary key in its order.
+		var primary: [String] = []
+		var primaryName: String?
 		/// It may have other columns.
 		var isUncertain = false
 		/// A foreign key was dropped by a name that is not known, so some of `keys` may be gone.
 		var hasUncertainKeys = false
+		/// The same of `indexes`.
+		var hasUncertainIndexes = false
 
 		/// A key of columns that are not listed.
 		var hasUnknownKey: Bool { keys.contains { $0.key.columns.contains { index(of: $0) == nil } } }
 
 		func index(of column: String) -> Int? { columns.firstIndex { $0.column.name.caseInsensitiveCompare(column) == .orderedSame } }
+
+		func indexPlace(named name: String) -> Int? { indexes.firstIndex { $0.index.name.caseInsensitiveCompare(name) == .orderedSame } }
+
+		mutating func dropPrimary() {
+			for at in columns.indices { columns[at].column = columns[at].column.with(primaryKey: false) }
+			(primary, primaryName) = ([], nil)
+		}
 	}
 
 	let dialect: SQLStatements.Dialect
@@ -37,6 +61,10 @@ nonisolated struct MigrationReader {
 	private(set) var isComplete = true
 	/// Code that was not read may have changed any table.
 	private(set) var isUnclear = false
+	/// An index was dropped that no table is known to have.
+	private(set) var hasUnclearIndexes = false
+	/// Names in lowercase of indexes of what is not listed, as materialized views.
+	private var otherIndexes: Set<String> = []
 	/// Tables that end with the connection.
 	private var temporary: Set<String> = []
 
@@ -48,7 +76,7 @@ nonisolated struct MigrationReader {
 
 	/// Words of table options and of changes that leave columns as they are.
 	private static let harmless: Set<String> = [
-		"algorithm", "attach", "auto_increment", "avg_row_length", "charset", "check", "checksum", "cluster", "collate", "comment", "convert", "default", "detach",
+		"algorithm", "auto_increment", "avg_row_length", "charset", "check", "checksum", "cluster", "collate", "comment", "convert", "default", "detach",
 		"disable", "enable", "engine", "force", "import", "discard", "key_block_size", "lock", "max_rows", "min_rows", "no", "nowait", "optimize", "order", "owner",
 		"pack_keys", "page_compressed", "partition", "rebuild", "remove", "reorganize", "repair", "replica", "reset", "row_format", "set", "stats_persistent",
 		"truncate", "validate", "wait", "without",
@@ -63,7 +91,7 @@ nonisolated struct MigrationReader {
 	private static let attributes: Set<String> = [
 		"not", "null", "default", "primary", "unique", "key", "auto_increment", "autoincrement", "comment", "collate", "references", "check", "constraint",
 		"generated", "as", "on", "first", "after", "virtual", "stored", "persistent", "invisible", "visible", "charset", "storage", "compression", "using",
-		"identity", "deferrable", "initially",
+		"identity", "deferrable", "initially", "column_format",
 	]
 
 	mutating func read(_ statement: [UInt8], at start: Int, of path: String) {
@@ -120,10 +148,11 @@ nonisolated struct MigrationReader {
 	// MARK: Statements
 
 	private mutating func create(_ list: inout Words) {
-		var isTemporary = false, isView = false
+		var isTemporary = false, isView = false, kind = TableStructure.Index.Kind.plain
 		// `OR REPLACE`, `DEFINER = root@localhost`, `UNLOGGED`
 		while let word = list.next() {
-			if word.isWord(["index"]) { return index(&list) }
+			if word.isWord(["index"]) { return index(&list, kind) }
+			if word.isWord(["unique", "fulltext", "spatial"]) { kind = .init(rawValue: word.name.uppercased()) ?? .plain }
 			if word.isWord(["temporary", "temp"]) { isTemporary = true }
 			if word.isWord(["trigger", "function", "procedure", "event", "type", "sequence", "database", "schema", "extension", "policy", "rule", "user", "role", "domain", "server"]) { return }
 			if word.isWord(["view"]) { isView = true }
@@ -143,6 +172,8 @@ nonisolated struct MigrationReader {
 			add(list, to: &table)
 		} else if list.skip("partition", "of"), let parent = self.name(&list) {
 			copy(parent, to: &table)
+			// It also gets those that the parent gets later.
+			table.hasUncertainIndexes = true
 			return tables[key] = table
 		}
 		// `AS SELECT` adds the columns of its result, `INHERITS` those of other tables.
@@ -152,14 +183,47 @@ nonisolated struct MigrationReader {
 	}
 
 	/// An index changes no column, but one of a column that is not known tells that the table has others.
-	private mutating func index(_ list: inout Words) {
-		while let word = list.next(), !word.isWord(["on"]) {}
+	private mutating func index(_ list: inout Words, _ kind: TableStructure.Index.Kind) {
+		_ = list.skip("concurrently")
+		let isOptional = list.skip("if", "not", "exists"), first = list.first
+		var given: String?
+		while let word = list.next(), !word.isWord(["on"]) { given = given ?? word.name }
 		_ = list.skip("only")
-		guard let key = name(&list)?.displayName.lowercased() else { return }
-		if list.names().contains(where: { tables[key]?.index(of: $0) == nil }) { tables[key]?.isUncertain = true }
+		guard let first, let key = name(&list)?.displayName.lowercased() else { return }
+		guard var table = tables[key] else { given.map { _ = otherIndexes.insert($0.lowercased()) }; return }
+		var columns = list
+		if columns.names().contains(where: { table.index(of: $0) == nil }) { table.isUncertain = true }
+		add(kind, given, list, at: first, to: &table, isOptional: isOptional)
+		tables[key] = table
+	}
+
+	private mutating func dropIndex(_ list: inout Words) {
+		_ = list.skip("concurrently")
+		let isOptional = list.skip("if", "exists")
+		if dialect == .mysql {
+			guard let index = list.next()?.name, list.skip("on"), let key = name(&list)?.displayName.lowercased(), var table = tables[key] else { return }
+			dropIndex(index, from: &table, isOptional: isOptional)
+			tables[key] = table
+			return
+		}
+		for var item in list.items() {
+			guard let index = name(&item) else { continue }
+			// The name is one in the whole schema.
+			if let key = table(ofIndex: index), let at = tables[key]?.indexPlace(named: index.name) {
+				tables[key]?.indexes.remove(at: at)
+			} else if otherIndexes.remove(index.name.lowercased()) == nil, !isOptional {
+				hasUnclearIndexes = true
+			}
+		}
+	}
+
+	private func table(ofIndex index: SchemaTable) -> String? {
+		tables.first { $0.value.table.schema?.lowercased() == index.schema?.lowercased() && $0.value.indexPlace(named: index.name) != nil }?.key
+			?? tables.first { $0.value.indexPlace(named: index.name) != nil }?.key
 	}
 
 	private mutating func drop(_ list: inout Words) {
+		if list.skip("index") { return dropIndex(&list) }
 		_ = list.skip("temporary")
 		_ = list.skip("materialized")
 		let isView = list.skip("view")
@@ -177,6 +241,12 @@ nonisolated struct MigrationReader {
 	private mutating func alter(_ list: inout Words) {
 		while list.skip("online") || list.skip("ignore") || list.skip("offline") {}
 		if list.skip("view") || list.skip("materialized"), list.contains(["rename"]) { isComplete = false }
+		if list.skip("index") {
+			_ = list.skip("if", "exists")
+			guard let old = name(&list), list.skip("rename", "to"), let new = list.first?.name, let key = table(ofIndex: old) else { return }
+			tables[key]?.renameIndex(old.name, to: new)
+			return
+		}
 		guard list.skip("table") else { return }
 		_ = list.skip("if", "exists")
 		_ = list.skip("only")
@@ -247,6 +317,9 @@ nonisolated struct MigrationReader {
 		case "drop": drop(words, from: &table)
 		case "rename": return rename(words, in: &table)
 		case "alter": alterColumn(words, of: &table)
+		case "attach":
+			// Its indexes become a part of those of the parent.
+			if words.skip("partition"), let part = name(&words) { tables[part.displayName.lowercased()]?.hasUncertainIndexes = true }
 		case "set" where words.first?.isWord(["schema"]) == true:
 			table.isUncertain = true
 			isComplete = false
@@ -258,7 +331,12 @@ nonisolated struct MigrationReader {
 
 	private mutating func rename(_ list: Words, in table: inout Table) -> SchemaTable? {
 		var words = list
-		if words.first?.isWord(["index", "key", "constraint"]) == true { return nil }
+		if words.first?.isWord(["index", "key", "constraint"]) == true, words.count == 4 {
+			_ = words.next()
+			guard let old = words.next()?.name, words.skip("to"), let new = words.first?.name else { return nil }
+			table.renameIndex(old, to: new)
+			return nil
+		}
 		let isColumn = words.skip("column")
 		if !isColumn {
 			if words.skip("to") || words.skip("as") || words.skip("=") || words.count == 1 {
@@ -269,7 +347,8 @@ nonisolated struct MigrationReader {
 		guard let old = words.next(), words.skip("to"), let new = words.first else { return nil }
 		guard let at = table.index(of: old.name) else { table.isUncertain = true; return nil }
 		let column = table.columns[at].column
-		table.columns[at] = Column(column: SchemaColumn(name: new.name, type: column.type, notNull: column.notNull, primaryKey: column.primaryKey), place: place(new))
+		table.columns[at].column = SchemaColumn(name: new.name, type: column.type, notNull: column.notNull, primaryKey: column.primaryKey)
+		table.columns[at].place = place(new)
 		renameInKeys(old.name, to: new.name, of: &table)
 		return nil
 	}
@@ -279,25 +358,72 @@ nonisolated struct MigrationReader {
 		let isColumn = words.skip("column")
 		if !isColumn {
 			if words.skip("primary") {
-				for at in table.columns.indices { table.columns[at].column = table.columns[at].column.with(primaryKey: false) }
-				return
+				return table.dropPrimary()
 			}
 			let isForeign = words.skip("foreign", "key")
 			if isForeign || words.skip("constraint") {
-				_ = words.skip("if", "exists")
+				let isOptional = words.skip("if", "exists")
 				guard let name = words.first?.name else { return }
-				let count = table.keys.count
-				table.keys.removeAll { $0.name?.caseInsensitiveCompare(name) == .orderedSame }
-				if count == table.keys.count { table.hasUncertainKeys = true }
+				return dropConstraint(name, from: &table, isForeign: isForeign, isOptional: isOptional)
+			}
+			if words.count > 1, words.skip("index") || words.skip("key") {
+				let isOptional = words.skip("if", "exists")
+				if let name = words.first?.name { dropIndex(name, from: &table, isOptional: isOptional) }
 				return
 			}
-			if words.count > 1, words.first?.isWord(["index", "key", "check", "partition", "period", "system"]) == true { return }
+			if words.count > 1, words.first?.isWord(["check", "partition", "period", "system"]) == true { return }
 		}
 		let isOptional = words.skip("if", "exists")
 		guard let name = words.first?.name, words.isName else { return }
 		guard let at = table.index(of: name) else { table.isUncertain = table.isUncertain || !isOptional; return }
 		table.columns.remove(at: at)
 		table.keys.removeAll { $0.key.columns.contains { $0.caseInsensitiveCompare(name) == .orderedSame } }
+		table.primary.removeAll { $0.caseInsensitiveCompare(name) == .orderedSame }
+		guard dialect == .mysql else { return table.indexes.removeAll { $0.mentioned.contains(name.lowercased()) } }
+		// This server only takes the column out of them.
+		table.indexes = table.indexes.compactMap { known in
+			let columns = known.index.columns.filter { $0.caseInsensitiveCompare(name) != .orderedSame }
+			guard !columns.isEmpty else { return nil }
+			var left = known
+			left.index = .init(name: known.index.name, columns: columns, kind: known.index.kind)
+			return left
+		}
+	}
+
+	private func dropConstraint(_ name: String, from table: inout Table, isForeign: Bool, isOptional: Bool) {
+		if let at = table.keys.firstIndex(where: { $0.name?.caseInsensitiveCompare(name) == .orderedSame }) {
+			let key = table.keys.remove(at: at)
+			// The index that MySQL made for the key stays.
+			guard dialect == .mysql, let index = key.indexName, !isIndexed(key.key.columns, in: table) else { return }
+			let named = table.indexPlace(named: index) == nil ? index : freeName(index, in: table)
+			table.indexes.append(Index(index: .init(name: named, columns: key.key.columns, kind: .plain), place: table.place, mentioned: Set(key.key.columns.map { $0.lowercased() })))
+		} else if !isForeign, let at = table.indexPlace(named: name) {
+			table.indexes.remove(at: at)
+		} else if !isForeign, name.caseInsensitiveCompare(dialect == .mysql ? "primary" : table.primaryName ?? "") == .orderedSame {
+			table.dropPrimary()
+		} else {
+			table.hasUncertainKeys = true
+			if !isOptional { table.hasUncertainIndexes = true }
+		}
+	}
+
+	private func dropIndex(_ name: String, from table: inout Table, isOptional: Bool) {
+		if let at = table.indexPlace(named: name) {
+			table.indexes.remove(at: at)
+		} else if let at = table.keys.firstIndex(where: { $0.indexName?.caseInsensitiveCompare(name) == .orderedSame }) {
+			table.keys[at].indexName = nil
+		} else if dialect == .mysql, name.lowercased() == "primary" {
+			table.dropPrimary()
+		} else if !isOptional {
+			table.hasUncertainIndexes = true
+		}
+	}
+
+	/// Whether a key or an index of the table starts with these columns.
+	private func isIndexed(_ columns: [String], in table: Table) -> Bool {
+		let wanted = columns.map { $0.lowercased() }
+		let known = [table.primary] + table.indexes.filter { $0.index.kind == .plain || $0.index.kind == .unique }.map(\.index.columns)
+		return known.contains { $0.map { $0.lowercased() }.starts(with: wanted) }
 	}
 
 	/// `ALTER COLUMN x TYPE text`, `SET NOT NULL` and others.
@@ -310,7 +436,12 @@ nonisolated struct MigrationReader {
 		guard let at = table.index(of: token.name) else { return }
 		let old = table.columns[at].column
 		if words.skip("type") || words.skip("set", "data", "type") {
-			table.columns[at] = Column(column: SchemaColumn(name: old.name, type: type(&words), notNull: old.notNull, primaryKey: old.primaryKey), place: place(token))
+			table.columns[at].column = SchemaColumn(name: old.name, type: type(&words), notNull: old.notNull, primaryKey: old.primaryKey)
+			table.columns[at].place = place(token)
+		} else if words.skip("set", "default") {
+			table.columns[at].value = defaultValue(&words)
+		} else if words.skip("drop", "default") {
+			table.columns[at].value = nil
 		} else if words.skip("set", "not", "null") {
 			table.columns[at].column = old.with(notNull: true)
 		} else if words.skip("drop", "not", "null") {
@@ -324,23 +455,64 @@ nonisolated struct MigrationReader {
 		guard let first = words.first else { return }
 		guard first.isWord(items) else { return addColumn(words, to: &table, isOptional: isOptional) }
 		if words.skip("like") {
-			if let other = name(&words) { copy(other, to: &table) }
-			return
+			guard let other = name(&words) else { return }
+			var isWanted = ["indexes": dialect == .mysql, "defaults": dialect == .mysql]
+			while let word = words.next() {
+				guard word.isWord(["including", "excluding"]), let what = words.next()?.name.lowercased() else { continue }
+				for name in what == "all" ? ["indexes", "defaults"] : [what] { isWanted[name] = word.isWord(["including"]) }
+			}
+			return copy(other, to: &table, indexes: isWanted["indexes"] == true, defaults: isWanted["defaults"] == true)
 		}
 		var name: String?
 		if words.skip("constraint"), words.first?.isWord(["primary", "unique", "foreign", "check", "exclude"]) != true { name = words.next()?.name }
 		if words.skip("primary") {
-			for column in words.names() {
+			table.primaryName = name ?? table.table.name + "_pkey"
+			table.primary = words.names()
+			for column in table.primary {
 				guard let at = table.index(of: column) else { continue }
 				table.columns[at].column = table.columns[at].column.with(notNull: dialect == .sqlite ? nil : true, primaryKey: true)
 			}
 		} else if words.skip("foreign", "key") {
 			_ = words.skip("if", "not", "exists")
-			if words.first?.isSymbol("(") == false { name = name ?? words.next()?.name }
+			if words.first?.isSymbol("(") == false { let given = words.next()?.name; name = name ?? given }
 			let columns = words.names()
 			guard !columns.isEmpty, words.skip("references") else { return }
 			refer(columns, name, &words, &table)
+		} else if let kind = indexKind(&words) {
+			let isOptional = isOptional || words.skip("if", "not", "exists")
+			if words.skip("using", "index"), let index = words.first?.name {
+				if let name { table.renameIndex(index, to: name) }
+				return
+			}
+			if words.isName, words.first?.isWord(["using", "nulls"]) == false { let given = words.next()?.name; name = given ?? name }
+			add(kind, name, words, at: first, to: &table, isOptional: isOptional, isConstraint: true)
 		}
+	}
+
+	/// `UNIQUE KEY`, `FULLTEXT`, `INDEX`
+	private func indexKind(_ words: inout Words) -> TableStructure.Index.Kind? {
+		for kind in [TableStructure.Index.Kind.unique, .fulltext, .spatial] where words.skip(kind.rawValue.lowercased()) {
+			_ = words.skip("key") || words.skip("index")
+			return kind
+		}
+		return words.skip("key") || words.skip("index") ? .plain : nil
+	}
+
+	private func add(_ kind: TableStructure.Index.Kind, _ name: String?, _ list: Words, at token: Token, to table: inout Table, isOptional: Bool = false, isConstraint: Bool = false) {
+		var words = list
+		let mentioned = words.mentioned, columns = words.parts()
+		guard !columns.isEmpty else { return }
+		if isOptional, let name, table.indexPlace(named: name) != nil { return }
+		let made = dialect == .mysql ? (columns[0] == TableStructure.Index.expression ? "functional_index" : columns[0])
+			: ([table.table.name] + columns.map { $0 == TableStructure.Index.expression ? "expr" : $0 }).joined(separator: "_") + (isConstraint ? "_key" : "_idx")
+		table.indexes.append(Index(index: .init(name: name ?? freeName(made, in: table), columns: columns, kind: kind), place: place(token), mentioned: mentioned))
+	}
+
+	/// As a server names an index that is given no name.
+	private func freeName(_ name: String, in table: Table) -> String {
+		if table.indexPlace(named: name) == nil { return name }
+		let names = (0...table.indexes.count).lazy.map { dialect == .mysql ? "\(name)_\($0 + 2)" : "\(name)\($0 + 1)" }
+		return names.first { table.indexPlace(named: $0) == nil } ?? name
 	}
 
 	private mutating func refer(_ columns: [String], _ name: String?, _ words: inout Words, _ table: inout Table) {
@@ -350,7 +522,8 @@ nonisolated struct MigrationReader {
 		let targets = words.first?.isSymbol("(") == true ? words.names() : []
 		// The name as the table is created with.
 		let known = target.displayName.lowercased() == table.table.displayName.lowercased() ? table.table : tables[target.displayName.lowercased()]?.table
-		table.keys.append(Key(name: given, key: .init(columns: columns, target: (known ?? target).displayName, targetColumns: targets)))
+		table.keys.append(Key(name: given, key: .init(columns: columns, target: (known ?? target).displayName, targetColumns: targets),
+		                      indexName: name ?? columns.first))
 	}
 
 	private mutating func addColumn(_ list: Words, to table: inout Table, isOptional: Bool) {
@@ -391,26 +564,61 @@ nonisolated struct MigrationReader {
 	private mutating func define(_ name: Token, _ words: inout Words, of table: inout Table) -> (Column, Position?) {
 		let type = type(&words)
 		var isPrimary = false, notNull = false
-		var position: Position?
+		var position: Position?, value: String?, given: String?
 		while let word = words.first {
 			if word.isSymbol("(") { _ = words.group(); continue }
 			if words.skip("not", "null") { notNull = true; continue }
-			if words.skip("primary") { isPrimary = true; continue }
+			if words.skip("primary") || dialect == .mysql && words.skip("key") {
+				_ = words.skip("key")
+				isPrimary = true
+				(table.primary, table.primaryName) = ([name.name], given ?? table.table.name + "_pkey")
+				continue
+			}
+			if words.skip("unique") {
+				_ = words.skip("key")
+				addUnique(name, given, to: &table)
+				continue
+			}
+			if words.skip("default") { value = defaultValue(&words); continue }
+			// `GENERATED BY DEFAULT AS IDENTITY`, `ON DELETE SET DEFAULT`
+			if words.skip("by", "default") || words.skip("set", "default") || words.skip("storage", "default") || words.skip("column_format", "default") { continue }
 			_ = words.next()
 			if word.isWord(["auto_increment", "identity"]) {
 				// The server makes these NOT NULL by itself.
 				notNull = true
 			} else if word.isWord(["references"]) {
-				refer([name.name], nil, &words, &table)
+				refer([name.name], given, &words, &table)
+			} else if word.isWord(["constraint"]), words.isName, words.first?.isWord(Self.attributes) == false {
+				given = words.next()?.name
 			} else if word.isWord(["first"]), words.isEmpty {
 				position = .first
 			} else if word.isWord(["after"]), let other = words.first, words.count == 1 {
 				position = .after(other.name)
 			}
 		}
-		let isSerial = type.hasSuffix("serial")
+		let isSerial = type.contains("serial")
+		if isSerial, dialect == .postgresql { value = "nextval()" }
+		if isSerial, dialect == .mysql { addUnique(name, nil, to: &table) }
 		let column = SchemaColumn(name: name.name, type: type, notNull: notNull || isSerial || isPrimary && dialect != .sqlite, primaryKey: isPrimary)
-		return (Column(column: column, place: place(name)), position)
+		return (Column(column: column, place: place(name), value: value), position)
+	}
+
+	private func addUnique(_ column: Token, _ name: String?, to table: inout Table) {
+		let made = freeName(dialect == .mysql ? column.name : [table.table.name, column.name, "key"].joined(separator: "_"), in: table)
+		table.indexes.append(Index(index: .init(name: name ?? made, columns: [column.name], kind: .unique), place: place(column), mentioned: [column.name.lowercased()]))
+	}
+
+	/// `0`, `'a'::text`, `(uuid())`, `now() ON UPDATE …`
+	private func defaultValue(_ words: inout Words) -> String? {
+		guard let first = words.first else { return nil }
+		var end = first.range.upperBound, isFirst = true
+		while let word = words.first, isFirst || !word.isWord(Self.attributes) {
+			isFirst = word.isSymbol("-") || word.isSymbol("+")
+			if let group = words.groupTokens() { end = group.last?.range.upperBound ?? end } else { _ = words.next(); end = word.range.upperBound }
+		}
+		let text = String(decoding: sql[first.range.lowerBound..<end], as: UTF8.self)
+		// `NULL` is the same as none, `SERIAL DEFAULT VALUE` a name of other attributes.
+		return ["null", "value"].contains(text.lowercased()) ? nil : text
 	}
 
 	/// `int(10) unsigned`, `enum('a','B')`, `character varying(20)`
@@ -430,15 +638,45 @@ nonisolated struct MigrationReader {
 		return parts
 	}
 
-	private mutating func copy(_ other: SchemaTable, to table: inout Table) {
+	private func copy(_ other: SchemaTable, to table: inout Table, indexes: Bool = true, defaults: Bool = true) {
 		guard let source = tables[other.displayName.lowercased()] else { table.isUncertain = true; return }
-		table.columns += source.columns
+		let columns = source.columns.map { known in
+			var column = known
+			if !defaults { column.value = nil }
+			if !indexes { column.column = column.column.with(primaryKey: false) }
+			return column
+		}
+		table.columns += columns
+		if indexes {
+			(table.primary, table.primaryName) = (source.primary, table.table.name + "_pkey")
+			for one in source.indexes {
+				var copied = one
+				// MySQL keeps the names, PostgreSQL makes its own.
+				if dialect == .postgresql {
+					let name = freeName(([table.table.name] + one.index.columns).joined(separator: "_") + (one.index.kind == .unique ? "_key" : "_idx"), in: table)
+					copied.index = .init(name: name, columns: one.index.columns, kind: one.index.kind)
+				}
+				table.indexes.append(copied)
+			}
+			if source.hasUncertainIndexes { table.hasUncertainIndexes = true }
+			// The indexes of its foreign keys come without the keys.
+			for key in source.keys where dialect == .mysql && key.indexName != nil && !isIndexed(key.key.columns, in: table) {
+				let index = TableStructure.Index(name: key.indexName ?? "", columns: key.key.columns, kind: .plain)
+				table.indexes.append(Index(index: index, place: table.place, mentioned: Set(key.key.columns.map { $0.lowercased() })))
+			}
+		}
 		if source.isUncertain { table.isUncertain = true }
 	}
 
 	private mutating func renameInKeys(_ old: String, to new: String, of table: inout Table) {
 		func renamed(_ names: [String]) -> [String] { names.map { $0.caseInsensitiveCompare(old) == .orderedSame ? new : $0 } }
 		let own = table.table.displayName.lowercased()
+		table.primary = renamed(table.primary)
+		for at in table.indexes.indices {
+			let known = table.indexes[at].index
+			table.indexes[at].index = .init(name: known.name, columns: renamed(known.columns), kind: known.kind)
+			if table.indexes[at].mentioned.remove(old.lowercased()) != nil { table.indexes[at].mentioned.insert(new.lowercased()) }
+		}
 		for at in table.keys.indices {
 			let key = table.keys[at].key
 			table.keys[at].key = .init(columns: renamed(key.columns), target: key.target, targetColumns: key.target.lowercased() == own ? renamed(key.targetColumns) : key.targetColumns)
@@ -469,6 +707,21 @@ nonisolated struct MigrationReader {
 		// A quote that is just being written has no end.
 		let quote = token.kind == .quoted && token.range.count > 1 ? 1 : 0
 		return .init(path: path, range: start + token.range.lowerBound + quote..<start + token.range.upperBound - quote)
+	}
+}
+
+nonisolated private extension MigrationReader.Table {
+	/// Also the index of a constraint, or the foreign or primary key of that name.
+	mutating func renameIndex(_ old: String, to new: String) {
+		if let at = indexPlace(named: old) {
+			let known = indexes[at].index
+			indexes[at].index = .init(name: new, columns: known.columns, kind: known.kind)
+		}
+		for at in keys.indices {
+			if keys[at].name?.caseInsensitiveCompare(old) == .orderedSame { keys[at].name = new }
+			if keys[at].indexName?.caseInsensitiveCompare(old) == .orderedSame { keys[at].indexName = new }
+		}
+		if primaryName?.caseInsensitiveCompare(old) == .orderedSame { primaryName = new }
 	}
 }
 
@@ -524,6 +777,15 @@ nonisolated private struct Words {
 		while let first, !first.isSymbol("(") { _ = next() }
 		return group()?.items().compactMap { $0.isColumn ? $0.first?.name : nil } ?? []
 	}
+
+	/// The same with a sign in the place of an expression.
+	mutating func parts() -> [String] {
+		while let first, !first.isSymbol("(") { _ = next() }
+		return group()?.items().map { $0.isColumn ? $0.first?.name ?? "" : TableStructure.Index.expression } ?? []
+	}
+
+	/// All names in lowercase.
+	var mentioned: Set<String> { Set(tokens.lazy.filter { $0.kind == .word || $0.kind == .quoted }.map { $0.name.lowercased() }) }
 
 	/// `a`, `a DESC`, `a(10)`
 	private var isColumn: Bool {
