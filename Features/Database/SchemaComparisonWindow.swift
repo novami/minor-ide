@@ -15,11 +15,15 @@ final class SchemaComparisonWindow: ListDetailWindow {
 	}
 
 	private weak var project: Project?
-	private var target: DatabaseTarget?
+	private var target: DatabaseTarget? {
+		// Differences of another database do not wait for those of this one.
+		didSet { if target != oldValue { rows = [] } }
+	}
 	private var targets: [DatabaseTarget] = []
 	private var rows: [Row] = []
 	/// Raised by every comparison, so a slow earlier one is dropped.
 	private var comparisons = 0
+	private var hasFailed = false
 	private let picker = NSPopUpButton()
 	private let summary = NSTextField(labelWithString: "")
 	private let page = NSStackView()
@@ -40,7 +44,7 @@ final class SchemaComparisonWindow: ListDetailWindow {
 		top.spacing = 8
 		layOut(top: top, right: detailPage(), divider: 340)
 		MinorMetrics.list.apply(to: table)
-		table.doubleAction = #selector(openMigration(_:))
+		table.doubleAction = #selector(openRow(_:))
 		table.target = self
 		onClose = { [weak self] in
 			guard let self else { return }
@@ -126,6 +130,11 @@ final class SchemaComparisonWindow: ListDetailWindow {
 
 	@objc private func refresh(_ sender: Any?) { compare() }
 
+	/// Does not connect again and again to a server that has refused, each time a file is saved.
+	func migrationsChanged() {
+		if !hasFailed { compare() }
+	}
+
 	func compare() {
 		comparisons += 1
 		let comparison = comparisons
@@ -147,7 +156,7 @@ final class SchemaComparisonWindow: ListDetailWindow {
 				guard comparison == comparisons else { return }
 				show(found, folder: migrations.folder)
 			} catch is CancellationError {
-				if comparison == comparisons { say("") }
+				if comparison == comparisons { say("", isError: true) }
 			} catch {
 				if comparison == comparisons { say(error.localizedDescription, isError: true) }
 			}
@@ -157,6 +166,7 @@ final class SchemaComparisonWindow: ListDetailWindow {
 	/// A message in place of the differences.
 	private func say(_ text: String, isError: Bool = false) {
 		rows = []
+		hasFailed = isError
 		table.reloadData()
 		summary.stringValue = ""
 		emptyLabel.stringValue = text
@@ -270,9 +280,7 @@ final class SchemaComparisonWindow: ListDetailWindow {
 		}
 		page.addArrangedSubview(label(Self.name(one), .systemFont(ofSize: 17, weight: .semibold)))
 		page.addArrangedSubview(label(Self.title(one.kind) + " · " + Self.what(one), .systemFont(ofSize: 13), .secondaryLabelColor))
-		let schema = project?.migrations.schema
-		// Known to the migrations, else they only might have made it.
-		let isTheirs = schema?.tables.contains { $0.displayName.caseInsensitiveCompare(one.table.displayName) == .orderedSame } != true
+		let isTheirs = isOnlyInDatabase(one)
 		if one.kind == .unsure {
 			page.addArrangedSubview(label(isTheirs ? Strings.migrations.extraWhy : Strings.migrations.unsureWhy, .systemFont(ofSize: 13)))
 		}
@@ -296,6 +304,11 @@ final class SchemaComparisonWindow: ListDetailWindow {
 		if one.kind != .extra, !isTheirs { buttons.append(button(Strings.migrations.openMigration.titleCased, #selector(openMigration(_:)))) }
 		if one.kind != .missing { buttons.append(button(Strings.migrations.showInDatabase.titleCased, #selector(showInDatabase(_:)))) }
 		if !buttons.isEmpty { page.addArrangedSubview(NSStackView(views: buttons)) }
+	}
+
+	/// The migrations do not know the table, or they only might have made it.
+	private func isOnlyInDatabase(_ one: SchemaDifference) -> Bool {
+		project?.migrations.schema?.tables.contains { $0.displayName.caseInsensitiveCompare(one.table.displayName) == .orderedSame } != true
 	}
 
 	private struct Line {
@@ -332,6 +345,11 @@ final class SchemaComparisonWindow: ListDetailWindow {
 	// MARK: Actions
 
 	private var document: DocumentWindow? { (NSApp.delegate as? AppDelegate)?.documents.last { $0.project === project } }
+
+	@objc private func openRow(_ sender: Any?) {
+		guard rows.indices.contains(table.clickedRow), case .difference(let one) = rows[table.clickedRow] else { return }
+		if one.kind == .extra || isOnlyInDatabase(one) { showInDatabase(sender) } else { openMigration(sender) }
+	}
 
 	@objc private func openMigration(_ sender: Any?) {
 		guard let one = selected, one.kind != .extra else { return }
