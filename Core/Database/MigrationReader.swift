@@ -395,7 +395,10 @@ nonisolated struct MigrationReader {
 			if words.skip("not", "null") { notNull = true; continue }
 			if words.skip("primary") { isPrimary = true; continue }
 			_ = words.next()
-			if word.isWord(["references"]) {
+			if word.isWord(["auto_increment", "identity"]) {
+				// The server makes these NOT NULL by itself.
+				notNull = true
+			} else if word.isWord(["references"]) {
 				refer([name.name], nil, &words, &table)
 			} else if word.isWord(["first"]), words.isEmpty {
 				position = .first
