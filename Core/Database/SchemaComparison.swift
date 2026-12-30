@@ -188,9 +188,13 @@ nonisolated enum SchemaComparison {
 	private static func postgresql(_ name: inout String, _ size: inout String?, _ rest: inout [String]) {
 		if name.hasPrefix("public.") { name.removeFirst(7) }
 		if name.hasPrefix("pg_catalog.") { name.removeFirst(11) }
-		var array = ""
-		while name.hasSuffix("[]") { name.removeLast(2); array += "[]" }
-		if name.hasSuffix(" array") { name.removeLast(6); array = "[]" }
+		// The server keeps neither the dimensions of an array nor their sizes.
+		let isArray = name.contains("[") || name.hasSuffix(" array") || rest.contains { $0.contains("[") || $0 == "array" }
+		if isArray {
+			name = String(name.prefix { $0 != "[" })
+			if name.hasSuffix(" array") { name.removeLast(6) }
+			rest = rest.map { String($0.prefix { $0 != "[" }) }.filter { !$0.isEmpty && $0 != "array" }
+		}
 		// `timestamp with time zone` is as good as `timestamp(6) with time zone`.
 		for word in ["with", "without"] {
 			guard let at = name.range(of: " \(word) time zone") else { continue }
@@ -201,7 +205,8 @@ nonisolated enum SchemaComparison {
 			"int": "integer", "int4": "integer", "serial": "integer", "serial4": "integer", "int8": "bigint", "bigserial": "bigint", "serial8": "bigint",
 			"int2": "smallint", "smallserial": "smallint", "serial2": "smallint", "varchar": "character varying", "char varying": "character varying",
 			"char": "character", "bpchar": "character", "decimal": "numeric", "dec": "numeric", "bool": "boolean", "float8": "double precision", "float4": "real",
-			"varbit": "bit varying",
+			"varbit": "bit varying", "nchar": "character", "national char": "character", "national character": "character", "nchar varying": "character varying",
+			"national char varying": "character varying", "national character varying": "character varying",
 		]
 		name = names[name] ?? name
 		switch name {
@@ -214,6 +219,6 @@ nonisolated enum SchemaComparison {
 			size = nil
 		default: break
 		}
-		if !array.isEmpty { if rest.isEmpty, size == nil { name += array } else { rest.append(array) } }
+		if isArray { rest.append("[]") }
 	}
 }

@@ -208,7 +208,6 @@ nonisolated struct MigrationReader {
 			return
 		}
 		guard var table = tables.removeValue(forKey: from) else { isComplete = false; return }
-		// A new name without a schema stays in the one of the table.
 		table.table = SchemaTable(name: new.name, schema: new.schema)
 		tables[to] = table
 		for key in tables.keys {
@@ -262,7 +261,10 @@ nonisolated struct MigrationReader {
 		if words.first?.isWord(["index", "key", "constraint"]) == true { return nil }
 		let isColumn = words.skip("column")
 		if !isColumn {
-			if words.skip("to") || words.skip("as") || words.skip("=") || words.count == 1 { return name(&words) }
+			if words.skip("to") || words.skip("as") || words.skip("=") || words.count == 1 {
+				// A new name without a schema stays in the one of the table.
+				return name(&words).map { SchemaTable(name: $0.name, schema: $0.schema ?? table.table.schema) }
+			}
 		}
 		guard let old = words.next(), words.skip("to"), let new = words.first else { return nil }
 		guard let at = table.index(of: old.name) else { table.isUncertain = true; return nil }
