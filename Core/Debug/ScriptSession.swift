@@ -32,6 +32,8 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 		let session: String
 		let frames: [JSONValue]
 		let shown: [DebugFrame]
+		/// A value was changed since. V8 keeps the variables as they were when it stopped.
+		var isChanged = false
 	}
 
 	private struct Stepping {
@@ -549,10 +551,13 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 		return (stop.session, stop.frames[frame])
 	}
 
+	/// What Node gives to every file, listed after its own variables.
+	private static let nodeNames: Set<String> = ["exports", "require", "module", "__filename", "__dirname"]
+
 	/// The variables of the function and those around it. What every page has is left out.
 	public func variables(frame: Int) async throws -> [DebugVariable] {
-		let (session, call) = try current(frame)
-		var result: [DebugVariable] = [], seen: Set<String> = []
+		let (session, call) = try current(frame), isChanged = lock.withLock { halt?.isChanged == true }
+		var result: [DebugVariable] = [], seen: Set<String> = [], fromNode: [DebugVariable] = []
 		if let this = call["this"], this["type"]?.stringValue != "undefined", this["className"]?.stringValue != "Window" {
 			result.append(variable("this", this, path: "this"))
 		}
@@ -566,10 +571,20 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 			// A module has many functions, its values come first.
 			func isFunction(_ item: JSONValue) -> Bool { item["value"]?["type"]?.stringValue == "function" }
 			for item in found.filter({ !isFunction($0) }) + found.filter(isFunction) {
-				if let name = item["name"]?.stringValue, let value = item["value"] { result.append(variable(name, value, path: name, frame: frame)) }
+				guard let name = item["name"]?.stringValue, var value = item["value"] else { continue }
+				if isChanged, let now = await self.value(of: name, call, session) { value = now }
+				let shown = variable(name, value, path: name, frame: frame)
+				if isNode, Self.nodeNames.contains(name) { fromNode.append(shown) } else { result.append(shown) }
 			}
 		}
-		return result
+		return result + fromNode
+	}
+
+	/// What a variable holds now, nil when it cannot be read.
+	private func value(of name: String, _ call: JSONValue, _ session: String) async -> JSONValue? {
+		let answer = try? await request("Debugger.evaluateOnCallFrame", ["callFrameId": call["callFrameId"] ?? "", "expression": .string(name), "throwOnSideEffect": true,
+		                                                                 "generatePreview": true, "silent": true, "timeout": .number(Self.maxEvaluation)], session)
+		return answer?["exceptionDetails"] == nil ? answer?["result"] : nil
 	}
 
 	private func properties(of object: String, _ session: String) async throws -> [JSONValue] {
@@ -612,6 +627,7 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 	/// `mayChange` runs also what V8 cannot vouch for, as reading reactive values of Vue. The user has to ask for it.
 	public func evaluate(_ expression: String, frame: Int, mayChange: Bool) async throws -> DebugVariable {
 		let (session, call) = try current(frame), running = await translated(expression, call, session)
+		if mayChange { lock.withLock { halt?.isChanged = true } }
 		let answer = try await request("Debugger.evaluateOnCallFrame", ["callFrameId": call["callFrameId"] ?? "", "expression": .string("(\(running)\n)"),
 		                                                                "throwOnSideEffect": .bool(!mayChange), "generatePreview": true, "silent": true, "timeout": .number(Self.maxEvaluation)], session)
 		if let problem = answer["exceptionDetails"] {
@@ -627,6 +643,7 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 		let (session, call) = try current(target.frame), value = await translated(value, call, session)
 		let answer = try await request("Debugger.evaluateOnCallFrame", ["callFrameId": call["callFrameId"] ?? "", "expression": .string("\(target.name) = (\(value)\n)"), "silent": true, "timeout": .number(Self.maxEvaluation)], session)
 		if let problem = answer["exceptionDetails"] { throw Failure(message: Self.message(of: problem)) }
+		lock.withLock { halt?.isChanged = true }
 	}
 
 	/// The first line of an error.

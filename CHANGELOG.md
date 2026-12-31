@@ -8,6 +8,8 @@ All notable changes are listed here.
 - Fixed: A text taken back with Undo to what is saved no longer counts as unsaved, so closing its tab does not ask.
 - Fixed: The Git section had no room for the list of changed files in a low panel, and the SQL section none for the result. The panel now grows for them, and after the first start it is higher.
 - Fixed: Undo Choice in the menu of a conflict is off until a side is chosen.
+- Fixed: When debugging JavaScript, TypeScript and Vue, the variables kept showing the old value after Change Value and Evaluate Anyway, though the program already had the new one.
+- What Node gives to every file (`exports`, `require`, `module`, `__filename`, `__dirname`) is listed after the variables of the file itself when debugging.
 
 ## 0.25.0 - 2026-12-30
 

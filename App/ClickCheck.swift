@@ -12,12 +12,16 @@ final class ClickCheck: NSObject {
 	/// The menu that opened last, and what to choose in the next one.
 	private var opened: [String]?
 	private var wanted: String?
+	/// The item the menu sent.
+	private var chosen: String?
+	private var steps = 0
 
 	init(_ app: AppDelegate, pictures: String) {
 		self.app = app
 		self.pictures = pictures
 		super.init()
 		NotificationCenter.default.addObserver(self, selector: #selector(menuOpened(_:)), name: NSMenu.didBeginTrackingNotification, object: nil)
+		NotificationCenter.default.addObserver(self, selector: #selector(menuSent(_:)), name: NSMenu.didSendActionNotification, object: nil)
 	}
 
 	func run(_ scene: String) {
@@ -35,6 +39,8 @@ final class ClickCheck: NSObject {
 		case "stash": stash(project)
 		case "editor": editor(project)
 		case "database": database(project)
+		case "debug": debug(project)
+		case "tests": tests(project)
 		default: check("scene \(scene)", false)
 		}
 		print("clicks:", scene, failures == 0 ? "all OK" : "\(failures) FAILED")
@@ -153,7 +159,8 @@ final class ClickCheck: NSObject {
 		check("and renames the file", until(5) { self.exists(project, "renamed.txt") && !self.exists(project, "c.txt") })
 		check("the open tab follows", until(3) { open().contains("renamed.txt") }, open())
 		dismiss()
-		wait(2) // Git has to notice
+		// The state of Git is read less often where reading takes long.
+		check("Git notices the new name", until(15) { !project.fileKinds.untracked(at: project.url.appendingPathComponent("renamed.txt")).isEmpty })
 		choose(Strings.git.addToGit, on: row("renamed.txt"))
 		wait(2)
 		check("Add to Git adds", output(project, ["diff", "--cached", "--name-only"]).contains("renamed.txt"))
@@ -441,6 +448,179 @@ final class ClickCheck: NSObject {
 		check("a double click shows what only the database has", until(4) { tree.selectedRow >= 0 && self.text(tree, tree.selectedRow).hasPrefix("note") }, tree.selectedRow >= 0 ? text(tree, tree.selectedRow) : "nothing")
 	}
 
+	private func debug(_ project: Project) {
+		let debugger = project.debugger, view = project.debugPanel.view, url = project.url.appendingPathComponent("main.js")
+		func editor() -> EditorView? { shell.current?.editor }
+		func stopped(at words: String, _ seconds: Double = 10) -> Bool {
+			until(seconds) {
+				guard case .paused = debugger.state, !debugger.variables.isEmpty, let editor = editor(), let line = editor.document.executionLine else { return false }
+				return editor.rope.string(in: editor.rope.lineRange(line)).contains(words)
+			}
+		}
+		func state() -> String { "\(debugger.state) \(debugger.status) \(debugger.frames.map { "\($0.function):\($0.line)" }) \(debugger.variables.map { "\($0.name)=\($0.value)" })" }
+		func list(_ label: String) -> NSTableView? { all(NSTableView.self, in: view).first { $0.accessibilityLabel() == label } }
+		func names() -> [String] { list(Strings.debug.variables).map { table in (0..<table.numberOfRows).map { cell($0, 0)?.stringValue ?? "" } } ?? [] }
+		func cell(_ row: Int, _ column: Int) -> NSTextField? { list(Strings.debug.variables)?.view(atColumn: column, row: row, makeIfNecessary: true) as? NSTextField }
+		func value(_ name: String) -> String { names().firstIndex(of: name).flatMap { cell($0, 1)?.stringValue } ?? "" }
+		func control(_ title: String) -> NSButton? { all(NSButton.self, in: view).first { $0.toolTip == title } }
+		func console() -> String { all(NSTextView.self, in: view).first { $0.accessibilityLabel() == Strings.debug.output }?.string ?? "" }
+
+		app.open(url)
+		wait(1.5)
+		click(gutterOf: "total = add", in: editor())
+		check("a click on a number sets a breakpoint", editor()?.document.breakpoints.map(\.line) == [7], editor()?.document.breakpoints ?? [])
+		key("d", .control)
+		check("⌃D runs the file up to it", stopped(at: "total = add", 20), state() + console())
+		wait(0.5)
+		picture("stopped")
+		check("the frames and the variables are seen", (list(Strings.debug.frames)?.enclosingScrollView?.frame.height ?? 0) > 60 && names().contains("total"), names())
+		if let row = names().firstIndex(of: "hero") {
+			let arrow = list(Strings.debug.variables)?.rowView(atRow: row, makeIfNecessary: true).flatMap { all(NSButton.self, in: $0).first }
+			click(arrow)
+			check("the arrow opens an object", until(3) { value("level") == "3" }, names())
+		} else { check("the object is among the variables", false, names()) }
+		key(kVK_F7)
+		check("F7 steps into the function", stopped(at: "const sum"), state())
+		click(list(Strings.debug.frames)?.view(atColumn: 0, row: 1, makeIfNecessary: true))
+		check("a click on a frame shows its line", stopped(at: "total = add") && debugger.selectedFrame == 1, state())
+		key(kVK_F8)
+		check("F8 steps over", stopped(at: "return sum"), state())
+		key(kVK_F8, .shift)
+		check("⇧F8 steps out", until(10) { !debugger.frames.isEmpty && debugger.frames.first?.function != "add" && !debugger.variables.isEmpty }, state())
+		click(all(NSTextField.self, in: view).first { $0.accessibilityLabel() == Strings.debug.addWatch })
+		write("total + 100")
+		key(kVK_Return)
+		check("a watch is evaluated", until(4) { value("total + 100").hasPrefix("10") }, names().map { $0 + "=" + value($0) })
+		click(control(Strings.debug.resume))
+		check("the button goes on to the next round", stopped(at: "total = add") && value("i") == "2", state())
+		if let row = names().firstIndex(of: "total") {
+			choose(Strings.debug.changeValue, on: cell(row, 0))
+			check("a value asks for the new one", window.attachedSheet != nil)
+			picture("value", of: front)
+			write("40", replacing: true)
+			click(button(Strings.debug.changeValueButton))
+			check("and takes it", until(4) { value("total") == "40" }, value("total"))
+			check("the watch follows", until(4) { value("total + 100") == "140" }, value("total + 100"))
+			dismiss()
+		} else { check("the total is among the variables", false, names()) }
+		if let row = names().firstIndex(of: "total + 100") {
+			choose(Strings.debug.removeWatch, on: cell(row, 0))
+			check("a watch can be removed", debugger.watches.isEmpty, debugger.watches)
+		}
+		choose(Strings.debug.condition, onGutterOf: "total = add", in: editor())
+		picture("condition", of: front)
+		write("i == 4")
+		key(kVK_Return)
+		check("the condition is kept", editor()?.document.breakpoints.first?.condition == "i == 4", editor()?.document.breakpoints ?? [])
+		key("r", [.command, .option])
+		check("⌥⌘R goes on to where the condition holds", stopped(at: "total = add") && value("i") == "4", state())
+		check("the program writes to the panel", console().contains("total 42"), console())
+		choose(Strings.debug.log, onGutterOf: "total = add", in: editor())
+		write("round {i}")
+		key(kVK_Return)
+		check("the message is kept", editor()?.document.breakpoints.first?.log == "round {i}", editor()?.document.breakpoints ?? [])
+		choose(Strings.debug.condition, onGutterOf: "total = add", in: editor())
+		write("i > 4", replacing: true)
+		key(kVK_Return)
+		key("r", [.command, .option])
+		check("it is written instead of a stop", until(6) { console().contains("round 5") }, console())
+		check("the program runs on", until(4) { debugger.state == .running && console().contains("waiting") }, state() + console())
+		check("nothing can be stepped meanwhile", control(Strings.debug.stepOver)?.isEnabled == false && editor()?.document.executionLine == nil)
+		click(control(Strings.debug.pause))
+		check("the button pauses it", until(6) { if case .paused = debugger.state { true } else { false } }, state())
+		wait(0.5)
+		picture("paused")
+		key(kVK_F2, .command)
+		check("⌘F2 ends it", until(4) { debugger.state == .idle }, state())
+		check("and leaves no mark", FileDocument.document(for: url)?.text.executionLine == nil)
+		app.open(url)
+		click(gutterOf: "total = add", in: editor())
+		check("another click removes the breakpoint", editor()?.document.breakpoints.isEmpty == true, editor()?.document.breakpoints ?? [])
+		app.open(project.url.appendingPathComponent("bad.js"))
+		wait(1)
+		key("d", .control)
+		check("a program that fails says so", until(10) { debugger.state == .idle && console().contains("wrong") }, state() + console())
+		check("nothing is left of the one before", !console().contains("round"), console())
+		guard !BrowserTarget.browsers().isEmpty else { return }
+		command(Strings.debug.inBrowser)
+		check("a page is asked for", until(2) { self.window.attachedSheet != nil })
+		write("no page", replacing: true)
+		click(button(Strings.debug.start))
+		check("an address that is none is asked for again", until(3) { self.window.attachedSheet != nil } && debugger.state == .idle)
+		wait(0.5)
+		picture("browser", of: front)
+		click(button(Strings.common.cancel))
+		check("Cancel starts nothing", until(2) { self.window.attachedSheet == nil } && debugger.state == .idle)
+	}
+
+	private func tests(_ project: Project) {
+		let panel = project.testResults, list = panel.outline
+		func editor() -> EditorView? { shell.current?.editor }
+		func front() -> String { shell.current?.tabTitle ?? "" }
+		func found() -> [String] { (0..<list.numberOfRows).map { text(list, $0) } }
+		func row(_ words: String) -> NSView? { found().firstIndex { $0.contains(words) }.flatMap { list.view(atColumn: 0, row: $0, makeIfNecessary: true) } }
+		// A run may end before it is asked about.
+		var started = 0, seen = 0, wasRunning = false
+		panel.onOutcomeChange.append {
+			let isRunning = panel.statusText.hasPrefix(Strings.testResults.running)
+			if isRunning, !wasRunning { started += 1 }
+			wasRunning = isRunning
+		}
+		func ends(_ passed: Bool) -> Bool {
+			defer { seen = started }
+			return until(40) { started > seen && panel.passed == passed }
+		}
+		func state() -> String { "\(panel.passed.map(String.init) ?? "running") \(panel.statusText) \(found())" }
+		let code = project.url.appendingPathComponent("calc.go"), test = project.url.appendingPathComponent("calc_test.go")
+		app.open(test)
+		check("the tests are found", until(5) { editor()?.document.testPoints.count == 2 }, editor()?.document.testPoints.count ?? -1)
+		choose(Strings.run.runNamed(name: "TestSub"), onGutterOf: "func TestSub", in: editor(), arrow: true)
+		check("the arrow runs one test", ends(false), state())
+		check("the panel shows only its failure", until(3) { list.window != nil && row("calc_test.go:13") != nil } && row("TestAdd") == nil && list.enclosingScrollView.map { $0.frame.height > 60 } == true, state())
+		wait(0.5)
+		picture("failed")
+		app.open(code)
+		wait(0.5)
+		click(row("calc_test.go:13"))
+		check("a click shows where it failed", until(3) { front() == "calc_test.go" && self.line(editor()).contains("t.Fatal") }, front() + " " + line(editor()))
+		check("the list keeps the keys", until(1) { self.window.firstResponder === list }, String(describing: window.firstResponder))
+		click(row("calc_test.go:13"), clicks: 2)
+		wait(1) // the table opens it once more, some time after a click that is not from a real mouse
+		check("a double click gives them to the text", window.firstResponder === editor(), String(describing: window.firstResponder))
+		app.open(code)
+		wait(0.5)
+		click(editor(), on: "a + b // wrong", after: 2)
+		key(kVK_ForwardDelete)
+		write("-")
+		key("u", .command)
+		check("⌘U saves and runs all tests, they pass", ends(true), state())
+		check("the text is what was tested", (try? String(contentsOf: code, encoding: .utf8))?.contains("a - b // wrong") == true)
+		picture("passed")
+		click(editor(), on: "a - b // wrong", after: 2)
+		key(kVK_ForwardDelete)
+		write("*")
+		key("r", [.control, .option])
+		check("⌃⌥R runs them again", ends(false), state())
+		click(editor(), on: "a * b // wrong", after: 2)
+		key(kVK_ForwardDelete)
+		write("-")
+		command(Strings.run.runFailed)
+		check("only the failed ones run again", ends(true), state())
+		app.open(test)
+		wait(0.5)
+		key("r", [.control, .shift])
+		check("⌃⇧R runs the tests of the file", ends(true), state())
+		command(Strings.coverage.run)
+		check("the coverage is listed", ends(true) && until(3) { row("calc.go") != nil && list.window != nil }, state())
+		wait(0.5)
+		click(row("calc.go"))
+		check("a click shows the first line no test ran", until(3) { front() == "calc.go" && self.line(editor()).contains("a > 100") || self.line(editor()).contains("return 0") }, front() + " " + line(editor()))
+		check("the lines are marked", editor()?.document.coverage.isEmpty == false)
+		picture("coverage")
+		command(Strings.coverage.hide)
+		check("and the marks can be hidden", editor()?.document.coverage.isEmpty == true && row("calc.go") == nil, state())
+	}
+
 	// MARK: Reading
 
 	private func line(_ editor: EditorView?) -> String {
@@ -568,7 +748,8 @@ final class ClickCheck: NSObject {
 			check("a click has where to go", false, "no view")
 			return nil
 		}
-		view.scrollToVisible(view.bounds)
+		// A click right after the scrolling would go to what was there before.
+		if view.scrollToVisible(view.bounds) { wait(0.3) }
 		let seen = view.visibleRect.intersection(view.bounds) // what is seen of a view may reach over its bounds
 		let point = view.convert(NSPoint(x: seen.midX, y: seen.midY), to: nil)
 		let hit = frame.hitTest(point) // in the coordinates of the window, the frame has no view above it
@@ -685,6 +866,39 @@ final class ClickCheck: NSObject {
 		for letter in text { send(letter == " " ? kVK_Space : kVK_ANSI_A, String(letter)) }
 	}
 
+	/// The number of the line with `words`, or the mark of its test.
+	private func gutter(at words: String, in editor: EditorView?, arrow: Bool = false) -> (NSWindow, NSPoint)? {
+		guard let editor, let gutter = editor.gutter, let window = editor.window, let place = place(of: words, after: 0, in: editor) else {
+			check("the line of “\(words)” is there", false)
+			return nil
+		}
+		let y = gutter.convert(place, from: nil).y
+		let point = gutter.convert(NSPoint(x: arrow ? EditorView.diagnosticDotX : gutter.bounds.width - 22, y: y), to: nil)
+		let hit = window.contentView?.superview?.hitTest(point)
+		check("the gutter takes the click", hit === gutter, String(describing: hit))
+		return (window, point)
+	}
+
+	private func click(gutterOf words: String, in editor: EditorView?) {
+		if let (window, point) = gutter(at: words, in: editor) { press(at: point, in: window) }
+	}
+
+	private func choose(_ title: String, onGutterOf words: String, in editor: EditorView?, arrow: Bool = false) {
+		if let (window, point) = gutter(at: words, in: editor, arrow: arrow) { choose(title, at: point, in: window, with: arrow ? .leftMouseDown : .rightMouseDown) }
+	}
+
+	/// Chooses a command of the menu bar, which the app has only in front.
+	private func command(_ title: String) {
+		func find(_ menu: NSMenu) -> (NSMenu, Int)? {
+			menu.items.firstIndex { $0.title == title && $0.submenu == nil }.map { (menu, $0) } ?? menu.items.lazy.compactMap { $0.submenu.flatMap(find) }.first
+		}
+		guard let (menu, index) = NSApp.mainMenu.flatMap(find) else { return check("the menu has “\(title)”", false) }
+		menu.update()
+		check("“\(title)” applies", menu.items[index].isEnabled)
+		menu.performActionForItem(at: index)
+		wait(0.5)
+	}
+
 	/// Opens the menu of `view` with the right button and chooses `title`.
 	private func choose(_ title: String, on view: NSView?, only opens: Bool = false) {
 		guard let (window, point) = target(view) else { return }
@@ -692,11 +906,26 @@ final class ClickCheck: NSObject {
 	}
 
 	private func choose(_ title: String, at point: NSPoint, in window: NSWindow, with press: NSEvent.EventType = .leftMouseDown, only opens: Bool = false) {
-		opened = nil
-		wanted = opens ? nil : title
-		post(press, point, in: window)
-		_ = until(3) { self.opened != nil }
+		// The system closes a menu when another app opens one, and the scenes run at the same time.
+		let turn = Darwin.open(URL(fileURLWithPath: pictures).deletingLastPathComponent().appendingPathComponent("../menu.lock").path, O_CREAT | O_RDWR, 0o600)
+		flock(turn, LOCK_EX)
+		defer { close(turn) }
+		func open() -> Bool {
+			opened = nil
+			chosen = nil
+			wanted = opens ? nil : title
+			post(press, point, in: window)
+			_ = until(3) { self.opened != nil }
+			return opened?.contains(title) == true && (opens || until(3) { self.chosen == title })
+		}
+		// Once more, a click of the user elsewhere closes it too, and the state of Git may come later.
+		if !open(), chosen == nil {
+			print("AGAIN", title, opened ?? ["no menu"])
+			wait(2)
+			_ = open()
+		}
 		check("the menu has “\(title)”", opened?.contains(title) == true, opened ?? ["no menu"])
+		if !opens { check("“\(title)” was chosen", chosen == title, chosen ?? "nothing") }
 		wait(0.8)
 	}
 
@@ -705,20 +934,30 @@ final class ClickCheck: NSObject {
 		perform(#selector(answer(_:)), with: menu, afterDelay: 0.3, inModes: [.common, .eventTracking]) // filled only after this
 	}
 
+	@objc private func menuSent(_ note: Notification) { chosen = (note.userInfo?["MenuItem"] as? NSMenuItem)?.title }
+
 	/// The arrow keys and Return, the menu itself then does what it would for a person.
 	@objc private func answer(_ menu: NSMenu) {
 		opened = menu.items.map(\.title)
-		let choice = menu.items.filter { !$0.isSeparatorItem && $0.isEnabled }.firstIndex { $0.title == wanted }
-		wanted = nil
-		func press(_ code: Int, _ scalar: Int) {
-			guard let letter = UnicodeScalar(scalar).map(String.init) else { return }
-			let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: scalar > 0xF000 ? [.function, .numericPad] : [], timestamp: ProcessInfo.processInfo.systemUptime,
-			                             windowNumber: 0, context: nil, characters: letter, charactersIgnoringModifiers: letter, isARepeat: false, keyCode: UInt16(code))
-			if let event { NSApp.postEvent(event, atStart: false) }
-		}
-		guard let choice else { return press(kVK_Escape, 27) }
-		for _ in 0...choice { press(kVK_DownArrow, NSDownArrowFunctionKey) }
-		press(kVK_Return, 13)
+		if !menu.items.contains(where: { !$0.isSeparatorItem && $0.isEnabled && $0.title == wanted }) { wanted = nil }
+		steps = 0
+		walk(menu)
+	}
+
+	/// The pointer of the user may lie over the menu and choose too, so each step looks where it is.
+	@objc private func walk(_ menu: NSMenu) {
+		steps += 1
+		guard let wanted, steps < 60 else { return press(kVK_Escape, 27) }
+		if menu.highlightedItem?.title == wanted { return press(kVK_Return, 13) }
+		press(kVK_DownArrow, NSDownArrowFunctionKey)
+		perform(#selector(walk(_:)), with: menu, afterDelay: 0.04, inModes: [.common, .eventTracking])
+	}
+
+	private func press(_ code: Int, _ scalar: Int) {
+		guard let letter = UnicodeScalar(scalar).map(String.init) else { return }
+		let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: scalar > 0xF000 ? [.function, .numericPad] : [], timestamp: ProcessInfo.processInfo.systemUptime,
+		                             windowNumber: 0, context: nil, characters: letter, charactersIgnoringModifiers: letter, isARepeat: false, keyCode: UInt16(code))
+		if let event { NSApp.postEvent(event, atStart: false) }
 	}
 }
 #endif
