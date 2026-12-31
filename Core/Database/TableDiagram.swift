@@ -10,14 +10,31 @@ nonisolated public struct TableStructure: Sendable, Equatable {
 		public let targetColumns: [String]
 	}
 
+	public struct Index: Sendable, Equatable {
+		public enum Kind: String, Sendable { case plain = "INDEX", unique = "UNIQUE", fulltext = "FULLTEXT", spatial = "SPATIAL" }
+
+		/// Stands in the place of an expression.
+		public static let expression = "(…)"
+
+		public let name: String
+		public let columns: [String]
+		public let kind: Kind
+	}
+
 	public let table: SchemaTable
 	public var columns: [SchemaColumn] = []
 	public var keys: [ForeignKey] = []
+	/// Without that of the primary key.
+	public var indexes: [Index] = []
+	/// Default values in SQL by the names of columns in lowercase.
+	public var defaults: [String: String] = [:]
 
 	/// Rows of columns (schema, table, name, type, not null, primary key) and of the columns of foreign keys
-	/// (schema, table, key, column, referenced schema, table and column), each in its order.
+	/// (schema, table, key, column, referenced schema, table and column), each in its order. So are the columns of indexes.
 	static func assemble(_ tables: [SchemaTable], columns: [(table: String, column: SchemaColumn)],
-	                     keys: [(table: String, key: String, column: String, target: String, targetColumn: String)]) -> [TableStructure] {
+	                     keys: [(table: String, key: String, column: String, target: String, targetColumn: String)],
+	                     indexes: [(table: String, name: String, kind: Index.Kind, column: String?)] = [],
+	                     defaults: [(table: String, column: String, value: String)] = []) -> [TableStructure] {
 		var result = tables.filter { !$0.isView }.map { TableStructure(table: $0) }
 		let places = Dictionary(result.enumerated().map { ($1.table.displayName, $0) }, uniquingKeysWith: { first, _ in first })
 		for one in columns { places[one.table].map { result[$0].columns.append(one.column) } }
@@ -32,6 +49,16 @@ nonisolated public struct TableStructure: Sendable, Equatable {
 			}
 			last = (one.table, one.key)
 		}
+		for one in indexes {
+			guard let at = places[one.table] else { continue }
+			var columns = [one.column ?? Index.expression]
+			if let known = result[at].indexes.last, known.name == one.name {
+				columns = known.columns + columns
+				result[at].indexes.removeLast()
+			}
+			result[at].indexes.append(Index(name: one.name, columns: columns, kind: one.kind))
+		}
+		for one in defaults { places[one.table].map { result[$0].defaults[one.column.lowercased()] = one.value } }
 		return result
 	}
 }

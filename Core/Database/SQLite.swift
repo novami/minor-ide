@@ -161,6 +161,7 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 		let tables = try await tables().filter { !$0.isView }
 		return try await perform { db in
 			var columns: [(String, SchemaColumn)] = [], keys: [(String, String, String, String, String)] = []
+			var indexes: [(String, String, TableStructure.Index.Kind, String?)] = [], defaults: [(String, String, String)] = []
 			for table in tables.map(\.name) {
 				guard !self.isCancelled else { throw CancellationError() }
 				columns += try self.query(db, Self.columnsSQL, bind: table) { (table, Self.column($0)) }
@@ -170,8 +171,18 @@ nonisolated public final class SQLiteSession: DatabaseSession, @unchecked Sendab
 					let target = Self.string(row, 1), known = tables.first { $0.name.caseInsensitiveCompare(target) == .orderedSame }?.name
 					return (table, Self.string(row, 0), Self.string(row, 2), known ?? target, Self.string(row, 3))
 				}
+				indexes += try self.query(db, """
+				SELECT il.name, il."unique", ii.name FROM pragma_index_list(?1) il, pragma_index_info(il.name) ii
+				WHERE il.origin <> 'pk' ORDER BY il.seq, ii.seqno
+				""", bind: table) { row in
+					(table, Self.string(row, 0), sqlite3_column_int(row, 1) != 0 ? .unique : .plain,
+					 sqlite3_column_type(row, 2) == SQLITE_NULL ? nil : Self.string(row, 2))
+				}
+				defaults += try self.query(db, "SELECT name, dflt_value FROM pragma_table_xinfo(?1) WHERE dflt_value IS NOT NULL", bind: table) {
+					(table, Self.string($0, 0), Self.string($0, 1))
+				}
 			}
-			return TableStructure.assemble(tables, columns: columns, keys: keys)
+			return TableStructure.assemble(tables, columns: columns, keys: keys, indexes: indexes, defaults: defaults)
 		}
 	}
 

@@ -311,8 +311,30 @@ nonisolated public final class MySQLSession: DatabaseSession {
 			""").map { row in
 				(name(row[0], row[1]), Self.string(row[2]), Self.string(row[3]), name(row[4], row[5]), Self.string(row[6]))
 			}
-			return TableStructure.assemble(tables, columns: columns, keys: keys)
+			let indexes = try await self.read("""
+			SELECT \(schema), TABLE_NAME, INDEX_NAME, NON_UNIQUE, INDEX_TYPE, COLUMN_NAME FROM information_schema.STATISTICS
+			WHERE \(own) AND INDEX_NAME <> 'PRIMARY' ORDER BY TABLE_SCHEMA, TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX
+			""").map { row -> (String, String, TableStructure.Index.Kind, String?) in
+				let kind = TableStructure.Index.Kind(rawValue: Self.string(row[4])) ?? (Self.string(row[3]) == "0" ? .unique : .plain)
+				return (name(row[0], row[1]), Self.string(row[2]), kind, row[5] == .null ? nil : Self.string(row[5]))
+			}
+			let version = try await self.read("SELECT VERSION()").first.map { Self.string($0[0]) } ?? ""
+			let defaults = try await self.read("""
+			SELECT \(schema), TABLE_NAME, COLUMN_NAME, COLUMN_DEFAULT, EXTRA, DATA_TYPE FROM information_schema.COLUMNS
+			WHERE \(own) AND COLUMN_DEFAULT IS NOT NULL
+			""").map { row in
+				(name(row[0], row[1]), Self.string(row[2]), Self.defaultSQL(Self.string(row[3]), extra: Self.string(row[4]), type: Self.string(row[5]), version: version))
+			}
+			return TableStructure.assemble(tables, columns: columns, keys: keys, indexes: indexes, defaults: defaults)
 		}
+	}
+
+	/// A default value in SQL. MariaDB tells it so from 10.2.7 on, other servers give a text without its quotes.
+	static func defaultSQL(_ value: String, extra: String, type: String, version: String) -> String {
+		let isSQL = version.contains("MariaDB") && version.compare("10.2.7", options: .numeric) != .orderedAscending
+		let isTime = ["datetime", "timestamp"].contains(type.lowercased()) && value.uppercased().hasPrefix("CURRENT_TIMESTAMP")
+		if isSQL || isTime || extra.contains("DEFAULT_GENERATED") || type.lowercased() == "bit" { return value }
+		return literal(value)
 	}
 
 	private static func identifier(_ table: SchemaTable) -> String {

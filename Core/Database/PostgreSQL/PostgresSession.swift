@@ -345,7 +345,29 @@ nonisolated public final class PostgresSession: DatabaseSession {
 			""", limit: .max).rows).map { row in
 				(name(row[0], row[1]), Self.string(row[2]), Self.string(row[3]), name(row[4], row[5]), Self.string(row[6]))
 			}
-			return TableStructure.assemble(tables, columns: columns, keys: keys)
+			let indexes = try await schemaRows(self.execute("""
+			SELECT n.nspname, t.relname, i.relname, ix.indisunique, a.attname
+			FROM pg_catalog.pg_index ix
+			CROSS JOIN LATERAL generate_series(0, ix.indnkeyatts::int - 1) AS k(nr)
+			JOIN pg_catalog.pg_class t ON t.oid = ix.indrelid
+			JOIN pg_catalog.pg_class i ON i.oid = ix.indexrelid
+			JOIN pg_catalog.pg_namespace n ON n.oid = t.relnamespace
+			LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid = t.oid AND a.attnum = ix.indkey[k.nr] AND a.attnum > 0
+			WHERE t.relkind IN ('r', 'p') AND NOT ix.indisprimary AND NOT ix.indisexclusion AND \(own)
+			ORDER BY n.nspname, t.relname, i.relname, k.nr
+			""", limit: .max).rows).map { row -> (String, String, TableStructure.Index.Kind, String?) in
+				(name(row[0], row[1]), Self.string(row[2]), Self.string(row[3]) == "t" ? .unique : .plain, row[4] == .null ? nil : Self.string(row[4]))
+			}
+			// The expression of a generated column is kept as a default value. Older servers do not have such columns.
+			let defaults = try await schemaRows(self.execute("""
+			SELECT n.nspname, c.relname, a.attname, pg_catalog.pg_get_expr(d.adbin, d.adrelid)
+			FROM pg_catalog.pg_attrdef d
+			JOIN pg_catalog.pg_attribute a ON a.attrelid = d.adrelid AND a.attnum = d.adnum
+			JOIN pg_catalog.pg_class c ON c.oid = d.adrelid
+			JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+			WHERE c.relkind IN ('r', 'p', 'f') AND \(own) AND COALESCE(to_jsonb(a) ->> 'attgenerated', '') = ''
+			""", limit: .max).rows).map { row in (name(row[0], row[1]), Self.string(row[2]), Self.string(row[3])) }
+			return TableStructure.assemble(tables, columns: columns, keys: keys, indexes: indexes, defaults: defaults)
 		}
 	}
 

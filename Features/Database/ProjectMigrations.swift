@@ -130,7 +130,15 @@ final class ProjectMigrations: NSObject {
 
 	/// Opens the place where a table is created or a column got its last definition.
 	func show(_ table: SchemaTable, column: String? = nil, from window: DocumentWindow?) {
-		guard let project, let place = schema?.place(of: table, column: column) else { return }
+		if let place = schema?.place(of: table, column: column) { show(place, from: window) }
+	}
+
+	func show(_ index: TableStructure.Index, of table: SchemaTable, from window: DocumentWindow?) {
+		if let place = schema?.place(of: index, in: table) { show(place, from: window) }
+	}
+
+	private func show(_ place: MigrationSchema.Place, from window: DocumentWindow?) {
+		guard let project else { return }
 		window?.recordJump()
 		(NSApp.delegate as? AppDelegate)?.open(project.url.appendingPathComponent(place.path), range: place.range.lowerBound..<place.range.lowerBound, from: project)
 	}

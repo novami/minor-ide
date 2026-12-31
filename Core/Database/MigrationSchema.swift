@@ -23,8 +23,11 @@ nonisolated struct MigrationSchema: Sendable, Equatable {
 	private var uncertain: Set<String> = []
 	/// Tables, in lowercase, that may have other foreign keys than those listed.
 	private var uncertainKeys: Set<String> = []
+	/// The same of indexes.
+	private var uncertainIndexes: Set<String> = []
 	private var places: [String: Place] = [:]
 	private var columnPlaces: [String: Place] = [:]
+	private var indexPlaces: [String: Place] = [:]
 
 	var tables: [SchemaTable] { structures.map(\.table) + views }
 
@@ -40,6 +43,8 @@ nonisolated struct MigrationSchema: Sendable, Equatable {
 	func isCertain(_ table: SchemaTable) -> Bool { !uncertain.contains(table.displayName.lowercased()) }
 
 	func hasCertainKeys(_ table: SchemaTable) -> Bool { !uncertainKeys.contains(table.displayName.lowercased()) }
+
+	func hasCertainIndexes(_ table: SchemaTable) -> Bool { !uncertainIndexes.contains(table.displayName.lowercased()) }
 
 	/// Tables in which tools note the migrations that ran.
 	static let records: Set<String> = [
@@ -60,6 +65,10 @@ nonisolated struct MigrationSchema: Sendable, Equatable {
 	func place(of table: SchemaTable, column: String?) -> Place? {
 		let key = table.displayName.lowercased()
 		return column.flatMap { columnPlaces[key + "\n" + $0.lowercased()] } ?? places[key]
+	}
+
+	func place(of index: TableStructure.Index, in table: SchemaTable) -> Place? {
+		indexPlaces[table.displayName.lowercased() + "\n" + index.name.lowercased()] ?? place(of: table, column: index.columns.first)
 	}
 }
 
@@ -137,10 +146,14 @@ nonisolated extension MigrationSchema {
 		self.dialect = dialect
 		isComplete = reader.isComplete && !reader.isUnclear && isWhole
 		for (key, table) in reader.tables.sorted(by: { $0.key < $1.key }) {
-			structures.append(TableStructure(table: table.table, columns: table.columns.map(\.column), keys: table.keys.map(\.key).filter { reader.tables[$0.target.lowercased()] != nil }))
+			structures.append(TableStructure(table: table.table, columns: table.columns.map(\.column),
+			                                 keys: table.keys.map(\.key).filter { reader.tables[$0.target.lowercased()] != nil }, indexes: table.indexes.map(\.index),
+			                                 defaults: Dictionary(table.columns.compactMap { one in one.value.map { (one.column.name.lowercased(), $0) } }, uniquingKeysWith: { $1 })))
 			if table.isUncertain || reader.isUnclear || !isWhole { uncertain.insert(key) }
 			let isWholeKeys = table.keys.allSatisfy { reader.tables[$0.key.target.lowercased()] != nil }
 			if table.hasUncertainKeys || !isWholeKeys { uncertainKeys.insert(key) }
+			if table.hasUncertainIndexes || reader.hasUnclearIndexes { uncertainIndexes.insert(key) }
+			for index in table.indexes { indexPlaces[key + "\n" + index.index.name.lowercased()] = index.place }
 			places[key] = table.place
 			for column in table.columns { columnPlaces[key + "\n" + column.column.name.lowercased()] = column.place }
 		}

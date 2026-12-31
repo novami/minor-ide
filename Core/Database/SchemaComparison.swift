@@ -16,6 +16,7 @@ nonisolated struct SchemaDifference: Sendable, Equatable {
 		case table
 		case column(byMigrations: SchemaColumn?, inDatabase: SchemaColumn?)
 		case key(byMigrations: TableStructure.ForeignKey?, inDatabase: TableStructure.ForeignKey?)
+		case index(byMigrations: TableStructure.Index?, inDatabase: TableStructure.Index?)
 	}
 
 	let kind: Kind
@@ -23,19 +24,23 @@ nonisolated struct SchemaDifference: Sendable, Equatable {
 	let table: SchemaTable
 	let subject: Subject
 	/// What differs of a column that both have, besides the primary key.
-	var hasOtherType = false, hasOtherNull = false
+	var hasOtherType = false, hasOtherNull = false, hasOtherDefault = false
+	/// Of the column, in SQL.
+	var defaultByMigrations: String?, defaultInDatabase: String?
 
-	/// The column, or the columns of the foreign key.
+	/// The column, or the columns of the foreign key or the index.
 	var columns: [String] {
 		switch subject {
 		case .table: []
 		case .column(let mine, let theirs): [mine?.name ?? theirs?.name ?? ""]
 		case .key(let mine, let theirs): mine?.columns ?? theirs?.columns ?? []
+		case .index(let mine, let theirs): mine?.columns ?? theirs?.columns ?? []
 		}
 	}
 }
 
-/// Compares tables, columns and foreign keys. Indexes, default values, views, triggers and procedures are not compared.
+/// Compares tables, columns with their default values, foreign keys and indexes. Of an index the columns and whether it is
+/// unique count, not its name, order, condition or expressions. Views, triggers and procedures are not compared.
 nonisolated enum SchemaComparison {
 	/// By kinds, tables in the order of their names and columns in that of the migrations.
 	static func differences(_ migrations: MigrationSchema, _ database: [TableStructure], dialect: SQLStatements.Dialect) -> [SchemaDifference] {
@@ -50,6 +55,7 @@ nonisolated enum SchemaComparison {
 			case (let mine?, let theirs?):
 				found += columns(mine, theirs, dialect)
 				if migrations.hasCertainKeys(mine.table) { found += keys(mine, theirs) }
+				if migrations.hasCertainIndexes(mine.table) { found += indexes(mine, theirs, dialect) }
 			case (let mine?, nil): found.append(.init(kind: .missing, table: mine.table, subject: .table))
 			case (nil, let theirs?):
 				if MigrationSchema.records.contains(theirs.table.name.lowercased()) || views.contains(name) { continue }
@@ -65,16 +71,19 @@ nonisolated enum SchemaComparison {
 		let real = Dictionary(theirs.columns.map { ($0.name.lowercased(), $0) }, uniquingKeysWith: { first, _ in first })
 		let known = Set(mine.columns.map { $0.name.lowercased() })
 		return mine.columns.compactMap { column in
-			guard let other = real[column.name.lowercased()] else {
-				return SchemaDifference(kind: .missing, table: mine.table, subject: .column(byMigrations: column, inDatabase: nil))
+			let name = column.name.lowercased()
+			guard let other = real[name] else {
+				return SchemaDifference(kind: .missing, table: mine.table, subject: .column(byMigrations: column, inDatabase: nil), defaultByMigrations: mine.defaults[name])
 			}
 			let hasOtherType = !isSameType(column.type, other.type, dialect)
 			let hasOtherNull = Self.hasOtherNull(column, other, dialect)
-			guard hasOtherType || hasOtherNull || column.primaryKey != other.primaryKey else { return nil }
+			let hasOtherDefault = !DefaultValue.isSame(mine.defaults[name], theirs.defaults[name], type: canonical(column.type, dialect), dialect)
+			guard hasOtherType || hasOtherNull || hasOtherDefault || column.primaryKey != other.primaryKey else { return nil }
 			return SchemaDifference(kind: .differs, table: mine.table, subject: .column(byMigrations: column, inDatabase: other),
-			                        hasOtherType: hasOtherType, hasOtherNull: hasOtherNull)
+			                        hasOtherType: hasOtherType, hasOtherNull: hasOtherNull, hasOtherDefault: hasOtherDefault,
+			                        defaultByMigrations: mine.defaults[name], defaultInDatabase: theirs.defaults[name])
 		} + theirs.columns.filter { !known.contains($0.name.lowercased()) }.map {
-			SchemaDifference(kind: .extra, table: mine.table, subject: .column(byMigrations: nil, inDatabase: $0))
+			SchemaDifference(kind: .extra, table: mine.table, subject: .column(byMigrations: nil, inDatabase: $0), defaultInDatabase: theirs.defaults[$0.name.lowercased()])
 		}
 	}
 
@@ -103,6 +112,35 @@ nonisolated enum SchemaComparison {
 			guard let other = real[key.columns.map { $0.lowercased() }] else { return difference(.missing, key, nil) }
 			return isSame(key, other) ? nil : difference(.differs, key, other)
 		} + theirs.keys.filter { known[$0.columns.map { $0.lowercased() }] == nil }.map { difference(.extra, nil, $0) }
+	}
+
+	private static func indexes(_ mine: TableStructure, _ theirs: TableStructure, _ dialect: SQLStatements.Dialect) -> [SchemaDifference] {
+		func lowered(_ columns: [String]) -> [String] { columns.map { $0.lowercased() } }
+		func isSame(_ one: TableStructure.Index, _ other: TableStructure.Index) -> Bool { one.kind == other.kind && lowered(one.columns) == lowered(other.columns) }
+		func own(_ table: TableStructure) -> [TableStructure.Index] {
+			let primary = Set(table.columns.filter(\.primaryKey).map { $0.name.lowercased() })
+			return table.indexes.enumerated().filter { at, index in
+				// A server may leave out one that is the same as the primary key.
+				!(index.kind == .unique && Set(lowered(index.columns)) == primary) && !table.indexes[..<at].contains { isSame($0, index) }
+			}.map(\.element)
+		}
+		// MySQL makes an index for a foreign key by itself and drops it when another is enough. The key says it all.
+		let keyed = dialect == .mysql ? Set((mine.keys + theirs.keys).map { lowered($0.columns) }) : []
+		func isOfKey(_ index: TableStructure.Index) -> Bool { index.kind == .plain && keyed.contains(lowered(index.columns)) }
+		func difference(_ kind: SchemaDifference.Kind, _ one: TableStructure.Index?, _ other: TableStructure.Index?) -> SchemaDifference {
+			SchemaDifference(kind: kind, table: mine.table, subject: .index(byMigrations: one, inDatabase: other))
+		}
+		let known = own(mine)
+		var extra = own(theirs).filter { index in !known.contains { isSame($0, index) } }
+		let real = own(theirs)
+		let found = known.compactMap { index -> SchemaDifference? in
+			if real.contains(where: { isSame($0, index) }) { return nil }
+			if let at = extra.firstIndex(where: { lowered($0.columns) == lowered(index.columns) }) {
+				return isOfKey(index) ? nil : difference(.differs, index, extra.remove(at: at))
+			}
+			return isOfKey(index) ? nil : difference(.missing, index, nil)
+		}
+		return found + extra.filter { !isOfKey($0) }.map { difference(.extra, nil, $0) }
 	}
 
 	// MARK: Types

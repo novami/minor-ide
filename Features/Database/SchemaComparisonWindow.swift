@@ -188,7 +188,7 @@ final class SchemaComparisonWindow: ListDetailWindow {
 		summary.stringValue = Strings.migrations.differences(count: found.count { $0.kind != .unsure }) + ". " + Strings.migrations.onlyRead
 		summary.toolTip = summary.stringValue
 		table.reloadData()
-		let same = rows.firstIndex { if case .difference(let one) = $0 { one.table == selected?.table && one.columns == selected?.columns } else { false } }
+		let same = rows.firstIndex { if case .difference(let one) = $0 { one.table == selected?.table && one.columns == selected?.columns && one.isOfIndex == selected?.isOfIndex } else { false } }
 		table.selectRowIndexes([same ?? 1], byExtendingSelection: false)
 		showSelected()
 	}
@@ -257,10 +257,12 @@ final class SchemaComparisonWindow: ListDetailWindow {
 		switch one.subject {
 		case .table: return Strings.migrations.table
 		case .key: return "FOREIGN KEY"
+		case .index(let mine, let theirs): return (mine ?? theirs)?.kind.rawValue ?? ""
 		case .column(let mine?, let theirs?):
 			var parts = one.hasOtherType ? [Strings.migrations.type.lowercased()] : []
 			if mine.primaryKey != theirs.primaryKey { parts.append("PRIMARY KEY") }
 			if one.hasOtherNull { parts.append("NOT NULL") }
+			if one.hasOtherDefault { parts.append("DEFAULT") }
 			return parts.joined(separator: ", ")
 		case .column: return Strings.migrations.column
 		}
@@ -336,6 +338,14 @@ final class SchemaComparisonWindow: ListDetailWindow {
 				Line(name: Strings.migrations.type, mine: mine?.type ?? none, theirs: theirs?.type ?? none, isOther: one.hasOtherType),
 				Line(name: "NOT NULL", mine: word(mine?.notNull), theirs: word(theirs?.notNull), isOther: one.hasOtherNull),
 				Line(name: "PRIMARY KEY", mine: word(mine?.primaryKey), theirs: word(theirs?.primaryKey), isOther: isBoth && mine?.primaryKey != theirs?.primaryKey),
+				Line(name: "DEFAULT", mine: one.defaultByMigrations ?? none, theirs: one.defaultInDatabase ?? none, isOther: one.hasOtherDefault),
+			]
+		case .index(let mine, let theirs):
+			func text(_ index: TableStructure.Index?) -> String { index.map { $0.kind.rawValue + " (" + $0.columns.joined(separator: ", ") + ")" } ?? none }
+			func name(_ index: TableStructure.Index?) -> String { index.map(\.name) ?? none }
+			return [
+				Line(name: "INDEX", mine: text(mine), theirs: text(theirs), isOther: mine != nil && theirs != nil),
+				Line(name: Strings.common.name, mine: name(mine), theirs: name(theirs)),
 			]
 		case .key(let mine, let theirs):
 			return [Line(name: "REFERENCES", mine: text(mine), theirs: text(theirs), isOther: mine != nil && theirs != nil)]
@@ -353,6 +363,7 @@ final class SchemaComparisonWindow: ListDetailWindow {
 
 	@objc private func openMigration(_ sender: Any?) {
 		guard let one = selected, one.kind != .extra else { return }
+		if case .index(let mine?, _) = one.subject { project?.migrations.show(mine, of: one.table, from: document); return }
 		project?.migrations.show(one.table, column: one.columns.first, from: document)
 	}
 
@@ -382,11 +393,14 @@ final class SchemaComparisonWindow: ListDetailWindow {
 }
 
 private extension SchemaDifference {
+	var isOfIndex: Bool { if case .index = subject { true } else { false } }
+
 	var databaseColumn: String? {
 		switch subject {
 		case .table: nil
 		case .column(_, let theirs): theirs?.name
 		case .key(_, let theirs): theirs?.columns.first
+		case .index(_, let theirs): theirs?.columns.first { $0 != TableStructure.Index.expression }
 		}
 	}
 }
