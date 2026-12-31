@@ -108,6 +108,8 @@ final class XdebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 		status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
 		hint.textColor = .secondaryLabelColor
 		hint.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		hint.lineBreakMode = .byTruncatingTail
+		hint.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		settings.isEditable = false
 		settings.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
 		settings.drawsBackground = false
@@ -128,34 +130,44 @@ final class XdebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 			button.controlSize = .small
 			button.bezelStyle = .rounded
 		}
-		let buttons = NSStackView(views: [checkButton, verifyButton, copyButton])
+		let buttons = NSStackView(views: [checkButton, verifyButton])
 		buttons.spacing = 8
+		// A hidden status takes no room in a stack.
+		let checks = NSStackView(views: [status, scroll])
+		checks.orientation = .vertical
+		checks.alignment = .leading
+		checks.spacing = 4
 
-		for v in [status, scroll, hint, settingsScroll, buttons] as [NSView] {
+		for v in [checks, buttons, hint, settingsScroll, copyButton] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(v)
 		}
-		// As in the Git section: a low panel grows, with room for the four checks.
-		let room = scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 160)
+		// As in the Git section: a low panel grows, with room for the four checks, one of two lines.
+		let room = scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 176)
 		room.priority = .defaultHigh
+		// The checks on the left, the settings on the right: a wide panel is rather low. The settings are as wide as their longest line.
+		let width = settingsScroll.widthAnchor.constraint(equalToConstant: 300)
+		width.priority = .defaultHigh
 		NSLayoutConstraint.activate([
 			room,
-			status.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
-			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			status.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8),
-			scroll.topAnchor.constraint(equalTo: status.bottomAnchor, constant: 4),
-			scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-			scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 60),
-			hint.topAnchor.constraint(equalTo: scroll.bottomAnchor, constant: 6),
-			hint.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			settingsScroll.topAnchor.constraint(equalTo: hint.bottomAnchor, constant: 4),
-			settingsScroll.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			settingsScroll.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
-			settingsScroll.heightAnchor.constraint(equalToConstant: 84),
-			buttons.topAnchor.constraint(equalTo: settingsScroll.bottomAnchor, constant: 6),
+			checks.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
+			checks.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			checks.trailingAnchor.constraint(equalTo: settingsScroll.leadingAnchor, constant: -8),
+			scroll.widthAnchor.constraint(equalTo: checks.widthAnchor),
+			status.leadingAnchor.constraint(equalTo: checks.leadingAnchor, constant: 8),
+			buttons.topAnchor.constraint(equalTo: checks.bottomAnchor, constant: 6),
 			buttons.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
 			buttons.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -8),
+			hint.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
+			hint.leadingAnchor.constraint(equalTo: settingsScroll.leadingAnchor),
+			hint.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8),
+			settingsScroll.topAnchor.constraint(equalTo: hint.bottomAnchor, constant: 4),
+			width,
+			settingsScroll.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, multiplier: 0.45),
+			settingsScroll.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+			settingsScroll.bottomAnchor.constraint(equalTo: copyButton.topAnchor, constant: -6),
+			copyButton.leadingAnchor.constraint(equalTo: settingsScroll.leadingAnchor),
+			copyButton.bottomAnchor.constraint(equalTo: buttons.bottomAnchor),
 		])
 	}
 

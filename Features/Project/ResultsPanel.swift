@@ -20,7 +20,7 @@ extension ResultRow {
 /// outline's delegate without `@objc`, AppKit would not find them.
 @MainActor
 class ResultsPanel: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
-	let view = NSView()
+	let view = PanelContentView()
 	let status = NSTextField(labelWithString: "")
 	let outline = ResultsOutline()
 

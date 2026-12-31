@@ -92,7 +92,11 @@ final class FindInFiles: ResultsPanel, NSSearchFieldDelegate {
 		let replaceRow = NSStackView(views: [replaceField, replaceButton])
 		let scopeRow = NSStackView(views: [scopeButton, maskField])
 		for row in [findRow, replaceRow, scopeRow] { row.spacing = 6 }
-		let top = NSStackView(views: [findRow, replaceRow, scopeRow, status])
+		let texts = NSStackView(views: [findRow, replaceRow])
+		texts.spacing = 6
+		texts.alignment = .leading
+		texts.distribution = .fillEqually
+		let top = NSStackView(views: [texts, scopeRow, status])
 		top.orientation = .vertical
 		top.alignment = .leading
 		top.spacing = 6
@@ -104,15 +108,26 @@ final class FindInFiles: ResultsPanel, NSSearchFieldDelegate {
 			top.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
 			top.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
 			top.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
-			findRow.widthAnchor.constraint(equalTo: top.widthAnchor),
-			replaceRow.widthAnchor.constraint(equalTo: top.widthAnchor),
+			texts.widthAnchor.constraint(equalTo: top.widthAnchor),
 			scopeRow.widthAnchor.constraint(equalTo: top.widthAnchor),
-			replaceField.widthAnchor.constraint(equalTo: field.widthAnchor),
 			scroll.topAnchor.constraint(equalTo: top.bottomAnchor, constant: 6),
 			scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
 			scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 			scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 		])
+		// Under each other as wide as the panel, in a wide one next to each other, so more results are seen.
+		let stacked = [findRow.widthAnchor.constraint(equalTo: texts.widthAnchor), replaceRow.widthAnchor.constraint(equalTo: texts.widthAnchor),
+		               replaceField.widthAnchor.constraint(equalTo: field.widthAnchor)]
+		texts.orientation = .vertical
+		NSLayoutConstraint.activate(stacked)
+		view.onWidth = { width in
+			let isWide = width >= 1000
+			guard isWide != (texts.orientation == .horizontal) else { return }
+			if isWide { NSLayoutConstraint.deactivate(stacked) }
+			texts.orientation = isWide ? .horizontal : .vertical
+			texts.alignment = isWide ? .centerY : .leading
+			if !isWide { NSLayoutConstraint.activate(stacked) }
+		}
 	}
 
 	private static let projectScope = 0, openFilesScope = 1, folderScope = 2

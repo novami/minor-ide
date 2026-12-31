@@ -98,7 +98,7 @@ extension GitPanel: NSWindowDelegate {
 		// Typing may undo the whole change: the file stays open while it is being edited.
 		if changes.isEmpty, project.isTrusted, preview?.isEditing == true { change = preview?.change }
 		guard let change, project.isTrusted, let root, !change.path.hasSuffix("/"), !change.isSubmodule else {
-			return closePreview(note: "")
+			return closePreview(note: changes.isEmpty && !state.changes.isEmpty && previewWindow == nil ? Strings.git.noFileChosen : "")
 		}
 		Task { [self] in
 			guard let git = await ToolsModel.shared.gitTool(), project.isTrusted else { return }

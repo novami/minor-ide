@@ -5,7 +5,7 @@ import MinorUI
 /// stopped program, their variables and what the program writes.
 @MainActor
 final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSOutlineViewDataSource, NSOutlineViewDelegate, NSMenuItemValidation {
-	let view = NSView()
+	let view = PanelContentView()
 	private let debugger: Debugger
 	private let status = NSTextField(labelWithString: "")
 	private let frames = ActionTable()
@@ -81,8 +81,10 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		bar.spacing = 4
 		bar.setCustomSpacing(10, after: stopButton)
 
-		frames.addTableColumn(NSTableColumn(identifier: .init("frame")))
-		frames.headerView = nil
+		view.bar = bar
+		let frame = NSTableColumn(identifier: .init("frame"))
+		frame.title = Strings.debug.frames
+		frames.addTableColumn(frame)
 		frames.dataSource = self
 		frames.delegate = self
 		frames.target = self
@@ -150,7 +152,7 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			watchField.trailingAnchor.constraint(equalTo: values.trailingAnchor, constant: -6),
 			watchField.bottomAnchor.constraint(equalTo: values.bottomAnchor, constant: -4),
 		])
-		for v in [scrolled(frames), values, consoleScroll] { split.addArrangedSubview(v) }
+		for v in [scrolled(frames), values, titled(consoleScroll, Strings.debug.output)] { split.addArrangedSubview(v) }
 		split.autosaveName = "DebugPanelSplit"
 		for v in split.arrangedSubviews { v.widthAnchor.constraint(greaterThanOrEqualToConstant: 120).isActive = true }
 		// How the width is first shared, a dragged divider is stronger.
@@ -162,19 +164,39 @@ final class DebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		for (i, weight) in [Float(260), 250, 249].enumerated() {
 			split.setHoldingPriority(NSLayoutConstraint.Priority(weight), forSubviewAt: i)
 		}
-		for v in [bar, split] as [NSView] {
-			v.translatesAutoresizingMaskIntoConstraints = false
-			view.addSubview(v)
-		}
+		split.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(split)
 		NSLayoutConstraint.activate([
-			bar.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
-			bar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			bar.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8),
-			split.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 6),
+			split.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
 			split.leadingAnchor.constraint(equalTo: view.leadingAnchor),
 			split.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 			split.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 		])
+	}
+
+	/// The text under a title that looks like the header of the lists next to it.
+	private func titled(_ scroll: NSScrollView, _ title: String) -> NSView {
+		let area = NSView(), label = NSTextField(labelWithString: title), line = NSBox()
+		label.font = frames.tableColumns.first?.headerCell.font
+		line.boxType = .separator
+		for v in [label, line, scroll] as [NSView] {
+			v.translatesAutoresizingMaskIntoConstraints = false
+			area.addSubview(v)
+		}
+		let height = variables.headerView?.frame.height ?? 28
+		NSLayoutConstraint.activate([
+			label.centerYAnchor.constraint(equalTo: area.topAnchor, constant: height / 2),
+			label.leadingAnchor.constraint(equalTo: area.leadingAnchor, constant: 8),
+			label.trailingAnchor.constraint(lessThanOrEqualTo: area.trailingAnchor, constant: -8),
+			line.topAnchor.constraint(equalTo: area.topAnchor, constant: height - 1),
+			line.leadingAnchor.constraint(equalTo: area.leadingAnchor),
+			line.trailingAnchor.constraint(equalTo: area.trailingAnchor),
+			scroll.topAnchor.constraint(equalTo: area.topAnchor, constant: height),
+			scroll.leadingAnchor.constraint(equalTo: area.leadingAnchor),
+			scroll.trailingAnchor.constraint(equalTo: area.trailingAnchor),
+			scroll.bottomAnchor.constraint(equalTo: area.bottomAnchor),
+		])
+		return area
 	}
 
 	/// Puts the keyboard focus on the frames.

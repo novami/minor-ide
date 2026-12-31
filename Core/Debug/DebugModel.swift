@@ -3,6 +3,8 @@ import Foundation
 /// What a debug session tells the debugger, whichever program is behind it (Delve for Go, Xdebug for PHP).
 nonisolated public enum DebugEvent: Sendable, Equatable {
 	case output(String)
+	/// What the debugger itself says, a line of its own also after a program that did not end its last one.
+	case note(String)
 	/// The program stands: `thread` is the goroutine that stopped it, `message` says why
 	/// for a panic or an exception.
 	case stopped(thread: Int, reason: String, message: String?)

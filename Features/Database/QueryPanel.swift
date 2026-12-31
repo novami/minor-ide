@@ -123,7 +123,13 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 
 		let bar = NSStackView(views: [connections, limit, stopButton, writes, review])
 		bar.spacing = 8
-		for v in [bar, status, scroll] as [NSView] {
+		// Without a status its row belongs to the result.
+		let top = NSStackView(views: [bar, status])
+		top.orientation = .vertical
+		top.alignment = .leading
+		top.spacing = 4
+		status.isHidden = true
+		for v in [top, scroll] as [NSView] {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(v)
 		}
@@ -132,14 +138,12 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		room.priority = .defaultHigh
 		NSLayoutConstraint.activate([
 			room,
-			bar.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
-			bar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			bar.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8),
+			top.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
+			top.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
+			top.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
 			connections.widthAnchor.constraint(lessThanOrEqualToConstant: 280),
-			status.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 4),
-			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-			status.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
-			scroll.topAnchor.constraint(equalTo: status.bottomAnchor, constant: 4),
+			status.widthAnchor.constraint(equalTo: top.widthAnchor),
+			scroll.topAnchor.constraint(equalTo: top.bottomAnchor, constant: 6),
 			scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
 			scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 			scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -414,6 +418,7 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 
 	private func report(_ text: String, isError: Bool = false) {
 		status.stringValue = text
+		status.isHidden = text.isEmpty
 		status.textColor = isError ? .systemRed : .secondaryLabelColor
 		if !text.isEmpty {
 			NSAccessibility.post(element: view, notification: .announcementRequested,
@@ -565,7 +570,8 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 		table.reloadData()
 		review.title = Strings.database.reviewChanges(count: changes.count).withEllipsis
 		review.isHidden = changes.isEmpty
-		status.stringValue = changes.isEmpty ? status.stringValue : Strings.database.pendingChanges
+		if !changes.isEmpty { status.stringValue = Strings.database.pendingChanges }
+		status.isHidden = status.stringValue.isEmpty
 		status.textColor = .secondaryLabelColor
 	}
 

@@ -67,7 +67,7 @@ nonisolated public enum XdebugDoctor {
 		var list = [Check(level: .ok, title: "PHP", detail: Strings.xdebug.phpOk(version: facts.version, location: location))]
 		if !facts.loaded {
 			let file = facts.ini ?? "php.ini"
-			list.append(Check(level: .failure, title: "Xdebug", detail: Strings.xdebug.extensionMissing(ini: file)))
+			list.append(Check(level: .failure, title: "Xdebug", detail: Strings.xdebug.extensionMissing(ini: file, version: facts.version)))
 		} else if let version = facts.xdebug, !version.hasPrefix("3.") {
 			list.append(Check(level: .failure, title: "Xdebug", detail: Strings.xdebug.extensionOld(version: version)))
 		} else {

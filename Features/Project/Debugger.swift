@@ -94,7 +94,7 @@ final class Debugger {
 		status = Strings.debug.starting
 		changedWhileStarting = []
 		endedWhileStarting = nil
-		onClear?()
+		clear()
 		if !target.arguments.isEmpty {
 			let shown = target.hidesArguments ? Strings.debug.argumentsHidden
 				: DebugArguments.masked(target.arguments).joined(separator: " ")
@@ -136,7 +136,10 @@ final class Debugger {
 			} catch {
 				guard run == generation else { return }
 				// The compiler's errors came before the refusal and still wait to be shown.
-				for case .output(let text) in relay?.drain() ?? [] { write(text) }
+				for event in relay?.drain() ?? [] {
+					if case .output(let text) = event { write(text) }
+					if case .note(let text) = event { note(text) }
+				}
 				fail((error as? DAPError)?.message ?? error.localizedDescription)
 			}
 		}
@@ -165,7 +168,7 @@ final class Debugger {
 		status = Strings.debug.starting
 		changedWhileStarting = []
 		endedWhileStarting = nil
-		onClear?()
+		clear()
 		if case .listen = run { isListening = true }
 		onChange?()
 		Task {
@@ -302,7 +305,7 @@ final class Debugger {
 		status = message
 		changedWhileStarting = []
 		endedWhileStarting = nil
-		onClear?()
+		clear()
 		onChange?()
 		Task {
 			do {
@@ -358,7 +361,7 @@ final class Debugger {
 				try await session.step(step, thread: thread)
 			} catch {
 				guard run == generation else { return }
-				write(((error as? DAPError)?.message ?? "") + "\n")
+				note((error as? DAPError)?.message ?? "")
 			}
 		}
 	}
@@ -377,6 +380,8 @@ final class Debugger {
 		switch event {
 		case .output(let text):
 			write(text)
+		case .note(let text):
+			note(text)
 		case .stopped(let thread, let reason, let message):
 			generation += 1
 			state = .paused(thread: thread)
@@ -388,7 +393,7 @@ final class Debugger {
 				status = Strings.debug.exception(message: message ?? "")
 			} else if let message, DelveSession.isConditionError(message) {
 				status = Strings.debug.conditionFailed(message: message)
-				write(status + "\n")
+				note(status)
 			} else {
 				status = Strings.debug.panicked(message: message ?? "")
 			}
@@ -438,11 +443,25 @@ final class Debugger {
 	}
 
 	private func fail(_ message: String) {
-		write(message.hasSuffix("\n") ? message : message + "\n")
+		note(message)
 		finish(Strings.debug.failed)
 	}
 
-	private func write(_ text: String) { onOutput?(text) }
+	private func write(_ text: String) {
+		guard !text.isEmpty else { return }
+		isLineOpen = !text.hasSuffix("\n")
+		onOutput?(text)
+	}
+
+	/// Whether the program has not ended its last line.
+	private var isLineOpen = false
+
+	private func note(_ text: String) { write((isLineOpen ? "\n" : "") + text + (text.hasSuffix("\n") ? "" : "\n")) }
+
+	private func clear() {
+		isLineOpen = false
+		onClear?()
+	}
 
 	private func send(_ url: URL) {
 		guard let session else { return }
@@ -475,7 +494,7 @@ final class Debugger {
 			guard self.session === session else { return }
 			do { try await session.setStopsOnExceptions(stops) } catch {
 				guard self.session === session else { return }
-				write(Strings.debug.exceptionsRejected(message: Self.message(of: error)) + "\n")
+				note(Strings.debug.exceptionsRejected(message: Self.message(of: error)))
 			}
 		}
 	}
@@ -486,7 +505,7 @@ final class Debugger {
 
 	private func report(_ rejected: [DelveSession.Rejected], in file: URL) {
 		for item in rejected {
-			write(Strings.debug.breakpointRejected(file: file.lastPathComponent, line: item.line, message: item.message) + "\n")
+			note(Strings.debug.breakpointRejected(file: file.lastPathComponent, line: item.line, message: item.message))
 		}
 	}
 
