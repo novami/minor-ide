@@ -130,7 +130,8 @@
 		},
 		"font": {
 			"title": "Police",
-			"p1": "<b>Réglages › Éditeur</b> définit la police et la taille de tous les éditeurs. Les fichiers ouverts changent immédiatement. La valeur par défaut, Automatique, est Menlo en taille 13 lorsqu’un écran sans Retina est connecté (la police système y dessine les accents trop fins) et, sinon, la police à chasse fixe du système en taille 13."
+			"p1": "<b>Réglages › Éditeur</b> définit la police et la taille de tous les éditeurs. Les fichiers ouverts changent immédiatement. La valeur par défaut, Automatique, est Menlo en taille 13 lorsqu’un écran sans Retina est connecté (la police système y dessine les accents trop fins) et, sinon, la police à chasse fixe du système en taille 13.",
+			"p2": "<b>Couleurs du code</b>, dans le même onglet, montre un exemple de chaque choix : Atténuées, Vives, et Bleu et sable. Chacun a une variante claire et une variante sombre."
 		},
 		"wrappingLines": {
 			"title": "Retour à la ligne automatique",

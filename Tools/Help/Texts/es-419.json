@@ -130,7 +130,8 @@
 		},
 		"font": {
 			"title": "Fuente",
-			"p1": "<b>Ajustes › Editor</b> define la fuente y el tamaño de todos los editores. Los archivos abiertos cambian al instante. El valor predeterminado, Automática, es Menlo con tamaño 13 cuando hay conectada una pantalla sin Retina (la fuente del sistema dibuja ahí los acentos demasiado finos) y, en caso contrario, la fuente monoespaciada del sistema con tamaño 13."
+			"p1": "<b>Ajustes › Editor</b> define la fuente y el tamaño de todos los editores. Los archivos abiertos cambian al instante. El valor predeterminado, Automática, es Menlo con tamaño 13 cuando hay conectada una pantalla sin Retina (la fuente del sistema dibuja ahí los acentos demasiado finos) y, en caso contrario, la fuente monoespaciada del sistema con tamaño 13.",
+			"p2": "<b>Colores del código</b>, en la misma pestaña, muestra un ejemplo de cada opción: Tenues, Intensos y Azul y arena. Cada una tiene una variante clara y una oscura."
 		},
 		"wrappingLines": {
 			"title": "Ajuste de líneas",

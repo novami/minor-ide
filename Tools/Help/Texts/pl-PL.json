@@ -130,7 +130,8 @@
 		},
 		"font": {
 			"title": "Czcionka",
-			"p1": "<b>Ustawienia › Edytor</b> ustawiają czcionkę i rozmiar dla każdego edytora. Otwarte pliki zmieniają się od razu. Domyślne Automatycznie to Menlo w rozmiarze 13, gdy podłączony jest wyświetlacz bez Retiny (czcionka systemowa rysuje tam zbyt cienkie akcenty), a w pozostałych przypadkach systemowa czcionka o stałej szerokości w rozmiarze 13."
+			"p1": "<b>Ustawienia › Edytor</b> ustawiają czcionkę i rozmiar dla każdego edytora. Otwarte pliki zmieniają się od razu. Domyślne Automatycznie to Menlo w rozmiarze 13, gdy podłączony jest wyświetlacz bez Retiny (czcionka systemowa rysuje tam zbyt cienkie akcenty), a w pozostałych przypadkach systemowa czcionka o stałej szerokości w rozmiarze 13.",
+			"p2": "<b>Kolory kodu</b> na tej samej karcie pokazują przykład każdej opcji: Stonowane, Wyraziste oraz Niebieski i piaskowy. Każda ma wariant jasny i ciemny."
 		},
 		"wrappingLines": {
 			"title": "Zawijanie wierszy",

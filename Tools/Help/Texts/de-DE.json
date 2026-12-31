@@ -130,7 +130,8 @@
 		},
 		"font": {
 			"title": "Schrift",
-			"p1": "<b>Einstellungen › Editor</b> legt die Schrift und die Größe für jeden Editor fest. Geöffnete Dateien ändern sich sofort. Der Standard „Automatisch“ ist Menlo in Größe 13, wenn ein Display ohne Retina angeschlossen ist (die Systemschrift zeichnet Akzente dort zu dünn), und sonst die Monospace-Systemschrift in Größe 13."
+			"p1": "<b>Einstellungen › Editor</b> legt die Schrift und die Größe für jeden Editor fest. Geöffnete Dateien ändern sich sofort. Der Standard „Automatisch“ ist Menlo in Größe 13, wenn ein Display ohne Retina angeschlossen ist (die Systemschrift zeichnet Akzente dort zu dünn), und sonst die Monospace-Systemschrift in Größe 13.",
+			"p2": "<b>Farben des Codes</b> im selben Tab zeigt ein Beispiel jeder Auswahl: Gedämpft, Kräftig sowie Blau und Sand. Jede hat eine helle und eine dunkle Variante."
 		},
 		"wrappingLines": {
 			"title": "Zeilenumbruch",

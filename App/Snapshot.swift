@@ -13,7 +13,7 @@ import MinorUpdater
 //        MINORIDE_SPLIT=right|down with --snapshot splits the editor and prints the pane frames
 //        MINORIDE_HISTORY=1 with --snapshot shows Local History of the file (temporary versions)
 //        MINORIDE_WELCOME=1 with --snapshot saves the welcome window and prints its frames
-//        MINORIDE_SETTINGS=<tab> with --snapshot saves that Settings tab (0 General, 1 Formatting)
+//        MINORIDE_SETTINGS=<tab> with --snapshot saves that Settings tab (0 General, 1 Editor, 2 Formatting, 3 Tools, 4 Updates)
 //        MINORIDE_INSPECTOR=<0|1> with --snapshot <png> <folder> saves the right panel with a saved
 //        database or server opened and its settings sheet, for a database also its diagram, with MINORIDE_FIND=<name> searched
 //        MINORIDE_COMPARE=1 with MINORIDE_INSPECTOR=0 compares it with the migrations of the folder, prints the differences
