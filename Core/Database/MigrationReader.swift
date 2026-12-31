@@ -200,8 +200,7 @@ nonisolated struct MigrationReader {
 	private mutating func dropIndex(_ list: inout Words) {
 		_ = list.skip("concurrently")
 		let isOptional = list.skip("if", "exists")
-		// Without a table it is of another server, whatever the rest looks like.
-		if dialect == .mysql, list.contains(["on"]) {
+		if dialect == .mysql {
 			guard let index = list.next()?.name, list.skip("on"), let key = name(&list)?.displayName.lowercased(), var table = tables[key] else { return }
 			dropIndex(index, from: &table, isOptional: isOptional)
 			tables[key] = table
