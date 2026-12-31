@@ -8,6 +8,10 @@ All notable changes are listed here.
 - Fixed: The Xdebug section hid the result of Verify Connection and most of its checks in a low panel. The panel now grows for them and shows the result.
 - Fixed: Messages of the debugger and of breakpoints that only log were glued to the output of a program that did not end its last line, as most PHP scripts do not. They now start on a line of their own.
 - When Xdebug is missing, its check says what to do when the installed PHP is too new for Xdebug.
+- Fixed: When a presenter or component had changes that were not saved, links, forms and components in Latte templates led to a wrong place in it and could not be renamed. So a second rename right after a first one could be refused.
+- Fixed: The Settings window did not grow for the warning about a settings.json that is not valid, which cut its first and last rows.
+- Settings › Formatting has format on save in a group of its own, which says when it applies: PHP only in projects with a configuration of DressCode or PHP CS Fixer, other languages with a language server that formats them.
+- Settings › Tools says at each tool what is not available without it.
 
 ## 0.26.0 - 2026-12-31
 

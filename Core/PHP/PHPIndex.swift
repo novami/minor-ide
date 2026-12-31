@@ -60,6 +60,16 @@ nonisolated public final class PHPIndex: @unchecked Sendable {
 		}
 	}
 
+	/// With files of the editors that are not saved yet read from their text. The index itself knows only what is on the disk,
+	/// so its places in such files are not where they are now.
+	func with(unsaved texts: [String: [UInt8]]) -> PHPIndex {
+		guard !texts.isEmpty else { return self }
+		let copy = PHPIndex()
+		(copy.files, copy.places) = lock.withLock { (files, places) }
+		for (path, source) in texts { copy.update(path, source: source) }
+		return copy
+	}
+
 	/// Forgets a file, or every file in a folder.
 	public func remove(_ path: String) {
 		lock.withLock {

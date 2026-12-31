@@ -661,6 +661,9 @@ nonisolated private struct PHPQuery: Sendable {
 	var database: PHPDatabase?
 	var pages: [String] = []
 
+	/// Templates are led to places in the code, which may not be saved.
+	private var currentIndex: PHPIndex { index.with(unsaved: open.filter { PHPAutoload.isPHP($0.key) }.mapValues(\.allBytes)) }
+
 	/// Turns a refusal into an error that says its message.
 	static func explaining<T>(_ work: () throws -> T) throws -> T {
 		do { return try work() } catch let refusal as any PHPRefusal { throw RPCError(code: 0, message: refusal.message) }
@@ -713,7 +716,7 @@ nonisolated private struct PHPQuery: Sendable {
 	}
 
 	private func navigation(_ texts: PHPTexts, files: [String]) -> LatteNavigation {
-		LatteNavigation(files: Set(files + [path]), index: index) { texts.stored($0)?.allBytes }
+		LatteNavigation(files: Set(files + [path]), index: currentIndex) { texts.stored($0)?.allBytes }
 	}
 
 	func targets(at offset: Int, in rope: Rope, files: [String],
@@ -857,7 +860,7 @@ nonisolated private struct PHPQuery: Sendable {
 	private func presenter(_ path: String, _ files: [String], _ pages: [String], _ texts: inout PHPTexts) -> Presenter? {
 		let stored = texts
 		var read = texts
-		let navigation = LatteNavigation(files: Set(files), index: index) { read.edited($0)?.allBytes }
+		let navigation = LatteNavigation(files: Set(files), index: currentIndex) { read.edited($0)?.allBytes }
 		let owners = LatteOwners(navigation: navigation) { open[$0]?.allBytes }
 		guard let names = LattePresenter(path, owners: owners, pages: LattePages(files: pages) { stored.loaded($0)?.allBytes }) else { return nil }
 		let templates = names.templates.map { PathMove($0, code: files, pages: pages, index: index) { read.edited($0)?.allBytes } }
@@ -915,7 +918,7 @@ nonisolated private struct PHPQuery: Sendable {
 		// Read by both, so only one of them keeps what it read.
 		let stored = texts
 		var read = texts
-		let navigation = LatteNavigation(files: Set(files + [path]), index: index) { read.edited($0)?.allBytes }
+		let navigation = LatteNavigation(files: Set(files + [path]), index: currentIndex) { read.edited($0)?.allBytes }
 		let owners = LatteOwners(navigation: navigation) { open[$0]?.allBytes }
 		guard let rename = try prepare(LatteRenaming(owners: owners, pages: LattePages(files: pages) { stored.loaded($0)?.allBytes })) else { return nil }
 		texts = read
@@ -1050,7 +1053,7 @@ nonisolated private struct PHPQuery: Sendable {
 		      // For others in the folder the name is that of a module.
 		      !code.contains(where: { $0 != file && PathMove.isInside($0, path) && $0.hasSuffix("Presenter.php") }) else { return nil }
 		var read = texts
-		let mapping = PresenterMapping(LatteNavigation(files: Set(code), index: index) { read.edited($0)?.allBytes })
+		let mapping = PresenterMapping(LatteNavigation(files: Set(code), index: currentIndex) { read.edited($0)?.allBytes })
 		texts = read
 		guard mapping?.needsNamespace(type.name) == true else { return nil }
 		return (file, .init(prefix: type.name.split(separator: "\\").dropLast(2).joined(separator: "\\"), folder: LatteNavigation.folder(path)))
@@ -1059,7 +1062,7 @@ nonisolated private struct PHPQuery: Sendable {
 	/// What names the module of presenters in the files when their namespace changes.
 	private func modules(_ moved: Set<String>, _ files: [String], _ texts: inout PHPTexts) -> LatteModules? {
 		var read = texts
-		let navigation = LatteNavigation(files: Set(files), index: index) { read.edited($0)?.allBytes }
+		let navigation = LatteNavigation(files: Set(files), index: currentIndex) { read.edited($0)?.allBytes }
 		let modules = LatteModules(moved: moved, owners: LatteOwners(navigation: navigation) { open[$0]?.allBytes })
 		texts = read
 		return modules
@@ -1116,7 +1119,7 @@ nonisolated private struct PHPQuery: Sendable {
 		var remarks = [isMove ? Strings.sidebar.movesTo(name: name, path: target) : Strings.codeActions.fileRenamed(name: name, newName: LatteNavigation.name(target))]
 		let classes = PathMove.misplacedClasses(from: path, to: target, in: prepared.code.filter { !namespaces.changed.contains($0) && (type == nil || !isRenamedOnly || $0 != path) }, index, PHPAutoload(root: paths.root).psr4)
 		if classes > 0 { remarks.append(Strings.sidebar.moveKeepsNamespaces(count: classes)) }
-		let navigation = LatteNavigation(files: Set(prepared.code), index: index) { source(of: $0) }
+		let navigation = LatteNavigation(files: Set(prepared.code), index: currentIndex) { source(of: $0) }
 		if change?.moves.isEmpty != false, prepared.move.partsConvention(LatteOwners(navigation: navigation)) { remarks.append(Strings.sidebar.moveTemplatesByName) }
 		// A `use` replaces nothing, which is why no text is among those replaced.
 		var result = WorkspaceEdit(files: fileEdits(edits, prepared.texts, replaced), moves: [.init(from: url(of: path), to: url(of: target))], remarks: remarks)

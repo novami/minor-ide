@@ -77,6 +77,24 @@ final class LatteActionsTests: XCTestCase {
 		for part in ["actionFullDetail($id)", "renderFullDetail()", "$id ? 'fullDetail' : ':default'", "setView('fullDetail')", "'Product:fullDetail', ['show' => 1]", "link('show!'); $this['show']"] { XCTAssertTrue(code.contains(part), part) }
 	}
 
+	/// The index knows the files as they are on the disk, the editor has already more in one of them.
+	func testCodeNotSavedYet() throws {
+		let path = "app/presenters/ProductPresenter.php", template = "app/templates/Product/show.latte", index = PHPIndex()
+		var sources = files.mapValues { Array($0.utf8) }
+		for (path, source) in sources where path.hasSuffix(".php") { index.update(path, source: source) }
+		let edited = Array((files[path] ?? "").replacing("namespace App;", with: "namespace App; use Some\\Longer\\Name;").utf8)
+		sources[path] = edited
+		let read = sources, navigation = LatteNavigation(files: Set(files.keys.filter { !$0.hasSuffix(".js") }), index: index.with(unsaved: [path: edited])) { read[$0] }
+		let source = read[template] ?? [], offset = try XCTUnwrap(source.firstRange(of: Array("show}".utf8))).lowerBound
+		let method = try XCTUnwrap(navigation.definitions(at: offset, source: source, path: template).first)
+		XCTAssertEqual(String(decoding: edited[method.range], as: UTF8.self), "actionShow")
+		let rename = try XCTUnwrap(LatteRenaming(owners: LatteOwners(navigation: navigation), pages: LattePages(files: []) { _ in nil }).prepare(at: offset, source: source, path: template))
+		for range in try rename.plan(to: "detail").edits[path] ?? [] { XCTAssertEqual(String(decoding: edited[Int(range.lowerBound)..<Int(range.upperBound)], as: UTF8.self).lowercased(), "show") }
+		// The index itself stays as the disk is.
+		XCTAssertEqual(index.symbols(in: path).first?.members.first?.nameRange.lowerBound, index.with(unsaved: [:]).symbols(in: path).first?.members.first?.nameRange.lowerBound)
+		XCTAssertNotEqual(index.symbols(in: path).first?.members.first?.nameRange.lowerBound, Int32(method.range.lowerBound))
+	}
+
 	func testPossiblePlaces() throws {
 		let rename = try XCTUnwrap(prepare("renderShow", in: "app/presenters/ProductPresenter.php"))
 		let found = rename.possible.map { "\(LatteNavigation.name($0.path)) \($0.reason)" }

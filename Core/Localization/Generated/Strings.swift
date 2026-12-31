@@ -1565,11 +1565,13 @@ nonisolated extension L10n {
 			"automaticFontInfo": "Automatic uses Menlo with a display without Retina, which keeps accents sharp, and the system monospaced font otherwise.",
 			"autosaveInfo": "Edited files are saved when you switch to another tab, window or app, except files that changed on disk meanwhile. Every save is kept in Local History.",
 			"codingStandard": "Coding standard",
-			"codingStandardInfo": "Default follows the language’s standard, such as PSR-12 for PHP and gofmt for Go. A file’s own line endings, .editorconfig and project settings take precedence.",
+			"codingStandardInfo": "Default follows the language’s standard, such as PSR-12 for PHP and gofmt for Go.",
 			"default": "Default",
 			"dontFormat": "Don’t format",
 			"font": "Font",
 			"formatOnSave": "Format on save",
+			"formatOnSaveInfo": "On save, PHP is formatted only in projects with a configuration of DressCode or PHP CS Fixer. Other languages need a language server that formats them.",
+			"formatPrecedenceInfo": "A file’s own line endings, .editorconfig and project settings take precedence.",
 			"formatTheFile": "Format the file",
 			"formatting": "Formatting",
 			"general": "General",
@@ -1730,11 +1732,11 @@ nonisolated extension L10n {
 			"title": "Toolchains of this project"
 		},
 		"tools": {
-			"gitIntegration": "Git integration",
-			"goCodeIntelligence": "Go code intelligence",
-			"goDebugging": "Go debugging",
-			"goLanguageFeatures": "Go language features",
-			"goLinters": "More checks of Go code",
+			"gitIntegration": "Without it there are no changes, branches and history of Git.",
+			"goCodeIntelligence": "Without it there is no completion, navigation and renaming in Go.",
+			"goDebugging": "Without it Go cannot be debugged.",
+			"goLanguageFeatures": "Without it Go programs and tests do not run.",
+			"goLinters": "Without it there are no additional checks of Go code.",
 			"installCommandLineTools": "Install the Command Line Tools: xcode-select --install",
 			"installGo": "Install Go from go.dev or with Homebrew: brew install go",
 			"installNode": "Install Node.js from nodejs.org or with Homebrew: brew install node",
@@ -1743,12 +1745,12 @@ nonisolated extension L10n {
 			"optionalForPHP": "Optional: PHP code intelligence in MinorIDE works without it. Install PHP with Homebrew: brew install php",
 			"partOfMacOS": "Part of macOS.",
 			"pathFallback": "Your shell’s PATH could not be read, so MinorIDE looks in /opt/homebrew/bin, /usr/local/bin and ~/go/bin too.",
-			"pathInfo": "Tools are found with the PATH of your login shell. A missing tool only turns off what needs it.",
-			"phpContainer": "PHP in a container",
-			"phpstanFormatters": "PHPStan and formatters",
-			"serverSync": "Synchronization with servers",
-			"sshAndTunnels": "SSH, SFTP and tunnels",
-			"typeScriptCodeIntelligence": "TypeScript code intelligence",
+			"pathInfo": "Tools are found with the PATH of your login shell.",
+			"phpContainer": "Without it there are no containers and no PHP and databases in them.",
+			"phpstanFormatters": "Without it PHPStan, tests and debugging of PHP do not run on the Mac.",
+			"serverSync": "Without it the project cannot be synchronized with servers.",
+			"sshAndTunnels": "Without it there are no files on servers and no tunnels to databases.",
+			"typeScriptCodeIntelligence": "Without it there are no features for TypeScript and Vue and no debugging in Node.",
 			"versionNeeds": "{version} (needs {minimum})"
 		},
 		"updates": {
@@ -1769,7 +1771,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "Version {version} was not installed, the previous one still runs.",
-			"notes": "The Debug, Xdebug, Search and SQL sections use the width of the bottom panel better, which leaves more room for the content.\nThe Xdebug section shows the result of Verify Connection at once, also in a low panel.\nWhen Xdebug is missing, the check also helps with a PHP that is still too new for it.\nMessages of the debugger always start on a new line, also when the program did not end its own.",
+			"notes": "The Debug, Xdebug, Search and SQL sections use the width of the bottom panel better, which leaves more room for the content.\nThe Xdebug section shows the result of Verify Connection at once, also in a low panel.\nWhen Xdebug is missing, the check also helps with a PHP that is still too new for it.\nMessages of the debugger always start on a new line, also when the program did not end its own.\nLinks, forms and components in Latte lead to the right place also in a presenter with changes not saved yet and can be renamed there.\nThe formatting settings explain when files are formatted on save.",
 			"offer": "MinorIDE {version} is ready",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"ready": "Version {version} is ready. It will be installed when you quit the app.",
@@ -3426,6 +3428,8 @@ nonisolated public enum Strings {
 		public static var dontFormat: String { L10n.string("settings.dontFormat") }
 		public static var font: String { L10n.string("settings.font") }
 		public static var formatOnSave: String { L10n.string("settings.formatOnSave") }
+		public static var formatOnSaveInfo: String { L10n.string("settings.formatOnSaveInfo") }
+		public static var formatPrecedenceInfo: String { L10n.string("settings.formatPrecedenceInfo") }
 		public static var formatTheFile: String { L10n.string("settings.formatTheFile") }
 		public static var formatting: String { L10n.string("settings.formatting") }
 		public static var general: String { L10n.string("settings.general") }
