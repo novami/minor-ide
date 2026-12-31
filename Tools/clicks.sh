@@ -6,7 +6,7 @@
 # The projects and pictures stay in $CLICKS_DIR, a new temporary folder by default.
 set -e
 app=$1; shift
-scenes=${*:-tabs tree git conflict stash editor database debug tests ${CLICKS_XDEBUG:+php}}
+scenes=${*:-tabs tree git conflict stash editor database debug tests settings templates latte ${CLICKS_XDEBUG:+php}}
 dir=${CLICKS_DIR:-$(mktemp -d)}
 id=$(defaults read "$(cd "$app" && pwd)/Contents/Info" CFBundleIdentifier)
 case $id in test.*) defaults delete "$id" > /dev/null 2>&1 || true ;; *) echo "The app needs an identifier that starts with test., this one is $id"; exit 1 ;; esac
@@ -69,6 +69,46 @@ for scene in $scenes; do
 		printf '#!/bin/sh\nexec "%s" "-dzend_extension=%s" "$@"\n' "$CLICKS_PHP" "$CLICKS_XDEBUG" > "$dir/$scene/bin/php"
 		chmod +x "$dir/$scene/bin/php"
 		printf 'export PATH="%s:$PATH"\n' "$dir/$scene/bin" > "$dir/$scene/bin/.zshrc"
+		;;
+	settings | templates)
+		printf '<?php\n\nfunction run( $a ){\n\treturn $a;\n}\n' > "$dir/$scene/project/src/Run.php"
+		;;
+	latte)
+		p=$dir/$scene/project
+		mkdir -p "$p/vendor/nette" "$p/app/presenters" "$p/app/templates/Home"
+		printf '<?php\nnamespace Nette\\Application\\UI;\n\nclass Form\n{\n\tpublic function addText(string $name): self\n\t{\n\t\treturn $this;\n\t}\n}\n\nabstract class Presenter\n{\n\tpublic $template;\n}\n' > "$p/vendor/nette/nette.php"
+		printf '<?php\nnamespace App;\n\nfinal class Hero\n{\n\tpublic string $nick = "x";\n}\n' > "$p/app/Hero.php"
+		cat > "$p/app/presenters/HomePresenter.php" <<-'PHP'
+			<?php
+			namespace App;
+
+			use Nette\Application\UI\Form;
+
+			final class HomePresenter extends \Nette\Application\UI\Presenter
+			{
+				public function renderDefault(): void
+				{
+					$this->template->headline = "Hello";
+					$this->template->hero = new Hero();
+				}
+
+				public function renderDetail(int $id): void
+				{
+					$this->template->id = $id;
+				}
+
+				protected function createComponentContact(): Form
+				{
+					$form = new Form();
+					$form->addText("mail");
+					return $form;
+				}
+			}
+		PHP
+		printf '<title>{block title}Shop{/block}</title>\n{include content}\n' > "$p/app/templates/@layout.latte"
+		printf '{block content}\n<h1>{$headline}</h1>\n<a n:href="detail, 5">More</a>\n{include "part.latte"}\n{form contact}\n\t{input mail}\n{/form}\n<p></p>\n{/block}\n' > "$p/app/templates/Home/default.latte"
+		printf '{block content}\n<a n:href="default">{$id}</a>\n{/block}\n' > "$p/app/templates/Home/detail.latte"
+		printf '<i>part</i>\n' > "$p/app/templates/Home/part.latte"
 		;;
 	tests)
 		p=$dir/$scene/project

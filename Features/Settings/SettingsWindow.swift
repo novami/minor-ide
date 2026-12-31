@@ -22,7 +22,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 		let tabs = SettingsTabs()
 		tabs.tabStyle = .toolbar
 		func add(_ view: some View, _ title: String, _ symbol: String) {
-			let host = NSHostingController(rootView: view)
+			let host = NSHostingController(rootView: view.onGeometryChange(for: CGFloat.self, of: \.size.height) { [weak tabs] in tabs?.fit($0, of: title) })
 			host.sizingOptions = .preferredContentSize // the window takes each tab's size
 			let item = NSTabViewItem(viewController: host)
 			item.label = title
@@ -67,11 +67,23 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 	}
 }
 
-/// The window title follows the selected tab (HIG).
+/// The window title follows the selected tab (HIG), its height what the tab shows.
 final class SettingsTabs: NSTabViewController {
 	override func tabView(_ tabView: NSTabView, didSelect item: NSTabViewItem?) {
 		super.tabView(tabView, didSelect: item)
 		if let item { title = item.label }
+	}
+
+	/// The system fits the window only when a tab is chosen, but its content may grow later, as with a warning.
+	func fit(_ height: CGFloat, of title: String) {
+		guard tabViewItems.indices.contains(selectedTabViewItemIndex), tabViewItems[selectedTabViewItemIndex].label == title,
+		      let shown = tabViewItems[selectedTabViewItemIndex].viewController?.view, let window = shown.window else { return }
+		let more = height - shown.frame.height
+		guard abs(more) >= 1 else { return }
+		var frame = window.frame
+		frame.size.height += more
+		frame.origin.y -= more // the title stays where it is
+		window.setFrame(frame, display: true)
 	}
 }
 
@@ -229,7 +241,6 @@ struct GeneralSettingsView: View {
 	}
 }
 
-/// Where the settings live, and a warning when the file cannot be read.
 /// The Updates tab, the same in every Minor app.
 struct UpdatesSettingsView: View {
 	var body: some View {
@@ -257,6 +268,7 @@ struct UpdatesSettingsView: View {
 	}
 }
 
+/// Where the settings live, and a warning when the file cannot be read.
 struct SettingsFileSection: View {
 	let store: SettingsStore
 
@@ -312,11 +324,20 @@ struct FormatSettingsView: View {
 				}
 				row(Strings.settings.indentWith, "indent_style", [("tab", Strings.format.tabs), ("space", Strings.settings.spaces)])
 				row(Strings.settings.indentSize, "indent_size", numbers(1...8), number: true)
-				row(Strings.settings.formatOnSave, "format_on_save", [("true", Strings.settings.formatTheFile), ("false", Strings.settings.dontFormat)])
 			} footer: {
-				Text(Strings.settings.codingStandardInfo)
+				// Paragraphs of their own, the lines break by the width.
+				VStack(alignment: .leading, spacing: 6) {
+					Text(Strings.settings.codingStandardInfo)
+					Text(Strings.settings.formatPrecedenceInfo)
+				}
 			}
 			.disabled(store.unreadable) // the file section stays usable: it opens the file to fix
+			Section {
+				row(Strings.settings.formatOnSave, "format_on_save", [("true", Strings.settings.formatTheFile), ("false", Strings.settings.dontFormat)])
+			} footer: {
+				Text(Strings.settings.formatOnSaveInfo)
+			}
+			.disabled(store.unreadable)
 			SettingsFileSection(store: store)
 		}
 		.formStyle(.grouped)

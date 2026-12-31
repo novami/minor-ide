@@ -6,17 +6,17 @@ import Carbon.HIToolbox
 /// stands in the way here too. Prints OK or FAIL for each step. The projects come from `Tools/clicks.sh`.
 @MainActor
 final class ClickCheck: NSObject {
-	private let app: AppDelegate
+	let app: AppDelegate
 	private let pictures: String
-	private var failures = 0
+	var failures = 0
 	/// The menu that opened last, and what to choose in the next one.
-	private var opened: [String]?
-	private var wanted: String?
+	var opened: [String]?
+	var wanted: String?
 	/// The item the menu sent.
-	private var chosen: String?
-	private var steps = 0
+	var chosen: String?
+	var steps = 0
 	/// The lock of `alone`.
-	private var turn: Int32 = -1
+	var turn: Int32 = -1
 
 	init(_ app: AppDelegate, pictures: String) {
 		self.app = app
@@ -44,6 +44,9 @@ final class ClickCheck: NSObject {
 		case "debug": debug(project)
 		case "php": php(project)
 		case "tests": tests(project)
+		case "settings": settings(project)
+		case "templates": templates(project)
+		case "latte": latte(project)
 		default: check("scene \(scene)", false)
 		}
 		print("clicks:", scene, failures == 0 ? "all OK" : "\(failures) FAILED")
@@ -52,7 +55,7 @@ final class ClickCheck: NSObject {
 
 	// MARK: Scenes
 
-	private func tabs(_ project: Project) {
+	func tabs(_ project: Project) {
 		func strip() -> [NSView] {
 			all(FileTabStrip.self, in: window.contentView ?? NSView()).first.map { strip in
 				strip.subviews.filter { $0.accessibilityRole() == .radioButton && !$0.isHidden }.sorted { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
@@ -116,7 +119,7 @@ final class ClickCheck: NSObject {
 		check("only the first one was written", output(project, ["diff", "--name-only"]) == "a.txt\n", output(project, ["diff", "--name-only"]))
 	}
 
-	private func tree(_ project: Project) {
+	func tree(_ project: Project) {
 		guard let sidebar = shell.sidebar else { return check("the tree", false) }
 		let outline = sidebar.outline
 		func node(_ row: Int) -> String { (outline.item(atRow: row) as? FileNode)?.name ?? "" }
@@ -172,7 +175,7 @@ final class ClickCheck: NSObject {
 		check("Find in Folder opens the search", until(3) { project.findInFiles.view.window != nil })
 	}
 
-	private func git(_ project: Project) {
+	func git(_ project: Project) {
 		app.documents.last?.showGitChanges(nil)
 		let panel = project.git
 		let outline = panel.table
@@ -232,7 +235,7 @@ final class ClickCheck: NSObject {
 		check("a double click opens the comparison", until(4) { panel.previewWindow?.isVisible == true || panel.compareWindows.contains { $0.window.isVisible } })
 	}
 
-	private func conflict(_ project: Project) {
+	func conflict(_ project: Project) {
 		app.documents.last?.showGitChanges(nil)
 		let panel = project.git, outline = panel.table
 		func row(_ name: String) -> GitChangeCell? {
@@ -266,7 +269,7 @@ final class ClickCheck: NSObject {
 		check("and the button gives up", until(6) { panel.conflictBar.isHidden && !panel.isMerging })
 	}
 
-	private func stash(_ project: Project) {
+	func stash(_ project: Project) {
 		app.documents.last?.showGitChanges(nil)
 		let panel = project.git
 		_ = until(8) { panel.isRepository && !panel.state.changes.isEmpty && !panel.busy }
@@ -287,7 +290,7 @@ final class ClickCheck: NSObject {
 		}
 	}
 
-	private func editor(_ project: Project) {
+	func editor(_ project: Project) {
 		func editor() -> EditorView? { shell.current?.editor }
 		func front() -> String { shell.current?.tabTitle ?? "" }
 		func selected() -> String { editor().map { $0.rope.string(in: $0.selections.primary.range) } ?? "" }
@@ -372,7 +375,7 @@ final class ClickCheck: NSObject {
 		check("Return takes the completion", text("Use.php").contains("$hero->name()") && text("Use.php").components(separatedBy: "->name(").count == 3, text("Use.php"))
 	}
 
-	private func database(_ project: Project) {
+	func database(_ project: Project) {
 		func query(_ sql: String) -> String { run("/usr/bin/sqlite3", [project.url.appendingPathComponent("data.sqlite").path, sql]).trimmingCharacters(in: .whitespacesAndNewlines) }
 		guard let doc = app.documents.last, let panel = doc.showInspector(section: 0) else { return check("the panel of databases", false) }
 		wait(1)
@@ -451,7 +454,7 @@ final class ClickCheck: NSObject {
 		check("a double click shows what only the database has", until(4) { tree.selectedRow >= 0 && self.text(tree, tree.selectedRow).hasPrefix("note") }, tree.selectedRow >= 0 ? text(tree, tree.selectedRow) : "nothing")
 	}
 
-	private func debug(_ project: Project) {
+	func debug(_ project: Project) {
 		let debugger = project.debugger, panel = DebugReader(check: self, project: project), view = panel.view
 		let url = project.url.appendingPathComponent("main.js")
 		func editor() -> EditorView? { shell.current?.editor }
@@ -538,7 +541,7 @@ final class ClickCheck: NSObject {
 	}
 
 	/// PHP with Xdebug, which `Tools/clicks.sh` puts in the PATH.
-	private func php(_ project: Project) {
+	func php(_ project: Project) {
 		let debugger = project.debugger, panel = DebugReader(check: self, project: project), view = panel.view
 		let url = project.url.appendingPathComponent("main.php")
 		func editor() -> EditorView? { shell.current?.editor }
@@ -633,7 +636,7 @@ final class ClickCheck: NSObject {
 		check("a program that fails says so", ended() && until(3) { panel.console().contains("wrong") }, panel.state() + panel.console())
 	}
 
-	private func tests(_ project: Project) {
+	func tests(_ project: Project) {
 		let panel = project.testResults, list = panel.outline
 		func editor() -> EditorView? { shell.current?.editor }
 		func front() -> String { shell.current?.tabTitle ?? "" }
@@ -727,26 +730,26 @@ final class ClickCheck: NSObject {
 		func console() -> String { all(NSTextView.self, in: view).first { $0.accessibilityLabel() == Strings.debug.output }?.string ?? "" }
 	}
 
-	private func line(_ editor: EditorView?) -> String {
+	func line(_ editor: EditorView?) -> String {
 		editor.map { $0.rope.string(in: $0.rope.lineRange($0.rope.line(containing: $0.selections.primary.head))) } ?? ""
 	}
 
-	private func text(_ table: NSTableView, _ row: Int) -> String {
+	func text(_ table: NSTableView, _ row: Int) -> String {
 		table.view(atColumn: 0, row: row, makeIfNecessary: true).map { all(NSTextField.self, in: $0).map(\.stringValue).joined(separator: " ") } ?? ""
 	}
 
-	private func rows(in view: NSView) -> [String] { all(NSTableView.self, in: view).first.map { table in (0..<table.numberOfRows).map { text(table, $0) } } ?? [] }
+	func rows(in view: NSView) -> [String] { all(NSTableView.self, in: view).first.map { table in (0..<table.numberOfRows).map { text(table, $0) } } ?? [] }
 
-	private var shell: WorkspaceWindow { (app.documents.last { $0.project != nil } ?? app.documents[0]).shell }
-	private var window: NSWindow { shell.window }
+	var shell: WorkspaceWindow { (app.documents.last { $0.project != nil } ?? app.documents[0]).shell }
+	var window: NSWindow { shell.window }
 
-	private func exists(_ project: Project, _ path: String) -> Bool { FileManager.default.fileExists(atPath: project.url.appendingPathComponent(path).path) }
+	func exists(_ project: Project, _ path: String) -> Bool { FileManager.default.fileExists(atPath: project.url.appendingPathComponent(path).path) }
 
-	private func output(_ project: Project, _ arguments: [String]) -> String {
+	func output(_ project: Project, _ arguments: [String]) -> String {
 		run("/usr/bin/git", ["--no-optional-locks", "-C", project.url.path] + arguments)
 	}
 
-	private func run(_ program: String, _ arguments: [String]) -> String {
+	func run(_ program: String, _ arguments: [String]) -> String {
 		let process = Process(), pipe = Pipe()
 		process.executableURL = URL(fileURLWithPath: program)
 		process.arguments = arguments
@@ -756,11 +759,11 @@ final class ClickCheck: NSObject {
 	}
 
 	/// The button with that title, of the sheet when there is one.
-	private func button(_ title: String, in view: NSView? = nil) -> NSButton? {
+	func button(_ title: String, in view: NSView? = nil) -> NSButton? {
 		(view ?? window.attachedSheet?.contentView).flatMap { all(NSButton.self, in: $0).first { $0.title == title && !$0.isHiddenOrHasHiddenAncestor } }
 	}
 
-	private func check(_ name: String, _ ok: Bool, _ found: Any = "") {
+	func check(_ name: String, _ ok: Bool, _ found: Any = "") {
 		if !ok {
 			failures += 1
 			picture("fail\(failures)", of: front)
@@ -768,7 +771,7 @@ final class ClickCheck: NSObject {
 		print(ok ? "OK  " : "FAIL", name, ok ? "" : "– found: \(found)")
 	}
 
-	private func picture(_ name: String, of window: NSWindow? = nil) {
+	func picture(_ name: String, of window: NSWindow? = nil) {
 		guard let content = (window ?? self.window).contentView, let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) else { return }
 		content.drawPicture(in: content.bounds, to: rep)
 		try? rep.pngOnWindowBackground?.write(to: URL(fileURLWithPath: pictures.replacingOccurrences(of: ".png", with: "-\(name).png")))
@@ -777,7 +780,7 @@ final class ClickCheck: NSObject {
 	// MARK: Hands
 
 	/// The window a person would have in front.
-	private var front: NSWindow? {
+	var front: NSWindow? {
 		func takes(_ window: NSWindow) -> Bool { window.isVisible && window.canBecomeKey && (window as? NSPanel)?.becomesKeyOnlyIfNeeded != true }
 		// The panel over a window is not among the ordered ones.
 		let shown = NSApp.orderedWindows.first(where: takes).map { window in window.childWindows?.last(where: takes) ?? window }
@@ -806,7 +809,7 @@ final class ClickCheck: NSObject {
 	}
 
 	/// Lets the app handle its events, at most `seconds`, until `done`.
-	private func until(_ seconds: Double, _ done: () -> Bool) -> Bool {
+	func until(_ seconds: Double, _ done: () -> Bool) -> Bool {
 		let end = Date().addingTimeInterval(seconds)
 		while !done() {
 			if Date() > end { return false }
@@ -824,17 +827,17 @@ final class ClickCheck: NSObject {
 		return true
 	}
 
-	private func wait(_ seconds: Double) { _ = until(seconds) { false } }
+	func wait(_ seconds: Double) { _ = until(seconds) { false } }
 
 	/// Closes what a step has left open, so the next one is not blocked.
-	private func dismiss() {
+	func dismiss() {
 		while let sheet = window.attachedSheet {
 			window.endSheet(sheet, returnCode: .cancel)
 			wait(0.5)
 		}
 	}
 
-	private func post(_ type: NSEvent.EventType, _ point: NSPoint, in window: NSWindow, _ modifiers: NSEvent.ModifierFlags = [], clicks: Int = 1) {
+	func post(_ type: NSEvent.EventType, _ point: NSPoint, in window: NSWindow, _ modifiers: NSEvent.ModifierFlags = [], clicks: Int = 1) {
 		let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: modifiers, timestamp: ProcessInfo.processInfo.systemUptime,
 		                               windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: clicks, pressure: 1)
 		guard let event else { return }
@@ -847,7 +850,7 @@ final class ClickCheck: NSObject {
 	}
 
 	/// The middle of what is seen of `view`, nil when something else would take the click.
-	private func target(_ view: NSView?) -> (NSWindow, NSPoint)? {
+	func target(_ view: NSView?) -> (NSWindow, NSPoint)? {
 		guard let view, let window = view.window, let frame = window.contentView?.superview else {
 			check("a click has where to go", false, "no view")
 			return nil
@@ -867,12 +870,12 @@ final class ClickCheck: NSObject {
 	}
 
 	/// Clicks the text of an editor at the start of `words`, `after` letters further.
-	private func click(_ editor: EditorView?, on words: String, after: Int = 0, _ modifiers: NSEvent.ModifierFlags = [], clicks: Int = 1) {
+	func click(_ editor: EditorView?, on words: String, after: Int = 0, _ modifiers: NSEvent.ModifierFlags = [], clicks: Int = 1) {
 		guard let editor, let point = place(of: words, after: after, in: editor), let window = editor.window else { return check("the text “\(words)” is there", false) }
 		press(at: point, in: window, modifiers, clicks: clicks)
 	}
 
-	private func place(of words: String, after: Int, in editor: EditorView) -> NSPoint? {
+	func place(of words: String, after: Int, in editor: EditorView) -> NSPoint? {
 		let text = editor.rope.string
 		guard let found = text.range(of: words) else { return nil }
 		let offset = text.utf8.distance(from: text.startIndex, to: found.lowerBound) + after
@@ -882,7 +885,7 @@ final class ClickCheck: NSObject {
 		return editor.convert(point, to: nil)
 	}
 
-	private func click(_ view: NSView?, _ modifiers: NSEvent.ModifierFlags = [], clicks: Int = 1) {
+	func click(_ view: NSView?, _ modifiers: NSEvent.ModifierFlags = [], clicks: Int = 1) {
 		guard let (window, point) = target(view) else { return }
 		// Texts and the buttons of alerts take the mouse by gestures, which the system feeds only with what comes from a real one.
 		if let text = view as? NSTextView { window.makeFirstResponder(text); return wait(0.2) }
@@ -890,7 +893,7 @@ final class ClickCheck: NSObject {
 		press(at: point, in: window, modifiers, clicks: clicks)
 	}
 
-	private func press(at point: NSPoint, in window: NSWindow, _ modifiers: NSEvent.ModifierFlags = [], clicks: Int = 1) {
+	func press(at point: NSPoint, in window: NSWindow, _ modifiers: NSEvent.ModifierFlags = [], clicks: Int = 1) {
 		// A finger stays down a moment. The button is let go from a timer, because some views wait for it in a loop of their own.
 		for count in 1...clicks {
 			post(.leftMouseDown, point, in: window, modifiers, clicks: count)
@@ -904,19 +907,19 @@ final class ClickCheck: NSObject {
 		wait(0.4)
 	}
 
-	private func press(_ view: NSView?, _ down: NSEvent.EventType, _ up: NSEvent.EventType) {
+	func press(_ view: NSView?, _ down: NSEvent.EventType, _ up: NSEvent.EventType) {
 		guard let (window, point) = target(view) else { return }
 		post(down, point, in: window)
 		post(up, point, in: window)
 		wait(0.5)
 	}
 
-	private func drag(_ view: NSView, to other: NSView, dx: CGFloat) {
+	func drag(_ view: NSView, to other: NSView, dx: CGFloat) {
 		guard let (window, from) = target(view), let (_, to) = target(other) else { return }
 		drag(from: from, to: NSPoint(x: to.x + dx, y: to.y), in: window)
 	}
 
-	private func drag(from: NSPoint, to: NSPoint, in window: NSWindow) {
+	func drag(from: NSPoint, to: NSPoint, in window: NSWindow) {
 		post(.leftMouseDown, from, in: window)
 		for step in 1...10 {
 			let part = CGFloat(step) / 10
@@ -927,7 +930,7 @@ final class ClickCheck: NSObject {
 	}
 
 	/// The keys of the user's layout: the letter Z is elsewhere on a Czech one than on an American.
-	private lazy var codes: [String: Int] = (0..<50).reduce(into: [:]) { codes, code in
+	lazy var codes: [String: Int] = (0..<50).reduce(into: [:]) { codes, code in
 		if let letter = Self.letters(code, []) { codes[letter] = codes[letter] ?? code }
 	}
 
@@ -940,18 +943,18 @@ final class ClickCheck: NSObject {
 	private static func letters(_ code: Int, _ modifiers: NSEvent.ModifierFlags) -> String? { event(code, modifiers)?.charactersIgnoringModifiers }
 
 	/// A shortcut with a letter.
-	private func key(_ letter: String, _ modifiers: NSEvent.ModifierFlags) {
+	func key(_ letter: String, _ modifiers: NSEvent.ModifierFlags) {
 		if let code = codes[letter] { key(code, modifiers) } else { check("the layout has “\(letter)”", false) }
 	}
 
-	private func key(_ code: Int, _ modifiers: NSEvent.ModifierFlags = []) {
+	func key(_ code: Int, _ modifiers: NSEvent.ModifierFlags = []) {
 		guard !modifiers.isEmpty else { return send(code, Self.letters(code, []) ?? "") }
 		// As the keyboard sends it, the system finds the shortcut by the key itself.
 		for isDown in [true, false] { Self.event(code, modifiers, isDown: isDown).map { NSApp.postEvent($0, atStart: false) } }
 		wait(0.4)
 	}
 
-	private func send(_ code: Int, _ characters: String, _ modifiers: NSEvent.ModifierFlags = []) {
+	func send(_ code: Int, _ characters: String, _ modifiers: NSEvent.ModifierFlags = []) {
 		let window = front ?? window
 		// A window that comes to the front gives its text to the keyboard, here nothing tells it that it did.
 		if let view = window.firstResponder as? NSView, NSTextInputContext.current !== view.inputContext { view.inputContext?.activate() }
@@ -965,13 +968,13 @@ final class ClickCheck: NSObject {
 	}
 
 	/// Types into what has the keys.
-	private func write(_ text: String, replacing: Bool = false) {
+	func write(_ text: String, replacing: Bool = false) {
 		if replacing { key("a", .command) }
 		for letter in text { send(letter == " " ? kVK_Space : kVK_ANSI_A, String(letter)) }
 	}
 
 	/// The number of the line with `words`, or the mark of its test.
-	private func gutter(at words: String, in editor: EditorView?, arrow: Bool = false) -> (NSWindow, NSPoint)? {
+	func gutter(at words: String, in editor: EditorView?, arrow: Bool = false) -> (NSWindow, NSPoint)? {
 		guard let editor, let gutter = editor.gutter, let window = editor.window, let place = place(of: words, after: 0, in: editor) else {
 			check("the line of “\(words)” is there", false)
 			return nil
@@ -983,16 +986,16 @@ final class ClickCheck: NSObject {
 		return (window, point)
 	}
 
-	private func click(gutterOf words: String, in editor: EditorView?) {
+	func click(gutterOf words: String, in editor: EditorView?) {
 		if let (window, point) = gutter(at: words, in: editor) { press(at: point, in: window) }
 	}
 
-	private func choose(_ title: String, onGutterOf words: String, in editor: EditorView?, arrow: Bool = false) {
+	func choose(_ title: String, onGutterOf words: String, in editor: EditorView?, arrow: Bool = false) {
 		if let (window, point) = gutter(at: words, in: editor, arrow: arrow) { choose(title, at: point, in: window, with: arrow ? .leftMouseDown : .rightMouseDown) }
 	}
 
 	/// Chooses a command of the menu bar, which the app has only in front.
-	private func command(_ title: String) {
+	func command(_ title: String) {
 		func find(_ menu: NSMenu) -> (NSMenu, Int)? {
 			menu.items.firstIndex { $0.title == title && $0.submenu == nil }.map { (menu, $0) } ?? menu.items.lazy.compactMap { $0.submenu.flatMap(find) }.first
 		}
@@ -1004,7 +1007,7 @@ final class ClickCheck: NSObject {
 	}
 
 	/// The system closes a menu and a popover when another app opens a menu, and the scenes run at the same time: one of them at once.
-	private func alone(_ steps: () -> Void) {
+	func alone(_ steps: () -> Void) {
 		guard turn < 0 else { return steps() }
 		turn = Darwin.open(URL(fileURLWithPath: pictures).deletingLastPathComponent().appendingPathComponent("../menu.lock").path, O_CREAT | O_RDWR, 0o600)
 		flock(turn, LOCK_EX)
@@ -1014,7 +1017,7 @@ final class ClickCheck: NSObject {
 	}
 
 	/// Chooses the condition or the message of the breakpoint and writes it to the popover.
-	private func set(_ title: String, to text: String, onGutterOf words: String, in editor: EditorView?, replacing: Bool = false) {
+	func set(_ title: String, to text: String, onGutterOf words: String, in editor: EditorView?, replacing: Bool = false) {
 		alone {
 			choose(title, onGutterOf: words, in: editor)
 			picture("breakpoint", of: front)
@@ -1024,28 +1027,33 @@ final class ClickCheck: NSObject {
 	}
 
 	/// Opens the menu of `view` with the right button and chooses `title`.
-	private func choose(_ title: String, on view: NSView?, only opens: Bool = false) {
+	func choose(_ title: String, on view: NSView?, only opens: Bool = false) {
 		guard let (window, point) = target(view) else { return }
 		choose(title, at: point, in: window, with: .rightMouseDown, only: opens)
 	}
 
-	private func choose(_ title: String, at point: NSPoint, in window: NSWindow, with press: NSEvent.EventType = .leftMouseDown, only opens: Bool = false) {
+	func choose(_ title: String, at point: NSPoint, in window: NSWindow, with press: NSEvent.EventType = .leftMouseDown, only opens: Bool = false) {
 		alone { choose(title, at: point, in: window, press, only: opens) }
 	}
 
-	private func choose(_ title: String, at point: NSPoint, in window: NSWindow, _ press: NSEvent.EventType, only opens: Bool) {
+	func choose(_ title: String, at point: NSPoint, in window: NSWindow, _ press: NSEvent.EventType, only opens: Bool) {
 		func open() -> Bool {
 			opened = nil
 			chosen = nil
 			wanted = opens ? nil : title
 			post(press, point, in: window)
-			_ = until(3) { self.opened != nil }
+			// Without the release a menu of SwiftUI takes no other click.
+			if press == .leftMouseDown {
+				let up = Timer(timeInterval: 0.08, repeats: false) { _ in MainActor.assumeIsolated { self.post(.leftMouseUp, point, in: window) } }
+				RunLoop.main.add(up, forMode: .common)
+			}
+			_ = until(press == .leftMouseDown ? 1.5 : 3) { self.opened != nil }
 			return opened?.contains(title) == true && (opens || until(3) { self.chosen == title })
 		}
 		// Once more, a click of the user elsewhere closes it too, and the state of Git may come later.
 		if !open(), chosen == nil {
 			print("AGAIN", title, opened ?? ["no menu"])
-			wait(2)
+			wait(press == .leftMouseDown ? 0.3 : 2)
 			_ = open()
 		}
 		check("the menu has “\(title)”", opened?.contains(title) == true, opened ?? ["no menu"])
@@ -1077,7 +1085,7 @@ final class ClickCheck: NSObject {
 		perform(#selector(walk(_:)), with: menu, afterDelay: 0.04, inModes: [.common, .eventTracking])
 	}
 
-	private func press(_ code: Int, _ scalar: Int) {
+	func press(_ code: Int, _ scalar: Int) {
 		guard let letter = UnicodeScalar(scalar).map(String.init) else { return }
 		let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: scalar > 0xF000 ? [.function, .numericPad] : [], timestamp: ProcessInfo.processInfo.systemUptime,
 		                             windowNumber: 0, context: nil, characters: letter, charactersIgnoringModifiers: letter, isARepeat: false, keyCode: UInt16(code))
