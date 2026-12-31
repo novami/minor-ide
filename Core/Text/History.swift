@@ -30,6 +30,7 @@ nonisolated public struct Transaction: Sendable {
 nonisolated public struct EditHistory: Sendable {
 	public struct Step: Sendable {
 		public fileprivate(set) var transactions: [Transaction]
+		fileprivate var state: Int
 		public var selectionsBefore: SelectionSet { transactions[0].selectionsBefore }
 		public var selectionsAfter: SelectionSet { transactions[transactions.count - 1].selectionsAfter }
 	}
@@ -38,6 +39,16 @@ nonisolated public struct EditHistory: Sendable {
 	public private(set) var undoStack: [Step] = []
 	public private(set) var redoStack: [Step] = []
 	private var sealed = false
+	/// The state below the first step, and the last number given to a state.
+	private var bottom = 0, lastState = 0
+
+	/// Names the text as the steps left it: the same number again after undo and redo is the same text.
+	public var state: Int { undoStack.last?.state ?? bottom }
+
+	private mutating func nextState() -> Int {
+		lastState += 1
+		return lastState
+	}
 
 	public init() {}
 
@@ -47,12 +58,15 @@ nonisolated public struct EditHistory: Sendable {
 	/// `joiningLast`: the edit belongs to the previous step whatever its kind (a completion's late import).
 	public mutating func record(_ t: Transaction, joiningLast: Bool = false) {
 		redoStack.removeAll()
+		let state = nextState()
 		if joiningLast, !undoStack.isEmpty {
 			undoStack[undoStack.count - 1].transactions.append(t)
+			undoStack[undoStack.count - 1].state = state
 		} else if !sealed, let last = undoStack.last?.transactions.last, Self.coalesces(last, t, pause: pause) {
 			undoStack[undoStack.count - 1].transactions.append(t)
+			undoStack[undoStack.count - 1].state = state
 		} else {
-			undoStack.append(Step(transactions: [t]))
+			undoStack.append(Step(transactions: [t], state: state))
 		}
 		sealed = false
 	}
@@ -63,6 +77,7 @@ nonisolated public struct EditHistory: Sendable {
 	public mutating func removeAll() {
 		undoStack.removeAll()
 		redoStack.removeAll()
+		bottom = nextState()
 	}
 
 	/// Pops the last step. Apply its transactions' inverses back to front.

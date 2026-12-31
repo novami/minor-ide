@@ -152,9 +152,11 @@ final class SchemaComparisonWindow: ListDetailWindow {
 				}
 				let tables = try await project.databases.session(for: target).structures()
 				let dialect = target.dialect
-				let found = await Task.detached(priority: .userInitiated) { SchemaComparison.differences(migrations, tables, dialect: dialect) }.value
+				let (found, skipped) = await Task.detached(priority: .userInitiated) {
+					(SchemaComparison.differences(migrations, tables, dialect: dialect), SchemaComparison.skipped(migrations, tables))
+				}.value
 				guard comparison == comparisons else { return }
-				show(found, folder: migrations.folder)
+				show(found, skipped: skipped, folder: migrations.folder)
 			} catch is CancellationError {
 				if comparison == comparisons { say("", isError: true) }
 			} catch {
@@ -175,9 +177,14 @@ final class SchemaComparisonWindow: ListDetailWindow {
 		split.isHidden = true
 	}
 
-	private func show(_ found: [SchemaDifference], folder: String) {
+	private func show(_ found: [SchemaDifference], skipped: [SchemaTable], folder: String) {
 		window.subtitle = folder
-		if found.isEmpty { return say(Strings.migrations.same) }
+		let note = skipped.isEmpty ? nil : Strings.migrations.skipped(count: skipped.count)
+		let names = skipped.isEmpty ? nil : skipped.prefix(20).map(\.displayName).joined(separator: ", ") + (skipped.count > 20 ? "…" : "")
+		if found.isEmpty {
+			say([Strings.migrations.same, note, names].compactMap(\.self).joined(separator: "\n"))
+			return
+		}
 		let selected = selected
 		rows = SchemaDifference.Kind.allCases.flatMap { kind -> [Row] in
 			let of = found.filter { $0.kind == kind }
@@ -185,8 +192,9 @@ final class SchemaComparisonWindow: ListDetailWindow {
 		}
 		emptyLabel.isHidden = true
 		split.isHidden = false
-		summary.stringValue = Strings.migrations.differences(count: found.count { $0.kind != .unsure }) + ". " + Strings.migrations.onlyRead
-		summary.toolTip = summary.stringValue
+		let count = Strings.migrations.differences(count: found.count { $0.kind != .unsure }) + "."
+		summary.stringValue = [count, note, Strings.migrations.onlyRead].compactMap(\.self).joined(separator: " ")
+		summary.toolTip = [summary.stringValue, names].compactMap(\.self).joined(separator: "\n")
 		table.reloadData()
 		let same = rows.firstIndex { if case .difference(let one) = $0 { one.table == selected?.table && one.columns == selected?.columns && one.isOfIndex == selected?.isOfIndex } else { false } }
 		table.selectRowIndexes([same ?? 1], byExtendingSelection: false)

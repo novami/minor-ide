@@ -42,6 +42,8 @@ public final class FileDocument {
 		didSet { if oldValue && !isEdited { removeBackup() } } // saved, reloaded or discarded
 	}
 	public private(set) var diskNotice: DiskNotice?
+	/// The text of the file on disk in the undo history, nil when not only the text differs from it.
+	private var savedState: Int?
 	private var originalLines: Set<Substring> = []
 	/// Modification date and size of the file as last loaded or saved.
 	private var diskStamp: FileStamp?
@@ -56,6 +58,12 @@ public final class FileDocument {
 			markEdited()
 			scheduleBackup()
 			NotificationCenter.default.post(name: Self.textDidChange, object: self)
+		}
+		self.text.onHistoryMove = { [weak self] in
+			// Taken back to what is saved, there is nothing to save.
+			guard let self, isEdited, diskNotice == nil, savedState == self.text.history.state else { return }
+			isEdited = false
+			post()
 		}
 	}
 
@@ -98,6 +106,7 @@ public final class FileDocument {
 		doc.detected = loaded.detected
 		doc.originalLines = loaded.originalLines
 		doc.diskStamp = FileStamp(url)
+		doc.savedState = doc.text.history.state
 		doc.mixedLineEndings = loaded.detected.mixedLineEndings
 		doc.register()
 		return doc
@@ -193,6 +202,7 @@ public final class FileDocument {
 		guard !text.isReadOnly, format.lineEnding != eol || mixedLineEndings else { return }
 		mixedLineEndings = false
 		isEdited = true
+		savedState = nil
 		formatChosenByUser = true
 		format.lineEnding = eol
 	}
@@ -201,6 +211,7 @@ public final class FileDocument {
 	public func setCharset(_ charset: Charset) {
 		guard !text.isReadOnly, format.charset != charset else { return }
 		isEdited = true
+		savedState = nil
 		formatChosenByUser = true
 		format.charset = charset
 	}
@@ -226,6 +237,7 @@ public final class FileDocument {
 			guard diskStamp != nil else { return }
 			diskStamp = nil
 			isEdited = true // saving recreates the file
+			savedState = nil
 			diskNotice = .deleted
 			post()
 			return
@@ -241,12 +253,14 @@ public final class FileDocument {
 
 	/// Keeps the editor's text over the changed file (until it changes again).
 	public func keepMine() {
+		savedState = nil
 		if let url { diskStamp = FileStamp(url) }
 		diskNotice = nil
 		post()
 	}
 
 	public func dismissDiskNotice() {
+		savedState = nil
 		diskNotice = nil
 		post()
 	}
@@ -271,6 +285,7 @@ public final class FileDocument {
 		diskNotice = nil
 		isEdited = false
 		text.history.seal()
+		savedState = text.history.state
 		post()
 	}
 
@@ -400,6 +415,7 @@ public final class FileDocument {
 		diskStamp = FileStamp(url)
 		diskNotice = nil
 		text.history.seal()
+		savedState = text.history.state
 		post()
 		NotificationCenter.default.post(name: Self.didSave, object: self)
 	}

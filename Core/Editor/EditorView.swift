@@ -1022,6 +1022,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		snippetSession = nil
 		guard let step = document.history.undo() else { return }
 		for t in step.transactions.reversed() { apply(t.inverse) { _ in t.selectionsBefore } }
+		document.onHistoryMove?()
 	}
 
 	@objc public func redo(_ sender: Any?) {
@@ -1030,6 +1031,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		snippetSession = nil
 		guard let step = document.history.redo() else { return }
 		for t in step.transactions { apply(t.changes) { _ in t.selectionsAfter } }
+		document.onHistoryMove?()
 	}
 
 	public var isReadOnly: Bool { document.isReadOnly }

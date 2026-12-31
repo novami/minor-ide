@@ -67,6 +67,15 @@ nonisolated enum SchemaComparison {
 		return SchemaDifference.Kind.allCases.flatMap { kind in found.filter { $0.kind == kind } }
 	}
 
+	/// Tables on both sides whose foreign keys or indexes `differences` leaves out, because the migrations change them in a way that
+	/// was not understood.
+	static func skipped(_ migrations: MigrationSchema, _ database: [TableStructure]) -> [SchemaTable] {
+		let real = Set(database.map { $0.table.displayName.lowercased() })
+		return migrations.structures.map(\.table).filter { table in
+			real.contains(table.displayName.lowercased()) && migrations.isCertain(table) && !(migrations.hasCertainKeys(table) && migrations.hasCertainIndexes(table))
+		}
+	}
+
 	private static func columns(_ mine: TableStructure, _ theirs: TableStructure, _ dialect: SQLStatements.Dialect) -> [SchemaDifference] {
 		let real = Dictionary(theirs.columns.map { ($0.name.lowercased(), $0) }, uniquingKeysWith: { first, _ in first })
 		let known = Set(mine.columns.map { $0.name.lowercased() })
