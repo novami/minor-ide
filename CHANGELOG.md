@@ -5,6 +5,8 @@ All notable changes are listed here.
 ## Unreleased
 
 - Fixed: The Xdebug section hid the result of Verify Connection and most of its checks in a low panel. The panel now grows for them and shows the result.
+- Fixed: Messages of the debugger and of breakpoints that only log were glued to the output of a program that did not end its last line, as most PHP scripts do not. They now start on a line of their own.
+- When Xdebug is missing, its check says what to do when the installed PHP is too new for Xdebug.
 
 ## 0.26.0 - 2026-12-31
 

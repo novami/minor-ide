@@ -226,7 +226,7 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 		Task {
 			await check(lock.withLock { desired.values.flatMap { $0 } }, session)
 			let answer = try? await request("Page.navigate", ["url": .string(address)], session)
-			if let problem = answer?["errorText"]?.stringValue { onEvent(.output(Strings.debug.pageFailed(address: address, message: problem) + "\n")) }
+			if let problem = answer?["errorText"]?.stringValue { onEvent(.note(Strings.debug.pageFailed(address: address, message: problem))) }
 		}
 	}
 
@@ -421,7 +421,7 @@ nonisolated public final class ScriptSession: DebugValueBackend, @unchecked Send
 
 	private func complain(_ file: URL, _ line: Int, _ message: String) {
 		let isNew = lock.withLock { complaints.insert("\(file.path):\(line):\(message)").inserted }
-		if isNew { onEvent(.output(Strings.debug.breakpointRejected(file: file.lastPathComponent, line: line, message: message) + "\n")) }
+		if isNew { onEvent(.note(Strings.debug.breakpointRejected(file: file.lastPathComponent, line: line, message: message))) }
 	}
 
 	/// The expression that decides, empty without one.

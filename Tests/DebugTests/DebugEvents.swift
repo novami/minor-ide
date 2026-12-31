@@ -7,7 +7,7 @@ final class DebugEvents: @unchecked Sendable {
 	private var list: [DebugEvent] = []
 	private var stops = 0
 	func add(_ event: DebugEvent) { lock.withLock { list.append(event) } }
-	var output: String { lock.withLock { list }.map { if case .output(let text) = $0 { text } else { "" } }.joined() }
+	var output: String { lock.withLock { list }.map(\.written).joined() }
 	/// The next stop: its thread and reason.
 	func stop() async -> (thread: Int, reason: String, message: String?)? {
 		for _ in 0..<1500 {
@@ -28,5 +28,16 @@ final class DebugEvents: @unchecked Sendable {
 			try? await Task.sleep(for: .milliseconds(10))
 		}
 		return false
+	}
+}
+
+extension DebugEvent {
+	/// What the event adds to the output.
+	var written: String {
+		switch self {
+		case .output(let text): text
+		case .note(let text): text + "\n"
+		default: ""
+		}
 	}
 }

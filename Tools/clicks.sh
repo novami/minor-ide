@@ -62,7 +62,7 @@ for scene in $scenes; do
 		;;
 	php)
 		p=$dir/$scene/project
-		printf '<?php\nfinal class Hero\n{\n\tpublic string $name = "Adam";\n\tpublic int $level = 3;\n}\n\nfunction add(int $a, int $b): int\n{\n\t$sum = $a + $b;\n\treturn $sum;\n}\n\n$hero = new Hero();\n$total = 0;\nfor ($i = 1; $i <= 6; $i++) {\n\t$total = add($total, $i);\n\techo "total $total\\n";\n}\ntry {\n\tthrow new LogicException("caught");\n} catch (LogicException) {\n\techo "handled\\n";\n}\necho "end\\n";\n' > "$p/main.php"
+		printf '<?php\nfinal class Hero\n{\n\tpublic string $name = "Adam";\n\tpublic int $level = 3;\n}\n\nfunction add(int $a, int $b): int\n{\n\t$sum = $a + $b;\n\treturn $sum;\n}\n\n$hero = new Hero();\n$total = 0;\nfor ($i = 1; $i <= 6; $i++) {\n\t$total = add($total, $i);\n\techo "total $total ";\n}\ntry {\n\tthrow new LogicException("caught");\n} catch (LogicException) {\n\techo "handled\\n";\n}\necho "end\\n";\n' > "$p/main.php"
 		printf '<?php\nthrow new LogicException("wrong");\n' > "$p/bad.php"
 		# The app asks the login shell for the PATH: this PHP comes first there, and php.ini stays as it is.
 		mkdir -p "$dir/$scene/bin"

@@ -111,13 +111,13 @@ nonisolated public final class XdebugSession: DebugValueBackend, @unchecked Send
 
 	private func processEnded(_ code: Int) {
 		let silent = lock.withLock { !everConnected && !closed }
-		if silent { onEvent(.output(Strings.debug.xdebugSilent + "\n")) }
+		if silent { onEvent(.note(Strings.debug.xdebugSilent)) }
 		finishLaunched(code)
 	}
 
 	private func hintIfSilent() {
 		let silent = lock.withLock { !everConnected && !closed && process?.isRunning == true }
-		if silent { onEvent(.output(Strings.debug.xdebugSilent + "\n")) }
+		if silent { onEvent(.note(Strings.debug.xdebugSilent)) }
 	}
 
 	/// A launched program is the end of the session. A listening session waits for the next script.
@@ -194,7 +194,7 @@ nonisolated public final class XdebugSession: DebugValueBackend, @unchecked Send
 				try await configure(connection)
 			} catch {
 				guard lock.withLock({ self.connection === connection }) else { return }
-				onEvent(.output("Xdebug: \(describe(error))\n"))
+				onEvent(.note("Xdebug: \(describe(error))"))
 			}
 		}
 	}
@@ -207,10 +207,10 @@ nonisolated public final class XdebugSession: DebugValueBackend, @unchecked Send
 		let (all, exceptions) = lock.withLock { (desired, stopsOnExceptions) }
 		for (file, list) in all {
 			let rejected = try await apply(list, to: file, on: connection)
-			for item in rejected { onEvent(.output(Strings.debug.breakpointRejected(file: file.lastPathComponent, line: item.line, message: item.message) + "\n")) }
+			for item in rejected { onEvent(.note(Strings.debug.breakpointRejected(file: file.lastPathComponent, line: item.line, message: item.message))) }
 		}
 		if exceptions, let message = try await applyExceptions(true, on: connection) {
-			onEvent(.output(Strings.debug.exceptionsRejected(message: message) + "\n"))
+			onEvent(.note(Strings.debug.exceptionsRejected(message: message)))
 		}
 		try await execute("run", on: connection)
 	}
@@ -254,7 +254,7 @@ nonisolated public final class XdebugSession: DebugValueBackend, @unchecked Send
 		// A breakpoint that only logs lets the program go on. While stepping it stops like any other.
 		while command == "run", response["status"] == "break", let (breakpoint, place) = logged(response) {
 			let text = try await message(breakpoint.log, on: connection)
-			onEvent(.output(place + "  " + text + "\n"))
+			onEvent(.note(place + "  " + text))
 			guard lock.withLock({ self.connection === connection }) else { return }
 			response = try await connection.send(command, [])
 		}
@@ -323,7 +323,7 @@ nonisolated public final class XdebugSession: DebugValueBackend, @unchecked Send
 		Task { [self] in
 			do { try await execute(name, on: connection) } catch {
 				guard lock.withLock({ self.connection === connection }) else { return }
-				onEvent(.output("Xdebug: \(describe(error))\n"))
+				onEvent(.note("Xdebug: \(describe(error))"))
 			}
 		}
 	}

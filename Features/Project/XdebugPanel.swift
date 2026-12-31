@@ -19,6 +19,8 @@ final class XdebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 	private var generation = 0
 	private(set) var isChecking = false
 	private var target: XdebugDoctor.Target?
+	/// The checks start under the status, or in its place when there is none.
+	private var underStatus: NSLayoutConstraint?, inPlaceOfStatus: NSLayoutConstraint?
 
 	init(project: Project) {
 		self.project = project
@@ -74,6 +76,8 @@ final class XdebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 		table.reloadData()
 		status.stringValue = message
 		status.isHidden = status.stringValue.isEmpty
+		(status.isHidden ? underStatus : inPlaceOfStatus)?.isActive = false
+		(status.isHidden ? inPlaceOfStatus : underStatus)?.isActive = true
 		settings.string = XdebugDoctor.settings(for: target, port: port)
 		[checkButton, verifyButton].forEach { $0.isEnabled = true }
 	}
@@ -138,12 +142,14 @@ final class XdebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 		// As in the Git section: a low panel grows, with room for the four checks.
 		let room = scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 160)
 		room.priority = .defaultHigh
+		underStatus = scroll.topAnchor.constraint(equalTo: status.bottomAnchor, constant: 4)
+		underStatus?.isActive = true
+		inPlaceOfStatus = scroll.topAnchor.constraint(equalTo: view.topAnchor, constant: 4)
 		NSLayoutConstraint.activate([
 			room,
 			status.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
 			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
 			status.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8),
-			scroll.topAnchor.constraint(equalTo: status.bottomAnchor, constant: 4),
 			scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
 			scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 			scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 60),

@@ -1768,7 +1768,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "Version {version} was not installed, the previous one still runs.",
-			"notes": "The Xdebug section shows the result of Verify Connection at once, also in a low panel.\nThe panel grows by itself for the checks of Xdebug.",
+			"notes": "The Xdebug section shows the result of Verify Connection at once, also in a low panel.\nThe panel grows by itself for the checks of Xdebug.\nWhen Xdebug is missing, the check also helps with a PHP that is still too new for it.\nMessages of the debugger always start on a new line, also when the program did not end its own.",
 			"offer": "MinorIDE {version} is ready",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"ready": "Version {version} is ready. It will be installed when you quit the app.",
@@ -1843,7 +1843,7 @@ nonisolated extension L10n {
 			"connectionOk": "PHP reached MinorIDE at {host}:{port}.",
 			"connectionTitle": "Connection from PHP",
 			"copySettings": "Copy Settings",
-			"extensionMissing": "The Xdebug extension is not loaded. Install it with pecl install xdebug, then add zend_extension=xdebug to {ini}.",
+			"extensionMissing": "The Xdebug extension is not loaded. Install it with pecl install xdebug, then add zend_extension=xdebug to {ini}. If the installation refuses PHP {version}, Xdebug does not support it yet. Then use an older PHP: the first one in the PATH, or a Compose service in File › Toolchains.",
 			"extensionOk": "Xdebug {version} is loaded",
 			"extensionOld": "Xdebug {version} is too old, MinorIDE needs Xdebug 3. Update it with pecl install xdebug.",
 			"inService": "in the service {service}",
@@ -3696,7 +3696,7 @@ nonisolated public enum Strings {
 		public static func connectionOk(host: some CustomStringConvertible, port: some CustomStringConvertible) -> String { L10n.string("xdebug.connectionOk", ["host": .text(String(describing: host)), "port": .text(String(describing: port))]) }
 		public static var connectionTitle: String { L10n.string("xdebug.connectionTitle") }
 		public static var copySettings: String { L10n.string("xdebug.copySettings") }
-		public static func extensionMissing(ini: some CustomStringConvertible) -> String { L10n.string("xdebug.extensionMissing", ["ini": .text(String(describing: ini))]) }
+		public static func extensionMissing(ini: some CustomStringConvertible, version: some CustomStringConvertible) -> String { L10n.string("xdebug.extensionMissing", ["ini": .text(String(describing: ini)), "version": .text(String(describing: version))]) }
 		public static func extensionOk(version: some CustomStringConvertible) -> String { L10n.string("xdebug.extensionOk", ["version": .text(String(describing: version))]) }
 		public static func extensionOld(version: some CustomStringConvertible) -> String { L10n.string("xdebug.extensionOld", ["version": .text(String(describing: version))]) }
 		public static func inService(service: some CustomStringConvertible) -> String { L10n.string("xdebug.inService", ["service": .text(String(describing: service))]) }

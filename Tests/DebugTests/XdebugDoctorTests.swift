@@ -11,6 +11,11 @@ final class XdebugDoctorTests: XCTestCase {
 		XCTAssertEqual(levels(.init(version: "7.4.0", loaded: true, xdebug: "2.9.8", mode: nil, ini: nil)), [.ok, .failure, .ok])
 	}
 
+	func testMissingExtensionNamesThePHPItMayBeTooNewFor() {
+		let checks = XdebugDoctor.checks(facts: .init(version: "8.6.1", loaded: false, xdebug: nil, mode: nil, ini: "/x/php.ini"), location: "x", port: 9003, listeningHere: true)
+		XCTAssertTrue(checks[1].detail.contains("/x/php.ini") && checks[1].detail.contains("PHP 8.6.1"), checks[1].detail)
+	}
+
 	func testModeMustIncludeDebugButOnlyWarns() {
 		XCTAssertEqual(levels(.init(version: "8.4.1", loaded: true, xdebug: "3.4.1", mode: "develop,debug", ini: nil)), [.ok, .ok, .ok, .ok])
 		XCTAssertEqual(levels(.init(version: "8.4.1", loaded: true, xdebug: "3.4.1", mode: "develop", ini: nil)), [.ok, .ok, .warning, .ok])

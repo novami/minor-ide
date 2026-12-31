@@ -596,7 +596,7 @@ final class ClickCheck: NSObject {
 		set(Strings.debug.condition, to: "$i > 4", onGutterOf: "$total = add", in: editor(), replacing: true)
 		key("r", [.command, .option])
 		check("the program ends by itself", ended(), panel.state())
-		check("the message is written instead of a stop", until(3) { panel.console().contains("round 5") && panel.console().contains("round 6") }, panel.console())
+		check("the message is written instead of a stop", until(3) { panel.console().contains("\nmain.php:17  round 5\n") && panel.console().contains("round 6") }, panel.console())
 		check("with what the program wrote, from the changed value on", panel.console().contains("total 42") && panel.console().contains("end"), panel.console())
 		check("and leaves no mark", FileDocument.document(for: url)?.text.executionLine == nil)
 

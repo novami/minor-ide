@@ -83,7 +83,7 @@ final class XdebugRealTests: XCTestCase {
 		XCTAssertEqual(after.first?.line, 4)
 		try await session.step(.resume, thread: 1)
 		_ = await events.wait("the end", { if case .ended = $0 { true } else { false } })
-		let output = events.all.compactMap { event -> String? in if case .output(let text) = event { text } else { nil } }.joined()
+		let output = events.all.map(\.written).joined()
 		XCTAssertTrue(output.contains("done 5"), output)
 		XCTAssertTrue(events.all.contains(.ended(exitCode: 0)), "\(events.all)")
 	}
@@ -148,7 +148,7 @@ final class XdebugRealTests: XCTestCase {
 		guard await events.wait("xdebug_break()", { if case .stopped = $0 { true } else { false } }, count: 2) else { return }
 		try await session.step(.resume, thread: 1)
 		_ = await events.wait("the end", { if case .ended = $0 { true } else { false } })
-		let output = events.all.compactMap { event -> String? in if case .output(let text) = event { text } else { nil } }.joined()
+		let output = events.all.map(\.written).joined()
 		XCTAssertTrue(output.contains("out=changed"), output)
 	}
 
@@ -167,7 +167,7 @@ final class XdebugRealTests: XCTestCase {
 		try await session.start(breakpoints: [file: [Breakpoint(line: 3, log: "sum {$a + $b}, {$missing}")]])
 		_ = await events.wait("the end", { if case .ended = $0 { true } else { false } })
 		XCTAssertEqual(events.count { if case .stopped = $0 { true } else { false } }, 0)
-		let output = events.all.compactMap { event -> String? in if case .output(let text) = event { text } else { nil } }.joined()
+		let output = events.all.map(\.written).joined()
 		XCTAssertTrue(output.contains(file.lastPathComponent + ":3  sum 5, "), output)
 	}
 
