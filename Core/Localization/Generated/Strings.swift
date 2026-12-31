@@ -1784,7 +1784,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "Version {version} was not installed, the previous one still runs.",
-			"notes": "The colors of code are now muted. Settings › Editor switches them to Vivid or Blue and Sand.\nThe Debug, Xdebug, Search and SQL sections use the width of the bottom panel better, which leaves more room for the content.\nThe Xdebug section shows the result of Verify Connection at once, also in a low panel.\nWhen Xdebug is missing, the check also helps with a PHP that is still too new for it.\nMessages of the debugger always start on a new line, also when the program did not end its own.\nLinks, forms and components in Latte lead to the right place also in a presenter with changes not saved yet and can be renamed there.",
+			"notes": "The colors of code are now muted. Settings › Editor switches them to Vivid or Blue and Sand.\nThe Debug, Xdebug, Search and SQL sections use the width of the bottom panel better, which leaves more room for the content.\nThe Xdebug section shows the result of Verify Connection at once, also in a low panel.\nTabs of the settings are in one frame and the selected one has the accent color.\nMessages of the debugger always start on a new line, also when the program did not end its own.\nLinks, forms and components in Latte lead to the right place also in a presenter with changes not saved yet and can be renamed there.",
 			"offer": "MinorIDE {version} is ready",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"ready": "Version {version} is ready. It will be installed when you quit the app.",

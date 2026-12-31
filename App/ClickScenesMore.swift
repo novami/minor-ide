@@ -81,7 +81,7 @@ extension ClickCheck {
 	}
 
 	private func editors(_ project: Project) {
-		click(control: Strings.settings.editor)
+		click(control: Strings.settings.editor, .radioButton)
 		let size = EditorView.editorFont.pointSize
 		choose("18", inRow: Strings.settings.size)
 		check("the size is in settings.json", file?.fontSize == 18, json)
@@ -112,7 +112,7 @@ extension ClickCheck {
 	private func formatting(_ project: Project) {
 		key(",", .command)
 		_ = until(2) { self.front !== self.window }
-		click(control: Strings.settings.formatting)
+		click(control: Strings.settings.formatting, .radioButton)
 		check("the title follows the tab", front?.title == Strings.settings.formatting, front?.title ?? "")
 		choose(Strings.settings.formatTheFile, inRow: Strings.settings.formatOnSave)
 		check("it holds for all languages", file?.format["*"]?["format_on_save"] == "true", json)
@@ -145,20 +145,20 @@ extension ClickCheck {
 	private func tools() {
 		key(",", .command)
 		_ = until(2) { self.front !== self.window }
-		click(control: Strings.settings.tools)
+		click(control: Strings.settings.tools, .radioButton)
 		check("the tools are found", until(10) { ToolsModel.shared.checks["git"]?.path != nil })
 		check("git is in the list", sees("git"))
 		click(control: Strings.common.checkAgain)
 		check("they can be checked again", until(10) { !ToolsModel.shared.checking })
 		picture("tools", of: front)
-		click(control: Strings.updates.title)
+		click(control: Strings.updates.title, .radioButton)
 		check("the updates have their tab", front?.title == Strings.updates.title && sees(Strings.updates.currentVersion), front?.title ?? "")
 		picture("updates", of: front)
 	}
 
 	private func brokenFile(_ project: Project) {
 		let good = json
-		click(control: Strings.settings.editor)
+		click(control: Strings.settings.editor, .radioButton)
 		click(control: Strings.settings.openSettingsJson)
 		check("settings.json opens in the editor", until(2) { self.shell.current?.tabTitle == "settings.json" || self.app.documents.contains { $0.tabTitle == "settings.json" } }, app.documents.map(\.tabTitle))
 		try? Data((good + "{").utf8).write(to: SettingsFile.userURL)

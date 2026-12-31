@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 import MinorUpdater
 import SwiftUI
 
@@ -20,7 +21,6 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
 	private func makeWindow() -> NSWindow {
 		let tabs = SettingsTabs()
-		tabs.tabStyle = .toolbar
 		func add(_ view: some View, _ title: String, _ symbol: String) {
 			let host = NSHostingController(rootView: view.onGeometryChange(for: CGFloat.self, of: \.size.height) { [weak tabs] in tabs?.fit($0, of: title) })
 			host.sizingOptions = .preferredContentSize // the window takes each tab's size
@@ -34,7 +34,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 		add(FormatSettingsView(store: store), Strings.settings.formatting, "text.alignleft")
 		add(ToolsSettingsView(model: ToolsModel.shared), Strings.settings.tools, "hammer")
 		add(UpdatesSettingsView(), Strings.updates.title, "arrow.triangle.2.circlepath")
-		tabs.title = tabs.tabViewItems.first?.label
+		tabs.updateTabs()
 		let window = NSWindow(contentViewController: tabs) // its title follows tabs.title
 		window.styleMask = [.titled, .closable]
 		window.toolbarStyle = .preference
@@ -68,13 +68,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 	}
 }
 
-/// The window title follows the selected tab (HIG), its height what the tab shows.
-final class SettingsTabs: NSTabViewController {
-	override func tabView(_ tabView: NSTabView, didSelect item: NSTabViewItem?) {
-		super.tabView(tabView, didSelect: item)
-		if let item { title = item.label }
-	}
-
+/// The height of the window follows what the tab shows.
+final class SettingsTabs: MinorTabs {
 	/// The system fits the window only when a tab is chosen, but its content may grow later, as with a warning.
 	func fit(_ height: CGFloat, of title: String) {
 		guard tabViewItems.indices.contains(selectedTabViewItemIndex), tabViewItems[selectedTabViewItemIndex].label == title,
