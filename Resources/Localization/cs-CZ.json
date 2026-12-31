@@ -1687,7 +1687,7 @@
 		"lastCheck": "Poslední kontrola",
 		"never": "Dosud nikdy",
 		"notStarted": "Verze {version} se nenainstalovala, dál běží předchozí.",
-		"notes": "Databáze › Migrace › Porovnat s databází ukáže, které tabulky, sloupce, výchozí hodnoty, indexy a cizí klíče v databázi proti SQL migracím projektu chybí, liší se nebo jsou navíc.\nDatabáze se jen čte.\nTabulky, které migrace mění způsobem, kterému MinorIDE nerozumí, vypíše zvlášť, ne jako chybu.\nText vrácený zpět na uloženou podobu se už nehlásí jako neuložený.\nSekce Git a SQL mají vždy místo na seznam změněných souborů a výsledek dotazu, i v nízkém panelu.\nPři ladění JavaScriptu se po změně hodnoty ukáže v proměnných hned ta nová.",
+		"notes": "Sekce Xdebug ukáže po kliknutí na Ověřit spojení hned výsledek, i v nízkém panelu.\nPanel se pro kontroly nastavení Xdebugu sám zvětší.",
 		"offer": "MinorIDE {version} je připravená",
 		"readOnlyLocation": "Složka aplikace je pro vás jen ke čtení, aktualizace se proto nainstaluje do ~/Applications. Heslo správce se vyžádá, jen když to selže.",
 		"ready": "Verze {version} je připravená. Nainstaluje se při ukončení aplikace.",
