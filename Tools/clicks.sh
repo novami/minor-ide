@@ -5,7 +5,7 @@
 # The projects and pictures stay in $CLICKS_DIR, a new temporary folder by default.
 set -e
 app=$1; shift
-scenes=${*:-tabs tree git conflict stash editor database}
+scenes=${*:-tabs tree git conflict stash editor database debug tests}
 dir=${CLICKS_DIR:-$(mktemp -d)}
 id=$(defaults read "$(cd "$app" && pwd)/Contents/Info" CFBundleIdentifier)
 case $id in test.*) defaults delete "$id" > /dev/null 2>&1 || true ;; *) echo "The app needs an identifier that starts with test., this one is $id"; exit 1 ;; esac
@@ -54,6 +54,16 @@ for scene in $scenes; do
 			CREATE TABLE orders (id INTEGER PRIMARY KEY, total TEXT NOT NULL);
 			INSERT INTO users (id, name, mail) VALUES (1, 'Adam', 'a@example.com'), (2, 'Dana', 'd@example.com');"
 		printf '{"databases": [{"id": "11111111-2222-3333-4444-555555555555", "kind": "sqlite", "name": "Shop", "file": "%s", "host": "", "database": "", "user": "", "production": false}]}' "$p/data.sqlite" > "$p/.minoride/local.json"
+		;;
+	debug)
+		printf 'function add(a, b) {\n\tconst sum = a + b;\n\treturn sum;\n}\nconst hero = { name: "Adam", level: 3 };\nlet total = 0;\nfor (let i = 1; i <= 6; i++) {\n\ttotal = add(total, i);\n\tconsole.log("total " + total + hero.name);\n}\nconsole.log("waiting");\nsetInterval(() => { total += 1; }, 20);\n' > "$dir/$scene/project/main.js"
+		printf 'throw new Error("wrong");\n' > "$dir/$scene/project/bad.js"
+		;;
+	tests)
+		p=$dir/$scene/project
+		printf 'module example.com/calc\n\ngo 1.21\n' > "$p/go.mod"
+		printf 'package calc\n\nfunc Add(a, b int) int {\n\treturn a + b\n}\n\nfunc Sub(a, b int) int {\n\tif a > 100 {\n\t\treturn 0\n\t}\n\treturn a + b // wrong\n}\n' > "$p/calc.go"
+		printf 'package calc\n\nimport "testing"\n\nfunc TestAdd(t *testing.T) {\n\tif Add(1, 2) != 3 {\n\t\tt.Fatal("add")\n\t}\n}\n\nfunc TestSub(t *testing.T) {\n\tif got := Sub(5, 2); got != 3 {\n\t\tt.Fatalf("got %%d", got)\n\t}\n}\n' > "$p/calc_test.go"
 		;;
 	esac
 	# None takes this long, one that hangs is stopped.

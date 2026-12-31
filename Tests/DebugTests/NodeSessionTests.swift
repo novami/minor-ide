@@ -62,6 +62,8 @@ final class NodeSessionTests: XCTestCase {
 		let variables = try await session.variables(frame: 0)
 		XCTAssertEqual(variables.first { $0.name == "b" }?.value, "2")
 		try await session.setValue("40", of: XCTUnwrap(variables.first { $0.name == "b" }?.target))
+		let changed = try await session.variables(frame: 0)
+		XCTAssertEqual(changed.first { $0.name == "b" }?.value, "40")
 		try await session.step(.resume, thread: 0)
 		_ = await events.stop()
 		let second = try await place(session), sum = try await session.evaluate("sum", frame: 0).value
@@ -141,6 +143,19 @@ final class NodeSessionTests: XCTestCase {
 		XCTAssertEqual(value, "[2, 7, 0]")
 		let nearer = try await session.evaluate("((plus) => plus)(9)", frame: 0)
 		XCTAssertEqual(nearer.value, "9")
+	}
+
+	func testListsOwnVariablesFirst() async throws {
+		let main = try write("main.cjs", "let own = 1\nconsole.log(own)\n")
+		let events = DebugEvents(), session = try start(main, [main: [Breakpoint(line: 2)]], events)
+		defer { session.stop() }
+		_ = await events.stop()
+		let found = try await session.variables(frame: 0)
+		XCTAssertEqual(Set(found.suffix(5).map(\.name)), ["exports", "require", "module", "__filename", "__dirname"])
+		try await session.setValue("5", of: XCTUnwrap(found.first { $0.name == "own" }?.target))
+		let changed = try await session.variables(frame: 0)
+		XCTAssertEqual(changed.first { $0.name == "own" }?.value, "5")
+		XCTAssertEqual(changed.map(\.name), found.map(\.name))
 	}
 
 	func testEvaluatesAnywayWhenAsked() async throws {
