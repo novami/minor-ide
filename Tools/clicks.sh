@@ -2,10 +2,11 @@
 # Usage: Tools/clicks.sh <Debug MinorIDE.app> [scene…]   uses the app with the mouse and keys and prints what failed
 # Build it with a bundle identifier of its own, so it does not touch the settings of the installed app:
 #   xcodebuild -scheme MinorIDE build CODE_SIGN_IDENTITY=- APP_BUNDLE_IDENTIFIER=test.clicks.ide
+# The scene php needs CLICKS_PHP, a PHP, and CLICKS_XDEBUG, the xdebug.so built for it, and is left out without them.
 # The projects and pictures stay in $CLICKS_DIR, a new temporary folder by default.
 set -e
 app=$1; shift
-scenes=${*:-tabs tree git conflict stash editor database debug tests}
+scenes=${*:-tabs tree git conflict stash editor database debug tests ${CLICKS_XDEBUG:+php}}
 dir=${CLICKS_DIR:-$(mktemp -d)}
 id=$(defaults read "$(cd "$app" && pwd)/Contents/Info" CFBundleIdentifier)
 case $id in test.*) defaults delete "$id" > /dev/null 2>&1 || true ;; *) echo "The app needs an identifier that starts with test., this one is $id"; exit 1 ;; esac
@@ -59,6 +60,16 @@ for scene in $scenes; do
 		printf 'function add(a, b) {\n\tconst sum = a + b;\n\treturn sum;\n}\nconst hero = { name: "Adam", level: 3 };\nlet total = 0;\nfor (let i = 1; i <= 6; i++) {\n\ttotal = add(total, i);\n\tconsole.log("total " + total + hero.name);\n}\nconsole.log("waiting");\nsetInterval(() => { total += 1; }, 20);\n' > "$dir/$scene/project/main.js"
 		printf 'throw new Error("wrong");\n' > "$dir/$scene/project/bad.js"
 		;;
+	php)
+		p=$dir/$scene/project
+		printf '<?php\nfinal class Hero\n{\n\tpublic string $name = "Adam";\n\tpublic int $level = 3;\n}\n\nfunction add(int $a, int $b): int\n{\n\t$sum = $a + $b;\n\treturn $sum;\n}\n\n$hero = new Hero();\n$total = 0;\nfor ($i = 1; $i <= 6; $i++) {\n\t$total = add($total, $i);\n\techo "total $total\\n";\n}\ntry {\n\tthrow new LogicException("caught");\n} catch (LogicException) {\n\techo "handled\\n";\n}\necho "end\\n";\n' > "$p/main.php"
+		printf '<?php\nthrow new LogicException("wrong");\n' > "$p/bad.php"
+		# The app asks the login shell for the PATH: this PHP comes first there, and php.ini stays as it is.
+		mkdir -p "$dir/$scene/bin"
+		printf '#!/bin/sh\nexec "%s" "-dzend_extension=%s" "$@"\n' "$CLICKS_PHP" "$CLICKS_XDEBUG" > "$dir/$scene/bin/php"
+		chmod +x "$dir/$scene/bin/php"
+		printf 'export PATH="%s:$PATH"\n' "$dir/$scene/bin" > "$dir/$scene/bin/.zshrc"
+		;;
 	tests)
 		p=$dir/$scene/project
 		printf 'module example.com/calc\n\ngo 1.21\n' > "$p/go.mod"
@@ -66,8 +77,10 @@ for scene in $scenes; do
 		printf 'package calc\n\nimport "testing"\n\nfunc TestAdd(t *testing.T) {\n\tif Add(1, 2) != 3 {\n\t\tt.Fatal("add")\n\t}\n}\n\nfunc TestSub(t *testing.T) {\n\tif got := Sub(5, 2); got != 3 {\n\t\tt.Fatalf("got %%d", got)\n\t}\n}\n' > "$p/calc_test.go"
 		;;
 	esac
+	shell=()
+	[ "$scene" = php ] && shell=(SHELL=/bin/zsh "ZDOTDIR=$dir/php/bin" "MINORIDE_CLICKS_PHP=$dir/php/bin/php")
 	# None takes this long, one that hangs is stopped.
-	MINORIDE_CLICKS=$scene CFFIXED_USER_HOME="$dir/$scene/home" perl -e 'alarm 100; exec @ARGV' "$app/Contents/MacOS/MinorIDE" \
+	env "${shell[@]}" MINORIDE_CLICKS=$scene CFFIXED_USER_HOME="$dir/$scene/home" perl -e 'alarm 100; exec @ARGV' "$app/Contents/MacOS/MinorIDE" \
 		--snapshot "$dir/$scene/$scene.png" "$dir/$scene/project" > "$dir/$scene/log.txt" 2>&1 &
 done
 wait

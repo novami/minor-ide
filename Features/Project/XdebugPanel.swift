@@ -61,6 +61,10 @@ final class XdebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 			guard current == generation else { return }
 			self.target = target
 			apply(found, message: "")
+			guard verify else { return }
+			// The answer to the button is the last one, which a low panel hides.
+			table.layoutSubtreeIfNeeded()
+			table.scrollRowToVisible(checks.count - 1)
 		}
 	}
 
@@ -131,7 +135,11 @@ final class XdebugPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(v)
 		}
+		// As in the Git section: a low panel grows, with room for the four checks.
+		let room = scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 160)
+		room.priority = .defaultHigh
 		NSLayoutConstraint.activate([
+			room,
 			status.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
 			status.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
 			status.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8),
