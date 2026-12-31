@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+## 0.26.0 - 2026-12-31
+
 - Database › Migrations › Compare with Database shows in a window how a database differs from the SQL migrations of the project: tables, columns with their types and default values, foreign keys and indexes that are missing, different or only in the database, with both definitions next to each other and a link to the migration. Other names of the same type, as `int(11)` and `integer`, or writings of the same default value, as `0` and `'0'`, are no difference, nor are other names of an index, and tables that the migrations change in a way MinorIDE does not understand are listed apart. When only the foreign keys or indexes of a table cannot be told, the window says so. The database is only read.
 - Fixed: A text taken back with Undo to what is saved no longer counts as unsaved, so closing its tab does not ask.
 - Fixed: The Git section had no room for the list of changed files in a low panel, and the SQL section none for the result. The panel now grows for them, and after the first start it is higher.
