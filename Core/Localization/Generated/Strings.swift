@@ -476,6 +476,7 @@ nonisolated extension L10n {
 			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back."
 		},
 		"debug": {
+			"adapterClosed": "The debugger closed the connection.",
 			"addWatch": "Watch an expression",
 			"arguments": "Arguments",
 			"argumentsDetail": "Separated by spaces, quotes keep spaces together. A line that looks like a password or token is not saved and lasts until you quit.",
@@ -1564,8 +1565,12 @@ nonisolated extension L10n {
 			"automatic": "Automatic",
 			"automaticFontInfo": "Automatic uses Menlo with a display without Retina, which keeps accents sharp, and the system monospaced font otherwise.",
 			"autosaveInfo": "Edited files are saved when you switch to another tab, window or app, except files that changed on disk meanwhile. Every save is kept in Local History.",
+			"codeColors": "Code colors",
 			"codingStandard": "Coding standard",
 			"codingStandardInfo": "Default follows the language’s standard, such as PSR-12 for PHP and gofmt for Go.",
+			"colorsBlueSand": "Blue and Sand",
+			"colorsMuted": "Muted",
+			"colorsVivid": "Vivid",
 			"default": "Default",
 			"dontFormat": "Don’t format",
 			"font": "Font",
@@ -1762,6 +1767,13 @@ nonisolated extension L10n {
 			"databaseQuery": "a SQL query",
 			"debugging": "debugging",
 			"downloading": "Downloading the update…",
+			"errorAdmin": "Could not install as administrator: {reason}",
+			"errorNoPassword": "The administrator password was not given.",
+			"errorNotWritable": "The app folder is not writable.",
+			"errorQuarantine": "The quarantine mark of the app could not be removed. Quit it, run in Terminal: xattr -dr com.apple.quarantine {path} and open it again.",
+			"errorRelease": "The release on the server cannot be used.",
+			"errorServer": "The update server responded with HTTP {status}.",
+			"errorUnverified": "The downloaded update did not pass verification, so it was not installed.",
 			"failedText": "Version {version} could not be installed. {reason}",
 			"failedTitle": "The update failed",
 			"installedText": "MinorIDE was updated from version {old} to {new}.",
@@ -1771,7 +1783,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "Version {version} was not installed, the previous one still runs.",
-			"notes": "The Debug, Xdebug, Search and SQL sections use the width of the bottom panel better, which leaves more room for the content.\nThe Xdebug section shows the result of Verify Connection at once, also in a low panel.\nWhen Xdebug is missing, the check also helps with a PHP that is still too new for it.\nMessages of the debugger always start on a new line, also when the program did not end its own.\nLinks, forms and components in Latte lead to the right place also in a presenter with changes not saved yet and can be renamed there.\nThe formatting settings explain when files are formatted on save.",
+			"notes": "The colors of code are now muted. Settings › General switches them to Vivid or Blue and Sand.\nThe Debug, Xdebug, Search and SQL sections use the width of the bottom panel better, which leaves more room for the content.\nThe Xdebug section shows the result of Verify Connection at once, also in a low panel.\nWhen Xdebug is missing, the check also helps with a PHP that is still too new for it.\nMessages of the debugger always start on a new line, also when the program did not end its own.\nLinks, forms and components in Latte lead to the right place also in a presenter with changes not saved yet and can be renamed there.",
 			"offer": "MinorIDE {version} is ready",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"ready": "Version {version} is ready. It will be installed when you quit the app.",
@@ -2363,6 +2375,7 @@ nonisolated public enum Strings {
 		public static var writeTransactionRefused: String { L10n.string("database.writeTransactionRefused") }
 	}
 	nonisolated public enum debug {
+		public static var adapterClosed: String { L10n.string("debug.adapterClosed") }
 		public static var addWatch: String { L10n.string("debug.addWatch") }
 		public static var arguments: String { L10n.string("debug.arguments") }
 		public static var argumentsDetail: String { L10n.string("debug.argumentsDetail") }
@@ -3422,8 +3435,12 @@ nonisolated public enum Strings {
 		public static var automatic: String { L10n.string("settings.automatic") }
 		public static var automaticFontInfo: String { L10n.string("settings.automaticFontInfo") }
 		public static var autosaveInfo: String { L10n.string("settings.autosaveInfo") }
+		public static var codeColors: String { L10n.string("settings.codeColors") }
 		public static var codingStandard: String { L10n.string("settings.codingStandard") }
 		public static var codingStandardInfo: String { L10n.string("settings.codingStandardInfo") }
+		public static var colorsBlueSand: String { L10n.string("settings.colorsBlueSand") }
+		public static var colorsMuted: String { L10n.string("settings.colorsMuted") }
+		public static var colorsVivid: String { L10n.string("settings.colorsVivid") }
 		public static var `default`: String { L10n.string("settings.default") }
 		public static var dontFormat: String { L10n.string("settings.dontFormat") }
 		public static var font: String { L10n.string("settings.font") }
@@ -3608,6 +3625,13 @@ nonisolated public enum Strings {
 		public static var databaseQuery: String { L10n.string("updates.databaseQuery") }
 		public static var debugging: String { L10n.string("updates.debugging") }
 		public static var downloading: String { L10n.string("updates.downloading") }
+		public static func errorAdmin(reason: some CustomStringConvertible) -> String { L10n.string("updates.errorAdmin", ["reason": .text(String(describing: reason))]) }
+		public static var errorNoPassword: String { L10n.string("updates.errorNoPassword") }
+		public static var errorNotWritable: String { L10n.string("updates.errorNotWritable") }
+		public static func errorQuarantine(path: some CustomStringConvertible) -> String { L10n.string("updates.errorQuarantine", ["path": .text(String(describing: path))]) }
+		public static var errorRelease: String { L10n.string("updates.errorRelease") }
+		public static func errorServer(status: some CustomStringConvertible) -> String { L10n.string("updates.errorServer", ["status": .text(String(describing: status))]) }
+		public static var errorUnverified: String { L10n.string("updates.errorUnverified") }
 		public static func failedText(version: some CustomStringConvertible, reason: some CustomStringConvertible) -> String { L10n.string("updates.failedText", ["version": .text(String(describing: version)), "reason": .text(String(describing: reason))]) }
 		public static var failedTitle: String { L10n.string("updates.failedTitle") }
 		public static func installedText(old: some CustomStringConvertible, new: some CustomStringConvertible) -> String { L10n.string("updates.installedText", ["old": .text(String(describing: old)), "new": .text(String(describing: new))]) }

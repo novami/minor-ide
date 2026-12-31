@@ -144,6 +144,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	var wrapObserver: (any NSObjectProtocol)?
 	var fontObserver: (any NSObjectProtocol)?
 	var contrastObserver: (any NSObjectProtocol)?
+	var colorsObserver: (any NSObjectProtocol)?
 	/// Header lines of folds, drawn with a placeholder after the text.
 	var foldedHeaders: Set<Int> = []
 
@@ -224,6 +225,7 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 		observeFontSetting()
 		observeBlameSetting()
 		observeContrastSetting()
+		observeColorsSetting()
 	}
 
 	@available(*, unavailable)
@@ -243,12 +245,17 @@ public final class EditorView: NSView, @preconcurrency NSTextInputClient {
 	public override var acceptsFirstResponder: Bool { true }
 	public override var isOpaque: Bool { true }
 
-	public override func viewDidChangeEffectiveAppearance() {
-		super.viewDidChangeEffectiveAppearance()
+	/// The theme, the appearance or the contrast changed.
+	func refreshColors() {
 		layoutCache.removeAll() // fallback CTLines carry their colour
 		updateTokenColors()
 		needsDisplay = true
 		gutter?.needsDisplay = true
+	}
+
+	public override func viewDidChangeEffectiveAppearance() {
+		super.viewDidChangeEffectiveAppearance()
+		refreshColors()
 		setNeedsCaretUpdate()
 	}
 

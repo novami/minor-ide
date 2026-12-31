@@ -115,6 +115,9 @@ final class PHPHoverTests: XCTestCase {
 	/// The signature has no opening tag, and lines of tags are coloured by their parts.
 	@MainActor
 	func testColorsOfADescription() throws {
+		let saved = EditorView.codeColors
+		defer { EditorView.codeColors = saved }
+		EditorView.codeColors = .blueSand // it colours every kind
 		let light = try XCTUnwrap(NSAppearance(named: .aqua))
 		let markup = Markup(blocks: [.plain("Lib"), .code("function make(int $id): self", language: "php"),
 		                             .plain("Makes one.\n@param array<int, string> $names The names."),

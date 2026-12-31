@@ -173,6 +173,7 @@ extension AppDelegate {
 			EditorView.wrapsLines = ProcessInfo.processInfo.environment["MINORIDE_WRAP"] != nil
 			let size = ProcessInfo.processInfo.environment["MINORIDE_FONT_SIZE"].flatMap(Double.init)
 			// Not the user's settings, and the same on every display.
+			EditorView.codeColors = ProcessInfo.processInfo.environment["MINORIDE_COLORS"].flatMap(CodeColors.init(rawValue:)) ?? .muted
 			EditorView.editorFont = EditorView.font(family: nil, size: size.map { CGFloat($0) }, nonRetina: false)
 			if let file = args.dropFirst(2).first {
 				open(URL(fileURLWithPath: file))

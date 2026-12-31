@@ -154,6 +154,9 @@ final class PHPSignatureHelpTests: XCTestCase {
 	/// The active parameter is bold in the colored signature, the documentation stands below.
 	@MainActor
 	func testLooksOfTheSignature() throws {
+		let saved = EditorView.codeColors
+		defer { EditorView.codeColors = saved }
+		EditorView.codeColors = .blueSand // it colours every kind
 		let help = SignatureHelp(signatures: [.init(label: "find(array $names, int $limit)", documentation: Markup(blocks: [.plain("Finds others.")]),
 		                                            parameters: [.init(range: 5..<17), .init(range: 19..<29)])], activeSignature: 0, activeParameter: 1)
 		let text = SignatureHelpController.text(help, language: "PHP", font: .monospacedSystemFont(ofSize: 12, weight: .regular),

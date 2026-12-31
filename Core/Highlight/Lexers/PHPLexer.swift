@@ -33,7 +33,8 @@ nonisolated public struct PHPLexer: Lexer {
 
 	public func lex(_ line: ArraySlice<UInt8>, state: inout LexState, tokens: inout [Token]) {
 		var s = LineScanner(line)
-		var after: UInt8 = 0 // 1: function name follows, 2: class name follows, 3: member after -> or ::
+		var after: UInt8 = 0 // 1: function name follows, 2: class name follows, 3: member after ->, 4: after ::,
+		// 5: the declaration of a constant, 6: maybe of an enum case
 		// A heredoc or nowdoc ends on a line starting (after indentation) with its delimiter.
 		if openString(at: state) == .raw {
 			var i = 0
@@ -342,16 +343,23 @@ nonisolated public struct PHPLexer: Lexer {
 			while next < s.count && Bytes.isSpace(s[next]) { next += 1 }
 			let call = next < s.count && s[next] == 0x28
 			var kind: TokenKind = .plain
-			if after == 3 {
-				kind = call ? .function : (isUpper(word) ? .constant : word.count == 5 && PHPLexer.classContext.contains(word) ? .keyword : .property)
+			if after == 3 || after == 4 {
+				// A static property has its `$`, so another name after `::` is a constant or an enum case.
+				let isClass = word.count == 5 && PHPLexer.classContext.contains(word)
+				kind = call ? .function : isUpper(word) ? .constant : isClass ? .keyword : after == 4 ? .constant : .property
 				after = 0
 			} else if after == 1 {
 				kind = .function
+				after = 0
+			} else if after >= 5, declaresConstant(s, next, isCase: after == 6) {
+				kind = .constant
 				after = 0
 			} else if PHPLexer.keywords.contains(word) || PHPLexer.classContext.contains(word) {
 				kind = .keyword
 				if word.count == 8 && word.first! | 0x20 == 0x66 { after = 1 } // function
 				else if PHPLexer.classContext.contains(word) { after = 2 }
+				else if word.elementsEqual("const".utf8) { after = 5 }
+				else if word.elementsEqual("case".utf8) { after = 6 }
 			} else if after == 2 {
 				kind = .type
 			} else if PHPLexer.constants.contains(word) {
@@ -370,8 +378,8 @@ nonisolated public struct PHPLexer: Lexer {
 		}
 		// Operators and punctuation.
 		if s.starts(with: "->") || s.starts(with: "::") {
+			after = b == 0x3A ? 4 : 3
 			s.pos += 2
-			after = 3
 			return
 		}
 		if s.starts(with: "?->") {
@@ -379,7 +387,7 @@ nonisolated public struct PHPLexer: Lexer {
 			after = 3
 			return
 		}
-		if b == 0x2C || b == 0x3B || b == 0x28 || b == 0x29 || b == 0x7B || b == 0x7D || b == 0x3D {
+		if b == 0x2C || b == 0x3B || b == 0x28 || b == 0x29 || b == 0x7B || b == 0x7D || b == 0x3D || b == 0x3A {
 			if after != 2 || b != 0x2C { after = 0 } // "implements A, B" keeps class context
 		}
 		s.pos += 1
@@ -389,6 +397,13 @@ nonisolated public struct PHPLexer: Lexer {
 	private func startsSQL(_ s: LineScanner) -> Bool {
 		let rest = s.slice(s.pos, s.count)
 		return SQLStringLexer.isStatement(rest)
+	}
+
+	/// Whether the name before `next` is the one `const` or `case` declares: `const int Max = 5`, `case Hearts;`.
+	private func declaresConstant(_ s: LineScanner, _ next: Int, isCase: Bool) -> Bool {
+		guard next < s.count else { return false }
+		if s[next] == 0x3B { return isCase }
+		return s[next] == 0x3D && (next + 1 >= s.count || s[next + 1] != 0x3D)
 	}
 
 	/// ALL_CAPS names (at least two characters) read as constants.

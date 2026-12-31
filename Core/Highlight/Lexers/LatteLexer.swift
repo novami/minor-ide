@@ -146,9 +146,12 @@ nonisolated public struct LatteLexer: Lexer {
 		}
 		s.pos += 1
 		if c == 0x2F || c == 0x3D || c == 0x21 { s.pos += 1 } // {/if} {=expr} {!expr}
-		if Bytes.isIdentStart(s.peek()) && s.peek() != 0x5F || s.peek() == 0x5F && !Bytes.isIdent(s.peek(1)) {
+		if c != 0x3D, c != 0x21, Bytes.isIdentStart(s.peek()) && s.peek() != 0x5F || s.peek() == 0x5F && !Bytes.isIdent(s.peek(1)) {
 			// Tag name ({if}, {foreach}, {_} translation).
-			while !s.atEnd && (Bytes.isIdent(s.peek()) || s.peek() == 0x3A) { s.pos += 1 }
+			let name = s.pos
+			while !s.atEnd && (Bytes.isIdent(s.peek()) || s.peek() == 0x3A && s.peek(1) != 0x3A) { s.pos += 1 }
+			// Latte prints an expression: {count($a)}, {State::Paid->value}, {App\State::Paid}.
+			if s[name] != 0x5F, s.peek() == 0x28 || s.peek() == 0x3A || s.peek() == 0x5C { s.pos = name }
 		}
 		tokens.append(Token(start, s.pos - start, .macro))
 		state.push(Mode.latte.rawValue)
@@ -264,7 +267,9 @@ nonisolated public struct LatteLexer: Lexer {
 			let name = s.pos
 			s.skipIdent()
 			if s.pos > name {
-				tokens.append(Token(name, s.pos - name, s.peek() == 0x28 ? .function : .property))
+				// As in PHP: a name after `::` is a constant or an enum case, a static property has its `$`.
+				let other: TokenKind = b != 0x3A ? .property : s.slice(name, s.pos).elementsEqual("class".utf8) ? .keyword : .constant
+				tokens.append(Token(name, s.pos - name, s.peek() == 0x28 ? .function : other))
 			}
 		} else if s.scanNumber() {
 			tokens.append(Token(start, s.pos - start, .number))

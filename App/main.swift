@@ -313,6 +313,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 		EditorView.showsInlayHints = settings?.inlayHints ?? true
 		EditorView.showsBlameColumn = settings?.blameColumn ?? false
 		EditorView.blameAuthor = settings?.blameAuthor.flatMap(EditorView.BlameAuthor.init(rawValue:)) ?? .name
+		EditorView.codeColors = settings?.colorTheme.flatMap(CodeColors.init(rawValue:)) ?? .muted
 		var size = settings?.fontSize
 #if DEBUG
 		size = ProcessInfo.processInfo.environment["MINORIDE_FONT_SIZE"].flatMap(Double.init) ?? size

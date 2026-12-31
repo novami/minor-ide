@@ -1,7 +1,7 @@
 import Foundation
 
 /// Token colours as JSON: {"name": …, "colors": {"keyword": "#RRGGBB", …}}. Kinds without a
-/// colour use the text colour. Built-in light and dark themes follow the system appearance.
+/// colour use the text colour.
 nonisolated public struct Theme: Sendable, Codable, Equatable {
 	public var name: String
 	public var colors: [String: String]
@@ -42,23 +42,64 @@ nonisolated public struct Theme: Sendable, Codable, Equatable {
 	public static func contrast(_ a: Double, _ b: Double) -> Double {
 		(max(a, b) + 0.05) / (min(a, b) + 0.05)
 	}
+}
 
-	// A constant, valid JSON checked by the tests: a failure is a programming error.
-	// swiftlint:disable:next force_try
-	public static let light = try! Theme(json: """
-		{"name": "Light", "colors": {
-			"keyword": "#9C27B0", "type": "#00796B", "function": "#3949AB", "string": "#C62828",
-			"escape": "#E65100", "number": "#1565C0", "constant": "#6A1B9A", "comment": "#6D7A86",
-			"variable": "#00838F", "property": "#2E7D32", "tag": "#1565C0", "attribute": "#8D6E00",
+/// The colours of code the user chooses (settings.json "color_theme"), each for the light and the dark appearance.
+nonisolated public enum CodeColors: String, Sendable, CaseIterable {
+	/// Few colours: names of types, variables and properties keep the colour of the text.
+	case muted
+	case vivid
+	case blueSand = "blue_sand"
+
+	public func theme(dark: Bool) -> Theme {
+		switch self {
+		case .muted: dark ? Self.mutedDark : Self.mutedLight
+		case .vivid: dark ? Self.vividDark : Self.vividLight
+		case .blueSand: dark ? Self.blueSandDark : Self.blueSandLight
+		}
+	}
+
+	// Constants, valid JSON checked by the tests: a failure is a programming error.
+	// swiftlint:disable force_try
+	private static let mutedLight = try! Theme(json: """
+		{"name": "Muted Light", "colors": {
+			"keyword": "#3F4FC0", "function": "#8A5A00", "string": "#9C4326", "escape": "#9C4326",
+			"number": "#6B4FA0", "constant": "#6B4FA0", "comment": "#68737E", "tag": "#3F4FC0",
+			"attribute": "#8A5A00", "macro": "#6B4FA0", "invalid": "#D32F2F"}}
+		""")
+	private static let mutedDark = try! Theme(json: """
+		{"name": "Muted Dark", "colors": {
+			"keyword": "#AAB6FF", "function": "#F0C987", "string": "#D9A08C", "escape": "#E8C0A8",
+			"number": "#C5B3E6", "constant": "#C5B3E6", "comment": "#8792A0", "tag": "#AAB6FF",
+			"attribute": "#F0C987", "macro": "#C5B3E6", "invalid": "#FF6B6B"}}
+		""")
+	private static let vividLight = try! Theme(json: """
+		{"name": "Vivid Light", "colors": {
+			"keyword": "#B3126B", "type": "#6F2DBD", "function": "#0063B8", "string": "#B33A00",
+			"escape": "#8F3A00", "number": "#7D5A00", "constant": "#7D5A00", "comment": "#667387",
+			"property": "#3B55A5", "tag": "#B3126B", "attribute": "#6F2DBD", "macro": "#B33A00",
+			"invalid": "#D32F2F"}}
+		""")
+	private static let vividDark = try! Theme(json: """
+		{"name": "Vivid Dark", "colors": {
+			"keyword": "#FF7AB2", "type": "#D0A8FF", "function": "#5DB8FF", "string": "#FFA072",
+			"escape": "#FFD0A8", "number": "#FFD866", "constant": "#FFD866", "comment": "#8492A6",
+			"property": "#B3C7FF", "tag": "#FF7AB2", "attribute": "#D0A8FF", "macro": "#FFA072",
+			"invalid": "#FF6B6B"}}
+		""")
+	private static let blueSandLight = try! Theme(json: """
+		{"name": "Blue and Sand Light", "colors": {
+			"keyword": "#0B57D0", "type": "#9A4A00", "function": "#7A5B00", "string": "#A8321C",
+			"escape": "#B84A00", "number": "#6B3FA0", "constant": "#6B3FA0", "comment": "#6A7682",
+			"variable": "#1F4E79", "property": "#46525F", "tag": "#0B57D0", "attribute": "#9A4A00",
 			"macro": "#AD1457", "invalid": "#D32F2F"}}
 		""")
-
-	// swiftlint:disable:next force_try
-	public static let dark = try! Theme(json: """
-		{"name": "Dark", "colors": {
-			"keyword": "#E58BE0", "type": "#6FD3C4", "function": "#8FB4FF", "string": "#FF8A80",
-			"escape": "#FFB86C", "number": "#9CC8FF", "constant": "#D7A6FF", "comment": "#8A96A3",
-			"variable": "#7FDBE6", "property": "#A5D6A7", "tag": "#82AAFF", "attribute": "#E6C07B",
+	private static let blueSandDark = try! Theme(json: """
+		{"name": "Blue and Sand Dark", "colors": {
+			"keyword": "#6CB2F7", "type": "#F0B67F", "function": "#F3DC9B", "string": "#E59A86",
+			"escape": "#FFC9A3", "number": "#CDB4F6", "constant": "#CDB4F6", "comment": "#8593A3",
+			"variable": "#B7D3F2", "property": "#CBD3DD", "tag": "#6CB2F7", "attribute": "#F0B67F",
 			"macro": "#F48FB1", "invalid": "#FF6B6B"}}
 		""")
+	// swiftlint:enable force_try
 }
