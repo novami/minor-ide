@@ -34,6 +34,14 @@ final class PHPHighlightTests: XCTestCase {
 		XCTAssertEqual(k["make"], .function)
 	}
 
+	func testConstantsInLatte() {
+		var state = LexState.start, tokens: [Token] = []
+		let bytes = Array("{=State::Paid}{=$a->paid}{State::class}{State::all()}{count($a)}{_('x')}{/if}".utf8)
+		LatteLexer().lex(bytes[...], state: &state, tokens: &tokens)
+		func kind(_ name: String) -> TokenKind? { tokens.first { bytes[$0.start..<$0.end].elementsEqual(name.utf8) }?.kind }
+		XCTAssertEqual(["Paid", "paid", "class", "all", "count", "{_", "{/if"].map(kind), [.constant, .property, .keyword, .function, .function, .macro, .macro])
+	}
+
 	func testSQLInStrings() {
 		let k = kinds("<?php $db->query('SELECT count(*), date FROM users WHERE id = ? AND n = 5'); $x->order('Update of a');")
 		XCTAssertEqual(k["SELECT"], .keyword)
