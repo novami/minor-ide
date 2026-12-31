@@ -5,7 +5,7 @@
 # The projects and pictures stay in $CLICKS_DIR, a new temporary folder by default.
 set -e
 app=$1; shift
-scenes=${*:-tabs tree git conflict stash}
+scenes=${*:-tabs tree git conflict stash editor database}
 dir=${CLICKS_DIR:-$(mktemp -d)}
 id=$(defaults read "$(cd "$app" && pwd)/Contents/Info" CFBundleIdentifier)
 case $id in test.*) defaults delete "$id" > /dev/null 2>&1 || true ;; *) echo "The app needs an identifier that starts with test., this one is $id"; exit 1 ;; esac
@@ -41,8 +41,23 @@ for scene in $scenes; do
 		git -C "$dir/$scene/project" commit -qam "Ours"
 		git -C "$dir/$scene/project" merge -q other > /dev/null 2>&1 || true
 		;;
+	editor)
+		printf '<?php\n\nfinal class Hero\n{\n\tpublic function name(): string\n\t{\n\t\treturn "x";\n\t}\n}\n' > "$dir/$scene/project/src/Hero.php"
+		printf '<?php\n\nfunction run(): string\n{\n\t$hero = new Hero();\n\treturn $hero->name();\n}\n' > "$dir/$scene/project/src/Use.php"
+		;;
+	database)
+		p=$dir/$scene/project
+		mkdir -p "$p/db" "$p/.minoride"
+		echo "CREATE TABLE users (id INTEGER PRIMARY KEY, name VARCHAR(20) NOT NULL, mail TEXT);" > "$p/db/001_users.sql"
+		printf 'CREATE TABLE orders (\n\tid INTEGER PRIMARY KEY,\n\ttotal INTEGER NOT NULL\n);\n' > "$p/db/002_orders.sql"
+		sqlite3 "$p/data.sqlite" "CREATE TABLE users (id INTEGER PRIMARY KEY, name VARCHAR(20) NOT NULL, mail TEXT, note TEXT);
+			CREATE TABLE orders (id INTEGER PRIMARY KEY, total TEXT NOT NULL);
+			INSERT INTO users (id, name, mail) VALUES (1, 'Adam', 'a@example.com'), (2, 'Dana', 'd@example.com');"
+		printf '{"databases": [{"id": "11111111-2222-3333-4444-555555555555", "kind": "sqlite", "name": "Shop", "file": "%s", "host": "", "database": "", "user": "", "production": false}]}' "$p/data.sqlite" > "$p/.minoride/local.json"
+		;;
 	esac
-	MINORIDE_CLICKS=$scene CFFIXED_USER_HOME="$dir/$scene/home" "$app/Contents/MacOS/MinorIDE" \
+	# None takes this long, one that hangs is stopped.
+	MINORIDE_CLICKS=$scene CFFIXED_USER_HOME="$dir/$scene/home" perl -e 'alarm 100; exec @ARGV' "$app/Contents/MacOS/MinorIDE" \
 		--snapshot "$dir/$scene/$scene.png" "$dir/$scene/project" > "$dir/$scene/log.txt" 2>&1 &
 done
 wait

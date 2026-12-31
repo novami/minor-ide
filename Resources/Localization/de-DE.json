@@ -1603,7 +1603,7 @@
 		"lastCheck": "Letzte Prüfung",
 		"never": "Noch nie",
 		"notStarted": "Version {version} wurde nicht installiert, die vorherige läuft weiter.",
-		"notes": "Datenbank › Migrationen › Mit Datenbank vergleichen zeigt, welche Tabellen, Spalten, Standardwerte, Indizes und Fremdschlüssel einer Datenbank gegenüber den SQL-Migrationen des Projekts fehlen, abweichen oder überzählig sind.\nDie Datenbank wird nur gelesen.\nTabellen, deren Änderung MinorIDE nicht versteht, stehen gesondert und nicht als Fehler.\nEin auf den gespeicherten Stand zurückgesetzter Text gilt nicht mehr als ungesichert.\nDer Bereich Git hat immer Platz für die Liste der geänderten Dateien, auch in einem niedrigen Bereich.",
+		"notes": "Datenbank › Migrationen › Mit Datenbank vergleichen zeigt, welche Tabellen, Spalten, Standardwerte, Indizes und Fremdschlüssel einer Datenbank gegenüber den SQL-Migrationen des Projekts fehlen, abweichen oder überzählig sind.\nDie Datenbank wird nur gelesen.\nTabellen, deren Änderung MinorIDE nicht versteht, stehen gesondert und nicht als Fehler.\nEin auf den gespeicherten Stand zurückgesetzter Text gilt nicht mehr als ungesichert.\nDie Bereiche Git und SQL haben immer Platz für die geänderten Dateien und das Ergebnis einer Abfrage, auch wenn das Panel niedrig ist.",
 		"offer": "MinorIDE {version} ist bereit",
 		"readOnlyLocation": "Der App-Ordner ist für Sie schreibgeschützt, daher wird das Update in ~/Applications installiert. Nur wenn das scheitert, wird das Administratorkennwort abgefragt.",
 		"ready": "Version {version} ist bereit. Sie wird beim Beenden der App installiert.",

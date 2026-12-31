@@ -33,6 +33,8 @@ final class ClickCheck: NSObject {
 		case "git": git(project)
 		case "conflict": conflict(project)
 		case "stash": stash(project)
+		case "editor": editor(project)
+		case "database": database(project)
 		default: check("scene \(scene)", false)
 		}
 		print("clicks:", scene, failures == 0 ? "all OK" : "\(failures) FAILED")
@@ -51,6 +53,8 @@ final class ClickCheck: NSObject {
 		func tab(_ name: String) -> NSView? { strip().first { $0.accessibilityLabel()?.hasPrefix(name) == true } }
 		func close(_ name: String) -> NSView? { tab(name).flatMap { all(NSButton.self, in: $0).first } }
 		func front() -> String { shell.current?.tabTitle ?? "" }
+		let low = shell.bottomHeight
+		check("the bottom panel has room at the first start", low > 230, low)
 		for name in ["a.txt", "b.txt", "c.txt", "d.txt"] { app.open(project.url.appendingPathComponent(name)) }
 		wait(1)
 		check("four tabs", names() == ["a.txt", "b.txt", "c.txt", "d.txt"], names())
@@ -273,7 +277,181 @@ final class ClickCheck: NSObject {
 		}
 	}
 
+	private func editor(_ project: Project) {
+		func editor() -> EditorView? { shell.current?.editor }
+		func front() -> String { shell.current?.tabTitle ?? "" }
+		func selected() -> String { editor().map { $0.rope.string(in: $0.selections.primary.range) } ?? "" }
+		func text(_ name: String) -> String {
+			let url = project.url.appendingPathComponent("src/" + name)
+			return FileDocument.document(for: url)?.text.rope.string ?? (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+		}
+		let use = project.url.appendingPathComponent("src/Use.php")
+		app.open(use)
+		wait(3) // the classes are read meanwhile
+		click(editor(), on: "Hero()", after: 1, .command)
+		check("⌘-click goes to the class", until(4) { front() == "Hero.php" }, front())
+		key(kVK_ANSI_LeftBracket, .command)
+		check("⌘[ goes back", until(2) { front() == "Use.php" }, front())
+		click(editor(), on: "name()", after: 2)
+		key("b", .command)
+		check("⌘B goes to the method", until(4) { front() == "Hero.php" && self.line(editor()).contains("function name") }, front() + " " + line(editor()))
+		key(kVK_ANSI_LeftBracket, .command)
+		click(editor(), on: "hero->", after: 2, clicks: 2)
+		check("a double click selects a word", selected().hasSuffix("hero"), selected())
+		click(editor(), on: "return", after: 2, clicks: 3)
+		check("a triple click selects the line", selected() == "\treturn $hero->name();\n", selected())
+		click(editor(), on: "$hero = ")
+		click(editor(), on: " = new", .shift)
+		check("⇧-click selects up to it", selected() == "$hero", selected())
+		click(editor(), on: "$hero = ")
+		click(editor(), on: "return", .option)
+		check("⌥-click adds a caret", editor()?.selections.all.count == 2)
+		write("/")
+		check("both write", text("Use.php").contains("/$hero = ") && text("Use.php").contains("/return"), text("Use.php"))
+		key("z", .command)
+		check("⌘Z takes both back", !text("Use.php").contains("/") && shell.current?.isEdited == false, text("Use.php"))
+		key(kVK_Escape)
+		if let editor = editor(), let from = place(of: "$hero = ", after: 0, in: editor), let to = place(of: " = new", after: 0, in: editor) {
+			drag(from: from, to: to, in: window)
+			check("dragging selects", selected() == "$hero", selected())
+		}
+		key("f", .command)
+		write("hero")
+		check("⌘F finds", until(2) { selected().lowercased() == "hero" }, selected())
+		picture("find")
+		key(kVK_Escape)
+		check("Esc gives the keys back to the text", window.firstResponder === editor(), String(describing: window.firstResponder))
+		key("l", .command)
+		wait(0.5)
+		write("3")
+		key(kVK_Return)
+		check("⌘L goes to a line", line(editor()).contains("function run"), line(editor()))
+		dismiss()
+		key("o", [.command, .shift])
+		wait(0.6)
+		write("Hero")
+		_ = until(5) { self.front.map { self.rows(in: $0.contentView ?? NSView()).contains { $0.contains("Hero.php") } } == true }
+		picture("quick", of: self.front)
+		key(kVK_Return)
+		check("⇧⌘O opens a file by its name", until(3) { front() == "Hero.php" }, front())
+		click(editor(), on: "name()", after: 1)
+		key(kVK_F7, .option)
+		check("⌥F7 lists the usages", until(5) { self.rows(in: project.usages.view).contains { $0.contains("$hero->name()") } }, rows(in: project.usages.view))
+		key(kVK_F6, .shift)
+		check("⇧F6 asks for the name", until(5) { self.window.attachedSheet != nil })
+		wait(0.8)
+		write("title", replacing: true)
+		wait(1)
+		picture("rename", of: self.front)
+		key(kVK_Return)
+		check("and renames in both files", until(5) { text("Hero.php").contains("function title") && text("Use.php").contains("->title()") }, text("Use.php"))
+		dismiss()
+		key("z", .command)
+		wait(1)
+		if window.attachedSheet != nil { key(kVK_Return) }
+		check("⌘Z takes the rename back in both", until(4) { text("Hero.php").contains("function name") && text("Use.php").contains("->name()") }, text("Use.php"))
+		dismiss()
+		app.open(use)
+		click(editor(), on: "return")
+		write("$hero->")
+		wait(1.2)
+		picture("completion")
+		write("na")
+		wait(0.6)
+		key(kVK_Return)
+		check("Return takes the completion", text("Use.php").contains("$hero->name()") && text("Use.php").components(separatedBy: "->name(").count == 3, text("Use.php"))
+	}
+
+	private func database(_ project: Project) {
+		func query(_ sql: String) -> String { run("/usr/bin/sqlite3", [project.url.appendingPathComponent("data.sqlite").path, sql]).trimmingCharacters(in: .whitespacesAndNewlines) }
+		guard let doc = app.documents.last, let panel = doc.showInspector(section: 0) else { return check("the panel of databases", false) }
+		wait(1)
+		guard let picker = all(NSPopUpButton.self, in: panel).first, let (_, point) = target(picker) else { return }
+		choose("Shop", at: point, in: window)
+		guard let tree = all(NSOutlineView.self, in: panel).first else { return check("the tree", false) }
+		func row(_ name: String, in table: NSTableView) -> NSView? {
+			(0..<table.numberOfRows).first { self.text(table, $0).hasPrefix(name) }.flatMap { table.view(atColumn: 0, row: $0, makeIfNecessary: true) }
+		}
+		func arrow(_ name: String) -> NSView? {
+			(0..<tree.numberOfRows).first { self.text(tree, $0).hasPrefix(name) }.flatMap { tree.rowView(atRow: $0, makeIfNecessary: true) }.flatMap { all(NSButton.self, in: $0).first }
+		}
+		check("choosing a connection lists its tables", until(5) { row("users", in: tree) != nil }, rows(in: panel))
+		click(arrow("users"))
+		wait(0.6)
+		check("the arrow opens a table", tree.numberOfRows > 3, rows(in: panel))
+		picture("tree")
+		click(row("users", in: tree), clicks: 2)
+		let view = project.query.view
+		func grid() -> NSTableView? { all(NSTableView.self, in: view).first { $0.accessibilityLabel() == Strings.database.results } }
+		check("a double click shows the data", until(5) { grid()?.numberOfRows == 2 }, grid()?.numberOfRows ?? -1)
+		wait(0.5)
+		picture("data")
+		func cell(_ row: Int, _ column: Int) -> NSTextField? { grid()?.view(atColumn: column, row: row, makeIfNecessary: true) as? NSTextField }
+		func edit(_ row: Int, _ column: Int, _ text: String) {
+			click(cell(row, column), clicks: 2)
+			if cell(row, column)?.currentEditor() == nil, let field = cell(row, column) { window.makeFirstResponder(field) } // a text, see `click`
+			write(text, replacing: true)
+			key(kVK_Return)
+		}
+		func review() -> NSButton? { all(NSButton.self, in: view).first { !$0.isHidden && $0.title.hasPrefix(String(Strings.database.reviewChanges(count: 1).prefix(5))) } }
+		edit(0, 1, "Eva")
+		check("a cell takes what is written", cell(0, 1)?.stringValue == "Eva", cell(0, 1)?.stringValue ?? "")
+		check("nothing is written to the database yet", query("SELECT name FROM users WHERE id = 1") == "Adam")
+		click(review())
+		check("the review asks", window.attachedSheet != nil)
+		click(button(Strings.common.cancel))
+		check("Cancel writes nothing", query("SELECT name FROM users WHERE id = 1") == "Adam")
+		click(review())
+		click(button(Strings.database.applyChanges))
+		check("and the change is applied", until(4) { query("SELECT name FROM users WHERE id = 1") == "Eva" }, query("SELECT * FROM users"))
+		check("the review is gone", until(3) { review() == nil })
+		wait(0.5)
+		choose(Strings.database.deleteRows, on: cell(1, 1))
+		check("a deleted row waits for the review", review() != nil)
+		choose(Strings.database.discardChanges, on: cell(1, 1))
+		check("and can be let go", review() == nil && query("SELECT count(*) FROM users") == "2")
+		choose(Strings.database.insertRow, on: cell(1, 1))
+		check("a new row is in the grid", grid()?.numberOfRows == 3)
+		edit(2, 1, "Ota")
+		click(review())
+		click(button(Strings.database.applyChanges))
+		check("and then in the database", until(4) { query("SELECT count(*) FROM users WHERE name = 'Ota'") == "1" }, query("SELECT * FROM users"))
+		choose(Strings.database.setNull, on: cell(0, 2))
+		check("NULL from the menu", cell(0, 2)?.stringValue == "NULL", cell(0, 2)?.stringValue ?? "")
+		choose(Strings.database.discardChanges, on: cell(0, 2))
+		click(all(NSButton.self, in: panel).first { $0.accessibilityLabel() == Strings.database.newQuery || $0.toolTip == Strings.database.newQuery })
+		wait(1)
+		write("SELECT 7 AS seven")
+		key(kVK_Return, .command)
+		check("⌘Return runs a new query", until(4) { grid()?.numberOfRows == 1 && cell(0, 0)?.stringValue == "7" }, cell(0, 0)?.stringValue ?? "")
+		picture("query")
+		shell.current?.documents.first?.discardChanges()
+		doc.compareMigrations(nil)
+		guard until(5, { (project.comparisonWindow?.table.numberOfRows ?? 0) > 0 }), let comparison = project.comparisonWindow else { return check("the comparison", false) }
+		wait(0.5)
+		let list = comparison.table, content = comparison.window.contentView
+		let names = comparison.rowsForSnapshot.map(\.text)
+		click(names.firstIndex { $0.contains("orders.total") }.flatMap { list.view(atColumn: 0, row: $0, makeIfNecessary: true) })
+		check("a click shows a difference", list.selectedRow == names.firstIndex { $0.contains("orders.total") })
+		picture("comparison", of: comparison.window)
+		click(content.flatMap { button(Strings.migrations.openMigration, in: $0) })
+		check("the button opens the migration", until(3) { self.shell.current?.tabTitle == "002_orders.sql" && self.line(self.shell.current?.editor).contains("total") }, (shell.current?.tabTitle ?? "") + " " + line(shell.current?.editor))
+		comparison.window.makeKeyAndOrderFront(nil)
+		click(names.firstIndex { $0.contains("users.note") }.flatMap { list.view(atColumn: 0, row: $0, makeIfNecessary: true) }, clicks: 2)
+		check("a double click shows what only the database has", until(4) { tree.selectedRow >= 0 && self.text(tree, tree.selectedRow).hasPrefix("note") }, tree.selectedRow >= 0 ? text(tree, tree.selectedRow) : "nothing")
+	}
+
 	// MARK: Reading
+
+	private func line(_ editor: EditorView?) -> String {
+		editor.map { $0.rope.string(in: $0.rope.lineRange($0.rope.line(containing: $0.selections.primary.head))) } ?? ""
+	}
+
+	private func text(_ table: NSTableView, _ row: Int) -> String {
+		table.view(atColumn: 0, row: row, makeIfNecessary: true).map { all(NSTextField.self, in: $0).map(\.stringValue).joined(separator: " ") } ?? ""
+	}
+
+	private func rows(in view: NSView) -> [String] { all(NSTableView.self, in: view).first.map { table in (0..<table.numberOfRows).map { text(table, $0) } } ?? [] }
 
 	private var shell: WorkspaceWindow { (app.documents.last { $0.project != nil } ?? app.documents[0]).shell }
 	private var window: NSWindow { shell.window }
@@ -281,9 +459,13 @@ final class ClickCheck: NSObject {
 	private func exists(_ project: Project, _ path: String) -> Bool { FileManager.default.fileExists(atPath: project.url.appendingPathComponent(path).path) }
 
 	private func output(_ project: Project, _ arguments: [String]) -> String {
+		run("/usr/bin/git", ["--no-optional-locks", "-C", project.url.path] + arguments)
+	}
+
+	private func run(_ program: String, _ arguments: [String]) -> String {
 		let process = Process(), pipe = Pipe()
-		process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-		process.arguments = ["--no-optional-locks", "-C", project.url.path] + arguments
+		process.executableURL = URL(fileURLWithPath: program)
+		process.arguments = arguments
 		process.standardOutput = pipe
 		guard (try? process.run()) != nil else { return "" }
 		return String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
@@ -312,7 +494,9 @@ final class ClickCheck: NSObject {
 
 	/// The window a person would have in front.
 	private var front: NSWindow? {
-		let shown = NSApp.orderedWindows.first { $0.isVisible && $0.canBecomeKey && !($0 is NSPanel && $0.sheetParent == nil && $0.level != .normal) }
+		func takes(_ window: NSWindow) -> Bool { window.isVisible && window.canBecomeKey && (window as? NSPanel)?.becomesKeyOnlyIfNeeded != true }
+		// The panel over a window is not among the ordered ones.
+		let shown = NSApp.orderedWindows.first(where: takes).map { window in window.childWindows?.last(where: takes) ?? window }
 		return shown.map { $0.attachedSheet ?? $0 }
 	}
 
@@ -333,6 +517,8 @@ final class ClickCheck: NSObject {
 		answer(NSApplication.self, #selector(getter: NSApplication.isActive), yes)
 		answer(NSWindow.self, #selector(getter: NSWindow.isKeyWindow), isFront)
 		answer(NSWindow.self, #selector(getter: NSWindow.isMainWindow), isMain)
+		let takesFirst: @convention(block) (AnyObject, NSEvent?) -> Bool = { _, _ in true }
+		answer(NSView.self, #selector(NSView.acceptsFirstMouse(for:)), takesFirst)
 	}
 
 	/// Lets the app handle its events, at most `seconds`, until `done`.
@@ -341,8 +527,8 @@ final class ClickCheck: NSObject {
 		while !done() {
 			if Date() > end { return false }
 			guard let event = NSApp.nextEvent(matching: .any, until: Date().addingTimeInterval(0.02), inMode: .default, dequeue: true) else { continue }
-			// The system gives keys to its own idea of the window in front, which a sheet here never is.
-			if event.type == .keyDown || event.type == .keyUp, let sheet = front, sheet.sheetParent != nil, !event.modifierFlags.contains(.command) {
+			// The system gives keys to its own idea of the window in front, which here is none once another window was in front.
+			if event.type == .keyDown || event.type == .keyUp, let sheet = front, sheet !== window && !event.modifierFlags.contains(.command) || event.modifierFlags.isDisjoint(with: [.command, .control, .option, .function]) {
 				sheet.sendEvent(event)
 				// Return in a field goes on to the default button only there too.
 				let text = sheet.firstResponder as? NSTextView
@@ -395,11 +581,31 @@ final class ClickCheck: NSObject {
 		return (window, point)
 	}
 
+	/// Clicks the text of an editor at the start of `words`, `after` letters further.
+	private func click(_ editor: EditorView?, on words: String, after: Int = 0, _ modifiers: NSEvent.ModifierFlags = [], clicks: Int = 1) {
+		guard let editor, let point = place(of: words, after: after, in: editor), let window = editor.window else { return check("the text “\(words)” is there", false) }
+		press(at: point, in: window, modifiers, clicks: clicks)
+	}
+
+	private func place(of words: String, after: Int, in editor: EditorView) -> NSPoint? {
+		let text = editor.rope.string
+		guard let found = text.range(of: words) else { return nil }
+		let offset = text.utf8.distance(from: text.startIndex, to: found.lowerBound) + after
+		var point = editor.point(of: offset, line: editor.rope.line(containing: offset))
+		point.x += 1
+		point.y += editor.lineHeight / 2
+		return editor.convert(point, to: nil)
+	}
+
 	private func click(_ view: NSView?, _ modifiers: NSEvent.ModifierFlags = [], clicks: Int = 1) {
 		guard let (window, point) = target(view) else { return }
 		// Texts and the buttons of alerts take the mouse by gestures, which the system feeds only with what comes from a real one.
 		if let text = view as? NSTextView { window.makeFirstResponder(text); return wait(0.2) }
 		if let button = view as? NSButton, button.target is NSAlert { button.performClick(nil); return wait(0.5) }
+		press(at: point, in: window, modifiers, clicks: clicks)
+	}
+
+	private func press(at point: NSPoint, in window: NSWindow, _ modifiers: NSEvent.ModifierFlags = [], clicks: Int = 1) {
 		// A finger stays down a moment. The button is let go from a timer, because some views wait for it in a loop of their own.
 		for count in 1...clicks {
 			post(.leftMouseDown, point, in: window, modifiers, clicks: count)
@@ -422,12 +628,16 @@ final class ClickCheck: NSObject {
 
 	private func drag(_ view: NSView, to other: NSView, dx: CGFloat) {
 		guard let (window, from) = target(view), let (_, to) = target(other) else { return }
+		drag(from: from, to: NSPoint(x: to.x + dx, y: to.y), in: window)
+	}
+
+	private func drag(from: NSPoint, to: NSPoint, in window: NSWindow) {
 		post(.leftMouseDown, from, in: window)
 		for step in 1...10 {
 			let part = CGFloat(step) / 10
-			post(.leftMouseDragged, NSPoint(x: from.x + (to.x + dx - from.x) * part, y: from.y + (to.y - from.y) * part), in: window)
+			post(.leftMouseDragged, NSPoint(x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part), in: window)
 		}
-		post(.leftMouseUp, NSPoint(x: to.x + dx, y: to.y), in: window)
+		post(.leftMouseUp, to, in: window)
 		wait(0.5)
 	}
 
@@ -458,6 +668,8 @@ final class ClickCheck: NSObject {
 
 	private func send(_ code: Int, _ characters: String, _ modifiers: NSEvent.ModifierFlags = []) {
 		let window = front ?? window
+		// A window that comes to the front gives its text to the keyboard, here nothing tells it that it did.
+		if let view = window.firstResponder as? NSView, NSTextInputContext.current !== view.inputContext { view.inputContext?.activate() }
 		for type in [NSEvent.EventType.keyDown, .keyUp] {
 			let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: modifiers, timestamp: ProcessInfo.processInfo.systemUptime,
 			                             windowNumber: window.windowNumber, context: nil, characters: characters, charactersIgnoringModifiers: characters,

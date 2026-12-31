@@ -87,6 +87,11 @@ final class WorkspaceWindow: NSObject {
 		observeUpdate()
 	}
 
+	private static let bottomPanelName = "ProjectBottomPanel"
+	/// The bottom panel until the user gives it another height: a few rows of every section.
+	private static let bottomPanelHeight: CGFloat = 270
+	var bottomHeight: CGFloat { bottomPanel?.frame.height ?? 0 }
+
 	/// Sidebar, editor over the bottom panel, right panel, in split view controllers.
 	private func buildPanels(_ sidebar: ProjectSidebar, _ bottomPanel: PanelView, _ rightPanel: PanelView) {
 		func controller(_ view: NSView) -> NSViewController {
@@ -114,7 +119,8 @@ final class WorkspaceWindow: NSObject {
 		bottomItem.minimumThickness = 100
 		bottomItem.holdingPriority = .defaultLow + 10 // the editor takes window resizes
 		center.addSplitViewItem(bottomItem)
-		center.splitView.autosaveName = "ProjectBottomPanel"
+		let isFirst = UserDefaults.standard.object(forKey: "NSSplitView Subview Frames " + Self.bottomPanelName) == nil
+		center.splitView.autosaveName = Self.bottomPanelName
 		// A sidebar item like the left one (same material). An inspector item keeps the height of
 		// a tab bar free above itself twice.
 		let inspectorItem = NSSplitViewItem(sidebarWithViewController: controller(rightPanel))
@@ -132,6 +138,10 @@ final class WorkspaceWindow: NSObject {
 		// minimum, which leaves a gap between a short name and the buttons next to it.
 		window.titleVisibility = .hidden
 		window.setContentSize(NSSize(width: 1300, height: 800))
+		if isFirst {
+			window.layoutIfNeeded()
+			center.splitView.setPosition(center.splitView.frame.height - Self.bottomPanelHeight, ofDividerAt: 0)
+		}
 		split.onToggleSidebar = { [weak self] in self?.toggle(\.side) }
 		sidebar.onOpen = { url in (NSApp.delegate as? AppDelegate)?.open(url) }
 		sidebar.onShowHistory = { [weak self] url in
