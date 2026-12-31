@@ -66,7 +66,7 @@
 		},
 		"savingAutomatically": {
 			"title": "Guardado automático",
-			"p1": "Activa <b>Guardar archivos automáticamente</b> en <b>MinorIDE › Ajustes…</b> (⌘,), pestaña <b>General</b>. Los archivos editados se guardan entonces al cambiar a otra pestaña, ventana o app. Un archivo que cambió en el disco mientras tanto no se guarda automáticamente, para que no sobrescribas los cambios de otra persona. Los archivos sin título tampoco se guardan."
+			"p1": "Activa <b>Guardar archivos automáticamente</b> en <b>MinorIDE › Ajustes…</b> (⌘,), pestaña <b>Editor</b>. Los archivos editados se guardan entonces al cambiar a otra pestaña, ventana o app. Un archivo que cambió en el disco mientras tanto no se guarda automáticamente, para que no sobrescribas los cambios de otra persona. Los archivos sin título tampoco se guardan."
 		},
 		"afterACrash": {
 			"title": "Tras un fallo",
@@ -130,7 +130,7 @@
 		},
 		"font": {
 			"title": "Fuente",
-			"p1": "<b>Ajustes › General</b> define la fuente y el tamaño de todos los editores. Los archivos abiertos cambian al instante. El valor predeterminado, Automática, es Menlo con tamaño 13 cuando hay conectada una pantalla sin Retina (la fuente del sistema dibuja ahí los acentos demasiado finos) y, en caso contrario, la fuente monoespaciada del sistema con tamaño 13."
+			"p1": "<b>Ajustes › Editor</b> define la fuente y el tamaño de todos los editores. Los archivos abiertos cambian al instante. El valor predeterminado, Automática, es Menlo con tamaño 13 cuando hay conectada una pantalla sin Retina (la fuente del sistema dibuja ahí los acentos demasiado finos) y, en caso contrario, la fuente monoespaciada del sistema con tamaño 13."
 		},
 		"wrappingLines": {
 			"title": "Ajuste de líneas",

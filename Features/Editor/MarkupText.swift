@@ -55,9 +55,9 @@ enum MarkupText {
 		return style
 	}()
 
-	static func color(_ kind: TokenKind, _ appearance: NSAppearance) -> NSColor? {
+	static func color(_ kind: TokenKind, _ appearance: NSAppearance, in colors: CodeColors = EditorView.codeColors) -> NSColor? {
 		let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-		return EditorView.codeColors.theme(dark: isDark).rgba(kind).map { NSColor(srgbRed: $0.0, green: $0.1, blue: $0.2, alpha: $0.3) }
+		return colors.theme(dark: isDark).rgba(kind).map { NSColor(srgbRed: $0.0, green: $0.1, blue: $0.2, alpha: $0.3) }
 	}
 
 	/// The text of a doc comment. In lines like `@param int $id The number.` the tag, type and variable are coloured.
@@ -88,7 +88,9 @@ enum MarkupText {
 	}
 
 	/// The first function, the one a description is about, is bold.
-	static func code(_ code: String, language: String?, font: NSFont, appearance: NSAppearance, isNameBold: Bool = true) -> NSAttributedString {
+	static func code(
+		_ code: String, language: String?, font: NSFont, appearance: NSAppearance, isNameBold: Bool = true, colors: CodeColors = EditorView.codeColors
+	) -> NSAttributedString {
 		let plain: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.labelColor]
 		guard let language, let lexer = Languages.language(forPath: "x." + language.lowercased())?.lexer else {
 			return NSAttributedString(string: code, attributes: plain)
@@ -118,7 +120,7 @@ enum MarkupText {
 				append(start, nil)
 				let isName = isNameBold && t.kind == .function && !hasName
 				if isName { hasName = true }
-				append(min(start + t.length, end), color(t.kind, appearance), isBold: isName)
+				append(min(start + t.length, end), color(t.kind, appearance, in: colors), isBold: isName)
 			}
 			lineStart = end + 1
 		}

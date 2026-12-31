@@ -66,7 +66,7 @@
 		},
 		"savingAutomatically": {
 			"title": "Automatyczny zapis",
-			"p1": "Włącz <b>Zapisuj pliki automatycznie</b> w <b>MinorIDE › Ustawienia…</b> (⌘,), na karcie <b>Ogólne</b>. Edytowane pliki są wtedy zapisywane po przełączeniu na inną kartę, okno lub aplikację. Plik zmieniony w międzyczasie na dysku nie jest zapisywany automatycznie, abyś nie nadpisał cudzych zmian. Pliki bez tytułu też nie są zapisywane."
+			"p1": "Włącz <b>Zapisuj pliki automatycznie</b> w <b>MinorIDE › Ustawienia…</b> (⌘,), na karcie <b>Edytor</b>. Edytowane pliki są wtedy zapisywane po przełączeniu na inną kartę, okno lub aplikację. Plik zmieniony w międzyczasie na dysku nie jest zapisywany automatycznie, abyś nie nadpisał cudzych zmian. Pliki bez tytułu też nie są zapisywane."
 		},
 		"afterACrash": {
 			"title": "Po awarii",
@@ -130,7 +130,7 @@
 		},
 		"font": {
 			"title": "Czcionka",
-			"p1": "<b>Ustawienia › Ogólne</b> ustawiają czcionkę i rozmiar dla każdego edytora. Otwarte pliki zmieniają się od razu. Domyślne Automatycznie to Menlo w rozmiarze 13, gdy podłączony jest wyświetlacz bez Retiny (czcionka systemowa rysuje tam zbyt cienkie akcenty), a w pozostałych przypadkach systemowa czcionka o stałej szerokości w rozmiarze 13."
+			"p1": "<b>Ustawienia › Edytor</b> ustawiają czcionkę i rozmiar dla każdego edytora. Otwarte pliki zmieniają się od razu. Domyślne Automatycznie to Menlo w rozmiarze 13, gdy podłączony jest wyświetlacz bez Retiny (czcionka systemowa rysuje tam zbyt cienkie akcenty), a w pozostałych przypadkach systemowa czcionka o stałej szerokości w rozmiarze 13."
 		},
 		"wrappingLines": {
 			"title": "Zawijanie wierszy",
