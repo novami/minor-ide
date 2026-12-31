@@ -15,6 +15,8 @@ final class ClickCheck: NSObject {
 	/// The item the menu sent.
 	private var chosen: String?
 	private var steps = 0
+	/// The lock of `alone`.
+	private var turn: Int32 = -1
 
 	init(_ app: AppDelegate, pictures: String) {
 		self.app = app
@@ -40,6 +42,7 @@ final class ClickCheck: NSObject {
 		case "editor": editor(project)
 		case "database": database(project)
 		case "debug": debug(project)
+		case "php": php(project)
 		case "tests": tests(project)
 		default: check("scene \(scene)", false)
 		}
@@ -449,89 +452,70 @@ final class ClickCheck: NSObject {
 	}
 
 	private func debug(_ project: Project) {
-		let debugger = project.debugger, view = project.debugPanel.view, url = project.url.appendingPathComponent("main.js")
+		let debugger = project.debugger, panel = DebugReader(check: self, project: project), view = panel.view
+		let url = project.url.appendingPathComponent("main.js")
 		func editor() -> EditorView? { shell.current?.editor }
-		func stopped(at words: String, _ seconds: Double = 10) -> Bool {
-			until(seconds) {
-				guard case .paused = debugger.state, !debugger.variables.isEmpty, let editor = editor(), let line = editor.document.executionLine else { return false }
-				return editor.rope.string(in: editor.rope.lineRange(line)).contains(words)
-			}
-		}
-		func state() -> String { "\(debugger.state) \(debugger.status) \(debugger.frames.map { "\($0.function):\($0.line)" }) \(debugger.variables.map { "\($0.name)=\($0.value)" })" }
-		func list(_ label: String) -> NSTableView? { all(NSTableView.self, in: view).first { $0.accessibilityLabel() == label } }
-		func names() -> [String] { list(Strings.debug.variables).map { table in (0..<table.numberOfRows).map { cell($0, 0)?.stringValue ?? "" } } ?? [] }
-		func cell(_ row: Int, _ column: Int) -> NSTextField? { list(Strings.debug.variables)?.view(atColumn: column, row: row, makeIfNecessary: true) as? NSTextField }
-		func value(_ name: String) -> String { names().firstIndex(of: name).flatMap { cell($0, 1)?.stringValue } ?? "" }
-		func control(_ title: String) -> NSButton? { all(NSButton.self, in: view).first { $0.toolTip == title } }
-		func console() -> String { all(NSTextView.self, in: view).first { $0.accessibilityLabel() == Strings.debug.output }?.string ?? "" }
 
 		app.open(url)
 		wait(1.5)
 		click(gutterOf: "total = add", in: editor())
 		check("a click on a number sets a breakpoint", editor()?.document.breakpoints.map(\.line) == [7], editor()?.document.breakpoints ?? [])
 		key("d", .control)
-		check("⌃D runs the file up to it", stopped(at: "total = add", 20), state() + console())
+		check("⌃D runs the file up to it", panel.stopped(at: "total = add", 20), panel.state() + panel.console())
 		wait(0.5)
 		picture("stopped")
-		check("the frames and the variables are seen", (list(Strings.debug.frames)?.enclosingScrollView?.frame.height ?? 0) > 60 && names().contains("total"), names())
-		if let row = names().firstIndex(of: "hero") {
-			let arrow = list(Strings.debug.variables)?.rowView(atRow: row, makeIfNecessary: true).flatMap { all(NSButton.self, in: $0).first }
+		check("the frames and the variables are seen", (panel.list(Strings.debug.frames)?.enclosingScrollView?.frame.height ?? 0) > 60 && panel.names().contains("total"), panel.names())
+		if let row = panel.names().firstIndex(of: "hero") {
+			let arrow = panel.list(Strings.debug.variables)?.rowView(atRow: row, makeIfNecessary: true).flatMap { all(NSButton.self, in: $0).first }
 			click(arrow)
-			check("the arrow opens an object", until(3) { value("level") == "3" }, names())
-		} else { check("the object is among the variables", false, names()) }
+			check("the arrow opens an object", until(3) { panel.value("level") == "3" }, panel.names())
+		} else { check("the object is among the variables", false, panel.names()) }
 		key(kVK_F7)
-		check("F7 steps into the function", stopped(at: "const sum"), state())
-		click(list(Strings.debug.frames)?.view(atColumn: 0, row: 1, makeIfNecessary: true))
-		check("a click on a frame shows its line", stopped(at: "total = add") && debugger.selectedFrame == 1, state())
+		check("F7 steps into the function", panel.stopped(at: "const sum"), panel.state())
+		click(panel.list(Strings.debug.frames)?.view(atColumn: 0, row: 1, makeIfNecessary: true))
+		check("a click on a frame shows its line", panel.stopped(at: "total = add") && debugger.selectedFrame == 1, panel.state())
 		key(kVK_F8)
-		check("F8 steps over", stopped(at: "return sum"), state())
+		check("F8 steps over", panel.stopped(at: "return sum"), panel.state())
 		key(kVK_F8, .shift)
-		check("⇧F8 steps out", until(10) { !debugger.frames.isEmpty && debugger.frames.first?.function != "add" && !debugger.variables.isEmpty }, state())
+		check("⇧F8 steps out", until(10) { !debugger.frames.isEmpty && debugger.frames.first?.function != "add" && !debugger.variables.isEmpty }, panel.state())
 		click(all(NSTextField.self, in: view).first { $0.accessibilityLabel() == Strings.debug.addWatch })
 		write("total + 100")
 		key(kVK_Return)
-		check("a watch is evaluated", until(4) { value("total + 100").hasPrefix("10") }, names().map { $0 + "=" + value($0) })
-		click(control(Strings.debug.resume))
-		check("the button goes on to the next round", stopped(at: "total = add") && value("i") == "2", state())
-		if let row = names().firstIndex(of: "total") {
-			choose(Strings.debug.changeValue, on: cell(row, 0))
+		check("a watch is evaluated", until(4) { panel.value("total + 100").hasPrefix("10") }, panel.names().map { $0 + "=" + panel.value($0) })
+		click(panel.control(Strings.debug.resume))
+		check("the button goes on to the next round", panel.stopped(at: "total = add") && panel.value("i") == "2", panel.state())
+		if let row = panel.names().firstIndex(of: "total") {
+			choose(Strings.debug.changeValue, on: panel.cell(row, 0))
 			check("a value asks for the new one", window.attachedSheet != nil)
 			picture("value", of: front)
 			write("40", replacing: true)
 			click(button(Strings.debug.changeValueButton))
-			check("and takes it", until(4) { value("total") == "40" }, value("total"))
-			check("the watch follows", until(4) { value("total + 100") == "140" }, value("total + 100"))
+			check("and takes it", until(4) { panel.value("total") == "40" }, panel.value("total"))
+			check("the watch follows", until(4) { panel.value("total + 100") == "140" }, panel.value("total + 100"))
 			dismiss()
-		} else { check("the total is among the variables", false, names()) }
-		if let row = names().firstIndex(of: "total + 100") {
-			choose(Strings.debug.removeWatch, on: cell(row, 0))
+		} else { check("the total is among the variables", false, panel.names()) }
+		if let row = panel.names().firstIndex(of: "total + 100") {
+			choose(Strings.debug.removeWatch, on: panel.cell(row, 0))
 			check("a watch can be removed", debugger.watches.isEmpty, debugger.watches)
 		}
-		choose(Strings.debug.condition, onGutterOf: "total = add", in: editor())
-		picture("condition", of: front)
-		write("i == 4")
-		key(kVK_Return)
+		set(Strings.debug.condition, to: "i == 4", onGutterOf: "total = add", in: editor())
 		check("the condition is kept", editor()?.document.breakpoints.first?.condition == "i == 4", editor()?.document.breakpoints ?? [])
 		key("r", [.command, .option])
-		check("⌥⌘R goes on to where the condition holds", stopped(at: "total = add") && value("i") == "4", state())
-		check("the program writes to the panel", console().contains("total 42"), console())
-		choose(Strings.debug.log, onGutterOf: "total = add", in: editor())
-		write("round {i}")
-		key(kVK_Return)
+		check("⌥⌘R goes on to where the condition holds", panel.stopped(at: "total = add") && panel.value("i") == "4", panel.state())
+		check("the program writes to the panel", panel.console().contains("total 42"), panel.console())
+		set(Strings.debug.log, to: "round {i}", onGutterOf: "total = add", in: editor())
 		check("the message is kept", editor()?.document.breakpoints.first?.log == "round {i}", editor()?.document.breakpoints ?? [])
-		choose(Strings.debug.condition, onGutterOf: "total = add", in: editor())
-		write("i > 4", replacing: true)
-		key(kVK_Return)
+		set(Strings.debug.condition, to: "i > 4", onGutterOf: "total = add", in: editor(), replacing: true)
 		key("r", [.command, .option])
-		check("it is written instead of a stop", until(6) { console().contains("round 5") }, console())
-		check("the program runs on", until(4) { debugger.state == .running && console().contains("waiting") }, state() + console())
-		check("nothing can be stepped meanwhile", control(Strings.debug.stepOver)?.isEnabled == false && editor()?.document.executionLine == nil)
-		click(control(Strings.debug.pause))
-		check("the button pauses it", until(6) { if case .paused = debugger.state { true } else { false } }, state())
+		check("it is written instead of a stop", until(6) { panel.console().contains("round 5") }, panel.console())
+		check("the program runs on", until(4) { debugger.state == .running && panel.console().contains("waiting") }, panel.state() + panel.console())
+		check("nothing can be stepped meanwhile", panel.control(Strings.debug.stepOver)?.isEnabled == false && editor()?.document.executionLine == nil)
+		click(panel.control(Strings.debug.pause))
+		check("the button pauses it", until(6) { if case .paused = debugger.state { true } else { false } }, panel.state())
 		wait(0.5)
 		picture("paused")
 		key(kVK_F2, .command)
-		check("⌘F2 ends it", until(4) { debugger.state == .idle }, state())
+		check("⌘F2 ends it", until(4) { debugger.state == .idle }, panel.state())
 		check("and leaves no mark", FileDocument.document(for: url)?.text.executionLine == nil)
 		app.open(url)
 		click(gutterOf: "total = add", in: editor())
@@ -539,8 +523,8 @@ final class ClickCheck: NSObject {
 		app.open(project.url.appendingPathComponent("bad.js"))
 		wait(1)
 		key("d", .control)
-		check("a program that fails says so", until(10) { debugger.state == .idle && console().contains("wrong") }, state() + console())
-		check("nothing is left of the one before", !console().contains("round"), console())
+		check("a program that fails says so", until(10) { debugger.state == .idle && panel.console().contains("wrong") }, panel.state() + panel.console())
+		check("nothing is left of the one before", !panel.console().contains("round"), panel.console())
 		guard !BrowserTarget.browsers().isEmpty else { return }
 		command(Strings.debug.inBrowser)
 		check("a page is asked for", until(2) { self.window.attachedSheet != nil })
@@ -551,6 +535,102 @@ final class ClickCheck: NSObject {
 		picture("browser", of: front)
 		click(button(Strings.common.cancel))
 		check("Cancel starts nothing", until(2) { self.window.attachedSheet == nil } && debugger.state == .idle)
+	}
+
+	/// PHP with Xdebug, which `Tools/clicks.sh` puts in the PATH.
+	private func php(_ project: Project) {
+		let debugger = project.debugger, panel = DebugReader(check: self, project: project), view = panel.view
+		let url = project.url.appendingPathComponent("main.php")
+		func editor() -> EditorView? { shell.current?.editor }
+		func ended() -> Bool { until(10) { debugger.state == .idle } }
+
+		command(Strings.xdebug.menu)
+		func setup() -> [String] { all(NSTableView.self, in: project.xdebug.view).first.map { table in (0..<table.numberOfRows).compactMap { table.view(atColumn: 0, row: $0, makeIfNecessary: true)?.accessibilityLabel() } } ?? [] }
+		check("the setup is checked", until(10) { setup().count == 4 }, setup())
+		func sees(_ row: Int) -> Bool { all(NSTableView.self, in: project.xdebug.view).first.map { $0.visibleRect.insetBy(dx: 0, dy: -1).contains($0.rect(ofRow: row)) } ?? false }
+		check("all of it is seen in a low panel", until(2) { sees(0) && sees(3) }, "less")
+		check("Xdebug is found", setup().contains { $0.contains("Xdebug 3") }, setup())
+		click(button(Strings.xdebug.verify, in: project.xdebug.view))
+		check("PHP gets through to the app", until(15) { setup().last?.hasPrefix(Strings.xdebug.connectionTitle) == true && setup().last?.contains(":") == true }, setup())
+		check("and that is seen too", until(2) { sees(4) })
+		picture("setup")
+
+		app.open(url)
+		wait(1.5)
+		click(gutterOf: "$total = add", in: editor())
+		key("d", .control)
+		check("⌃D runs the file up to the breakpoint", panel.stopped(at: "$total = add", 20), panel.state() + panel.console())
+		wait(0.5)
+		picture("stopped")
+		if let row = panel.names().firstIndex(of: "$hero") {
+			click(panel.list(Strings.debug.variables)?.rowView(atRow: row, makeIfNecessary: true).flatMap { all(NSButton.self, in: $0).first })
+			check("the arrow opens an object", until(3) { panel.value("level") == "3" }, panel.names())
+		} else { check("the object is among the variables", false, panel.names()) }
+		key(kVK_F7)
+		check("F7 steps into the function", panel.stopped(at: "$sum = "), panel.state())
+		click(panel.list(Strings.debug.frames)?.view(atColumn: 0, row: 1, makeIfNecessary: true))
+		check("a click on a frame shows its line", panel.stopped(at: "$total = add") && debugger.selectedFrame == 1, panel.state())
+		key(kVK_F8)
+		check("F8 steps over", panel.stopped(at: "return $sum"), panel.state())
+		key(kVK_F8, .shift)
+		check("⇧F8 steps out", until(10) { !debugger.frames.isEmpty && debugger.frames.first?.function != "add" && !debugger.variables.isEmpty }, panel.state())
+		click(all(NSTextField.self, in: view).first { $0.accessibilityLabel() == Strings.debug.addWatch })
+		write("$total + 100")
+		key(kVK_Return)
+		check("a watch is evaluated", until(4) { panel.value("$total + 100").hasPrefix("10") }, panel.names().map { $0 + "=" + panel.value($0) })
+		click(panel.control(Strings.debug.resume))
+		check("the button goes on to the next round", panel.stopped(at: "$total = add") && until(3) { panel.value("$i") == "2" }, panel.state())
+		if let row = panel.names().firstIndex(of: "$total") {
+			choose(Strings.debug.changeValue, on: panel.cell(row, 0))
+			write("40", replacing: true)
+			click(button(Strings.debug.changeValueButton))
+			check("a value can be changed", until(4) { panel.value("$total") == "40" }, panel.value("$total"))
+			check("the watch follows", until(4) { panel.value("$total + 100") == "140" }, panel.value("$total + 100"))
+			dismiss()
+		} else { check("the total is among the variables", false, panel.names()) }
+		check("Xdebug cannot pause, so the button is off", panel.control(Strings.debug.pause)?.isEnabled != true)
+		set(Strings.debug.condition, to: "$i == 4", onGutterOf: "$total = add", in: editor())
+		key("r", [.command, .option])
+		check("⌥⌘R goes on to where the condition holds", panel.stopped(at: "$total = add") && until(3) { panel.value("$i") == "4" }, panel.state())
+		set(Strings.debug.log, to: "round {$i}", onGutterOf: "$total = add", in: editor())
+		set(Strings.debug.condition, to: "$i > 4", onGutterOf: "$total = add", in: editor(), replacing: true)
+		key("r", [.command, .option])
+		check("the program ends by itself", ended(), panel.state())
+		check("the message is written instead of a stop", until(3) { panel.console().contains("round 5") && panel.console().contains("round 6") }, panel.console())
+		check("with what the program wrote, from the changed value on", panel.console().contains("total 42") && panel.console().contains("end"), panel.console())
+		check("and leaves no mark", FileDocument.document(for: url)?.text.executionLine == nil)
+
+		click(gutterOf: "$total = add", in: editor())
+		check("another click removes the breakpoint", editor()?.document.breakpoints.isEmpty == true, editor()?.document.breakpoints ?? [])
+		command(Strings.debug.stopOnExceptions)
+		key("d", .control)
+		check("a caught exception stops it", panel.stopped(at: "throw new"), panel.state())
+		check("and is named", debugger.status.contains("caught"), debugger.status)
+		picture("exception")
+		key(kVK_F2, .command)
+		check("⌘F2 ends it", until(4) { debugger.state == .idle }, panel.state())
+		command(Strings.debug.stopOnExceptions)
+
+		click(gutterOf: "return $sum", in: editor())
+		command(Strings.debug.listen)
+		check("the app listens", until(5) { debugger.isListening && debugger.state == .starting }, panel.state())
+		let port = SettingsFile.load(SettingsFile.userURL)?.xdebugPort ?? 9003, script = Process()
+		script.executableURL = URL(fileURLWithPath: ProcessInfo.processInfo.environment["MINORIDE_CLICKS_PHP"] ?? "")
+		script.arguments = ["-dxdebug.mode=debug", "-dxdebug.start_with_request=yes", "-dxdebug.client_host=127.0.0.1", "-dxdebug.client_port=\(port)", url.path]
+		script.standardOutput = FileHandle.nullDevice
+		check("a program is started outside of the app", (try? script.run()) != nil)
+		check("it stops here", panel.stopped(at: "return $sum"), panel.state())
+		click(gutterOf: "return $sum", in: editor())
+		key("r", [.command, .option])
+		check("a breakpoint removed meanwhile does not stop it, and it ends", until(10) { !script.isRunning }, panel.state())
+		check("the app waits for the next one", until(4) { debugger.isListening && debugger.state == .starting }, panel.state())
+		command(Strings.debug.listen)
+		check("the same command stops the listening", until(4) { !debugger.isListening && debugger.state == .idle }, panel.state())
+
+		app.open(project.url.appendingPathComponent("bad.php"))
+		wait(1)
+		key("d", .control)
+		check("a program that fails says so", ended() && until(3) { panel.console().contains("wrong") }, panel.state() + panel.console())
 	}
 
 	private func tests(_ project: Project) {
@@ -576,7 +656,7 @@ final class ClickCheck: NSObject {
 		check("the tests are found", until(5) { editor()?.document.testPoints.count == 2 }, editor()?.document.testPoints.count ?? -1)
 		choose(Strings.run.runNamed(name: "TestSub"), onGutterOf: "func TestSub", in: editor(), arrow: true)
 		check("the arrow runs one test", ends(false), state())
-		check("the panel shows only its failure", until(3) { list.window != nil && row("calc_test.go:13") != nil } && row("TestAdd") == nil && list.enclosingScrollView.map { $0.frame.height > 60 } == true, state())
+		check("the panel shows only its failure", until(3) { list.window != nil && row("calc_test.go:13") != nil && (list.enclosingScrollView?.frame.height ?? 0) > 60 } && row("TestAdd") == nil, state())
 		wait(0.5)
 		picture("failed")
 		app.open(code)
@@ -622,6 +702,29 @@ final class ClickCheck: NSObject {
 	}
 
 	// MARK: Reading
+
+	/// What the Debug section shows.
+	@MainActor
+	private struct DebugReader {
+		let check: ClickCheck, project: Project
+		var view: NSView { project.debugPanel.view }
+		private var debugger: Debugger { project.debugger }
+		private func editor() -> EditorView? { check.shell.current?.editor }
+
+		func stopped(at words: String, _ seconds: Double = 10) -> Bool {
+			check.until(seconds) {
+				guard case .paused = debugger.state, !debugger.variables.isEmpty, let editor = editor(), let line = editor.document.executionLine else { return false }
+				return editor.rope.string(in: editor.rope.lineRange(line)).contains(words)
+			}
+		}
+		func state() -> String { "\(debugger.state) \(debugger.status) \(debugger.frames.map { "\($0.function):\($0.line)" }) \(debugger.variables.map { "\($0.name)=\($0.value)" })" }
+		func list(_ label: String) -> NSTableView? { all(NSTableView.self, in: view).first { $0.accessibilityLabel() == label } }
+		func names() -> [String] { list(Strings.debug.variables).map { table in (0..<table.numberOfRows).map { cell($0, 0)?.stringValue ?? "" } } ?? [] }
+		func cell(_ row: Int, _ column: Int) -> NSTextField? { list(Strings.debug.variables)?.view(atColumn: column, row: row, makeIfNecessary: true) as? NSTextField }
+		func value(_ name: String) -> String { names().firstIndex(of: name).flatMap { cell($0, 1)?.stringValue } ?? "" }
+		func control(_ title: String) -> NSButton? { all(NSButton.self, in: view).first { $0.toolTip == title } }
+		func console() -> String { all(NSTextView.self, in: view).first { $0.accessibilityLabel() == Strings.debug.output }?.string ?? "" }
+	}
 
 	private func line(_ editor: EditorView?) -> String {
 		editor.map { $0.rope.string(in: $0.rope.lineRange($0.rope.line(containing: $0.selections.primary.head))) } ?? ""
@@ -899,6 +1002,26 @@ final class ClickCheck: NSObject {
 		wait(0.5)
 	}
 
+	/// The system closes a menu and a popover when another app opens a menu, and the scenes run at the same time: one of them at once.
+	private func alone(_ steps: () -> Void) {
+		guard turn < 0 else { return steps() }
+		turn = Darwin.open(URL(fileURLWithPath: pictures).deletingLastPathComponent().appendingPathComponent("../menu.lock").path, O_CREAT | O_RDWR, 0o600)
+		flock(turn, LOCK_EX)
+		steps()
+		close(turn)
+		turn = -1
+	}
+
+	/// Chooses the condition or the message of the breakpoint and writes it to the popover.
+	private func set(_ title: String, to text: String, onGutterOf words: String, in editor: EditorView?, replacing: Bool = false) {
+		alone {
+			choose(title, onGutterOf: words, in: editor)
+			picture("breakpoint", of: front)
+			write(text, replacing: replacing)
+			key(kVK_Return)
+		}
+	}
+
 	/// Opens the menu of `view` with the right button and chooses `title`.
 	private func choose(_ title: String, on view: NSView?, only opens: Bool = false) {
 		guard let (window, point) = target(view) else { return }
@@ -906,10 +1029,10 @@ final class ClickCheck: NSObject {
 	}
 
 	private func choose(_ title: String, at point: NSPoint, in window: NSWindow, with press: NSEvent.EventType = .leftMouseDown, only opens: Bool = false) {
-		// The system closes a menu when another app opens one, and the scenes run at the same time.
-		let turn = Darwin.open(URL(fileURLWithPath: pictures).deletingLastPathComponent().appendingPathComponent("../menu.lock").path, O_CREAT | O_RDWR, 0o600)
-		flock(turn, LOCK_EX)
-		defer { close(turn) }
+		alone { choose(title, at: point, in: window, press, only: opens) }
+	}
+
+	private func choose(_ title: String, at point: NSPoint, in window: NSWindow, _ press: NSEvent.EventType, only opens: Bool) {
 		func open() -> Bool {
 			opened = nil
 			chosen = nil

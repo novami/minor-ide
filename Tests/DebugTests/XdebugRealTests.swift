@@ -3,7 +3,13 @@ import XCTest
 
 /// Runs with a real Xdebug: set MINORIDE_XDEBUG_SO to its xdebug.so and MINORIDE_XDEBUG_PHP to a script
 /// whose line 3 sits in a function `add($a, $b)` called as add(2, 3) on line 9. Skipped otherwise.
+/// MINORIDE_XDEBUG_BIN names another PHP than the one of Homebrew, Xdebug may not support that one yet.
 final class XdebugRealTests: XCTestCase {
+	private static var php: String? {
+		([ProcessInfo.processInfo.environment["MINORIDE_XDEBUG_BIN"]].compactMap { $0 } + ["/opt/homebrew/bin/php", "/usr/local/bin/php"])
+			.first(where: FileManager.default.isExecutableFile)
+	}
+
 	private final class Events: @unchecked Sendable {
 		private let lock = NSLock()
 		private var list: [DebugEvent] = []
@@ -23,7 +29,7 @@ final class XdebugRealTests: XCTestCase {
 	func testDebugsAScriptWithTheRealExtension() async throws {
 		let env = ProcessInfo.processInfo.environment
 		guard let extensionPath = env["MINORIDE_XDEBUG_SO"], let script = env["MINORIDE_XDEBUG_PHP"],
-		      let php = ["/opt/homebrew/bin/php", "/usr/local/bin/php"].first(where: FileManager.default.isExecutableFile) else {
+		      let php = Self.php else {
 			throw XCTSkip("no Xdebug build given")
 		}
 		let file = URL(fileURLWithPath: script)
@@ -86,7 +92,7 @@ final class XdebugRealTests: XCTestCase {
 	func testStopsOnExceptionsAndChangesValues() async throws {
 		let env = ProcessInfo.processInfo.environment
 		guard let extensionPath = env["MINORIDE_XDEBUG_SO"],
-		      let php = ["/opt/homebrew/bin/php", "/usr/local/bin/php"].first(where: FileManager.default.isExecutableFile) else {
+		      let php = Self.php else {
 			throw XCTSkip("no Xdebug build given")
 		}
 		let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -149,7 +155,7 @@ final class XdebugRealTests: XCTestCase {
 	func testLogsWithoutStopping() async throws {
 		let env = ProcessInfo.processInfo.environment
 		guard let extensionPath = env["MINORIDE_XDEBUG_SO"], let script = env["MINORIDE_XDEBUG_PHP"],
-		      let php = ["/opt/homebrew/bin/php", "/usr/local/bin/php"].first(where: FileManager.default.isExecutableFile) else {
+		      let php = Self.php else {
 			throw XCTSkip("no Xdebug build given")
 		}
 		let file = URL(fileURLWithPath: script), events = Events()
@@ -169,7 +175,7 @@ final class XdebugRealTests: XCTestCase {
 	func testListeningSessionTakesAScriptThatConnects() async throws {
 		let env = ProcessInfo.processInfo.environment
 		guard let extensionPath = env["MINORIDE_XDEBUG_SO"], let script = env["MINORIDE_XDEBUG_PHP"],
-		      let php = ["/opt/homebrew/bin/php", "/usr/local/bin/php"].first(where: FileManager.default.isExecutableFile) else {
+		      let php = Self.php else {
 			throw XCTSkip("no Xdebug build given")
 		}
 		let file = URL(fileURLWithPath: script)
