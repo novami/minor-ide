@@ -45,6 +45,8 @@ import MinorUpdater
 //        MINORIDE_CLICKS=1 with --snapshot <png> <repository> clicks the buttons that open a menu with the mouse and prints
 //        which menu came and when, for the branch also with the panel hidden, while
 //        files change and when Git fails, and saves the sheet with the progress of a command
+//        MINORIDE_CLICKS=tabs|tree|git|conflict|stash uses the tabs, the tree or the Git section with the mouse and keys, see
+//        Tools/clicks.sh, which prepares the projects
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
 
 extension NSBitmapImageRep {
@@ -191,6 +193,8 @@ extension AppDelegate {
 				snapshotTests(mode, to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_RUN"] != nil {
 				snapshotRunConfigurations(to: args[args.startIndex + 1])
+			} else if let scene = ProcessInfo.processInfo.environment["MINORIDE_CLICKS"], scene != "1" {
+				ClickCheck(self, pictures: args[args.startIndex + 1]).run(scene)
 			} else if ProcessInfo.processInfo.environment["MINORIDE_CLICKS"] != nil {
 				snapshotClicks(to: args[args.startIndex + 1])
 			} else if ProcessInfo.processInfo.environment["MINORIDE_SIDEBAR"] != nil {
@@ -1466,7 +1470,7 @@ extension AppDelegate {
 
 /// The views of a type in `view`, itself included.
 @MainActor
-private func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
+func all<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
 	(view as? V).map { [$0] } ?? view.subviews.flatMap { all(type, in: $0) }
 }
 

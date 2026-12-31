@@ -155,6 +155,16 @@ final class SchemaComparisonTests: XCTestCase {
 		XCTAssertEqual(keys, [])
 	}
 
+	func testSaysWhichTablesWereSkipped() {
+		let sql = "CREATE TABLE a (id int); CREATE TABLE b (id int); DROP INDEX other ON a; CREATE TABLE c (id int); ALTER TABLE c FROB x;"
+		let migrations = MigrationSchema(folder: "db", files: [("db/1.sql", sql)], fallback: .mysql)
+		XCTAssertEqual(SchemaComparison.skipped(migrations, migrations.structures).map(\.name), ["a"])
+	}
+
+	func testDropsAnIndexNamedWithoutItsTable() {
+		XCTAssertEqual(compare("CREATE TABLE a (b int); CREATE INDEX i ON a (b); DROP INDEX i;", "CREATE TABLE a (b int);"), [])
+	}
+
 	func testKnowsTheNamesOfATypeApart() {
 		func check(_ dialect: SQLStatements.Dialect, same: [(String, String)], other: [(String, String)], line: UInt = #line) {
 			for (one, two) in same { XCTAssertTrue(SchemaComparison.isSameType(one, two, dialect), "\(one) = \(two)", line: line) }

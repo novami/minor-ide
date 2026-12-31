@@ -141,6 +141,7 @@ final class ConflictView: NSView {
 	private func showMenu(conflict: Int, from gutter: NSView) {
 		menuConflict = conflict
 		let menu = NSMenu()
+		menu.autoenablesItems = false
 		let entries: [(String, MergeConflicts.Choice)] = [
 			(Strings.conflict.takeOurs, .ours), (Strings.conflict.takeTheirs, .theirs),
 			(Strings.conflict.takeBothOursFirst, .oursThenTheirs), (Strings.conflict.takeBothTheirsFirst, .theirsThenOurs)

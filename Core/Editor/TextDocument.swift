@@ -49,6 +49,8 @@ public final class TextDocument {
 	var phpHints: (@Sendable (PHPSyntaxTree) -> [InlayHint])?
 	/// Called once after every text change, whichever view made it (dirty tracking).
 	public var onChange: (() -> Void)?
+	/// After an undo or a redo.
+	public var onHistoryMove: (() -> Void)?
 	/// Increases with every text change (language server document versions).
 	public private(set) var version = 0
 	/// Called after every text change with the change (ranges in the text before it), the new

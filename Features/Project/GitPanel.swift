@@ -180,6 +180,9 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 			v.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(v)
 		}
+		// A low panel grows for this section, it would have no room for a single file.
+		let listRoom = list.heightAnchor.constraint(greaterThanOrEqualToConstant: 72)
+		listRoom.priority = .defaultHigh
 		NSLayoutConstraint.activate([
 			header.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
 			header.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
@@ -203,6 +206,7 @@ final class GitPanel: NSObject, NSTextViewDelegate {
 			handle.topAnchor.constraint(equalTo: view.topAnchor),
 			handle.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 			list.bottomAnchor.constraint(equalTo: text.topAnchor, constant: -6),
+			listRoom,
 			text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
 			text.trailingAnchor.constraint(equalTo: list.trailingAnchor),
 			text.heightAnchor.constraint(equalToConstant: 40), // two lines

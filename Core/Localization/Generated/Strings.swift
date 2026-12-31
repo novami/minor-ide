@@ -1043,6 +1043,10 @@ nonisolated extension L10n {
 			"same": "The database matches the migrations.",
 			"showDiagram": "Show from migrations",
 			"showInDatabase": "Show in Database",
+			"skipped": {
+				"one": "Foreign keys or indexes of {count} table were not compared, its migrations are not fully understood.",
+				"other": "Foreign keys or indexes of {count} tables were not compared, their migrations are not fully understood."
+			},
 			"table": "table",
 			"title": "Migrations",
 			"type": "Type",
@@ -1764,7 +1768,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "Version {version} was not installed, the previous one still runs.",
-			"notes": "Database › Migrations › Compare with Database shows which tables, columns, default values, indexes and foreign keys of a database are missing, different or extra against the SQL migrations of the project.\nThe database is only read.\nTables that the migrations change in a way MinorIDE does not understand are listed apart, not as an error.",
+			"notes": "Database › Migrations › Compare with Database shows which tables, columns, default values, indexes and foreign keys of a database are missing, different or extra against the SQL migrations of the project.\nThe database is only read.\nTables that the migrations change in a way MinorIDE does not understand are listed apart, not as an error.\nA text taken back to what is saved no longer counts as unsaved.\nThe Git section always has room for the list of changed files, also in a low panel.",
 			"offer": "MinorIDE {version} is ready",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"ready": "Version {version} is ready. It will be installed when you quit the app.",
@@ -2895,6 +2899,7 @@ nonisolated public enum Strings {
 		public static var same: String { L10n.string("migrations.same") }
 		public static var showDiagram: String { L10n.string("migrations.showDiagram") }
 		public static var showInDatabase: String { L10n.string("migrations.showInDatabase") }
+		public static func skipped(count: Int) -> String { L10n.string("migrations.skipped", count: count) }
 		public static var table: String { L10n.string("migrations.table") }
 		public static var title: String { L10n.string("migrations.title") }
 		public static var type: String { L10n.string("migrations.type") }

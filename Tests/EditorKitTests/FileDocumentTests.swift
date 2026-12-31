@@ -30,6 +30,28 @@ final class FileDocumentTests: XCTestCase {
 		try XCTAssertEqual(String(contentsOf: url, encoding: .utf8), "// package a\n")
 	}
 
+	func testUndoToTheSavedTextLeavesNothingToSave() throws {
+		let url = try tempFile("a")
+		let doc = try FileDocument.load(url)
+		let editor = EditorView(document: doc.text)
+		func type(_ text: String) { editor.insertText(text, replacementRange: NSRange(location: NSNotFound, length: 0)) }
+		type("x")
+		editor.undo(nil)
+		XCTAssertFalse(doc.isEdited)
+		editor.redo(nil)
+		XCTAssertTrue(doc.isEdited)
+		try doc.write(to: url)
+		editor.undo(nil)
+		XCTAssertTrue(doc.isEdited, "the file has the letter")
+		type("y")
+		editor.undo(nil)
+		XCTAssertTrue(doc.isEdited, "the saved text is gone from the history")
+		doc.setLineEnding(.crlf)
+		type("z")
+		editor.undo(nil)
+		XCTAssertTrue(doc.isEdited, "the line endings are not saved")
+	}
+
 	func testReplaceInFilesEditsOpenFilesAndWritesOthers() throws {
 		let url = try tempFile("a := 1\r\nb := a\r\n")
 		let query = FindQuery(text: "a", wholeWord: true)

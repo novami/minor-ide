@@ -1021,6 +1021,12 @@
 		"same": "Baza danych odpowiada migracjom.",
 		"showDiagram": "Pokaż z migracji",
 		"showInDatabase": "Pokaż w bazie danych",
+		"skipped": {
+			"one": "Klucze obce lub indeksy {count} tabeli nie zostały porównane, jej migracje nie są w pełni zrozumiałe.",
+			"few": "Klucze obce lub indeksy {count} tabel nie zostały porównane, ich migracje nie są w pełni zrozumiałe.",
+			"many": "Klucze obce lub indeksy {count} tabel nie zostały porównane, ich migracje nie są w pełni zrozumiałe.",
+			"other": "Klucze obce lub indeksy {count} tabeli nie zostały porównane, jej migracje nie są w pełni zrozumiałe."
+		},
 		"table": "tabela",
 		"title": "Migracje",
 		"type": "Typ",
@@ -1681,7 +1687,7 @@
 		"lastCheck": "Ostatnie sprawdzenie",
 		"never": "Nigdy",
 		"notStarted": "Wersja {version} nie została zainstalowana, nadal działa poprzednia.",
-		"notes": "Baza danych › Migracje › Porównaj z bazą danych pokazuje, których tabel, kolumn, wartości domyślnych, indeksów i kluczy obcych brakuje w bazie, które się różnią lub są nadmiarowe względem migracji SQL projektu.\nBaza danych jest tylko odczytywana.\nTabele, które migracje zmieniają w sposób niezrozumiały dla MinorIDE, są wymienione osobno, nie jako błąd.",
+		"notes": "Baza danych › Migracje › Porównaj z bazą danych pokazuje, których tabel, kolumn, wartości domyślnych, indeksów i kluczy obcych brakuje w bazie, które się różnią lub są nadmiarowe względem migracji SQL projektu.\nBaza danych jest tylko odczytywana.\nTabele, które migracje zmieniają w sposób niezrozumiały dla MinorIDE, są wymienione osobno, nie jako błąd.\nTekst cofnięty do zapisanej postaci nie jest już oznaczany jako niezapisany.\nSekcja Git zawsze ma miejsce na listę zmienionych plików, także w niskim panelu.",
 		"offer": "MinorIDE {version} jest gotowa",
 		"readOnlyLocation": "Folder aplikacji jest dla Ciebie tylko do odczytu, więc aktualizacja zostanie zainstalowana w ~/Applications. O hasło administratora zapytamy tylko wtedy, gdy to się nie uda.",
 		"ready": "Wersja {version} jest gotowa. Zostanie zainstalowana przy zamykaniu aplikacji.",
