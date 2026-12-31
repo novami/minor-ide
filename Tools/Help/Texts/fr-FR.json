@@ -66,7 +66,7 @@
 		},
 		"savingAutomatically": {
 			"title": "Enregistrement automatique",
-			"p1": "Activez <b>Enregistrer les fichiers automatiquement</b> dans <b>MinorIDE › Réglages…</b> (⌘,), onglet <b>Général</b>. Les fichiers modifiés sont alors enregistrés lorsque vous passez à un autre onglet, une autre fenêtre ou une autre app. Un fichier qui a changé sur le disque entre-temps n’est pas enregistré automatiquement, afin de ne pas écraser les modifications d’une autre personne. Les fichiers sans titre ne sont pas non plus enregistrés."
+			"p1": "Activez <b>Enregistrer les fichiers automatiquement</b> dans <b>MinorIDE › Réglages…</b> (⌘,), onglet <b>Éditeur</b>. Les fichiers modifiés sont alors enregistrés lorsque vous passez à un autre onglet, une autre fenêtre ou une autre app. Un fichier qui a changé sur le disque entre-temps n’est pas enregistré automatiquement, afin de ne pas écraser les modifications d’une autre personne. Les fichiers sans titre ne sont pas non plus enregistrés."
 		},
 		"afterACrash": {
 			"title": "Après un plantage",
@@ -130,7 +130,7 @@
 		},
 		"font": {
 			"title": "Police",
-			"p1": "<b>Réglages › Général</b> définit la police et la taille de tous les éditeurs. Les fichiers ouverts changent immédiatement. La valeur par défaut, Automatique, est Menlo en taille 13 lorsqu’un écran sans Retina est connecté (la police système y dessine les accents trop fins) et, sinon, la police à chasse fixe du système en taille 13."
+			"p1": "<b>Réglages › Éditeur</b> définit la police et la taille de tous les éditeurs. Les fichiers ouverts changent immédiatement. La valeur par défaut, Automatique, est Menlo en taille 13 lorsqu’un écran sans Retina est connecté (la police système y dessine les accents trop fins) et, sinon, la police à chasse fixe du système en taille 13."
 		},
 		"wrappingLines": {
 			"title": "Retour à la ligne automatique",

@@ -66,7 +66,7 @@
 		},
 		"savingAutomatically": {
 			"title": "Automatisch sichern",
-			"p1": "Schalten Sie <b>Dateien automatisch sichern</b> in <b>MinorIDE › Einstellungen…</b> (⌘,), Tab <b>Allgemein</b>, ein. Bearbeitete Dateien werden dann gesichert, wenn Sie zu einem anderen Tab, Fenster oder Programm wechseln. Eine Datei, die sich inzwischen auf dem Datenträger geändert hat, wird nicht automatisch gesichert, damit Sie keine Änderungen anderer überschreiben. Dateien ohne Titel werden ebenfalls nicht gesichert."
+			"p1": "Schalten Sie <b>Dateien automatisch sichern</b> in <b>MinorIDE › Einstellungen…</b> (⌘,), Tab <b>Editor</b>, ein. Bearbeitete Dateien werden dann gesichert, wenn Sie zu einem anderen Tab, Fenster oder Programm wechseln. Eine Datei, die sich inzwischen auf dem Datenträger geändert hat, wird nicht automatisch gesichert, damit Sie keine Änderungen anderer überschreiben. Dateien ohne Titel werden ebenfalls nicht gesichert."
 		},
 		"afterACrash": {
 			"title": "Nach einem Absturz",
@@ -130,7 +130,7 @@
 		},
 		"font": {
 			"title": "Schrift",
-			"p1": "<b>Einstellungen › Allgemein</b> legt die Schrift und die Größe für jeden Editor fest. Geöffnete Dateien ändern sich sofort. Der Standard „Automatisch“ ist Menlo in Größe 13, wenn ein Display ohne Retina angeschlossen ist (die Systemschrift zeichnet Akzente dort zu dünn), und sonst die Monospace-Systemschrift in Größe 13."
+			"p1": "<b>Einstellungen › Editor</b> legt die Schrift und die Größe für jeden Editor fest. Geöffnete Dateien ändern sich sofort. Der Standard „Automatisch“ ist Menlo in Größe 13, wenn ein Display ohne Retina angeschlossen ist (die Systemschrift zeichnet Akzente dort zu dünn), und sonst die Monospace-Systemschrift in Größe 13."
 		},
 		"wrappingLines": {
 			"title": "Zeilenumbruch",

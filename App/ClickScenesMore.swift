@@ -13,6 +13,7 @@ extension ClickCheck {
 		check("⌘, opens the settings", until(3) { self.front?.title == Strings.settings.general }, front?.title ?? "")
 		wait(1)
 		general(project)
+		editors(project)
 		formatting(project)
 	}
 
@@ -43,6 +44,13 @@ extension ClickCheck {
 		press(at: element.center, in: element.window)
 	}
 
+	/// A button drawn by SwiftUI takes the mouse by a gesture, which these events do not start, so it is pressed as VoiceOver does it.
+	private func press(card name: String) {
+		_ = until(3) { !self.elements(name, .button).isEmpty }
+		check("“\(name)” is pressed", elements(name, .button).first?.press() == true)
+		wait(0.4)
+	}
+
 	/// The control in the row of a form with that title.
 	private func control(_ title: String, _ role: NSAccessibility.Role) -> ClickElement? {
 		guard let window = front, let label = elements(title, .staticText).first else { return nil }
@@ -56,20 +64,6 @@ extension ClickCheck {
 	}
 
 	private func general(_ project: Project) {
-		let size = EditorView.editorFont.pointSize
-		choose("18", inRow: Strings.settings.size)
-		check("the size is in settings.json", file?.fontSize == 18, json)
-		check("the open file has it at once", EditorView.editorFont.pointSize == 18, EditorView.editorFont.pointSize)
-		choose("\(Int(EditorView.defaultFontSize))", inRow: Strings.settings.size)
-		check("the default size leaves the file", file?.fontSize == nil && EditorView.editorFont.pointSize == size, json)
-		choose(Strings.settings.colorsVivid, inRow: Strings.settings.codeColors)
-		check("the colours are in settings.json and in the open file", file?.colorTheme == "vivid" && EditorView.codeColors == .vivid, json)
-		choose(Strings.settings.colorsMuted, inRow: Strings.settings.codeColors)
-		check("the default colours leave the file", file?.colorTheme == nil && EditorView.codeColors == .muted, json)
-		choose("Menlo", inRow: Strings.settings.font)
-		check("the font is in settings.json", file?.fontFamily == "Menlo", json)
-		choose(Strings.settings.automatic, inRow: Strings.settings.font)
-		check("Automatic takes it out", file?.fontFamily == nil, json)
 		choose(Int64(2048 << 20).formatted(.byteCount(style: .memory).locale(L10n.current.locale)), inRow: Strings.settings.historyLimit)
 		check("the limit of Local History is written", file?.localHistoryLimit == 2048, json)
 		check("the size of Local History is counted", until(3) { self.elements("…").isEmpty })
@@ -84,7 +78,26 @@ extension ClickCheck {
 		choose(Strings.settings.systemDefault, inRow: Strings.settings.language)
 		if elements(Strings.settings.restartQuestion).isEmpty == false, let later = button(Strings.settings.later, in: front?.contentView) { click(later) }
 		check("the language of the system leaves the file", file?.language == nil, json)
+	}
 
+	private func editors(_ project: Project) {
+		click(control: Strings.settings.editor, .radioButton)
+		let size = EditorView.editorFont.pointSize
+		choose("18", inRow: Strings.settings.size)
+		check("the size is in settings.json", file?.fontSize == 18, json)
+		check("the open file has it at once", EditorView.editorFont.pointSize == 18, EditorView.editorFont.pointSize)
+		choose("\(Int(EditorView.defaultFontSize))", inRow: Strings.settings.size)
+		check("the default size leaves the file", file?.fontSize == nil && EditorView.editorFont.pointSize == size, json)
+		press(card: Strings.settings.colorsVivid)
+		_ = until(2) { EditorView.codeColors == .vivid }
+		check("the colours are in settings.json and in the open file", file?.colorTheme == "vivid" && EditorView.codeColors == .vivid, json)
+		press(card: Strings.settings.colorsMuted)
+		check("the default colours leave the file", file?.colorTheme == nil && EditorView.codeColors == .muted, json)
+		choose("Menlo", inRow: Strings.settings.font)
+		check("the font is in settings.json", file?.fontFamily == "Menlo", json)
+		choose(Strings.settings.automatic, inRow: Strings.settings.font)
+		check("Automatic takes it out", file?.fontFamily == nil, json)
+		picture("editor", of: front)
 		// A switch takes the mouse by a gesture, which these events do not start.
 		(control(Strings.settings.saveFilesAutomatically, .checkBox)?.object as? NSSwitch)?.performClick(nil)
 		wait(0.4)
@@ -99,7 +112,7 @@ extension ClickCheck {
 	private func formatting(_ project: Project) {
 		key(",", .command)
 		_ = until(2) { self.front !== self.window }
-		click(control: Strings.settings.formatting)
+		click(control: Strings.settings.formatting, .radioButton)
 		check("the title follows the tab", front?.title == Strings.settings.formatting, front?.title ?? "")
 		choose(Strings.settings.formatTheFile, inRow: Strings.settings.formatOnSave)
 		check("it holds for all languages", file?.format["*"]?["format_on_save"] == "true", json)
@@ -132,24 +145,24 @@ extension ClickCheck {
 	private func tools() {
 		key(",", .command)
 		_ = until(2) { self.front !== self.window }
-		click(control: Strings.settings.tools)
+		click(control: Strings.settings.tools, .radioButton)
 		check("the tools are found", until(10) { ToolsModel.shared.checks["git"]?.path != nil })
 		check("git is in the list", sees("git"))
 		click(control: Strings.common.checkAgain)
 		check("they can be checked again", until(10) { !ToolsModel.shared.checking })
 		picture("tools", of: front)
-		click(control: Strings.updates.title)
+		click(control: Strings.updates.title, .radioButton)
 		check("the updates have their tab", front?.title == Strings.updates.title && sees(Strings.updates.currentVersion), front?.title ?? "")
 		picture("updates", of: front)
 	}
 
 	private func brokenFile(_ project: Project) {
 		let good = json
-		click(control: Strings.settings.general)
+		click(control: Strings.settings.editor, .radioButton)
 		click(control: Strings.settings.openSettingsJson)
 		check("settings.json opens in the editor", until(2) { self.shell.current?.tabTitle == "settings.json" || self.app.documents.contains { $0.tabTitle == "settings.json" } }, app.documents.map(\.tabTitle))
 		try? Data((good + "{").utf8).write(to: SettingsFile.userURL)
-		if front?.title != Strings.settings.general { key(",", .command) }
+		if front?.title != Strings.settings.editor { key(",", .command) }
 		check("a broken file is told", sees(Strings.settings.invalidSettingsFile))
 		check("and nothing can be changed", control(Strings.settings.size, .popUpButton)?.isEnabled == false)
 		wait(1)

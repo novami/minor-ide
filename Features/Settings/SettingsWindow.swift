@@ -1,4 +1,5 @@
 import AppKit
+import MinorUI
 import MinorUpdater
 import SwiftUI
 
@@ -20,7 +21,6 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
 	private func makeWindow() -> NSWindow {
 		let tabs = SettingsTabs()
-		tabs.tabStyle = .toolbar
 		func add(_ view: some View, _ title: String, _ symbol: String) {
 			let host = NSHostingController(rootView: view.onGeometryChange(for: CGFloat.self, of: \.size.height) { [weak tabs] in tabs?.fit($0, of: title) })
 			host.sizingOptions = .preferredContentSize // the window takes each tab's size
@@ -30,10 +30,11 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 			tabs.addTabViewItem(item)
 		}
 		add(GeneralSettingsView(store: store), Strings.settings.general, "gearshape")
+		add(EditorSettingsView(store: store), Strings.settings.editor, "curlybraces")
 		add(FormatSettingsView(store: store), Strings.settings.formatting, "text.alignleft")
 		add(ToolsSettingsView(model: ToolsModel.shared), Strings.settings.tools, "hammer")
 		add(UpdatesSettingsView(), Strings.updates.title, "arrow.triangle.2.circlepath")
-		tabs.title = tabs.tabViewItems.first?.label
+		tabs.updateTabs()
 		let window = NSWindow(contentViewController: tabs) // its title follows tabs.title
 		window.styleMask = [.titled, .closable]
 		window.toolbarStyle = .preference
@@ -48,9 +49,9 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 	func snapshot(tab: Int, to path: String) {
 		show()
 		(window?.contentViewController as? NSTabViewController)?.selectedTabViewItemIndex = tab
-		let deadline = Date().addingTimeInterval(tab == 2 ? 8 : 1) // SwiftUI layout. Tool checks run in the background
+		let deadline = Date().addingTimeInterval(tab == 3 ? 8 : 1) // SwiftUI layout. Tool checks run in the background
 		while Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
-		guard let window, let content = window.contentView else { return }
+		guard let window, let content = window.contentView?.superview else { return } // with the tabs
 		window.displayIfNeeded()
 		print(window.title, NSStringFromSize(content.bounds.size))
 		if let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds) {
@@ -67,13 +68,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 	}
 }
 
-/// The window title follows the selected tab (HIG), its height what the tab shows.
-final class SettingsTabs: NSTabViewController {
-	override func tabView(_ tabView: NSTabView, didSelect item: NSTabViewItem?) {
-		super.tabView(tabView, didSelect: item)
-		if let item { title = item.label }
-	}
-
+/// The height of the window follows what the tab shows.
+final class SettingsTabs: MinorTabs {
 	/// The system fits the window only when a tab is chosen, but its content may grow later, as with a warning.
 	func fit(_ height: CGFloat, of title: String) {
 		guard tabViewItems.indices.contains(selectedTabViewItemIndex), tabViewItems[selectedTabViewItemIndex].label == title,
@@ -144,19 +140,6 @@ final class SettingsStore {
 
 struct GeneralSettingsView: View {
 	let store: SettingsStore
-	private static let installedFamilies = EditorView.monospacedFamilies
-
-	/// Installed monospaced families, plus one written by hand in settings.json.
-	private var families: [String] {
-		guard let f = store.file.fontFamily, !Self.installedFamilies.contains(f) else { return Self.installedFamilies }
-		return Self.installedFamilies + [f]
-	}
-
-	/// Sizes offered, plus one written by hand in settings.json.
-	private var sizes: [Int] {
-		let set = Set([9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24] + [store.file.fontSize.map { Int($0) }].compactMap { $0 })
-		return set.sorted()
-	}
 
 	/// Megabytes offered for Local History, plus a number written by hand in settings.json.
 	private var historyLimits: [Int] {
@@ -166,19 +149,6 @@ struct GeneralSettingsView: View {
 	/// `1 GB`, in the language of the application.
 	private static func size(_ bytes: Int) -> String {
 		Int64(bytes).formatted(.byteCount(style: .memory).locale(L10n.current.locale))
-	}
-
-	private static func name(_ colors: CodeColors) -> String {
-		switch colors {
-		case .muted: Strings.settings.colorsMuted
-		case .vivid: Strings.settings.colorsVivid
-		case .blueSand: Strings.settings.colorsBlueSand
-		}
-	}
-
-	/// Open editors change at once. The file watcher would follow a moment later.
-	private func applyToEditors() {
-		AppDelegate.loadEditorSettings()
 	}
 
 	@AppStorage(AppDelegate.reopenKey) private var reopensLastProject = true
@@ -202,36 +172,6 @@ struct GeneralSettingsView: View {
 					ForEach(AppLanguage.choices, id: \.code) { Text($0.name).tag($0.code) }
 				}
 				Text(Strings.settings.languageInfo)
-					.font(.callout).foregroundStyle(.secondary)
-			}
-			.disabled(store.unreadable)
-			Section {
-				Picker(Strings.settings.codeColors, selection: Binding(
-					get: { store.file.colorTheme.flatMap(CodeColors.init(rawValue:)) ?? .muted },
-					set: { store.set(nil, "color_theme", $0 == .muted ? nil : .string($0.rawValue)); applyToEditors() })) {
-					ForEach(CodeColors.allCases, id: \.self) { Text(Self.name($0)).tag($0) }
-				}
-				Picker(Strings.settings.font, selection: Binding(
-					get: { store.file.fontFamily ?? "" },
-					set: { store.set(nil, "font_family", $0.isEmpty ? nil : .string($0)); applyToEditors() })) {
-					Text(Strings.settings.automatic).tag("")
-					Divider()
-					ForEach(families, id: \.self) { Text($0).tag($0) }
-				}
-				Picker(Strings.settings.size, selection: Binding(
-					get: { Int(store.file.fontSize ?? Double(EditorView.defaultFontSize)) },
-					set: { store.set(nil, "font_size", $0 == Int(EditorView.defaultFontSize) ? nil : .number(Double($0))); applyToEditors() })) {
-					ForEach(sizes, id: \.self) { Text("\($0)").tag($0) }
-				}
-				Text(Strings.settings.automaticFontInfo)
-					.font(.callout).foregroundStyle(.secondary)
-			}
-			.disabled(store.unreadable)
-			Section {
-				Toggle(Strings.settings.saveFilesAutomatically, isOn: Binding(
-					get: { store.file.autoSave ?? false },
-					set: { store.set(nil, "auto_save", .bool($0)) }))
-				Text(Strings.settings.autosaveInfo)
 					.font(.callout).foregroundStyle(.secondary)
 			}
 			.disabled(store.unreadable)

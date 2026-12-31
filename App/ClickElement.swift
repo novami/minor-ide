@@ -25,6 +25,12 @@ struct ClickElement {
 	}
 	var center: NSPoint { NSPoint(x: frame.midX, y: frame.midY) }
 
+	/// Presses it as VoiceOver does.
+	func press() -> Bool {
+		typealias Press = @convention(c) (NSObject, Selector) -> Bool
+		return call("accessibilityPerformPress", as: Press.self).map { $0.0(object, $0.1) } ?? false
+	}
+
 	/// SwiftUI describes what it shows only once somebody asks for it.
 	static func wakeUp() {
 		NSApp.perform(NSSelectorFromString("accessibilitySetValue:forAttribute:"), with: true as NSNumber, with: "AXEnhancedUserInterface")
