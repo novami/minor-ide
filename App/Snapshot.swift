@@ -45,7 +45,7 @@ import MinorUpdater
 //        MINORIDE_CLICKS=1 with --snapshot <png> <repository> clicks the buttons that open a menu with the mouse and prints
 //        which menu came and when, for the branch also with the panel hidden, while
 //        files change and when Git fails, and saves the sheet with the progress of a command
-//        MINORIDE_CLICKS=tabs|tree|git|conflict|stash uses the tabs, the tree or the Git section with the mouse and keys, see
+//        MINORIDE_CLICKS=tabs|tree|git|conflict|stash|editor|database uses that part of the window with the mouse and keys, see
 //        Tools/clicks.sh, which prepares the projects
 //        MINORIDE_FIND_IN_PROJECT=<query> with --snapshot <png> <folder> prints Find in Project's results
 

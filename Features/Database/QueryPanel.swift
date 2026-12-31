@@ -127,7 +127,11 @@ final class QueryPanel: NSObject, NSTableViewDataSource, NSTableViewDelegate, NS
 			v.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(v)
 		}
+		// As in the Git section: a low panel grows, a result nobody sees looks as if nothing ran.
+		let room = scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 96)
+		room.priority = .defaultHigh
 		NSLayoutConstraint.activate([
+			room,
 			bar.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
 			bar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
 			bar.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8),
