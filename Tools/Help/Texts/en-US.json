@@ -129,7 +129,8 @@
 		},
 		"font": {
 			"title": "Font",
-			"p1": "<b>Settings › Editor</b> sets the font and size for every editor. Open files change at once. The default, Automatic, is Menlo at size 13 when a display without Retina is connected (the system font draws accents too thin there) and the system monospaced font at size 13 otherwise."
+			"p1": "<b>Settings › Editor</b> sets the font and size for every editor. Open files change at once. The default, Automatic, is Menlo at size 13 when a display without Retina is connected (the system font draws accents too thin there) and the system monospaced font at size 13 otherwise.",
+			"p2": "<b>Code colors</b> on the same tab shows a sample of each choice: Muted, Vivid, and Blue and Sand. Each has a light and a dark variant."
 		},
 		"wrappingLines": {
 			"title": "Wrapping lines",

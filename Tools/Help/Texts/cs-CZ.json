@@ -130,7 +130,8 @@
 		},
 		"font": {
 			"title": "Písmo",
-			"p1": "<b>Nastavení › Editor</b> nastaví písmo a velikost pro všechny editory. Otevřené soubory se změní hned. Výchozí volba Automaticky je Menlo ve velikosti 13, když je připojený displej bez Retiny (systémové písmo tam kreslí diakritiku příliš tence), jinak systémové neproporcionální písmo ve velikosti 13."
+			"p1": "<b>Nastavení › Editor</b> nastaví písmo a velikost pro všechny editory. Otevřené soubory se změní hned. Výchozí volba Automaticky je Menlo ve velikosti 13, když je připojený displej bez Retiny (systémové písmo tam kreslí diakritiku příliš tence), jinak systémové neproporcionální písmo ve velikosti 13.",
+			"p2": "<b>Barvy kódu</b> na stejné kartě ukazují náhled každé volby: Tlumené, Výrazné a Modrá a písková. Každá má světlou a tmavou podobu."
 		},
 		"wrappingLines": {
 			"title": "Zalamování řádků",
