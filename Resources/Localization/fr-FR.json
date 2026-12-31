@@ -1604,7 +1604,7 @@
 		"lastCheck": "Dernière vérification",
 		"never": "Jamais",
 		"notStarted": "La version {version} n’a pas été installée, la précédente reste utilisée.",
-		"notes": "Base de données › Migrations › Comparer avec la base de données montre quelles tables, colonnes, valeurs par défaut, index et clés étrangères d’une base manquent, diffèrent ou sont en trop par rapport aux migrations SQL du projet.\nLa base de données est seulement lue.\nLes tables que les migrations modifient d’une façon que MinorIDE ne comprend pas sont listées à part, pas comme une erreur.\nUn texte ramené à sa version enregistrée n’est plus signalé comme non enregistré.\nLes sections Git et SQL ont toujours de la place pour les fichiers modifiés et le résultat d’une requête, même dans un panneau bas.\nPendant le débogage de JavaScript, une valeur modifiée apparaît aussitôt dans les variables.",
+		"notes": "La section Xdebug montre aussitôt le résultat de Vérifier la connexion, même dans un panneau bas.\nLe panneau s’agrandit de lui-même pour les contrôles de Xdebug.",
 		"offer": "MinorIDE {version} est prête",
 		"readOnlyLocation": "Le dossier de l’app est en lecture seule pour vous, la mise à jour est donc installée dans ~/Applications. Le mot de passe administrateur n’est demandé que si cela échoue.",
 		"ready": "La version {version} est prête. Elle sera installée à la fermeture de l’app.",
