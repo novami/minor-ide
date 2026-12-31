@@ -187,6 +187,16 @@ final class PanelView: NSView {
 				switcher.leadingAnchor.constraint(equalTo: body.leadingAnchor, constant: 8),
 			])
 			top = switcher.bottomAnchor
+			// The controls of the section share the row of the switch, the content gets the height of a row more.
+			if let bar = (contents[index]?() as? PanelContentView)?.bar {
+				bar.translatesAutoresizingMaskIntoConstraints = false
+				body.addSubview(bar)
+				NSLayoutConstraint.activate([
+					bar.centerYAnchor.constraint(equalTo: switcher.centerYAnchor),
+					bar.leadingAnchor.constraint(equalTo: switcher.trailingAnchor, constant: 12),
+					bar.trailingAnchor.constraint(lessThanOrEqualTo: body.trailingAnchor, constant: -8),
+				])
+			}
 		}
 		if let content = contents[index]?() {
 			content.translatesAutoresizingMaskIntoConstraints = false
@@ -375,6 +385,16 @@ extension PanelView {
 final class PanelContentView: NSView {
 	var onShow: (() -> Void)?
 	var onHide: (() -> Void)?
+	/// After another width was set.
+	var onWidth: ((CGFloat) -> Void)?
+	/// The controls of a section that shares its segment with another, they stand next to the switch between them.
+	var bar: NSView?
+
+	override func setFrameSize(_ size: NSSize) {
+		let old = frame.width
+		super.setFrameSize(size)
+		if size.width != old { onWidth?(size.width) }
+	}
 
 	override func viewDidMoveToWindow() {
 		super.viewDidMoveToWindow()

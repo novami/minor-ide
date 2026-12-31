@@ -752,6 +752,7 @@ nonisolated extension L10n {
 			"newBranch": "New Branch",
 			"newBranchDetail": "The branch starts at the current commit and takes the uncommitted changes with it.",
 			"noDiff": "A binary or very large file has no comparison.",
+			"noFileChosen": "Select a file in the list to see its changes here.",
 			"noHistory": "This file has no commits yet.",
 			"noRepository": "Not a Git repository.",
 			"noRepositoryHistory": "This repository has no commits yet.",
@@ -1768,7 +1769,7 @@ nonisolated extension L10n {
 			"lastCheck": "Last check",
 			"never": "Never",
 			"notStarted": "Version {version} was not installed, the previous one still runs.",
-			"notes": "The Xdebug section shows the result of Verify Connection at once, also in a low panel.\nThe panel grows by itself for the checks of Xdebug.\nWhen Xdebug is missing, the check also helps with a PHP that is still too new for it.\nMessages of the debugger always start on a new line, also when the program did not end its own.",
+			"notes": "The Debug, Xdebug, Search and SQL sections use the width of the bottom panel better, which leaves more room for the content.\nThe Xdebug section shows the result of Verify Connection at once, also in a low panel.\nWhen Xdebug is missing, the check also helps with a PHP that is still too new for it.\nMessages of the debugger always start on a new line, also when the program did not end its own.",
 			"offer": "MinorIDE {version} is ready",
 			"readOnlyLocation": "The app folder is read-only for you, so the update is installed into ~/Applications. Only if that fails, the administrator password is asked.",
 			"ready": "Version {version} is ready. It will be installed when you quit the app.",
@@ -2592,6 +2593,7 @@ nonisolated public enum Strings {
 		public static var newBranchDetail: String { L10n.string("git.newBranchDetail") }
 		public static var nextChange: String { L10n.string("git.nextChange") }
 		public static var noDiff: String { L10n.string("git.noDiff") }
+		public static var noFileChosen: String { L10n.string("git.noFileChosen") }
 		public static var noHistory: String { L10n.string("git.noHistory") }
 		public static var noRemote: String { L10n.string("git.noRemote") }
 		public static var noRepository: String { L10n.string("git.noRepository") }

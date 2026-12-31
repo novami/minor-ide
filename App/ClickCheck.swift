@@ -707,7 +707,8 @@ final class ClickCheck: NSObject {
 	@MainActor
 	private struct DebugReader {
 		let check: ClickCheck, project: Project
-		var view: NSView { project.debugPanel.view }
+		/// The whole panel, the buttons stand next to the switch to Xdebug.
+		var view: NSView { check.shell.bottomPanel ?? project.debugPanel.view }
 		private var debugger: Debugger { project.debugger }
 		private func editor() -> EditorView? { check.shell.current?.editor }
 
