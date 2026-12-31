@@ -1,12 +1,27 @@
 import AppKit
 
+extension Notification.Name {
+	public static let editorColorsDidChange = Notification.Name("MinorIDE.editorColorsDidChange")
+}
+
 /// Syntax colours: tokens come from the highlighter per drawn line. Glyphs are batched per
 /// token kind, so a screen still takes one glyph draw call per colour.
 extension EditorView {
+	/// The same colours in every editor (settings.json "color_theme"), changed live.
+	public static var codeColors: CodeColors = .muted {
+		didSet { if codeColors != oldValue { NotificationCenter.default.post(name: .editorColorsDidChange, object: nil) } }
+	}
+
+	func observeColorsSetting() {
+		colorsObserver = NotificationCenter.default.addObserver(forName: .editorColorsDidChange, object: nil, queue: .main) { [weak self] _ in
+			MainActor.assumeIsolated { self?.refreshColors() }
+		}
+	}
+
 	/// Colours of the theme matching the view's appearance, by token kind.
 	func updateTokenColors() {
 		let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-		let theme = dark ? Theme.dark : Theme.light
+		let theme = Self.codeColors.theme(dark: dark)
 		highContrast = increasedContrast
 		var background: (Double, Double, Double)?
 		if highContrast {

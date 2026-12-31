@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+- New colors of code. The default ones are muted: names of types, variables and properties keep the color of the text and the light green is gone. Settings › General › Code colors switches every open editor to Vivid or Blue and Sand, each for the light and the dark appearance.
+- Fixed: In PHP the name of a constant or of an enum case had another color where it was declared than where it was used, unless it was in capitals.
 - The bottom panel wastes less room. In Debug the controls stand next to the switch to Xdebug and the frames and the output of the program have titles, Xdebug has its settings beside the checks, Search puts both fields next to each other in a wide window, and SQL keeps no empty row for its status. The Git section says what its empty half is for.
 - Fixed: The Xdebug section hid the result of Verify Connection and most of its checks in a low panel. The panel now grows for them and shows the result.
 - Fixed: Messages of the debugger and of breakpoints that only log were glued to the output of a program that did not end its last line, as most PHP scripts do not. They now start on a line of their own.

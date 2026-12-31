@@ -28,6 +28,8 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 	/// Editor font family and size (system monospaced, 13 unless set).
 	public var fontFamily: String?
 	public var fontSize: Double?
+	/// Colours of code: "muted", "vivid" or "blue_sand" (muted unless set).
+	public var colorTheme: String?
 	/// UI language as a locale code ("cs-CZ"), nil or "system" follows the system. Applies after a restart.
 	public var language: String?
 	/// The port Xdebug connects to (9003, the Xdebug 3 default, unless set).
@@ -49,6 +51,7 @@ nonisolated public struct SettingsFile: Sendable, Equatable {
 		if case .string(let a)? = value["blame_author"] { blameAuthor = a }
 		if case .string(let f)? = value["font_family"], !f.isEmpty { fontFamily = f }
 		if case .number(let n)? = value["font_size"], n > 0 { fontSize = n }
+		if case .string(let c)? = value["color_theme"] { colorTheme = c }
 		if case .string(let l)? = value["language"], !l.isEmpty { language = l }
 		if case .number(let n)? = value["xdebug_port"], n >= 1024, n <= 65_535 { xdebugPort = Int(n) }
 		if case .number(let n)? = value["local_history_limit"], n >= 10, n <= 1_000_000 { localHistoryLimit = Int(n) }

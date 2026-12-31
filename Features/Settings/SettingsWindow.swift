@@ -168,8 +168,16 @@ struct GeneralSettingsView: View {
 		Int64(bytes).formatted(.byteCount(style: .memory).locale(L10n.current.locale))
 	}
 
+	private static func name(_ colors: CodeColors) -> String {
+		switch colors {
+		case .muted: Strings.settings.colorsMuted
+		case .vivid: Strings.settings.colorsVivid
+		case .blueSand: Strings.settings.colorsBlueSand
+		}
+	}
+
 	/// Open editors change at once. The file watcher would follow a moment later.
-	private func applyFont() {
+	private func applyToEditors() {
 		AppDelegate.loadEditorSettings()
 	}
 
@@ -198,16 +206,21 @@ struct GeneralSettingsView: View {
 			}
 			.disabled(store.unreadable)
 			Section {
+				Picker(Strings.settings.codeColors, selection: Binding(
+					get: { store.file.colorTheme.flatMap(CodeColors.init(rawValue:)) ?? .muted },
+					set: { store.set(nil, "color_theme", $0 == .muted ? nil : .string($0.rawValue)); applyToEditors() })) {
+					ForEach(CodeColors.allCases, id: \.self) { Text(Self.name($0)).tag($0) }
+				}
 				Picker(Strings.settings.font, selection: Binding(
 					get: { store.file.fontFamily ?? "" },
-					set: { store.set(nil, "font_family", $0.isEmpty ? nil : .string($0)); applyFont() })) {
+					set: { store.set(nil, "font_family", $0.isEmpty ? nil : .string($0)); applyToEditors() })) {
 					Text(Strings.settings.automatic).tag("")
 					Divider()
 					ForEach(families, id: \.self) { Text($0).tag($0) }
 				}
 				Picker(Strings.settings.size, selection: Binding(
 					get: { Int(store.file.fontSize ?? Double(EditorView.defaultFontSize)) },
-					set: { store.set(nil, "font_size", $0 == Int(EditorView.defaultFontSize) ? nil : .number(Double($0))); applyFont() })) {
+					set: { store.set(nil, "font_size", $0 == Int(EditorView.defaultFontSize) ? nil : .number(Double($0))); applyToEditors() })) {
 					ForEach(sizes, id: \.self) { Text("\($0)").tag($0) }
 				}
 				Text(Strings.settings.automaticFontInfo)

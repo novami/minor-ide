@@ -39,9 +39,14 @@ final class AccessibilityTests: XCTestCase {
 		XCTAssertNil(AccessibilityEdit(ChangeSet([(0..<0, "a"), (3..<3, "b")]), in: rope, kind: .typing))
 	}
 
-	func testHighContrastThemeReachesSevenToOne() {
-		for (theme, bg) in [(Theme.light, (1.0, 1.0, 1.0)), (Theme.dark, (0.12, 0.12, 0.12))] {
+	/// Every theme is readable, with Increase Contrast even more.
+	func testContrastOfThemes() {
+		let themes = CodeColors.allCases.flatMap { [($0.theme(dark: false), (1.0, 1.0, 1.0)), ($0.theme(dark: true), (0.12, 0.12, 0.12))] }
+		for (theme, bg) in themes {
 			for kind in TokenKind.allCases {
+				if let c = theme.rgba(kind) {
+					XCTAssertGreaterThanOrEqual(Theme.contrast(Theme.luminance((c.0, c.1, c.2)), Theme.luminance(bg)), 4.5, "\(theme.name) \(kind)")
+				}
 				guard let c = theme.rgba(kind, contrast: 7, against: bg) else { continue }
 				XCTAssertTrue(Theme.contrast(Theme.luminance((c.0, c.1, c.2)), Theme.luminance(bg)) >= 7, "\(theme.name) \(kind)")
 			}

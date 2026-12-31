@@ -14,6 +14,17 @@ final class EditorFontTests: XCTestCase {
 		XCTAssertTrue(e.lineHeight > 26 && e.point(of: 3, line: 0).x > small.x)
 	}
 
+	func testChosenColorsReachOpenEditors() throws {
+		let e = EditorView(text: "a")
+		let saved = EditorView.codeColors
+		defer { EditorView.codeColors = saved }
+		EditorView.codeColors = .muted
+		XCTAssertNil(e.tokenColors[Int(TokenKind.type.rawValue)])
+		EditorView.codeColors = .blueSand
+		XCTAssertNotNil(e.tokenColors[Int(TokenKind.type.rawValue)])
+		XCTAssertEqual(try SettingsFile(json: Data(#"{"color_theme": "blue_sand"}"#.utf8)).colorTheme.flatMap(CodeColors.init(rawValue:)), .blueSand)
+	}
+
 	func testAutomaticFontIsMenloWithoutRetina() {
 		let f = EditorView.font(family: "No Such Font", size: nil, nonRetina: false)
 		XCTAssertTrue(f.pointSize == EditorView.defaultFontSize && f.isFixedPitch && f.familyName != "Menlo")
