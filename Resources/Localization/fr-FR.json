@@ -428,6 +428,7 @@
 		"writeTransactionRefused": "L’écriture n’est pas autorisée : la transaction ouverte en écriture a été annulée."
 	},
 	"debug": {
+		"adapterClosed": "Le débogueur a fermé la connexion.",
 		"browser": "Navigateur",
 		"browserAddress": "Adresse de la page",
 		"browserDetail": "Le navigateur s’ouvre avec un profil propre à ce projet, sans vos connexions ni vos extensions. Les points d’arrêt fonctionnent en JavaScript, TypeScript et Vue.",
@@ -1602,6 +1603,13 @@
 		"databaseQuery": "une requête SQL",
 		"debugging": "débogage",
 		"downloading": "Téléchargement de la mise à jour…",
+		"errorAdmin": "L’installation en tant qu’administrateur a échoué : {reason}",
+		"errorNoPassword": "Le mot de passe administrateur n’a pas été saisi.",
+		"errorNotWritable": "Le dossier de l’app n’est pas accessible en écriture.",
+		"errorQuarantine": "La marque de quarantaine de l’app n’a pas pu être supprimée. Quittez l’app, exécutez dans Terminal : xattr -dr com.apple.quarantine {path} puis rouvrez-la.",
+		"errorRelease": "La version sur le serveur est inutilisable.",
+		"errorServer": "Le serveur de mises à jour a répondu par HTTP {status}.",
+		"errorUnverified": "La mise à jour téléchargée n’a pas passé la vérification, elle n’a donc pas été installée.",
 		"failedText": "La version {version} n’a pas pu être installée. {reason}",
 		"failedTitle": "La mise à jour a échoué",
 		"installedText": "MinorIDE est passée de la version {old} à la version {new}.",

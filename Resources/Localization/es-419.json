@@ -427,6 +427,7 @@
 		"writeTransactionRefused": "No se permite escribir: la transacción abierta para escritura se revirtió."
 	},
 	"debug": {
+		"adapterClosed": "El depurador cerró la conexión.",
 		"browser": "Navegador",
 		"browserAddress": "Dirección de la página",
 		"browserDetail": "El navegador se abre con un perfil propio para este proyecto, sin sus inicios de sesión ni extensiones. Los puntos de interrupción funcionan en JavaScript, TypeScript y Vue.",
@@ -1601,6 +1602,13 @@
 		"databaseQuery": "una consulta SQL",
 		"debugging": "depuración",
 		"downloading": "Descargando la actualización…",
+		"errorAdmin": "No se pudo instalar como administrador: {reason}",
+		"errorNoPassword": "No se ingresó la contraseña de administrador.",
+		"errorNotWritable": "No se puede escribir en la carpeta de la app.",
+		"errorQuarantine": "No se pudo quitar la marca de cuarentena de la app. Ciérrala, ejecuta en Terminal: xattr -dr com.apple.quarantine {path} y vuelve a abrirla.",
+		"errorRelease": "La versión del servidor no se puede usar.",
+		"errorServer": "El servidor de actualizaciones respondió con HTTP {status}.",
+		"errorUnverified": "La actualización descargada no pasó la verificación, por eso no se instaló.",
 		"failedText": "No se pudo instalar la versión {version}. {reason}",
 		"failedTitle": "La actualización falló",
 		"installedText": "MinorIDE se actualizó de la versión {old} a la {new}.",

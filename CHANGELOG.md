@@ -15,6 +15,7 @@ All notable changes are listed here.
 - Fixed: The Settings window did not grow for the warning about a settings.json that is not valid, which cut its first and last rows.
 - Settings › Formatting has format on save in a group of its own, which says when it applies: PHP only in projects with a configuration of DressCode or PHP CS Fixer, other languages with a language server that formats them.
 - Settings › Tools says at each tool what is not available without it.
+- Fixed: Why an update could not be installed, and that the debugger of Go closed the connection, was said in English in every language.
 
 ## 0.26.0 - 2026-12-31
 

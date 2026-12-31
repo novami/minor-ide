@@ -3,7 +3,7 @@ import Foundation
 /// A request the debug adapter refused, or the end of the connection to it.
 nonisolated public struct DAPError: Error, Equatable, Sendable {
 	public let message: String
-	public static let closed = DAPError(message: "the debug adapter closed the connection")
+	public static var closed: DAPError { DAPError(message: Strings.debug.adapterClosed) }
 }
 
 /// Debug Adapter Protocol client over a connected socket.

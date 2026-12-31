@@ -457,6 +457,7 @@
 		"writeTransactionRefused": "Zapis nie jest dozwolony: transakcja otwarta do zapisu została wycofana."
 	},
 	"debug": {
+		"adapterClosed": "Debugger zamknął połączenie.",
 		"browser": "Przeglądarka",
 		"browserAddress": "Adres strony",
 		"browserDetail": "Przeglądarka otworzy się z osobnym profilem dla tego projektu, bez Twoich logowań i rozszerzeń. Punkty przerwania działają w JavaScripcie, TypeScripcie i Vue.",
@@ -1685,6 +1686,13 @@
 		"databaseQuery": "zapytanie SQL",
 		"debugging": "debugowanie",
 		"downloading": "Pobieranie aktualizacji…",
+		"errorAdmin": "Instalacja z uprawnieniami administratora nie powiodła się: {reason}",
+		"errorNoPassword": "Nie podano hasła administratora.",
+		"errorNotWritable": "Folder aplikacji nie pozwala na zapis.",
+		"errorQuarantine": "Nie udało się usunąć znacznika kwarantanny aplikacji. Zakończ ją, uruchom w Terminalu: xattr -dr com.apple.quarantine {path} i otwórz ją ponownie.",
+		"errorRelease": "Wydania na serwerze nie można użyć.",
+		"errorServer": "Serwer aktualizacji odpowiedział HTTP {status}.",
+		"errorUnverified": "Pobrana aktualizacja nie przeszła weryfikacji, dlatego nie została zainstalowana.",
 		"failedText": "Nie udało się zainstalować wersji {version}. {reason}",
 		"failedTitle": "Aktualizacja się nie powiodła",
 		"installedText": "MinorIDE zaktualizowano z wersji {old} do {new}.",

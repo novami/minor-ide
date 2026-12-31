@@ -412,6 +412,7 @@
 		"writeTransactionRefused": "書き込みは許可されていません。書き込み用に開いたトランザクションはロールバックされました。"
 	},
 	"debug": {
+		"adapterClosed": "デバッガが接続を閉じました。",
 		"browser": "ブラウザ",
 		"browserAddress": "ページのアドレス",
 		"browserDetail": "ブラウザはこのプロジェクト専用のプロファイルで開き、普段のログインや拡張機能は使われません。ブレークポイントは JavaScript、TypeScript、Vue で機能します。",
@@ -1559,6 +1560,13 @@
 		"databaseQuery": "SQLクエリ",
 		"debugging": "デバッグ",
 		"downloading": "アップデートをダウンロード中…",
+		"errorAdmin": "管理者としてインストールできませんでした: {reason}",
+		"errorNoPassword": "管理者パスワードが入力されませんでした。",
+		"errorNotWritable": "アプリのフォルダに書き込めません。",
+		"errorQuarantine": "アプリの隔離属性を削除できませんでした。アプリを終了し、ターミナルで xattr -dr com.apple.quarantine {path} を実行してから、もう一度開いてください。",
+		"errorRelease": "サーバ上のリリースは使用できません。",
+		"errorServer": "アップデートサーバが HTTP {status} を返しました。",
+		"errorUnverified": "ダウンロードしたアップデートは検証に合格しなかったため、インストールされませんでした。",
 		"failedText": "バージョン {version} をインストールできませんでした。{reason}",
 		"failedTitle": "アップデートに失敗しました",
 		"installedText": "MinorIDE はバージョン {old} から {new} にアップデートされました。",

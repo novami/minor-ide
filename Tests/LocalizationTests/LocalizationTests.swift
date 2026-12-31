@@ -1,4 +1,5 @@
 import Foundation
+import MinorUpdater
 import XCTest
 @testable import MinorIDE
 
@@ -241,3 +242,16 @@ final class ToolingTests: XCTestCase {
 	}
 }
 #endif
+
+final class UpdateErrorTextTests: XCTestCase {
+	func testReasonsOfFailedUpdatesAreTranslated() {
+		func text(_ error: UpdateError) -> String { AppUpdates.errorText(error.localizedDescription) }
+		XCTAssertEqual(text(.http(503)), Strings.updates.errorServer(status: "503"))
+		XCTAssertEqual(text(.adminFailed("no: disk")), Strings.updates.errorAdmin(reason: "no: disk"))
+		XCTAssertEqual(text(.quarantineNotRemoved("/A b.app")), Strings.updates.errorQuarantine(path: "/A b.app"))
+		XCTAssertEqual(text(.signatureInvalid(-67062)), Strings.updates.errorUnverified)
+		XCTAssertEqual(text(.digestMismatch), Strings.updates.errorUnverified)
+		XCTAssertEqual(text(.assetMissing("a.zip")), Strings.updates.errorRelease)
+		XCTAssertEqual(AppUpdates.errorText("other"), "other")
+	}
+}

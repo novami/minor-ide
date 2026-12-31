@@ -476,6 +476,7 @@ nonisolated extension L10n {
 			"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back."
 		},
 		"debug": {
+			"adapterClosed": "The debugger closed the connection.",
 			"addWatch": "Watch an expression",
 			"arguments": "Arguments",
 			"argumentsDetail": "Separated by spaces, quotes keep spaces together. A line that looks like a password or token is not saved and lasts until you quit.",
@@ -1766,6 +1767,13 @@ nonisolated extension L10n {
 			"databaseQuery": "a SQL query",
 			"debugging": "debugging",
 			"downloading": "Downloading the update…",
+			"errorAdmin": "Could not install as administrator: {reason}",
+			"errorNoPassword": "The administrator password was not given.",
+			"errorNotWritable": "The app folder is not writable.",
+			"errorQuarantine": "The quarantine mark of the app could not be removed. Quit it, run in Terminal: xattr -dr com.apple.quarantine {path} and open it again.",
+			"errorRelease": "The release on the server cannot be used.",
+			"errorServer": "The update server responded with HTTP {status}.",
+			"errorUnverified": "The downloaded update did not pass verification, so it was not installed.",
 			"failedText": "Version {version} could not be installed. {reason}",
 			"failedTitle": "The update failed",
 			"installedText": "MinorIDE was updated from version {old} to {new}.",
@@ -2367,6 +2375,7 @@ nonisolated public enum Strings {
 		public static var writeTransactionRefused: String { L10n.string("database.writeTransactionRefused") }
 	}
 	nonisolated public enum debug {
+		public static var adapterClosed: String { L10n.string("debug.adapterClosed") }
 		public static var addWatch: String { L10n.string("debug.addWatch") }
 		public static var arguments: String { L10n.string("debug.arguments") }
 		public static var argumentsDetail: String { L10n.string("debug.argumentsDetail") }
@@ -3616,6 +3625,13 @@ nonisolated public enum Strings {
 		public static var databaseQuery: String { L10n.string("updates.databaseQuery") }
 		public static var debugging: String { L10n.string("updates.debugging") }
 		public static var downloading: String { L10n.string("updates.downloading") }
+		public static func errorAdmin(reason: some CustomStringConvertible) -> String { L10n.string("updates.errorAdmin", ["reason": .text(String(describing: reason))]) }
+		public static var errorNoPassword: String { L10n.string("updates.errorNoPassword") }
+		public static var errorNotWritable: String { L10n.string("updates.errorNotWritable") }
+		public static func errorQuarantine(path: some CustomStringConvertible) -> String { L10n.string("updates.errorQuarantine", ["path": .text(String(describing: path))]) }
+		public static var errorRelease: String { L10n.string("updates.errorRelease") }
+		public static func errorServer(status: some CustomStringConvertible) -> String { L10n.string("updates.errorServer", ["status": .text(String(describing: status))]) }
+		public static var errorUnverified: String { L10n.string("updates.errorUnverified") }
 		public static func failedText(version: some CustomStringConvertible, reason: some CustomStringConvertible) -> String { L10n.string("updates.failedText", ["version": .text(String(describing: version)), "reason": .text(String(describing: reason))]) }
 		public static var failedTitle: String { L10n.string("updates.failedTitle") }
 		public static func installedText(old: some CustomStringConvertible, new: some CustomStringConvertible) -> String { L10n.string("updates.installedText", ["old": .text(String(describing: old)), "new": .text(String(describing: new))]) }

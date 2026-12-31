@@ -427,6 +427,7 @@
 		"writeTransactionRefused": "Schreiben ist nicht erlaubt: Die zum Schreiben geöffnete Transaktion wurde zurückgerollt."
 	},
 	"debug": {
+		"adapterClosed": "Der Debugger hat die Verbindung geschlossen.",
 		"browser": "Browser",
 		"browserAddress": "Adresse der Seite",
 		"browserDetail": "Der Browser öffnet sich mit einem eigenen Profil für dieses Projekt, ohne Ihre Anmeldungen und Erweiterungen. Haltepunkte funktionieren in JavaScript, TypeScript und Vue.",
@@ -1601,6 +1602,13 @@
 		"databaseQuery": "eine SQL-Abfrage",
 		"debugging": "Debugging",
 		"downloading": "Update wird geladen…",
+		"errorAdmin": "Die Installation als Administrator ist fehlgeschlagen: {reason}",
+		"errorNoPassword": "Das Administratorpasswort wurde nicht eingegeben.",
+		"errorNotWritable": "Der Ordner der App ist nicht beschreibbar.",
+		"errorQuarantine": "Die Quarantänemarkierung der App konnte nicht entfernt werden. Beenden Sie die App, führen Sie im Terminal xattr -dr com.apple.quarantine {path} aus und öffnen Sie sie erneut.",
+		"errorRelease": "Die Version auf dem Server kann nicht verwendet werden.",
+		"errorServer": "Der Aktualisierungsserver antwortete mit HTTP {status}.",
+		"errorUnverified": "Die geladene Aktualisierung hat die Überprüfung nicht bestanden und wurde deshalb nicht installiert.",
 		"failedText": "Version {version} konnte nicht installiert werden. {reason}",
 		"failedTitle": "Aktualisierung fehlgeschlagen",
 		"installedText": "MinorIDE wurde von Version {old} auf {new} aktualisiert.",

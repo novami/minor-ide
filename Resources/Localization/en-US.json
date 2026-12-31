@@ -472,6 +472,7 @@
 		"writeTransactionRefused": "Writing is not allowed: the transaction opened for writing was rolled back."
 	},
 	"debug": {
+		"adapterClosed": "The debugger closed the connection.",
 		"addWatch": "Watch an expression",
 		"arguments": "Arguments",
 		"argumentsDetail": "Separated by spaces, quotes keep spaces together. A line that looks like a password or token is not saved and lasts until you quit.",
@@ -1762,6 +1763,13 @@
 		"databaseQuery": "a SQL query",
 		"debugging": "debugging",
 		"downloading": "Downloading the update…",
+		"errorAdmin": "Could not install as administrator: {reason}",
+		"errorNoPassword": "The administrator password was not given.",
+		"errorNotWritable": "The app folder is not writable.",
+		"errorQuarantine": "The quarantine mark of the app could not be removed. Quit it, run in Terminal: xattr -dr com.apple.quarantine {path} and open it again.",
+		"errorRelease": "The release on the server cannot be used.",
+		"errorServer": "The update server responded with HTTP {status}.",
+		"errorUnverified": "The downloaded update did not pass verification, so it was not installed.",
 		"failedText": "Version {version} could not be installed. {reason}",
 		"failedTitle": "The update failed",
 		"installedText": "MinorIDE was updated from version {old} to {new}.",
