@@ -4,6 +4,8 @@ All notable changes are listed here.
 
 ## Unreleased
 
+## 0.27.0 - 2027-01-01
+
 - New colors of code. The default ones are muted: names of types, variables and properties keep the color of the text and the light green is gone. Settings › Editor › Code colors shows a sample of each and switches every open editor to Vivid or Blue and Sand, each for the light and the dark appearance.
 - The font, the size and saving by itself moved from Settings › General to a tab of their own, Editor.
 - Tabs of the settings window are in one frame, the selected one has the accent color.
